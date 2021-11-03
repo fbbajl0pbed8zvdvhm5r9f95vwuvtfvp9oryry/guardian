@@ -32,9 +32,7 @@ public class PacketDecoder extends ByteToMessageDecoder {
                 throw new IOException("Bad packet id " + j);
             } else {
                 int k = ((ConnectionProtocol)channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get()).getId();
-                JvmProfiler.INSTANCE.onPacketReceived(() -> {
-                    return "%d/%d (%s)".formatted(k, j, packet.getClass().getSimpleName());
-                }, channelHandlerContext.channel().remoteAddress(), i);
+                JvmProfiler.INSTANCE.onPacketReceived(k, j, channelHandlerContext.channel().remoteAddress(), i);
                 if (friendlyByteBuf.readableBytes() > 0) {
                     int var10002 = ((ConnectionProtocol)channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get()).getId();
                     throw new IOException("Packet " + var10002 + "/" + j + " (" + packet.getClass().getSimpleName() + ") was larger than I expected, found " + friendlyByteBuf.readableBytes() + " bytes extra whilst reading packet " + j);

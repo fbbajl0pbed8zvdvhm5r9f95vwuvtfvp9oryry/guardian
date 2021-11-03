@@ -1,15 +1,16 @@
 package net.minecraft.world.level.entity;
 
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.util.ClassInstanceMultiMap;
 import net.minecraft.util.VisibleForDebug;
+import net.minecraft.world.phys.AABB;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class EntitySection<T> {
+public class EntitySection<T extends EntityAccess> {
     protected static final Logger LOGGER = LogManager.getLogger();
     private final ClassInstanceMultiMap<T> storage;
     private Visibility chunkStatus;
@@ -19,37 +20,40 @@ public class EntitySection<T> {
         this.storage = new ClassInstanceMultiMap(class_);
     }
 
-    public void add(T object) {
-        this.storage.add(object);
+    public void add(T entityAccess) {
+        this.storage.add(entityAccess);
     }
 
-    public boolean remove(T object) {
-        return this.storage.remove(object);
+    public boolean remove(T entityAccess) {
+        return this.storage.remove(entityAccess);
     }
 
-    public void getEntities(Predicate<? super T> predicate, Consumer<T> consumer) {
+    public void getEntities(AABB aABB, Consumer<T> consumer) {
         Iterator var3 = this.storage.iterator();
 
         while(var3.hasNext()) {
-            T object = var3.next();
-            if (predicate.test(object)) {
-                consumer.accept(object);
+            T entityAccess = (EntityAccess)var3.next();
+            if (entityAccess.getBoundingBox().intersects(aABB)) {
+                consumer.accept(entityAccess);
             }
         }
 
     }
 
-    public <U extends T> void getEntities(EntityTypeTest<T, U> entityTypeTest, Predicate<? super U> predicate, Consumer<? super U> consumer) {
-        Iterator var4 = this.storage.find(entityTypeTest.getBaseClass()).iterator();
+    public <U extends T> void getEntities(EntityTypeTest<T, U> entityTypeTest, AABB aABB, Consumer<? super U> consumer) {
+        Collection<? extends T> collection = this.storage.find(entityTypeTest.getBaseClass());
+        if (!collection.isEmpty()) {
+            Iterator var5 = collection.iterator();
 
-        while(var4.hasNext()) {
-            T object = var4.next();
-            U object2 = entityTypeTest.tryCast(object);
-            if (object2 != null && predicate.test(object2)) {
-                consumer.accept(object2);
+            while(var5.hasNext()) {
+                T entityAccess = (EntityAccess)var5.next();
+                U entityAccess2 = (EntityAccess)entityTypeTest.tryCast(entityAccess);
+                if (entityAccess2 != null && entityAccess.getBoundingBox().intersects(aABB)) {
+                    consumer.accept(entityAccess2);
+                }
             }
-        }
 
+        }
     }
 
     public boolean isEmpty() {

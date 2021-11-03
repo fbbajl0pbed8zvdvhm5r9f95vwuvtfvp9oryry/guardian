@@ -1,9 +1,9 @@
 package net.minecraft.world.level;
 
+import com.google.common.collect.Iterables;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Optional;
-import java.util.function.BiPredicate;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -37,43 +37,63 @@ public interface CollisionGetter extends BlockGetter {
     }
 
     default boolean noCollision(AABB aABB) {
-        return this.noCollision((Entity)null, aABB, (entity) -> {
-            return true;
-        });
+        return this.noCollision((Entity)null, aABB);
     }
 
     default boolean noCollision(Entity entity) {
-        return this.noCollision(entity, entity.getBoundingBox(), (entityx) -> {
+        return this.noCollision(entity, entity.getBoundingBox());
+    }
+
+    default boolean noCollision(@Nullable Entity entity, AABB aABB) {
+        Iterator var3 = this.getBlockCollisions(entity, aABB).iterator();
+
+        while(var3.hasNext()) {
+            VoxelShape voxelShape = (VoxelShape)var3.next();
+            if (!voxelShape.isEmpty()) {
+                return false;
+            }
+        }
+
+        if (!this.getEntityCollisions(entity, aABB).isEmpty()) {
+            return false;
+        } else if (entity == null) {
             return true;
-        });
+        } else {
+            VoxelShape voxelShape2 = this.borderCollision(entity, aABB);
+            return voxelShape2 == null || !Shapes.joinIsNotEmpty(voxelShape2, Shapes.create(aABB), BooleanOp.AND);
+        }
     }
 
-    default boolean noCollision(Entity entity, AABB aABB) {
-        return this.noCollision(entity, aABB, (entityx) -> {
-            return true;
-        });
+    List<VoxelShape> getEntityCollisions(@Nullable Entity var1, AABB var2);
+
+    default Iterable<VoxelShape> getCollisions(@Nullable Entity entity, AABB aABB) {
+        List<VoxelShape> list = this.getEntityCollisions(entity, aABB);
+        Iterable<VoxelShape> iterable = this.getBlockCollisions(entity, aABB);
+        return list.isEmpty() ? iterable : Iterables.concat(list, iterable);
     }
 
-    default boolean noCollision(@Nullable Entity entity, AABB aABB, Predicate<Entity> predicate) {
-        return this.getCollisions(entity, aABB, predicate).allMatch(VoxelShape::isEmpty);
+    default Iterable<VoxelShape> getBlockCollisions(@Nullable Entity entity, AABB aABB) {
+        return () -> {
+            return new BlockCollisions(this, entity, aABB);
+        };
     }
 
-    Stream<VoxelShape> getEntityCollisions(@Nullable Entity var1, AABB var2, Predicate<Entity> var3);
-
-    default Stream<VoxelShape> getCollisions(@Nullable Entity entity, AABB aABB, Predicate<Entity> predicate) {
-        return Stream.concat(this.getBlockCollisions(entity, aABB), this.getEntityCollisions(entity, aABB, predicate));
+    @Nullable
+    private VoxelShape borderCollision(Entity entity, AABB aABB) {
+        WorldBorder worldBorder = this.getWorldBorder();
+        return worldBorder.isInsideCloseToBorder(entity, aABB) ? worldBorder.getCollisionShape() : null;
     }
 
-    default Stream<VoxelShape> getBlockCollisions(@Nullable Entity entity, AABB aABB) {
-        return StreamSupport.stream(new CollisionSpliterator(this, entity, aABB), false);
-    }
+    default boolean collidesWithSuffocatingBlock(@Nullable Entity entity, AABB aABB) {
+        BlockCollisions blockCollisions = new BlockCollisions(this, entity, aABB, true);
 
-    default boolean hasBlockCollision(@Nullable Entity entity, AABB aABB, BiPredicate<BlockState, BlockPos> biPredicate) {
-        return !this.getBlockCollisions(entity, aABB, biPredicate).allMatch(VoxelShape::isEmpty);
-    }
+        do {
+            if (!blockCollisions.hasNext()) {
+                return false;
+            }
+        } while(((VoxelShape)blockCollisions.next()).isEmpty());
 
-    default Stream<VoxelShape> getBlockCollisions(@Nullable Entity entity, AABB aABB, BiPredicate<BlockState, BlockPos> biPredicate) {
-        return StreamSupport.stream(new CollisionSpliterator(this, entity, aABB, biPredicate), false);
+        return true;
     }
 
     default Optional<Vec3> findFreePosition(@Nullable Entity entity, VoxelShape voxelShape, Vec3 vec3, double d, double e, double f) {
@@ -81,7 +101,9 @@ public interface CollisionGetter extends BlockGetter {
             return Optional.empty();
         } else {
             AABB aABB = voxelShape.bounds().inflate(d, e, f);
-            VoxelShape voxelShape2 = (VoxelShape)this.getBlockCollisions(entity, aABB).flatMap((voxelShapex) -> {
+            VoxelShape voxelShape2 = (VoxelShape)StreamSupport.stream(this.getBlockCollisions(entity, aABB).spliterator(), false).filter((voxelShapex) -> {
+                return this.getWorldBorder() == null || this.getWorldBorder().isWithinBounds(voxelShapex.bounds());
+            }).flatMap((voxelShapex) -> {
                 return voxelShapex.toAabbs().stream();
             }).map((aABBx) -> {
                 return aABBx.inflate(d / 2.0, e / 2.0, f / 2.0);

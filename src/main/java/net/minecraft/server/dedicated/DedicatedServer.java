@@ -416,6 +416,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.getProperties().enableStatus;
     }
 
+    public boolean hidesOnlinePlayers() {
+        return this.getProperties().hideOnlinePlayers;
+    }
+
     public int getOperatorUserPermissionLevel() {
         return this.getProperties().opPermissionLevel;
     }

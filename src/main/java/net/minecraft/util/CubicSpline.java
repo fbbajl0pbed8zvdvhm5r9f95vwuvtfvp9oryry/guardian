@@ -89,8 +89,31 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
         return (Codec)mutableObject.getValue();
     }
 
+    static <C> CubicSpline<C> constant(float f) {
+        return new Constant(f);
+    }
+
     static <C> Builder<C> builder(ToFloatFunction<C> toFloatFunction) {
         return new Builder(toFloatFunction);
+    }
+
+    @VisibleForDebug
+    public static record Constant<C>(float value) implements CubicSpline<C> {
+        public Constant(float f) {
+            this.value = f;
+        }
+
+        public float apply(C object) {
+            return this.value;
+        }
+
+        public String parityString() {
+            return String.format("k=%.3f", this.value);
+        }
+
+        public float value() {
+            return this.value;
+        }
     }
 
     public static final class Builder<C> {
@@ -124,25 +147,6 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
             } else {
                 return new Multipoint(this.coordinate, this.locations.toFloatArray(), ImmutableList.copyOf((Collection)this.values), this.derivatives.toFloatArray());
             }
-        }
-    }
-
-    @VisibleForDebug
-    public static record Constant<C>(float value) implements CubicSpline<C> {
-        public Constant(float f) {
-            this.value = f;
-        }
-
-        public float apply(C object) {
-            return this.value;
-        }
-
-        public String parityString() {
-            return String.format("k=%.3f", this.value);
-        }
-
-        public float value() {
-            return this.value;
         }
     }
 

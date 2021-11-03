@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Objects;
-import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.AxisCycle;
 import net.minecraft.core.BlockPos;
@@ -178,8 +177,10 @@ public final class Shapes {
         });
     }
 
-    public static double collide(Direction.Axis axis, AABB aABB, Stream<VoxelShape> stream, double d) {
-        for(Iterator<VoxelShape> iterator = stream.iterator(); iterator.hasNext(); d = ((VoxelShape)iterator.next()).collide(axis, aABB, d)) {
+    public static double collide(Direction.Axis axis, AABB aABB, Iterable<VoxelShape> iterable, double d) {
+        VoxelShape voxelShape;
+        for(Iterator var5 = iterable.iterator(); var5.hasNext(); d = voxelShape.collide(axis, aABB, d)) {
+            voxelShape = (VoxelShape)var5.next();
             if (Math.abs(d) < 1.0E-7) {
                 return 0.0;
             }
@@ -188,11 +189,11 @@ public final class Shapes {
         return d;
     }
 
-    public static double collide(Direction.Axis axis, AABB aABB, LevelReader levelReader, double d, CollisionContext collisionContext, Stream<VoxelShape> stream) {
-        return collide(aABB, levelReader, d, collisionContext, AxisCycle.between(axis, Direction.Axis.Z), stream);
+    public static double collide(Direction.Axis axis, AABB aABB, LevelReader levelReader, double d, CollisionContext collisionContext, Iterable<VoxelShape> iterable) {
+        return collide(aABB, levelReader, d, collisionContext, AxisCycle.between(axis, Direction.Axis.Z), iterable);
     }
 
-    private static double collide(AABB aABB, LevelReader levelReader, double d, CollisionContext collisionContext, AxisCycle axisCycle, Stream<VoxelShape> stream) {
+    private static double collide(AABB aABB, LevelReader levelReader, double d, CollisionContext collisionContext, AxisCycle axisCycle, Iterable<VoxelShape> iterable) {
         if (!(aABB.getXsize() < 1.0E-6) && !(aABB.getYsize() < 1.0E-6) && !(aABB.getZsize() < 1.0E-6)) {
             if (Math.abs(d) < 1.0E-7) {
                 return 0.0;
@@ -256,11 +257,14 @@ public final class Shapes {
                     p += o;
                 }
 
-                double[] ds = new double[]{d};
-                stream.forEach((voxelShape) -> {
-                    ds[0] = voxelShape.collide(axis3, aABB, ds[0]);
-                });
-                return ds[0];
+                double g = d;
+
+                VoxelShape voxelShape;
+                for(Iterator var30 = iterable.iterator(); var30.hasNext(); g = voxelShape.collide(axis3, aABB, g)) {
+                    voxelShape = (VoxelShape)var30.next();
+                }
+
+                return g;
             }
         } else {
             return d;

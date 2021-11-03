@@ -25,7 +25,7 @@ import net.minecraft.util.profiling.jfr.stats.ChunkGenStat;
 import net.minecraft.util.profiling.jfr.stats.CpuLoadStat;
 import net.minecraft.util.profiling.jfr.stats.FileIOStat;
 import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
-import net.minecraft.util.profiling.jfr.stats.PacketStat;
+import net.minecraft.util.profiling.jfr.stats.NetworkPacketSummary;
 import net.minecraft.util.profiling.jfr.stats.ThreadAllocationStat;
 import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
 import net.minecraft.util.profiling.jfr.stats.TimedStatSummary;
@@ -173,24 +173,29 @@ public class JfrResultJsonSerializer {
 
     private JsonElement network(JfrStatsResult jfrStatsResult) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.add("sent", this.packets(jfrStatsResult.sentPackets()));
-        jsonObject.add("received", this.packets(jfrStatsResult.receivedPackets()));
+        jsonObject.add("sent", this.packets(jfrStatsResult.sentPacketsSummary()));
+        jsonObject.add("received", this.packets(jfrStatsResult.receivedPacketsSummary()));
         return jsonObject;
     }
 
-    private JsonElement packets(PacketStat.Summary summary) {
+    private JsonElement packets(NetworkPacketSummary networkPacketSummary) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("totalBytes", (Number)summary.totalSize());
-        jsonObject.addProperty("count", (Number)summary.totalCount());
-        jsonObject.addProperty("bytesPerSecond", (Number)summary.sizePerSecond());
-        jsonObject.addProperty("countPerSecond", (Number)summary.countsPerSecond());
+        jsonObject.addProperty("totalBytes", (Number)networkPacketSummary.getTotalSize());
+        jsonObject.addProperty("count", (Number)networkPacketSummary.getTotalCount());
+        jsonObject.addProperty("bytesPerSecond", (Number)networkPacketSummary.getSizePerSecond());
+        jsonObject.addProperty("countPerSecond", (Number)networkPacketSummary.getCountsPerSecond());
         JsonArray jsonArray = new JsonArray();
         jsonObject.add("topContributors", jsonArray);
-        summary.largestSizeContributors().stream().limit(10L).forEach((pair) -> {
+        networkPacketSummary.largestSizeContributors().forEach((pair) -> {
             JsonObject jsonObject = new JsonObject();
             jsonArray.add((JsonElement)jsonObject);
-            jsonObject.addProperty("packetName", (String)pair.getFirst());
-            jsonObject.addProperty("totalBytes", (Number)pair.getSecond());
+            NetworkPacketSummary.PacketIdentification packetIdentification = (NetworkPacketSummary.PacketIdentification)pair.getFirst();
+            NetworkPacketSummary.PacketCountAndSize packetCountAndSize = (NetworkPacketSummary.PacketCountAndSize)pair.getSecond();
+            jsonObject.addProperty("protocolId", (Number)packetIdentification.protocolId());
+            jsonObject.addProperty("packetId", (Number)packetIdentification.packetId());
+            jsonObject.addProperty("packetName", packetIdentification.packetName());
+            jsonObject.addProperty("totalBytes", (Number)packetCountAndSize.totalSize());
+            jsonObject.addProperty("count", (Number)packetCountAndSize.totalCount());
         });
         return jsonObject;
     }

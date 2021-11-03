@@ -196,7 +196,7 @@ public abstract class Option {
         double d = progressOption.get(options);
         return progressOption.genericValueLabel(new TranslatableComponent("options.chunks", new Object[]{(int)d}));
     });
-    public static final ProgressOption SIMULATION_DISTANCE = new ProgressOption("options.simulationDistance", 2.0, 16.0, 1.0F, (options) -> {
+    public static final ProgressOption SIMULATION_DISTANCE = new ProgressOption("options.simulationDistance", 5.0, 16.0, 1.0F, (options) -> {
         return (double)options.simulationDistance;
     }, (options, double_) -> {
         options.simulationDistance = double_.intValue();
@@ -307,6 +307,8 @@ public abstract class Option {
     public static final CycleOption<Boolean> FORCE_UNICODE_FONT;
     public static final CycleOption<Boolean> INVERT_MOUSE;
     public static final CycleOption<Boolean> REALMS_NOTIFICATIONS;
+    private static final Component ALLOW_SERVER_LISTING_TOOLTIP;
+    public static final CycleOption<Boolean> ALLOW_SERVER_LISTING;
     public static final CycleOption<Boolean> REDUCED_DEBUG_INFO;
     public static final CycleOption<Boolean> SHOW_SUBTITLES;
     private static final Component MOVEMENT_TOGGLE;
@@ -526,6 +528,13 @@ public abstract class Option {
             return options.realmsNotifications;
         }, (options, option, boolean_) -> {
             options.realmsNotifications = boolean_;
+        });
+        ALLOW_SERVER_LISTING_TOOLTIP = new TranslatableComponent("options.allowServerListing.tooltip");
+        ALLOW_SERVER_LISTING = CycleOption.createOnOff("options.allowServerListing", ALLOW_SERVER_LISTING_TOOLTIP, (options) -> {
+            return options.allowServerListing;
+        }, (options, option, boolean_) -> {
+            options.allowServerListing = boolean_;
+            options.broadcastOptions();
         });
         REDUCED_DEBUG_INFO = CycleOption.createOnOff("options.reducedDebugInfo", (options) -> {
             return options.reducedDebugInfo;

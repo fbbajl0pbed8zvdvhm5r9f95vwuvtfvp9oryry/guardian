@@ -5,17 +5,14 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
 
-public class ServerboundClientInformationPacket implements Packet<ServerGamePacketListener> {
+public record ServerboundClientInformationPacket(String language, int viewDistance, ChatVisiblity chatVisibility, boolean chatColors, int modelCustomisation, HumanoidArm mainHand, boolean textFilteringEnabled, boolean allowsListing) implements Packet<ServerGamePacketListener> {
     public static final int MAX_LANGUAGE_LENGTH = 16;
-    private final String language;
-    private final int viewDistance;
-    private final ChatVisiblity chatVisibility;
-    private final boolean chatColors;
-    private final int modelCustomisation;
-    private final HumanoidArm mainHand;
-    private final boolean textFilteringEnabled;
 
-    public ServerboundClientInformationPacket(String string, int i, ChatVisiblity chatVisiblity, boolean bl, int j, HumanoidArm humanoidArm, boolean bl2) {
+    public ServerboundClientInformationPacket(FriendlyByteBuf friendlyByteBuf) {
+        this(friendlyByteBuf.readUtf(16), friendlyByteBuf.readByte(), (ChatVisiblity)friendlyByteBuf.readEnum(ChatVisiblity.class), friendlyByteBuf.readBoolean(), friendlyByteBuf.readUnsignedByte(), (HumanoidArm)friendlyByteBuf.readEnum(HumanoidArm.class), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean());
+    }
+
+    public ServerboundClientInformationPacket(String string, int i, ChatVisiblity chatVisiblity, boolean bl, int j, HumanoidArm humanoidArm, boolean bl2, boolean bl3) {
         this.language = string;
         this.viewDistance = i;
         this.chatVisibility = chatVisiblity;
@@ -23,16 +20,7 @@ public class ServerboundClientInformationPacket implements Packet<ServerGamePack
         this.modelCustomisation = j;
         this.mainHand = humanoidArm;
         this.textFilteringEnabled = bl2;
-    }
-
-    public ServerboundClientInformationPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.language = friendlyByteBuf.readUtf(16);
-        this.viewDistance = friendlyByteBuf.readByte();
-        this.chatVisibility = (ChatVisiblity)friendlyByteBuf.readEnum(ChatVisiblity.class);
-        this.chatColors = friendlyByteBuf.readBoolean();
-        this.modelCustomisation = friendlyByteBuf.readUnsignedByte();
-        this.mainHand = (HumanoidArm)friendlyByteBuf.readEnum(HumanoidArm.class);
-        this.textFilteringEnabled = friendlyByteBuf.readBoolean();
+        this.allowsListing = bl3;
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
@@ -43,38 +31,43 @@ public class ServerboundClientInformationPacket implements Packet<ServerGamePack
         friendlyByteBuf.writeByte(this.modelCustomisation);
         friendlyByteBuf.writeEnum(this.mainHand);
         friendlyByteBuf.writeBoolean(this.textFilteringEnabled);
+        friendlyByteBuf.writeBoolean(this.allowsListing);
     }
 
     public void handle(ServerGamePacketListener serverGamePacketListener) {
         serverGamePacketListener.handleClientInformation(this);
     }
 
-    public String getLanguage() {
+    public String language() {
         return this.language;
     }
 
-    public int getViewDistance() {
+    public int viewDistance() {
         return this.viewDistance;
     }
 
-    public ChatVisiblity getChatVisibility() {
+    public ChatVisiblity chatVisibility() {
         return this.chatVisibility;
     }
 
-    public boolean getChatColors() {
+    public boolean chatColors() {
         return this.chatColors;
     }
 
-    public int getModelCustomisation() {
+    public int modelCustomisation() {
         return this.modelCustomisation;
     }
 
-    public HumanoidArm getMainHand() {
+    public HumanoidArm mainHand() {
         return this.mainHand;
     }
 
-    public boolean isTextFilteringEnabled() {
+    public boolean textFilteringEnabled() {
         return this.textFilteringEnabled;
+    }
+
+    public boolean allowsListing() {
+        return this.allowsListing;
     }
 }
 

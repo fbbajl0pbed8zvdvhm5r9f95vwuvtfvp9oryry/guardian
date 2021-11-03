@@ -106,10 +106,6 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getHeight(this.fixType(types), i, j);
     }
 
-    public BlockPos getHeighestPosition(Heightmap.Types types) {
-        return this.wrapped.getHeighestPosition(this.fixType(types));
-    }
-
     public Biome getNoiseBiome(int i, int j, int k) {
         return this.wrapped.getNoiseBiome(i, j, k);
     }

@@ -598,41 +598,42 @@ public class ModelBakery {
         Reader reader = null;
         Resource resource = null;
 
-        BlockModel blockModel;
+        BlockModel var11;
         try {
             String string = resourceLocation.getPath();
+            BlockModel blockModel;
             if ("builtin/generated".equals(string)) {
                 blockModel = GENERATION_MARKER;
                 return blockModel;
             }
 
-            if (!"builtin/entity".equals(string)) {
-                if (string.startsWith("builtin/")) {
-                    String string2 = string.substring("builtin/".length());
-                    String string3 = (String)BUILTIN_MODELS.get(string2);
-                    if (string3 == null) {
-                        throw new FileNotFoundException(resourceLocation.toString());
-                    }
-
-                    reader = new StringReader(string3);
-                } else {
-                    resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
-                    reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-                }
-
-                blockModel = BlockModel.fromStream((Reader)reader);
-                blockModel.name = resourceLocation.toString();
-                BlockModel var11 = blockModel;
-                return var11;
+            if ("builtin/entity".equals(string)) {
+                blockModel = BLOCK_ENTITY_MARKER;
+                return blockModel;
             }
 
-            blockModel = BLOCK_ENTITY_MARKER;
+            if (string.startsWith("builtin/")) {
+                String string2 = string.substring("builtin/".length());
+                String string3 = (String)BUILTIN_MODELS.get(string2);
+                if (string3 == null) {
+                    throw new FileNotFoundException(resourceLocation.toString());
+                }
+
+                reader = new StringReader(string3);
+            } else {
+                resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
+                reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+            }
+
+            blockModel = BlockModel.fromStream((Reader)reader);
+            blockModel.name = resourceLocation.toString();
+            var11 = blockModel;
         } finally {
             IOUtils.closeQuietly((Reader)reader);
             IOUtils.closeQuietly((Closeable)resource);
         }
 
-        return blockModel;
+        return var11;
     }
 
     public Map<ResourceLocation, BakedModel> getBakedTopLevelModels() {

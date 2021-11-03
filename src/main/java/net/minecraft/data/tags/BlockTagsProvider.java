@@ -133,6 +133,15 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.FEATURES_CANNOT_REPLACE).add((Object[])(Blocks.BEDROCK, Blocks.SPAWNER, Blocks.CHEST, Blocks.END_PORTAL_FRAME));
         this.tag(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE).addTag(BlockTags.FEATURES_CANNOT_REPLACE).addTag(BlockTags.LEAVES).addTag(BlockTags.LOGS);
         this.tag(BlockTags.GEODE_INVALID_BLOCKS).add((Object[])(Blocks.BEDROCK, Blocks.WATER, Blocks.LAVA, Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE));
+        this.tag(BlockTags.ANIMALS_SPAWNABLE_ON).add((Object)Blocks.GRASS_BLOCK);
+        this.tag(BlockTags.AXOLOTLS_SPAWNABLE_ON).add((Object)Blocks.CLAY);
+        this.tag(BlockTags.GOATS_SPAWNABLE_ON).add((Object[])(Blocks.STONE, Blocks.SNOW, Blocks.POWDER_SNOW, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE, Blocks.GRAVEL));
+        this.tag(BlockTags.MOOSHROOMS_SPAWNABLE_ON).add((Object)Blocks.MYCELIUM);
+        this.tag(BlockTags.PARROTS_SPAWNABLE_ON).add((Object[])(Blocks.GRASS_BLOCK, Blocks.AIR)).addTag(BlockTags.LEAVES).addTag(BlockTags.LOGS);
+        this.tag(BlockTags.POLAR_BEARS_SPAWNABLE_ON_IN_FROZEN_OCEAN).add((Object)Blocks.ICE);
+        this.tag(BlockTags.RABBITS_SPAWNABLE_ON).add((Object[])(Blocks.GRASS_BLOCK, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.SAND));
+        this.tag(BlockTags.FOXES_SPAWNABLE_ON).add((Object[])(Blocks.GRASS_BLOCK, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.PODZOL, Blocks.COARSE_DIRT));
+        this.tag(BlockTags.WOLVES_SPAWNABLE_ON).add((Object[])(Blocks.GRASS_BLOCK, Blocks.SNOW, Blocks.SNOW_BLOCK));
     }
 
     protected Path getPath(ResourceLocation resourceLocation) {

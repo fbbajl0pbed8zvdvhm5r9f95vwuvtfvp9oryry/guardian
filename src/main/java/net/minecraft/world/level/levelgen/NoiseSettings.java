@@ -1,6 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
-import com.mojang.datafixers.util.Function12;
+import com.mojang.datafixers.util.Function11;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
@@ -9,12 +9,12 @@ import java.util.function.Function;
 import net.minecraft.world.level.biome.TerrainShaper;
 import net.minecraft.world.level.dimension.DimensionType;
 
-public record NoiseSettings(int minY, int height, NoiseSamplingSettings noiseSamplingSettings, NoiseSlider topSlideSettings, NoiseSlider bottomSlideSettings, int noiseSizeHorizontal, int noiseSizeVertical, double densityFactor, double densityOffset, boolean islandNoiseOverride, boolean isAmplified, TerrainShaper terrainShaper) {
+public record NoiseSettings(int minY, int height, NoiseSamplingSettings noiseSamplingSettings, NoiseSlider topSlideSettings, NoiseSlider bottomSlideSettings, int noiseSizeHorizontal, int noiseSizeVertical, boolean islandNoiseOverride, boolean isAmplified, boolean largeBiomes, TerrainShaper terrainShaper) {
     public static final Codec<NoiseSettings> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("min_y").forGetter(NoiseSettings::minY), Codec.intRange(0, DimensionType.Y_SIZE).fieldOf("height").forGetter(NoiseSettings::height), NoiseSamplingSettings.CODEC.fieldOf("sampling").forGetter(NoiseSettings::noiseSamplingSettings), NoiseSlider.CODEC.fieldOf("top_slide").forGetter(NoiseSettings::topSlideSettings), NoiseSlider.CODEC.fieldOf("bottom_slide").forGetter(NoiseSettings::bottomSlideSettings), Codec.intRange(1, 4).fieldOf("size_horizontal").forGetter(NoiseSettings::noiseSizeHorizontal), Codec.intRange(1, 4).fieldOf("size_vertical").forGetter(NoiseSettings::noiseSizeVertical), Codec.DOUBLE.fieldOf("density_factor").forGetter(NoiseSettings::densityFactor), Codec.DOUBLE.fieldOf("density_offset").forGetter(NoiseSettings::densityOffset), Codec.BOOL.optionalFieldOf("island_noise_override", false, Lifecycle.experimental()).forGetter(NoiseSettings::islandNoiseOverride), Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(NoiseSettings::isAmplified), TerrainShaper.CODEC.fieldOf("terrain_shaper").forGetter(NoiseSettings::terrainShaper)).apply(instance, (Function12)(NoiseSettings::new));
+        return instance.group(Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("min_y").forGetter(NoiseSettings::minY), Codec.intRange(0, DimensionType.Y_SIZE).fieldOf("height").forGetter(NoiseSettings::height), NoiseSamplingSettings.CODEC.fieldOf("sampling").forGetter(NoiseSettings::noiseSamplingSettings), NoiseSlider.CODEC.fieldOf("top_slide").forGetter(NoiseSettings::topSlideSettings), NoiseSlider.CODEC.fieldOf("bottom_slide").forGetter(NoiseSettings::bottomSlideSettings), Codec.intRange(1, 4).fieldOf("size_horizontal").forGetter(NoiseSettings::noiseSizeHorizontal), Codec.intRange(1, 4).fieldOf("size_vertical").forGetter(NoiseSettings::noiseSizeVertical), Codec.BOOL.optionalFieldOf("island_noise_override", false, Lifecycle.experimental()).forGetter(NoiseSettings::islandNoiseOverride), Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(NoiseSettings::isAmplified), Codec.BOOL.optionalFieldOf("large_biomes", false, Lifecycle.experimental()).forGetter(NoiseSettings::largeBiomes), TerrainShaper.CODEC.fieldOf("terrain_shaper").forGetter(NoiseSettings::terrainShaper)).apply(instance, (Function11)(NoiseSettings::new));
     }).comapFlatMap(NoiseSettings::guardY, Function.identity());
 
-    public NoiseSettings(int i, int j, NoiseSamplingSettings noiseSamplingSettings, NoiseSlider noiseSlider, NoiseSlider noiseSlider2, int k, int l, double d, double e, boolean bl, boolean bl2, TerrainShaper terrainShaper) {
+    public NoiseSettings(int i, int j, NoiseSamplingSettings noiseSamplingSettings, NoiseSlider noiseSlider, NoiseSlider noiseSlider2, int k, int l, boolean bl, boolean bl2, boolean bl3, TerrainShaper terrainShaper) {
         this.minY = i;
         this.height = j;
         this.noiseSamplingSettings = noiseSamplingSettings;
@@ -22,10 +22,9 @@ public record NoiseSettings(int minY, int height, NoiseSamplingSettings noiseSam
         this.bottomSlideSettings = noiseSlider2;
         this.noiseSizeHorizontal = k;
         this.noiseSizeVertical = l;
-        this.densityFactor = d;
-        this.densityOffset = e;
         this.islandNoiseOverride = bl;
         this.isAmplified = bl2;
+        this.largeBiomes = bl3;
         this.terrainShaper = terrainShaper;
     }
 
@@ -39,8 +38,8 @@ public record NoiseSettings(int minY, int height, NoiseSamplingSettings noiseSam
         }
     }
 
-    public static NoiseSettings create(int i, int j, NoiseSamplingSettings noiseSamplingSettings, NoiseSlider noiseSlider, NoiseSlider noiseSlider2, int k, int l, double d, double e, boolean bl, boolean bl2, TerrainShaper terrainShaper) {
-        NoiseSettings noiseSettings = new NoiseSettings(i, j, noiseSamplingSettings, noiseSlider, noiseSlider2, k, l, d, e, bl, bl2, terrainShaper);
+    public static NoiseSettings create(int i, int j, NoiseSamplingSettings noiseSamplingSettings, NoiseSlider noiseSlider, NoiseSlider noiseSlider2, int k, int l, boolean bl, boolean bl2, boolean bl3, TerrainShaper terrainShaper) {
+        NoiseSettings noiseSettings = new NoiseSettings(i, j, noiseSamplingSettings, noiseSlider, noiseSlider2, k, l, bl, bl2, bl3, terrainShaper);
         guardY(noiseSettings).error().ifPresent((partialResult) -> {
             throw new IllegalStateException(partialResult.message());
         });
@@ -55,6 +54,11 @@ public record NoiseSettings(int minY, int height, NoiseSamplingSettings noiseSam
     @Deprecated
     public boolean isAmplified() {
         return this.isAmplified;
+    }
+
+    @Deprecated
+    public boolean largeBiomes() {
+        return this.largeBiomes;
     }
 
     public int minY() {
@@ -83,14 +87,6 @@ public record NoiseSettings(int minY, int height, NoiseSamplingSettings noiseSam
 
     public int noiseSizeVertical() {
         return this.noiseSizeVertical;
-    }
-
-    public double densityFactor() {
-        return this.densityFactor;
-    }
-
-    public double densityOffset() {
-        return this.densityOffset;
     }
 
     public TerrainShaper terrainShaper() {

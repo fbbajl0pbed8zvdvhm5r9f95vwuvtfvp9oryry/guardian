@@ -119,24 +119,34 @@ public enum Direction implements StringRepresentable {
 
     public Quaternion getRotation() {
         Quaternion quaternion = Vector3f.XP.rotationDegrees(90.0F);
+        Quaternion var10000;
         switch (this) {
             case DOWN:
-                return Vector3f.XP.rotationDegrees(180.0F);
+                var10000 = Vector3f.XP.rotationDegrees(180.0F);
+                break;
             case UP:
-                return Quaternion.ONE.copy();
+                var10000 = Quaternion.ONE.copy();
+                break;
             case NORTH:
                 quaternion.mul(Vector3f.ZP.rotationDegrees(180.0F));
-                return quaternion;
+                var10000 = quaternion;
+                break;
             case SOUTH:
-                return quaternion;
+                var10000 = quaternion;
+                break;
             case WEST:
                 quaternion.mul(Vector3f.ZP.rotationDegrees(90.0F));
-                return quaternion;
+                var10000 = quaternion;
+                break;
             case EAST:
-            default:
                 quaternion.mul(Vector3f.ZP.rotationDegrees(-90.0F));
-                return quaternion;
+                var10000 = quaternion;
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
         }
+
+        return var10000;
     }
 
     public int get3DDataValue() {
@@ -152,15 +162,22 @@ public enum Direction implements StringRepresentable {
     }
 
     public static Direction getFacingAxis(Entity entity, Axis axis) {
+        Direction var10000;
         switch (axis) {
             case X:
-                return EAST.isFacingAngle(entity.getViewYRot(1.0F)) ? EAST : WEST;
+                var10000 = EAST.isFacingAngle(entity.getViewYRot(1.0F)) ? EAST : WEST;
+                break;
             case Z:
-                return SOUTH.isFacingAngle(entity.getViewYRot(1.0F)) ? SOUTH : NORTH;
+                var10000 = SOUTH.isFacingAngle(entity.getViewYRot(1.0F)) ? SOUTH : NORTH;
+                break;
             case Y:
+                var10000 = entity.getViewXRot(1.0F) < 0.0F ? UP : DOWN;
+                break;
             default:
-                return entity.getViewXRot(1.0F) < 0.0F ? UP : DOWN;
+                throw new IncompatibleClassChangeError();
         }
+
+        return var10000;
     }
 
     public Direction getOpposite() {
@@ -168,147 +185,175 @@ public enum Direction implements StringRepresentable {
     }
 
     public Direction getClockWise(Axis axis) {
+        Direction var10000;
         switch (axis) {
             case X:
-                if (this != WEST && this != EAST) {
-                    return this.getClockWiseX();
-                }
-
-                return this;
+                var10000 = this != WEST && this != EAST ? this.getClockWiseX() : this;
+                break;
             case Z:
-                if (this != NORTH && this != SOUTH) {
-                    return this.getClockWiseZ();
-                }
-
-                return this;
+                var10000 = this != NORTH && this != SOUTH ? this.getClockWiseZ() : this;
+                break;
             case Y:
-                if (this != UP && this != DOWN) {
-                    return this.getClockWise();
-                }
-
-                return this;
+                var10000 = this != UP && this != DOWN ? this.getClockWise() : this;
+                break;
             default:
-                throw new IllegalStateException("Unable to get CW facing for axis " + axis);
+                throw new IncompatibleClassChangeError();
         }
+
+        return var10000;
     }
 
     public Direction getCounterClockWise(Axis axis) {
+        Direction var10000;
         switch (axis) {
             case X:
-                if (this != WEST && this != EAST) {
-                    return this.getCounterClockWiseX();
-                }
-
-                return this;
+                var10000 = this != WEST && this != EAST ? this.getCounterClockWiseX() : this;
+                break;
             case Z:
-                if (this != NORTH && this != SOUTH) {
-                    return this.getCounterClockWiseZ();
-                }
-
-                return this;
+                var10000 = this != NORTH && this != SOUTH ? this.getCounterClockWiseZ() : this;
+                break;
             case Y:
-                if (this != UP && this != DOWN) {
-                    return this.getCounterClockWise();
-                }
-
-                return this;
+                var10000 = this != UP && this != DOWN ? this.getCounterClockWise() : this;
+                break;
             default:
-                throw new IllegalStateException("Unable to get CW facing for axis " + axis);
+                throw new IncompatibleClassChangeError();
         }
+
+        return var10000;
     }
 
     public Direction getClockWise() {
+        Direction var10000;
         switch (this) {
             case NORTH:
-                return EAST;
+                var10000 = EAST;
+                break;
             case SOUTH:
-                return WEST;
+                var10000 = WEST;
+                break;
             case WEST:
-                return NORTH;
+                var10000 = NORTH;
+                break;
             case EAST:
-                return SOUTH;
+                var10000 = SOUTH;
+                break;
             default:
                 throw new IllegalStateException("Unable to get Y-rotated facing of " + this);
         }
+
+        return var10000;
     }
 
     private Direction getClockWiseX() {
+        Direction var10000;
         switch (this) {
             case DOWN:
-                return SOUTH;
+                var10000 = SOUTH;
+                break;
             case UP:
-                return NORTH;
+                var10000 = NORTH;
+                break;
             case NORTH:
-                return DOWN;
+                var10000 = DOWN;
+                break;
             case SOUTH:
-                return UP;
+                var10000 = UP;
+                break;
             default:
                 throw new IllegalStateException("Unable to get X-rotated facing of " + this);
         }
+
+        return var10000;
     }
 
     private Direction getCounterClockWiseX() {
+        Direction var10000;
         switch (this) {
             case DOWN:
-                return NORTH;
+                var10000 = NORTH;
+                break;
             case UP:
-                return SOUTH;
+                var10000 = SOUTH;
+                break;
             case NORTH:
-                return UP;
+                var10000 = UP;
+                break;
             case SOUTH:
-                return DOWN;
+                var10000 = DOWN;
+                break;
             default:
                 throw new IllegalStateException("Unable to get X-rotated facing of " + this);
         }
+
+        return var10000;
     }
 
     private Direction getClockWiseZ() {
+        Direction var10000;
         switch (this) {
             case DOWN:
-                return WEST;
+                var10000 = WEST;
+                break;
             case UP:
-                return EAST;
+                var10000 = EAST;
+                break;
             case NORTH:
             case SOUTH:
             default:
                 throw new IllegalStateException("Unable to get Z-rotated facing of " + this);
             case WEST:
-                return UP;
+                var10000 = UP;
+                break;
             case EAST:
-                return DOWN;
+                var10000 = DOWN;
         }
+
+        return var10000;
     }
 
     private Direction getCounterClockWiseZ() {
+        Direction var10000;
         switch (this) {
             case DOWN:
-                return EAST;
+                var10000 = EAST;
+                break;
             case UP:
-                return WEST;
+                var10000 = WEST;
+                break;
             case NORTH:
             case SOUTH:
             default:
                 throw new IllegalStateException("Unable to get Z-rotated facing of " + this);
             case WEST:
-                return DOWN;
+                var10000 = DOWN;
+                break;
             case EAST:
-                return UP;
+                var10000 = UP;
         }
+
+        return var10000;
     }
 
     public Direction getCounterClockWise() {
+        Direction var10000;
         switch (this) {
             case NORTH:
-                return WEST;
+                var10000 = WEST;
+                break;
             case SOUTH:
-                return EAST;
+                var10000 = EAST;
+                break;
             case WEST:
-                return SOUTH;
+                var10000 = SOUTH;
+                break;
             case EAST:
-                return NORTH;
+                var10000 = NORTH;
+                break;
             default:
                 throw new IllegalStateException("Unable to get CCW facing of " + this);
         }
+
+        return var10000;
     }
 
     public int getStepX() {
@@ -363,15 +408,22 @@ public enum Direction implements StringRepresentable {
     }
 
     public static Direction fromAxisAndDirection(Axis axis, AxisDirection axisDirection) {
+        Direction var10000;
         switch (axis) {
             case X:
-                return axisDirection == Direction.AxisDirection.POSITIVE ? EAST : WEST;
+                var10000 = axisDirection == Direction.AxisDirection.POSITIVE ? EAST : WEST;
+                break;
             case Z:
-            default:
-                return axisDirection == Direction.AxisDirection.POSITIVE ? SOUTH : NORTH;
+                var10000 = axisDirection == Direction.AxisDirection.POSITIVE ? SOUTH : NORTH;
+                break;
             case Y:
-                return axisDirection == Direction.AxisDirection.POSITIVE ? UP : DOWN;
+                var10000 = axisDirection == Direction.AxisDirection.POSITIVE ? UP : DOWN;
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
         }
+
+        return var10000;
     }
 
     public float toYRot() {
@@ -511,15 +563,20 @@ public enum Direction implements StringRepresentable {
         }
 
         public Plane getPlane() {
+            Plane var10000;
             switch (this) {
                 case X:
                 case Z:
-                    return Direction.Plane.HORIZONTAL;
+                    var10000 = Direction.Plane.HORIZONTAL;
+                    break;
                 case Y:
-                    return Direction.Plane.VERTICAL;
+                    var10000 = Direction.Plane.VERTICAL;
+                    break;
                 default:
-                    throw new Error("Someone's been tampering with the universe!");
+                    throw new IncompatibleClassChangeError();
             }
+
+            return var10000;
         }
 
         public String getSerializedName() {

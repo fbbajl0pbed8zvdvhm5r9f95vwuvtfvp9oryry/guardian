@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -82,15 +83,9 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
 
         DataLayer dataLayer = this.getDataLayer(m, true);
         dataLayer.set(SectionPos.sectionRelative(BlockPos.getX(l)), SectionPos.sectionRelative(BlockPos.getY(l)), SectionPos.sectionRelative(BlockPos.getZ(l)), i);
-
-        for(int j = -1; j <= 1; ++j) {
-            for(int k = -1; k <= 1; ++k) {
-                for(int n = -1; n <= 1; ++n) {
-                    this.sectionsAffectedByLightUpdates.add(SectionPos.blockToSection(BlockPos.offset(l, k, n, j)));
-                }
-            }
-        }
-
+        LongSet var10001 = this.sectionsAffectedByLightUpdates;
+        Objects.requireNonNull(var10001);
+        SectionPos.aroundAndAtBlockPos(l, var10001::add);
     }
 
     protected int getLevel(long l) {
@@ -130,14 +125,9 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
                 this.updatingSectionData.setLayer(l, this.createDataLayer(l));
                 this.changedSections.add(l);
                 this.onNodeAdded(l);
-
-                for(int k = -1; k <= 1; ++k) {
-                    for(int m = -1; m <= 1; ++m) {
-                        for(int n = -1; n <= 1; ++n) {
-                            this.sectionsAffectedByLightUpdates.add(SectionPos.blockToSection(BlockPos.offset(l, m, n, k)));
-                        }
-                    }
-                }
+                LongSet var10001 = this.sectionsAffectedByLightUpdates;
+                Objects.requireNonNull(var10001);
+                SectionPos.aroundAndAtBlockPos(l, var10001::add);
             }
         }
 
@@ -154,24 +144,26 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
     }
 
     protected void clearQueuedSectionBlocks(LayerLightEngine<?, ?> layerLightEngine, long l) {
-        if (layerLightEngine.getQueueSize() < 8192) {
-            layerLightEngine.removeIf((mx) -> {
-                return SectionPos.blockToSection(mx) == l;
-            });
-        } else {
-            int i = SectionPos.sectionToBlockCoord(SectionPos.x(l));
-            int j = SectionPos.sectionToBlockCoord(SectionPos.y(l));
-            int k = SectionPos.sectionToBlockCoord(SectionPos.z(l));
+        if (layerLightEngine.getQueueSize() != 0) {
+            if (layerLightEngine.getQueueSize() < 8192) {
+                layerLightEngine.removeIf((mx) -> {
+                    return SectionPos.blockToSection(mx) == l;
+                });
+            } else {
+                int i = SectionPos.sectionToBlockCoord(SectionPos.x(l));
+                int j = SectionPos.sectionToBlockCoord(SectionPos.y(l));
+                int k = SectionPos.sectionToBlockCoord(SectionPos.z(l));
 
-            for(int m = 0; m < 16; ++m) {
-                for(int n = 0; n < 16; ++n) {
-                    for(int o = 0; o < 16; ++o) {
-                        long p = BlockPos.asLong(i + m, j + n, k + o);
-                        layerLightEngine.removeFromQueue(p);
+                for(int m = 0; m < 16; ++m) {
+                    for(int n = 0; n < 16; ++n) {
+                        for(int o = 0; o < 16; ++o) {
+                            long p = BlockPos.asLong(i + m, j + n, k + o);
+                            layerLightEngine.removeFromQueue(p);
+                        }
                     }
                 }
-            }
 
+            }
         }
     }
 

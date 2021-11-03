@@ -38,9 +38,7 @@ public class ArmorStandItem extends Item {
             ItemStack itemStack = useOnContext.getItemInHand();
             Vec3 vec3 = Vec3.atBottomCenterOf(blockPos);
             AABB aABB = EntityType.ARMOR_STAND.getDimensions().makeBoundingBox(vec3.x(), vec3.y(), vec3.z());
-            if (level.noCollision((Entity)null, aABB, (entity) -> {
-                return true;
-            }) && level.getEntities((Entity)null, aABB).isEmpty()) {
+            if (level.noCollision((Entity)null, aABB) && level.getEntities((Entity)null, aABB).isEmpty()) {
                 if (level instanceof ServerLevel) {
                     ServerLevel serverLevel = (ServerLevel)level;
                     ArmorStand armorStand = (ArmorStand)EntityType.ARMOR_STAND.create(serverLevel, itemStack.getTag(), (Component)null, useOnContext.getPlayer(), blockPos, MobSpawnType.SPAWN_EGG, true, true);

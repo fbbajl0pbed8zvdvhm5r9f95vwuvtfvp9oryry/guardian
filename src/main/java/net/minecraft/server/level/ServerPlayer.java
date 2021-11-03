@@ -184,6 +184,7 @@ public class ServerPlayer extends Player {
     private float respawnAngle;
     private final TextFilter textFilter;
     private boolean textFilteringEnabled;
+    private boolean allowsListing;
     private final ContainerSynchronizer containerSynchronizer;
     private final ContainerListener containerListener;
     private int containerCounter;
@@ -198,6 +199,7 @@ public class ServerPlayer extends Player {
         this.recipeBook = new ServerRecipeBook();
         this.lastSectionPos = SectionPos.of(0, 0, 0);
         this.respawnDimension = Level.OVERWORLD;
+        this.allowsListing = true;
         this.containerSynchronizer = new ContainerSynchronizer() {
             public void sendInitialData(AbstractContainerMenu abstractContainerMenu, NonNullList<ItemStack> nonNullList, ItemStack itemStack, int[] is) {
                 ServerPlayer.this.connection.send(new ClientboundContainerSetContentPacket(abstractContainerMenu.containerId, abstractContainerMenu.incrementStateId(), nonNullList, itemStack));
@@ -1254,11 +1256,12 @@ public class ServerPlayer extends Player {
     }
 
     public void updateOptions(ServerboundClientInformationPacket serverboundClientInformationPacket) {
-        this.chatVisibility = serverboundClientInformationPacket.getChatVisibility();
-        this.canChatColor = serverboundClientInformationPacket.getChatColors();
-        this.textFilteringEnabled = serverboundClientInformationPacket.isTextFilteringEnabled();
-        this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte)serverboundClientInformationPacket.getModelCustomisation());
-        this.getEntityData().set(DATA_PLAYER_MAIN_HAND, (byte)(serverboundClientInformationPacket.getMainHand() == HumanoidArm.LEFT ? 0 : 1));
+        this.chatVisibility = serverboundClientInformationPacket.chatVisibility();
+        this.canChatColor = serverboundClientInformationPacket.chatColors();
+        this.textFilteringEnabled = serverboundClientInformationPacket.textFilteringEnabled();
+        this.allowsListing = serverboundClientInformationPacket.allowsListing();
+        this.getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte)serverboundClientInformationPacket.modelCustomisation());
+        this.getEntityData().set(DATA_PLAYER_MAIN_HAND, (byte)(serverboundClientInformationPacket.mainHand() == HumanoidArm.LEFT ? 0 : 1));
     }
 
     public boolean canChatInColor() {
@@ -1538,6 +1541,10 @@ public class ServerPlayer extends Player {
             this.containerMenu.setRemoteSlot(i, inventory.getSelected());
         });
         return this.drop(itemStack, false, true) != null;
+    }
+
+    public boolean allowsListing() {
+        return this.allowsListing;
     }
 }
 

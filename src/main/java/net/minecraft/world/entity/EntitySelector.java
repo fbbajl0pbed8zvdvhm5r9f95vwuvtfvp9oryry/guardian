@@ -25,6 +25,7 @@ public final class EntitySelector {
     public static final Predicate<Entity> NO_SPECTATORS = (entity) -> {
         return !entity.isSpectator();
     };
+    public static final Predicate<Entity> CAN_BE_COLLIDED_WITH;
 
     private EntitySelector() {
     }
@@ -76,6 +77,10 @@ public final class EntitySelector {
                 return true;
             }
         };
+    }
+
+    static {
+        CAN_BE_COLLIDED_WITH = NO_SPECTATORS.and(Entity::canBeCollidedWith);
     }
 
     public static class MobCanWearArmorEntitySelector implements Predicate<Entity> {

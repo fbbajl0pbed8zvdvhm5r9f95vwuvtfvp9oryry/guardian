@@ -122,6 +122,7 @@ public class Options {
     public boolean invertYMouse;
     public boolean discreteMouseScroll;
     public boolean realmsNotifications;
+    public boolean allowServerListing;
     public boolean reducedDebugInfo;
     public boolean showSubtitles;
     public boolean backgroundForChatOnly;
@@ -220,6 +221,7 @@ public class Options {
         this.enableVsync = true;
         this.entityShadows = true;
         this.realmsNotifications = true;
+        this.allowServerListing = true;
         this.backgroundForChatOnly = true;
         this.bobView = true;
         this.hideMatchedNames = true;
@@ -680,7 +682,7 @@ public class Options {
                 playerModelPart = (PlayerModelPart)var2.next();
             }
 
-            this.minecraft.player.connection.send((Packet)(new ServerboundClientInformationPacket(this.languageCode, this.renderDistance, this.chatVisibility, this.chatColors, i, this.mainHand, this.minecraft.isTextFilteringEnabled())));
+            this.minecraft.player.connection.send((Packet)(new ServerboundClientInformationPacket(this.languageCode, this.renderDistance, this.chatVisibility, this.chatColors, i, this.mainHand, this.minecraft.isTextFilteringEnabled(), this.allowServerListing)));
         }
 
     }

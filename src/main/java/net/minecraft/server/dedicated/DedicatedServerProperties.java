@@ -58,6 +58,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final boolean syncChunkWrites;
     public final boolean enableJmxMonitoring;
     public final boolean enableStatus;
+    public final boolean hideOnlinePlayers;
     public final int entityBroadcastRangePercentage;
     public final String textFilteringConfig;
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> playerIdleTimeout;
@@ -101,6 +102,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.syncChunkWrites = this.get("sync-chunk-writes", true);
         this.enableJmxMonitoring = this.get("enable-jmx-monitoring", false);
         this.enableStatus = this.get("enable-status", true);
+        this.hideOnlinePlayers = this.get("hide-online-players", false);
         this.entityBroadcastRangePercentage = this.get("entity-broadcast-range-percentage", (integer) -> {
             return Mth.clamp((int)integer, (int)10, (int)1000);
         }, 100);

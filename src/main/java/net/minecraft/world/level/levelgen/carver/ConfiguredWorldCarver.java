@@ -36,7 +36,7 @@ public class ConfiguredWorldCarver<WC extends CarverConfiguration> {
     }
 
     public boolean carve(CarvingContext carvingContext, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, Random random, Aquifer aquifer, ChunkPos chunkPos, CarvingMask carvingMask) {
-        return SharedConstants.debugVoidTerrain(chunkAccess.getPos().getMinBlockX(), chunkAccess.getPos().getMinBlockZ()) ? false : this.worldCarver.carve(carvingContext, this.config, chunkAccess, function, random, aquifer, chunkPos, carvingMask);
+        return SharedConstants.debugVoidTerrain(chunkAccess.getPos()) ? false : this.worldCarver.carve(carvingContext, this.config, chunkAccess, function, random, aquifer, chunkPos, carvingMask);
     }
 
     static {

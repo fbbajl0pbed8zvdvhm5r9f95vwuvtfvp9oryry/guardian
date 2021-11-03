@@ -87,7 +87,6 @@ public class Main {
                 return;
             }
 
-            JvmProfiler.INSTANCE.initialize();
             CrashReport.preload();
             if (optionSet.has((OptionSpec)optionSpec14)) {
                 JvmProfiler.INSTANCE.start(Environment.SERVER);

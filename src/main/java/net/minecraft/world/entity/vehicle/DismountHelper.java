@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.vehicle;
 
+import java.util.Iterator;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -31,7 +32,23 @@ public class DismountHelper {
     }
 
     public static boolean canDismountTo(CollisionGetter collisionGetter, LivingEntity livingEntity, AABB aABB) {
-        return collisionGetter.getBlockCollisions(livingEntity, aABB).allMatch(VoxelShape::isEmpty);
+        Iterable<VoxelShape> iterable = collisionGetter.getBlockCollisions(livingEntity, aABB);
+        Iterator var4 = iterable.iterator();
+
+        VoxelShape voxelShape;
+        do {
+            if (!var4.hasNext()) {
+                if (!collisionGetter.getWorldBorder().isWithinBounds(aABB)) {
+                    return false;
+                }
+
+                return true;
+            }
+
+            voxelShape = (VoxelShape)var4.next();
+        } while(voxelShape.isEmpty());
+
+        return false;
     }
 
     public static boolean canDismountTo(CollisionGetter collisionGetter, Vec3 vec3, LivingEntity livingEntity, Pose pose) {
@@ -74,7 +91,24 @@ public class DismountHelper {
                 return null;
             } else {
                 Vec3 vec3 = Vec3.upFromBottomCenterOf(blockPos, d);
-                return collisionGetter.getBlockCollisions((Entity)null, entityType.getDimensions().makeBoundingBox(vec3)).allMatch(VoxelShape::isEmpty) ? vec3 : null;
+                AABB aABB = entityType.getDimensions().makeBoundingBox(vec3);
+                Iterable<VoxelShape> iterable = collisionGetter.getBlockCollisions((Entity)null, aABB);
+                Iterator var9 = iterable.iterator();
+
+                VoxelShape voxelShape;
+                do {
+                    if (!var9.hasNext()) {
+                        if (!collisionGetter.getWorldBorder().isWithinBounds(aABB)) {
+                            return null;
+                        }
+
+                        return vec3;
+                    }
+
+                    voxelShape = (VoxelShape)var9.next();
+                } while(voxelShape.isEmpty());
+
+                return null;
             }
         }
     }

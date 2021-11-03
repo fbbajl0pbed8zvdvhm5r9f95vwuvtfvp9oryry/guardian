@@ -882,13 +882,20 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     }
 
     private boolean isPlayerCollidingWithAnythingNew(LevelReader levelReader, AABB aABB) {
-        Stream<VoxelShape> stream = levelReader.getCollisions(this.player, this.player.getBoundingBox().deflate(9.999999747378752E-6), (entity) -> {
-            return true;
-        });
+        Iterable<VoxelShape> iterable = levelReader.getCollisions(this.player, this.player.getBoundingBox().deflate(9.999999747378752E-6));
         VoxelShape voxelShape = Shapes.create(aABB.deflate(9.999999747378752E-6));
-        return stream.anyMatch((voxelShape2) -> {
-            return !Shapes.joinIsNotEmpty(voxelShape2, voxelShape, BooleanOp.AND);
-        });
+        Iterator var5 = iterable.iterator();
+
+        VoxelShape voxelShape2;
+        do {
+            if (!var5.hasNext()) {
+                return false;
+            }
+
+            voxelShape2 = (VoxelShape)var5.next();
+        } while(Shapes.joinIsNotEmpty(voxelShape2, voxelShape, BooleanOp.AND));
+
+        return true;
     }
 
     public void dismount(double d, double e, double f, float g, float h) {

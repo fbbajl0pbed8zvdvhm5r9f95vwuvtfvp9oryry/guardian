@@ -13,14 +13,14 @@ import net.minecraft.util.profiling.jfr.stats.ChunkGenStat;
 import net.minecraft.util.profiling.jfr.stats.CpuLoadStat;
 import net.minecraft.util.profiling.jfr.stats.FileIOStat;
 import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
-import net.minecraft.util.profiling.jfr.stats.PacketStat;
+import net.minecraft.util.profiling.jfr.stats.NetworkPacketSummary;
 import net.minecraft.util.profiling.jfr.stats.ThreadAllocationStat;
 import net.minecraft.util.profiling.jfr.stats.TickTimeStat;
 import net.minecraft.util.profiling.jfr.stats.TimedStatSummary;
 import net.minecraft.world.level.chunk.ChunkStatus;
 
-public record JfrStatsResult(Instant recordingStarted, Instant recordingEnded, Duration recordingDuration, Duration worldCreationDuration, List<TickTimeStat> tickTimes, List<CpuLoadStat> cpuLoadStats, GcHeapStat.Summary heapSummary, ThreadAllocationStat.Summary threadAllocationSummary, PacketStat.Summary receivedPackets, PacketStat.Summary sentPackets, FileIOStat.Summary fileWrites, FileIOStat.Summary fileReads, List<ChunkGenStat> chunkGenStats) {
-    public JfrStatsResult(Instant instant, Instant instant2, Duration duration, @Nullable Duration duration2, List<TickTimeStat> list, List<CpuLoadStat> list2, GcHeapStat.Summary summary, ThreadAllocationStat.Summary summary2, PacketStat.Summary summary3, PacketStat.Summary summary4, FileIOStat.Summary summary5, FileIOStat.Summary summary6, List<ChunkGenStat> list3) {
+public record JfrStatsResult(Instant recordingStarted, Instant recordingEnded, Duration recordingDuration, Duration worldCreationDuration, List<TickTimeStat> tickTimes, List<CpuLoadStat> cpuLoadStats, GcHeapStat.Summary heapSummary, ThreadAllocationStat.Summary threadAllocationSummary, NetworkPacketSummary receivedPacketsSummary, NetworkPacketSummary sentPacketsSummary, FileIOStat.Summary fileWrites, FileIOStat.Summary fileReads, List<ChunkGenStat> chunkGenStats) {
+    public JfrStatsResult(Instant instant, Instant instant2, Duration duration, @Nullable Duration duration2, List<TickTimeStat> list, List<CpuLoadStat> list2, GcHeapStat.Summary summary, ThreadAllocationStat.Summary summary2, NetworkPacketSummary networkPacketSummary, NetworkPacketSummary networkPacketSummary2, FileIOStat.Summary summary3, FileIOStat.Summary summary4, List<ChunkGenStat> list3) {
         this.recordingStarted = instant;
         this.recordingEnded = instant2;
         this.recordingDuration = duration;
@@ -29,10 +29,10 @@ public record JfrStatsResult(Instant recordingStarted, Instant recordingEnded, D
         this.cpuLoadStats = list2;
         this.heapSummary = summary;
         this.threadAllocationSummary = summary2;
-        this.receivedPackets = summary3;
-        this.sentPackets = summary4;
-        this.fileWrites = summary5;
-        this.fileReads = summary6;
+        this.receivedPacketsSummary = networkPacketSummary;
+        this.sentPacketsSummary = networkPacketSummary2;
+        this.fileWrites = summary3;
+        this.fileReads = summary4;
         this.chunkGenStats = list3;
     }
 
@@ -82,12 +82,12 @@ public record JfrStatsResult(Instant recordingStarted, Instant recordingEnded, D
         return this.threadAllocationSummary;
     }
 
-    public PacketStat.Summary receivedPackets() {
-        return this.receivedPackets;
+    public NetworkPacketSummary receivedPacketsSummary() {
+        return this.receivedPacketsSummary;
     }
 
-    public PacketStat.Summary sentPackets() {
-        return this.sentPackets;
+    public NetworkPacketSummary sentPacketsSummary() {
+        return this.sentPacketsSummary;
     }
 
     public FileIOStat.Summary fileWrites() {

@@ -1,11 +1,12 @@
 package net.minecraft.world.level;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
@@ -62,31 +63,34 @@ public interface EntityGetter {
         return this.getEntitiesOfClass(class_, aABB, EntitySelector.NO_SPECTATORS);
     }
 
-    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB aABB, Predicate<Entity> predicate) {
+    default List<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB aABB) {
         if (aABB.getSize() < 1.0E-7) {
-            return Stream.empty();
+            return List.of();
         } else {
-            AABB aABB2 = aABB.inflate(1.0E-7);
-            return this.getEntities(entity, aABB2, predicate.and((entity2) -> {
-                boolean var10000;
-                label25: {
-                    if (entity2.getBoundingBox().intersects(aABB2)) {
-                        if (entity == null) {
-                            if (entity2.canBeCollidedWith()) {
-                                break label25;
-                            }
-                        } else if (entity.canCollideWith(entity2)) {
-                            break label25;
-                        }
-                    }
+            Predicate var10000;
+            if (entity == null) {
+                var10000 = EntitySelector.CAN_BE_COLLIDED_WITH;
+            } else {
+                var10000 = EntitySelector.NO_SPECTATORS;
+                Objects.requireNonNull(entity);
+                var10000 = var10000.and(entity::canCollideWith);
+            }
 
-                    var10000 = false;
-                    return var10000;
+            Predicate<Entity> predicate = var10000;
+            List<Entity> list = this.getEntities(entity, aABB.inflate(1.0E-7), predicate);
+            if (list.isEmpty()) {
+                return List.of();
+            } else {
+                ImmutableList.Builder<VoxelShape> builder = ImmutableList.builderWithExpectedSize(list.size());
+                Iterator var6 = list.iterator();
+
+                while(var6.hasNext()) {
+                    Entity entity2 = (Entity)var6.next();
+                    builder.add((Object)Shapes.create(entity2.getBoundingBox()));
                 }
 
-                var10000 = true;
-                return var10000;
-            })).stream().map(Entity::getBoundingBox).map(Shapes::create);
+                return builder.build();
+            }
         }
     }
 

@@ -26,6 +26,9 @@ import net.minecraft.world.level.levelgen.BelowZeroRetrogen;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blending.GenerationUpgradeData;
+import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -196,6 +199,19 @@ public class ProtoChunk extends ChunkAccess {
         }
     }
 
+    public void setStartForFeature(StructureFeature<?> structureFeature, StructureStart<?> structureStart) {
+        BelowZeroRetrogen belowZeroRetrogen = this.getBelowZeroRetrogen();
+        if (belowZeroRetrogen != null && structureStart.isValid()) {
+            BoundingBox boundingBox = structureStart.getBoundingBox();
+            LevelHeightAccessor levelHeightAccessor = this.getHeightAccessorForGeneration();
+            if (boundingBox.minY() < levelHeightAccessor.getMinBuildHeight() || boundingBox.maxY() >= levelHeightAccessor.getMaxBuildHeight()) {
+                return;
+            }
+        }
+
+        super.setStartForFeature(structureFeature, structureStart);
+    }
+
     public List<CompoundTag> getEntities() {
         return this.entities;
     }
@@ -302,6 +318,10 @@ public class ProtoChunk extends ChunkAccess {
 
     public LevelChunkTicks<Fluid> unpackFluidTicks() {
         return unpackTicks(this.fluidTicks);
+    }
+
+    public LevelHeightAccessor getHeightAccessorForGeneration() {
+        return (LevelHeightAccessor)(this.isUpgrading() ? BelowZeroRetrogen.UPGRADE_HEIGHT_ACCESSOR : this);
     }
 }
 
