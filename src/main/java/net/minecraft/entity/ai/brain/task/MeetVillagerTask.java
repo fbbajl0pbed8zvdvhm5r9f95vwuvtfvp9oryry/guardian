@@ -40,7 +40,7 @@ public class MeetVillagerTask extends Task<LivingEntity> {
             && optional.isPresent()
             && world.getRegistryKey() == optional.get().getDimension()
             && optional.get().getPos().isWithinDistance(entity.getPos(), 4.0)
-            && brain.getOptionalMemory(MemoryModuleType.VISIBLE_MOBS).get().method_38981(livingEntity -> EntityType.VILLAGER.equals(livingEntity.getType()));
+            && brain.getOptionalMemory(MemoryModuleType.VISIBLE_MOBS).get().anyMatch(livingEntity -> EntityType.VILLAGER.equals(livingEntity.getType()));
     }
 
     @Override
@@ -48,7 +48,7 @@ public class MeetVillagerTask extends Task<LivingEntity> {
         Brain<?> brain = entity.getBrain();
         brain.getOptionalMemory(MemoryModuleType.VISIBLE_MOBS)
             .flatMap(
-                lvt1 -> lvt1.method_38975(
+                livingTargetCache -> livingTargetCache.findFirst(
                     livingEntity2 -> EntityType.VILLAGER.equals(livingEntity2.getType()) && livingEntity2.squaredDistanceTo(entity) <= 32.0
                 )
             )

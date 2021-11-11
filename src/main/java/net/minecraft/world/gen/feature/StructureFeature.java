@@ -10,18 +10,17 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.class_6621;
-import net.minecraft.class_6622;
-import net.minecraft.class_6624;
-import net.minecraft.class_6625;
-import net.minecraft.class_6626;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.structure.PostPlacementProcessor;
+import net.minecraft.structure.StructureContext;
 import net.minecraft.structure.StructureManager;
+import net.minecraft.structure.StructurePiecesCollector;
+import net.minecraft.structure.StructurePiecesGenerator;
+import net.minecraft.structure.StructurePiecesList;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -42,7 +41,6 @@ import net.minecraft.world.gen.chunk.StructureConfig;
 import net.minecraft.world.gen.decorator.RangeDecoratorConfig;
 import net.minecraft.world.gen.random.AtomicSimpleRandom;
 import net.minecraft.world.gen.random.ChunkRandom;
-import net.minecraft.world.gen.random.RandomSeed;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -107,8 +105,8 @@ public class StructureFeature<C extends FeatureConfig> {
     public static final List<StructureFeature<?>> LAND_MODIFYING_STRUCTURES = ImmutableList.of(PILLAGER_OUTPOST, VILLAGE, NETHER_FOSSIL, STRONGHOLD);
     public static final int field_31518 = 8;
     private final Codec<ConfiguredStructureFeature<C, StructureFeature<C>>> codec;
-    private final class_6622<C> field_34929;
-    private final class_6621 field_34930;
+    private final StructurePiecesGenerator<C> piecesGenerator;
+    private final PostPlacementProcessor postProcessor;
 
     private static <F extends StructureFeature<?>> F register(String name, F structureFeature, GenerationStep.Feature step) {
         STRUCTURES.put(name.toLowerCase(Locale.ROOT), structureFeature);
@@ -116,16 +114,16 @@ public class StructureFeature<C extends FeatureConfig> {
         return Registry.register(Registry.STRUCTURE_FEATURE, name.toLowerCase(Locale.ROOT), structureFeature);
     }
 
-    public StructureFeature(Codec<C> codec, class_6622<C> lvt2) {
-        this(codec, lvt2, class_6621.field_34938);
+    public StructureFeature(Codec<C> configCodec, StructurePiecesGenerator<C> piecesGenerator) {
+        this(configCodec, piecesGenerator, PostPlacementProcessor.EMPTY);
     }
 
-    public StructureFeature(Codec<C> codec, class_6622<C> lvt2, class_6621 lvt3) {
-        this.codec = codec.fieldOf("config")
-            .xmap(featureConfig -> new ConfiguredStructureFeature<>(this, (C)featureConfig), configuredStructureFeature -> configuredStructureFeature.config)
+    public StructureFeature(Codec<C> configCodec, StructurePiecesGenerator<C> piecesGenerator, PostPlacementProcessor postPlacementProcessor) {
+        this.codec = configCodec.fieldOf("config")
+            .xmap(config -> new ConfiguredStructureFeature<>(this, (C)config), configuredFeature -> configuredFeature.config)
             .codec();
-        this.field_34929 = lvt2;
-        this.field_34930 = lvt3;
+        this.piecesGenerator = piecesGenerator;
+        this.postProcessor = postPlacementProcessor;
     }
 
     /**
@@ -140,7 +138,7 @@ public class StructureFeature<C extends FeatureConfig> {
     }
 
     @Nullable
-    public static StructureStart<?> readStructureStart(class_6625 record, NbtCompound nbt, long worldSeed) {
+    public static StructureStart<?> readStructureStart(StructureContext context, NbtCompound nbt, long worldSeed) {
         String string = nbt.getString("id");
         if ("INVALID".equals(string)) {
             return StructureStart.DEFAULT;
@@ -157,12 +155,12 @@ public class StructureFeature<C extends FeatureConfig> {
         NbtList nbtList = nbt.getList("Children", NbtElement.COMPOUND_TYPE);
 
         try {
-            class_6624 record2 = class_6624.method_38711(nbtList, record);
+            StructurePiecesList structurePiecesList = StructurePiecesList.fromNbt(nbtList, context);
             if (structureFeature == MONUMENT) {
-                record2 = OceanMonumentFeature.method_38680(chunkPos, worldSeed, record2);
+                structurePiecesList = OceanMonumentFeature.modifyPiecesOnRead(chunkPos, worldSeed, structurePiecesList);
             }
 
-            return new StructureStart<>(structureFeature, chunkPos, i, record2);
+            return new StructureStart<>(structureFeature, chunkPos, i, structurePiecesList);
         } catch (Exception exception) {
             LOGGER.error("Failed Start with id {}", string, exception);
             return null;
@@ -177,7 +175,10 @@ public class StructureFeature<C extends FeatureConfig> {
         return new ConfiguredStructureFeature<>(this, config);
     }
 
-    public BlockPos method_38671(ChunkPos chunkPos) {
+    /**
+     * {@return a block position for feature location}
+     */
+    public BlockPos getLocatedPos(ChunkPos chunkPos) {
         return new BlockPos(chunkPos.getStartX(), 0, chunkPos.getStartZ());
     }
 
@@ -206,10 +207,8 @@ public class StructureFeature<C extends FeatureConfig> {
         int i = config.getSpacing();
         int j = ChunkSectionPos.getSectionCoord(searchStartPos.getX());
         int k = ChunkSectionPos.getSectionCoord(searchStartPos.getZ());
-        int l = 0;
-        ChunkRandom chunkRandom = new ChunkRandom(new AtomicSimpleRandom(RandomSeed.getSeed()));
 
-        while (l <= searchRadius) {
+        for (int l = 0; l <= searchRadius; l++) {
             for (int m = -l; m <= l; m++) {
                 boolean bl = m == -l || m == l;
 
@@ -218,17 +217,17 @@ public class StructureFeature<C extends FeatureConfig> {
                     if (bl || bl2) {
                         int o = j + i * m;
                         int p = k + i * n;
-                        ChunkPos chunkPos = this.getStartChunk(config, worldSeed, chunkRandom, o, p);
+                        ChunkPos chunkPos = this.getStartChunk(config, worldSeed, o, p);
                         Chunk chunk = world.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS);
                         StructureStart<?> structureStart = structureAccessor.getStructureStart(ChunkSectionPos.from(chunk), this, chunk);
                         if (structureStart != null && structureStart.hasChildren()) {
                             if (skipExistingChunks && structureStart.isInExistingChunk()) {
                                 structureStart.incrementReferences();
-                                return this.method_38671(structureStart.getPos());
+                                return this.getLocatedPos(structureStart.getPos());
                             }
 
                             if (!skipExistingChunks) {
-                                return this.method_38671(structureStart.getPos());
+                                return this.getLocatedPos(structureStart.getPos());
                             }
                         }
 
@@ -242,8 +241,6 @@ public class StructureFeature<C extends FeatureConfig> {
                     break;
                 }
             }
-
-            l++;
         }
 
         return null;
@@ -261,28 +258,29 @@ public class StructureFeature<C extends FeatureConfig> {
     /**
      * Determines the cell of the structure placement grid a chunk belongs to, and
      * returns the chunk within that cell, that this structure will actually be placed at.
-     * <p>
-     * If the {@link StructureConfig} uses a separation setting greater than 0, the
+     * 
+     * <p>If the {@link StructureConfig} uses a separation setting greater than 0, the
      * placement will be constrained to [0, spacing - separation] within the grid cell.
      * If a non-uniform distribution is used for placement, then this also moves
      * the center towards the origin.
      * 
      * @see #isUniformDistribution()
      */
-    public final ChunkPos getStartChunk(StructureConfig config, long worldSeed, ChunkRandom placementRandom, int chunkX, int chunkY) {
+    public final ChunkPos getStartChunk(StructureConfig config, long seed, int x, int z) {
         int i = config.getSpacing();
         int j = config.getSeparation();
-        int k = Math.floorDiv(chunkX, i);
-        int l = Math.floorDiv(chunkY, i);
-        placementRandom.setRegionSeed(worldSeed, k, l, config.getSalt());
+        int k = Math.floorDiv(x, i);
+        int l = Math.floorDiv(z, i);
+        ChunkRandom chunkRandom = new ChunkRandom(new AtomicSimpleRandom(0L));
+        chunkRandom.setRegionSeed(seed, k, l, config.getSalt());
         int m;
         int n;
         if (this.isUniformDistribution()) {
-            m = placementRandom.nextInt(i - j);
-            n = placementRandom.nextInt(i - j);
+            m = chunkRandom.nextInt(i - j);
+            n = chunkRandom.nextInt(i - j);
         } else {
-            m = (placementRandom.nextInt(i - j) + placementRandom.nextInt(i - j)) / 2;
-            n = (placementRandom.nextInt(i - j) + placementRandom.nextInt(i - j)) / 2;
+            m = (chunkRandom.nextInt(i - j) + chunkRandom.nextInt(i - j)) / 2;
+            n = (chunkRandom.nextInt(i - j) + chunkRandom.nextInt(i - j)) / 2;
         }
 
         return new ChunkPos(k * i + m, l * i + n);
@@ -293,16 +291,7 @@ public class StructureFeature<C extends FeatureConfig> {
      * {@link #getStartChunk}. Specific structures override this method to reduce the spawn probability or
      * restrict the spawn in some other way.
      */
-    protected boolean shouldStartAt(
-        ChunkGenerator chunkGenerator,
-        BiomeSource biomeSource,
-        long worldSeed,
-        ChunkRandom random,
-        ChunkPos pos,
-        ChunkPos chunkPos,
-        C featureConfig,
-        HeightLimitView heightLimitView
-    ) {
+    protected boolean shouldStartAt(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long worldSeed, ChunkPos pos, C config, HeightLimitView world) {
         return true;
     }
 
@@ -313,42 +302,30 @@ public class StructureFeature<C extends FeatureConfig> {
      * will be returned.
      */
     public StructureStart<?> tryPlaceStart(
-        DynamicRegistryManager dynamicRegistryManager,
-        ChunkGenerator generator,
+        DynamicRegistryManager registryManager,
+        ChunkGenerator chunkGenerator,
         BiomeSource biomeSource,
-        StructureManager manager,
+        StructureManager structureManager,
         long worldSeed,
         ChunkPos pos,
-        int i,
-        ChunkRandom chunkRandom,
+        int structureReferences,
         StructureConfig structureConfig,
-        C featureConfig,
-        HeightLimitView heightLimitView,
-        Predicate<Biome> predicate
+        C config,
+        HeightLimitView world,
+        Predicate<Biome> biomeLimit
     ) {
-        ChunkPos chunkPos = this.getStartChunk(structureConfig, worldSeed, chunkRandom, pos.x, pos.z);
-        if (pos.x == chunkPos.x
-            && pos.z == chunkPos.z
-            && this.shouldStartAt(generator, biomeSource, worldSeed, chunkRandom, pos, chunkPos, featureConfig, heightLimitView)) {
-            class_6626 structurePiecesHolder = new class_6626();
-            this.field_34929
+        ChunkPos chunkPos = this.getStartChunk(structureConfig, worldSeed, pos.x, pos.z);
+        if (pos.x == chunkPos.x && pos.z == chunkPos.z && this.shouldStartAt(chunkGenerator, biomeSource, worldSeed, pos, config, world)) {
+            StructurePiecesCollector structurePiecesCollector = new StructurePiecesCollector();
+            ChunkRandom chunkRandom = new ChunkRandom(new AtomicSimpleRandom(0L));
+            chunkRandom.setCarverSeed(worldSeed, pos.x, pos.z);
+            this.piecesGenerator
                 .generatePieces(
-                    structurePiecesHolder,
-                    featureConfig,
-                    new class_6622.class_6623(
-                        dynamicRegistryManager,
-                        generator,
-                        manager,
-                        pos,
-                        predicate,
-                        heightLimitView,
-                        Util.make(
-                            new ChunkRandom(new AtomicSimpleRandom(RandomSeed.getSeed())), chunkRandomx -> chunkRandomx.setCarverSeed(worldSeed, pos.x, pos.z)
-                        ),
-                        worldSeed
-                    )
+                    structurePiecesCollector,
+                    config,
+                    new StructurePiecesGenerator.Context(registryManager, chunkGenerator, structureManager, pos, biomeLimit, world, chunkRandom, worldSeed)
                 );
-            StructureStart<C> structureStart = new StructureStart<>(this, pos, i, structurePiecesHolder.method_38714());
+            StructureStart<C> structureStart = new StructureStart<>(this, pos, structureReferences, structurePiecesCollector.toList());
             if (structureStart.hasChildren()) {
                 return structureStart;
             }
@@ -357,16 +334,16 @@ public class StructureFeature<C extends FeatureConfig> {
         return StructureStart.DEFAULT;
     }
 
-    public class_6621 method_38690() {
-        return this.field_34930;
+    public PostPlacementProcessor getPostProcessor() {
+        return this.postProcessor;
     }
 
     public String getName() {
         return STRUCTURES.inverse().get(this);
     }
 
-    public BlockBox calculateBoundingBox(BlockBox blockBox) {
-        return blockBox;
+    public BlockBox calculateBoundingBox(BlockBox box) {
+        return box;
     }
 }
 

@@ -292,7 +292,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             return true;
         }
 
-        boolean bl = this.client.options.keyPickItem.matchesMouse(button);
+        boolean bl = this.client.options.keyPickItem.matchesMouse(button) && this.client.interactionManager.hasCreativeInventory();
         Slot slot = this.getSlotAt(mouseX, mouseY);
         long l = Util.getMeasuringTimeMs();
         this.doubleClicking = this.lastClickedSlot == slot && l - this.lastButtonClickTime < 250L && this.lastClickedButton == button;
@@ -328,7 +328,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                     }
                 } else if (!this.cursorDragging) {
                     if (this.handler.getCursorStack().isEmpty()) {
-                        if (this.client.options.keyPickItem.matchesMouse(button)) {
+                        if (bl) {
                             this.onMouseClick(slot, k, button, SlotActionType.CLONE);
                         } else {
                             boolean bl3 = k != -999
@@ -356,7 +356,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                             this.heldButtonType = 0;
                         } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
                             this.heldButtonType = 1;
-                        } else if (this.client.options.keyPickItem.matchesMouse(button)) {
+                        } else if (bl) {
                             this.heldButtonType = 2;
                         }
                     }

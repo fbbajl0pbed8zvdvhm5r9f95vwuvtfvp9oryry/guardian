@@ -32,6 +32,8 @@ public class AtomicSimpleRandom implements BaseSimpleRandom {
         if (!this.seed.compareAndSet(this.seed.get(), (seed ^ 25214903917L) & 281474976710655L)) {
             throw LockHelper.crash("LegacyRandomSource", null);
         }
+
+        this.gaussianGenerator.reset();
     }
 
     @Override

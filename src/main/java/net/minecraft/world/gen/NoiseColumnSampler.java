@@ -48,11 +48,7 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
     private static final float field_34677 = 0.02F;
     private static final float field_34678 = -0.3F;
     private static final double field_34679 = 1.5;
-    private final int verticalNoiseResolution;
-    private final int noiseSizeY;
     private final GenerationShapeConfig config;
-    private final int minY;
-    private final VanillaTerrainParameters terrainParameters;
     private final boolean hasNoiseCaves;
     private final ChunkNoiseSampler.ValueSamplerFactory intialNoiseSampler;
     private final InterpolatedNoiseSampler terrainNoise;
@@ -100,22 +96,14 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
     private final boolean field_35592;
 
     public NoiseColumnSampler(
-        int horizontalNoiseResolution,
-        int verticalNoiseResolution,
-        int noiseSizeY,
-        GenerationShapeConfig config,
-        boolean hasNoiseCaves,
-        long seed,
-        Registry<DoublePerlinNoiseSampler.NoiseParameters> noiseRegistry,
+        GenerationShapeConfig generationShapeConfig,
+        boolean bl,
+        long l,
+        Registry<DoublePerlinNoiseSampler.NoiseParameters> registry,
         ChunkRandom.RandomProvider randomProvider
     ) {
-        this.verticalNoiseResolution = verticalNoiseResolution;
-        this.noiseSizeY = noiseSizeY;
-        this.config = config;
-        this.terrainParameters = config.terrainParameters();
-        int i = config.minimumY();
-        this.minY = MathHelper.floorDiv(i, verticalNoiseResolution);
-        this.hasNoiseCaves = hasNoiseCaves;
+        this.config = generationShapeConfig;
+        this.hasNoiseCaves = bl;
         this.intialNoiseSampler = chunkNoiseSampler -> chunkNoiseSampler.createNoiseInterpolator(
             (x, y, z) -> this.sampleNoiseColumn(
                 x,
@@ -125,41 +113,45 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
                 chunkNoiseSampler.method_39327()
             )
         );
-        if (config.islandNoiseOverride()) {
-            AbstractRandom abstractRandom = randomProvider.create(seed);
+        if (generationShapeConfig.islandNoiseOverride()) {
+            AbstractRandom abstractRandom = randomProvider.create(l);
             abstractRandom.skip(17292);
             this.islandNoise = new SimplexNoiseSampler(abstractRandom);
         } else {
             this.islandNoise = null;
         }
 
-        this.field_35592 = config.amplified();
+        this.field_35592 = generationShapeConfig.amplified();
+        int i = generationShapeConfig.minimumY();
         int j = Stream.of(NoiseColumnSampler.VeinType.values()).mapToInt(veinType -> veinType.minY).min().orElse(i);
         int k = Stream.of(NoiseColumnSampler.VeinType.values()).mapToInt(veinType -> veinType.maxY).max().orElse(i);
         float f = 4.0F;
         double d = 2.6666666666666665;
-        int l = i + 4;
-        int m = i + config.height();
-        boolean bl = config.largeBiomes();
-        RandomDeriver randomDeriver = randomProvider.create(seed).createRandomDeriver();
+        int m = i + 4;
+        int n = i + generationShapeConfig.height();
+        boolean bl2 = generationShapeConfig.largeBiomes();
+        RandomDeriver randomDeriver = randomProvider.create(l).createRandomDeriver();
         if (randomProvider != ChunkRandom.RandomProvider.LEGACY) {
             this.terrainNoise = new InterpolatedNoiseSampler(
-                randomDeriver.createRandom(new Identifier("terrain")), config.sampling(), horizontalNoiseResolution, verticalNoiseResolution
+                randomDeriver.createRandom(new Identifier("terrain")),
+                generationShapeConfig.sampling(),
+                generationShapeConfig.method_39546(),
+                generationShapeConfig.method_39545()
             );
             this.temperatureNoise = NoiseParametersKeys.method_39173(
-                noiseRegistry, randomDeriver, bl ? NoiseParametersKeys.TEMPERATURE_LARGE : NoiseParametersKeys.TEMPERATURE
+                registry, randomDeriver, bl2 ? NoiseParametersKeys.TEMPERATURE_LARGE : NoiseParametersKeys.TEMPERATURE
             );
             this.humidityNoise = NoiseParametersKeys.method_39173(
-                noiseRegistry, randomDeriver, bl ? NoiseParametersKeys.VEGETATION_LARGE : NoiseParametersKeys.VEGETATION
+                registry, randomDeriver, bl2 ? NoiseParametersKeys.VEGETATION_LARGE : NoiseParametersKeys.VEGETATION
             );
-            this.shiftNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, bl ? NoiseParametersKeys.OFFSET_LARGE : NoiseParametersKeys.OFFSET);
+            this.shiftNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.OFFSET);
         } else {
-            this.terrainNoise = new InterpolatedNoiseSampler(randomProvider.create(seed), config.sampling(), horizontalNoiseResolution, verticalNoiseResolution);
-            this.temperatureNoise = DoublePerlinNoiseSampler.createLegacy(
-                randomProvider.create(seed), new DoublePerlinNoiseSampler.NoiseParameters(-7, 1.0, 1.0)
+            this.terrainNoise = new InterpolatedNoiseSampler(
+                randomProvider.create(l), generationShapeConfig.sampling(), generationShapeConfig.method_39546(), generationShapeConfig.method_39545()
             );
+            this.temperatureNoise = DoublePerlinNoiseSampler.createLegacy(randomProvider.create(l), new DoublePerlinNoiseSampler.NoiseParameters(-7, 1.0, 1.0));
             this.humidityNoise = DoublePerlinNoiseSampler.createLegacy(
-                randomProvider.create(seed + 1L), new DoublePerlinNoiseSampler.NoiseParameters(-7, 1.0, 1.0)
+                randomProvider.create(l + 1L), new DoublePerlinNoiseSampler.NoiseParameters(-7, 1.0, 1.0)
             );
             this.shiftNoise = DoublePerlinNoiseSampler.create(
                 randomDeriver.createRandom(NoiseParametersKeys.OFFSET.getValue()), new DoublePerlinNoiseSampler.NoiseParameters(0, 0.0)
@@ -169,58 +161,54 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         this.aquiferRandomDeriver = randomDeriver.createRandom(new Identifier("aquifer")).createRandomDeriver();
         this.oreRandomDeriver = randomDeriver.createRandom(new Identifier("ore")).createRandomDeriver();
         this.depthBasedLayerRandomDeriver = randomDeriver.createRandom(new Identifier("depth_based_layer")).createRandomDeriver();
-        this.aquiferBarrierNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.AQUIFER_BARRIER);
-        this.aquiferFluidLevelFloodednessNoise = NoiseParametersKeys.method_39173(
-            noiseRegistry, randomDeriver, NoiseParametersKeys.AQUIFER_FLUID_LEVEL_FLOODEDNESS
-        );
-        this.aquiferLavaNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.AQUIFER_LAVA);
-        this.aquiferFluidLevelSpreadNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.AQUIFER_FLUID_LEVEL_SPREAD);
-        this.pillarNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.PILLAR);
-        this.pillarRarenessNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.PILLAR_RARENESS);
-        this.pillarThicknessNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.PILLAR_THICKNESS);
-        this.spaghetti2dNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.SPAGHETTI_2D);
-        this.spaghetti2dElevationNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.SPAGHETTI_2D_ELEVATION);
-        this.spaghetti2dModulatorNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.SPAGHETTI_2D_MODULATOR);
-        this.spaghetti2dThicknessNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.SPAGHETTI_2D_THICKNESS);
-        this.spaghetti3dFirstNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.SPAGHETTI_3D_1);
-        this.spaghetti3dSecondNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.SPAGHETTI_3D_2);
-        this.spaghetti3dRarityNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.SPAGHETTI_3D_RARITY);
-        this.spaghetti3dThicknessNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.SPAGHETTI_3D_THICKNESS);
-        this.spaghettiRoughnessNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.SPAGHETTI_ROUGHNESS);
-        this.spaghettiRoughnessModulatorNoise = NoiseParametersKeys.method_39173(
-            noiseRegistry, randomDeriver, NoiseParametersKeys.SPAGHETTI_ROUGHNESS_MODULATOR
-        );
-        this.caveEntranceNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.CAVE_ENTRANCE);
-        this.caveLayerNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.CAVE_LAYER);
-        this.caveCheeseNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.CAVE_CHEESE);
+        this.aquiferBarrierNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.AQUIFER_BARRIER);
+        this.aquiferFluidLevelFloodednessNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.AQUIFER_FLUID_LEVEL_FLOODEDNESS);
+        this.aquiferLavaNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.AQUIFER_LAVA);
+        this.aquiferFluidLevelSpreadNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.AQUIFER_FLUID_LEVEL_SPREAD);
+        this.pillarNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.PILLAR);
+        this.pillarRarenessNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.PILLAR_RARENESS);
+        this.pillarThicknessNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.PILLAR_THICKNESS);
+        this.spaghetti2dNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.SPAGHETTI_2D);
+        this.spaghetti2dElevationNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.SPAGHETTI_2D_ELEVATION);
+        this.spaghetti2dModulatorNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.SPAGHETTI_2D_MODULATOR);
+        this.spaghetti2dThicknessNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.SPAGHETTI_2D_THICKNESS);
+        this.spaghetti3dFirstNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.SPAGHETTI_3D_1);
+        this.spaghetti3dSecondNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.SPAGHETTI_3D_2);
+        this.spaghetti3dRarityNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.SPAGHETTI_3D_RARITY);
+        this.spaghetti3dThicknessNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.SPAGHETTI_3D_THICKNESS);
+        this.spaghettiRoughnessNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.SPAGHETTI_ROUGHNESS);
+        this.spaghettiRoughnessModulatorNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.SPAGHETTI_ROUGHNESS_MODULATOR);
+        this.caveEntranceNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.CAVE_ENTRANCE);
+        this.caveLayerNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.CAVE_LAYER);
+        this.caveCheeseNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.CAVE_CHEESE);
         this.continentalnessNoise = NoiseParametersKeys.method_39173(
-            noiseRegistry, randomDeriver, bl ? NoiseParametersKeys.CONTINENTALNESS_LARGE : NoiseParametersKeys.CONTINENTALNESS
+            registry, randomDeriver, bl2 ? NoiseParametersKeys.CONTINENTALNESS_LARGE : NoiseParametersKeys.CONTINENTALNESS
         );
-        this.erosionNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, bl ? NoiseParametersKeys.EROSION_LARGE : NoiseParametersKeys.EROSION);
-        this.weirdnessNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, bl ? NoiseParametersKeys.RIDGE_LARGE : NoiseParametersKeys.RIDGE);
+        this.erosionNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, bl2 ? NoiseParametersKeys.EROSION_LARGE : NoiseParametersKeys.EROSION);
+        this.weirdnessNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.RIDGE);
         this.oreFrequencyNoiseSamplerFactory = createNoiseSamplerFactory(
-            NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.ORE_VEININESS), j, k, 0, 1.5
+            NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.ORE_VEININESS), j, k, 0, 1.5
         );
         this.firstOrePlacementNoiseFactory = createNoiseSamplerFactory(
-            NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.ORE_VEIN_A), j, k, 0, 4.0
+            NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.ORE_VEIN_A), j, k, 0, 4.0
         );
         this.secondOrePlacementNoiseFactory = createNoiseSamplerFactory(
-            NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.ORE_VEIN_B), j, k, 0, 4.0
+            NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.ORE_VEIN_B), j, k, 0, 4.0
         );
-        this.oreGapNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.ORE_GAP);
+        this.oreGapNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.ORE_GAP);
         this.noodleNoiseFactory = createNoiseSamplerFactory(
-            NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.NOODLE), l, m, -1, 1.0
+            NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.NOODLE), m, n, -1, 1.0
         );
         this.noodleThicknessNoiseFactory = createNoiseSamplerFactory(
-            NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.NOODLE_THICKNESS), l, m, 0, 1.0
+            NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.NOODLE_THICKNESS), m, n, 0, 1.0
         );
         this.noodleRidgeFirstNoiseFactory = createNoiseSamplerFactory(
-            NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.NOODLE_RIDGE_A), l, m, 0, 2.6666666666666665
+            NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.NOODLE_RIDGE_A), m, n, 0, 2.6666666666666665
         );
         this.noodleRidgeSecondNoiseFactory = createNoiseSamplerFactory(
-            NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.NOODLE_RIDGE_B), l, m, 0, 2.6666666666666665
+            NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.NOODLE_RIDGE_B), m, n, 0, 2.6666666666666665
         );
-        this.jaggedNoise = NoiseParametersKeys.method_39173(noiseRegistry, randomDeriver, NoiseParametersKeys.JAGGED);
+        this.jaggedNoise = NoiseParametersKeys.method_39173(registry, randomDeriver, NoiseParametersKeys.JAGGED);
     }
 
     private static ChunkNoiseSampler.ValueSamplerFactory createNoiseSamplerFactory(
@@ -287,7 +275,7 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         }
 
         double hb = Math.max(Math.min(r, s), t);
-        hb = this.applySlides(hb, y / this.verticalNoiseResolution);
+        hb = this.applySlides(hb, y / this.config.method_39545());
         hb = lvt9.method_39338(x, y, z, hb);
         return MathHelper.clamp(hb, -64.0, 64.0);
     }
@@ -311,8 +299,8 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
      * Interpolates the noise at the top and bottom of the world.
      */
     private double applySlides(double noise, int y) {
-        int i = y - this.minY;
-        noise = this.config.topSlide().method_38414(noise, this.noiseSizeY - i);
+        int i = y - this.config.method_39548();
+        noise = this.config.topSlide().method_38414(noise, this.config.method_39547() - i);
         return this.config.bottomSlide().method_38414(noise, i);
     }
 
@@ -378,8 +366,8 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
     }
 
     protected int method_38383(int x, int z, TerrainNoisePoint point) {
-        for (int i = this.minY + this.noiseSizeY; i >= this.minY; i--) {
-            int j = i * this.verticalNoiseResolution;
+        for (int i = this.config.method_39548() + this.config.method_39547(); i >= this.config.method_39548(); i--) {
+            int j = i * this.config.method_39545();
             double d = -0.703125;
             double e = this.sampleNoiseColumn(x, j, z, point, -0.703125, true, false, class_6748.method_39336());
             if (e > 0.390625) {
@@ -408,8 +396,8 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
             this.aquiferLavaNoise,
             this.aquiferRandomDeriver,
             this,
-            minimumY * this.verticalNoiseResolution,
-            height * this.verticalNoiseResolution,
+            minimumY * this.config.method_39545(),
+            height * this.config.method_39545(),
             fluidLevelSampler
         );
     }
@@ -447,19 +435,12 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
     }
 
     public TerrainNoisePoint createTerrainNoisePoint(int x, int z, float continentalness, float weirdness, float erosion, class_6748 lvt6) {
-        VanillaTerrainParameters.NoisePoint noisePoint = this.terrainParameters.createNoisePoint(continentalness, erosion, weirdness);
-        float f = this.terrainParameters.getOffset(noisePoint);
-        float g = this.terrainParameters.getFactor(noisePoint);
-        float h = this.terrainParameters.getPeak(noisePoint);
-        TerrainNoisePoint terrainNoisePoint;
-        if (this.field_35592 && f > -0.033203125) {
-            double d = f * 2.0 + 0.16601562F;
-            double e = 1.25 - 6.25 / (g + 5.0F);
-            terrainNoisePoint = new TerrainNoisePoint(d, e, h);
-        } else {
-            terrainNoisePoint = new TerrainNoisePoint(f, g, h);
-        }
-
+        VanillaTerrainParameters vanillaTerrainParameters = this.config.terrainParameters();
+        VanillaTerrainParameters.NoisePoint noisePoint = vanillaTerrainParameters.createNoisePoint(continentalness, erosion, weirdness);
+        float f = vanillaTerrainParameters.getOffset(noisePoint);
+        float g = vanillaTerrainParameters.getFactor(noisePoint);
+        float h = vanillaTerrainParameters.getPeak(noisePoint);
+        TerrainNoisePoint terrainNoisePoint = new TerrainNoisePoint(f, g, h);
         return lvt6.method_39340(x, z, terrainNoisePoint);
     }
 
@@ -573,7 +554,7 @@ public class NoiseColumnSampler implements MultiNoiseUtil.MultiNoiseSampler {
         double i = sample(this.spaghetti2dNoise, x, y, z, e);
         double j = 0.083;
         double k = Math.abs(e * i) - 0.083 * h;
-        int l = this.minY;
+        int l = this.config.method_39548();
         int m = 8;
         double n = NoiseHelper.lerpFromProgress(this.spaghetti2dElevationNoise, x, 0.0, z, l, 8.0);
         double o = Math.abs(n - y / 8.0) - 1.0 * h;

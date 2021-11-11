@@ -3,14 +3,22 @@ package net.minecraft;
 import com.google.common.collect.Lists;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
+import net.minecraft.util.registry.BuiltinRegistries;
 import net.minecraft.world.ChunkRegion;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeCoords;
+import net.minecraft.world.biome.source.BiomeSupplier;
 import net.minecraft.world.biome.source.util.TerrainNoisePoint;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.chunk.Blender;
+import net.minecraft.world.gen.noise.NoiseParametersKeys;
+import net.minecraft.world.gen.random.Xoroshiro128PlusPlusRandom;
 import org.apache.commons.lang3.mutable.MutableDouble;
+import org.apache.commons.lang3.mutable.MutableObject;
 
 public class class_6748 {
     private static final class_6748 field_35501 = new class_6748(null, List.of(), List.of()) {
@@ -23,7 +31,15 @@ public class class_6748 {
         public double method_39338(int i, int j, int k, double d) {
             return d;
         }
+
+        @Override
+        public BiomeSupplier method_39563(BiomeSupplier biomeSupplier) {
+            return biomeSupplier;
+        }
     };
+    private static final DoublePerlinNoiseSampler field_35681 = DoublePerlinNoiseSampler.create(
+        new Xoroshiro128PlusPlusRandom(42L), BuiltinRegistries.NOISE_PARAMETERS.getOrThrow(NoiseParametersKeys.OFFSET)
+    );
     private static final int field_35502 = BiomeCoords.fromChunk(7) - 1;
     private static final int field_35503 = BiomeCoords.toChunk(field_35502 + 3);
     private static final int field_35504 = 2;
@@ -31,8 +47,8 @@ public class class_6748 {
     private static final double field_35506 = 10.0;
     private static final double field_35507 = 0.0;
     private final ChunkRegion field_35508;
-    private final List<Blender> field_35509;
-    private final List<Blender> field_35510;
+    private final List<class_6748.class_6782> field_35509;
+    private final List<class_6748.class_6782> field_35510;
 
     public static class_6748 method_39336() {
         return field_35501;
@@ -43,17 +59,20 @@ public class class_6748 {
             return field_35501;
         }
 
-        List<Blender> list = Lists.newArrayList();
-        List<Blender> list2 = Lists.newArrayList();
+        List<class_6748.class_6782> list = Lists.newArrayList();
+        List<class_6748.class_6782> list2 = Lists.newArrayList();
         ChunkPos chunkPos = chunkRegion.getCenterPos();
 
         for (int i = -field_35503; i <= field_35503; i++) {
             for (int j = -field_35503; j <= field_35503; j++) {
-                Blender blender = Blender.create(chunkRegion, chunkPos.x + i, chunkPos.z + j);
-                if (blender != Blender.NULL_BLENDER) {
-                    list.add(blender);
+                int k = chunkPos.x + i;
+                int l = chunkPos.z + j;
+                Blender blender = Blender.method_39570(chunkRegion, k, l);
+                if (blender != null) {
+                    class_6748.class_6782 record = new class_6748.class_6782(k, l, blender);
+                    list.add(record);
                     if (i >= -field_35505 && i <= field_35505 && j >= -field_35505 && j <= field_35505) {
-                        list2.add(blender);
+                        list2.add(record);
                     }
                 }
             }
@@ -62,39 +81,34 @@ public class class_6748 {
         return list.isEmpty() && list2.isEmpty() ? field_35501 : new class_6748(chunkRegion, list, list2);
     }
 
-    class_6748(ChunkRegion chunkRegion, List<Blender> list, List<Blender> list2) {
+    class_6748(ChunkRegion chunkRegion, List<class_6748.class_6782> list, List<class_6748.class_6782> list2) {
         this.field_35508 = chunkRegion;
         this.field_35509 = list;
         this.field_35510 = list2;
     }
 
     public TerrainNoisePoint method_39340(int i, int j, TerrainNoisePoint terrainNoisePoint) {
-        int k = ChunkSectionPos.getSectionCoord(i);
-        int l = ChunkSectionPos.getSectionCoord(j);
-        int m = BiomeCoords.fromBlock(i);
-        int n = BiomeCoords.fromBlock(j);
-        Blender blender = Blender.create(this.field_35508, k, l);
-        if (blender != Blender.NULL_BLENDER) {
-            double d = blender.method_39344(m, n);
-            if (d != Double.POSITIVE_INFINITY) {
-                return new TerrainNoisePoint(method_39337(d), 10.0, 0.0);
-            }
+        int k = BiomeCoords.fromBlock(i);
+        int l = BiomeCoords.fromBlock(j);
+        double d = this.method_39562(k, 0, l, Blender::method_39344);
+        if (d != Double.MAX_VALUE) {
+            return new TerrainNoisePoint(method_39337(d), 10.0, 0.0);
         }
 
         MutableDouble mutableDouble = new MutableDouble(0.0);
         MutableDouble mutableDouble2 = new MutableDouble(0.0);
         MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
 
-        for (Blender blender2 : this.field_35509) {
-            blender2.method_39351((kx, lx, d) -> {
-                double e = MathHelper.hypot(m - kx, n - lx);
+        for (class_6748.class_6782 record : this.field_35509) {
+            record.blendingData.method_39351(BiomeCoords.fromChunk(record.chunkX), BiomeCoords.fromChunk(record.chunkZ), (kx, lx, dx) -> {
+                double e = MathHelper.hypot(k - kx, l - lx);
                 if (!(e > field_35502)) {
                     if (e < mutableDouble3.doubleValue()) {
                         mutableDouble3.setValue(e);
                     }
 
                     double fx = 1.0 / (e * e * e * e);
-                    mutableDouble2.add(d * fx);
+                    mutableDouble2.add(dx * fx);
                     mutableDouble.add(fx);
                 }
             });
@@ -109,8 +123,8 @@ public class class_6748 {
         f = 3.0 * f * f - 2.0 * f * f * f;
         double g = MathHelper.lerp(f, method_39337(e), terrainNoisePoint.offset());
         double h = MathHelper.lerp(f, 10.0, terrainNoisePoint.factor());
-        double o = MathHelper.lerp(f, 0.0, terrainNoisePoint.peaks());
-        return new TerrainNoisePoint(g, h, o);
+        double m = MathHelper.lerp(f, 0.0, terrainNoisePoint.peaks());
+        return new TerrainNoisePoint(g, h, m);
     }
 
     private static double method_39337(double d) {
@@ -121,32 +135,27 @@ public class class_6748 {
     }
 
     public double method_39338(int i, int j, int k, double d) {
-        int l = ChunkSectionPos.getSectionCoord(i);
-        int m = ChunkSectionPos.getSectionCoord(k);
-        int n = BiomeCoords.fromBlock(i);
-        int o = j / 8;
-        int p = BiomeCoords.fromBlock(k);
-        Blender blender = Blender.create(this.field_35508, l, m);
-        if (blender != Blender.NULL_BLENDER) {
-            double e = blender.method_39345(n, o, p);
-            if (e != Double.POSITIVE_INFINITY) {
-                return e;
-            }
+        int l = BiomeCoords.fromBlock(i);
+        int m = j / 8;
+        int n = BiomeCoords.fromBlock(k);
+        double e = this.method_39562(l, m, n, Blender::method_39345);
+        if (e != Double.MAX_VALUE) {
+            return e;
         }
 
         MutableDouble mutableDouble = new MutableDouble(0.0);
         MutableDouble mutableDouble2 = new MutableDouble(0.0);
         MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
 
-        for (Blender blender2 : this.field_35510) {
-            blender2.method_39346(o - 2, o + 2, (lx, mx, nx, dx) -> {
-                double e = MathHelper.magnitude(n - lx, o - mx, p - nx);
-                if (!(e > 2.0)) {
-                    if (e < mutableDouble3.doubleValue()) {
-                        mutableDouble3.setValue(e);
+        for (class_6748.class_6782 record : this.field_35510) {
+            record.blendingData.method_39346(BiomeCoords.fromChunk(record.chunkX), BiomeCoords.fromChunk(record.chunkZ), m - 2, m + 2, (lx, mx, nx, dx) -> {
+                double ex = MathHelper.magnitude(l - lx, m - mx, n - nx);
+                if (!(ex > 2.0)) {
+                    if (ex < mutableDouble3.doubleValue()) {
+                        mutableDouble3.setValue(ex);
                     }
 
-                    double f = 1.0 / (e * e * e * e);
+                    double f = 1.0 / (ex * ex * ex * ex);
                     mutableDouble2.add(dx * f);
                     mutableDouble.add(f);
                 }
@@ -160,6 +169,84 @@ public class class_6748 {
         double f = mutableDouble2.doubleValue() / mutableDouble.doubleValue();
         double g = MathHelper.clamp(mutableDouble3.doubleValue() / 3.0, 0.0, 1.0);
         return MathHelper.lerp(g, f, d);
+    }
+
+    private double method_39562(int i, int j, int k, class_6748.class_6781 lvt4) {
+        int l = BiomeCoords.toChunk(i);
+        int m = BiomeCoords.toChunk(k);
+        boolean bl = (i & 3) == 0;
+        boolean bl2 = (k & 3) == 0;
+        double d = this.method_39565(lvt4, l, m, i, j, k);
+        if (d == Double.MAX_VALUE) {
+            if (bl && bl2) {
+                d = this.method_39565(lvt4, l - 1, m - 1, i, j, k);
+            }
+
+            if (d == Double.MAX_VALUE) {
+                if (bl) {
+                    d = this.method_39565(lvt4, l - 1, m, i, j, k);
+                }
+
+                if (d == Double.MAX_VALUE && bl2) {
+                    d = this.method_39565(lvt4, l, m - 1, i, j, k);
+                }
+            }
+        }
+
+        return d;
+    }
+
+    private double method_39565(class_6748.class_6781 lvt1, int i, int j, int k, int l, int m) {
+        Blender blender = Blender.method_39570(this.field_35508, i, j);
+        return blender != null ? lvt1.get(blender, k - BiomeCoords.fromChunk(i), l, m - BiomeCoords.fromChunk(j)) : Double.MAX_VALUE;
+    }
+
+    public BiomeSupplier method_39563(BiomeSupplier biomeSupplier) {
+        return (i, j, k, multiNoiseSampler) -> {
+            Biome biome = this.method_39561(i, j, k);
+            return biome == null ? biomeSupplier.getBiome(i, j, k, multiNoiseSampler) : biome;
+        };
+    }
+
+    @Nullable
+    private Biome method_39561(int i, int j, int k) {
+        double d = i + field_35681.sample(i, 0.0, k) * 12.0;
+        double e = k + field_35681.sample(k, i, 0.0) * 12.0;
+        MutableDouble mutableDouble = new MutableDouble(Double.POSITIVE_INFINITY);
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+        MutableObject<ChunkPos> mutableObject = new MutableObject<>();
+
+        for (class_6748.class_6782 record : this.field_35509) {
+            record.blendingData.method_39351(BiomeCoords.fromChunk(record.chunkX), BiomeCoords.fromChunk(record.chunkZ), (ix, jx, f) -> {
+                double g = MathHelper.hypot(d - ix, e - jx);
+                if (!(g > field_35502)) {
+                    if (g < mutableDouble.doubleValue()) {
+                        mutableObject.setValue(new ChunkPos(record.chunkX, record.chunkZ));
+                        mutable.set(ix, BiomeCoords.fromBlock(MathHelper.floor(f)), jx);
+                        mutableDouble.setValue(g);
+                    }
+                }
+            });
+        }
+
+        if (mutableDouble.doubleValue() == Double.POSITIVE_INFINITY) {
+            return null;
+        }
+
+        double f = MathHelper.clamp(mutableDouble.doubleValue() / (field_35502 + 1), 0.0, 1.0);
+        if (f > 0.5) {
+            return null;
+        }
+
+        Chunk chunk = this.field_35508.getChunk(mutableObject.getValue().x, mutableObject.getValue().z);
+        return chunk.getBiomeForNoiseGen(Math.min(mutable.getX() & 3, 3), mutable.getY(), Math.min(mutable.getZ() & 3, 3));
+    }
+
+    interface class_6781 {
+        double get(Blender blender, int i, int j, int k);
+    }
+
+    record class_6782(int chunkX, int chunkZ, Blender blendingData) {
     }
 }
 

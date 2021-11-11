@@ -5,24 +5,24 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.class_6622;
-import net.minecraft.class_6626;
 import net.minecraft.structure.OceanRuinGenerator;
+import net.minecraft.structure.StructurePiecesCollector;
+import net.minecraft.structure.StructurePiecesGenerator;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 
 public class OceanRuinFeature extends StructureFeature<OceanRuinFeatureConfig> {
-    public OceanRuinFeature(Codec<OceanRuinFeatureConfig> codec) {
-        super(codec, OceanRuinFeature::method_38700);
+    public OceanRuinFeature(Codec<OceanRuinFeatureConfig> configCodec) {
+        super(configCodec, OceanRuinFeature::addPieces);
     }
 
-    private static void method_38700(class_6626 structurePiecesHolder, OceanRuinFeatureConfig oceanRuinFeatureConfig, class_6622.class_6623 record) {
-        if (record.method_38707(Heightmap.Type.OCEAN_FLOOR_WG)) {
-            BlockPos blockPos = new BlockPos(record.chunkPos().getStartX(), 90, record.chunkPos().getStartZ());
-            BlockRotation blockRotation = BlockRotation.random(record.random());
-            OceanRuinGenerator.addPieces(record.structureManager(), blockPos, blockRotation, structurePiecesHolder, record.random(), oceanRuinFeatureConfig);
+    private static void addPieces(StructurePiecesCollector collector, OceanRuinFeatureConfig config, StructurePiecesGenerator.Context context) {
+        if (context.isBiomeValid(Heightmap.Type.OCEAN_FLOOR_WG)) {
+            BlockPos blockPos = new BlockPos(context.chunkPos().getStartX(), 90, context.chunkPos().getStartZ());
+            BlockRotation blockRotation = BlockRotation.random(context.random());
+            OceanRuinGenerator.addPieces(context.structureManager(), blockPos, blockRotation, collector, context.random(), config);
         }
     }
 

@@ -275,10 +275,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     int q = (o - k + 16) * 32 + p - i + 16;
                     double r = this.field_20794[q] * 0.5;
                     double s = this.field_20795[q] * 0.5;
-                    int t = world.getTopY(Heightmap.Type.MOTION_BLOCKING, p, o);
-                    mutable.set(p, t, o);
+                    mutable.set(p, e, o);
                     Biome biome = world.getBiome(mutable);
                     if (biome.getPrecipitation() != Biome.Precipitation.NONE) {
+                        int t = world.getTopY(Heightmap.Type.MOTION_BLOCKING, p, o);
                         int u = j - l;
                         int v = j + l;
                         if (u < t) {
@@ -1134,7 +1134,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         profiler.swap("light_update_queue");
         this.world.runQueuedChunkUpdates();
         profiler.swap("light_updates");
-        boolean bl = this.world.method_38743();
+        boolean bl = this.world.hasNoChunkUpdaters();
         this.world.getChunkManager().getLightingProvider().doLightUpdates(Integer.MAX_VALUE, bl, true);
         Vec3d vec3d = camera.getPos();
         double d = vec3d.getX();
@@ -2928,7 +2928,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     .playSound(
                         pos,
                         SoundEvents.ENTITY_ZOMBIE_VILLAGER_CONVERTED,
-                        SoundCategory.NEUTRAL,
+                        SoundCategory.HOSTILE,
                         2.0F,
                         (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
                         false
@@ -2969,7 +2969,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     .playSound(
                         pos,
                         SoundEvents.ENTITY_ZOMBIE_CONVERTED_TO_DROWNED,
-                        SoundCategory.NEUTRAL,
+                        SoundCategory.HOSTILE,
                         2.0F,
                         (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
                         false
@@ -2980,7 +2980,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     .playSound(
                         pos,
                         SoundEvents.ENTITY_HUSK_CONVERTED_TO_ZOMBIE,
-                        SoundCategory.NEUTRAL,
+                        SoundCategory.HOSTILE,
                         2.0F,
                         (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
                         false
@@ -3026,7 +3026,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     .playSound(
                         pos,
                         SoundEvents.ENTITY_SKELETON_CONVERTED_TO_STRAY,
-                        SoundCategory.NEUTRAL,
+                        SoundCategory.HOSTILE,
                         2.0F,
                         (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
                         false

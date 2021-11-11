@@ -4,12 +4,12 @@ import com.mojang.serialization.Codec;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
-import net.minecraft.class_6622;
-import net.minecraft.class_6626;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.structure.MineshaftGenerator;
+import net.minecraft.structure.StructurePiecesCollector;
+import net.minecraft.structure.StructurePiecesGenerator;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -19,50 +19,52 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.random.AtomicSimpleRandom;
 import net.minecraft.world.gen.random.ChunkRandom;
 
 public class MineshaftFeature extends StructureFeature<MineshaftFeatureConfig> {
-    public MineshaftFeature(Codec<MineshaftFeatureConfig> codec) {
-        super(codec, MineshaftFeature::method_38678);
+    public MineshaftFeature(Codec<MineshaftFeatureConfig> configCodec) {
+        super(configCodec, MineshaftFeature::addPieces);
     }
 
     protected boolean shouldStartAt(
         ChunkGenerator chunkGenerator,
         BiomeSource biomeSource,
         long l,
-        ChunkRandom chunkRandom,
         ChunkPos chunkPos,
-        ChunkPos chunkPos2,
         MineshaftFeatureConfig mineshaftFeatureConfig,
         HeightLimitView heightLimitView
     ) {
+        ChunkRandom chunkRandom = new ChunkRandom(new AtomicSimpleRandom(0L));
         chunkRandom.setCarverSeed(l, chunkPos.x, chunkPos.z);
         double d = mineshaftFeatureConfig.probability;
         return chunkRandom.nextDouble() < d;
     }
 
-    private static void method_38678(class_6626 structurePiecesHolder, MineshaftFeatureConfig mineshaftFeatureConfig, class_6622.class_6623 record) {
-        if (record.validBiome()
+    private static void addPieces(StructurePiecesCollector collector, MineshaftFeatureConfig config, StructurePiecesGenerator.Context context) {
+        if (context.biomeLimit()
             .test(
-                record.chunkGenerator()
+                context.chunkGenerator()
                     .getBiomeForNoiseGen(
-                        BiomeCoords.fromBlock(record.chunkPos().getCenterX()), BiomeCoords.fromBlock(50), BiomeCoords.fromBlock(record.chunkPos().getCenterZ())
+                        BiomeCoords.fromBlock(context.chunkPos().getCenterX()),
+                        BiomeCoords.fromBlock(50),
+                        BiomeCoords.fromBlock(context.chunkPos().getCenterZ())
                     )
             )) {
             MineshaftGenerator.MineshaftRoom mineshaftRoom = new MineshaftGenerator.MineshaftRoom(
-                0, record.random(), record.chunkPos().getOffsetX(2), record.chunkPos().getOffsetZ(2), mineshaftFeatureConfig.type
+                0, context.random(), context.chunkPos().getOffsetX(2), context.chunkPos().getOffsetZ(2), config.type
             );
-            structurePiecesHolder.addPiece(mineshaftRoom);
-            mineshaftRoom.fillOpenings(mineshaftRoom, structurePiecesHolder, record.random());
-            int i = record.chunkGenerator().getSeaLevel();
-            if (mineshaftFeatureConfig.type == MineshaftFeature.Type.MESA) {
-                BlockPos blockPos = structurePiecesHolder.method_38721().getCenter();
-                int j = record.chunkGenerator().getHeight(blockPos.getX(), blockPos.getZ(), Heightmap.Type.WORLD_SURFACE_WG, record.heightAccessor());
-                int k = j <= i ? i : MathHelper.nextBetween(record.random(), i, j);
+            collector.addPiece(mineshaftRoom);
+            mineshaftRoom.fillOpenings(mineshaftRoom, collector, context.random());
+            int i = context.chunkGenerator().getSeaLevel();
+            if (config.type == MineshaftFeature.Type.MESA) {
+                BlockPos blockPos = collector.getBoundingBox().getCenter();
+                int j = context.chunkGenerator().getHeight(blockPos.getX(), blockPos.getZ(), Heightmap.Type.WORLD_SURFACE_WG, context.world());
+                int k = j <= i ? i : MathHelper.nextBetween(context.random(), i, j);
                 int l = k - blockPos.getY();
-                structurePiecesHolder.method_38715(l);
+                collector.shift(l);
             } else {
-                structurePiecesHolder.method_38716(i, record.chunkGenerator().getMinimumY(), record.random(), 10);
+                collector.shiftInto(i, context.chunkGenerator().getMinimumY(), context.random(), 10);
             }
         }
     }

@@ -1,26 +1,28 @@
 package net.minecraft.client.world;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
+import java.util.Arrays;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.ToIntFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4700$class_6598;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BiomeColorCache {
-    private static final int field_32164 = 256;
+    private static final int MAX_ENTRY_SIZE = 256;
     private final ThreadLocal<BiomeColorCache.Last> last = ThreadLocal.withInitial(BiomeColorCache.Last::new);
-    private final Long2ObjectLinkedOpenHashMap<class_4700$class_6598> colors = new Long2ObjectLinkedOpenHashMap<>(256, 0.25F);
+    private final Long2ObjectLinkedOpenHashMap<BiomeColorCache.Colors> colors = new Long2ObjectLinkedOpenHashMap<>(256, 0.25F);
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
-    private final ToIntFunction<BlockPos> field_34795;
+    private final ToIntFunction<BlockPos> colorFactory;
 
-    public BiomeColorCache(ToIntFunction<BlockPos> toIntFunction) {
-        this.field_34795 = toIntFunction;
+    public BiomeColorCache(ToIntFunction<BlockPos> colorFactory) {
+        this.colorFactory = colorFactory;
     }
 
     public int getBiomeColor(BlockPos pos) {
@@ -33,7 +35,7 @@ public class BiomeColorCache {
             last.colors = this.getColorArray(i, j);
         }
 
-        int[] is = last.colors.method_38528(pos.getY());
+        int[] is = last.colors.get(pos.getY());
         int k = pos.getX() & 15;
         int l = pos.getZ() & 15;
         int m = l << 4 | k;
@@ -42,7 +44,7 @@ public class BiomeColorCache {
             return n;
         }
 
-        int o = this.field_34795.applyAsInt(pos);
+        int o = this.colorFactory.applyAsInt(pos);
         is[m] = o;
         return o;
     }
@@ -71,14 +73,14 @@ public class BiomeColorCache {
         }
     }
 
-    private class_4700$class_6598 getColorArray(int chunkX, int chunkZ) {
+    private BiomeColorCache.Colors getColorArray(int chunkX, int chunkZ) {
         long l = ChunkPos.toLong(chunkX, chunkZ);
         this.lock.readLock().lock();
 
         try {
-            class_4700$class_6598 lvt5 = this.colors.get(l);
-            if (lvt5 != null) {
-                return lvt5;
+            BiomeColorCache.Colors colors = this.colors.get(l);
+            if (colors != null) {
+                return colors;
             }
         } finally {
             this.lock.readLock().unlock();
@@ -87,20 +89,54 @@ public class BiomeColorCache {
         this.lock.writeLock().lock();
 
         try {
-            class_4700$class_6598 lvt5 = this.colors.get(l);
-            if (lvt5 != null) {
-                return lvt5;
+            BiomeColorCache.Colors colors2 = this.colors.get(l);
+            if (colors2 != null) {
+                return colors2;
             }
 
-            class_4700$class_6598 lvt6 = new class_4700$class_6598();
+            BiomeColorCache.Colors colors3 = new BiomeColorCache.Colors();
             if (this.colors.size() >= 256) {
                 this.colors.removeFirst();
             }
 
-            this.colors.put(l, lvt6);
-            return lvt6;
+            this.colors.put(l, colors3);
+            return colors3;
         } finally {
             this.lock.writeLock().unlock();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Colors {
+        private final Int2ObjectArrayMap<int[]> colors = new Int2ObjectArrayMap<>(16);
+        private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+        private static final int XZ_COLORS_SIZE = MathHelper.square(16);
+
+        public int[] get(int y) {
+            this.lock.readLock().lock();
+
+            try {
+                int[] is = this.colors.get(y);
+                if (is != null) {
+                    return is;
+                }
+            } finally {
+                this.lock.readLock().unlock();
+            }
+
+            this.lock.writeLock().lock();
+
+            try {
+                return this.colors.computeIfAbsent(y, yx -> this.createDefault());
+            } finally {
+                this.lock.writeLock().unlock();
+            }
+        }
+
+        private int[] createDefault() {
+            int[] is = new int[XZ_COLORS_SIZE];
+            Arrays.fill(is, -1);
+            return is;
         }
     }
 
@@ -109,7 +145,7 @@ public class BiomeColorCache {
         public int x = Integer.MIN_VALUE;
         public int z = Integer.MIN_VALUE;
         @Nullable
-        class_4700$class_6598 colors;
+        BiomeColorCache.Colors colors;
 
         private Last() {
         }

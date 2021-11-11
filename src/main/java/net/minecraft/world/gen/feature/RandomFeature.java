@@ -26,7 +26,7 @@ public class RandomFeature extends Feature<RandomFeatureConfig> {
             }
         }
 
-        return randomFeatureConfig.defaultFeature.get().generate(structureWorldAccess, chunkGenerator, random, blockPos);
+        return randomFeatureConfig.defaultFeature.get().generateUnregistered(structureWorldAccess, chunkGenerator, random, blockPos);
     }
 }
 

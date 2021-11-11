@@ -7,13 +7,13 @@ import java.util.stream.Stream;
 import net.minecraft.util.dynamic.Codecs;
 
 public class SimpleRandomFeatureConfig implements FeatureConfig {
-    public static final Codec<SimpleRandomFeatureConfig> CODEC = Codecs.nonEmptyList(ConfiguredFeature.field_26756)
+    public static final Codec<SimpleRandomFeatureConfig> CODEC = Codecs.nonEmptyList(PlacedFeature.LIST_CODEC)
         .fieldOf("features")
         .xmap(SimpleRandomFeatureConfig::new, simpleRandomFeatureConfig -> simpleRandomFeatureConfig.features)
         .codec();
-    public final List<Supplier<ConfiguredFeature<?, ?>>> features;
+    public final List<Supplier<PlacedFeature>> features;
 
-    public SimpleRandomFeatureConfig(List<Supplier<ConfiguredFeature<?, ?>>> features) {
+    public SimpleRandomFeatureConfig(List<Supplier<PlacedFeature>> features) {
         this.features = features;
     }
 

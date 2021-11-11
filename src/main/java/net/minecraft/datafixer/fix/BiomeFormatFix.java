@@ -23,11 +23,15 @@ public class BiomeFormatFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "Leaves fix", type, typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), dynamic -> {
                 Optional<IntStream> optional = dynamic.get("Biomes").asIntStreamOpt().result();
-                if (!optional.isPresent()) {
+                if (optional.isEmpty()) {
                     return dynamic;
                 }
 
                 int[] is = optional.get().toArray();
+                if (is.length != 256) {
+                    return dynamic;
+                }
+
                 int[] js = new int[1024];
 
                 for (int i = 0; i < 4; i++) {
@@ -35,7 +39,7 @@ public class BiomeFormatFix extends DataFix {
                         int k = (j << 2) + 2;
                         int l = (i << 2) + 2;
                         int m = l << 4 | k;
-                        js[i << 2 | j] = m < is.length ? is[m] : -1;
+                        js[i << 2 | j] = is[m];
                     }
                 }
 

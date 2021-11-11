@@ -1,34 +1,34 @@
 package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Material;
+import net.minecraft.tag.BlockTags;
+import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.feature.util.FeatureContext;
+import net.minecraft.world.gen.stateprovider.BlockStateProvider;
 
-public class LakeFeature extends Feature<SingleStateFeatureConfig> {
+@Deprecated
+public class LakeFeature extends Feature<LakeFeature.Config> {
     private static final BlockState CAVE_AIR = Blocks.CAVE_AIR.getDefaultState();
 
-    public LakeFeature(Codec<SingleStateFeatureConfig> codec) {
+    public LakeFeature(Codec<LakeFeature.Config> codec) {
         super(codec);
     }
 
     @Override
-    public boolean generate(FeatureContext<SingleStateFeatureConfig> context) {
+    public boolean generate(FeatureContext<LakeFeature.Config> context) {
         BlockPos blockPos = context.getOrigin();
         StructureWorldAccess structureWorldAccess = context.getWorld();
         Random random = context.getRandom();
-        SingleStateFeatureConfig singleStateFeatureConfig = context.getConfig();
-
-        while (blockPos.getY() > structureWorldAccess.getBottomY() + 5 && structureWorldAccess.isAir(blockPos)) {
-            blockPos = blockPos.down();
-        }
-
+        LakeFeature.Config config = context.getConfig();
         if (blockPos.getY() <= structureWorldAccess.getBottomY() + 4) {
             return false;
         }
@@ -64,6 +64,8 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
             }
         }
 
+        BlockState blockState = config.fluid().getBlockState(random, blockPos);
+
         for (int s = 0; s < 16; s++) {
             for (int t = 0; t < 16; t++) {
                 for (int u = 0; u < 8; u++) {
@@ -82,7 +84,7 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                             return false;
                         }
 
-                        if (u < 4 && !material.isSolid() && structureWorldAccess.getBlockState(blockPos.add(s, u, t)) != singleStateFeatureConfig.state) {
+                        if (u < 4 && !material.isSolid() && structureWorldAccess.getBlockState(blockPos.add(s, u, t)) != blockState) {
                             return false;
                         }
                     }
@@ -95,30 +97,74 @@ public class LakeFeature extends Feature<SingleStateFeatureConfig> {
                 for (int x = 0; x < 8; x++) {
                     if (bls[(v * 16 + w) * 8 + x]) {
                         BlockPos blockPos2 = blockPos.add(v, x, w);
-                        boolean bl2 = x >= 4;
-                        structureWorldAccess.setBlockState(blockPos2, bl2 ? CAVE_AIR : singleStateFeatureConfig.state, Block.NOTIFY_LISTENERS);
-                        if (bl2) {
-                            structureWorldAccess.createAndScheduleBlockTick(blockPos2, CAVE_AIR.getBlock(), 0);
-                            this.markBlocksAboveForPostProcessing(structureWorldAccess, blockPos2);
+                        if (this.canReplace(structureWorldAccess.getBlockState(blockPos2))) {
+                            boolean bl2 = x >= 4;
+                            structureWorldAccess.setBlockState(blockPos2, bl2 ? CAVE_AIR : blockState, Block.NOTIFY_LISTENERS);
+                            if (bl2) {
+                                structureWorldAccess.createAndScheduleBlockTick(blockPos2, CAVE_AIR.getBlock(), 0);
+                                this.markBlocksAboveForPostProcessing(structureWorldAccess, blockPos2);
+                            }
                         }
                     }
                 }
             }
         }
 
-        if (singleStateFeatureConfig.state.getMaterial() == Material.WATER) {
+        BlockState blockState2 = config.barrier().getBlockState(random, blockPos);
+        if (!blockState2.isAir()) {
             for (int y = 0; y < 16; y++) {
                 for (int z = 0; z < 16; z++) {
-                    int ab = 4;
-                    BlockPos blockPos3 = blockPos.add(y, 4, z);
-                    if (structureWorldAccess.getBiome(blockPos3).canSetIce(structureWorldAccess, blockPos3, false)) {
-                        structureWorldAccess.setBlockState(blockPos3, Blocks.ICE.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    for (int ab = 0; ab < 8; ab++) {
+                        boolean bl3 = !bls[(y * 16 + z) * 8 + ab]
+                            && (
+                                y < 15 && bls[((y + 1) * 16 + z) * 8 + ab]
+                                    || y > 0 && bls[((y - 1) * 16 + z) * 8 + ab]
+                                    || z < 15 && bls[(y * 16 + z + 1) * 8 + ab]
+                                    || z > 0 && bls[(y * 16 + (z - 1)) * 8 + ab]
+                                    || ab < 7 && bls[(y * 16 + z) * 8 + ab + 1]
+                                    || ab > 0 && bls[(y * 16 + z) * 8 + (ab - 1)]
+                            );
+                        if (bl3 && (ab < 4 || random.nextInt(2) != 0)) {
+                            BlockState blockState3 = structureWorldAccess.getBlockState(blockPos.add(y, ab, z));
+                            if (blockState3.getMaterial().isSolid() && !blockState3.isIn(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
+                                BlockPos blockPos3 = blockPos.add(y, ab, z);
+                                structureWorldAccess.setBlockState(blockPos3, blockState2, Block.NOTIFY_LISTENERS);
+                                this.markBlocksAboveForPostProcessing(structureWorldAccess, blockPos3);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (blockState.getFluidState().isIn(FluidTags.WATER)) {
+            for (int bb = 0; bb < 16; bb++) {
+                for (int cb = 0; cb < 16; cb++) {
+                    int db = 4;
+                    BlockPos blockPos4 = blockPos.add(bb, 4, cb);
+                    if (structureWorldAccess.getBiome(blockPos4).canSetIce(structureWorldAccess, blockPos4, false)
+                        && this.canReplace(structureWorldAccess.getBlockState(blockPos4))) {
+                        structureWorldAccess.setBlockState(blockPos4, Blocks.ICE.getDefaultState(), Block.NOTIFY_LISTENERS);
                     }
                 }
             }
         }
 
         return true;
+    }
+
+    private boolean canReplace(BlockState state) {
+        return !state.isIn(BlockTags.FEATURES_CANNOT_REPLACE);
+    }
+
+    public record Config(BlockStateProvider fluid, BlockStateProvider barrier) implements FeatureConfig {
+        public static final Codec<LakeFeature.Config> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    BlockStateProvider.TYPE_CODEC.fieldOf("fluid").forGetter(LakeFeature.Config::fluid),
+                    BlockStateProvider.TYPE_CODEC.fieldOf("barrier").forGetter(LakeFeature.Config::barrier)
+                )
+                .apply(instance, LakeFeature.Config::new)
+        );
     }
 }
 

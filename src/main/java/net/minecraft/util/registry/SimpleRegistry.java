@@ -36,20 +36,19 @@ import org.apache.logging.log4j.Logger;
 public class SimpleRegistry<T> extends MutableRegistry<T> {
     protected static final Logger LOGGER = LogManager.getLogger();
     private final ObjectList<T> rawIdToEntry = new ObjectArrayList<>(256);
-    private final Object2IntMap<T> entryToRawId = new Object2IntOpenCustomHashMap<>(Util.identityHashStrategy());
-    private final BiMap<Identifier, T> idToEntry;
-    private final BiMap<RegistryKey<T>, T> keyToEntry;
-    private final Map<T, Lifecycle> entryToLifecycle;
+    private final Object2IntMap<T> entryToRawId = Util.make(
+        new Object2IntOpenCustomHashMap<>(Util.identityHashStrategy()), object2IntOpenCustomHashMap -> object2IntOpenCustomHashMap.defaultReturnValue(-1)
+    );
+    private final BiMap<Identifier, T> idToEntry = HashBiMap.create();
+    private final BiMap<RegistryKey<T>, T> keyToEntry = HashBiMap.create();
+    private final Map<T, Lifecycle> entryToLifecycle = Maps.newIdentityHashMap();
     private Lifecycle lifecycle;
+    @Nullable
     protected Object[] randomEntries;
     private int nextId;
 
     public SimpleRegistry(RegistryKey<? extends Registry<T>> registryKey, Lifecycle lifecycle) {
         super(registryKey, lifecycle);
-        this.entryToRawId.defaultReturnValue(-1);
-        this.idToEntry = HashBiMap.create();
-        this.keyToEntry = HashBiMap.create();
-        this.entryToLifecycle = Maps.newIdentityHashMap();
         this.lifecycle = lifecycle;
     }
 
@@ -61,9 +60,9 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
                     Identifier.CODEC
                         .xmap(RegistryKey.createKeyFactory(key), RegistryKey::getValue)
                         .fieldOf("name")
-                        .forGetter(registryManagerEntry -> registryManagerEntry.key),
-                    Codec.INT.fieldOf("id").forGetter(registryManagerEntry -> registryManagerEntry.rawId),
-                    entryCodec.forGetter(registryManagerEntry -> registryManagerEntry.entry)
+                        .forGetter(SimpleRegistry.RegistryManagerEntry::key),
+                    Codec.INT.fieldOf("id").forGetter(SimpleRegistry.RegistryManagerEntry::rawId),
+                    entryCodec.forGetter(SimpleRegistry.RegistryManagerEntry::entry)
                 )
                 .apply(instance, SimpleRegistry.RegistryManagerEntry::new)
         );
@@ -204,7 +203,7 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
                 return null;
             }
 
-            this.randomEntries = collection.toArray(new Object[collection.size()]);
+            this.randomEntries = collection.toArray(Object[]::new);
         }
 
         return Util.getRandom((T[])this.randomEntries, random);
@@ -225,7 +224,7 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
             SimpleRegistry<T> simpleRegistry = new SimpleRegistry<>(key, lifecycle);
 
             for (SimpleRegistry.RegistryManagerEntry<T> registryManagerEntry : list) {
-                simpleRegistry.set(registryManagerEntry.rawId, registryManagerEntry.key, registryManagerEntry.entry, lifecycle);
+                simpleRegistry.set(registryManagerEntry.rawId(), registryManagerEntry.key(), registryManagerEntry.entry(), lifecycle);
             }
 
             return simpleRegistry;
@@ -252,16 +251,7 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
         }, simpleRegistry -> ImmutableMap.copyOf(simpleRegistry.keyToEntry));
     }
 
-    public static class RegistryManagerEntry<T> {
-        public final RegistryKey<T> key;
-        public final int rawId;
-        public final T entry;
-
-        public RegistryManagerEntry(RegistryKey<T> key, int rawId, T entry) {
-            this.key = key;
-            this.rawId = rawId;
-            this.entry = entry;
-        }
+    record RegistryManagerEntry<T>(RegistryKey<T> key, int rawId, T entry) {
     }
 }
 

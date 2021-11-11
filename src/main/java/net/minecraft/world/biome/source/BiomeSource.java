@@ -7,9 +7,11 @@ import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -27,13 +29,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
-import net.minecraft.world.gen.feature.ConfiguredFeature;
+import net.minecraft.world.gen.feature.PlacedFeature;
 import org.apache.commons.lang3.mutable.MutableInt;
 
-public abstract class BiomeSource {
-    public static final Codec<BiomeSource> CODEC = Registry.BIOME_SOURCE.dispatchStable(BiomeSource::getCodec, Function.identity());
+public abstract class BiomeSource implements BiomeSupplier {
+    public static final Codec<BiomeSource> CODEC = Registry.BIOME_SOURCE.method_39673().dispatchStable(BiomeSource::getCodec, Function.identity());
     private final List<Biome> biomes;
-    private final ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> field_34469;
+    private final List<List<PlacedFeature>> field_34469;
 
     protected BiomeSource(Stream<Supplier<Biome>> stream) {
         this(stream.map(Supplier::get).distinct().collect(ImmutableList.toImmutableList()));
@@ -41,10 +43,14 @@ public abstract class BiomeSource {
 
     protected BiomeSource(List<Biome> list) {
         this.biomes = list;
-        Object2IntMap<ConfiguredFeature<?, ?>> object2IntMap = new Object2IntOpenHashMap<>();
+        this.field_34469 = this.method_39525(list, true);
+    }
+
+    private List<List<PlacedFeature>> method_39525(List<Biome> list, boolean bl) {
+        Object2IntMap<PlacedFeature> object2IntMap = new Object2IntOpenHashMap<>();
         MutableInt mutableInt = new MutableInt(0);
 
-        record class_6543(int featureIndex, int step, ConfiguredFeature<?, ?> feature) {
+        record class_6543(int featureIndex, int step, PlacedFeature feature) {
         }
 
         Comparator<class_6543> comparator = Comparator.comparingInt(class_6543::step).thenComparingInt(class_6543::featureIndex);
@@ -53,13 +59,13 @@ public abstract class BiomeSource {
 
         for (Biome biome : list) {
             List<class_6543> list2 = Lists.newArrayList();
-            List<List<Supplier<ConfiguredFeature<?, ?>>>> list3 = biome.getGenerationSettings().getFeatures();
+            List<List<Supplier<PlacedFeature>>> list3 = biome.getGenerationSettings().getFeatures();
             i = Math.max(i, list3.size());
 
             for (int j = 0; j < list3.size(); j++) {
-                for (Supplier<ConfiguredFeature<?, ?>> supplier : list3.get(j)) {
-                    ConfiguredFeature<?, ?> configuredFeature = supplier.get();
-                    list2.add(new class_6543(object2IntMap.computeIfAbsent(configuredFeature, object -> mutableInt.getAndIncrement()), j, configuredFeature));
+                for (Supplier<PlacedFeature> supplier : list3.get(j)) {
+                    PlacedFeature placedFeature = supplier.get();
+                    list2.add(new class_6543(object2IntMap.computeIfAbsent(placedFeature, object -> mutableInt.getAndIncrement()), j, placedFeature));
                 }
             }
 
@@ -81,22 +87,44 @@ public abstract class BiomeSource {
             }
 
             if (!set2.contains(record) && TopologicalSorts.sort(map, set2, set3, list4::add, record)) {
-                Collections.reverse(list4);
-                throw new IllegalStateException(
-                    "Feature order cycle found: " + list4.stream().filter(set3::contains).map(Object::toString).collect(Collectors.joining(", "))
-                );
+                if (!bl) {
+                    throw new IllegalStateException("Feature order cycle found");
+                }
+
+                List<Biome> list5 = new ArrayList<>(list);
+
+                int l;
+                do {
+                    l = list5.size();
+                    ListIterator<Biome> listIterator = list5.listIterator();
+
+                    while (listIterator.hasNext()) {
+                        Biome biome2 = listIterator.next();
+                        listIterator.remove();
+
+                        try {
+                            this.method_39525(list5, false);
+                        } catch (IllegalStateException illegalStateException) {
+                            continue;
+                        }
+
+                        listIterator.add(biome2);
+                    }
+                } while (l != list5.size());
+
+                throw new IllegalStateException("Feature order cycle found, involved biomes: " + list5);
             }
         }
 
         Collections.reverse(list4);
-        Builder<ImmutableList<ConfiguredFeature<?, ?>>> builder = ImmutableList.builder();
+        Builder<List<PlacedFeature>> builder = ImmutableList.builder();
 
-        for (int l = 0; l < i; l++) {
-            int m = l;
-            builder.add(list4.stream().filter(record -> record.step() == m).map(class_6543::feature).collect(ImmutableList.toImmutableList()));
+        for (int m = 0; m < i; m++) {
+            int n = m;
+            builder.add(list4.stream().filter(record -> record.step() == n).map(class_6543::feature).collect(Collectors.toList()));
         }
 
-        this.field_34469 = builder.build();
+        return builder.build();
     }
 
     protected abstract Codec<? extends BiomeSource> getCodec();
@@ -184,12 +212,13 @@ public abstract class BiomeSource {
         return blockPos;
     }
 
-    public abstract Biome getBiome(int x, int y, int z, MultiNoiseUtil.MultiNoiseSampler noiseSampler);
+    @Override
+    public abstract Biome getBiome(int x, int y, int z, MultiNoiseUtil.MultiNoiseSampler noise);
 
     public void addDebugInfo(List<String> info, BlockPos pos, MultiNoiseUtil.MultiNoiseSampler noiseSampler) {
     }
 
-    public ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> method_38115() {
+    public List<List<PlacedFeature>> method_38115() {
         return this.field_34469;
     }
 

@@ -97,7 +97,7 @@ public class TestServer extends MinecraftServer {
                     false,
                     GeneratorOptions.getRegistryWithReplacedOverworldGenerator(
                         dimensionTypeRegistry,
-                        DimensionType.createDefaultDimensionOptions(registryManager, 0L),
+                        DimensionType.method_39540(registryManager, 0L),
                         new FlatChunkGenerator(FlatChunkGeneratorConfig.getDefaultConfig(biomeRegistry))
                     )
                 ),

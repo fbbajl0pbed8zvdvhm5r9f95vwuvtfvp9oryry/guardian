@@ -4,11 +4,11 @@ import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.class_6622;
-import net.minecraft.class_6624;
-import net.minecraft.class_6626;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.structure.StructurePiecesCollector;
+import net.minecraft.structure.StructurePiecesGenerator;
+import net.minecraft.structure.StructurePiecesList;
 import net.minecraft.structure.WoodlandMansionGenerator;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockBox;
@@ -20,8 +20,8 @@ import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 public class WoodlandMansionFeature extends StructureFeature<DefaultFeatureConfig> {
-    public WoodlandMansionFeature(Codec<DefaultFeatureConfig> codec) {
-        super(codec, WoodlandMansionFeature::method_38695, WoodlandMansionFeature::method_38694);
+    public WoodlandMansionFeature(Codec<DefaultFeatureConfig> configCodec) {
+        super(configCodec, WoodlandMansionFeature::addPieces, WoodlandMansionFeature::postPlace);
     }
 
     @Override
@@ -29,8 +29,8 @@ public class WoodlandMansionFeature extends StructureFeature<DefaultFeatureConfi
         return false;
     }
 
-    private static void method_38695(class_6626 structurePiecesHolder, DefaultFeatureConfig defaultFeatureConfig, class_6622.class_6623 record) {
-        BlockRotation blockRotation = BlockRotation.random(record.random());
+    private static void addPieces(StructurePiecesCollector collector, DefaultFeatureConfig config, StructurePiecesGenerator.Context context) {
+        BlockRotation blockRotation = BlockRotation.random(context.random());
         int i = 5;
         int j = 5;
         if (blockRotation == BlockRotation.CLOCKWISE_90) {
@@ -42,46 +42,46 @@ public class WoodlandMansionFeature extends StructureFeature<DefaultFeatureConfi
             j = -5;
         }
 
-        int k = record.chunkPos().getOffsetX(7);
-        int l = record.chunkPos().getOffsetZ(7);
-        int[] is = record.method_38706(k, i, l, j);
+        int k = context.chunkPos().getOffsetX(7);
+        int l = context.chunkPos().getOffsetZ(7);
+        int[] is = context.getHeightsInGround(k, i, l, j);
         int m = Math.min(Math.min(is[0], is[1]), Math.min(is[2], is[3]));
         if (m >= 60) {
-            if (record.validBiome()
-                .test(record.chunkGenerator().getBiomeForNoiseGen(BiomeCoords.fromBlock(k), BiomeCoords.fromBlock(is[0]), BiomeCoords.fromBlock(l)))) {
-                BlockPos blockPos = new BlockPos(record.chunkPos().getCenterX(), m + 1, record.chunkPos().getCenterZ());
+            if (context.biomeLimit()
+                .test(context.chunkGenerator().getBiomeForNoiseGen(BiomeCoords.fromBlock(k), BiomeCoords.fromBlock(is[0]), BiomeCoords.fromBlock(l)))) {
+                BlockPos blockPos = new BlockPos(context.chunkPos().getCenterX(), m + 1, context.chunkPos().getCenterZ());
                 List<WoodlandMansionGenerator.Piece> list = Lists.newLinkedList();
-                WoodlandMansionGenerator.addPieces(record.structureManager(), blockPos, blockRotation, list, record.random());
-                list.forEach(structurePiecesHolder::addPiece);
+                WoodlandMansionGenerator.addPieces(context.structureManager(), blockPos, blockRotation, list, context.random());
+                list.forEach(collector::addPiece);
             }
         }
     }
 
-    private static void method_38694(
-        StructureWorldAccess structureWorldAccess,
+    private static void postPlace(
+        StructureWorldAccess world,
         StructureAccessor structureAccessor,
         ChunkGenerator chunkGenerator,
         Random random,
-        BlockBox blockBox,
+        BlockBox chunkBox,
         ChunkPos chunkPos,
-        class_6624 record
+        StructurePiecesList children
     ) {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        int i = structureWorldAccess.getBottomY();
-        BlockBox blockBox2 = record.method_38712();
-        int j = blockBox2.getMinY();
+        int i = world.getBottomY();
+        BlockBox blockBox = children.getBoundingBox();
+        int j = blockBox.getMinY();
 
-        for (int k = blockBox.getMinX(); k <= blockBox.getMaxX(); k++) {
-            for (int l = blockBox.getMinZ(); l <= blockBox.getMaxZ(); l++) {
+        for (int k = chunkBox.getMinX(); k <= chunkBox.getMaxX(); k++) {
+            for (int l = chunkBox.getMinZ(); l <= chunkBox.getMaxZ(); l++) {
                 mutable.set(k, j, l);
-                if (!structureWorldAccess.isAir(mutable) && blockBox2.contains(mutable) && record.method_38710(mutable)) {
+                if (!world.isAir(mutable) && blockBox.contains(mutable) && children.contains(mutable)) {
                     for (int m = j - 1; m > i; m--) {
                         mutable.setY(m);
-                        if (!structureWorldAccess.isAir(mutable) && !structureWorldAccess.getBlockState(mutable).getMaterial().isLiquid()) {
+                        if (!world.isAir(mutable) && !world.getBlockState(mutable).getMaterial().isLiquid()) {
                             break;
                         }
 
-                        structureWorldAccess.setBlockState(mutable, Blocks.COBBLESTONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+                        world.setBlockState(mutable, Blocks.COBBLESTONE.getDefaultState(), Block.NOTIFY_LISTENERS);
                     }
                 }
             }

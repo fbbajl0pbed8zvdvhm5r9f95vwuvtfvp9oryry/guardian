@@ -11,17 +11,17 @@ public class RandomFeatureConfig implements FeatureConfig {
         instance -> instance.apply2(
             RandomFeatureConfig::new,
             RandomFeatureEntry.CODEC.listOf().fieldOf("features").forGetter(randomFeatureConfig -> randomFeatureConfig.features),
-            ConfiguredFeature.REGISTRY_CODEC.fieldOf("default").forGetter(randomFeatureConfig -> randomFeatureConfig.defaultFeature)
+            PlacedFeature.REGISTRY_CODEC.fieldOf("default").forGetter(randomFeatureConfig -> randomFeatureConfig.defaultFeature)
         )
     );
     public final List<RandomFeatureEntry> features;
-    public final Supplier<ConfiguredFeature<?, ?>> defaultFeature;
+    public final Supplier<PlacedFeature> defaultFeature;
 
-    public RandomFeatureConfig(List<RandomFeatureEntry> features, ConfiguredFeature<?, ?> defaultFeature) {
-        this(features, () -> defaultFeature);
+    public RandomFeatureConfig(List<RandomFeatureEntry> features, PlacedFeature placedFeature) {
+        this(features, () -> placedFeature);
     }
 
-    private RandomFeatureConfig(List<RandomFeatureEntry> features, Supplier<ConfiguredFeature<?, ?>> defaultFeature) {
+    private RandomFeatureConfig(List<RandomFeatureEntry> features, Supplier<PlacedFeature> defaultFeature) {
         this.features = features;
         this.defaultFeature = defaultFeature;
     }

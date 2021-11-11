@@ -101,7 +101,7 @@ public class Brain<E extends LivingEntity> {
                         mapLike.entries()
                             .forEach(
                                 pair -> {
-                                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.parse(dynamicOps, pair.getFirst());
+                                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.method_39673().parse(dynamicOps, pair.getFirst());
                                     DataResult<? extends Brain.MemoryEntry<?>> dataResult2 = dataResult.flatMap(
                                         memoryModuleType -> this.method_28320((MemoryModuleType<T>)memoryModuleType, dynamicOps, (T)pair.getSecond())
                                     );
@@ -507,7 +507,11 @@ public class Brain<E extends LivingEntity> {
                 .getCodec()
                 .ifPresent(
                     codec -> this.data
-                        .ifPresent(memory -> builder.add(Registry.MEMORY_MODULE_TYPE.encodeStart(ops, (T)this.type), codec.encodeStart(ops, (Memory<U>)memory)))
+                        .ifPresent(
+                            memory -> builder.add(
+                                Registry.MEMORY_MODULE_TYPE.method_39673().encodeStart(ops, this.type), codec.encodeStart(ops, (Memory<U>)memory)
+                            )
+                        )
                 );
         }
     }
