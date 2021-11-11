@@ -23,7 +23,7 @@ public abstract class BlockStateProvider {
     public abstract BlockState getState(Random var1, BlockPos var2);
 
     static {
-        CODEC = Registry.BLOCKSTATE_PROVIDER_TYPES.dispatch(BlockStateProvider::type, BlockStateProviderType::codec);
+        CODEC = Registry.BLOCKSTATE_PROVIDER_TYPES.byNameCodec().dispatch(BlockStateProvider::type, BlockStateProviderType::codec);
     }
 }
 

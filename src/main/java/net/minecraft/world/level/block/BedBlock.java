@@ -180,7 +180,8 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         Direction direction = blockPlaceContext.getHorizontalDirection();
         BlockPos blockPos = blockPlaceContext.getClickedPos();
         BlockPos blockPos2 = blockPos.relative(direction);
-        return blockPlaceContext.getLevel().getBlockState(blockPos2).canBeReplaced(blockPlaceContext) ? (BlockState)this.defaultBlockState().setValue(FACING, direction) : null;
+        Level level = blockPlaceContext.getLevel();
+        return level.getBlockState(blockPos2).canBeReplaced(blockPlaceContext) && level.getWorldBorder().isWithinBounds(blockPos2) ? (BlockState)this.defaultBlockState().setValue(FACING, direction) : null;
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {

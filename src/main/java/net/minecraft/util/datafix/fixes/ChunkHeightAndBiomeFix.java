@@ -1,6 +1,7 @@
 package net.minecraft.util.datafix.fixes;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Sets;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.DataFixUtils;
@@ -24,6 +25,7 @@ import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -46,7 +48,9 @@ public class ChunkHeightAndBiomeFix extends DataFix {
     private static final long HEIGHTMAP_MASK = 511L;
     private static final int HEIGHTMAP_OFFSET = 64;
     private static final String[] HEIGHTMAP_TYPES = new String[]{"WORLD_SURFACE_WG", "WORLD_SURFACE", "WORLD_SURFACE_IGNORE_SNOW", "OCEAN_FLOOR_WG", "OCEAN_FLOOR", "MOTION_BLOCKING", "MOTION_BLOCKING_NO_LEAVES"};
-    private static final Set<String> STATUSES_WITH_NOISE_DATA = Set.of("noise", "surface", "carvers", "liquid_carvers", "features", "light", "spawn", "heightmaps", "full");
+    private static final Set<String> STATUS_IS_OR_AFTER_SURFACE = Set.of("surface", "carvers", "liquid_carvers", "features", "light", "spawn", "heightmaps", "full");
+    private static final Set<String> STATUS_IS_OR_AFTER_NOISE = Set.of("noise", "surface", "carvers", "liquid_carvers", "features", "light", "spawn", "heightmaps", "full");
+    private static final Set<String> BLOCKS_BEFORE_FEATURE_STATUS = Set.of("minecraft:air", "minecraft:basalt", "minecraft:bedrock", "minecraft:blackstone", "minecraft:calcite", "minecraft:cave_air", "minecraft:coarse_dirt", "minecraft:crimson_nylium", "minecraft:dirt", "minecraft:end_stone", "minecraft:grass_block", "minecraft:gravel", "minecraft:ice", "minecraft:lava", "minecraft:mycelium", "minecraft:nether_wart_block", "minecraft:netherrack", "minecraft:orange_terracotta", "minecraft:packed_ice", "minecraft:podzol", "minecraft:powder_snow", "minecraft:red_sand", "minecraft:red_sandstone", "minecraft:sand", "minecraft:sandstone", "minecraft:snow_block", "minecraft:soul_sand", "minecraft:soul_soil", "minecraft:stone", "minecraft:terracotta", "minecraft:warped_nylium", "minecraft:warped_wart_block", "minecraft:water", "minecraft:white_terracotta");
     private static final int BIOME_CONTAINER_LAYER_SIZE = 16;
     private static final int BIOME_CONTAINER_SIZE = 64;
     private static final int BIOME_CONTAINER_TOP_LAYER_OFFSET = 1008;
@@ -76,6 +80,7 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                 int i = bl ? -4 : 0;
                 Dynamic<?>[] dynamics = getBiomeContainers(dynamic, bl, i, mutableBoolean);
                 Dynamic<?> dynamic2 = makePalettedContainer(dynamic.createList(Stream.of(dynamic.createMap(ImmutableMap.of(dynamic.createString("Name"), dynamic.createString("minecraft:air"))))));
+                Set<String> set = Sets.newHashSet();
                 MutableObject<Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer>> mutableObject = new MutableObject(() -> {
                     return null;
                 });
@@ -87,6 +92,11 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                     List<Dynamic<?>> list = (List)dynamic3.asStream().map((dynamic2x) -> {
                         int j = dynamic2x.get("Y").asInt(0);
                         Dynamic<?> dynamic3 = (Dynamic)DataFixUtils.orElse(dynamic2x.get("Palette").result().flatMap((dynamic2xx) -> {
+                            Stream var10000 = dynamic2xx.asStream().map((dynamic) -> {
+                                return dynamic.get("Name").asString("minecraft:air");
+                            });
+                            Objects.requireNonNull(set);
+                            var10000.forEach(set::add);
                             return dynamic2x.get("BlockStates").result().map((dynamic2) -> {
                                 return makeOptimizedPalettedContainer(dynamic2xx, dynamic2);
                             });
@@ -124,49 +134,72 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                     })).getFirst();
                 });
                 return typed2.update(DSL.remainderFinder(), (dynamicx) -> {
+                    if (bl) {
+                        dynamicx = this.predictChunkStatusBeforeSurface(dynamicx, set);
+                    }
+
                     return updateChunkTag(dynamicx, bl, mutableBoolean.booleanValue(), "minecraft:noise".equals(string2), (Supplier)mutableObject.getValue());
                 });
             });
         });
     }
 
+    private Dynamic<?> predictChunkStatusBeforeSurface(Dynamic<?> dynamic, Set<String> set) {
+        return dynamic.update("Status", (dynamicx) -> {
+            String string = dynamicx.asString("empty");
+            if (STATUS_IS_OR_AFTER_SURFACE.contains(string)) {
+                return dynamicx;
+            } else {
+                set.remove("minecraft:air");
+                boolean bl = !set.isEmpty();
+                set.removeAll(BLOCKS_BEFORE_FEATURE_STATUS);
+                boolean bl2 = !set.isEmpty();
+                if (bl2) {
+                    return dynamicx.createString("liquid_carvers");
+                } else if (!"noise".equals(string) && !bl) {
+                    return "biomes".equals(string) ? dynamicx.createString("structure_references") : dynamicx;
+                } else {
+                    return dynamicx.createString("noise");
+                }
+            }
+        });
+    }
+
     private static Dynamic<?>[] getBiomeContainers(Dynamic<?> dynamic, boolean bl, int i, MutableBoolean mutableBoolean) {
         Dynamic<?>[] dynamics = new Dynamic[bl ? 24 : 16];
-        Optional<IntStream> optional = dynamic.get("Biomes").asIntStreamOpt().result();
-        if (optional.isPresent()) {
-            int[] is = ((IntStream)optional.get()).toArray();
-            mutableBoolean.setValue(is.length == 1536);
-            int j;
-            if (mutableBoolean.booleanValue()) {
-                for(j = 0; j < 24; ++j) {
-                    dynamics[j] = makeBiomeContainer(dynamic, (jx) -> {
-                        return is[j * 64 + jx];
-                    });
+        int[] is = (int[])dynamic.get("Biomes").asIntStreamOpt().result().map(IntStream::toArray).orElse((Object)null);
+        int l;
+        if (is != null && is.length == 1536) {
+            mutableBoolean.setValue(true);
+
+            for(l = 0; l < 24; ++l) {
+                dynamics[l] = makeBiomeContainer(dynamic, (j) -> {
+                    return getOldBiome(is, l * 64 + j);
+                });
+            }
+        } else if (is != null && is.length == 1024) {
+            for(l = 0; l < 16; ++l) {
+                int m = l - i;
+                dynamics[m] = makeBiomeContainer(dynamic, (j) -> {
+                    return getOldBiome(is, l * 64 + j);
+                });
+            }
+
+            if (bl) {
+                Dynamic<?> dynamic2 = makeBiomeContainer(dynamic, (ix) -> {
+                    return getOldBiome(is, ix % 16);
+                });
+                Dynamic<?> dynamic3 = makeBiomeContainer(dynamic, (ix) -> {
+                    return getOldBiome(is, ix % 16 + 1008);
+                });
+
+                int p;
+                for(p = 0; p < 4; ++p) {
+                    dynamics[p] = dynamic2;
                 }
-            } else {
-                for(j = 0; j < 16; ++j) {
-                    int m = j - i;
-                    dynamics[m] = makeBiomeContainer(dynamic, (jx) -> {
-                        return is[j * 64 + jx];
-                    });
-                }
 
-                if (bl) {
-                    Dynamic<?> dynamic2 = makeBiomeContainer(dynamic, (ix) -> {
-                        return is[ix % 16];
-                    });
-                    Dynamic<?> dynamic3 = makeBiomeContainer(dynamic, (ix) -> {
-                        return is[ix % 16 + 1008];
-                    });
-
-                    int p;
-                    for(p = 0; p < 4; ++p) {
-                        dynamics[p] = dynamic2;
-                    }
-
-                    for(p = 20; p < 24; ++p) {
-                        dynamics[p] = dynamic3;
-                    }
+                for(p = 20; p < 24; ++p) {
+                    dynamics[p] = dynamic3;
                 }
             }
         } else {
@@ -174,6 +207,10 @@ public class ChunkHeightAndBiomeFix extends DataFix {
         }
 
         return dynamics;
+    }
+
+    private static int getOldBiome(int[] is, int i) {
+        return is[i] & 255;
     }
 
     private static Dynamic<?> updateChunkTag(Dynamic<?> dynamic, boolean bl, boolean bl2, boolean bl3, Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier) {
@@ -197,9 +234,7 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                     Dynamic<?> dynamic2 = (Dynamic)optional.get();
                     String string = dynamic2.asString("");
                     if (!"empty".equals(string)) {
-                        boolean bl4 = STATUSES_WITH_NOISE_DATA.contains(string);
-                        boolean bl5 = bl4 || "biomes".equals(string);
-                        dynamic = dynamic.set("blending_data", dynamic.createMap(ImmutableMap.of(dynamic.createString("old_biome"), dynamic.createBoolean(bl5), dynamic.createString("old_noise"), dynamic.createBoolean(bl4))));
+                        dynamic = dynamic.set("blending_data", dynamic.createMap(ImmutableMap.of(dynamic.createString("old_noise"), dynamic.createBoolean(STATUS_IS_OR_AFTER_NOISE.contains(string)))));
                         ChunkProtoTickListFix.PoorMansPalettedContainer poorMansPalettedContainer = (ChunkProtoTickListFix.PoorMansPalettedContainer)supplier.get();
                         if (poorMansPalettedContainer != null) {
                             BitSet bitSet = new BitSet(256);
@@ -207,15 +242,15 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                             for(int i = 0; i < 16; ++i) {
                                 for(int j = 0; j < 16; ++j) {
                                     Dynamic<?> dynamic3 = poorMansPalettedContainer.get(j, 0, i);
-                                    boolean bl6 = dynamic3 != null && "minecraft:bedrock".equals(dynamic3.get("Name").asString(""));
-                                    if (!bl6) {
+                                    boolean bl4 = dynamic3 != null && "minecraft:bedrock".equals(dynamic3.get("Name").asString(""));
+                                    if (!bl4) {
                                         bitSet.set(i * 16 + j);
                                     }
                                 }
                             }
 
-                            boolean bl7 = bitSet.cardinality() != bitSet.size();
-                            if (bl7) {
+                            boolean bl5 = bitSet.cardinality() != bitSet.size();
+                            if (bl5) {
                                 Dynamic<?> dynamic4 = "full".equals(string) ? dynamic.createString("heightmaps") : dynamic2;
                                 dynamic = dynamic.set("below_zero_retrogen", dynamic.createMap(ImmutableMap.of(dynamic.createString("target_status"), dynamic4, dynamic.createString("missing_bedrock"), dynamic.createLongList(LongStream.of(bitSet.toLongArray())))));
                                 dynamic = dynamic.set("Status", dynamic.createString("empty"));

@@ -4,13 +4,21 @@ import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
-import net.minecraft.core.SectionPos;
+import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Noises;
 import net.minecraft.world.level.levelgen.TerrainInfo;
+import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import org.apache.commons.lang3.mutable.MutableDouble;
+import org.apache.commons.lang3.mutable.MutableObject;
 
 public class Blender {
     private static final Blender EMPTY = new Blender((WorldGenRegion)null, List.of(), List.of()) {
@@ -21,16 +29,21 @@ public class Blender {
         public double blendDensity(int i, int j, int k, double d) {
             return d;
         }
+
+        public BiomeResolver getBiomeResolver(BiomeResolver biomeResolver) {
+            return biomeResolver;
+        }
     };
-    private static final int HEIGHT_BLENDING_RANGE_CELLS = QuartPos.fromSection(7) - 1;
+    private static final NormalNoise SHIFT_NOISE;
+    private static final int HEIGHT_BLENDING_RANGE_CELLS;
     private static final int HEIGHT_BLENDING_RANGE_CHUNKS;
     private static final int DENSITY_BLENDING_RANGE_CELLS = 2;
     private static final int DENSITY_BLENDING_RANGE_CHUNKS;
     private static final double BLENDING_FACTOR = 10.0;
     private static final double BLENDING_JAGGEDNESS = 0.0;
     private final WorldGenRegion region;
-    private final List<BlendingData> heightData;
-    private final List<BlendingData> densityData;
+    private final List<PositionedBlendingData> heightData;
+    private final List<PositionedBlendingData> densityData;
 
     public static Blender empty() {
         return EMPTY;
@@ -40,17 +53,20 @@ public class Blender {
         if (worldGenRegion == null) {
             return EMPTY;
         } else {
-            List<BlendingData> list = Lists.newArrayList();
-            List<BlendingData> list2 = Lists.newArrayList();
+            List<PositionedBlendingData> list = Lists.newArrayList();
+            List<PositionedBlendingData> list2 = Lists.newArrayList();
             ChunkPos chunkPos = worldGenRegion.getCenter();
 
             for(int i = -HEIGHT_BLENDING_RANGE_CHUNKS; i <= HEIGHT_BLENDING_RANGE_CHUNKS; ++i) {
                 for(int j = -HEIGHT_BLENDING_RANGE_CHUNKS; j <= HEIGHT_BLENDING_RANGE_CHUNKS; ++j) {
-                    BlendingData blendingData = BlendingData.getOrCreateAndStoreToChunk(worldGenRegion, chunkPos.x + i, chunkPos.z + j);
-                    if (blendingData != BlendingData.EMPTY) {
-                        list.add(blendingData);
+                    int k = chunkPos.x + i;
+                    int l = chunkPos.z + j;
+                    BlendingData blendingData = BlendingData.getOrUpdateBlendingData(worldGenRegion, k, l);
+                    if (blendingData != null) {
+                        PositionedBlendingData positionedBlendingData = new PositionedBlendingData(k, l, blendingData);
+                        list.add(positionedBlendingData);
                         if (i >= -DENSITY_BLENDING_RANGE_CHUNKS && i <= DENSITY_BLENDING_RANGE_CHUNKS && j >= -DENSITY_BLENDING_RANGE_CHUNKS && j <= DENSITY_BLENDING_RANGE_CHUNKS) {
-                            list2.add(blendingData);
+                            list2.add(positionedBlendingData);
                         }
                     }
                 }
@@ -64,56 +80,51 @@ public class Blender {
         }
     }
 
-    Blender(WorldGenRegion worldGenRegion, List<BlendingData> list, List<BlendingData> list2) {
+    Blender(WorldGenRegion worldGenRegion, List<PositionedBlendingData> list, List<PositionedBlendingData> list2) {
         this.region = worldGenRegion;
         this.heightData = list;
         this.densityData = list2;
     }
 
     public TerrainInfo blendOffsetAndFactor(int i, int j, TerrainInfo terrainInfo) {
-        int k = SectionPos.blockToSectionCoord(i);
-        int l = SectionPos.blockToSectionCoord(j);
-        int m = QuartPos.fromBlock(i);
-        int n = QuartPos.fromBlock(j);
-        BlendingData blendingData = BlendingData.getOrCreateAndStoreToChunk(this.region, k, l);
-        if (blendingData != BlendingData.EMPTY) {
-            double d = blendingData.getHeight(m, n);
-            if (d != Double.POSITIVE_INFINITY) {
-                return new TerrainInfo(heightToOffset(d), 10.0, 0.0);
-            }
-        }
-
-        MutableDouble mutableDouble = new MutableDouble(0.0);
-        MutableDouble mutableDouble2 = new MutableDouble(0.0);
-        MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
-        Iterator var12 = this.heightData.iterator();
-
-        while(var12.hasNext()) {
-            BlendingData blendingData2 = (BlendingData)var12.next();
-            blendingData2.iterateHeights((kx, lx, dx) -> {
-                double e = Mth.length(m - kx, (double)(n - lx));
-                if (!(e > (double)HEIGHT_BLENDING_RANGE_CELLS)) {
-                    if (e < mutableDouble3.doubleValue()) {
-                        mutableDouble3.setValue(e);
-                    }
-
-                    double f = 1.0 / (e * e * e * e);
-                    mutableDouble2.add(dx * f);
-                    mutableDouble.add(f);
-                }
-            });
-        }
-
-        if (mutableDouble3.doubleValue() == Double.POSITIVE_INFINITY) {
-            return terrainInfo;
+        int k = QuartPos.fromBlock(i);
+        int l = QuartPos.fromBlock(j);
+        double d = this.getBlendingDataValue(k, 0, l, BlendingData::getHeight);
+        if (d != Double.MAX_VALUE) {
+            return new TerrainInfo(heightToOffset(d), 10.0, 0.0);
         } else {
-            double e = mutableDouble2.doubleValue() / mutableDouble.doubleValue();
-            double f = Mth.clamp(mutableDouble3.doubleValue() / (double)(HEIGHT_BLENDING_RANGE_CELLS + 1), 0.0, 1.0);
-            f = 3.0 * f * f - 2.0 * f * f * f;
-            double g = Mth.lerp(f, heightToOffset(e), terrainInfo.offset());
-            double h = Mth.lerp(f, 10.0, terrainInfo.factor());
-            double o = Mth.lerp(f, 0.0, terrainInfo.jaggedness());
-            return new TerrainInfo(g, h, o);
+            MutableDouble mutableDouble = new MutableDouble(0.0);
+            MutableDouble mutableDouble2 = new MutableDouble(0.0);
+            MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
+            Iterator var11 = this.heightData.iterator();
+
+            while(var11.hasNext()) {
+                PositionedBlendingData positionedBlendingData = (PositionedBlendingData)var11.next();
+                positionedBlendingData.blendingData.iterateHeights(QuartPos.fromSection(positionedBlendingData.chunkX), QuartPos.fromSection(positionedBlendingData.chunkZ), (kx, lx, dx) -> {
+                    double e = Mth.length((double)(k - kx), (double)(l - lx));
+                    if (!(e > (double)HEIGHT_BLENDING_RANGE_CELLS)) {
+                        if (e < mutableDouble3.doubleValue()) {
+                            mutableDouble3.setValue(e);
+                        }
+
+                        double f = 1.0 / (e * e * e * e);
+                        mutableDouble2.add(dx * f);
+                        mutableDouble.add(f);
+                    }
+                });
+            }
+
+            if (mutableDouble3.doubleValue() == Double.POSITIVE_INFINITY) {
+                return terrainInfo;
+            } else {
+                double e = mutableDouble2.doubleValue() / mutableDouble.doubleValue();
+                double f = Mth.clamp(mutableDouble3.doubleValue() / (double)(HEIGHT_BLENDING_RANGE_CELLS + 1), 0.0, 1.0);
+                f = 3.0 * f * f - 2.0 * f * f * f;
+                double g = Mth.lerp(f, heightToOffset(e), terrainInfo.offset());
+                double h = Mth.lerp(f, 10.0, terrainInfo.factor());
+                double m = Mth.lerp(f, 0.0, terrainInfo.jaggedness());
+                return new TerrainInfo(g, h, m);
+            }
         }
     }
 
@@ -125,52 +136,147 @@ public class Blender {
     }
 
     public double blendDensity(int i, int j, int k, double d) {
-        int l = SectionPos.blockToSectionCoord(i);
-        int m = SectionPos.blockToSectionCoord(k);
-        int n = QuartPos.fromBlock(i);
-        int o = j / 8;
-        int p = QuartPos.fromBlock(k);
-        BlendingData blendingData = BlendingData.getOrCreateAndStoreToChunk(this.region, l, m);
-        if (blendingData != BlendingData.EMPTY) {
-            double e = blendingData.getDensity(n, o, p);
-            if (e != Double.POSITIVE_INFINITY) {
-                return e;
+        int l = QuartPos.fromBlock(i);
+        int m = j / 8;
+        int n = QuartPos.fromBlock(k);
+        double e = this.getBlendingDataValue(l, m, n, BlendingData::getDensity);
+        if (e != Double.MAX_VALUE) {
+            return e;
+        } else {
+            MutableDouble mutableDouble = new MutableDouble(0.0);
+            MutableDouble mutableDouble2 = new MutableDouble(0.0);
+            MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
+            Iterator var14 = this.densityData.iterator();
+
+            while(var14.hasNext()) {
+                PositionedBlendingData positionedBlendingData = (PositionedBlendingData)var14.next();
+                positionedBlendingData.blendingData.iterateDensities(QuartPos.fromSection(positionedBlendingData.chunkX), QuartPos.fromSection(positionedBlendingData.chunkZ), m - 2, m + 2, (lx, mx, nx, dx) -> {
+                    double e = Mth.length((double)(l - lx), (double)(m - mx), (double)(n - nx));
+                    if (!(e > 2.0)) {
+                        if (e < mutableDouble3.doubleValue()) {
+                            mutableDouble3.setValue(e);
+                        }
+
+                        double f = 1.0 / (e * e * e * e);
+                        mutableDouble2.add(dx * f);
+                        mutableDouble.add(f);
+                    }
+                });
+            }
+
+            if (mutableDouble3.doubleValue() == Double.POSITIVE_INFINITY) {
+                return d;
+            } else {
+                double f = mutableDouble2.doubleValue() / mutableDouble.doubleValue();
+                double g = Mth.clamp(mutableDouble3.doubleValue() / 3.0, 0.0, 1.0);
+                return Mth.lerp(g, f, d);
+            }
+        }
+    }
+
+    private double getBlendingDataValue(int i, int j, int k, CellValueGetter cellValueGetter) {
+        int l = QuartPos.toSection(i);
+        int m = QuartPos.toSection(k);
+        boolean bl = (i & 3) == 0;
+        boolean bl2 = (k & 3) == 0;
+        double d = this.getBlendingDataValue(cellValueGetter, l, m, i, j, k);
+        if (d == Double.MAX_VALUE) {
+            if (bl && bl2) {
+                d = this.getBlendingDataValue(cellValueGetter, l - 1, m - 1, i, j, k);
+            }
+
+            if (d == Double.MAX_VALUE) {
+                if (bl) {
+                    d = this.getBlendingDataValue(cellValueGetter, l - 1, m, i, j, k);
+                }
+
+                if (d == Double.MAX_VALUE && bl2) {
+                    d = this.getBlendingDataValue(cellValueGetter, l, m - 1, i, j, k);
+                }
             }
         }
 
-        MutableDouble mutableDouble = new MutableDouble(0.0);
-        MutableDouble mutableDouble2 = new MutableDouble(0.0);
-        MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
-        Iterator var15 = this.densityData.iterator();
+        return d;
+    }
 
-        while(var15.hasNext()) {
-            BlendingData blendingData2 = (BlendingData)var15.next();
-            blendingData2.iterateDensities(o - 2, o + 2, (lx, mx, nx, dx) -> {
-                double e = Mth.length(n - lx, (double)(o - mx), p - nx);
-                if (!(e > 2.0)) {
-                    if (e < mutableDouble3.doubleValue()) {
-                        mutableDouble3.setValue(e);
+    private double getBlendingDataValue(CellValueGetter cellValueGetter, int i, int j, int k, int l, int m) {
+        BlendingData blendingData = BlendingData.getOrUpdateBlendingData(this.region, i, j);
+        return blendingData != null ? cellValueGetter.get(blendingData, k - QuartPos.fromSection(i), l, m - QuartPos.fromSection(j)) : Double.MAX_VALUE;
+    }
+
+    public BiomeResolver getBiomeResolver(BiomeResolver biomeResolver) {
+        return (i, j, k, sampler) -> {
+            Biome biome = this.blendBiome(i, j, k);
+            return biome == null ? biomeResolver.getNoiseBiome(i, j, k, sampler) : biome;
+        };
+    }
+
+    @Nullable
+    private Biome blendBiome(int i, int j, int k) {
+        double d = (double)i + SHIFT_NOISE.getValue((double)i, 0.0, (double)k) * 12.0;
+        double e = (double)k + SHIFT_NOISE.getValue((double)k, (double)i, 0.0) * 12.0;
+        MutableDouble mutableDouble = new MutableDouble(Double.POSITIVE_INFINITY);
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        MutableObject<ChunkPos> mutableObject = new MutableObject();
+        Iterator var11 = this.heightData.iterator();
+
+        while(var11.hasNext()) {
+            PositionedBlendingData positionedBlendingData = (PositionedBlendingData)var11.next();
+            positionedBlendingData.blendingData.iterateHeights(QuartPos.fromSection(positionedBlendingData.chunkX), QuartPos.fromSection(positionedBlendingData.chunkZ), (ix, jx, fx) -> {
+                double g = Mth.length(d - (double)ix, e - (double)jx);
+                if (!(g > (double)HEIGHT_BLENDING_RANGE_CELLS)) {
+                    if (g < mutableDouble.doubleValue()) {
+                        mutableObject.setValue(new ChunkPos(positionedBlendingData.chunkX, positionedBlendingData.chunkZ));
+                        mutableBlockPos.set(ix, QuartPos.fromBlock(Mth.floor(fx)), jx);
+                        mutableDouble.setValue(g);
                     }
 
-                    double f = 1.0 / (e * e * e * e);
-                    mutableDouble2.add(dx * f);
-                    mutableDouble.add(f);
                 }
             });
         }
 
-        if (mutableDouble3.doubleValue() == Double.POSITIVE_INFINITY) {
-            return d;
+        if (mutableDouble.doubleValue() == Double.POSITIVE_INFINITY) {
+            return null;
         } else {
-            double f = mutableDouble2.doubleValue() / mutableDouble.doubleValue();
-            double g = Mth.clamp(mutableDouble3.doubleValue() / 3.0, 0.0, 1.0);
-            return Mth.lerp(g, f, d);
+            double f = Mth.clamp(mutableDouble.doubleValue() / (double)(HEIGHT_BLENDING_RANGE_CELLS + 1), 0.0, 1.0);
+            if (f > 0.5) {
+                return null;
+            } else {
+                ChunkAccess chunkAccess = this.region.getChunk(((ChunkPos)mutableObject.getValue()).x, ((ChunkPos)mutableObject.getValue()).z);
+                return chunkAccess.getNoiseBiome(Math.min(mutableBlockPos.getX() & 3, 3), mutableBlockPos.getY(), Math.min(mutableBlockPos.getZ() & 3, 3));
+            }
         }
     }
 
     static {
+        SHIFT_NOISE = NormalNoise.create(new XoroshiroRandomSource(42L), (NormalNoise.NoiseParameters)BuiltinRegistries.NOISE.getOrThrow(Noises.SHIFT));
+        HEIGHT_BLENDING_RANGE_CELLS = QuartPos.fromSection(7) - 1;
         HEIGHT_BLENDING_RANGE_CHUNKS = QuartPos.toSection(HEIGHT_BLENDING_RANGE_CELLS + 3);
         DENSITY_BLENDING_RANGE_CHUNKS = QuartPos.toSection(5);
+    }
+
+    static record PositionedBlendingData(int chunkX, int chunkZ, BlendingData blendingData) {
+        PositionedBlendingData(int i, int j, BlendingData blendingData) {
+            this.chunkX = i;
+            this.chunkZ = j;
+            this.blendingData = blendingData;
+        }
+
+        public int chunkX() {
+            return this.chunkX;
+        }
+
+        public int chunkZ() {
+            return this.chunkZ;
+        }
+
+        public BlendingData blendingData() {
+            return this.blendingData;
+        }
+    }
+
+    interface CellValueGetter {
+        double get(BlendingData var1, int var2, int var3, int var4);
     }
 }
 

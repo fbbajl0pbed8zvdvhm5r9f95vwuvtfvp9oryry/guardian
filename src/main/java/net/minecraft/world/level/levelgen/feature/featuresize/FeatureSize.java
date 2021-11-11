@@ -34,7 +34,7 @@ public abstract class FeatureSize {
     }
 
     static {
-        CODEC = Registry.FEATURE_SIZE_TYPES.dispatch(FeatureSize::type, FeatureSizeType::codec);
+        CODEC = Registry.FEATURE_SIZE_TYPES.byNameCodec().dispatch(FeatureSize::type, FeatureSizeType::codec);
     }
 }
 

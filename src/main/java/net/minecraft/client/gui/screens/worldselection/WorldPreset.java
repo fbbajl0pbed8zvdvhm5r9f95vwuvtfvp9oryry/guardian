@@ -42,26 +42,19 @@ public abstract class WorldPreset {
             return new FlatLevelSource(FlatLevelGeneratorSettings.getDefault(registryAccess.registryOrThrow(Registry.BIOME_REGISTRY)));
         }
     };
+    public static final WorldPreset LARGE_BIOMES = new WorldPreset("large_biomes") {
+        protected ChunkGenerator generator(RegistryAccess registryAccess, long l) {
+            return WorldGenSettings.makeOverworld(registryAccess, l, NoiseGeneratorSettings.LARGE_BIOMES);
+        }
+    };
+    public static final WorldPreset AMPLIFIED = new WorldPreset("amplified") {
+        protected ChunkGenerator generator(RegistryAccess registryAccess, long l) {
+            return WorldGenSettings.makeOverworld(registryAccess, l, NoiseGeneratorSettings.AMPLIFIED);
+        }
+    };
     private static final WorldPreset SINGLE_BIOME_SURFACE = new WorldPreset("single_biome_surface") {
         protected ChunkGenerator generator(RegistryAccess registryAccess, long l) {
             return WorldPreset.fixedBiomeGenerator(registryAccess, l, NoiseGeneratorSettings.OVERWORLD);
-        }
-    };
-    private static final WorldPreset SINGLE_BIOME_CAVES = new WorldPreset("single_biome_caves") {
-        public WorldGenSettings create(RegistryAccess.RegistryHolder registryHolder, long l, boolean bl, boolean bl2) {
-            Registry<DimensionType> registry = registryHolder.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
-            return new WorldGenSettings(l, bl, bl2, WorldGenSettings.withOverworld(DimensionType.defaultDimensions(registryHolder, l), () -> {
-                return (DimensionType)registry.getOrThrow(DimensionType.OVERWORLD_CAVES_LOCATION);
-            }, this.generator(registryHolder, l)));
-        }
-
-        protected ChunkGenerator generator(RegistryAccess registryAccess, long l) {
-            return WorldPreset.fixedBiomeGenerator(registryAccess, l, NoiseGeneratorSettings.CAVES);
-        }
-    };
-    private static final WorldPreset SINGLE_BIOME_FLOATING_ISLANDS = new WorldPreset("single_biome_floating_islands") {
-        protected ChunkGenerator generator(RegistryAccess registryAccess, long l) {
-            return WorldPreset.fixedBiomeGenerator(registryAccess, l, NoiseGeneratorSettings.FLOATING_ISLANDS);
         }
     };
     private static final WorldPreset DEBUG = new WorldPreset("debug_all_block_states") {
@@ -87,22 +80,10 @@ public abstract class WorldPreset {
         BiomeSource biomeSource = new FixedBiomeSource(biome);
         Registry<DimensionType> registry = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
         Registry<NoiseGeneratorSettings> registry2 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
-        Supplier supplier3;
-        if (worldPreset == SINGLE_BIOME_CAVES) {
-            supplier3 = () -> {
-                return (NoiseGeneratorSettings)registry2.getOrThrow(NoiseGeneratorSettings.CAVES);
-            };
-        } else if (worldPreset == SINGLE_BIOME_FLOATING_ISLANDS) {
-            supplier3 = () -> {
-                return (NoiseGeneratorSettings)registry2.getOrThrow(NoiseGeneratorSettings.FLOATING_ISLANDS);
-            };
-        } else {
-            supplier3 = () -> {
-                return (NoiseGeneratorSettings)registry2.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
-            };
-        }
-
-        return new WorldGenSettings(worldGenSettings.seed(), worldGenSettings.generateFeatures(), worldGenSettings.generateBonusChest(), WorldGenSettings.withOverworld((Registry)registry, (MappedRegistry)worldGenSettings.dimensions(), new NoiseBasedChunkGenerator(registryAccess.registryOrThrow(Registry.NOISE_REGISTRY), biomeSource, worldGenSettings.seed(), supplier3)));
+        Supplier<NoiseGeneratorSettings> supplier = () -> {
+            return (NoiseGeneratorSettings)registry2.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        };
+        return new WorldGenSettings(worldGenSettings.seed(), worldGenSettings.generateFeatures(), worldGenSettings.generateBonusChest(), WorldGenSettings.withOverworld((Registry)registry, (MappedRegistry)worldGenSettings.dimensions(), new NoiseBasedChunkGenerator(registryAccess.registryOrThrow(Registry.NOISE_REGISTRY), biomeSource, worldGenSettings.seed(), supplier)));
     }
 
     private static Biome parseBuffetSettings(RegistryAccess registryAccess, WorldGenSettings worldGenSettings) {
@@ -133,7 +114,7 @@ public abstract class WorldPreset {
     }
 
     static {
-        PRESETS = Lists.newArrayList((Object[])(NORMAL, FLAT, SINGLE_BIOME_SURFACE, SINGLE_BIOME_CAVES, SINGLE_BIOME_FLOATING_ISLANDS, DEBUG));
+        PRESETS = Lists.newArrayList((Object[])(NORMAL, FLAT, LARGE_BIOMES, AMPLIFIED, SINGLE_BIOME_SURFACE, DEBUG));
         EDITORS = ImmutableMap.of(Optional.of(FLAT), (createWorldScreen, worldGenSettings) -> {
             ChunkGenerator chunkGenerator = worldGenSettings.overworld();
             return new CreateFlatWorldScreen(createWorldScreen, (flatLevelGeneratorSettings) -> {
@@ -142,14 +123,6 @@ public abstract class WorldPreset {
         }, Optional.of(SINGLE_BIOME_SURFACE), (createWorldScreen, worldGenSettings) -> {
             return new CreateBuffetWorldScreen(createWorldScreen, createWorldScreen.worldGenSettingsComponent.registryHolder(), (biome) -> {
                 createWorldScreen.worldGenSettingsComponent.updateSettings(fromBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings, SINGLE_BIOME_SURFACE, biome));
-            }, parseBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings));
-        }, Optional.of(SINGLE_BIOME_CAVES), (createWorldScreen, worldGenSettings) -> {
-            return new CreateBuffetWorldScreen(createWorldScreen, createWorldScreen.worldGenSettingsComponent.registryHolder(), (biome) -> {
-                createWorldScreen.worldGenSettingsComponent.updateSettings(fromBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings, SINGLE_BIOME_CAVES, biome));
-            }, parseBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings));
-        }, Optional.of(SINGLE_BIOME_FLOATING_ISLANDS), (createWorldScreen, worldGenSettings) -> {
-            return new CreateBuffetWorldScreen(createWorldScreen, createWorldScreen.worldGenSettingsComponent.registryHolder(), (biome) -> {
-                createWorldScreen.worldGenSettingsComponent.updateSettings(fromBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings, SINGLE_BIOME_FLOATING_ISLANDS, biome));
             }, parseBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings));
         });
     }

@@ -97,6 +97,10 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
         return new Builder(toFloatFunction);
     }
 
+    static <C> Builder<C> builder(ToFloatFunction<C> toFloatFunction, ToFloatFunction<Float> toFloatFunction2) {
+        return new Builder(toFloatFunction, toFloatFunction2);
+    }
+
     @VisibleForDebug
     public static record Constant<C>(float value) implements CubicSpline<C> {
         public Constant(float f) {
@@ -118,16 +122,27 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
 
     public static final class Builder<C> {
         private final ToFloatFunction<C> coordinate;
-        private final FloatList locations = new FloatArrayList();
-        private final List<CubicSpline<C>> values = Lists.newArrayList();
-        private final FloatList derivatives = new FloatArrayList();
+        private final ToFloatFunction<Float> valueTransformer;
+        private final FloatList locations;
+        private final List<CubicSpline<C>> values;
+        private final FloatList derivatives;
 
         protected Builder(ToFloatFunction<C> toFloatFunction) {
+            this(toFloatFunction, (float_) -> {
+                return float_;
+            });
+        }
+
+        protected Builder(ToFloatFunction<C> toFloatFunction, ToFloatFunction<Float> toFloatFunction2) {
+            this.locations = new FloatArrayList();
+            this.values = Lists.newArrayList();
+            this.derivatives = new FloatArrayList();
             this.coordinate = toFloatFunction;
+            this.valueTransformer = toFloatFunction2;
         }
 
         public Builder<C> addPoint(float f, float g, float h) {
-            return this.addPoint(f, new Constant(g), h);
+            return this.addPoint(f, new Constant(this.valueTransformer.apply(g)), h);
         }
 
         public Builder<C> addPoint(float f, CubicSpline<C> cubicSpline, float g) {

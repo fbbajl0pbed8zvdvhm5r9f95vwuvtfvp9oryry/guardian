@@ -23,6 +23,7 @@ import net.minecraft.world.level.levelgen.carver.CarverConfiguration;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -37,7 +38,7 @@ public class BiomeGenerationSettings {
         RecordCodecBuilder var1 = Codec.simpleMap(var10001, var10002.promotePartial(Util.prefix("Carver: ", var10004::error)).flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck()), StringRepresentable.keys(GenerationStep.Carving.values())).fieldOf("carvers").forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.carvers;
         });
-        var10002 = ConfiguredFeature.LIST_CODEC;
+        var10002 = PlacedFeature.LIST_CODEC;
         var10004 = LOGGER;
         Objects.requireNonNull(var10004);
         return instance.group(var1, var10002.promotePartial(Util.prefix("Feature: ", var10004::error)).flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck()).listOf().fieldOf("features").forGetter((biomeGenerationSettings) -> {
@@ -45,14 +46,14 @@ public class BiomeGenerationSettings {
         })).apply(instance, (BiFunction)(BiomeGenerationSettings::new));
     });
     private final Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> carvers;
-    private final List<List<Supplier<ConfiguredFeature<?, ?>>>> features;
+    private final List<List<Supplier<PlacedFeature>>> features;
     private final List<ConfiguredFeature<?, ?>> flowerFeatures;
-    private final Set<ConfiguredFeature<?, ?>> featureSet;
+    private final Set<PlacedFeature> featureSet;
 
-    BiomeGenerationSettings(Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> map, List<List<Supplier<ConfiguredFeature<?, ?>>>> list) {
+    BiomeGenerationSettings(Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> map, List<List<Supplier<PlacedFeature>>> list) {
         this.carvers = map;
         this.features = list;
-        this.flowerFeatures = (List)list.stream().flatMap(Collection::stream).map(Supplier::get).flatMap(ConfiguredFeature::getFeatures).filter((configuredFeature) -> {
+        this.flowerFeatures = (List)list.stream().flatMap(Collection::stream).map(Supplier::get).flatMap(PlacedFeature::getFeatures).filter((configuredFeature) -> {
             return configuredFeature.feature == Feature.FLOWER;
         }).collect(ImmutableList.toImmutableList());
         this.featureSet = (Set)list.stream().flatMap(Collection::stream).map(Supplier::get).collect(Collectors.toSet());
@@ -66,25 +67,25 @@ public class BiomeGenerationSettings {
         return this.flowerFeatures;
     }
 
-    public List<List<Supplier<ConfiguredFeature<?, ?>>>> features() {
+    public List<List<Supplier<PlacedFeature>>> features() {
         return this.features;
     }
 
-    public boolean hasFeature(ConfiguredFeature<?, ?> configuredFeature) {
-        return this.featureSet.contains(configuredFeature);
+    public boolean hasFeature(PlacedFeature placedFeature) {
+        return this.featureSet.contains(placedFeature);
     }
 
     public static class Builder {
         private final Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> carvers = Maps.newLinkedHashMap();
-        private final List<List<Supplier<ConfiguredFeature<?, ?>>>> features = Lists.newArrayList();
+        private final List<List<Supplier<PlacedFeature>>> features = Lists.newArrayList();
 
-        public Builder addFeature(GenerationStep.Decoration decoration, ConfiguredFeature<?, ?> configuredFeature) {
+        public Builder addFeature(GenerationStep.Decoration decoration, PlacedFeature placedFeature) {
             return this.addFeature(decoration.ordinal(), () -> {
-                return configuredFeature;
+                return placedFeature;
             });
         }
 
-        public Builder addFeature(int i, Supplier<ConfiguredFeature<?, ?>> supplier) {
+        public Builder addFeature(int i, Supplier<PlacedFeature> supplier) {
             this.addFeatureStepsUpTo(i);
             ((List)this.features.get(i)).add(supplier);
             return this;

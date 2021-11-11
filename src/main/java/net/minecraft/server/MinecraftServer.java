@@ -62,7 +62,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.data.worldgen.Features;
+import net.minecraft.data.worldgen.features.MiscOverworldFeatures;
 import net.minecraft.gametest.framework.GameTestTicker;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
@@ -377,7 +377,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.readScoreboard(dimensionDataStorage);
         this.commandStorage = new CommandStorage(dimensionDataStorage);
         WorldBorder worldBorder = serverLevel.getWorldBorder();
-        worldBorder.applySettings(serverLevelData.getWorldBorder());
         if (!serverLevelData.isInitialized()) {
             try {
                 setInitialSpawn(serverLevel, serverLevelData, worldGenSettings.generateBonusChest(), bl);
@@ -399,7 +398,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             serverLevelData.setInitialized(true);
         }
 
-        this.getPlayerList().setLevel(serverLevel);
+        this.getPlayerList().addWorldborderListener(serverLevel);
         if (this.worldData.getCustomBossEvents() != null) {
             this.getCustomBossEvents().load(this.worldData.getCustomBossEvents());
         }
@@ -420,6 +419,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             }
         }
 
+        worldBorder.applySettings(serverLevelData.getWorldBorder());
     }
 
     private static void setInitialSpawn(ServerLevel serverLevel, ServerLevelData serverLevelData, boolean bl, boolean bl2) {
@@ -461,7 +461,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             }
 
             if (bl) {
-                ConfiguredFeature<?, ?> configuredFeature = Features.BONUS_CHEST;
+                ConfiguredFeature<?, ?> configuredFeature = MiscOverworldFeatures.BONUS_CHEST;
                 configuredFeature.place(serverLevel, chunkGenerator, serverLevel.random, new BlockPos(serverLevelData.getXSpawn(), serverLevelData.getYSpawn(), serverLevelData.getZSpawn()));
             }
 

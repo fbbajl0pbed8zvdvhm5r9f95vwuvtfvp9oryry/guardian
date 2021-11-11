@@ -52,7 +52,7 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<CustomSpawnRules> cu
     }
 
     static {
-        LIST_CODEC = SimpleWeightedRandomList.wrappedCodec(CODEC);
+        LIST_CODEC = SimpleWeightedRandomList.wrappedCodecAllowingEmpty(CODEC);
     }
 
     public static record CustomSpawnRules(InclusiveRange<Integer> blockLightLimit, InclusiveRange<Integer> skyLightLimit) {

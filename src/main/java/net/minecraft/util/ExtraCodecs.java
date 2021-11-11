@@ -15,7 +15,9 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 import net.minecraft.Util;
 import org.apache.commons.lang3.mutable.MutableObject;
 
@@ -86,6 +88,63 @@ public class ExtraCodecs {
                 return "OrElsePartial[" + object + "]";
             }
         };
+    }
+
+    public static <E> Codec<E> idResolverCodec(ToIntFunction<E> toIntFunction, IntFunction<E> intFunction, int i) {
+        return Codec.INT.flatXmap((integer) -> {
+            return (DataResult)Optional.ofNullable(intFunction.apply(integer)).map(DataResult::success).orElseGet(() -> {
+                return DataResult.error("Unknown element id: " + integer);
+            });
+        }, (object) -> {
+            int j = toIntFunction.applyAsInt(object);
+            return j == i ? DataResult.error("Element with unknown id: " + object) : DataResult.success(j);
+        });
+    }
+
+    public static <E> Codec<E> stringResolverCodec(Function<E, String> function, Function<String, E> function2) {
+        return Codec.STRING.flatXmap((string) -> {
+            return (DataResult)Optional.ofNullable(function2.apply(string)).map(DataResult::success).orElseGet(() -> {
+                return DataResult.error("Unknown element name:" + string);
+            });
+        }, (object) -> {
+            return (DataResult)Optional.ofNullable((String)function.apply(object)).map(DataResult::success).orElseGet(() -> {
+                return DataResult.error("Element with unknown name: " + object);
+            });
+        });
+    }
+
+    public static <E> Codec<E> orCompressed(final Codec<E> codec, final Codec<E> codec2) {
+        return new Codec<E>() {
+            public <T> DataResult<T> encode(E object, DynamicOps<T> dynamicOps, T object2) {
+                return dynamicOps.compressMaps() ? codec2.encode(object, dynamicOps, object2) : codec.encode(object, dynamicOps, object2);
+            }
+
+            public <T> DataResult<Pair<E, T>> decode(DynamicOps<T> dynamicOps, T object) {
+                return dynamicOps.compressMaps() ? codec2.decode(dynamicOps, object) : codec.decode(dynamicOps, object);
+            }
+
+            public String toString() {
+                return codec + " orCompressed " + codec2;
+            }
+        };
+    }
+
+    public static <E> Codec<E> overrideLifecycle(Codec<E> codec, final Function<E, Lifecycle> function, final Function<E, Lifecycle> function2) {
+        return codec.mapResult(new Codec.ResultFunction<E>() {
+            public <T> DataResult<Pair<E, T>> apply(DynamicOps<T> dynamicOps, T object, DataResult<Pair<E, T>> dataResult) {
+                return (DataResult)dataResult.result().map((pair) -> {
+                    return dataResult.setLifecycle((Lifecycle)function.apply(pair.getFirst()));
+                }).orElse(dataResult);
+            }
+
+            public <T> DataResult<T> coApply(DynamicOps<T> dynamicOps, E object, DataResult<T> dataResult) {
+                return dataResult.setLifecycle((Lifecycle)function2.apply(object));
+            }
+
+            public String toString() {
+                return "WithLifecycle[" + function + " " + function2 + "]";
+            }
+        });
     }
 
     private static <N extends Number & Comparable<N>> Function<N, DataResult<N>> checkRangeWithMessage(N number, N number2, Function<N, String> function) {

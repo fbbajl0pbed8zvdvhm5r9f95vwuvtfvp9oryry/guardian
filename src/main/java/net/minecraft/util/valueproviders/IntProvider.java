@@ -33,7 +33,7 @@ public abstract class IntProvider {
     public abstract IntProviderType<?> getType();
 
     static {
-        CONSTANT_OR_DISPATCH_CODEC = Codec.either(Codec.INT, Registry.INT_PROVIDER_TYPES.dispatch(IntProvider::getType, IntProviderType::codec));
+        CONSTANT_OR_DISPATCH_CODEC = Codec.either(Codec.INT, Registry.INT_PROVIDER_TYPES.byNameCodec().dispatch(IntProvider::getType, IntProviderType::codec));
         CODEC = CONSTANT_OR_DISPATCH_CODEC.xmap((either) -> {
             return (IntProvider)either.map(ConstantInt::of, (intProvider) -> {
                 return intProvider;

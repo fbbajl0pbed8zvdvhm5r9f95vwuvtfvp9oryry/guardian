@@ -16,7 +16,7 @@ public abstract class HeightProvider {
     public abstract HeightProviderType<?> getType();
 
     static {
-        CONSTANT_OR_DISPATCH_CODEC = Codec.either(VerticalAnchor.CODEC, Registry.HEIGHT_PROVIDER_TYPES.dispatch(HeightProvider::getType, HeightProviderType::codec));
+        CONSTANT_OR_DISPATCH_CODEC = Codec.either(VerticalAnchor.CODEC, Registry.HEIGHT_PROVIDER_TYPES.byNameCodec().dispatch(HeightProvider::getType, HeightProviderType::codec));
         CODEC = CONSTANT_OR_DISPATCH_CODEC.xmap((either) -> {
             return (HeightProvider)either.map(ConstantHeight::of, (heightProvider) -> {
                 return heightProvider;

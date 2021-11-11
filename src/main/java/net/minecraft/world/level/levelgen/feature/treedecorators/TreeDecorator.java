@@ -23,7 +23,7 @@ public abstract class TreeDecorator {
     }
 
     static {
-        CODEC = Registry.TREE_DECORATOR_TYPES.dispatch(TreeDecorator::type, TreeDecoratorType::codec);
+        CODEC = Registry.TREE_DECORATOR_TYPES.byNameCodec().dispatch(TreeDecorator::type, TreeDecoratorType::codec);
     }
 }
 

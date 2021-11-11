@@ -23,7 +23,7 @@ public class BlockMatchTest extends RuleTest {
     }
 
     static {
-        CODEC = Registry.BLOCK.fieldOf("block").xmap(BlockMatchTest::new, (blockMatchTest) -> {
+        CODEC = Registry.BLOCK.byNameCodec().fieldOf("block").xmap(BlockMatchTest::new, (blockMatchTest) -> {
             return blockMatchTest.block;
         }).codec();
     }

@@ -18,7 +18,7 @@ public class PoiRecord {
         return RecordCodecBuilder.create((instance) -> {
             return instance.group(BlockPos.CODEC.fieldOf("pos").forGetter((poiRecord) -> {
                 return poiRecord.pos;
-            }), Registry.POINT_OF_INTEREST_TYPE.fieldOf("type").forGetter((poiRecord) -> {
+            }), Registry.POINT_OF_INTEREST_TYPE.byNameCodec().fieldOf("type").forGetter((poiRecord) -> {
                 return poiRecord.poiType;
             }), Codec.INT.fieldOf("free_tickets").orElse(0).forGetter((poiRecord) -> {
                 return poiRecord.freeTickets;

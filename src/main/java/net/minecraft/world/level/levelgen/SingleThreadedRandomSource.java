@@ -22,6 +22,7 @@ public class SingleThreadedRandomSource implements BitRandomSource {
 
     public void setSeed(long l) {
         this.seed = (l ^ 25214903917L) & 281474976710655L;
+        this.gaussianSource.reset();
     }
 
     public int next(int i) {

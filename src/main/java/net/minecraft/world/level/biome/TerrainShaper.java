@@ -23,6 +23,7 @@ public final class TerrainShaper {
     private static final Codec<CubicSpline<Point>> SPLINE_CODEC;
     public static final Codec<TerrainShaper> CODEC;
     private static final float GLOBAL_OFFSET = -0.50375F;
+    private static final ToFloatFunction<Float> NO_TRANSFORM;
     private final CubicSpline<Point> offsetSampler;
     private final CubicSpline<Point> factorSampler;
     private final CubicSpline<Point> jaggednessSampler;
@@ -33,43 +34,58 @@ public final class TerrainShaper {
         this.jaggednessSampler = cubicSpline3;
     }
 
-    public static TerrainShaper overworld() {
-        CubicSpline<Point> cubicSpline = buildErosionOffsetSpline(-0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false);
-        CubicSpline<Point> cubicSpline2 = buildErosionOffsetSpline(-0.1F, 0.03F, 0.1F, 0.1F, 0.01F, -0.03F, false, false);
-        CubicSpline<Point> cubicSpline3 = buildErosionOffsetSpline(-0.1F, 0.03F, 0.1F, 0.7F, 0.01F, -0.03F, true, true);
-        CubicSpline<Point> cubicSpline4 = buildErosionOffsetSpline(-0.05F, 0.03F, 0.1F, 1.0F, 0.01F, 0.01F, true, true);
+    private static float getAmplifiedOffset(float f) {
+        return f < 0.0F ? f : f * 2.0F;
+    }
+
+    private static float getAmplifiedFactor(float f) {
+        return 1.25F - 6.25F / (f + 5.0F);
+    }
+
+    private static float getAmplifiedJaggedness(float f) {
+        return f * 2.0F;
+    }
+
+    public static TerrainShaper overworld(boolean bl) {
+        ToFloatFunction<Float> toFloatFunction = bl ? TerrainShaper::getAmplifiedOffset : NO_TRANSFORM;
+        ToFloatFunction<Float> toFloatFunction2 = bl ? TerrainShaper::getAmplifiedFactor : NO_TRANSFORM;
+        ToFloatFunction<Float> toFloatFunction3 = bl ? TerrainShaper::getAmplifiedJaggedness : NO_TRANSFORM;
+        CubicSpline<Point> cubicSpline = buildErosionOffsetSpline(-0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false, toFloatFunction);
+        CubicSpline<Point> cubicSpline2 = buildErosionOffsetSpline(-0.1F, 0.03F, 0.1F, 0.1F, 0.01F, -0.03F, false, false, toFloatFunction);
+        CubicSpline<Point> cubicSpline3 = buildErosionOffsetSpline(-0.1F, 0.03F, 0.1F, 0.7F, 0.01F, -0.03F, true, true, toFloatFunction);
+        CubicSpline<Point> cubicSpline4 = buildErosionOffsetSpline(-0.05F, 0.03F, 0.1F, 1.0F, 0.01F, 0.01F, true, true, toFloatFunction);
         float f = -0.51F;
         float g = -0.4F;
         float h = 0.1F;
         float i = -0.15F;
-        CubicSpline<Point> cubicSpline5 = CubicSpline.builder(TerrainShaper.Coordinate.CONTINENTS).addPoint(-1.1F, 0.044F, 0.0F).addPoint(-1.02F, -0.2222F, 0.0F).addPoint(-0.51F, -0.2222F, 0.0F).addPoint(-0.44F, -0.12F, 0.0F).addPoint(-0.18F, -0.12F, 0.0F).addPoint(-0.16F, cubicSpline, 0.0F).addPoint(-0.15F, cubicSpline, 0.0F).addPoint(-0.1F, cubicSpline2, 0.0F).addPoint(0.25F, cubicSpline3, 0.0F).addPoint(1.0F, cubicSpline4, 0.0F).build();
-        CubicSpline<Point> cubicSpline6 = CubicSpline.builder(TerrainShaper.Coordinate.CONTINENTS).addPoint(-0.19F, 3.95F, 0.0F).addPoint(-0.15F, getErosionFactor(6.25F, true), 0.0F).addPoint(-0.1F, getErosionFactor(5.47F, true), 0.0F).addPoint(0.03F, getErosionFactor(5.08F, true), 0.0F).addPoint(0.06F, getErosionFactor(4.69F, false), 0.0F).build();
+        CubicSpline<Point> cubicSpline5 = CubicSpline.builder(TerrainShaper.Coordinate.CONTINENTS, toFloatFunction).addPoint(-1.1F, 0.044F, 0.0F).addPoint(-1.02F, -0.2222F, 0.0F).addPoint(-0.51F, -0.2222F, 0.0F).addPoint(-0.44F, -0.12F, 0.0F).addPoint(-0.18F, -0.12F, 0.0F).addPoint(-0.16F, cubicSpline, 0.0F).addPoint(-0.15F, cubicSpline, 0.0F).addPoint(-0.1F, cubicSpline2, 0.0F).addPoint(0.25F, cubicSpline3, 0.0F).addPoint(1.0F, cubicSpline4, 0.0F).build();
+        CubicSpline<Point> cubicSpline6 = CubicSpline.builder(TerrainShaper.Coordinate.CONTINENTS, NO_TRANSFORM).addPoint(-0.19F, 3.95F, 0.0F).addPoint(-0.15F, getErosionFactor(6.25F, true, NO_TRANSFORM), 0.0F).addPoint(-0.1F, getErosionFactor(5.47F, true, toFloatFunction2), 0.0F).addPoint(0.03F, getErosionFactor(5.08F, true, toFloatFunction2), 0.0F).addPoint(0.06F, getErosionFactor(4.69F, false, toFloatFunction2), 0.0F).build();
         float j = 0.65F;
-        CubicSpline<Point> cubicSpline7 = CubicSpline.builder(TerrainShaper.Coordinate.CONTINENTS).addPoint(-0.11F, 0.0F, 0.0F).addPoint(0.03F, buildErosionJaggednessSpline(1.0F, 0.5F, 0.0F, 0.0F), 0.0F).addPoint(0.65F, buildErosionJaggednessSpline(1.0F, 1.0F, 1.0F, 0.0F), 0.0F).build();
+        CubicSpline<Point> cubicSpline7 = CubicSpline.builder(TerrainShaper.Coordinate.CONTINENTS, toFloatFunction3).addPoint(-0.11F, 0.0F, 0.0F).addPoint(0.03F, buildErosionJaggednessSpline(1.0F, 0.5F, 0.0F, 0.0F, toFloatFunction3), 0.0F).addPoint(0.65F, buildErosionJaggednessSpline(1.0F, 1.0F, 1.0F, 0.0F, toFloatFunction3), 0.0F).build();
         return new TerrainShaper(cubicSpline5, cubicSpline6, cubicSpline7);
     }
 
-    private static CubicSpline<Point> buildErosionJaggednessSpline(float f, float g, float h, float i) {
+    private static CubicSpline<Point> buildErosionJaggednessSpline(float f, float g, float h, float i, ToFloatFunction<Float> toFloatFunction) {
         float j = -0.5775F;
-        CubicSpline<Point> cubicSpline = buildRidgeJaggednessSpline(f, h);
-        CubicSpline<Point> cubicSpline2 = buildRidgeJaggednessSpline(g, i);
-        return CubicSpline.builder(TerrainShaper.Coordinate.EROSION).addPoint(-1.0F, cubicSpline, 0.0F).addPoint(-0.78F, cubicSpline2, 0.0F).addPoint(-0.5775F, cubicSpline2, 0.0F).addPoint(-0.375F, 0.0F, 0.0F).build();
+        CubicSpline<Point> cubicSpline = buildRidgeJaggednessSpline(f, h, toFloatFunction);
+        CubicSpline<Point> cubicSpline2 = buildRidgeJaggednessSpline(g, i, toFloatFunction);
+        return CubicSpline.builder(TerrainShaper.Coordinate.EROSION, toFloatFunction).addPoint(-1.0F, cubicSpline, 0.0F).addPoint(-0.78F, cubicSpline2, 0.0F).addPoint(-0.5775F, cubicSpline2, 0.0F).addPoint(-0.375F, 0.0F, 0.0F).build();
     }
 
-    private static CubicSpline<Point> buildRidgeJaggednessSpline(float f, float g) {
+    private static CubicSpline<Point> buildRidgeJaggednessSpline(float f, float g, ToFloatFunction<Float> toFloatFunction) {
         float h = peaksAndValleys(0.4F);
         float i = peaksAndValleys(0.56666666F);
         float j = (h + i) / 2.0F;
-        CubicSpline.Builder<Point> builder = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES);
+        CubicSpline.Builder<Point> builder = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES, toFloatFunction);
         builder.addPoint(h, 0.0F, 0.0F);
         if (g > 0.0F) {
-            builder.addPoint(j, buildWeirdnessJaggednessSpline(g), 0.0F);
+            builder.addPoint(j, buildWeirdnessJaggednessSpline(g, toFloatFunction), 0.0F);
         } else {
             builder.addPoint(j, 0.0F, 0.0F);
         }
 
         if (f > 0.0F) {
-            builder.addPoint(1.0F, buildWeirdnessJaggednessSpline(f), 0.0F);
+            builder.addPoint(1.0F, buildWeirdnessJaggednessSpline(f, toFloatFunction), 0.0F);
         } else {
             builder.addPoint(1.0F, 0.0F, 0.0F);
         }
@@ -77,24 +93,24 @@ public final class TerrainShaper {
         return builder.build();
     }
 
-    private static CubicSpline<Point> buildWeirdnessJaggednessSpline(float f) {
+    private static CubicSpline<Point> buildWeirdnessJaggednessSpline(float f, ToFloatFunction<Float> toFloatFunction) {
         float g = 0.63F * f;
         float h = 0.3F * f;
-        return CubicSpline.builder(TerrainShaper.Coordinate.WEIRDNESS).addPoint(-0.01F, g, 0.0F).addPoint(0.01F, h, 0.0F).build();
+        return CubicSpline.builder(TerrainShaper.Coordinate.WEIRDNESS, toFloatFunction).addPoint(-0.01F, g, 0.0F).addPoint(0.01F, h, 0.0F).build();
     }
 
-    private static CubicSpline<Point> getErosionFactor(float f, boolean bl) {
-        CubicSpline<Point> cubicSpline = CubicSpline.builder(TerrainShaper.Coordinate.WEIRDNESS).addPoint(-0.2F, 6.3F, 0.0F).addPoint(0.2F, f, 0.0F).build();
-        CubicSpline.Builder<Point> builder = CubicSpline.builder(TerrainShaper.Coordinate.EROSION).addPoint(-0.6F, cubicSpline, 0.0F).addPoint(-0.5F, CubicSpline.builder(TerrainShaper.Coordinate.WEIRDNESS).addPoint(-0.05F, 6.3F, 0.0F).addPoint(0.05F, 2.67F, 0.0F).build(), 0.0F).addPoint(-0.35F, cubicSpline, 0.0F).addPoint(-0.25F, cubicSpline, 0.0F).addPoint(-0.1F, CubicSpline.builder(TerrainShaper.Coordinate.WEIRDNESS).addPoint(-0.05F, 2.67F, 0.0F).addPoint(0.05F, 6.3F, 0.0F).build(), 0.0F).addPoint(0.03F, cubicSpline, 0.0F);
+    private static CubicSpline<Point> getErosionFactor(float f, boolean bl, ToFloatFunction<Float> toFloatFunction) {
+        CubicSpline<Point> cubicSpline = CubicSpline.builder(TerrainShaper.Coordinate.WEIRDNESS, toFloatFunction).addPoint(-0.2F, 6.3F, 0.0F).addPoint(0.2F, f, 0.0F).build();
+        CubicSpline.Builder<Point> builder = CubicSpline.builder(TerrainShaper.Coordinate.EROSION, toFloatFunction).addPoint(-0.6F, cubicSpline, 0.0F).addPoint(-0.5F, CubicSpline.builder(TerrainShaper.Coordinate.WEIRDNESS, toFloatFunction).addPoint(-0.05F, 6.3F, 0.0F).addPoint(0.05F, 2.67F, 0.0F).build(), 0.0F).addPoint(-0.35F, cubicSpline, 0.0F).addPoint(-0.25F, cubicSpline, 0.0F).addPoint(-0.1F, CubicSpline.builder(TerrainShaper.Coordinate.WEIRDNESS, toFloatFunction).addPoint(-0.05F, 2.67F, 0.0F).addPoint(0.05F, 6.3F, 0.0F).build(), 0.0F).addPoint(0.03F, cubicSpline, 0.0F);
         CubicSpline cubicSpline2;
         CubicSpline cubicSpline3;
         if (bl) {
-            cubicSpline2 = CubicSpline.builder(TerrainShaper.Coordinate.WEIRDNESS).addPoint(0.0F, f, 0.0F).addPoint(0.1F, 0.625F, 0.0F).build();
-            cubicSpline3 = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES).addPoint(-0.9F, f, 0.0F).addPoint(-0.69F, cubicSpline2, 0.0F).build();
+            cubicSpline2 = CubicSpline.builder(TerrainShaper.Coordinate.WEIRDNESS, toFloatFunction).addPoint(0.0F, f, 0.0F).addPoint(0.1F, 0.625F, 0.0F).build();
+            cubicSpline3 = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES, toFloatFunction).addPoint(-0.9F, f, 0.0F).addPoint(-0.69F, cubicSpline2, 0.0F).build();
             builder.addPoint(0.35F, f, 0.0F).addPoint(0.45F, cubicSpline3, 0.0F).addPoint(0.55F, cubicSpline3, 0.0F).addPoint(0.62F, f, 0.0F);
         } else {
-            cubicSpline2 = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES).addPoint(-0.7F, cubicSpline, 0.0F).addPoint(-0.15F, 1.37F, 0.0F).build();
-            cubicSpline3 = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES).addPoint(0.45F, cubicSpline, 0.0F).addPoint(0.7F, 1.56F, 0.0F).build();
+            cubicSpline2 = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES, toFloatFunction).addPoint(-0.7F, cubicSpline, 0.0F).addPoint(-0.15F, 1.37F, 0.0F).build();
+            cubicSpline3 = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES, toFloatFunction).addPoint(0.45F, cubicSpline, 0.0F).addPoint(0.7F, 1.56F, 0.0F).build();
             builder.addPoint(0.05F, cubicSpline3, 0.0F).addPoint(0.4F, cubicSpline3, 0.0F).addPoint(0.45F, cubicSpline2, 0.0F).addPoint(0.55F, cubicSpline2, 0.0F).addPoint(0.58F, f, 0.0F);
         }
 
@@ -105,8 +121,8 @@ public final class TerrainShaper {
         return (g - f) / (i - h);
     }
 
-    private static CubicSpline<Point> buildMountainRidgeSplineWithPoints(float f, boolean bl) {
-        CubicSpline.Builder<Point> builder = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES);
+    private static CubicSpline<Point> buildMountainRidgeSplineWithPoints(float f, boolean bl, ToFloatFunction<Float> toFloatFunction) {
+        CubicSpline.Builder<Point> builder = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES, toFloatFunction);
         float g = -0.7F;
         float h = -1.0F;
         float i = mountainContinentalness(-1.0F, f, -0.7F);
@@ -162,20 +178,20 @@ public final class TerrainShaper {
         return j / (0.46082947F * i) - 1.17F;
     }
 
-    private static CubicSpline<Point> buildErosionOffsetSpline(float f, float g, float h, float i, float j, float k, boolean bl, boolean bl2) {
+    private static CubicSpline<Point> buildErosionOffsetSpline(float f, float g, float h, float i, float j, float k, boolean bl, boolean bl2, ToFloatFunction<Float> toFloatFunction) {
         float l = 0.6F;
         float m = 0.5F;
         float n = 0.5F;
-        CubicSpline<Point> cubicSpline = buildMountainRidgeSplineWithPoints(Mth.lerp(i, 0.6F, 1.5F), bl2);
-        CubicSpline<Point> cubicSpline2 = buildMountainRidgeSplineWithPoints(Mth.lerp(i, 0.6F, 1.0F), bl2);
-        CubicSpline<Point> cubicSpline3 = buildMountainRidgeSplineWithPoints(i, bl2);
-        CubicSpline<Point> cubicSpline4 = ridgeSpline(f - 0.15F, 0.5F * i, Mth.lerp(0.5F, 0.5F, 0.5F) * i, 0.5F * i, 0.6F * i, 0.5F);
-        CubicSpline<Point> cubicSpline5 = ridgeSpline(f, j * i, g * i, 0.5F * i, 0.6F * i, 0.5F);
-        CubicSpline<Point> cubicSpline6 = ridgeSpline(f, j, j, g, h, 0.5F);
-        CubicSpline<Point> cubicSpline7 = ridgeSpline(f, j, j, g, h, 0.5F);
-        CubicSpline<Point> cubicSpline8 = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES).addPoint(-1.0F, f, 0.0F).addPoint(-0.4F, cubicSpline6, 0.0F).addPoint(0.0F, h + 0.07F, 0.0F).build();
-        CubicSpline<Point> cubicSpline9 = ridgeSpline(-0.02F, k, k, g, h, 0.0F);
-        CubicSpline.Builder<Point> builder = CubicSpline.builder(TerrainShaper.Coordinate.EROSION).addPoint(-0.85F, cubicSpline, 0.0F).addPoint(-0.7F, cubicSpline2, 0.0F).addPoint(-0.4F, cubicSpline3, 0.0F).addPoint(-0.35F, cubicSpline4, 0.0F).addPoint(-0.1F, cubicSpline5, 0.0F).addPoint(0.2F, cubicSpline6, 0.0F);
+        CubicSpline<Point> cubicSpline = buildMountainRidgeSplineWithPoints(Mth.lerp(i, 0.6F, 1.5F), bl2, toFloatFunction);
+        CubicSpline<Point> cubicSpline2 = buildMountainRidgeSplineWithPoints(Mth.lerp(i, 0.6F, 1.0F), bl2, toFloatFunction);
+        CubicSpline<Point> cubicSpline3 = buildMountainRidgeSplineWithPoints(i, bl2, toFloatFunction);
+        CubicSpline<Point> cubicSpline4 = ridgeSpline(f - 0.15F, 0.5F * i, Mth.lerp(0.5F, 0.5F, 0.5F) * i, 0.5F * i, 0.6F * i, 0.5F, toFloatFunction);
+        CubicSpline<Point> cubicSpline5 = ridgeSpline(f, j * i, g * i, 0.5F * i, 0.6F * i, 0.5F, toFloatFunction);
+        CubicSpline<Point> cubicSpline6 = ridgeSpline(f, j, j, g, h, 0.5F, toFloatFunction);
+        CubicSpline<Point> cubicSpline7 = ridgeSpline(f, j, j, g, h, 0.5F, toFloatFunction);
+        CubicSpline<Point> cubicSpline8 = CubicSpline.builder(TerrainShaper.Coordinate.RIDGES, toFloatFunction).addPoint(-1.0F, f, 0.0F).addPoint(-0.4F, cubicSpline6, 0.0F).addPoint(0.0F, h + 0.07F, 0.0F).build();
+        CubicSpline<Point> cubicSpline9 = ridgeSpline(-0.02F, k, k, g, h, 0.0F, toFloatFunction);
+        CubicSpline.Builder<Point> builder = CubicSpline.builder(TerrainShaper.Coordinate.EROSION, toFloatFunction).addPoint(-0.85F, cubicSpline, 0.0F).addPoint(-0.7F, cubicSpline2, 0.0F).addPoint(-0.4F, cubicSpline3, 0.0F).addPoint(-0.35F, cubicSpline4, 0.0F).addPoint(-0.1F, cubicSpline5, 0.0F).addPoint(0.2F, cubicSpline6, 0.0F);
         if (bl) {
             builder.addPoint(0.4F, cubicSpline7, 0.0F).addPoint(0.45F, cubicSpline8, 0.0F).addPoint(0.55F, cubicSpline8, 0.0F).addPoint(0.58F, cubicSpline7, 0.0F);
         }
@@ -184,16 +200,16 @@ public final class TerrainShaper {
         return builder.build();
     }
 
-    private static CubicSpline<Point> ridgeSpline(float f, float g, float h, float i, float j, float k) {
+    private static CubicSpline<Point> ridgeSpline(float f, float g, float h, float i, float j, float k, ToFloatFunction<Float> toFloatFunction) {
         float l = Math.max(0.5F * (g - f), k);
         float m = 5.0F * (h - g);
-        return CubicSpline.builder(TerrainShaper.Coordinate.RIDGES).addPoint(-1.0F, f, l).addPoint(-0.4F, g, Math.min(l, m)).addPoint(0.0F, h, m).addPoint(0.4F, i, 2.0F * (i - h)).addPoint(1.0F, j, 0.7F * (j - i)).build();
+        return CubicSpline.builder(TerrainShaper.Coordinate.RIDGES, toFloatFunction).addPoint(-1.0F, f, l).addPoint(-0.4F, g, Math.min(l, m)).addPoint(0.0F, h, m).addPoint(0.4F, i, 2.0F * (i - h)).addPoint(1.0F, j, 0.7F * (j - i)).build();
     }
 
     public void addDebugBiomesToVisualizeSplinePoints(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer) {
         Climate.Parameter parameter = Climate.Parameter.span(-1.0F, 1.0F);
         consumer.accept(Pair.of(Climate.parameters(parameter, parameter, parameter, parameter, Climate.Parameter.point(0.0F), parameter, 0.01F), Biomes.PLAINS));
-        CubicSpline.Multipoint<Point> multipoint = (CubicSpline.Multipoint)buildErosionOffsetSpline(-0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false);
+        CubicSpline.Multipoint<Point> multipoint = (CubicSpline.Multipoint)buildErosionOffsetSpline(-0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false, NO_TRANSFORM);
         ResourceKey<Biome> resourceKey = Biomes.DESERT;
         float[] var5 = multipoint.locations();
         int var6 = var5.length;
@@ -258,6 +274,9 @@ public final class TerrainShaper {
                 return terrainShaper.jaggednessSampler;
             })).apply(instance, (Function3)(TerrainShaper::new));
         });
+        NO_TRANSFORM = (float_) -> {
+            return float_;
+        };
     }
 
     @VisibleForTesting

@@ -44,6 +44,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class FallingBlockEntity extends Entity {
+    private static final int REMOVAL_DELAY_MILLIS = 50;
     private BlockState blockState;
     public int time;
     public boolean dropItem;
@@ -51,6 +52,7 @@ public class FallingBlockEntity extends Entity {
     private boolean hurtEntities;
     private int fallDamageMax;
     private float fallDamagePerDistance;
+    private long removeAtMillis;
     @Nullable
     public CompoundTag blockData;
     protected static final EntityDataAccessor<BlockPos> DATA_START_POS;
@@ -101,6 +103,11 @@ public class FallingBlockEntity extends Entity {
     public void tick() {
         if (this.blockState.isAir()) {
             this.discard();
+        } else if (this.level.isClientSide && this.removeAtMillis > 0L) {
+            if (System.currentTimeMillis() >= this.removeAtMillis) {
+                super.setRemoved(Entity.RemovalReason.DISCARDED);
+            }
+
         } else {
             Block block = this.blockState.getBlock();
             BlockPos blockPos2;
@@ -201,6 +208,14 @@ public class FallingBlockEntity extends Entity {
             }
 
             this.setDeltaMovement(this.getDeltaMovement().scale(0.98));
+        }
+    }
+
+    public void setRemoved(Entity.RemovalReason removalReason) {
+        if (this.level.shouldDelayFallingBlockEntityRemoval(removalReason)) {
+            this.removeAtMillis = System.currentTimeMillis() + 50L;
+        } else {
+            super.setRemoved(removalReason);
         }
     }
 

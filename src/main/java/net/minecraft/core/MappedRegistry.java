@@ -37,32 +37,25 @@ import org.apache.logging.log4j.Logger;
 public class MappedRegistry<T> extends WritableRegistry<T> {
     protected static final Logger LOGGER = LogManager.getLogger();
     private final ObjectList<T> byId = new ObjectArrayList(256);
-    private final Object2IntMap<T> toId = new Object2IntOpenCustomHashMap(Util.identityStrategy());
-    private final BiMap<ResourceLocation, T> storage;
-    private final BiMap<ResourceKey<T>, T> keyStorage;
-    private final Map<T, Lifecycle> lifecycles;
+    private final Object2IntMap<T> toId = (Object2IntMap)Util.make(new Object2IntOpenCustomHashMap(Util.identityStrategy()), (object2IntOpenCustomHashMap) -> {
+        object2IntOpenCustomHashMap.defaultReturnValue(-1);
+    });
+    private final BiMap<ResourceLocation, T> storage = HashBiMap.create();
+    private final BiMap<ResourceKey<T>, T> keyStorage = HashBiMap.create();
+    private final Map<T, Lifecycle> lifecycles = Maps.newIdentityHashMap();
     private Lifecycle elementsLifecycle;
+    @Nullable
     protected Object[] randomCache;
     private int nextId;
 
     public MappedRegistry(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle) {
         super(resourceKey, lifecycle);
-        this.toId.defaultReturnValue(-1);
-        this.storage = HashBiMap.create();
-        this.keyStorage = HashBiMap.create();
-        this.lifecycles = Maps.newIdentityHashMap();
         this.elementsLifecycle = lifecycle;
     }
 
     public static <T> MapCodec<RegistryEntry<T>> withNameAndId(ResourceKey<? extends Registry<T>> resourceKey, MapCodec<T> mapCodec) {
         return RecordCodecBuilder.mapCodec((instance) -> {
-            return instance.group(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location).fieldOf("name").forGetter((registryEntry) -> {
-                return registryEntry.key;
-            }), Codec.INT.fieldOf("id").forGetter((registryEntry) -> {
-                return registryEntry.id;
-            }), mapCodec.forGetter((registryEntry) -> {
-                return registryEntry.value;
-            })).apply(instance, (Function3)(RegistryEntry::new));
+            return instance.group(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location).fieldOf("name").forGetter(RegistryEntry::key), Codec.INT.fieldOf("id").forGetter(RegistryEntry::id), mapCodec.forGetter(RegistryEntry::value)).apply(instance, (Function3)(RegistryEntry::new));
         });
     }
 
@@ -184,7 +177,9 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
                 return null;
             }
 
-            this.randomCache = collection.toArray(new Object[collection.size()]);
+            this.randomCache = collection.toArray((i) -> {
+                return new Object[i];
+            });
         }
 
         return Util.getRandom(this.randomCache, random);
@@ -205,7 +200,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
 
             while(var4.hasNext()) {
                 RegistryEntry<T> registryEntry = (RegistryEntry)var4.next();
-                mappedRegistry.registerMapping(registryEntry.id, registryEntry.key, registryEntry.value, lifecycle);
+                mappedRegistry.registerMapping(registryEntry.id(), registryEntry.key(), registryEntry.value(), lifecycle);
             }
 
             return mappedRegistry;
@@ -238,15 +233,23 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         });
     }
 
-    public static class RegistryEntry<T> {
-        public final ResourceKey<T> key;
-        public final int id;
-        public final T value;
-
-        public RegistryEntry(ResourceKey<T> resourceKey, int i, T object) {
+    static record RegistryEntry<T>(ResourceKey<T> key, int id, T value) {
+        RegistryEntry(ResourceKey<T> resourceKey, int i, T object) {
             this.key = resourceKey;
             this.id = i;
             this.value = object;
+        }
+
+        public ResourceKey<T> key() {
+            return this.key;
+        }
+
+        public int id() {
+            return this.id;
+        }
+
+        public T value() {
+            return this.value;
         }
     }
 }

@@ -844,7 +844,7 @@ public abstract class LivingEntity extends Entity {
             }
 
             mobEffectInstance = (MobEffectInstance)var1.next();
-        } while(mobEffectInstance.isAmbient());
+        } while(!mobEffectInstance.isVisible() || mobEffectInstance.isAmbient());
 
         return false;
     }

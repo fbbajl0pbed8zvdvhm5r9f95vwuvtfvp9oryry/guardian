@@ -917,6 +917,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return (long)(this.subTickCount++);
     }
 
+    public boolean shouldDelayFallingBlockEntityRemoval(Entity.RemovalReason removalReason) {
+        return false;
+    }
+
     static {
         RESOURCE_KEY_CODEC = ResourceLocation.CODEC.xmap(ResourceKey.elementKey(Registry.DIMENSION_REGISTRY), ResourceKey::location);
         OVERWORLD = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("overworld"));

@@ -77,7 +77,7 @@ public class Brain<E extends LivingEntity> {
             public <T> DataResult<Brain<E>> decode(DynamicOps<T> dynamicOps, MapLike<T> mapLike) {
                 MutableObject<DataResult<ImmutableList.Builder<MemoryValue<?>>>> mutableObjectx = new MutableObject(DataResult.success(ImmutableList.builder()));
                 mapLike.entries().forEach((pair) -> {
-                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.parse(dynamicOps, pair.getFirst());
+                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.byNameCodec().parse(dynamicOps, pair.getFirst());
                     DataResult<? extends MemoryValue<?>> dataResult2 = dataResult.flatMap((memoryModuleType) -> {
                         return this.captureRead(memoryModuleType, dynamicOps, pair.getSecond());
                     });
@@ -598,7 +598,7 @@ public class Brain<E extends LivingEntity> {
         public <T> void serialize(DynamicOps<T> dynamicOps, RecordBuilder<T> recordBuilder) {
             this.type.getCodec().ifPresent((codec) -> {
                 this.value.ifPresent((expirableValue) -> {
-                    recordBuilder.add(Registry.MEMORY_MODULE_TYPE.encodeStart(dynamicOps, this.type), codec.encodeStart(dynamicOps, expirableValue));
+                    recordBuilder.add(Registry.MEMORY_MODULE_TYPE.byNameCodec().encodeStart(dynamicOps, this.type), codec.encodeStart(dynamicOps, expirableValue));
                 });
             });
         }

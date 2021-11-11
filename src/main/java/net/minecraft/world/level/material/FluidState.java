@@ -119,7 +119,7 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
     }
 
     static {
-        CODEC = codec(Registry.FLUID, Fluid::defaultFluidState).stable();
+        CODEC = codec(Registry.FLUID.byNameCodec(), Fluid::defaultFluidState).stable();
     }
 }
 

@@ -12,9 +12,6 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.LegacyRandomSource;
-import net.minecraft.world.level.levelgen.RandomSupport;
-import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -33,11 +30,11 @@ public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F exten
     }
 
     public StructureStart<?> generate(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, BiomeSource biomeSource, StructureManager structureManager, long l, ChunkPos chunkPos, int i, StructureFeatureConfiguration structureFeatureConfiguration, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate) {
-        return this.feature.generate(registryAccess, chunkGenerator, biomeSource, structureManager, l, chunkPos, i, new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier())), structureFeatureConfiguration, this.config, levelHeightAccessor, predicate);
+        return this.feature.generate(registryAccess, chunkGenerator, biomeSource, structureManager, l, chunkPos, i, structureFeatureConfiguration, this.config, levelHeightAccessor, predicate);
     }
 
     static {
-        DIRECT_CODEC = Registry.STRUCTURE_FEATURE.dispatch((configuredStructureFeature) -> {
+        DIRECT_CODEC = Registry.STRUCTURE_FEATURE.byNameCodec().dispatch((configuredStructureFeature) -> {
             return configuredStructureFeature.feature;
         }, StructureFeature::configuredStructureCodec);
         CODEC = RegistryFileCodec.create(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, DIRECT_CODEC);

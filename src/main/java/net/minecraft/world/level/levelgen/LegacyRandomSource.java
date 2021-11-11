@@ -29,6 +29,8 @@ public class LegacyRandomSource implements BitRandomSource {
     public void setSeed(long l) {
         if (!this.seed.compareAndSet(this.seed.get(), (l ^ 25214903917L) & 281474976710655L)) {
             throw ThreadingDetector.makeThreadingException("LegacyRandomSource", (DebugBuffer)null);
+        } else {
+            this.gaussianSource.reset();
         }
     }
 

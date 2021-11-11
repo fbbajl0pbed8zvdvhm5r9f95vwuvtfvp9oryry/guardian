@@ -82,7 +82,7 @@ public final class BelowZeroRetrogen {
         }, (bitSet) -> {
             return LongStream.of(bitSet.toLongArray());
         });
-        NON_EMPTY_CHUNK_STATUS = Registry.CHUNK_STATUS.comapFlatMap((chunkStatus) -> {
+        NON_EMPTY_CHUNK_STATUS = Registry.CHUNK_STATUS.byNameCodec().comapFlatMap((chunkStatus) -> {
             return chunkStatus == ChunkStatus.EMPTY ? DataResult.error("target_status cannot be empty") : DataResult.success(chunkStatus);
         }, Function.identity());
         CODEC = RecordCodecBuilder.create((instance) -> {

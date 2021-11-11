@@ -19,7 +19,7 @@ public class BlockState extends BlockBehaviour.BlockStateBase {
     }
 
     static {
-        CODEC = codec(Registry.BLOCK, Block::defaultBlockState).stable();
+        CODEC = codec(Registry.BLOCK.byNameCodec(), Block::defaultBlockState).stable();
     }
 }
 

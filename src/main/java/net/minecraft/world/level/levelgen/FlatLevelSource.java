@@ -121,7 +121,7 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     public int getSeaLevel() {
-        return 63;
+        return -63;
     }
 
     static {

@@ -52,7 +52,7 @@ import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.BelowZeroRetrogen;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.blending.GenerationUpgradeData;
+import net.minecraft.world.level.levelgen.blending.BlendingData;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -140,7 +140,17 @@ public class ChunkSerializer {
 
         long m = compoundTag.getLong("InhabitedTime");
         ChunkStatus.ChunkType chunkType = getChunkTypeFromTag(compoundTag);
-        GenerationUpgradeData generationUpgradeData = GenerationUpgradeData.read(compoundTag.getCompound("blending_data"));
+        Logger var10001;
+        BlendingData blendingData2;
+        if (compoundTag.contains("blending_data", 10)) {
+            var10000 = BlendingData.CODEC.parse(new Dynamic(NbtOps.INSTANCE, compoundTag.getCompound("blending_data")));
+            var10001 = LOGGER;
+            Objects.requireNonNull(var10001);
+            blendingData2 = (BlendingData)var10000.resultOrPartial(var10001::error).orElse((Object)null);
+        } else {
+            blendingData2 = null;
+        }
+
         Object chunkAccess2;
         if (chunkType == ChunkStatus.ChunkType.LEVELCHUNK) {
             LevelChunkTicks<Block> levelChunkTicks = LevelChunkTicks.load(compoundTag.getList("block_ticks", 10), (stringx) -> {
@@ -151,7 +161,7 @@ public class ChunkSerializer {
             }, chunkPos);
             chunkAccess2 = new LevelChunk(serverLevel.getLevel(), chunkPos, upgradeData, levelChunkTicks, levelChunkTicks2, m, levelChunkSections, (levelChunk) -> {
                 postLoadChunk(serverLevel, compoundTag, levelChunk);
-            }, generationUpgradeData);
+            }, blendingData2);
         } else {
             ProtoChunkTicks<Block> protoChunkTicks = ProtoChunkTicks.load(compoundTag.getList("block_ticks", 9), (stringx) -> {
                 return Registry.BLOCK.getOptional(ResourceLocation.tryParse(stringx));
@@ -159,16 +169,16 @@ public class ChunkSerializer {
             ProtoChunkTicks<Fluid> protoChunkTicks2 = ProtoChunkTicks.load(compoundTag.getList("fluid_ticks", 9), (stringx) -> {
                 return Registry.FLUID.getOptional(ResourceLocation.tryParse(stringx));
             }, chunkPos);
-            ProtoChunk protoChunk = new ProtoChunk(chunkPos, upgradeData, levelChunkSections, protoChunkTicks, protoChunkTicks2, serverLevel, registry, generationUpgradeData);
+            ProtoChunk protoChunk = new ProtoChunk(chunkPos, upgradeData, levelChunkSections, protoChunkTicks, protoChunkTicks2, serverLevel, registry, blendingData2);
             chunkAccess2 = protoChunk;
             protoChunk.setInhabitedTime(m);
             if (compoundTag.contains("below_zero_retrogen", 10)) {
                 var10000 = BelowZeroRetrogen.CODEC.parse(new Dynamic(NbtOps.INSTANCE, compoundTag.getCompound("below_zero_retrogen")));
-                Logger var10001 = LOGGER;
+                var10001 = LOGGER;
                 Objects.requireNonNull(var10001);
-                Optional var33 = var10000.resultOrPartial(var10001::error);
+                Optional var34 = var10000.resultOrPartial(var10001::error);
                 Objects.requireNonNull(protoChunk);
-                var33.ifPresent(protoChunk::setBelowZeroRetrogen);
+                var34.ifPresent(protoChunk::setBelowZeroRetrogen);
             }
 
             ChunkStatus chunkStatus = ChunkStatus.byName(compoundTag.getString("Status"));
@@ -272,7 +282,7 @@ public class ChunkSerializer {
     }
 
     private static Codec<PalettedContainer<Biome>> makeBiomeCodec(Registry<Biome> registry) {
-        return PalettedContainer.codec(registry, registry, PalettedContainer.Strategy.SECTION_BIOMES, (Biome)registry.getOrThrow(Biomes.PLAINS));
+        return PalettedContainer.codec(registry, registry.byNameCodec(), PalettedContainer.Strategy.SECTION_BIOMES, (Biome)registry.getOrThrow(Biomes.PLAINS));
     }
 
     public static CompoundTag write(ServerLevel serverLevel, ChunkAccess chunkAccess) {
@@ -285,15 +295,22 @@ public class ChunkSerializer {
         compoundTag.putLong("LastUpdate", serverLevel.getGameTime());
         compoundTag.putLong("InhabitedTime", chunkAccess.getInhabitedTime());
         compoundTag.putString("Status", chunkAccess.getStatus().getName());
-        GenerationUpgradeData generationUpgradeData = chunkAccess.getGenerationUpgradeData();
-        if (generationUpgradeData != null) {
-            compoundTag.put("blending_data", generationUpgradeData.write());
+        BlendingData blendingData = chunkAccess.getBlendingData();
+        DataResult var10000;
+        Logger var10001;
+        if (blendingData != null) {
+            var10000 = BlendingData.CODEC.encodeStart(NbtOps.INSTANCE, blendingData);
+            var10001 = LOGGER;
+            Objects.requireNonNull(var10001);
+            var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
+                compoundTag.put("blending_data", tag);
+            });
         }
 
         BelowZeroRetrogen belowZeroRetrogen = chunkAccess.getBelowZeroRetrogen();
         if (belowZeroRetrogen != null) {
-            DataResult var10000 = BelowZeroRetrogen.CODEC.encodeStart(NbtOps.INSTANCE, belowZeroRetrogen);
-            Logger var10001 = LOGGER;
+            var10000 = BelowZeroRetrogen.CODEC.encodeStart(NbtOps.INSTANCE, belowZeroRetrogen);
+            var10001 = LOGGER;
             Objects.requireNonNull(var10001);
             var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
                 compoundTag.put("below_zero_retrogen", tag);

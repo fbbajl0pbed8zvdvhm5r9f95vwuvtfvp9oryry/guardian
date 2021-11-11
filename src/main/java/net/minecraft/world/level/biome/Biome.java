@@ -70,6 +70,9 @@ public final class Biome {
     public static final Codec<List<Supplier<Biome>>> LIST_CODEC;
     private static final PerlinSimplexNoise TEMPERATURE_NOISE;
     static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE;
+    @Deprecated(
+        forRemoval = true
+    )
     public static final PerlinSimplexNoise BIOME_INFO_NOISE;
     private static final int TEMPERATURE_CACHE_SIZE = 1024;
     private final ClimateSettings climateSettings;

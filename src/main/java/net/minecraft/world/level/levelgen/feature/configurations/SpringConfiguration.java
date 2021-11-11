@@ -20,7 +20,7 @@ public class SpringConfiguration implements FeatureConfiguration {
             return springConfiguration.rockCount;
         }), Codec.INT.fieldOf("hole_count").orElse(1).forGetter((springConfiguration) -> {
             return springConfiguration.holeCount;
-        }), Registry.BLOCK.listOf().fieldOf("valid_blocks").xmap(ImmutableSet::copyOf, ImmutableList::copyOf).forGetter((springConfiguration) -> {
+        }), Registry.BLOCK.byNameCodec().listOf().fieldOf("valid_blocks").xmap(ImmutableSet::copyOf, ImmutableList::copyOf).forGetter((springConfiguration) -> {
             return springConfiguration.validBlocks;
         })).apply(instance, (Function5)(SpringConfiguration::new));
     });

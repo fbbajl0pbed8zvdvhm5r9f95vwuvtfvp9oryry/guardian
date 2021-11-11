@@ -84,7 +84,7 @@ public abstract class TrunkPlacer {
     }
 
     static {
-        CODEC = Registry.TRUNK_PLACER_TYPES.dispatch(TrunkPlacer::type, TrunkPlacerType::codec);
+        CODEC = Registry.TRUNK_PLACER_TYPES.byNameCodec().dispatch(TrunkPlacer::type, TrunkPlacerType::codec);
     }
 }
 

@@ -13,7 +13,7 @@ public abstract class RuleTest {
     protected abstract RuleTestType<?> getType();
 
     static {
-        CODEC = Registry.RULE_TEST.dispatch("predicate_type", RuleTest::getType, RuleTestType::codec);
+        CODEC = Registry.RULE_TEST.byNameCodec().dispatch("predicate_type", RuleTest::getType, RuleTestType::codec);
     }
 }
 

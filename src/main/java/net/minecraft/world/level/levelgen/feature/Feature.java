@@ -20,7 +20,6 @@ import net.minecraft.world.level.levelgen.feature.configurations.BlockPileConfig
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ColumnFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.CountConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.DecoratedFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.DeltaFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.DiskConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.DripstoneClusterConfiguration;
@@ -31,6 +30,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.GlowLichenConfi
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.LargeDripstoneConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.LayerConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.NetherForestVegetationConfig;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.PointedDripstoneConfiguration;
@@ -46,6 +46,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.SimpleRandomFea
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.TwistingVinesConfig;
 import net.minecraft.world.level.levelgen.feature.configurations.UnderwaterMagmaConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
 
@@ -80,7 +81,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<BlockStateConfiguration> FOREST_ROCK;
     public static final Feature<DiskConfiguration> DISK;
     public static final Feature<DiskConfiguration> ICE_PATCH;
-    public static final Feature<BlockStateConfiguration> LAKE;
+    public static final Feature<LakeFeature.Configuration> LAKE;
     public static final Feature<OreConfiguration> ORE;
     public static final Feature<SpikeConfiguration> END_SPIKE;
     public static final Feature<NoneFeatureConfiguration> END_ISLAND;
@@ -94,9 +95,9 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<SimpleBlockConfiguration> SIMPLE_BLOCK;
     public static final Feature<ProbabilityFeatureConfiguration> BAMBOO;
     public static final Feature<HugeFungusConfiguration> HUGE_FUNGUS;
-    public static final Feature<BlockPileConfiguration> NETHER_FOREST_VEGETATION;
+    public static final Feature<NetherForestVegetationConfig> NETHER_FOREST_VEGETATION;
     public static final Feature<NoneFeatureConfiguration> WEEPING_VINES;
-    public static final Feature<NoneFeatureConfiguration> TWISTING_VINES;
+    public static final Feature<TwistingVinesConfig> TWISTING_VINES;
     public static final Feature<ColumnFeatureConfiguration> BASALT_COLUMNS;
     public static final Feature<DeltaFeatureConfiguration> DELTA_FEATURE;
     public static final Feature<ReplaceSphereConfiguration> REPLACE_BLOBS;
@@ -107,7 +108,6 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<RandomFeatureConfiguration> RANDOM_SELECTOR;
     public static final Feature<SimpleRandomFeatureConfiguration> SIMPLE_RANDOM_SELECTOR;
     public static final Feature<RandomBooleanFeatureConfiguration> RANDOM_BOOLEAN_SELECTOR;
-    public static final Feature<DecoratedFeatureConfiguration> DECORATED;
     public static final Feature<GeodeConfiguration> GEODE;
     public static final Feature<DripstoneClusterConfiguration> DRIPSTONE_CLUSTER;
     public static final Feature<LargeDripstoneConfiguration> LARGE_DRIPSTONE;
@@ -237,7 +237,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         FOREST_ROCK = register("forest_rock", new BlockBlobFeature(BlockStateConfiguration.CODEC));
         DISK = register("disk", new DiskReplaceFeature(DiskConfiguration.CODEC));
         ICE_PATCH = register("ice_patch", new IcePatchFeature(DiskConfiguration.CODEC));
-        LAKE = register("lake", new LakeFeature(BlockStateConfiguration.CODEC));
+        LAKE = register("lake", new LakeFeature(LakeFeature.Configuration.CODEC));
         ORE = register("ore", new OreFeature(OreConfiguration.CODEC));
         END_SPIKE = register("end_spike", new SpikeFeature(SpikeConfiguration.CODEC));
         END_ISLAND = register("end_island", new EndIslandFeature(NoneFeatureConfiguration.CODEC));
@@ -251,9 +251,9 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         SIMPLE_BLOCK = register("simple_block", new SimpleBlockFeature(SimpleBlockConfiguration.CODEC));
         BAMBOO = register("bamboo", new BambooFeature(ProbabilityFeatureConfiguration.CODEC));
         HUGE_FUNGUS = register("huge_fungus", new HugeFungusFeature(HugeFungusConfiguration.CODEC));
-        NETHER_FOREST_VEGETATION = register("nether_forest_vegetation", new NetherForestVegetationFeature(BlockPileConfiguration.CODEC));
+        NETHER_FOREST_VEGETATION = register("nether_forest_vegetation", new NetherForestVegetationFeature(NetherForestVegetationConfig.CODEC));
         WEEPING_VINES = register("weeping_vines", new WeepingVinesFeature(NoneFeatureConfiguration.CODEC));
-        TWISTING_VINES = register("twisting_vines", new TwistingVinesFeature(NoneFeatureConfiguration.CODEC));
+        TWISTING_VINES = register("twisting_vines", new TwistingVinesFeature(TwistingVinesConfig.CODEC));
         BASALT_COLUMNS = register("basalt_columns", new BasaltColumnsFeature(ColumnFeatureConfiguration.CODEC));
         DELTA_FEATURE = register("delta_feature", new DeltaFeature(DeltaFeatureConfiguration.CODEC));
         REPLACE_BLOBS = register("netherrack_replace_blobs", new ReplaceBlobsFeature(ReplaceSphereConfiguration.CODEC));
@@ -264,7 +264,6 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         RANDOM_SELECTOR = register("random_selector", new RandomSelectorFeature(RandomFeatureConfiguration.CODEC));
         SIMPLE_RANDOM_SELECTOR = register("simple_random_selector", new SimpleRandomSelectorFeature(SimpleRandomFeatureConfiguration.CODEC));
         RANDOM_BOOLEAN_SELECTOR = register("random_boolean_selector", new RandomBooleanSelectorFeature(RandomBooleanFeatureConfiguration.CODEC));
-        DECORATED = register("decorated", new DecoratedFeature(DecoratedFeatureConfiguration.CODEC));
         GEODE = register("geode", new GeodeFeature(GeodeConfiguration.CODEC));
         DRIPSTONE_CLUSTER = register("dripstone_cluster", new DripstoneClusterFeature(DripstoneClusterConfiguration.CODEC));
         LARGE_DRIPSTONE = register("large_dripstone", new LargeDripstoneFeature(LargeDripstoneConfiguration.CODEC));

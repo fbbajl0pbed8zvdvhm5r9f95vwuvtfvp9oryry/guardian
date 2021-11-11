@@ -13,7 +13,7 @@ public abstract class PosRuleTest {
     protected abstract PosRuleTestType<?> getType();
 
     static {
-        CODEC = Registry.POS_RULE_TEST.dispatch("predicate_type", PosRuleTest::getType, PosRuleTestType::codec);
+        CODEC = Registry.POS_RULE_TEST.byNameCodec().dispatch("predicate_type", PosRuleTest::getType, PosRuleTestType::codec);
     }
 }
 

@@ -4,8 +4,10 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.datafixers.util.Unit;
 import java.util.Iterator;
 import java.util.List;
@@ -40,13 +42,15 @@ public class ResetChunksCommand {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("resetchunks").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).executes((commandContext) -> {
-            return resetChunks((CommandSourceStack)commandContext.getSource(), 0);
-        })).then(Commands.argument("range", IntegerArgumentType.integer(0, 5)).executes((commandContext) -> {
-            return resetChunks((CommandSourceStack)commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "range"));
-        })));
+            return resetChunks((CommandSourceStack)commandContext.getSource(), 0, true);
+        })).then(((RequiredArgumentBuilder)Commands.argument("range", IntegerArgumentType.integer(0, 5)).executes((commandContext) -> {
+            return resetChunks((CommandSourceStack)commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "range"), true);
+        })).then(Commands.argument("skipOldChunks", BoolArgumentType.bool()).executes((commandContext) -> {
+            return resetChunks((CommandSourceStack)commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "range"), BoolArgumentType.getBool(commandContext, "skipOldChunks"));
+        }))));
     }
 
-    private static int resetChunks(CommandSourceStack commandSourceStack, int i) {
+    private static int resetChunks(CommandSourceStack commandSourceStack, int i, boolean bl) {
         ServerLevel serverLevel = commandSourceStack.getLevel();
         ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
         serverChunkCache.chunkMap.debugReloadGenerator();
@@ -61,11 +65,11 @@ public class ResetChunksCommand {
             for(int o = l; o <= m; ++o) {
                 ChunkPos chunkPos2 = new ChunkPos(o, n);
                 LevelChunk levelChunk = serverChunkCache.getChunk(o, n, false);
-                if (levelChunk != null) {
-                    Iterator var14 = BlockPos.betweenClosed(chunkPos2.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos2.getMinBlockZ(), chunkPos2.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos2.getMaxBlockZ()).iterator();
+                if (levelChunk != null && (!bl || !levelChunk.isOldNoiseGeneration())) {
+                    Iterator var15 = BlockPos.betweenClosed(chunkPos2.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos2.getMinBlockZ(), chunkPos2.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos2.getMaxBlockZ()).iterator();
 
-                    while(var14.hasNext()) {
-                        BlockPos blockPos = (BlockPos)var14.next();
+                    while(var15.hasNext()) {
+                        BlockPos blockPos = (BlockPos)var15.next();
                         serverLevel.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 16);
                     }
                 }
@@ -75,11 +79,11 @@ public class ResetChunksCommand {
         ProcessorMailbox<Runnable> processorMailbox = ProcessorMailbox.create(Util.backgroundExecutor(), "worldgen-resetchunks");
         long p = System.currentTimeMillis();
         int q = (i * 2 + 1) * (i * 2 + 1);
-        UnmodifiableIterator var32 = ImmutableList.of(ChunkStatus.BIOMES, ChunkStatus.NOISE, ChunkStatus.SURFACE, ChunkStatus.CARVERS, ChunkStatus.LIQUID_CARVERS, ChunkStatus.FEATURES).iterator();
+        UnmodifiableIterator var33 = ImmutableList.of(ChunkStatus.BIOMES, ChunkStatus.NOISE, ChunkStatus.SURFACE, ChunkStatus.CARVERS, ChunkStatus.LIQUID_CARVERS, ChunkStatus.FEATURES).iterator();
 
         long ab;
-        while(var32.hasNext()) {
-            ChunkStatus chunkStatus = (ChunkStatus)var32.next();
+        while(var33.hasNext()) {
+            ChunkStatus chunkStatus = (ChunkStatus)var33.next();
             ab = System.currentTimeMillis();
             Supplier var10000 = () -> {
                 return Unit.INSTANCE;
@@ -91,7 +95,7 @@ public class ResetChunksCommand {
                 for(int t = chunkPos.x - i; t <= chunkPos.x + i; ++t) {
                     ChunkPos chunkPos3 = new ChunkPos(t, s);
                     LevelChunk levelChunk2 = serverChunkCache.getChunk(t, s, false);
-                    if (levelChunk2 != null) {
+                    if (levelChunk2 != null && (!bl || !levelChunk2.isOldNoiseGeneration())) {
                         List<ChunkAccess> list = Lists.newArrayList();
                         int u = Math.max(1, chunkStatus.getRange());
 
@@ -135,8 +139,8 @@ public class ResetChunksCommand {
             Objects.requireNonNull(completableFuture);
             var36.managedBlock(completableFuture::isDone);
             Logger var37 = LOGGER;
-            String var38 = chunkStatus.getName();
-            var37.debug(var38 + " took " + (System.currentTimeMillis() - ab) + " ms");
+            String var39 = chunkStatus.getName();
+            var37.debug(var39 + " took " + (System.currentTimeMillis() - ab) + " ms");
         }
 
         long x = System.currentTimeMillis();
@@ -145,11 +149,11 @@ public class ResetChunksCommand {
             for(int z = chunkPos.x - i; z <= chunkPos.x + i; ++z) {
                 ChunkPos chunkPos4 = new ChunkPos(z, y);
                 LevelChunk levelChunk3 = serverChunkCache.getChunk(z, y, false);
-                if (levelChunk3 != null) {
-                    Iterator var41 = BlockPos.betweenClosed(chunkPos4.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos4.getMinBlockZ(), chunkPos4.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos4.getMaxBlockZ()).iterator();
+                if (levelChunk3 != null && (!bl || !levelChunk3.isOldNoiseGeneration())) {
+                    Iterator var42 = BlockPos.betweenClosed(chunkPos4.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPos4.getMinBlockZ(), chunkPos4.getMaxBlockX(), serverLevel.getMaxBuildHeight() - 1, chunkPos4.getMaxBlockZ()).iterator();
 
-                    while(var41.hasNext()) {
-                        BlockPos blockPos2 = (BlockPos)var41.next();
+                    while(var42.hasNext()) {
+                        BlockPos blockPos2 = (BlockPos)var42.next();
                         serverChunkCache.blockChanged(blockPos2);
                     }
                 }

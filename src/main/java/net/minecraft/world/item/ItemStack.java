@@ -75,7 +75,7 @@ import org.apache.logging.log4j.Logger;
 
 public final class ItemStack {
     public static final Codec<ItemStack> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Registry.ITEM.fieldOf("id").forGetter((itemStack) -> {
+        return instance.group(Registry.ITEM.byNameCodec().fieldOf("id").forGetter((itemStack) -> {
             return itemStack.item;
         }), Codec.INT.fieldOf("Count").forGetter((itemStack) -> {
             return itemStack.count;

@@ -31,7 +31,7 @@ public abstract class FloatProvider {
     public abstract FloatProviderType<?> getType();
 
     static {
-        CONSTANT_OR_DISPATCH_CODEC = Codec.either(Codec.FLOAT, Registry.FLOAT_PROVIDER_TYPES.dispatch(FloatProvider::getType, FloatProviderType::codec));
+        CONSTANT_OR_DISPATCH_CODEC = Codec.either(Codec.FLOAT, Registry.FLOAT_PROVIDER_TYPES.byNameCodec().dispatch(FloatProvider::getType, FloatProviderType::codec));
         CODEC = CONSTANT_OR_DISPATCH_CODEC.xmap((either) -> {
             return (FloatProvider)either.map(ConstantFloat::of, (floatProvider) -> {
                 return floatProvider;

@@ -35,19 +35,19 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
         return false;
     }
 
-    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, WorldgenRandom worldgenRandom, ChunkPos chunkPos, ChunkPos chunkPos2, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor) {
+    protected boolean isFeatureChunk(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, ChunkPos chunkPos, NoneFeatureConfiguration noneFeatureConfiguration, LevelHeightAccessor levelHeightAccessor) {
         int i = chunkPos.getBlockX(9);
         int j = chunkPos.getBlockZ(9);
         Set<Biome> set = biomeSource.getBiomesWithin(i, chunkGenerator.getSeaLevel(), j, 29, chunkGenerator.climateSampler());
-        Iterator var13 = set.iterator();
+        Iterator var11 = set.iterator();
 
         Biome biome;
         do {
-            if (!var13.hasNext()) {
+            if (!var11.hasNext()) {
                 return true;
             }
 
-            biome = (Biome)var13.next();
+            biome = (Biome)var11.next();
         } while(biome.getBiomeCategory() == Biome.BiomeCategory.OCEAN || biome.getBiomeCategory() == Biome.BiomeCategory.RIVER);
 
         return false;

@@ -200,7 +200,7 @@ public class ParticleTypes {
         WAX_OFF = register("wax_off", true);
         ELECTRIC_SPARK = register("electric_spark", true);
         SCRAPE = register("scrape", true);
-        CODEC = Registry.PARTICLE_TYPE.dispatch("type", ParticleOptions::getType, ParticleType::codec);
+        CODEC = Registry.PARTICLE_TYPE.byNameCodec().dispatch("type", ParticleOptions::getType, ParticleType::codec);
     }
 }
 

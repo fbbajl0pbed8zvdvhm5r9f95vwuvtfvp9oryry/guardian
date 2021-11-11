@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Function3;
+import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
@@ -31,6 +32,10 @@ public class SurfaceRules {
     public static final ConditionSource UNDER_FLOOR;
     public static final ConditionSource ON_CEILING;
     public static final ConditionSource UNDER_CEILING;
+
+    public static ConditionSource stoneDepthCheck(int i, boolean bl, boolean bl2, CaveSurface caveSurface) {
+        return new StoneDepthCheck(i, bl, bl2, caveSurface);
+    }
 
     public static ConditionSource not(ConditionSource conditionSource) {
         return new NotConditionSource(conditionSource);
@@ -106,10 +111,59 @@ public class SurfaceRules {
     }
 
     static {
-        ON_FLOOR = new StoneDepthCheck(false, CaveSurface.FLOOR);
-        UNDER_FLOOR = new StoneDepthCheck(true, CaveSurface.FLOOR);
-        ON_CEILING = new StoneDepthCheck(false, CaveSurface.CEILING);
-        UNDER_CEILING = new StoneDepthCheck(true, CaveSurface.CEILING);
+        ON_FLOOR = stoneDepthCheck(0, false, false, CaveSurface.FLOOR);
+        UNDER_FLOOR = stoneDepthCheck(0, true, false, CaveSurface.FLOOR);
+        ON_CEILING = stoneDepthCheck(0, false, false, CaveSurface.CEILING);
+        UNDER_CEILING = stoneDepthCheck(0, true, false, CaveSurface.CEILING);
+    }
+
+    private static record StoneDepthCheck(int offset, boolean addSurfaceDepth, boolean addSurfaceSecondaryDepth, CaveSurface surfaceType) implements ConditionSource {
+        static final Codec<StoneDepthCheck> CODEC = RecordCodecBuilder.create((instance) -> {
+            return instance.group(Codec.INT.fieldOf("offset").forGetter(StoneDepthCheck::offset), Codec.BOOL.fieldOf("add_surface_depth").forGetter(StoneDepthCheck::addSurfaceDepth), Codec.BOOL.fieldOf("add_surface_secondary_depth").forGetter(StoneDepthCheck::addSurfaceSecondaryDepth), CaveSurface.CODEC.fieldOf("surface_type").forGetter(StoneDepthCheck::surfaceType)).apply(instance, (Function4)(StoneDepthCheck::new));
+        });
+
+        StoneDepthCheck(int i, boolean bl, boolean bl2, CaveSurface caveSurface) {
+            this.offset = i;
+            this.addSurfaceDepth = bl;
+            this.addSurfaceSecondaryDepth = bl2;
+            this.surfaceType = caveSurface;
+        }
+
+        public Codec<? extends ConditionSource> codec() {
+            return CODEC;
+        }
+
+        public Condition apply(final Context context) {
+            final boolean bl = this.surfaceType == CaveSurface.CEILING;
+
+            class StoneDepthCondition extends LazyYCondition {
+                StoneDepthCondition() {
+                    super(context);
+                }
+
+                protected boolean compute() {
+                    return (bl ? this.context.stoneDepthBelow : this.context.stoneDepthAbove) <= 1 + StoneDepthCheck.this.offset + (StoneDepthCheck.this.addSurfaceDepth ? this.context.surfaceDepth : 0) + (StoneDepthCheck.this.addSurfaceSecondaryDepth ? this.context.getSurfaceSecondaryDepth() : 0);
+                }
+            }
+
+            return new StoneDepthCondition();
+        }
+
+        public int offset() {
+            return this.offset;
+        }
+
+        public boolean addSurfaceDepth() {
+            return this.addSurfaceDepth;
+        }
+
+        public boolean addSurfaceSecondaryDepth() {
+            return this.addSurfaceSecondaryDepth;
+        }
+
+        public CaveSurface surfaceType() {
+            return this.surfaceType;
+        }
     }
 
     static record NotConditionSource(ConditionSource target) implements ConditionSource {
@@ -137,7 +191,7 @@ public class SurfaceRules {
     }
 
     public interface ConditionSource extends Function<Context, Condition> {
-        Codec<ConditionSource> CODEC = Registry.CONDITION.dispatch(ConditionSource::codec, Function.identity());
+        Codec<ConditionSource> CODEC = Registry.CONDITION.byNameCodec().dispatch(ConditionSource::codec, Function.identity());
 
         static Codec<? extends ConditionSource> bootstrap() {
             Registry.register(Registry.CONDITION, (String)"biome", SurfaceRules.BiomeConditionSource.CODEC);
@@ -157,14 +211,14 @@ public class SurfaceRules {
         Codec<? extends ConditionSource> codec();
     }
 
-    private static record YConditionSource(VerticalAnchor anchor, int runDepthMultiplier, boolean addStoneDepth) implements ConditionSource {
+    private static record YConditionSource(VerticalAnchor anchor, int surfaceDepthMultiplier, boolean addStoneDepth) implements ConditionSource {
         static final Codec<YConditionSource> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(VerticalAnchor.CODEC.fieldOf("anchor").forGetter(YConditionSource::anchor), Codec.intRange(-20, 20).fieldOf("run_depth_multiplier").forGetter(YConditionSource::runDepthMultiplier), Codec.BOOL.fieldOf("add_stone_depth").forGetter(YConditionSource::addStoneDepth)).apply(instance, (Function3)(YConditionSource::new));
+            return instance.group(VerticalAnchor.CODEC.fieldOf("anchor").forGetter(YConditionSource::anchor), Codec.intRange(-20, 20).fieldOf("surface_depth_multiplier").forGetter(YConditionSource::surfaceDepthMultiplier), Codec.BOOL.fieldOf("add_stone_depth").forGetter(YConditionSource::addStoneDepth)).apply(instance, (Function3)(YConditionSource::new));
         });
 
         YConditionSource(VerticalAnchor verticalAnchor, int i, boolean bl) {
             this.anchor = verticalAnchor;
-            this.runDepthMultiplier = i;
+            this.surfaceDepthMultiplier = i;
             this.addStoneDepth = bl;
         }
 
@@ -179,7 +233,7 @@ public class SurfaceRules {
                 }
 
                 protected boolean compute() {
-                    return this.context.blockY + (YConditionSource.this.addStoneDepth ? this.context.stoneDepthAbove : 0) >= YConditionSource.this.anchor.resolveY(this.context.context) + this.context.runDepth * YConditionSource.this.runDepthMultiplier;
+                    return this.context.blockY + (YConditionSource.this.addStoneDepth ? this.context.stoneDepthAbove : 0) >= YConditionSource.this.anchor.resolveY(this.context.context) + this.context.surfaceDepth * YConditionSource.this.surfaceDepthMultiplier;
                 }
             }
 
@@ -190,8 +244,8 @@ public class SurfaceRules {
             return this.anchor;
         }
 
-        public int runDepthMultiplier() {
-            return this.runDepthMultiplier;
+        public int surfaceDepthMultiplier() {
+            return this.surfaceDepthMultiplier;
         }
 
         public boolean addStoneDepth() {
@@ -199,14 +253,14 @@ public class SurfaceRules {
         }
     }
 
-    private static record WaterConditionSource(int offset, int runDepthMultiplier, boolean addStoneDepth) implements ConditionSource {
+    private static record WaterConditionSource(int offset, int surfaceDepthMultiplier, boolean addStoneDepth) implements ConditionSource {
         static final Codec<WaterConditionSource> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Codec.INT.fieldOf("offset").forGetter(WaterConditionSource::offset), Codec.intRange(-20, 20).fieldOf("run_depth_multiplier").forGetter(WaterConditionSource::runDepthMultiplier), Codec.BOOL.fieldOf("add_stone_depth").forGetter(WaterConditionSource::addStoneDepth)).apply(instance, (Function3)(WaterConditionSource::new));
+            return instance.group(Codec.INT.fieldOf("offset").forGetter(WaterConditionSource::offset), Codec.intRange(-20, 20).fieldOf("surface_depth_multiplier").forGetter(WaterConditionSource::surfaceDepthMultiplier), Codec.BOOL.fieldOf("add_stone_depth").forGetter(WaterConditionSource::addStoneDepth)).apply(instance, (Function3)(WaterConditionSource::new));
         });
 
         WaterConditionSource(int i, int j, boolean bl) {
             this.offset = i;
-            this.runDepthMultiplier = j;
+            this.surfaceDepthMultiplier = j;
             this.addStoneDepth = bl;
         }
 
@@ -221,7 +275,7 @@ public class SurfaceRules {
                 }
 
                 protected boolean compute() {
-                    return this.context.waterHeight == Integer.MIN_VALUE || this.context.blockY + (WaterConditionSource.this.addStoneDepth ? this.context.stoneDepthAbove : 0) >= this.context.waterHeight + WaterConditionSource.this.offset + this.context.runDepth * WaterConditionSource.this.runDepthMultiplier;
+                    return this.context.waterHeight == Integer.MIN_VALUE || this.context.blockY + (WaterConditionSource.this.addStoneDepth ? this.context.stoneDepthAbove : 0) >= this.context.waterHeight + WaterConditionSource.this.offset + this.context.surfaceDepth * WaterConditionSource.this.surfaceDepthMultiplier;
                 }
             }
 
@@ -232,8 +286,8 @@ public class SurfaceRules {
             return this.offset;
         }
 
-        public int runDepthMultiplier() {
-            return this.runDepthMultiplier;
+        public int surfaceDepthMultiplier() {
+            return this.surfaceDepthMultiplier;
         }
 
         public boolean addStoneDepth() {
@@ -461,7 +515,7 @@ public class SurfaceRules {
     }
 
     public interface RuleSource extends Function<Context, SurfaceRule> {
-        Codec<RuleSource> CODEC = Registry.RULE.dispatch(RuleSource::codec, Function.identity());
+        Codec<RuleSource> CODEC = Registry.RULE.byNameCodec().dispatch(RuleSource::codec, Function.identity());
 
         static Codec<? extends RuleSource> bootstrap() {
             Registry.register(Registry.RULE, (String)"bandlands", SurfaceRules.Bandlands.CODEC);
@@ -556,45 +610,6 @@ public class SurfaceRules {
             SurfaceSystem var10000 = context.system;
             Objects.requireNonNull(var10000);
             return var10000::getBand;
-        }
-    }
-
-    private static record StoneDepthCheck(boolean addRunDepth, CaveSurface surfaceType) implements ConditionSource {
-        static final Codec<StoneDepthCheck> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Codec.BOOL.fieldOf("add_run_depth").forGetter(StoneDepthCheck::addRunDepth), CaveSurface.CODEC.fieldOf("surface_type").forGetter(StoneDepthCheck::surfaceType)).apply(instance, (BiFunction)(StoneDepthCheck::new));
-        });
-
-        StoneDepthCheck(boolean bl, CaveSurface caveSurface) {
-            this.addRunDepth = bl;
-            this.surfaceType = caveSurface;
-        }
-
-        public Codec<? extends ConditionSource> codec() {
-            return CODEC;
-        }
-
-        public Condition apply(final Context context) {
-            final boolean bl = this.surfaceType == CaveSurface.CEILING;
-
-            class StoneDepthCondition extends LazyYCondition {
-                StoneDepthCondition() {
-                    super(context);
-                }
-
-                protected boolean compute() {
-                    return (bl ? this.context.stoneDepthBelow : this.context.stoneDepthAbove) <= 1 + (StoneDepthCheck.this.addRunDepth ? this.context.runDepth : 0);
-                }
-            }
-
-            return new StoneDepthCondition();
-        }
-
-        public boolean addRunDepth() {
-            return this.addRunDepth;
-        }
-
-        public CaveSurface surfaceType() {
-            return this.surfaceType;
         }
     }
 
@@ -740,54 +755,80 @@ public class SurfaceRules {
         final Condition hole = new HoleCondition(this);
         final Condition abovePreliminarySurface = new AbovePreliminarySurfaceCondition();
         final ChunkAccess chunk;
+        private final NoiseChunk noiseChunk;
         private final Function<BlockPos, Biome> biomeGetter;
         private final Registry<Biome> biomes;
         final WorldGenerationContext context;
         long lastUpdateXZ = -9223372036854775807L;
         int blockX;
         int blockZ;
-        int runDepth;
-        long lastUpdateY = -9223372036854775807L;
-        final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int surfaceDepth;
+        private long lastSurfaceDepth2Update;
+        private int surfaceSecondaryDepth;
+        private long lastMinSurfaceLevelUpdate;
+        private int minSurfaceLevel;
+        long lastUpdateY;
+        final BlockPos.MutableBlockPos pos;
         Supplier<Biome> biome;
         Supplier<ResourceKey<Biome>> biomeKey;
-        int minSurfaceLevel;
         int blockY;
         int waterHeight;
         int stoneDepthBelow;
         int stoneDepthAbove;
 
-        protected Context(SurfaceSystem surfaceSystem, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, Registry<Biome> registry, WorldGenerationContext worldGenerationContext) {
+        protected Context(SurfaceSystem surfaceSystem, ChunkAccess chunkAccess, NoiseChunk noiseChunk, Function<BlockPos, Biome> function, Registry<Biome> registry, WorldGenerationContext worldGenerationContext) {
+            this.lastSurfaceDepth2Update = this.lastUpdateXZ - 1L;
+            this.lastMinSurfaceLevelUpdate = this.lastUpdateXZ - 1L;
+            this.lastUpdateY = -9223372036854775807L;
+            this.pos = new BlockPos.MutableBlockPos();
             this.system = surfaceSystem;
             this.chunk = chunkAccess;
+            this.noiseChunk = noiseChunk;
             this.biomeGetter = function;
             this.biomes = registry;
             this.context = worldGenerationContext;
         }
 
-        protected void updateXZ(int i, int j, int k) {
+        protected void updateXZ(int i, int j) {
             ++this.lastUpdateXZ;
             ++this.lastUpdateY;
             this.blockX = i;
             this.blockZ = j;
-            this.runDepth = k;
+            this.surfaceDepth = this.system.getSurfaceDepth(i, j);
         }
 
-        protected void updateY(int i, int j, int k, int l, int m, int n, int o) {
+        protected void updateY(int i, int j, int k, int l, int m, int n) {
             ++this.lastUpdateY;
             this.biome = Suppliers.memoize(() -> {
-                return (Biome)this.biomeGetter.apply(this.pos.set(m, n, o));
+                return (Biome)this.biomeGetter.apply(this.pos.set(l, m, n));
             });
             this.biomeKey = Suppliers.memoize(() -> {
                 return (ResourceKey)this.biomes.getResourceKey((Biome)this.biome.get()).orElseThrow(() -> {
                     return new IllegalStateException("Unregistered biome: " + this.biome);
                 });
             });
-            this.minSurfaceLevel = i;
-            this.blockY = n;
-            this.waterHeight = l;
-            this.stoneDepthBelow = k;
-            this.stoneDepthAbove = j;
+            this.blockY = m;
+            this.waterHeight = k;
+            this.stoneDepthBelow = j;
+            this.stoneDepthAbove = i;
+        }
+
+        protected int getSurfaceSecondaryDepth() {
+            if (this.lastSurfaceDepth2Update != this.lastUpdateXZ) {
+                this.lastSurfaceDepth2Update = this.lastUpdateXZ;
+                this.surfaceSecondaryDepth = this.system.getSurfaceSecondaryDepth(this.blockX, this.blockZ);
+            }
+
+            return this.surfaceSecondaryDepth;
+        }
+
+        protected int getMinSurfaceLevel() {
+            if (this.lastMinSurfaceLevelUpdate != this.lastUpdateXZ) {
+                this.lastMinSurfaceLevelUpdate = this.lastUpdateXZ;
+                this.minSurfaceLevel = this.system.getMinSurfaceLevel(this.noiseChunk, this.blockX, this.blockZ);
+            }
+
+            return this.minSurfaceLevel;
         }
 
         private static class TemperatureHelperCondition extends LazyYCondition {
@@ -831,7 +872,7 @@ public class SurfaceRules {
             }
 
             protected boolean compute() {
-                return this.context.runDepth <= 0;
+                return this.context.surfaceDepth <= 0;
             }
         }
 
@@ -840,7 +881,7 @@ public class SurfaceRules {
             }
 
             public boolean test() {
-                return Context.this.blockY >= Context.this.minSurfaceLevel;
+                return Context.this.blockY >= Context.this.getMinSurfaceLevel();
             }
         }
     }

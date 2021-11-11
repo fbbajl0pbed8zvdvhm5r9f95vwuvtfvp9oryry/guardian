@@ -88,7 +88,7 @@ public abstract class FoliagePlacer {
     }
 
     static {
-        CODEC = Registry.FOLIAGE_PLACER_TYPES.dispatch(FoliagePlacer::type, FoliagePlacerType::codec);
+        CODEC = Registry.FOLIAGE_PLACER_TYPES.byNameCodec().dispatch(FoliagePlacer::type, FoliagePlacerType::codec);
     }
 
     public static final class FoliageAttachment {

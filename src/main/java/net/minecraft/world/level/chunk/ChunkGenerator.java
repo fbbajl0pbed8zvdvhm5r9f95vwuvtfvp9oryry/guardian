@@ -1,6 +1,5 @@
 package net.minecraft.world.level.chunk;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.UnmodifiableIterator;
@@ -58,11 +57,11 @@ import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.StructureSettings;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.blending.Blender;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.StrongholdConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
@@ -155,7 +154,9 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
 
     public CompletableFuture<ChunkAccess> createBiomes(Executor executor, Blender blender, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
         return CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("init_biomes", () -> {
-            chunkAccess.fillBiomesFromNoise(this.runtimeBiomeSource, this.climateSampler());
+            BiomeSource var10001 = this.runtimeBiomeSource;
+            Objects.requireNonNull(var10001);
+            chunkAccess.fillBiomesFromNoise(var10001::getNoiseBiome, this.climateSampler());
             return chunkAccess;
         }), Util.backgroundExecutor());
     }
@@ -216,22 +217,22 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
             Map<Integer, List<StructureFeature<?>>> map = (Map)Registry.STRUCTURE_FEATURE.stream().collect(Collectors.groupingBy((structureFeaturex) -> {
                 return structureFeaturex.step().ordinal();
             }));
-            ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> immutableList = this.biomeSource.featuresPerStep();
+            List<List<PlacedFeature>> list = this.biomeSource.featuresPerStep();
             WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
             long l = worldgenRandom.setDecorationSeed(worldGenLevel.getSeed(), blockPos.getX(), blockPos.getZ());
 
             try {
-                Registry<ConfiguredFeature<?, ?>> registry = worldGenLevel.registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY);
+                Registry<PlacedFeature> registry = worldGenLevel.registryAccess().registryOrThrow(Registry.PLACED_FEATURE_REGISTRY);
                 Registry<StructureFeature<?>> registry2 = worldGenLevel.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
-                int i = Math.max(GenerationStep.Decoration.values().length, immutableList.size());
+                int i = Math.max(GenerationStep.Decoration.values().length, list.size());
 
                 for(int j = 0; j < i; ++j) {
                     int k = 0;
                     CrashReportCategory var10000;
                     if (structureFeatureManager.shouldGenerateFeatures()) {
-                        List<StructureFeature<?>> list = (List)map.getOrDefault(j, Collections.emptyList());
+                        List<StructureFeature<?>> list2 = (List)map.getOrDefault(j, Collections.emptyList());
 
-                        for(Iterator var18 = list.iterator(); var18.hasNext(); ++k) {
+                        for(Iterator var18 = list2.iterator(); var18.hasNext(); ++k) {
                             StructureFeature<?> structureFeature = (StructureFeature)var18.next();
                             worldgenRandom.setFeatureSeed(l, k, j);
                             Supplier<String> supplier = () -> {
@@ -255,19 +256,19 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                         }
                     }
 
-                    if (immutableList.size() > j) {
-                        for(UnmodifiableIterator var27 = ((ImmutableList)immutableList.get(j)).iterator(); var27.hasNext(); ++k) {
-                            ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)var27.next();
+                    if (list.size() > j) {
+                        for(Iterator var27 = ((List)list.get(j)).iterator(); var27.hasNext(); ++k) {
+                            PlacedFeature placedFeature = (PlacedFeature)var27.next();
                             Supplier<String> supplier2 = () -> {
-                                Optional var10000 = registry.getResourceKey(configuredFeature).map(Object::toString);
-                                Objects.requireNonNull(configuredFeature);
-                                return (String)var10000.orElseGet(configuredFeature::toString);
+                                Optional var10000 = registry.getResourceKey(placedFeature).map(Object::toString);
+                                Objects.requireNonNull(placedFeature);
+                                return (String)var10000.orElseGet(placedFeature::toString);
                             };
                             worldgenRandom.setFeatureSeed(l, k, j);
 
                             try {
                                 worldGenLevel.setCurrentlyGenerating(supplier2);
-                                configuredFeature.placeWithBiomeCheck(Optional.of(configuredFeature), worldGenLevel, this, worldgenRandom, blockPos);
+                                placedFeature.placeWithBiomeCheck(worldGenLevel, this, worldgenRandom, blockPos);
                             } catch (Exception var24) {
                                 CrashReport crashReport2 = CrashReport.forThrowable(var24, "Feature placement");
                                 var10000 = crashReport2.addCategory("Feature");
@@ -448,7 +449,7 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
         Registry.register(Registry.CHUNK_GENERATOR, (String)"noise", NoiseBasedChunkGenerator.CODEC);
         Registry.register(Registry.CHUNK_GENERATOR, (String)"flat", FlatLevelSource.CODEC);
         Registry.register(Registry.CHUNK_GENERATOR, (String)"debug", DebugLevelSource.CODEC);
-        CODEC = Registry.CHUNK_GENERATOR.dispatchStable(ChunkGenerator::codec, Function.identity());
+        CODEC = Registry.CHUNK_GENERATOR.byNameCodec().dispatchStable(ChunkGenerator::codec, Function.identity());
     }
 }
 

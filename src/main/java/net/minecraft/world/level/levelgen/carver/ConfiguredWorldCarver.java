@@ -40,7 +40,7 @@ public class ConfiguredWorldCarver<WC extends CarverConfiguration> {
     }
 
     static {
-        DIRECT_CODEC = Registry.CARVER.dispatch((configuredWorldCarver) -> {
+        DIRECT_CODEC = Registry.CARVER.byNameCodec().dispatch((configuredWorldCarver) -> {
             return configuredWorldCarver.worldCarver;
         }, WorldCarver::configuredCodec);
         CODEC = RegistryFileCodec.create(Registry.CONFIGURED_CARVER_REGISTRY, DIRECT_CODEC);

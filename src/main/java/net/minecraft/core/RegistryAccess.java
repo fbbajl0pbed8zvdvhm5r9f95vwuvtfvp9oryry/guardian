@@ -19,6 +19,7 @@ import net.minecraft.Util;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.RegistryLookupCodec;
 import net.minecraft.resources.RegistryReadOps;
+import net.minecraft.resources.RegistryResourceAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.structures.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import org.apache.logging.log4j.LogManager;
@@ -41,6 +43,7 @@ public abstract class RegistryAccess {
         put(builder, Registry.BIOME_REGISTRY, Biome.DIRECT_CODEC, Biome.NETWORK_CODEC);
         put(builder, Registry.CONFIGURED_CARVER_REGISTRY, ConfiguredWorldCarver.DIRECT_CODEC);
         put(builder, Registry.CONFIGURED_FEATURE_REGISTRY, ConfiguredFeature.DIRECT_CODEC);
+        put(builder, Registry.PLACED_FEATURE_REGISTRY, PlacedFeature.DIRECT_CODEC);
         put(builder, Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, ConfiguredStructureFeature.DIRECT_CODEC);
         put(builder, Registry.PROCESSOR_LIST_REGISTRY, StructureProcessorType.DIRECT_CODEC);
         put(builder, Registry.TEMPLATE_POOL_REGISTRY, StructureTemplatePool.DIRECT_CODEC);
@@ -86,21 +89,25 @@ public abstract class RegistryAccess {
         builder.put(resourceKey, new RegistryData(resourceKey, codec, codec2));
     }
 
+    public static Iterable<RegistryData<?>> knownRegistries() {
+        return REGISTRIES.values();
+    }
+
     public static RegistryHolder builtin() {
         RegistryHolder registryHolder = new RegistryHolder();
-        RegistryReadOps.ResourceAccess.MemoryMap memoryMap = new RegistryReadOps.ResourceAccess.MemoryMap();
+        RegistryResourceAccess.InMemoryStorage inMemoryStorage = new RegistryResourceAccess.InMemoryStorage();
         Iterator var2 = REGISTRIES.values().iterator();
 
         while(var2.hasNext()) {
             RegistryData<?> registryData = (RegistryData)var2.next();
-            addBuiltinElements(registryHolder, memoryMap, registryData);
+            addBuiltinElements(registryHolder, inMemoryStorage, registryData);
         }
 
-        RegistryReadOps.createAndLoad(JsonOps.INSTANCE, (RegistryReadOps.ResourceAccess)memoryMap, registryHolder);
+        RegistryReadOps.createAndLoad(JsonOps.INSTANCE, (RegistryResourceAccess)inMemoryStorage, registryHolder);
         return registryHolder;
     }
 
-    private static <E> void addBuiltinElements(RegistryHolder registryHolder, RegistryReadOps.ResourceAccess.MemoryMap memoryMap, RegistryData<E> registryData) {
+    private static <E> void addBuiltinElements(RegistryHolder registryHolder, RegistryResourceAccess.InMemoryStorage inMemoryStorage, RegistryData<E> registryData) {
         ResourceKey<? extends Registry<E>> resourceKey = registryData.key();
         boolean bl = !resourceKey.equals(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY) && !resourceKey.equals(Registry.DIMENSION_TYPE_REGISTRY);
         Registry<E> registry = BUILTIN.registryOrThrow(resourceKey);
@@ -112,7 +119,7 @@ public abstract class RegistryAccess {
             ResourceKey<E> resourceKey2 = (ResourceKey)entry.getKey();
             E object = entry.getValue();
             if (bl) {
-                memoryMap.add(BUILTIN, resourceKey2, registryData.codec(), registry.getId(object), object, registry.lifecycle(object));
+                inMemoryStorage.add(BUILTIN, resourceKey2, registryData.codec(), registry.getId(object), object, registry.lifecycle(object));
             } else {
                 writableRegistry.registerMapping(registry.getId(object), resourceKey2, object, registry.lifecycle(object));
             }
@@ -157,16 +164,15 @@ public abstract class RegistryAccess {
         });
     }
 
-    private static final class RegistryData<E> {
-        private final ResourceKey<? extends Registry<E>> key;
-        private final Codec<E> codec;
-        @Nullable
-        private final Codec<E> networkCodec;
-
+    public static record RegistryData<E>(ResourceKey<? extends Registry<E>> key, Codec<E> codec, Codec<E> networkCodec) {
         public RegistryData(ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec, @Nullable Codec<E> codec2) {
             this.key = resourceKey;
             this.codec = codec;
             this.networkCodec = codec2;
+        }
+
+        public boolean sendToClient() {
+            return this.networkCodec != null;
         }
 
         public ResourceKey<? extends Registry<E>> key() {
@@ -180,10 +186,6 @@ public abstract class RegistryAccess {
         @Nullable
         public Codec<E> networkCodec() {
             return this.networkCodec;
-        }
-
-        public boolean sendToClient() {
-            return this.networkCodec != null;
         }
     }
 

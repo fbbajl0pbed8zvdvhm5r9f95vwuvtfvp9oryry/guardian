@@ -10,7 +10,6 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
-import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -21,21 +20,21 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public class FeaturePoolElement extends StructurePoolElement {
     public static final Codec<FeaturePoolElement> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(ConfiguredFeature.CODEC.fieldOf("feature").forGetter((featurePoolElement) -> {
+        return instance.group(PlacedFeature.CODEC.fieldOf("feature").forGetter((featurePoolElement) -> {
             return featurePoolElement.feature;
         }), projectionCodec()).apply(instance, (BiFunction)(FeaturePoolElement::new));
     });
-    private final Supplier<ConfiguredFeature<?, ?>> feature;
+    private final Supplier<PlacedFeature> feature;
     private final CompoundTag defaultJigsawNBT;
 
-    protected FeaturePoolElement(Supplier<ConfiguredFeature<?, ?>> supplier, StructureTemplatePool.Projection projection) {
+    protected FeaturePoolElement(Supplier<PlacedFeature> supplier, StructureTemplatePool.Projection projection) {
         super(projection);
         this.feature = supplier;
         this.defaultJigsawNBT = this.fillDefaultJigsawNBT();
@@ -67,7 +66,7 @@ public class FeaturePoolElement extends StructurePoolElement {
     }
 
     public boolean place(StructureManager structureManager, WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, BlockPos blockPos, BlockPos blockPos2, Rotation rotation, BoundingBox boundingBox, Random random, boolean bl) {
-        return ((ConfiguredFeature)this.feature.get()).place(worldGenLevel, chunkGenerator, random, blockPos);
+        return ((PlacedFeature)this.feature.get()).place(worldGenLevel, chunkGenerator, random, blockPos);
     }
 
     public StructurePoolElementType<?> getType() {
@@ -75,8 +74,7 @@ public class FeaturePoolElement extends StructurePoolElement {
     }
 
     public String toString() {
-        Registry var10000 = Registry.FEATURE;
-        return "Feature[" + var10000.getKey(((ConfiguredFeature)this.feature.get()).feature()) + "]";
+        return "Feature[" + this.feature.get() + "]";
     }
 }
 

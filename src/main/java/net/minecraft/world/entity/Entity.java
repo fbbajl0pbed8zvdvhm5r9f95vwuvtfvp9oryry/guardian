@@ -2351,13 +2351,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                 return null;
             } else {
                 WorldBorder worldBorder = serverLevel.getWorldBorder();
-                double d = Math.max(-2.9999872E7, worldBorder.getMinX() + 16.0);
-                double e = Math.max(-2.9999872E7, worldBorder.getMinZ() + 16.0);
-                double f = Math.min(2.9999872E7, worldBorder.getMaxX() - 16.0);
-                double g = Math.min(2.9999872E7, worldBorder.getMaxZ() - 16.0);
-                double h = DimensionType.getTeleportationScale(this.level.dimensionType(), serverLevel.dimensionType());
-                BlockPos blockPos3 = new BlockPos(Mth.clamp(this.getX() * h, d, f), this.getY(), Mth.clamp(this.getZ() * h, e, g));
-                return (PortalInfo)this.getExitPortal(serverLevel, blockPos3, bl3).map((foundRectangle) -> {
+                double d = DimensionType.getTeleportationScale(this.level.dimensionType(), serverLevel.dimensionType());
+                BlockPos blockPos3 = worldBorder.clampToBounds(this.getX() * d, this.getY(), this.getZ() * d);
+                return (PortalInfo)this.getExitPortal(serverLevel, blockPos3, bl3, worldBorder).map((foundRectangle) -> {
                     BlockState blockState = this.level.getBlockState(this.portalEntrancePos);
                     Direction.Axis axis2;
                     Vec3 vec32;
@@ -2391,8 +2387,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return PortalShape.getRelativePosition(foundRectangle, axis, this.position(), this.getDimensions(this.getPose()));
     }
 
-    protected Optional<BlockUtil.FoundRectangle> getExitPortal(ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        return serverLevel.getPortalForcer().findPortalAround(blockPos, bl);
+    protected Optional<BlockUtil.FoundRectangle> getExitPortal(ServerLevel serverLevel, BlockPos blockPos, boolean bl, WorldBorder worldBorder) {
+        return serverLevel.getPortalForcer().findPortalAround(blockPos, bl, worldBorder);
     }
 
     public boolean canChangeDimensions() {
@@ -3099,7 +3095,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.removalReason;
     }
 
-    public final void setRemoved(RemovalReason removalReason) {
+    public void setRemoved(RemovalReason removalReason) {
         if (this.removalReason == null) {
             this.removalReason = removalReason;
         }

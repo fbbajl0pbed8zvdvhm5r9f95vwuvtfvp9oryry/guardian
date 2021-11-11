@@ -83,7 +83,7 @@ import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.chunk.storage.ChunkSerializer;
 import net.minecraft.world.level.chunk.storage.ChunkStorage;
 import net.minecraft.world.level.entity.ChunkStatusUpdateListener;
-import net.minecraft.world.level.levelgen.blending.GenerationUpgradeData;
+import net.minecraft.world.level.levelgen.blending.BlendingData;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.storage.DimensionDataStorage;
@@ -456,8 +456,11 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             }
         }
 
+        int j = Math.max(0, this.unloadQueue.size() - 2000);
+
         Runnable runnable;
-        while((booleanSupplier.getAsBoolean() || this.unloadQueue.size() > 2000) && (runnable = (Runnable)this.unloadQueue.poll()) != null) {
+        while((booleanSupplier.getAsBoolean() || j > 0) && (runnable = (Runnable)this.unloadQueue.poll()) != null) {
+            --j;
             runnable.run();
         }
 
@@ -558,7 +561,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             }
 
             this.markPositionReplaceable(chunkPos);
-            return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY, this.level, this.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), (GenerationUpgradeData)null));
+            return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY, this.level, this.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), (BlendingData)null));
         }, this.mainThreadExecutor);
     }
 
@@ -1118,14 +1121,15 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     protected void tick() {
         List<ServerPlayer> list = Lists.newArrayList();
         List<ServerPlayer> list2 = this.level.players();
+        ObjectIterator var3 = this.entityMap.values().iterator();
 
-        ObjectIterator var3;
         TrackedEntity trackedEntity2;
-        for(var3 = this.entityMap.values().iterator(); var3.hasNext(); trackedEntity2.serverEntity.sendChanges()) {
+        while(var3.hasNext()) {
             trackedEntity2 = (TrackedEntity)var3.next();
             SectionPos sectionPos = trackedEntity2.lastSectionPos;
             SectionPos sectionPos2 = SectionPos.of(trackedEntity2.entity);
-            if (!Objects.equals(sectionPos, sectionPos2)) {
+            boolean bl = !Objects.equals(sectionPos, sectionPos2);
+            if (bl) {
                 trackedEntity2.updatePlayers(list2);
                 Entity entity = trackedEntity2.entity;
                 if (entity instanceof ServerPlayer) {
@@ -1133,6 +1137,10 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                 }
 
                 trackedEntity2.lastSectionPos = sectionPos2;
+            }
+
+            if (bl || this.distanceManager.inEntityTickingRange(sectionPos2.chunk().toLong())) {
+                trackedEntity2.serverEntity.sendChanges();
             }
         }
 

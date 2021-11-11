@@ -12,6 +12,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
@@ -29,13 +30,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.util.Graph;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.apache.commons.lang3.mutable.MutableInt;
 
-public abstract class BiomeSource {
+public abstract class BiomeSource implements BiomeResolver {
     public static final Codec<BiomeSource> CODEC;
     private final List<Biome> possibleBiomes;
-    private final ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> featuresPerStep;
+    private final List<List<PlacedFeature>> featuresPerStep;
 
     protected BiomeSource(Stream<Supplier<Biome>> stream) {
         this((List)stream.map(Supplier::get).distinct().collect(ImmutableList.toImmutableList()));
@@ -43,21 +44,25 @@ public abstract class BiomeSource {
 
     protected BiomeSource(List<Biome> list) {
         this.possibleBiomes = list;
-        Object2IntMap<ConfiguredFeature<?, ?>> object2IntMap = new Object2IntOpenHashMap();
+        this.featuresPerStep = this.buildFeaturesPerStep(list, true);
+    }
+
+    private List<List<PlacedFeature>> buildFeaturesPerStep(List<Biome> list, boolean bl) {
+        Object2IntMap<PlacedFeature> object2IntMap = new Object2IntOpenHashMap();
         MutableInt mutableInt = new MutableInt(0);
         Comparator<FeatureData> comparator = Comparator.comparingInt(FeatureData::step).thenComparingInt(FeatureData::featureIndex);
         Map<FeatureData, Set<FeatureData>> map = new TreeMap(comparator);
         int i = 0;
-        Iterator var7 = list.iterator();
+        Iterator var8 = list.iterator();
 
         ArrayList list4;
         int k;
 
-        record FeatureData(int featureIndex, int step, ConfiguredFeature<?, ?> feature) {
-            FeatureData(int i, int j, ConfiguredFeature<?, ?> configuredFeature) {
+        record FeatureData(int featureIndex, int step, PlacedFeature feature) {
+            FeatureData(int i, int j, PlacedFeature placedFeature) {
                 this.featureIndex = i;
                 this.step = j;
-                this.feature = configuredFeature;
+                this.feature = placedFeature;
             }
 
             public int featureIndex() {
@@ -68,26 +73,26 @@ public abstract class BiomeSource {
                 return this.step;
             }
 
-            public ConfiguredFeature<?, ?> feature() {
+            public PlacedFeature feature() {
                 return this.feature;
             }
         }
 
-        while(var7.hasNext()) {
-            Biome biome = (Biome)var7.next();
+        while(var8.hasNext()) {
+            Biome biome = (Biome)var8.next();
             list4 = Lists.newArrayList();
-            List<List<Supplier<ConfiguredFeature<?, ?>>>> list3 = biome.getGenerationSettings().features();
+            List<List<Supplier<PlacedFeature>>> list3 = biome.getGenerationSettings().features();
             i = Math.max(i, list3.size());
 
             for(k = 0; k < list3.size(); ++k) {
-                Iterator var12 = ((List)list3.get(k)).iterator();
+                Iterator var13 = ((List)list3.get(k)).iterator();
 
-                while(var12.hasNext()) {
-                    Supplier<ConfiguredFeature<?, ?>> supplier = (Supplier)var12.next();
-                    ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)supplier.get();
-                    list4.add(new FeatureData(object2IntMap.computeIfAbsent(configuredFeature, (Object2IntFunction)((object) -> {
+                while(var13.hasNext()) {
+                    Supplier<PlacedFeature> supplier = (Supplier)var13.next();
+                    PlacedFeature placedFeature = (PlacedFeature)supplier.get();
+                    list4.add(new FeatureData(object2IntMap.computeIfAbsent(placedFeature, (Object2IntFunction)((object) -> {
                         return mutableInt.getAndIncrement();
-                    })), k, configuredFeature));
+                    })), k, placedFeature));
                 }
             }
 
@@ -104,36 +109,57 @@ public abstract class BiomeSource {
         Set<FeatureData> set2 = new TreeSet(comparator);
         Set<FeatureData> set3 = new TreeSet(comparator);
         list4 = Lists.newArrayList();
-        Iterator var17 = map.keySet().iterator();
+        Iterator var21 = map.keySet().iterator();
 
-        while(var17.hasNext()) {
-            FeatureData lvt11 = (FeatureData)var17.next();
+        while(var21.hasNext()) {
+            FeatureData lvt12 = (FeatureData)var21.next();
             if (!set3.isEmpty()) {
                 throw new IllegalStateException("You somehow broke the universe; DFS bork (iteration finished with non-empty in-progress vertex set");
             }
 
-            if (!set2.contains(lvt11)) {
+            if (!set2.contains(lvt12)) {
                 Objects.requireNonNull(list4);
-                if (Graph.depthFirstSearch(map, set2, set3, list4::add, lvt11)) {
-                    Collections.reverse(list4);
-                    Stream var10002 = list4.stream();
-                    Objects.requireNonNull(set3);
-                    var10002 = var10002.filter(set3::contains).map(Object::toString);
-                    throw new IllegalStateException("Feature order cycle found: " + (String)var10002.collect(Collectors.joining(", ")));
+                if (Graph.depthFirstSearch(map, set2, set3, list4::add, lvt12)) {
+                    if (!bl) {
+                        throw new IllegalStateException("Feature order cycle found");
+                    }
+
+                    List<Biome> list5 = new ArrayList(list);
+
+                    int l;
+                    do {
+                        l = list5.size();
+                        ListIterator<Biome> listIterator = list5.listIterator();
+
+                        while(listIterator.hasNext()) {
+                            Biome biome2 = (Biome)listIterator.next();
+                            listIterator.remove();
+
+                            try {
+                                this.buildFeaturesPerStep(list5, false);
+                            } catch (IllegalStateException var18) {
+                                continue;
+                            }
+
+                            listIterator.add(biome2);
+                        }
+                    } while(l != list5.size());
+
+                    throw new IllegalStateException("Feature order cycle found, involved biomes: " + list5);
                 }
             }
         }
 
         Collections.reverse(list4);
-        ImmutableList.Builder<ImmutableList<ConfiguredFeature<?, ?>>> builder = ImmutableList.builder();
+        ImmutableList.Builder<List<PlacedFeature>> builder = ImmutableList.builder();
 
         for(k = 0; k < i; ++k) {
-            builder.add((Object)((ImmutableList)list4.stream().filter((lvt1) -> {
+            builder.add((Object)((List)list4.stream().filter((lvt1) -> {
                 return lvt1.step() == k;
-            }).map(FeatureData::feature).collect(ImmutableList.toImmutableList())));
+            }).map(FeatureData::feature).collect(Collectors.toList())));
         }
 
-        this.featuresPerStep = builder.build();
+        return builder.build();
     }
 
     protected abstract Codec<? extends BiomeSource> codec();
@@ -221,7 +247,7 @@ public abstract class BiomeSource {
     public void addMultinoiseDebugInfo(List<String> list, BlockPos blockPos, Climate.Sampler sampler) {
     }
 
-    public ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> featuresPerStep() {
+    public List<List<PlacedFeature>> featuresPerStep() {
         return this.featuresPerStep;
     }
 
@@ -230,7 +256,7 @@ public abstract class BiomeSource {
         Registry.register(Registry.BIOME_SOURCE, (String)"multi_noise", MultiNoiseBiomeSource.CODEC);
         Registry.register(Registry.BIOME_SOURCE, (String)"checkerboard", CheckerboardColumnBiomeSource.CODEC);
         Registry.register(Registry.BIOME_SOURCE, (String)"the_end", TheEndBiomeSource.CODEC);
-        CODEC = Registry.BIOME_SOURCE.dispatchStable(BiomeSource::codec, Function.identity());
+        CODEC = Registry.BIOME_SOURCE.byNameCodec().dispatchStable(BiomeSource::codec, Function.identity());
     }
 }
 

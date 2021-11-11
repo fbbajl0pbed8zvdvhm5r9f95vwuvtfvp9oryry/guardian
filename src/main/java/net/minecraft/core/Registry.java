@@ -1,7 +1,6 @@
 package net.minecraft.core;
 
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
@@ -26,6 +25,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.StatType;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.valueproviders.FloatProviderType;
 import net.minecraft.util.valueproviders.IntProviderType;
 import net.minecraft.world.effect.MobEffect;
@@ -80,7 +80,8 @@ import net.minecraft.world.level.levelgen.feature.structures.StructureTemplatePo
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProviderType;
-import net.minecraft.world.level.levelgen.placement.FeatureDecorator;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.PosRuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
@@ -104,7 +105,7 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
+public abstract class Registry<T> implements Keyable, IdMap<T> {
     protected static final Logger LOGGER = LogManager.getLogger();
     private static final Map<ResourceLocation, Supplier<?>> LOADERS = Maps.newLinkedHashMap();
     public static final ResourceLocation ROOT_REGISTRY_NAME = new ResourceLocation("root");
@@ -194,6 +195,7 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final ResourceKey<Registry<NoiseGeneratorSettings>> NOISE_GENERATOR_SETTINGS_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredWorldCarver<?>>> CONFIGURED_CARVER_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredFeature<?, ?>>> CONFIGURED_FEATURE_REGISTRY;
+    public static final ResourceKey<Registry<PlacedFeature>> PLACED_FEATURE_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredStructureFeature<?, ?>>> CONFIGURED_STRUCTURE_FEATURE_REGISTRY;
     public static final ResourceKey<Registry<StructureProcessorList>> PROCESSOR_LIST_REGISTRY;
     public static final ResourceKey<Registry<StructureTemplatePool>> TEMPLATE_POOL_REGISTRY;
@@ -207,8 +209,8 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
     public static final Registry<StructureFeature<?>> STRUCTURE_FEATURE;
     public static final ResourceKey<Registry<StructurePieceType>> STRUCTURE_PIECE_REGISTRY;
     public static final Registry<StructurePieceType> STRUCTURE_PIECE;
-    public static final ResourceKey<Registry<FeatureDecorator<?>>> DECORATOR_REGISTRY;
-    public static final Registry<FeatureDecorator<?>> DECORATOR;
+    public static final ResourceKey<Registry<PlacementModifierType<?>>> PLACEMENT_MODIFIER_REGISTRY;
+    public static final Registry<PlacementModifierType<?>> PLACEMENT_MODIFIERS;
     public static final ResourceKey<Registry<BlockStateProviderType<?>>> BLOCK_STATE_PROVIDER_TYPE_REGISTRY;
     public static final ResourceKey<Registry<FoliagePlacerType<?>>> FOLIAGE_PLACER_TYPE_REGISTRY;
     public static final ResourceKey<Registry<TrunkPlacerType<?>>> TRUNK_PLACER_TYPE_REGISTRY;
@@ -296,30 +298,22 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         return "Registry[" + this.key + " (" + this.lifecycle + ")]";
     }
 
-    public <U> DataResult<Pair<T, U>> decode(DynamicOps<U> dynamicOps, U object) {
-        return dynamicOps.compressMaps() ? dynamicOps.getNumberValue(object).flatMap((number) -> {
-            T object = this.byId(number.intValue());
-            return object == null ? DataResult.error("Unknown registry id in " + this.key + ": " + number) : DataResult.success(object, this.lifecycle(object));
-        }).map((objectx) -> {
-            return Pair.of(objectx, dynamicOps.empty());
-        }) : ResourceLocation.CODEC.decode(dynamicOps, object).flatMap((pair) -> {
-            T object = this.get((ResourceLocation)pair.getFirst());
-            if (object == null) {
-                ResourceKey var10000 = this.key;
-                return DataResult.error("Unknown registry key in " + var10000 + ": " + pair.getFirst());
-            } else {
-                return DataResult.success(Pair.of(object, pair.getSecond()), this.lifecycle(object));
-            }
+    public Codec<T> byNameCodec() {
+        Codec<T> codec = ResourceLocation.CODEC.flatXmap((resourceLocation) -> {
+            return (DataResult)Optional.ofNullable(this.get(resourceLocation)).map(DataResult::success).orElseGet(() -> {
+                return DataResult.error("Unknown registry key in " + this.key + ": " + resourceLocation);
+            });
+        }, (object) -> {
+            return (DataResult)this.getResourceKey(object).map(ResourceKey::location).map(DataResult::success).orElseGet(() -> {
+                return DataResult.error("Unknown registry element in " + this.key + ":" + object);
+            });
         });
-    }
-
-    public <U> DataResult<U> encode(T object, DynamicOps<U> dynamicOps, U object2) {
-        ResourceLocation resourceLocation = this.getKey(object);
-        if (resourceLocation == null) {
-            return DataResult.error("Unknown registry element in " + this.key + ":" + object);
-        } else {
-            return dynamicOps.compressMaps() ? dynamicOps.mergeToPrimitive(object2, dynamicOps.createInt(this.getId(object))).setLifecycle(this.lifecycle) : dynamicOps.mergeToPrimitive(object2, dynamicOps.createString(resourceLocation.toString())).setLifecycle(this.lifecycle);
-        }
+        Codec<T> codec2 = ExtraCodecs.idResolverCodec((object) -> {
+            return this.getResourceKey(object).isPresent() ? this.getId(object) : -1;
+        }, this::byId, -1);
+        return ExtraCodecs.overrideLifecycle(ExtraCodecs.orCompressed(codec, codec2), this::lifecycle, (object) -> {
+            return this.lifecycle;
+        });
     }
 
     public <U> Stream<U> keys(DynamicOps<U> dynamicOps) {
@@ -557,6 +551,7 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         NOISE_GENERATOR_SETTINGS_REGISTRY = createRegistryKey("worldgen/noise_settings");
         CONFIGURED_CARVER_REGISTRY = createRegistryKey("worldgen/configured_carver");
         CONFIGURED_FEATURE_REGISTRY = createRegistryKey("worldgen/configured_feature");
+        PLACED_FEATURE_REGISTRY = createRegistryKey("worldgen/placed_feature");
         CONFIGURED_STRUCTURE_FEATURE_REGISTRY = createRegistryKey("worldgen/configured_structure_feature");
         PROCESSOR_LIST_REGISTRY = createRegistryKey("worldgen/processor_list");
         TEMPLATE_POOL_REGISTRY = createRegistryKey("worldgen/template_pool");
@@ -578,9 +573,9 @@ public abstract class Registry<T> implements Codec<T>, Keyable, IdMap<T> {
         STRUCTURE_PIECE = registerSimple(STRUCTURE_PIECE_REGISTRY, () -> {
             return StructurePieceType.MINE_SHAFT_ROOM;
         });
-        DECORATOR_REGISTRY = createRegistryKey("worldgen/decorator");
-        DECORATOR = registerSimple(DECORATOR_REGISTRY, () -> {
-            return FeatureDecorator.NOPE;
+        PLACEMENT_MODIFIER_REGISTRY = createRegistryKey("worldgen/placement_modifier_type");
+        PLACEMENT_MODIFIERS = registerSimple(PLACEMENT_MODIFIER_REGISTRY, () -> {
+            return PlacementModifierType.COUNT;
         });
         BLOCK_STATE_PROVIDER_TYPE_REGISTRY = createRegistryKey("worldgen/block_state_provider_type");
         FOLIAGE_PLACER_TYPE_REGISTRY = createRegistryKey("worldgen/foliage_placer_type");
