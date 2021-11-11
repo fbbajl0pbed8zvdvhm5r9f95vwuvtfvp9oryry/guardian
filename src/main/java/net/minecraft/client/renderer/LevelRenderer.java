@@ -285,10 +285,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     int q = (o - k + 16) * 32 + p - i + 16;
                     double r = this.rainSizeX[q] * 0.5;
                     double s = this.rainSizeZ[q] * 0.5;
-                    int t = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p, o);
-                    mutableBlockPos.set(p, t, o);
+                    mutableBlockPos.set(p, e, o);
                     Biome biome = level.getBiome(mutableBlockPos);
                     if (biome.getPrecipitation() != Biome.Precipitation.NONE) {
+                        int t = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p, o);
                         int u = j - l;
                         int v = j + l;
                         if (u < t) {
@@ -2850,7 +2850,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     .playLocalSound(
                         blockPos,
                         SoundEvents.ZOMBIE_VILLAGER_CONVERTED,
-                        SoundSource.NEUTRAL,
+                        SoundSource.HOSTILE,
                         2.0F,
                         (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
                         false
@@ -2891,7 +2891,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     .playLocalSound(
                         blockPos,
                         SoundEvents.ZOMBIE_CONVERTED_TO_DROWNED,
-                        SoundSource.NEUTRAL,
+                        SoundSource.HOSTILE,
                         2.0F,
                         (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
                         false
@@ -2902,7 +2902,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     .playLocalSound(
                         blockPos,
                         SoundEvents.HUSK_CONVERTED_TO_ZOMBIE,
-                        SoundSource.NEUTRAL,
+                        SoundSource.HOSTILE,
                         2.0F,
                         (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
                         false
@@ -2949,7 +2949,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     .playLocalSound(
                         blockPos,
                         SoundEvents.SKELETON_CONVERTED_TO_STRAY,
-                        SoundSource.NEUTRAL,
+                        SoundSource.HOSTILE,
                         2.0F,
                         (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
                         false

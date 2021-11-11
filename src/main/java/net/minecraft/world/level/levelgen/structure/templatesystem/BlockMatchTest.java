@@ -7,7 +7,11 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BlockMatchTest extends RuleTest {
-    public static final Codec<BlockMatchTest> CODEC = Registry.BLOCK.fieldOf("block").xmap(BlockMatchTest::new, blockMatchTest -> blockMatchTest.block).codec();
+    public static final Codec<BlockMatchTest> CODEC = Registry.BLOCK
+        .byNameCodec()
+        .fieldOf("block")
+        .xmap(BlockMatchTest::new, blockMatchTest -> blockMatchTest.block)
+        .codec();
     private final Block block;
 
     public BlockMatchTest(Block block) {

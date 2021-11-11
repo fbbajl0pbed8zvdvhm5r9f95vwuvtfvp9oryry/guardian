@@ -20,9 +20,9 @@ public class RandomSelectorFeature extends Feature<RandomFeatureConfiguration> {
         ChunkGenerator chunkGenerator = featurePlaceContext.chunkGenerator();
         BlockPos blockPos = featurePlaceContext.origin();
 
-        for (WeightedConfiguredFeature weightedConfiguredFeature : randomFeatureConfiguration.features) {
-            if (random.nextFloat() < weightedConfiguredFeature.chance) {
-                return weightedConfiguredFeature.place(worldGenLevel, chunkGenerator, random, blockPos);
+        for (WeightedPlacedFeature weightedPlacedFeature : randomFeatureConfiguration.features) {
+            if (random.nextFloat() < weightedPlacedFeature.chance) {
+                return weightedPlacedFeature.place(worldGenLevel, chunkGenerator, random, blockPos);
             }
         }
 

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
@@ -44,45 +45,48 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         int l = blockPos.getX();
         int m = blockPos.getZ();
-        int n = 0;
+        OptionalInt optionalInt = OptionalInt.empty();
 
-        for (int o = 0; o < i; o++) {
-            int p = blockPos.getY() + o;
-            if (o >= j && k > 0) {
+        for (int n = 0; n < i; n++) {
+            int o = blockPos.getY() + n;
+            if (n >= j && k > 0) {
                 l += direction.getStepX();
                 m += direction.getStepZ();
                 k--;
             }
 
-            if (placeLog(levelSimulatedReader, biConsumer, random, mutableBlockPos.set(l, p, m), treeConfiguration)) {
-                n = p + 1;
+            if (placeLog(levelSimulatedReader, biConsumer, random, mutableBlockPos.set(l, o, m), treeConfiguration)) {
+                optionalInt = OptionalInt.of(o + 1);
             }
         }
 
-        list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(l, n, m), 1, false));
+        if (optionalInt.isPresent()) {
+            list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(l, optionalInt.getAsInt(), m), 1, false));
+        }
+
         l = blockPos.getX();
         m = blockPos.getZ();
         Direction direction2 = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         if (direction2 != direction) {
-            int q = j - random.nextInt(2) - 1;
-            int r = 1 + random.nextInt(3);
-            n = 0;
+            int p = j - random.nextInt(2) - 1;
+            int q = 1 + random.nextInt(3);
+            optionalInt = OptionalInt.empty();
 
-            for (int s = q; s < i && r > 0; r--) {
-                if (s >= 1) {
-                    int t = blockPos.getY() + s;
+            for (int r = p; r < i && q > 0; q--) {
+                if (r >= 1) {
+                    int s = blockPos.getY() + r;
                     l += direction2.getStepX();
                     m += direction2.getStepZ();
-                    if (placeLog(levelSimulatedReader, biConsumer, random, mutableBlockPos.set(l, t, m), treeConfiguration)) {
-                        n = t + 1;
+                    if (placeLog(levelSimulatedReader, biConsumer, random, mutableBlockPos.set(l, s, m), treeConfiguration)) {
+                        optionalInt = OptionalInt.of(s + 1);
                     }
                 }
 
-                s++;
+                r++;
             }
 
-            if (n > 1) {
-                list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(l, n, m), 0, false));
+            if (optionalInt.isPresent()) {
+                list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(l, optionalInt.getAsInt(), m), 0, false));
             }
         }
 

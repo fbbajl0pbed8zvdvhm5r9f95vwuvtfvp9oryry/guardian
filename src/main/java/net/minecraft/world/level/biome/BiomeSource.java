@@ -7,9 +7,11 @@ import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -26,13 +28,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.util.Graph;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.apache.commons.lang3.mutable.MutableInt;
 
-public abstract class BiomeSource {
-    public static final Codec<BiomeSource> CODEC = Registry.BIOME_SOURCE.dispatchStable(BiomeSource::codec, Function.identity());
+public abstract class BiomeSource implements BiomeResolver {
+    public static final Codec<BiomeSource> CODEC = Registry.BIOME_SOURCE.byNameCodec().dispatchStable(BiomeSource::codec, Function.identity());
     private final List<Biome> possibleBiomes;
-    private final ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> featuresPerStep;
+    private final List<List<PlacedFeature>> featuresPerStep;
 
     protected BiomeSource(Stream<Supplier<Biome>> stream) {
         this(stream.map(Supplier::get).distinct().collect(ImmutableList.toImmutableList()));
@@ -40,10 +42,14 @@ public abstract class BiomeSource {
 
     protected BiomeSource(List<Biome> list) {
         this.possibleBiomes = list;
-        Object2IntMap<ConfiguredFeature<?, ?>> object2IntMap = new Object2IntOpenHashMap<>();
+        this.featuresPerStep = this.buildFeaturesPerStep(list, true);
+    }
+
+    private List<List<PlacedFeature>> buildFeaturesPerStep(List<Biome> list, boolean bl) {
+        Object2IntMap<PlacedFeature> object2IntMap = new Object2IntOpenHashMap<>();
         MutableInt mutableInt = new MutableInt(0);
 
-        record FeatureData(int featureIndex, int step, ConfiguredFeature<?, ?> feature) {
+        record FeatureData(int featureIndex, int step, PlacedFeature feature) {
         }
 
         Comparator<FeatureData> comparator = Comparator.comparingInt(FeatureData::step).thenComparingInt(FeatureData::featureIndex);
@@ -52,13 +58,13 @@ public abstract class BiomeSource {
 
         for (Biome biome : list) {
             List<FeatureData> list2 = Lists.newArrayList();
-            List<List<Supplier<ConfiguredFeature<?, ?>>>> list3 = biome.getGenerationSettings().features();
+            List<List<Supplier<PlacedFeature>>> list3 = biome.getGenerationSettings().features();
             i = Math.max(i, list3.size());
 
             for (int j = 0; j < list3.size(); j++) {
-                for (Supplier<ConfiguredFeature<?, ?>> supplier : list3.get(j)) {
-                    ConfiguredFeature<?, ?> configuredFeature = supplier.get();
-                    list2.add(new FeatureData(object2IntMap.computeIfAbsent(configuredFeature, object -> mutableInt.getAndIncrement()), j, configuredFeature));
+                for (Supplier<PlacedFeature> supplier : list3.get(j)) {
+                    PlacedFeature placedFeature = supplier.get();
+                    list2.add(new FeatureData(object2IntMap.computeIfAbsent(placedFeature, object -> mutableInt.getAndIncrement()), j, placedFeature));
                 }
             }
 
@@ -80,22 +86,44 @@ public abstract class BiomeSource {
             }
 
             if (!set2.contains(featureData) && Graph.depthFirstSearch(map, set2, set3, list4::add, featureData)) {
-                Collections.reverse(list4);
-                throw new IllegalStateException(
-                    "Feature order cycle found: " + list4.stream().filter(set3::contains).map(Object::toString).collect(Collectors.joining(", "))
-                );
+                if (!bl) {
+                    throw new IllegalStateException("Feature order cycle found");
+                }
+
+                List<Biome> list5 = new ArrayList<>(list);
+
+                int l;
+                do {
+                    l = list5.size();
+                    ListIterator<Biome> listIterator = list5.listIterator();
+
+                    while (listIterator.hasNext()) {
+                        Biome biome2 = listIterator.next();
+                        listIterator.remove();
+
+                        try {
+                            this.buildFeaturesPerStep(list5, false);
+                        } catch (IllegalStateException illegalStateException) {
+                            continue;
+                        }
+
+                        listIterator.add(biome2);
+                    }
+                } while (l != list5.size());
+
+                throw new IllegalStateException("Feature order cycle found, involved biomes: " + list5);
             }
         }
 
         Collections.reverse(list4);
-        Builder<ImmutableList<ConfiguredFeature<?, ?>>> builder = ImmutableList.builder();
+        Builder<List<PlacedFeature>> builder = ImmutableList.builder();
 
-        for (int l = 0; l < i; l++) {
-            int m = l;
-            builder.add(list4.stream().filter(featureData -> featureData.step() == m).map(FeatureData::feature).collect(ImmutableList.toImmutableList()));
+        for (int m = 0; m < i; m++) {
+            int n = m;
+            builder.add(list4.stream().filter(featureData -> featureData.step() == n).map(FeatureData::feature).collect(Collectors.toList()));
         }
 
-        this.featuresPerStep = builder.build();
+        return builder.build();
     }
 
     protected abstract Codec<? extends BiomeSource> codec();
@@ -181,12 +209,13 @@ public abstract class BiomeSource {
         return blockPos;
     }
 
+    @Override
     public abstract Biome getNoiseBiome(int i, int j, int k, Climate.Sampler sampler);
 
     public void addMultinoiseDebugInfo(List<String> list, BlockPos blockPos, Climate.Sampler sampler) {
     }
 
-    public ImmutableList<ImmutableList<ConfiguredFeature<?, ?>>> featuresPerStep() {
+    public List<List<PlacedFeature>> featuresPerStep() {
         return this.featuresPerStep;
     }
 
