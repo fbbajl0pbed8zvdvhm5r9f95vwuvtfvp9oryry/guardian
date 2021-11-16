@@ -2846,6 +2846,7 @@
   "gamerule.universalAnger": "Allchemeine Veaänderung",
   "gamerule.universalAnger.description": "Veaägarde neudrale Greaduan greifn jedn Schbiela in dea Nähe an - ned nua den Schbiela, der se veaägard had. Funktionierd am Besdn, wenn forgiveDeadPlayers deaktiviead is.",
   "generator.amplified": "DUCHLÖCHEDD",
+  "generator.amplified.info": "Hiweis: Grod zum Gaudi, eafoadert schnein Computa.",
   "generator.custom": "Benutzadefinied",
   "generator.customized": "Angebassd (old)",
   "generator.debug_all_block_states": "Debug-Moddus",

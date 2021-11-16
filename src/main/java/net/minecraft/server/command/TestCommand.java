@@ -480,7 +480,7 @@ public class TestCommand {
             Files.createDirectories(path2.getParent());
 
             try (OutputStream outputStream = Files.newOutputStream(path2)) {
-                NbtIo.writeCompressed(NbtHelper.method_32260(string), outputStream);
+                NbtIo.writeCompressed(NbtHelper.fromNbtProviderString(string), outputStream);
             }
 
             sendMessage(source, "Imported to " + path2.toAbsolutePath());

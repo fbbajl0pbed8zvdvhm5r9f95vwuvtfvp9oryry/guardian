@@ -118,16 +118,22 @@ public class RegistryOps<T> extends ForwardingDynamicOps<T> {
         Optional<DataResult<EntryLoader.Entry<E>>> optional = this.entryLoader.load(this.entryOps, registryKey, registryKey2, codec);
         DataResult<Supplier<E>> dataResult2;
         if (optional.isEmpty()) {
-            dataResult2 = DataResult.success(method_39743(mutableRegistry, registryKey2), Lifecycle.stable());
+            if (mutableRegistry.contains(registryKey2)) {
+                dataResult2 = DataResult.success(method_39743(mutableRegistry, registryKey2), Lifecycle.stable());
+            } else {
+                dataResult2 = DataResult.error(
+                    "Missing referenced custom/removed registry entry for registry " + registryKey + " named " + registryKey2.getValue()
+                );
+            }
         } else {
-            DataResult<EntryLoader.Entry<E>> dataResult3 = optional.get();
-            Optional<EntryLoader.Entry<E>> optional2 = dataResult3.result();
+            DataResult<EntryLoader.Entry<E>> dataResult4 = optional.get();
+            Optional<EntryLoader.Entry<E>> optional2 = dataResult4.result();
             if (optional2.isPresent()) {
                 EntryLoader.Entry<E> entry = optional2.get();
-                mutableRegistry.replace(entry.fixedId(), registryKey2, entry.value(), dataResult3.lifecycle());
+                mutableRegistry.replace(entry.fixedId(), registryKey2, entry.value(), dataResult4.lifecycle());
             }
 
-            dataResult2 = dataResult3.map(entryx -> method_39743(mutableRegistry, registryKey2));
+            dataResult2 = dataResult4.map(entryx -> method_39743(mutableRegistry, registryKey2));
         }
 
         valueHolder.values.put(registryKey2, dataResult2);

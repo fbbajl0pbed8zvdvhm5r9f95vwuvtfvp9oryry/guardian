@@ -90,14 +90,14 @@ public class SnbtProvider implements DataProvider {
     private SnbtProvider.CompressedData toCompressedNbt(Path path, String name) {
         try (BufferedReader bufferedReader = Files.newBufferedReader(path)) {
             String string = IOUtils.toString(bufferedReader);
-            NbtCompound nbtCompound = this.write(name, NbtHelper.method_32260(string));
+            NbtCompound nbtCompound = this.write(name, NbtHelper.fromNbtProviderString(string));
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             NbtIo.writeCompressed(nbtCompound, byteArrayOutputStream);
             byte[] bs = byteArrayOutputStream.toByteArray();
             String string2 = SHA1.hashBytes(bs).toString();
             String string3;
             if (DEBUG_OUTPUT_DIRECTORY != null) {
-                string3 = NbtHelper.toPrettyPrintedString(nbtCompound);
+                string3 = NbtHelper.toNbtProviderString(nbtCompound);
             } else {
                 string3 = null;
             }

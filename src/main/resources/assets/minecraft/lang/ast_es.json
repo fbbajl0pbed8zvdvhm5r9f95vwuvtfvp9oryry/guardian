@@ -2808,6 +2808,7 @@
   "gamerule.universalAnger": "Enfadu universal",
   "gamerule.universalAnger.description": "Les creatures neutrales que tean enfadaes van atacar a tolos xugadores averaos. Funciona meyor si se desactiva forgiveDeadPlayers.",
   "generator.amplified": "AMPLIFICÁU",
+  "generator.amplified.info": "Avisu: namás pa esfrutar, ríquese un ordenador potente.",
   "generator.custom": "Personalizada",
   "generator.debug_all_block_states": "Mou depuración",
   "generator.default": "Por defeutu",

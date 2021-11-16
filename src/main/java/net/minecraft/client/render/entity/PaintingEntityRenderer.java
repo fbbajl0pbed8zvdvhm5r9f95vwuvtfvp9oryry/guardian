@@ -113,10 +113,10 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
                 this.vertex(matrix4f, matrix3f, vertexConsumer, z, bb, gb, ib, -0.5F, 0, 0, -1, fb);
                 this.vertex(matrix4f, matrix3f, vertexConsumer, z, ab, gb, jb, -0.5F, 0, 0, -1, fb);
                 this.vertex(matrix4f, matrix3f, vertexConsumer, y, ab, hb, jb, -0.5F, 0, 0, -1, fb);
-                this.vertex(matrix4f, matrix3f, vertexConsumer, y, ab, i, k, 0.5F, 0, 0, 1, fb);
-                this.vertex(matrix4f, matrix3f, vertexConsumer, z, ab, j, k, 0.5F, 0, 0, 1, fb);
-                this.vertex(matrix4f, matrix3f, vertexConsumer, z, bb, j, l, 0.5F, 0, 0, 1, fb);
-                this.vertex(matrix4f, matrix3f, vertexConsumer, y, bb, i, l, 0.5F, 0, 0, 1, fb);
+                this.vertex(matrix4f, matrix3f, vertexConsumer, y, ab, j, k, 0.5F, 0, 0, 1, fb);
+                this.vertex(matrix4f, matrix3f, vertexConsumer, z, ab, i, k, 0.5F, 0, 0, 1, fb);
+                this.vertex(matrix4f, matrix3f, vertexConsumer, z, bb, i, l, 0.5F, 0, 0, 1, fb);
+                this.vertex(matrix4f, matrix3f, vertexConsumer, y, bb, j, l, 0.5F, 0, 0, 1, fb);
                 this.vertex(matrix4f, matrix3f, vertexConsumer, y, ab, m, o, -0.5F, 0, 1, 0, fb);
                 this.vertex(matrix4f, matrix3f, vertexConsumer, z, ab, n, o, -0.5F, 0, 1, 0, fb);
                 this.vertex(matrix4f, matrix3f, vertexConsumer, z, ab, n, p, 0.5F, 0, 1, 0, fb);

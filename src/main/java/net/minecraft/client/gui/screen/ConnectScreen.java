@@ -103,10 +103,19 @@ public class ConnectScreen extends Screen {
                         return;
                     }
 
+                    Exception exception3;
+                    if (exception.getCause() instanceof Exception exception2) {
+                        exception3 = exception2;
+                    } else {
+                        exception3 = exception;
+                    }
+
                     ConnectScreen.LOGGER.error("Couldn't connect to server", exception);
                     String string = inetSocketAddress == null
-                        ? exception.toString()
-                        : exception.toString().replaceAll(inetSocketAddress.getHostName() + ":" + inetSocketAddress.getPort(), "");
+                        ? exception3.getMessage()
+                        : exception3.getMessage()
+                            .replaceAll(inetSocketAddress.getHostName() + ":" + inetSocketAddress.getPort(), "")
+                            .replaceAll(inetSocketAddress.toString(), "");
                     client.execute(
                         () -> client.setScreen(
                             new DisconnectedScreen(

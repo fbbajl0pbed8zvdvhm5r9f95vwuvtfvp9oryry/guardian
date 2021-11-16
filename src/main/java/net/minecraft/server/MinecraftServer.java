@@ -466,10 +466,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             int k = 0;
             int l = 0;
             int m = -1;
-            int n = 32;
+            int n = 5;
 
-            for (int o = 0; o < 1024; o++) {
-                if (j > -16 && j <= 16 && k > -16 && k <= 16) {
+            for (int o = 0; o < MathHelper.square(11); o++) {
+                if (j >= -5 && j <= 5 && k >= -5 && k <= 5) {
                     BlockPos blockPos2 = SpawnLocating.findServerSpawnPoint(world, new ChunkPos(chunkPos.x + j, chunkPos.z + k));
                     if (blockPos2 != null) {
                         worldProperties.setSpawnPos(blockPos2, 0.0F);
@@ -757,6 +757,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             } catch (Throwable throwable4) {
                 LOGGER.error("Exception stopping the server", throwable4);
             } finally {
+                if (this.userCache != null) {
+                    this.userCache.clearExecutor();
+                }
+
                 this.exit();
             }
         }

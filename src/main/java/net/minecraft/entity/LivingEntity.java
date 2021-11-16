@@ -1519,8 +1519,12 @@ public abstract class LivingEntity extends Entity {
         return SoundEvents.ENTITY_GENERIC_DEATH;
     }
 
-    protected SoundEvent getFallSound(int distance) {
-        return distance > 4 ? SoundEvents.ENTITY_GENERIC_BIG_FALL : SoundEvents.ENTITY_GENERIC_SMALL_FALL;
+    private SoundEvent getFallSound(int distance) {
+        return distance > 4 ? this.method_39760().big() : this.method_39760().small();
+    }
+
+    public LivingEntity.class_6823 method_39760() {
+        return new LivingEntity.class_6823(SoundEvents.ENTITY_GENERIC_SMALL_FALL, SoundEvents.ENTITY_GENERIC_BIG_FALL);
     }
 
     protected SoundEvent getDrinkSound(ItemStack stack) {
@@ -3498,6 +3502,9 @@ public abstract class LivingEntity extends Entity {
         this.setUuid(packet.getUuid());
         this.updatePositionAndAngles(d, e, f, g, h);
         this.setVelocity(packet.getVelocityX() / 8000.0F, packet.getVelocityY() / 8000.0F, packet.getVelocityZ() / 8000.0F);
+    }
+
+    public record class_6823(SoundEvent small, SoundEvent big) {
     }
 }
 

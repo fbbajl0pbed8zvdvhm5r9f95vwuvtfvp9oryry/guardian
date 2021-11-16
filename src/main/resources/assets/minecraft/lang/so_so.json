@@ -1492,6 +1492,7 @@
   "gamerule.universalAnger": "Cadho caalami ah\n",
   "gamerule.universalAnger.description": "Falalka dhexdhexaadnimada ah ee cadhaysan waxay weeraraan ciyaaryahan kasta oo agtaada ah, kaliya maahan ciyaartii ka careysiisay. Si wanaagsan ayey u shaqeysaa haddii la is cafiyo.\n",
   "generator.amplified": "XOOJIN",
+  "generator.amplified.info": "Xusuusin: Kaliya madadaalo! Wuxuu ubaahanyahay kumbuyuutar.",
   "generator.custom": "Adeegsadaha",
   "generator.customized": "Lagu Aasaasay Old",
   "generator.debug_all_block_states": "Ka qaad habka boogta",
