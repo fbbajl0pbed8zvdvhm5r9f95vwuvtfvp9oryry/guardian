@@ -1996,6 +1996,7 @@
   "gamerule.universalAnger": ".i lo jei kampu kamfe'u",
   "gamerule.universalAnger.description": "(to jei lo fengu ke nutli danlu cu fengu ro keipre se ba'i lo ka ce'u fengu lo po'o keipre poi gunta ri toi)",
   "generator.amplified": "barda",
+  "generator.amplified.info": "ju'i pilno fi lo xajmi .i nitcu lo sutra skami.",
   "generator.custom": "lo me do moi",
   "generator.customized": "laldo zifselcu'a",
   "generator.debug_all_block_states": "cfikalte tadji",

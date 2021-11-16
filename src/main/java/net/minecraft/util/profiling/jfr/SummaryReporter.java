@@ -11,7 +11,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.LifeCycle;
-import org.apache.logging.log4j.spi.LoggerContext;
 import org.apache.logging.log4j.util.Supplier;
 
 public class SummaryReporter {
@@ -64,8 +63,7 @@ public class SummaryReporter {
     }
 
     private static boolean log4jIsActive() {
-        LoggerContext loggerContext = LogManager.getContext();
-        return loggerContext instanceof LifeCycle lifeCycle ? !lifeCycle.isStopped() : true;
+        return LogManager.getContext() instanceof LifeCycle lifeCycle ? !lifeCycle.isStopped() : true;
     }
 }
 
