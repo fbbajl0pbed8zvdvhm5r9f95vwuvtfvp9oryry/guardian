@@ -15,7 +15,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.BufferedReader;
 import java.io.Closeable;
-import java.io.InputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
@@ -124,89 +124,93 @@ public class WinScreen extends Screen {
         if (this.lines == null) {
             this.lines = Lists.newArrayList();
             this.centeredLines = new IntOpenHashSet();
-            Resource resource = null;
-
-            try {
-                String string2;
-                if (this.poem) {
-                    resource = this.minecraft.getResourceManager().getResource(new ResourceLocation("texts/end.txt"));
-                    InputStream inputStream = resource.getInputStream();
-                    BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                    Random random = new Random(8124371L);
-
-                    label147:
-                    while(true) {
-                        String string;
-                        int i;
-                        if ((string = bufferedReader.readLine()) == null) {
-                            inputStream.close();
-                            i = 0;
-
-                            while(true) {
-                                if (i >= 8) {
-                                    break label147;
-                                }
-
-                                this.addEmptyLine();
-                                ++i;
-                            }
-                        }
-
-                        String string3;
-                        for(string = string.replaceAll("PLAYERNAME", this.minecraft.getUser().getName()); (i = string.indexOf(OBFUSCATE_TOKEN)) != -1; string = string2 + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string3) {
-                            string2 = string.substring(0, i);
-                            string3 = string.substring(i + OBFUSCATE_TOKEN.length());
-                        }
-
-                        this.addPoemLines(string);
-                        this.addEmptyLine();
-                    }
-                }
-
-                resource = this.minecraft.getResourceManager().getResource(new ResourceLocation("texts/credits.json"));
-                JsonArray jsonArray = GsonHelper.parseArray(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
-                JsonArray jsonArray2 = jsonArray.getAsJsonArray();
-                Iterator var24 = jsonArray2.iterator();
-
-                while(var24.hasNext()) {
-                    JsonElement jsonElement = (JsonElement)var24.next();
-                    JsonObject jsonObject = jsonElement.getAsJsonObject();
-                    string2 = jsonObject.get("section").getAsString();
-                    this.addCreditsLine(SECTION_HEADING, true);
-                    this.addCreditsLine((new TextComponent(string2)).withStyle(ChatFormatting.YELLOW), true);
-                    this.addCreditsLine(SECTION_HEADING, true);
-                    this.addEmptyLine();
-                    this.addEmptyLine();
-                    JsonArray jsonArray3 = jsonObject.getAsJsonArray("titles");
-                    Iterator var9 = jsonArray3.iterator();
-
-                    while(var9.hasNext()) {
-                        JsonElement jsonElement2 = (JsonElement)var9.next();
-                        JsonObject jsonObject2 = jsonElement2.getAsJsonObject();
-                        String string5 = jsonObject2.get("title").getAsString();
-                        JsonArray jsonArray4 = jsonObject2.getAsJsonArray("names");
-                        this.addCreditsLine((new TextComponent(string5)).withStyle(ChatFormatting.GRAY), false);
-                        Iterator var14 = jsonArray4.iterator();
-
-                        while(var14.hasNext()) {
-                            JsonElement jsonElement3 = (JsonElement)var14.next();
-                            String string6 = jsonElement3.getAsString();
-                            this.addCreditsLine((new TextComponent("           ")).append(string6).withStyle(ChatFormatting.WHITE), false);
-                        }
-
-                        this.addEmptyLine();
-                        this.addEmptyLine();
-                    }
-                }
-
-                this.totalScrollLength = this.lines.size() * 12;
-            } catch (Exception var20) {
-                LOGGER.error((String)"Couldn't load credits", (Throwable)var20);
-            } finally {
-                IOUtils.closeQuietly((Closeable)resource);
+            if (this.poem) {
+                this.wrapCreditsIO("texts/end.txt", this::addPoemFile);
             }
 
+            this.wrapCreditsIO("texts/credits.json", this::addCreditsFile);
+            if (this.poem) {
+                this.wrapCreditsIO("texts/postcredits.txt", this::addPoemFile);
+            }
+
+            this.totalScrollLength = this.lines.size() * 12;
         }
+    }
+
+    private void wrapCreditsIO(String string, CreditsReader creditsReader) {
+        Resource resource = null;
+
+        try {
+            resource = this.minecraft.getResourceManager().getResource(new ResourceLocation(string));
+            InputStreamReader inputStreamReader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+            creditsReader.read(inputStreamReader);
+        } catch (Exception var8) {
+            LOGGER.error((String)"Couldn't load credits", (Throwable)var8);
+        } finally {
+            IOUtils.closeQuietly((Closeable)resource);
+        }
+
+    }
+
+    private void addPoemFile(InputStreamReader inputStreamReader) throws IOException {
+        BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
+        Random random = new Random(8124371L);
+
+        String string;
+        int i;
+        while((string = bufferedReader.readLine()) != null) {
+            String string2;
+            String string3;
+            for(string = string.replaceAll("PLAYERNAME", this.minecraft.getUser().getName()); (i = string.indexOf(OBFUSCATE_TOKEN)) != -1; string = string2 + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string3) {
+                string2 = string.substring(0, i);
+                string3 = string.substring(i + OBFUSCATE_TOKEN.length());
+            }
+
+            this.addPoemLines(string);
+            this.addEmptyLine();
+        }
+
+        for(i = 0; i < 8; ++i) {
+            this.addEmptyLine();
+        }
+
+    }
+
+    private void addCreditsFile(InputStreamReader inputStreamReader) {
+        JsonArray jsonArray = GsonHelper.parseArray(inputStreamReader);
+        Iterator var3 = jsonArray.iterator();
+
+        while(var3.hasNext()) {
+            JsonElement jsonElement = (JsonElement)var3.next();
+            JsonObject jsonObject = jsonElement.getAsJsonObject();
+            String string = jsonObject.get("section").getAsString();
+            this.addCreditsLine(SECTION_HEADING, true);
+            this.addCreditsLine((new TextComponent(string)).withStyle(ChatFormatting.YELLOW), true);
+            this.addCreditsLine(SECTION_HEADING, true);
+            this.addEmptyLine();
+            this.addEmptyLine();
+            JsonArray jsonArray2 = jsonObject.getAsJsonArray("titles");
+            Iterator var8 = jsonArray2.iterator();
+
+            while(var8.hasNext()) {
+                JsonElement jsonElement2 = (JsonElement)var8.next();
+                JsonObject jsonObject2 = jsonElement2.getAsJsonObject();
+                String string2 = jsonObject2.get("title").getAsString();
+                JsonArray jsonArray3 = jsonObject2.getAsJsonArray("names");
+                this.addCreditsLine((new TextComponent(string2)).withStyle(ChatFormatting.GRAY), false);
+                Iterator var13 = jsonArray3.iterator();
+
+                while(var13.hasNext()) {
+                    JsonElement jsonElement3 = (JsonElement)var13.next();
+                    String string3 = jsonElement3.getAsString();
+                    this.addCreditsLine((new TextComponent("           ")).append(string3).withStyle(ChatFormatting.WHITE), false);
+                }
+
+                this.addEmptyLine();
+                this.addEmptyLine();
+            }
+        }
+
     }
 
     private void addEmptyLine() {
@@ -319,6 +323,12 @@ public class WinScreen extends Screen {
     static {
         SECTION_HEADING = (new TextComponent("============")).withStyle(ChatFormatting.WHITE);
         OBFUSCATE_TOKEN = ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + ChatFormatting.GREEN + ChatFormatting.AQUA;
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    interface CreditsReader {
+        void read(InputStreamReader var1) throws IOException;
     }
 }
 

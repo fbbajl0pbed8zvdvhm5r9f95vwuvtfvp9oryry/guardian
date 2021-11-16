@@ -719,8 +719,8 @@ public class ArmorStand extends LivingEntity {
         return HumanoidArm.RIGHT;
     }
 
-    protected SoundEvent getFallDamageSound(int i) {
-        return SoundEvents.ARMOR_STAND_FALL;
+    public LivingEntity.Fallsounds getFallSounds() {
+        return new LivingEntity.Fallsounds(SoundEvents.ARMOR_STAND_FALL, SoundEvents.ARMOR_STAND_FALL);
     }
 
     @Nullable

@@ -71,11 +71,11 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         this.toId.put(object, i);
         this.randomCache = null;
         if (bl && this.keyStorage.containsKey(resourceKey)) {
-            LOGGER.debug((String)"Adding duplicate key '{}' to registry", (Object)resourceKey);
+            Util.logAndPauseIfInIde("Adding duplicate key '" + resourceKey + "' to registry");
         }
 
         if (this.storage.containsValue(object)) {
-            LOGGER.error("Adding duplicate value '{}' to registry", object);
+            Util.logAndPauseIfInIde("Adding duplicate value '" + object + "' to registry");
         }
 
         this.storage.put(resourceKey.location(), object);

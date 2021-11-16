@@ -1965,9 +1965,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
                 GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(this.gameDirectory, MinecraftServer.USERID_CACHE_FILE.getName()));
                 gameProfileCache.setExecutor(this);
-                SkullBlockEntity.setProfileCache(gameProfileCache);
-                SkullBlockEntity.setSessionService(minecraftSessionService);
-                SkullBlockEntity.setMainThreadExecutor(this);
+                SkullBlockEntity.setup(gameProfileCache, minecraftSessionService, this);
                 GameProfileCache.setUsesAuthentication(false);
                 this.singleplayerServer = (IntegratedServer)MinecraftServer.spin((thread) -> {
                     return new IntegratedServer(thread, this, registryHolder, levelStorageAccess2, serverStem2.packRepository(), serverStem2.serverResources(), worldData, minecraftSessionService, gameProfileRepository, gameProfileCache, (i) -> {
@@ -2120,9 +2118,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             GameProfileRepository gameProfileRepository = authenticationService.createProfileRepository();
             GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(this.gameDirectory, MinecraftServer.USERID_CACHE_FILE.getName()));
             gameProfileCache.setExecutor(this);
-            SkullBlockEntity.setProfileCache(gameProfileCache);
-            SkullBlockEntity.setSessionService(minecraftSessionService);
-            SkullBlockEntity.setMainThreadExecutor(this);
+            SkullBlockEntity.setup(gameProfileCache, minecraftSessionService, this);
             GameProfileCache.setUsesAuthentication(false);
         }
 
@@ -2167,6 +2163,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.level = null;
         this.updateLevelInEngines((ClientLevel)null);
         this.player = null;
+        SkullBlockEntity.clear();
     }
 
     private void updateScreenAndTick(Screen screen) {

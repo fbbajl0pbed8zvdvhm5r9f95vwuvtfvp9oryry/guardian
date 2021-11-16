@@ -89,6 +89,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private static final int WATER_VISION_QUICK_TIME = 100;
     private static final float WATER_VISION_QUICK_PERCENT = 0.6F;
     private static final double SUFFOCATING_COLLISION_CHECK_SCALE = 0.35;
+    private static final double MINOR_COLLISION_ANGLE_THRESHOLD_RADIAN = 0.13962633907794952;
     public final ClientPacketListener connection;
     private final StatsCounter stats;
     private final ClientRecipeBook recipeBook;
@@ -962,6 +963,23 @@ public class LocalPlayer extends AbstractClientPlayer {
                     }
                 }
             }
+        }
+    }
+
+    protected boolean isHorizontalCollisionMinor(Vec3 vec3) {
+        float f = this.getYRot() * 0.017453292F;
+        double d = (double)Mth.sin(f);
+        double e = (double)Mth.cos(f);
+        double g = (double)this.xxa * e - (double)this.zza * d;
+        double h = (double)this.zza * e + (double)this.xxa * d;
+        double i = Mth.square(g) + Mth.square(h);
+        double j = Mth.square(vec3.x) + Mth.square(vec3.z);
+        if (!(i < 9.999999747378752E-6) && !(j < 9.999999747378752E-6)) {
+            double k = g * vec3.x + h * vec3.z;
+            double l = Math.acos(k / Math.sqrt(i * j));
+            return l < 0.13962633907794952;
+        } else {
+            return false;
         }
     }
 

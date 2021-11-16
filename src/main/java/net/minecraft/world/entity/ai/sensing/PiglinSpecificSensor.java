@@ -87,10 +87,10 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
                 }
 
                 List<LivingEntity> list3 = (List)brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of());
-                Iterator var23 = list3.iterator();
+                Iterator var22 = list3.iterator();
 
-                while(var23.hasNext()) {
-                    LivingEntity livingEntity3 = (LivingEntity)var23.next();
+                while(var22.hasNext()) {
+                    LivingEntity livingEntity3 = (LivingEntity)var22.next();
                     if (livingEntity3 instanceof AbstractPiglin abstractPiglin) {
                         if (abstractPiglin.isAdult()) {
                             list2.add(abstractPiglin);

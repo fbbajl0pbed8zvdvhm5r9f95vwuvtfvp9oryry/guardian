@@ -102,24 +102,28 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
         } else {
             readCache.values.put(resourceKey2, DataResult.success(createPlaceholderGetter(writableRegistry, resourceKey2)));
             Optional<DataResult<RegistryResourceAccess.ParsedEntry<E>>> optional = this.resources.parseElement(this.jsonOps, resourceKey, resourceKey2, codec);
-            DataResult dataResult4;
+            DataResult dataResult5;
             if (optional.isEmpty()) {
-                dataResult4 = DataResult.success(createRegistryGetter(writableRegistry, resourceKey2), Lifecycle.stable());
+                if (writableRegistry.containsKey(resourceKey2)) {
+                    dataResult5 = DataResult.success(createRegistryGetter(writableRegistry, resourceKey2), Lifecycle.stable());
+                } else {
+                    dataResult5 = DataResult.error("Missing referenced custom/removed registry entry for registry " + resourceKey + " named " + resourceKey2.location());
+                }
             } else {
-                DataResult<RegistryResourceAccess.ParsedEntry<E>> dataResult3 = (DataResult)optional.get();
-                Optional<RegistryResourceAccess.ParsedEntry<E>> optional2 = dataResult3.result();
+                DataResult<RegistryResourceAccess.ParsedEntry<E>> dataResult4 = (DataResult)optional.get();
+                Optional<RegistryResourceAccess.ParsedEntry<E>> optional2 = dataResult4.result();
                 if (optional2.isPresent()) {
                     RegistryResourceAccess.ParsedEntry<E> parsedEntry = (RegistryResourceAccess.ParsedEntry)optional2.get();
-                    writableRegistry.registerOrOverride(parsedEntry.fixedId(), resourceKey2, parsedEntry.value(), dataResult3.lifecycle());
+                    writableRegistry.registerOrOverride(parsedEntry.fixedId(), resourceKey2, parsedEntry.value(), dataResult4.lifecycle());
                 }
 
-                dataResult4 = dataResult3.map((parsedEntryx) -> {
+                dataResult5 = dataResult4.map((parsedEntryx) -> {
                     return createRegistryGetter(writableRegistry, resourceKey2);
                 });
             }
 
-            readCache.values.put(resourceKey2, dataResult4);
-            return dataResult4;
+            readCache.values.put(resourceKey2, dataResult5);
+            return dataResult5;
         }
     }
 

@@ -385,6 +385,7 @@ public class Options {
         this.hideBundleTutorial = fieldAccess.process("hideBundleTutorial", this.hideBundleTutorial);
         this.syncWrites = fieldAccess.process("syncChunkWrites", this.syncWrites);
         this.showAutosaveIndicator = fieldAccess.process("showAutosaveIndicator", this.showAutosaveIndicator);
+        this.allowServerListing = fieldAccess.process("allowServerListing", this.allowServerListing);
         KeyMapping[] var2 = this.keyMappings;
         int var3 = var2.length;
 

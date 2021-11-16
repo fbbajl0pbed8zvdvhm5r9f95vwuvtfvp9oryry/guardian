@@ -3,6 +3,7 @@ package net.minecraft.world.level.biome;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -42,18 +43,16 @@ public class MobSpawnSettings {
             return mobSpawnSettings.spawners;
         }), Codec.simpleMap(Registry.ENTITY_TYPE.byNameCodec(), MobSpawnSettings.MobSpawnCost.CODEC, Registry.ENTITY_TYPE).fieldOf("spawn_costs").forGetter((mobSpawnSettings) -> {
             return mobSpawnSettings.mobSpawnCosts;
-        }), Codec.BOOL.fieldOf("player_spawn_friendly").orElse(false).forGetter(MobSpawnSettings::playerSpawnFriendly)).apply(instance, (Function4)(MobSpawnSettings::new));
+        })).apply(instance, (Function3)(MobSpawnSettings::new));
     });
     private final float creatureGenerationProbability;
     private final Map<MobCategory, WeightedRandomList<SpawnerData>> spawners;
     private final Map<EntityType<?>, MobSpawnCost> mobSpawnCosts;
-    private final boolean playerSpawnFriendly;
 
-    MobSpawnSettings(float f, Map<MobCategory, WeightedRandomList<SpawnerData>> map, Map<EntityType<?>, MobSpawnCost> map2, boolean bl) {
+    MobSpawnSettings(float f, Map<MobCategory, WeightedRandomList<SpawnerData>> map, Map<EntityType<?>, MobSpawnCost> map2) {
         this.creatureGenerationProbability = f;
         this.spawners = ImmutableMap.copyOf(map);
         this.mobSpawnCosts = ImmutableMap.copyOf(map2);
-        this.playerSpawnFriendly = bl;
     }
 
     public WeightedRandomList<SpawnerData> getMobs(MobCategory mobCategory) {
@@ -67,10 +66,6 @@ public class MobSpawnSettings {
 
     public float getCreatureProbability() {
         return this.creatureGenerationProbability;
-    }
-
-    public boolean playerSpawnFriendly() {
-        return this.playerSpawnFriendly;
     }
 
     public static class MobSpawnCost {
@@ -137,7 +132,6 @@ public class MobSpawnSettings {
         }));
         private final Map<EntityType<?>, MobSpawnCost> mobSpawnCosts = Maps.newLinkedHashMap();
         private float creatureGenerationProbability = 0.1F;
-        private boolean playerCanSpawn;
 
         public Builder addSpawn(MobCategory mobCategory, SpawnerData spawnerData) {
             ((List)this.spawners.get(mobCategory)).add(spawnerData);
@@ -154,15 +148,10 @@ public class MobSpawnSettings {
             return this;
         }
 
-        public Builder setPlayerCanSpawn() {
-            this.playerCanSpawn = true;
-            return this;
-        }
-
         public MobSpawnSettings build() {
             return new MobSpawnSettings(this.creatureGenerationProbability, (Map)this.spawners.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (entry) -> {
                 return WeightedRandomList.create((List)entry.getValue());
-            })), ImmutableMap.copyOf(this.mobSpawnCosts), this.playerCanSpawn);
+            })), ImmutableMap.copyOf(this.mobSpawnCosts));
         }
     }
 }

@@ -2,6 +2,7 @@ package net.minecraft.core;
 
 import com.google.common.collect.AbstractIterator;
 import com.mojang.serialization.Codec;
+import java.util.Iterator;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.Predicate;
@@ -297,7 +298,18 @@ public class BlockPos extends Vec3i {
     }
 
     public static Optional<BlockPos> findClosestMatch(BlockPos blockPos, int i, int j, Predicate<BlockPos> predicate) {
-        return withinManhattanStream(blockPos, i, j, i).filter(predicate).findFirst();
+        Iterator var4 = withinManhattan(blockPos, i, j, i).iterator();
+
+        BlockPos blockPos2;
+        do {
+            if (!var4.hasNext()) {
+                return Optional.empty();
+            }
+
+            blockPos2 = (BlockPos)var4.next();
+        } while(!predicate.test(blockPos2));
+
+        return Optional.of(blockPos2);
     }
 
     public static Stream<BlockPos> withinManhattanStream(BlockPos blockPos, int i, int j, int k) {

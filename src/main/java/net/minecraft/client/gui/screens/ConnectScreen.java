@@ -82,13 +82,21 @@ public class ConnectScreen extends Screen {
                     ConnectScreen.this.connection.setListener(new ClientHandshakePacketListenerImpl(ConnectScreen.this.connection, minecraft, ConnectScreen.this.parent, ConnectScreen.this::updateStatus));
                     ConnectScreen.this.connection.send(new ClientIntentionPacket(inetSocketAddress.getHostName(), inetSocketAddress.getPort(), ConnectionProtocol.LOGIN));
                     ConnectScreen.this.connection.send(new ServerboundHelloPacket(minecraft.getUser().getGameProfile()));
-                } catch (Exception var4) {
+                } catch (Exception var6) {
                     if (ConnectScreen.this.aborted) {
                         return;
                     }
 
-                    ConnectScreen.LOGGER.error((String)"Couldn't connect to server", (Throwable)var4);
-                    String string = inetSocketAddress == null ? var4.toString() : var4.toString().replaceAll(inetSocketAddress.getHostName() + ":" + inetSocketAddress.getPort(), "");
+                    Throwable var5 = var6.getCause();
+                    Exception exception4;
+                    if (var5 instanceof Exception exception2) {
+                        exception4 = exception2;
+                    } else {
+                        exception4 = var6;
+                    }
+
+                    ConnectScreen.LOGGER.error((String)"Couldn't connect to server", (Throwable)var6);
+                    String string = inetSocketAddress == null ? exception4.getMessage() : exception4.getMessage().replaceAll(inetSocketAddress.getHostName() + ":" + inetSocketAddress.getPort(), "").replaceAll(inetSocketAddress.toString(), "");
                     minecraft.execute(() -> {
                         minecraft.setScreen(new DisconnectedScreen(ConnectScreen.this.parent, CommonComponents.CONNECT_FAILED, new TranslatableComponent("disconnect.genericReason", new Object[]{string})));
                     });

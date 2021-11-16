@@ -152,7 +152,7 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
 
     public abstract ChunkGenerator withSeed(long var1);
 
-    public CompletableFuture<ChunkAccess> createBiomes(Executor executor, Blender blender, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
+    public CompletableFuture<ChunkAccess> createBiomes(Registry<Biome> registry, Executor executor, Blender blender, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
         return CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("init_biomes", () -> {
             BiomeSource var10001 = this.runtimeBiomeSource;
             Objects.requireNonNull(var10001);
@@ -326,43 +326,51 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
         SectionPos sectionPos = SectionPos.bottomOf(chunkAccess);
         StructureFeatureConfiguration structureFeatureConfiguration = this.settings.getConfig(StructureFeature.STRONGHOLD);
         if (structureFeatureConfiguration != null) {
-            StructureStart<?> structureStart = StructureFeatures.STRONGHOLD.generate(registryAccess, this, this.biomeSource, structureManager, l, chunkPos, fetchReferences(structureFeatureManager, chunkAccess, sectionPos, StructureFeature.STRONGHOLD), structureFeatureConfiguration, chunkAccess, ChunkGenerator::validStrongholdBiome);
-            structureFeatureManager.setStartForFeature(sectionPos, StructureFeature.STRONGHOLD, structureStart, chunkAccess);
+            StructureStart<?> structureStart = structureFeatureManager.getStartForFeature(sectionPos, StructureFeature.STRONGHOLD, chunkAccess);
+            if (structureStart == null || !structureStart.isValid()) {
+                StructureStart<?> structureStart2 = StructureFeatures.STRONGHOLD.generate(registryAccess, this, this.biomeSource, structureManager, l, chunkPos, fetchReferences(structureFeatureManager, chunkAccess, sectionPos, StructureFeature.STRONGHOLD), structureFeatureConfiguration, chunkAccess, ChunkGenerator::validStrongholdBiome);
+                structureFeatureManager.setStartForFeature(sectionPos, StructureFeature.STRONGHOLD, structureStart2, chunkAccess);
+            }
         }
 
         Registry<Biome> registry = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
-        Iterator var11 = Registry.STRUCTURE_FEATURE.iterator();
+        Iterator var20 = Registry.STRUCTURE_FEATURE.iterator();
 
         while(true) {
-            label37:
+            label46:
             while(true) {
                 StructureFeature structureFeature;
                 StructureFeatureConfiguration structureFeatureConfiguration2;
+                StructureStart structureStart3;
                 do {
                     do {
-                        if (!var11.hasNext()) {
-                            return;
-                        }
+                        do {
+                            if (!var20.hasNext()) {
+                                return;
+                            }
 
-                        structureFeature = (StructureFeature)var11.next();
-                    } while(structureFeature == StructureFeature.STRONGHOLD);
+                            structureFeature = (StructureFeature)var20.next();
+                        } while(structureFeature == StructureFeature.STRONGHOLD);
 
-                    structureFeatureConfiguration2 = this.settings.getConfig(structureFeature);
-                } while(structureFeatureConfiguration2 == null);
+                        structureFeatureConfiguration2 = this.settings.getConfig(structureFeature);
+                    } while(structureFeatureConfiguration2 == null);
+
+                    structureStart3 = structureFeatureManager.getStartForFeature(sectionPos, structureFeature, chunkAccess);
+                } while(structureStart3 != null && structureStart3.isValid());
 
                 int i = fetchReferences(structureFeatureManager, chunkAccess, sectionPos, structureFeature);
-                UnmodifiableIterator var15 = this.settings.structures(structureFeature).asMap().entrySet().iterator();
+                UnmodifiableIterator var16 = this.settings.structures(structureFeature).asMap().entrySet().iterator();
 
-                while(var15.hasNext()) {
-                    Map.Entry<ConfiguredStructureFeature<?, ?>, Collection<ResourceKey<Biome>>> entry = (Map.Entry)var15.next();
-                    StructureStart<?> structureStart2 = ((ConfiguredStructureFeature)entry.getKey()).generate(registryAccess, this, this.biomeSource, structureManager, l, chunkPos, i, structureFeatureConfiguration2, chunkAccess, (biome) -> {
+                while(var16.hasNext()) {
+                    Map.Entry<ConfiguredStructureFeature<?, ?>, Collection<ResourceKey<Biome>>> entry = (Map.Entry)var16.next();
+                    StructureStart<?> structureStart4 = ((ConfiguredStructureFeature)entry.getKey()).generate(registryAccess, this, this.biomeSource, structureManager, l, chunkPos, i, structureFeatureConfiguration2, chunkAccess, (biome) -> {
                         Collection var10002 = (Collection)entry.getValue();
                         Objects.requireNonNull(var10002);
                         return this.validBiome(registry, var10002::contains, biome);
                     });
-                    if (structureStart2.isValid()) {
-                        structureFeatureManager.setStartForFeature(sectionPos, structureFeature, structureStart2, chunkAccess);
-                        continue label37;
+                    if (structureStart4.isValid()) {
+                        structureFeatureManager.setStartForFeature(sectionPos, structureFeature, structureStart4, chunkAccess);
+                        continue label46;
                     }
                 }
 

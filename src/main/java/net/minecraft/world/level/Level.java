@@ -571,9 +571,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
                 for(int var7 = 0; var7 < var6; ++var7) {
                     EnderDragonPart enderDragonPart = var5[var7];
-                    T entity3 = (Entity)entityTypeTest.tryCast(enderDragonPart);
-                    if (entity3 != null && predicate.test(entity3)) {
-                        list.add(entity3);
+                    T entity2 = (Entity)entityTypeTest.tryCast(enderDragonPart);
+                    if (entity2 != null && predicate.test(entity2)) {
+                        list.add(entity2);
                     }
                 }
             }

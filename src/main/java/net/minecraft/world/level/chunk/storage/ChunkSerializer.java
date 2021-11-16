@@ -163,10 +163,10 @@ public class ChunkSerializer {
                 postLoadChunk(serverLevel, compoundTag, levelChunk);
             }, blendingData2);
         } else {
-            ProtoChunkTicks<Block> protoChunkTicks = ProtoChunkTicks.load(compoundTag.getList("block_ticks", 9), (stringx) -> {
+            ProtoChunkTicks<Block> protoChunkTicks = ProtoChunkTicks.load(compoundTag.getList("block_ticks", 10), (stringx) -> {
                 return Registry.BLOCK.getOptional(ResourceLocation.tryParse(stringx));
             }, chunkPos);
-            ProtoChunkTicks<Fluid> protoChunkTicks2 = ProtoChunkTicks.load(compoundTag.getList("fluid_ticks", 9), (stringx) -> {
+            ProtoChunkTicks<Fluid> protoChunkTicks2 = ProtoChunkTicks.load(compoundTag.getList("fluid_ticks", 10), (stringx) -> {
                 return Registry.FLUID.getOptional(ResourceLocation.tryParse(stringx));
             }, chunkPos);
             ProtoChunk protoChunk = new ProtoChunk(chunkPos, upgradeData, levelChunkSections, protoChunkTicks, protoChunkTicks2, serverLevel, registry, blendingData2);
