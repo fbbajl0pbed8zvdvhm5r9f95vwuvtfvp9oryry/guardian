@@ -103,16 +103,22 @@ public class RegistryReadOps<T> extends DelegatingOps<T> {
         Optional<DataResult<RegistryResourceAccess.ParsedEntry<E>>> optional = this.resources.parseElement(this.jsonOps, resourceKey, resourceKey2, codec);
         DataResult<Supplier<E>> dataResult2;
         if (optional.isEmpty()) {
-            dataResult2 = DataResult.success(createRegistryGetter(writableRegistry, resourceKey2), Lifecycle.stable());
+            if (writableRegistry.containsKey(resourceKey2)) {
+                dataResult2 = DataResult.success(createRegistryGetter(writableRegistry, resourceKey2), Lifecycle.stable());
+            } else {
+                dataResult2 = DataResult.error(
+                    "Missing referenced custom/removed registry entry for registry " + resourceKey + " named " + resourceKey2.location()
+                );
+            }
         } else {
-            DataResult<RegistryResourceAccess.ParsedEntry<E>> dataResult3 = optional.get();
-            Optional<RegistryResourceAccess.ParsedEntry<E>> optional2 = dataResult3.result();
+            DataResult<RegistryResourceAccess.ParsedEntry<E>> dataResult4 = optional.get();
+            Optional<RegistryResourceAccess.ParsedEntry<E>> optional2 = dataResult4.result();
             if (optional2.isPresent()) {
                 RegistryResourceAccess.ParsedEntry<E> parsedEntry = optional2.get();
-                writableRegistry.registerOrOverride(parsedEntry.fixedId(), resourceKey2, parsedEntry.value(), dataResult3.lifecycle());
+                writableRegistry.registerOrOverride(parsedEntry.fixedId(), resourceKey2, parsedEntry.value(), dataResult4.lifecycle());
             }
 
-            dataResult2 = dataResult3.map(parsedEntryx -> createRegistryGetter(writableRegistry, resourceKey2));
+            dataResult2 = dataResult4.map(parsedEntryx -> createRegistryGetter(writableRegistry, resourceKey2));
         }
 
         readCache.values.put(resourceKey2, dataResult2);

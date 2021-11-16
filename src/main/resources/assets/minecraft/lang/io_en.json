@@ -2647,6 +2647,7 @@
   "gamerule.category.mobs": "Kreaji",
   "gamerule.category.player": "Ludanto",
   "generator.amplified": "AMPLIGITA",
+  "generator.amplified.info": "Avertez: Nur por amuzo! Bezonas forta komputero.",
   "generator.custom": "Personaligita",
   "generator.customized": "Personalizita",
   "generator.debug_all_block_states": "Modo di debugar",

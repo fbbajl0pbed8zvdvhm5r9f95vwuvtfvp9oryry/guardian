@@ -3048,6 +3048,7 @@
   "gamerule.universalAnger": "Rabja universali",
   "gamerule.universalAnger.description": "Mobs newtrali rabjati attakk kwalunkwe plejer fil-qrib, mhux biss l-attur li rabjahom. Jaħdem l-aħjar jekk jaħfrud lilDeadPlayers.",
   "generator.amplified": "AMPLIFIKATA",
+  "generator.amplified.info": "Avviż: just għal gost! Jeħtieġ kompjuter beefy.",
   "generator.custom": "Kulur Ieħor",
   "generator.customized": "Customized Qadim",
   "generator.debug_all_block_states": "Modalita' Debug",

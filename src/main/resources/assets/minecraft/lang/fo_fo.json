@@ -2721,6 +2721,7 @@
   "gamerule.playersSleepingPercentage": "Svøvn prosent",
   "gamerule.playersSleepingPercentage.description": "Prosent av spælarum, ið mugu sova, fyri at leypa náttina um.",
   "generator.amplified": "MAGNAÐ",
+  "generator.amplified.info": "GG: Bert til stuttleika! Krevur feita teldu.",
   "generator.custom": "Tillagað",
   "generator.customized": "Gamal Serbygdur",
   "generator.debug_all_block_states": "Villufinningarháttur",
