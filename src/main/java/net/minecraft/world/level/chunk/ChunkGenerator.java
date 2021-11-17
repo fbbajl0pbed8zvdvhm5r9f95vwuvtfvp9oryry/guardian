@@ -238,6 +238,7 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                 }
 
             });
+            set.retainAll(this.biomeSource.possibleBiomes());
             int i = list.size();
 
             try {

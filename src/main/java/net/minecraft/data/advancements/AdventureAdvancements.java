@@ -4,6 +4,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -104,8 +105,8 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
     }
 
     private List<ResourceKey<Biome>> getAllOverworldBiomes() {
-        List<Biome> list = MultiNoiseBiomeSource.Preset.OVERWORLD.biomeSource(BuiltinRegistries.BIOME).possibleBiomes();
-        Stream var10000 = list.stream();
+        Set<Biome> set = MultiNoiseBiomeSource.Preset.OVERWORLD.biomeSource(BuiltinRegistries.BIOME).possibleBiomes();
+        Stream var10000 = set.stream();
         Registry var10001 = BuiltinRegistries.BIOME;
         Objects.requireNonNull(var10001);
         return (List)var10000.map(var10001::getResourceKey).flatMap(Optional::stream).collect(Collectors.toList());
