@@ -4,6 +4,10 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.ints.IntArraySet;
+import it.unimi.dsi.fastutil.ints.IntSet;
+import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -217,24 +221,40 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
             Map<Integer, List<StructureFeature<?>>> map = (Map)Registry.STRUCTURE_FEATURE.stream().collect(Collectors.groupingBy((structureFeaturex) -> {
                 return structureFeaturex.step().ordinal();
             }));
-            List<List<PlacedFeature>> list = this.biomeSource.featuresPerStep();
+            List<BiomeSource.StepFeatureData> list = this.biomeSource.featuresPerStep();
             WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
             long l = worldgenRandom.setDecorationSeed(worldGenLevel.getSeed(), blockPos.getX(), blockPos.getZ());
+            Set<Biome> set = new ObjectArraySet();
+            ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach((chunkPosx) -> {
+                ChunkAccess chunkAccess = worldGenLevel.getChunk(chunkPosx.x, chunkPosx.z);
+                LevelChunkSection[] var4 = chunkAccess.getSections();
+                int var5 = var4.length;
+
+                for(int var6 = 0; var6 < var5; ++var6) {
+                    LevelChunkSection levelChunkSection = var4[var6];
+                    PalettedContainer var10000 = levelChunkSection.getBiomes();
+                    Objects.requireNonNull(set);
+                    var10000.getAll(set::add);
+                }
+
+            });
+            int i = list.size();
 
             try {
                 Registry<PlacedFeature> registry = worldGenLevel.registryAccess().registryOrThrow(Registry.PLACED_FEATURE_REGISTRY);
                 Registry<StructureFeature<?>> registry2 = worldGenLevel.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
-                int i = Math.max(GenerationStep.Decoration.values().length, list.size());
+                int j = Math.max(GenerationStep.Decoration.values().length, i);
 
-                for(int j = 0; j < i; ++j) {
-                    int k = 0;
+                for(int k = 0; k < j; ++k) {
+                    int m = 0;
                     CrashReportCategory var10000;
+                    Iterator var20;
                     if (structureFeatureManager.shouldGenerateFeatures()) {
-                        List<StructureFeature<?>> list2 = (List)map.getOrDefault(j, Collections.emptyList());
+                        List<StructureFeature<?>> list2 = (List)map.getOrDefault(k, Collections.emptyList());
 
-                        for(Iterator var18 = list2.iterator(); var18.hasNext(); ++k) {
-                            StructureFeature<?> structureFeature = (StructureFeature)var18.next();
-                            worldgenRandom.setFeatureSeed(l, k, j);
+                        for(var20 = list2.iterator(); var20.hasNext(); ++m) {
+                            StructureFeature<?> structureFeature = (StructureFeature)var20.next();
+                            worldgenRandom.setFeatureSeed(l, m, k);
                             Supplier<String> supplier = () -> {
                                 Optional var10000 = registry2.getResourceKey(structureFeature).map(Object::toString);
                                 Objects.requireNonNull(structureFeature);
@@ -246,8 +266,8 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                                 structureFeatureManager.startsForFeature(sectionPos, structureFeature).forEach((structureStart) -> {
                                     structureStart.placeInChunk(worldGenLevel, structureFeatureManager, this, worldgenRandom, getWritableArea(chunkAccess), chunkPos);
                                 });
-                            } catch (Exception var23) {
-                                CrashReport crashReport = CrashReport.forThrowable(var23, "Feature placement");
+                            } catch (Exception var28) {
+                                CrashReport crashReport = CrashReport.forThrowable(var28, "Feature placement");
                                 var10000 = crashReport.addCategory("Feature");
                                 Objects.requireNonNull(supplier);
                                 var10000.setDetail("Description", supplier::get);
@@ -256,33 +276,55 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                         }
                     }
 
-                    if (list.size() > j) {
-                        for(Iterator var27 = ((List)list.get(j)).iterator(); var27.hasNext(); ++k) {
-                            PlacedFeature placedFeature = (PlacedFeature)var27.next();
+                    if (k < i) {
+                        IntSet intSet = new IntArraySet();
+                        var20 = set.iterator();
+
+                        while(var20.hasNext()) {
+                            Biome biome = (Biome)var20.next();
+                            List<List<Supplier<PlacedFeature>>> list3 = biome.getGenerationSettings().features();
+                            if (k < list3.size()) {
+                                List<Supplier<PlacedFeature>> list4 = (List)list3.get(k);
+                                BiomeSource.StepFeatureData stepFeatureData = (BiomeSource.StepFeatureData)list.get(k);
+                                list4.stream().map(Supplier::get).forEach((placedFeaturex) -> {
+                                    intSet.add(stepFeatureData.indexMapping().applyAsInt(placedFeaturex));
+                                });
+                            }
+                        }
+
+                        int n = intSet.size();
+                        int[] is = intSet.toIntArray();
+                        Arrays.sort(is);
+                        BiomeSource.StepFeatureData stepFeatureData2 = (BiomeSource.StepFeatureData)list.get(k);
+
+                        for(int o = 0; o < n; ++o) {
+                            PlacedFeature placedFeature = (PlacedFeature)stepFeatureData2.features().get(is[o]);
                             Supplier<String> supplier2 = () -> {
                                 Optional var10000 = registry.getResourceKey(placedFeature).map(Object::toString);
                                 Objects.requireNonNull(placedFeature);
                                 return (String)var10000.orElseGet(placedFeature::toString);
                             };
-                            worldgenRandom.setFeatureSeed(l, k, j);
+                            worldgenRandom.setFeatureSeed(l, m, k);
 
                             try {
                                 worldGenLevel.setCurrentlyGenerating(supplier2);
                                 placedFeature.placeWithBiomeCheck(worldGenLevel, this, worldgenRandom, blockPos);
-                            } catch (Exception var24) {
-                                CrashReport crashReport2 = CrashReport.forThrowable(var24, "Feature placement");
+                            } catch (Exception var29) {
+                                CrashReport crashReport2 = CrashReport.forThrowable(var29, "Feature placement");
                                 var10000 = crashReport2.addCategory("Feature");
                                 Objects.requireNonNull(supplier2);
                                 var10000.setDetail("Description", supplier2::get);
                                 throw new ReportedException(crashReport2);
                             }
+
+                            ++m;
                         }
                     }
                 }
 
                 worldGenLevel.setCurrentlyGenerating((Supplier)null);
-            } catch (Exception var25) {
-                CrashReport crashReport3 = CrashReport.forThrowable(var25, "Biome decoration");
+            } catch (Exception var30) {
+                CrashReport crashReport3 = CrashReport.forThrowable(var30, "Biome decoration");
                 crashReport3.addCategory("Generation").setDetail("CenterX", (Object)chunkPos.x).setDetail("CenterZ", (Object)chunkPos.z).setDetail("Seed", (Object)l);
                 throw new ReportedException(crashReport3);
             }

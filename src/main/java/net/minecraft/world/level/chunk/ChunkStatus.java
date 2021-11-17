@@ -175,8 +175,10 @@ public class ChunkStatus {
         PRE_FEATURES = EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG);
         POST_FEATURES = EnumSet.of(Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE, Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);
         PASSTHROUGH_LOAD_TASK = (chunkStatus, serverLevel, structureManager, threadedLevelLightEngine, function, chunkAccess) -> {
-            if (chunkAccess instanceof ProtoChunk && !chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
+            if (chunkAccess instanceof ProtoChunk protoChunk) {
+                if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
+                    protoChunk.setStatus(chunkStatus);
+                }
             }
 
             return CompletableFuture.completedFuture(Either.left(chunkAccess));
@@ -193,6 +195,19 @@ public class ChunkStatus {
                     ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
                     protoChunk.setStatus(chunkStatus);
                 }
+
+                serverLevel.onStructureStartsAvailable(chunkAccess);
+            }
+
+            return CompletableFuture.completedFuture(Either.left(chunkAccess));
+        }, (chunkStatus, serverLevel, structureManager, threadedLevelLightEngine, function, chunkAccess) -> {
+            if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
+                if (chunkAccess instanceof ProtoChunk) {
+                    ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
+                    protoChunk.setStatus(chunkStatus);
+                }
+
+                serverLevel.onStructureStartsAvailable(chunkAccess);
             }
 
             return CompletableFuture.completedFuture(Either.left(chunkAccess));
@@ -243,11 +258,13 @@ public class ChunkStatus {
         });
         CARVERS = registerSimple("carvers", SURFACE, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
             WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 0);
+            if (chunkAccess instanceof ProtoChunk protoChunk) {
+                Blender.addAroundOldChunksCarvingMaskFilter(worldGenRegion, protoChunk);
+            }
+
             chunkGenerator.applyCarvers(worldGenRegion, serverLevel.getSeed(), serverLevel.getBiomeManager(), serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion), chunkAccess, GenerationStep.Carving.AIR);
         });
         LIQUID_CARVERS = registerSimple("liquid_carvers", CARVERS, 8, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
-            WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 0);
-            chunkGenerator.applyCarvers(worldGenRegion, serverLevel.getSeed(), serverLevel.getBiomeManager(), serverLevel.structureFeatureManager().forWorldGenRegion(worldGenRegion), chunkAccess, GenerationStep.Carving.LIQUID);
         });
         FEATURES = register("features", LIQUID_CARVERS, 8, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
             ProtoChunk protoChunk = (ProtoChunk)chunkAccess;

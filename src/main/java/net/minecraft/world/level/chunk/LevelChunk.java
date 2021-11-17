@@ -32,6 +32,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -71,22 +72,24 @@ public class LevelChunk extends ChunkAccess {
     };
     private final Map<BlockPos, RebindableTickingBlockEntityWrapper> tickersInLevel;
     private boolean loaded;
+    private boolean clientLightReady;
     final Level level;
     @Nullable
     private Supplier<ChunkHolder.FullChunkStatus> fullStatus;
     @Nullable
-    private Consumer<LevelChunk> postLoad;
+    private PostLoadProcessor postLoad;
     private final Int2ObjectMap<GameEventDispatcher> gameEventDispatcherSections;
     private final LevelChunkTicks<Block> blockTicks;
     private final LevelChunkTicks<Fluid> fluidTicks;
 
     public LevelChunk(Level level, ChunkPos chunkPos) {
-        this(level, chunkPos, UpgradeData.EMPTY, new LevelChunkTicks(), new LevelChunkTicks(), 0L, (LevelChunkSection[])null, (Consumer)null, (BlendingData)null);
+        this(level, chunkPos, UpgradeData.EMPTY, new LevelChunkTicks(), new LevelChunkTicks(), 0L, (LevelChunkSection[])null, (PostLoadProcessor)null, (BlendingData)null);
     }
 
-    public LevelChunk(Level level, ChunkPos chunkPos, UpgradeData upgradeData, LevelChunkTicks<Block> levelChunkTicks, LevelChunkTicks<Fluid> levelChunkTicks2, long l, @Nullable LevelChunkSection[] levelChunkSections, @Nullable Consumer<LevelChunk> consumer, @Nullable BlendingData blendingData) {
+    public LevelChunk(Level level, ChunkPos chunkPos, UpgradeData upgradeData, LevelChunkTicks<Block> levelChunkTicks, LevelChunkTicks<Fluid> levelChunkTicks2, long l, @Nullable LevelChunkSection[] levelChunkSections, @Nullable PostLoadProcessor postLoadProcessor, @Nullable BlendingData blendingData) {
         super(chunkPos, upgradeData, level, level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), l, levelChunkSections, blendingData);
         this.tickersInLevel = Maps.newHashMap();
+        this.clientLightReady = false;
         this.level = level;
         this.gameEventDispatcherSections = new Int2ObjectOpenHashMap();
         Heightmap.Types[] var11 = Heightmap.Types.values();
@@ -99,13 +102,13 @@ public class LevelChunk extends ChunkAccess {
             }
         }
 
-        this.postLoad = consumer;
+        this.postLoad = postLoadProcessor;
         this.blockTicks = levelChunkTicks;
         this.fluidTicks = levelChunkTicks2;
     }
 
-    public LevelChunk(ServerLevel serverLevel, ProtoChunk protoChunk, @Nullable Consumer<LevelChunk> consumer) {
-        this(serverLevel, protoChunk.getPos(), protoChunk.getUpgradeData(), protoChunk.unpackBlockTicks(), protoChunk.unpackFluidTicks(), protoChunk.getInhabitedTime(), protoChunk.getSections(), consumer, protoChunk.getBlendingData());
+    public LevelChunk(ServerLevel serverLevel, ProtoChunk protoChunk, @Nullable PostLoadProcessor postLoadProcessor) {
+        this(serverLevel, protoChunk.getPos(), protoChunk.getUpgradeData(), protoChunk.unpackBlockTicks(), protoChunk.unpackFluidTicks(), protoChunk.getInhabitedTime(), protoChunk.getSections(), postLoadProcessor, protoChunk.getBlendingData());
         Iterator var4 = protoChunk.getBlockEntities().values().iterator();
 
         while(var4.hasNext()) {
@@ -415,7 +418,7 @@ public class LevelChunk extends ChunkAccess {
 
     public void runPostLoad() {
         if (this.postLoad != null) {
-            this.postLoad.accept(this);
+            this.postLoad.run(this);
             this.postLoad = null;
         }
 
@@ -485,18 +488,25 @@ public class LevelChunk extends ChunkAccess {
                     Short short_ = (Short)var3.next();
                     BlockPos blockPos = ProtoChunk.unpackOffsetCoordinates(short_, this.getSectionYFromSectionIndex(i), chunkPos);
                     BlockState blockState = this.getBlockState(blockPos);
-                    BlockState blockState2 = Block.updateFromNeighbourShapes(blockState, this.level, blockPos);
-                    this.level.setBlock(blockPos, blockState2, 20);
+                    FluidState fluidState = blockState.getFluidState();
+                    if (!fluidState.isEmpty()) {
+                        fluidState.tick(this.level, blockPos);
+                    }
+
+                    if (!(blockState.getBlock() instanceof LiquidBlock)) {
+                        BlockState blockState2 = Block.updateFromNeighbourShapes(blockState, this.level, blockPos);
+                        this.level.setBlock(blockPos, blockState2, 20);
+                    }
                 }
 
                 this.postProcessing[i].clear();
             }
         }
 
-        UnmodifiableIterator var8 = ImmutableList.copyOf((Collection)this.pendingBlockEntities.keySet()).iterator();
+        UnmodifiableIterator var9 = ImmutableList.copyOf((Collection)this.pendingBlockEntities.keySet()).iterator();
 
-        while(var8.hasNext()) {
-            BlockPos blockPos2 = (BlockPos)var8.next();
+        while(var9.hasNext()) {
+            BlockPos blockPos2 = (BlockPos)var9.next();
             this.getBlockEntity(blockPos2);
         }
 
@@ -611,6 +621,19 @@ public class LevelChunk extends ChunkAccess {
 
     private <T extends BlockEntity> TickingBlockEntity createTicker(T blockEntity, BlockEntityTicker<T> blockEntityTicker) {
         return new BoundTickingBlockEntity(blockEntity, blockEntityTicker);
+    }
+
+    public boolean isClientLightReady() {
+        return this.clientLightReady;
+    }
+
+    public void setClientLightReady(boolean bl) {
+        this.clientLightReady = bl;
+    }
+
+    @FunctionalInterface
+    public interface PostLoadProcessor {
+        void run(LevelChunk var1);
     }
 
     public static enum EntityCreationType {

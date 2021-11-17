@@ -6,11 +6,15 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntArraySet;
+import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Semaphore;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
@@ -132,6 +136,26 @@ public class PalettedContainer<T> implements PaletteResize<T> {
     protected T get(int i) {
         Data<T> data = this.data;
         return data.palette.valueFor(data.storage.get(i));
+    }
+
+    public void getAll(Consumer<T> consumer) {
+        Palette<T> palette = this.data.palette();
+        if (palette instanceof GlobalPalette<T> globalPalette) {
+            IntSet intSet = new IntArraySet();
+            BitStorage var10000 = this.data.storage;
+            Objects.requireNonNull(intSet);
+            var10000.getAll(intSet::add);
+            intSet.forEach((ix) -> {
+                consumer.accept(globalPalette.valueFor(ix));
+            });
+        } else {
+            int i = palette.getSize();
+
+            for(int j = 0; j < i; ++j) {
+                consumer.accept(palette.valueFor(j));
+            }
+        }
+
     }
 
     public void read(FriendlyByteBuf friendlyByteBuf) {
@@ -298,6 +322,7 @@ public class PalettedContainer<T> implements PaletteResize<T> {
                         break;
                     case 1:
                     case 2:
+                    case 3:
                         var10000 = new Configuration(LINEAR_PALETTE_FACTORY, i);
                         break;
                     default:

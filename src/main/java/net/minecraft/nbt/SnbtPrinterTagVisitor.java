@@ -49,7 +49,7 @@ public class SnbtPrinterTagVisitor implements TagVisitor {
     }
 
     public String visit(Tag tag) {
-        tag.accept(this);
+        tag.accept((TagVisitor)this);
         return this.result;
     }
 

@@ -159,9 +159,7 @@ public class ChunkSerializer {
             LevelChunkTicks<Fluid> levelChunkTicks2 = LevelChunkTicks.load(compoundTag.getList("fluid_ticks", 10), (stringx) -> {
                 return Registry.FLUID.getOptional(ResourceLocation.tryParse(stringx));
             }, chunkPos);
-            chunkAccess2 = new LevelChunk(serverLevel.getLevel(), chunkPos, upgradeData, levelChunkTicks, levelChunkTicks2, m, levelChunkSections, (levelChunk) -> {
-                postLoadChunk(serverLevel, compoundTag, levelChunk);
-            }, blendingData2);
+            chunkAccess2 = new LevelChunk(serverLevel.getLevel(), chunkPos, upgradeData, levelChunkTicks, levelChunkTicks2, m, levelChunkSections, postLoadChunk(serverLevel, compoundTag), blendingData2);
         } else {
             ProtoChunkTicks<Block> protoChunkTicks = ProtoChunkTicks.load(compoundTag.getList("block_ticks", 10), (stringx) -> {
                 return Registry.BLOCK.getOptional(ResourceLocation.tryParse(stringx));
@@ -433,31 +431,38 @@ public class ChunkSerializer {
         return compoundTag != null ? ChunkStatus.byName(compoundTag.getString("Status")).getChunkType() : ChunkStatus.ChunkType.PROTOCHUNK;
     }
 
-    private static void postLoadChunk(ServerLevel serverLevel, CompoundTag compoundTag, LevelChunk levelChunk) {
-        ListTag listTag2;
-        if (compoundTag.contains("entities", 9)) {
-            listTag2 = compoundTag.getList("entities", 10);
-            if (!listTag2.isEmpty()) {
-                serverLevel.addLegacyChunkEntities(EntityType.loadEntitiesRecursive(listTag2, serverLevel));
+    @Nullable
+    private static LevelChunk.PostLoadProcessor postLoadChunk(ServerLevel serverLevel, CompoundTag compoundTag) {
+        ListTag listTag = getListOfCompoundsOrNull(compoundTag, "entities");
+        ListTag listTag2 = getListOfCompoundsOrNull(compoundTag, "block_entities");
+        return listTag == null && listTag2 == null ? null : (levelChunk) -> {
+            if (listTag != null) {
+                serverLevel.addLegacyChunkEntities(EntityType.loadEntitiesRecursive(listTag, serverLevel));
             }
-        }
 
-        listTag2 = compoundTag.getList("block_entities", 10);
-
-        for(int i = 0; i < listTag2.size(); ++i) {
-            CompoundTag compoundTag2 = listTag2.getCompound(i);
-            boolean bl = compoundTag2.getBoolean("keepPacked");
-            if (bl) {
-                levelChunk.setBlockEntityNbt(compoundTag2);
-            } else {
-                BlockPos blockPos = BlockEntity.getPosFromTag(compoundTag2);
-                BlockEntity blockEntity = BlockEntity.loadStatic(blockPos, levelChunk.getBlockState(blockPos), compoundTag2);
-                if (blockEntity != null) {
-                    levelChunk.setBlockEntity(blockEntity);
+            if (listTag2 != null) {
+                for(int i = 0; i < listTag2.size(); ++i) {
+                    CompoundTag compoundTag = listTag2.getCompound(i);
+                    boolean bl = compoundTag.getBoolean("keepPacked");
+                    if (bl) {
+                        levelChunk.setBlockEntityNbt(compoundTag);
+                    } else {
+                        BlockPos blockPos = BlockEntity.getPosFromTag(compoundTag);
+                        BlockEntity blockEntity = BlockEntity.loadStatic(blockPos, levelChunk.getBlockState(blockPos), compoundTag);
+                        if (blockEntity != null) {
+                            levelChunk.setBlockEntity(blockEntity);
+                        }
+                    }
                 }
             }
-        }
 
+        };
+    }
+
+    @Nullable
+    private static ListTag getListOfCompoundsOrNull(CompoundTag compoundTag, String string) {
+        ListTag listTag = compoundTag.getList(string, 10);
+        return listTag.isEmpty() ? null : listTag;
     }
 
     private static CompoundTag packStructureData(StructurePieceSerializationContext structurePieceSerializationContext, ChunkPos chunkPos, Map<StructureFeature<?>, StructureStart<?>> map, Map<StructureFeature<?>, LongSet> map2) {

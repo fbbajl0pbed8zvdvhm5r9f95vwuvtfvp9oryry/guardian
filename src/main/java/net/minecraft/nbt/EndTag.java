@@ -12,6 +12,16 @@ public class EndTag implements Tag {
             return EndTag.INSTANCE;
         }
 
+        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) {
+            return streamTagVisitor.visitEnd();
+        }
+
+        public void skip(DataInput dataInput, int i) {
+        }
+
+        public void skip(DataInput dataInput) {
+        }
+
         public String getName() {
             return "END";
         }
@@ -50,6 +60,10 @@ public class EndTag implements Tag {
 
     public void accept(TagVisitor tagVisitor) {
         tagVisitor.visitEnd(this);
+    }
+
+    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
+        return streamTagVisitor.visitEnd();
     }
 }
 

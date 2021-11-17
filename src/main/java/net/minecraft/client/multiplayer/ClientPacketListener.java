@@ -646,6 +646,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
             this.level.setSectionDirtyWithNeighbors(i, l, j);
         }
 
+        this.level.setLightReady(i, j);
     }
 
     public void handleForgetLevelChunk(ClientboundForgetLevelChunkPacket clientboundForgetLevelChunkPacket) {
@@ -667,6 +668,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
             }
 
             levelLightEngine.enableLightSources(new ChunkPos(clientboundForgetLevelChunkPacket.getX(), clientboundForgetLevelChunkPacket.getZ()), false);
+            this.level.setLightReady(clientboundForgetLevelChunkPacket.getX(), clientboundForgetLevelChunkPacket.getZ());
         });
     }
 
@@ -2114,6 +2116,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         BitSet bitSet4 = clientboundLightUpdatePacketData.getEmptyBlockYMask();
         Iterator<byte[]> iterator2 = clientboundLightUpdatePacketData.getBlockUpdates().iterator();
         this.readSectionList(i, j, levelLightEngine, LightLayer.BLOCK, bitSet3, bitSet4, iterator2, clientboundLightUpdatePacketData.getTrustEdges());
+        this.level.setLightReady(i, j);
     }
 
     public void handleMerchantOffers(ClientboundMerchantOffersPacket clientboundMerchantOffersPacket) {

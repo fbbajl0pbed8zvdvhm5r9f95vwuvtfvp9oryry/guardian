@@ -11,7 +11,7 @@ public class StringTagVisitor implements TagVisitor {
     private final StringBuilder builder = new StringBuilder();
 
     public String visit(Tag tag) {
-        tag.accept(this);
+        tag.accept((TagVisitor)this);
         return this.builder.toString();
     }
 

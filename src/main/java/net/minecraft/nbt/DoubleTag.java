@@ -8,10 +8,18 @@ import net.minecraft.util.Mth;
 public class DoubleTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 128;
     public static final DoubleTag ZERO = new DoubleTag(0.0);
-    public static final TagType<DoubleTag> TYPE = new TagType<DoubleTag>() {
+    public static final TagType<DoubleTag> TYPE = new TagType.StaticSize<DoubleTag>() {
         public DoubleTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
             nbtAccounter.accountBits(128L);
             return DoubleTag.valueOf(dataInput.readDouble());
+        }
+
+        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
+            return streamTagVisitor.visit(dataInput.readDouble());
+        }
+
+        public int size() {
+            return 8;
         }
 
         public String getName() {
@@ -95,6 +103,10 @@ public class DoubleTag extends NumericTag {
 
     public Number getAsNumber() {
         return this.data;
+    }
+
+    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
+        return streamTagVisitor.visit(this.data);
     }
 }
 

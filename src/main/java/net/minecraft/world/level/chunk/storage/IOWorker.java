@@ -2,8 +2,8 @@ package net.minecraft.world.level.chunk.storage;
 
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Either;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -14,6 +14,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.StreamTagVisitor;
 import net.minecraft.util.Unit;
 import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.util.thread.StrictQueue;
@@ -21,15 +22,15 @@ import net.minecraft.world.level.ChunkPos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class IOWorker implements AutoCloseable {
+public class IOWorker implements ChunkScanAccess, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     private final AtomicBoolean shutdownRequested = new AtomicBoolean();
     private final ProcessorMailbox<StrictQueue.IntRunnable> mailbox;
     private final RegionFileStorage storage;
     private final Map<ChunkPos, PendingStore> pendingWrites = Maps.newLinkedHashMap();
 
-    protected IOWorker(File file, boolean bl, String string) {
-        this.storage = new RegionFileStorage(file, bl);
+    protected IOWorker(Path path, boolean bl, String string) {
+        this.storage = new RegionFileStorage(path, bl);
         this.mailbox = new ProcessorMailbox(new StrictQueue.FixedPriorityQueue(IOWorker.Priority.values().length), Util.ioPool(), "IOWorker-" + string);
     }
 
@@ -97,6 +98,26 @@ public class IOWorker implements AutoCloseable {
             return this.submitTask(() -> {
                 return Either.left((Object)null);
             });
+        });
+    }
+
+    public CompletableFuture<Void> scanChunk(ChunkPos chunkPos, StreamTagVisitor streamTagVisitor) {
+        return this.submitTask(() -> {
+            try {
+                PendingStore pendingStore = (PendingStore)this.pendingWrites.get(chunkPos);
+                if (pendingStore != null) {
+                    if (pendingStore.data != null) {
+                        pendingStore.data.acceptAsRoot(streamTagVisitor);
+                    }
+                } else {
+                    this.storage.scanChunk(chunkPos, streamTagVisitor);
+                }
+
+                return Either.left((Object)null);
+            } catch (Exception var4) {
+                LOGGER.warn((String)"Failed to bulk scan chunk {}", (Object)chunkPos, (Object)var4);
+                return Either.right(var4);
+            }
         });
     }
 

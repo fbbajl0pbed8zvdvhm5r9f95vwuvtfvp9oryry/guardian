@@ -46,7 +46,7 @@ public class TextComponentTagVisitor implements TagVisitor {
     }
 
     public Component visit(Tag tag) {
-        tag.accept(this);
+        tag.accept((TagVisitor)this);
         return this.result;
     }
 

@@ -24,7 +24,6 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.carver.CarvingContext;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.material.Material;
-import net.minecraft.world.ticks.ScheduledTick;
 
 public class SurfaceSystem {
     private static final int HOW_FAR_BELOW_PRELIMINARY_SURFACE_LEVEL_TO_BUILD_SURFACE = 8;
@@ -100,7 +99,7 @@ public class SurfaceSystem {
                 if (i >= levelHeightAccessor.getMinBuildHeight() && i < levelHeightAccessor.getMaxBuildHeight()) {
                     chunkAccess.setBlockState(mutableBlockPos.setY(i), blockState, false);
                     if (!blockState.getFluidState().isEmpty()) {
-                        chunkAccess.getFluidTicks().schedule(ScheduledTick.worldgen(blockState.getFluidState().getType(), mutableBlockPos, 0L));
+                        chunkAccess.markPosForPostprocessing(mutableBlockPos);
                     }
                 }
 
@@ -147,13 +146,13 @@ public class SurfaceSystem {
                         }
                     } else {
                         int v;
-                        BlockState blockState2;
+                        BlockState blockState3;
                         if (s >= u) {
                             s = DimensionType.WAY_BELOW_MIN_Y;
 
                             for(v = u - 1; v >= t - 1; --v) {
-                                blockState2 = blockColumn.getBlock(v);
-                                if (!this.isStone(blockState2)) {
+                                blockState3 = blockColumn.getBlock(v);
+                                if (!this.isStone(blockState3)) {
                                     s = v + 1;
                                     break;
                                 }
@@ -163,9 +162,11 @@ public class SurfaceSystem {
                         ++q;
                         v = u - s + 1;
                         context.updateY(q, v, r, m, u, n);
-                        blockState2 = surfaceRule.tryApply(m, u, n);
-                        if (blockState2 != null) {
-                            blockColumn.setBlock(u, blockState2);
+                        if (blockState == this.defaultBlock) {
+                            blockState3 = surfaceRule.tryApply(m, u, n);
+                            if (blockState3 != null) {
+                                blockColumn.setBlock(u, blockState3);
+                            }
                         }
                     }
                 }

@@ -405,6 +405,45 @@ public class CompoundTag implements Tag {
         return Collections.unmodifiableMap(this.tags);
     }
 
+    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
+        Iterator var2 = this.tags.entrySet().iterator();
+
+        while(var2.hasNext()) {
+            Map.Entry<String, Tag> entry = (Map.Entry)var2.next();
+            Tag tag = (Tag)entry.getValue();
+            TagType<?> tagType = tag.getType();
+            StreamTagVisitor.EntryResult entryResult = streamTagVisitor.visitEntry(tagType);
+            switch (entryResult) {
+                case HALT:
+                    return StreamTagVisitor.ValueResult.HALT;
+                case BREAK:
+                    return streamTagVisitor.visitContainerEnd();
+                case SKIP:
+                    break;
+                default:
+                    entryResult = streamTagVisitor.visitEntry(tagType, (String)entry.getKey());
+                    switch (entryResult) {
+                        case HALT:
+                            return StreamTagVisitor.ValueResult.HALT;
+                        case BREAK:
+                            return streamTagVisitor.visitContainerEnd();
+                        case SKIP:
+                            break;
+                        default:
+                            StreamTagVisitor.ValueResult valueResult = tag.accept(streamTagVisitor);
+                            switch (valueResult) {
+                                case HALT:
+                                    return StreamTagVisitor.ValueResult.HALT;
+                                case BREAK:
+                                    return streamTagVisitor.visitContainerEnd();
+                            }
+                    }
+            }
+        }
+
+        return streamTagVisitor.visitContainerEnd();
+    }
+
     static {
         CODEC = Codec.PASSTHROUGH.comapFlatMap((dynamic) -> {
             Tag tag = (Tag)dynamic.convert(NbtOps.INSTANCE).getValue();
@@ -412,7 +451,7 @@ public class CompoundTag implements Tag {
         }, (compoundTag) -> {
             return new Dynamic(NbtOps.INSTANCE, compoundTag);
         });
-        TYPE = new TagType<CompoundTag>() {
+        TYPE = new TagType.VariableSize<CompoundTag>() {
             public CompoundTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
                 nbtAccounter.accountBits(384L);
                 if (i > 512) {
@@ -432,6 +471,65 @@ public class CompoundTag implements Tag {
 
                     return new CompoundTag(map);
                 }
+            }
+
+            public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
+                while(true) {
+                    byte b;
+                    if ((b = dataInput.readByte()) != 0) {
+                        TagType<?> tagType = TagTypes.getType(b);
+                        switch (streamTagVisitor.visitEntry(tagType)) {
+                            case HALT:
+                                return StreamTagVisitor.ValueResult.HALT;
+                            case BREAK:
+                                StringTag.skipString(dataInput);
+                                tagType.skip(dataInput);
+                                break;
+                            case SKIP:
+                                StringTag.skipString(dataInput);
+                                tagType.skip(dataInput);
+                                continue;
+                            default:
+                                String string = dataInput.readUTF();
+                                switch (streamTagVisitor.visitEntry(tagType, string)) {
+                                    case HALT:
+                                        return StreamTagVisitor.ValueResult.HALT;
+                                    case BREAK:
+                                        tagType.skip(dataInput);
+                                        break;
+                                    case SKIP:
+                                        tagType.skip(dataInput);
+                                        continue;
+                                    default:
+                                        switch (tagType.parse(dataInput, streamTagVisitor)) {
+                                            case HALT:
+                                                return StreamTagVisitor.ValueResult.HALT;
+                                            case BREAK:
+                                            default:
+                                                continue;
+                                        }
+                                }
+                        }
+                    }
+
+                    if (b != 0) {
+                        while((b = dataInput.readByte()) != 0) {
+                            StringTag.skipString(dataInput);
+                            TagTypes.getType(b).skip(dataInput);
+                        }
+                    }
+
+                    return streamTagVisitor.visitContainerEnd();
+                }
+            }
+
+            public void skip(DataInput dataInput) throws IOException {
+                byte b;
+                while((b = dataInput.readByte()) != 0) {
+                    StringTag.skipString(dataInput);
+                    TagTypes.getType(b).skip(dataInput);
+                }
+
             }
 
             public String getName() {

@@ -6,10 +6,18 @@ import java.io.IOException;
 
 public class IntTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 96;
-    public static final TagType<IntTag> TYPE = new TagType<IntTag>() {
+    public static final TagType<IntTag> TYPE = new TagType.StaticSize<IntTag>() {
         public IntTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
             nbtAccounter.accountBits(96L);
             return IntTag.valueOf(dataInput.readInt());
+        }
+
+        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
+            return streamTagVisitor.visit(dataInput.readInt());
+        }
+
+        public int size() {
+            return 4;
         }
 
         public String getName() {
@@ -92,6 +100,10 @@ public class IntTag extends NumericTag {
 
     public Number getAsNumber() {
         return this.data;
+    }
+
+    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
+        return streamTagVisitor.visit(this.data);
     }
 
     private static class Cache {

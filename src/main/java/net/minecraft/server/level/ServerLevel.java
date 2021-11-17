@@ -12,7 +12,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
 import java.nio.file.Files;
@@ -107,6 +106,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -125,6 +125,7 @@ import net.minecraft.world.level.gameevent.vibrations.VibrationPath;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureCheck;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.material.Fluid;
@@ -179,6 +180,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final EndDragonFight dragonFight;
     final Int2ObjectMap<EnderDragonPart> dragonParts;
     private final StructureFeatureManager structureFeatureManager;
+    private final StructureCheck structureCheck;
     private final boolean tickTime;
 
     public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, DimensionType dimensionType, ChunkProgressListener chunkProgressListener, ChunkGenerator chunkGenerator, boolean bl, long l, List<CustomSpawner> list, boolean bl2) {
@@ -198,7 +200,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.serverLevelData = serverLevelData;
         boolean bl3 = minecraftServer.forceSynchronousWrites();
         DataFixer dataFixer = minecraftServer.getFixerUpper();
-        EntityPersistentStorage<Entity> entityPersistentStorage = new EntityStorage(this, new File(levelStorageAccess.getDimensionPath(resourceKey), "entities"), dataFixer, bl3, minecraftServer);
+        EntityPersistentStorage<Entity> entityPersistentStorage = new EntityStorage(this, levelStorageAccess.getDimensionPath(resourceKey).resolve("entities"), dataFixer, bl3, minecraftServer);
         this.entityManager = new PersistentEntitySectionManager(Entity.class, new EntityCallbacks(), entityPersistentStorage);
         StructureManager var10006 = minecraftServer.getStructureManager();
         int var10009 = minecraftServer.getPlayerList().getViewDistance();
@@ -221,9 +223,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
             serverLevelData.setGameType(minecraftServer.getDefaultGameType());
         }
 
-        this.structureFeatureManager = new StructureFeatureManager(this, minecraftServer.getWorldData().worldGenSettings());
+        long m = minecraftServer.getWorldData().worldGenSettings().seed();
+        this.structureCheck = new StructureCheck(this.chunkSource.chunkScanner(), this.registryAccess(), minecraftServer.getStructureManager(), resourceKey, chunkGenerator, this, chunkGenerator.getBiomeSource(), m, dataFixer);
+        this.structureFeatureManager = new StructureFeatureManager(this, minecraftServer.getWorldData().worldGenSettings(), this.structureCheck);
         if (this.dimensionType().createDragonFight()) {
-            this.dragonFight = new EndDragonFight(this, minecraftServer.getWorldData().worldGenSettings().seed(), minecraftServer.getWorldData().endDragonFightData());
+            this.dragonFight = new EndDragonFight(this, m, minecraftServer.getWorldData().endDragonFightData());
         } else {
             this.dragonFight = null;
         }
@@ -1208,8 +1212,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var16) {
-                    var22.addSuppressed(var16);
+                } catch (Throwable var12) {
+                    var22.addSuppressed(var12);
                 }
             }
 
@@ -1226,16 +1230,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var17) {
+        } catch (Throwable var21) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var12) {
-                    var17.addSuppressed(var12);
+                } catch (Throwable var15) {
+                    var21.addSuppressed(var15);
                 }
             }
 
-            throw var17;
+            throw var21;
         }
 
         if (writer2 != null) {
@@ -1247,16 +1251,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             chunkMap.dumpChunks(writer3);
-        } catch (Throwable var20) {
+        } catch (Throwable var17) {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var13) {
-                    var20.addSuppressed(var13);
+                } catch (Throwable var11) {
+                    var17.addSuppressed(var11);
                 }
             }
 
-            throw var20;
+            throw var17;
         }
 
         if (writer3 != null) {
@@ -1268,16 +1272,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var18) {
+        } catch (Throwable var20) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var15) {
-                    var18.addSuppressed(var15);
+                } catch (Throwable var14) {
+                    var20.addSuppressed(var14);
                 }
             }
 
-            throw var18;
+            throw var20;
         }
 
         if (writer4 != null) {
@@ -1293,8 +1297,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var11) {
-                    var19.addSuppressed(var11);
+                } catch (Throwable var16) {
+                    var19.addSuppressed(var16);
                 }
             }
 
@@ -1310,16 +1314,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var21) {
+        } catch (Throwable var18) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var14) {
-                    var21.addSuppressed(var14);
+                } catch (Throwable var13) {
+                    var18.addSuppressed(var13);
                 }
             }
 
-            throw var21;
+            throw var18;
         }
 
         if (writer6 != null) {
@@ -1454,6 +1458,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     public void startTickingChunk(LevelChunk levelChunk) {
         levelChunk.unpackTicks(this.getLevelData().getGameTime());
+    }
+
+    public void onStructureStartsAvailable(ChunkAccess chunkAccess) {
+        this.structureCheck.onStructureLoad(chunkAccess.getPos(), chunkAccess.getAllStarts());
     }
 
     public void close() throws IOException {

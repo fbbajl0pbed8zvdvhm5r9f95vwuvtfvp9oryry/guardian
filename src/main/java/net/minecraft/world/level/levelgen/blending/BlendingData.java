@@ -22,6 +22,7 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -82,30 +83,30 @@ public class BlendingData {
         ChunkAccess chunkAccess = worldGenRegion.getChunk(i, j);
         BlendingData blendingData = chunkAccess.getBlendingData();
         if (blendingData != null && blendingData.oldNoise()) {
-            blendingData.calculateData(chunkAccess, getSidesWithNewGen(worldGenRegion, i, j));
+            blendingData.calculateData(chunkAccess, sideByGenerationAge(worldGenRegion, i, j, false));
             return blendingData;
         } else {
             return null;
         }
     }
 
-    private static Set<Direction8> getSidesWithNewGen(WorldGenRegion worldGenRegion, int i, int j) {
+    public static Set<Direction8> sideByGenerationAge(WorldGenLevel worldGenLevel, int i, int j, boolean bl) {
         Set<Direction8> set = EnumSet.noneOf(Direction8.class);
-        Direction8[] var4 = Direction8.values();
-        int var5 = var4.length;
+        Direction8[] var5 = Direction8.values();
+        int var6 = var5.length;
 
-        for(int var6 = 0; var6 < var5; ++var6) {
-            Direction8 direction8 = var4[var6];
+        for(int var7 = 0; var7 < var6; ++var7) {
+            Direction8 direction8 = var5[var7];
             int k = i;
             int l = j;
 
             Direction direction;
-            for(Iterator var10 = direction8.getDirections().iterator(); var10.hasNext(); l += direction.getStepZ()) {
-                direction = (Direction)var10.next();
+            for(Iterator var11 = direction8.getDirections().iterator(); var11.hasNext(); l += direction.getStepZ()) {
+                direction = (Direction)var11.next();
                 k += direction.getStepX();
             }
 
-            if (!worldGenRegion.getChunk(k, l).isOldNoiseGeneration()) {
+            if (worldGenLevel.getChunk(k, l).isOldNoiseGeneration() == bl) {
                 set.add(direction8);
             }
         }

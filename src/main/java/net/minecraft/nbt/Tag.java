@@ -39,5 +39,15 @@ public interface Tag {
     }
 
     void accept(TagVisitor var1);
+
+    StreamTagVisitor.ValueResult accept(StreamTagVisitor var1);
+
+    default void acceptAsRoot(StreamTagVisitor streamTagVisitor) {
+        StreamTagVisitor.ValueResult valueResult = streamTagVisitor.visitRootEntry(this.getType());
+        if (valueResult == StreamTagVisitor.ValueResult.CONTINUE) {
+            this.accept(streamTagVisitor);
+        }
+
+    }
 }
 

@@ -178,11 +178,11 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     public TickContainerAccess<Block> getBlockTicks() {
-        return BlackholeTickAccess.emptyContainer();
+        return this.allowWrites ? this.wrapped.getBlockTicks() : BlackholeTickAccess.emptyContainer();
     }
 
     public TickContainerAccess<Fluid> getFluidTicks() {
-        return BlackholeTickAccess.emptyContainer();
+        return this.allowWrites ? this.wrapped.getFluidTicks() : BlackholeTickAccess.emptyContainer();
     }
 
     public ChunkAccess.TicksToSave getTicksForSerialization() {
