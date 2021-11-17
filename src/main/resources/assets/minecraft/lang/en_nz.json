@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Set the world border damage buffer to %s blocks",
   "commands.worldborder.get": "The world border is currently %s blocks wide",
   "commands.worldborder.set.failed.big": "World border cannot be bigger than %s blocks wide",
+  "commands.worldborder.set.failed.far": "World border cannot be further out than %s blocks",
   "commands.worldborder.set.failed.nochange": "Nothing changed. The world border is already that size",
   "commands.worldborder.set.failed.small": "World border can't be smaller than 1 block wide",
   "commands.worldborder.set.grow": "Growing the world border to %s blocks wide over %s seconds",

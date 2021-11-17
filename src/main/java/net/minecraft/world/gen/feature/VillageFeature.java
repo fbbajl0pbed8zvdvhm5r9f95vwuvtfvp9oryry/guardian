@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 
 public class VillageFeature extends JigsawFeature {
     public VillageFeature(Codec<StructurePoolFeatureConfig> configCodec) {
-        super(configCodec, 0, true, true);
+        super(configCodec, 0, true, true, record -> true);
     }
 }
 

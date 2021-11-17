@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Աշխարհի պատերի ներկայացվող ցավի ցուցանիշը կլինի մինչև %ե բլոկում",
   "commands.worldborder.get": "Աշխարհի սահմանի լայնությունը կազմում է %s բլոկ",
   "commands.worldborder.set.failed.big": "Համաշխարհային սահմանը չի կարող ավելի մեծ լինել, քան %s բլոկի լայնությունը։",
+  "commands.worldborder.set.failed.far": "Աշխարհի սահմանը չի կարող գերազանցել %s բլոկը",
   "commands.worldborder.set.failed.nochange": "Ոչինչ չի փոխվել: Համաշխարհային սահմանն արդեն այդ չափն է",
   "commands.worldborder.set.failed.small": "Աշխարհի սահմանը չի կարող լինել ավելի փոքր 1 բլոկ լայնությունից",
   "commands.worldborder.set.grow": "%2$s վարկյանից աշխարհի սահմանի լայնքը կմեծանա մինչև %1$s բլոկ",

@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "세계 경계의 피해 완충 거리를 블록 %s개로 설정했습니다",
   "commands.worldborder.get": "세계 경계의 폭은 현재 블록 %s개입니다",
   "commands.worldborder.set.failed.big": "세계 경계의 폭은 블록 %s개보다 넓을 수 없습니다",
+  "commands.worldborder.set.failed.far": "세계 경계는 블록 %s개보다 멀리 있을 수 없습니다",
   "commands.worldborder.set.failed.nochange": "변경 사항이 없습니다. 세계 경계가 이미 해당 크기입니다",
   "commands.worldborder.set.failed.small": "세계 경계의 폭은 블록 1개보다 좁을 수 없습니다",
   "commands.worldborder.set.grow": "세계 경계의 폭을 %2$s초에 걸쳐 블록 %1$s개로 늘립니다",

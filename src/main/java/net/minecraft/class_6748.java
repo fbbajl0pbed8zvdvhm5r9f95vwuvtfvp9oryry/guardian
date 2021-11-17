@@ -2,10 +2,13 @@ package net.minecraft;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.tag.BlockTags;
+import net.minecraft.util.EightWayDirection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -14,15 +17,17 @@ import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.util.registry.BuiltinRegistries;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.biome.source.BiomeSupplier;
 import net.minecraft.world.biome.source.util.TerrainNoisePoint;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.ProtoChunk;
+import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.chunk.Blender;
 import net.minecraft.world.gen.noise.NoiseParametersKeys;
 import net.minecraft.world.gen.random.Xoroshiro128PlusPlusRandom;
-import net.minecraft.world.tick.OrderedTick;
 import org.apache.commons.lang3.mutable.MutableDouble;
 import org.apache.commons.lang3.mutable.MutableObject;
 
@@ -52,6 +57,9 @@ public class class_6748 {
     private static final int field_35505 = BiomeCoords.toChunk(5);
     private static final double field_35506 = 10.0;
     private static final double field_35507 = 0.0;
+    private static final double field_36222 = Blender.OLD_HEIGHT_LIMIT.getHeight() / 2.0;
+    private static final double field_36223 = Blender.OLD_HEIGHT_LIMIT.getBottomY() + field_36222;
+    private static final double field_36224 = 8.0;
     private final ChunkRegion field_35508;
     private final List<class_6748.class_6782> field_35509;
     private final List<class_6748.class_6782> field_35510;
@@ -289,13 +297,75 @@ public class class_6748 {
     private static void method_39773(Chunk chunk, BlockPos blockPos) {
         BlockState blockState = chunk.getBlockState(blockPos);
         if (blockState.isIn(BlockTags.LEAVES)) {
-            chunk.getBlockTickScheduler().scheduleTick(OrderedTick.create(blockState.getBlock(), blockPos, 0L));
+            chunk.markBlockForPostProcessing(blockPos);
         }
 
         FluidState fluidState = chunk.getFluidState(blockPos);
         if (!fluidState.isEmpty()) {
-            chunk.getFluidTickScheduler().scheduleTick(OrderedTick.create(fluidState.getFluid(), blockPos, 0L));
+            chunk.markBlockForPostProcessing(blockPos);
         }
+    }
+
+    public static void method_39809(StructureWorldAccess structureWorldAccess, ProtoChunk protoChunk) {
+        ChunkPos chunkPos = protoChunk.getPos();
+        class_6748.class_6831 lvt3 = method_39815(protoChunk.usesOldNoise(), Blender.method_39579(structureWorldAccess, chunkPos.x, chunkPos.z, true));
+        if (lvt3 != null) {
+            class_6643$class_6828 lvt4 = (i, j, k) -> {
+                double d = i + 0.5 + field_35681.sample(i, j, k) * 4.0;
+                double e = j + 0.5 + field_35681.sample(j, k, i) * 4.0;
+                double f = k + 0.5 + field_35681.sample(k, i, j) * 4.0;
+                return lvt3.getDistance(d, e, f) < 4.0;
+            };
+            Stream.of(GenerationStep.Carver.values()).map(protoChunk::getOrCreateCarvingMask).forEach(carvingMask -> carvingMask.method_39785(lvt4));
+        }
+    }
+
+    @Nullable
+    public static class_6748.class_6831 method_39815(boolean bl, Set<EightWayDirection> set) {
+        if (!bl && set.isEmpty()) {
+            return null;
+        }
+
+        List<class_6748.class_6831> list = Lists.newArrayList();
+        if (bl) {
+            list.add(method_39812(null));
+        }
+
+        set.forEach(eightWayDirection -> list.add(method_39812(eightWayDirection)));
+        return (d, e, f) -> {
+            double g = Double.POSITIVE_INFINITY;
+
+            for (class_6748.class_6831 lvt10 : list) {
+                double h = lvt10.getDistance(d, e, f);
+                if (h < g) {
+                    g = h;
+                }
+            }
+
+            return g;
+        };
+    }
+
+    private static class_6748.class_6831 method_39812(@Nullable EightWayDirection eightWayDirection) {
+        double d = 0.0;
+        double e = 0.0;
+        if (eightWayDirection != null) {
+            for (Direction direction : eightWayDirection.getDirections()) {
+                d += direction.getOffsetX() * 16;
+                e += direction.getOffsetZ() * 16;
+            }
+        }
+
+        double f = d;
+        double g = e;
+        return (fx, gx, h) -> method_39808(fx - 8.0 - f, gx - field_36223, h - 8.0 - g, 8.0, field_36222, 8.0);
+    }
+
+    private static double method_39808(double d, double e, double f, double g, double h, double i) {
+        double j = Math.abs(d) - g;
+        double k = Math.abs(e) - h;
+        double l = Math.abs(f) - i;
+        return MathHelper.magnitude(Math.max(0.0, j), Math.max(0.0, k), Math.max(0.0, l));
     }
 
     interface class_6781 {
@@ -303,6 +373,10 @@ public class class_6748 {
     }
 
     record class_6782(int chunkX, int chunkZ, Blender blendingData) {
+    }
+
+    public interface class_6831 {
+        double getDistance(double d, double e, double f);
     }
 }
 

@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "sʞɔoꞁq %s oʇ ɹǝɟɟnq ǝᵷɐɯɐp ɹǝpɹoq pꞁɹoʍ ǝɥʇ ʇǝS",
   "commands.worldborder.get": "ǝpᴉʍ sʞɔoꞁq %s ʎꞁʇuǝɹɹnɔ sᴉ ɹǝpɹoq pꞁɹoʍ ǝɥ⟘",
   "commands.worldborder.set.failed.big": "ǝpᴉʍ sʞɔoꞁq %s uɐɥʇ ɹǝᵷᵷᴉq ǝq ʇouuɐɔ ɹǝpɹoq pꞁɹoM",
+  "commands.worldborder.set.failed.far": "sʞɔoꞁq %s uɐɥʇ ʇno ɹǝɥʇɹnɟ ǝq ʇouuɐɔ ɹǝpɹoq pꞁɹoM",
   "commands.worldborder.set.failed.nochange": "ǝzᴉs ʇɐɥʇ ʎpɐǝɹꞁɐ sᴉ ɹǝpɹoq pꞁɹoʍ ǝɥ⟘ ˙pǝᵷuɐɥɔ ᵷuᴉɥʇoN",
   "commands.worldborder.set.failed.small": "ǝpᴉʍ ʞɔoꞁq ⥝ uɐɥʇ ɹǝꞁꞁɐɯs ǝq ʇouuɐɔ ɹǝpɹoq pꞁɹoM",
   "commands.worldborder.set.grow": "spuoɔǝs %2$s ɹǝʌo ǝpᴉʍ sʞɔoꞁq %1$s oʇ ɹǝpɹoq pꞁɹoʍ ǝɥʇ ᵷuᴉʍoɹ⅁",

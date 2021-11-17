@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Đã chỉnh bộ đệm sát thương của biên giới thế giới thành %s khối",
   "commands.worldborder.get": "Biên giới thế giới hiện đang rộng %s khối",
   "commands.worldborder.set.failed.big": "Giới hạn thế giới không thể rộng hơn %s khối",
+  "commands.worldborder.set.failed.far": "Giới hạn thế giới không thể rộng hơn %s khối",
   "commands.worldborder.set.failed.nochange": "Không thay đổi gì. Biên giới thế giới đã là kich cỡ này rồi",
   "commands.worldborder.set.failed.small": "Biên giới thế giới không thể hẹp hơn 1 khối",
   "commands.worldborder.set.grow": "Đang nới rộng biên giới thế giới thành rộng %s khối trong %s giây",

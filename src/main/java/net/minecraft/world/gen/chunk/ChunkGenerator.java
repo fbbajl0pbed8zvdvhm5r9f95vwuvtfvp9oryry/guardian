@@ -3,6 +3,10 @@ package net.minecraft.world.gen.chunk;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.ints.IntArraySet;
+import it.unimi.dsi.fastutil.ints.IntSet;
+import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -47,6 +51,7 @@ import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.feature.ConfiguredStructureFeature;
@@ -238,20 +243,29 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
             Map<Integer, List<StructureFeature<?>>> map = Registry.STRUCTURE_FEATURE
                 .stream()
                 .collect(Collectors.groupingBy(structureFeature -> structureFeature.getGenerationStep().ordinal()));
-            List<List<PlacedFeature>> list = this.populationSource.method_38115();
+            List<BiomeSource.class_6827> list = this.populationSource.method_38115();
             ChunkRandom chunkRandom = new ChunkRandom(new AtomicSimpleRandom(RandomSeed.getSeed()));
             long l = chunkRandom.setPopulationSeed(world.getSeed(), blockPos.getX(), blockPos.getZ());
+            Set<Biome> set = new ObjectArraySet<>();
+            ChunkPos.stream(chunkSectionPos.toChunkPos(), 1).forEach(chunkPosx -> {
+                Chunk chunkx = world.getChunk(chunkPosx.x, chunkPosx.z);
+
+                for (ChunkSection chunkSection : chunkx.getSectionArray()) {
+                    chunkSection.getBiomeContainer().method_39793(set::add);
+                }
+            });
+            int i = list.size();
 
             try {
                 Registry<PlacedFeature> registry = world.getRegistryManager().get(Registry.PLACED_FEATURE_KEY);
                 Registry<StructureFeature<?>> registry2 = world.getRegistryManager().get(Registry.STRUCTURE_FEATURE_KEY);
-                int i = Math.max(GenerationStep.Feature.values().length, list.size());
+                int j = Math.max(GenerationStep.Feature.values().length, i);
 
-                for (int j = 0; j < i; j++) {
-                    int k = 0;
+                for (int k = 0; k < j; k++) {
+                    int m = 0;
                     if (structureAccessor.shouldGenerateStructures()) {
-                        for (StructureFeature<?> structureFeature : map.getOrDefault(j, Collections.emptyList())) {
-                            chunkRandom.setDecoratorSeed(l, k, j);
+                        for (StructureFeature<?> structureFeature : map.getOrDefault(k, Collections.emptyList())) {
+                            chunkRandom.setDecoratorSeed(l, m, k);
                             Supplier<String> supplier = () -> registry2.getKey(structureFeature).map(Object::toString).orElseGet(structureFeature::toString);
 
                             try {
@@ -268,14 +282,31 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
                                 throw new CrashException(crashReport);
                             }
 
-                            k++;
+                            m++;
                         }
                     }
 
-                    if (list.size() > j) {
-                        for (PlacedFeature placedFeature : list.get(j)) {
+                    if (k < i) {
+                        IntSet intSet = new IntArraySet();
+
+                        for (Biome biome : set) {
+                            List<List<Supplier<PlacedFeature>>> list3 = biome.getGenerationSettings().getFeatures();
+                            if (k < list3.size()) {
+                                List<Supplier<PlacedFeature>> list4 = list3.get(k);
+                                BiomeSource.class_6827 record = list.get(k);
+                                list4.stream().map(Supplier::get).forEach(placedFeaturex -> intSet.add(record.indexMapping().applyAsInt(placedFeaturex)));
+                            }
+                        }
+
+                        int n = intSet.size();
+                        int[] is = intSet.toIntArray();
+                        Arrays.sort(is);
+                        BiomeSource.class_6827 record2 = list.get(k);
+
+                        for (int o = 0; o < n; o++) {
+                            PlacedFeature placedFeature = record2.features().get(is[o]);
                             Supplier<String> supplier2 = () -> registry.getKey(placedFeature).map(Object::toString).orElseGet(placedFeature::toString);
-                            chunkRandom.setDecoratorSeed(l, k, j);
+                            chunkRandom.setDecoratorSeed(l, m, k);
 
                             try {
                                 world.setCurrentlyGeneratingStructureName(supplier2);
@@ -286,7 +317,7 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
                                 throw new CrashException(crashReport2);
                             }
 
-                            k++;
+                            m++;
                         }
                     }
                 }

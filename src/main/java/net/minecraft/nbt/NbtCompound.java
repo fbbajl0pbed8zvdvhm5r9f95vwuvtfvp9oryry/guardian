@@ -13,7 +13,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.class_4614$class_6840;
+import net.minecraft.class_6836;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -29,7 +32,7 @@ public class NbtCompound implements NbtElement {
     }, nbt -> new Dynamic<>(NbtOps.INSTANCE, nbt));
     private static final int SIZE = 384;
     private static final int field_33191 = 256;
-    public static final NbtType<NbtCompound> TYPE = new NbtType<NbtCompound>() {
+    public static final NbtType<NbtCompound> TYPE = new class_4614$class_6840<NbtCompound>() {
         public NbtCompound read(DataInput dataInput, int i, NbtTagSizeTracker nbtTagSizeTracker) throws IOException {
             nbtTagSizeTracker.add(384L);
             if (i > 512) {
@@ -49,6 +52,63 @@ public class NbtCompound implements NbtElement {
             }
 
             return new NbtCompound(map);
+        }
+
+        @Override
+        public class_6836.class_6838 method_39852(DataInput dataInput, class_6836 lvt2) throws IOException {
+            byte b;
+            label33:
+            while ((b = dataInput.readByte()) != 0) {
+                NbtType<?> nbtType = NbtTypes.byId(b);
+                switch (lvt2.method_39863(nbtType)) {
+                    case HALT:
+                        return class_6836.class_6838.HALT;
+                    case BREAK:
+                        NbtString.method_39875(dataInput);
+                        nbtType.method_39851(dataInput);
+                        break label33;
+                    case SKIP:
+                        NbtString.method_39875(dataInput);
+                        nbtType.method_39851(dataInput);
+                        break;
+                    default:
+                        String string = dataInput.readUTF();
+                        switch (lvt2.method_39865(nbtType, string)) {
+                            case HALT:
+                                return class_6836.class_6838.HALT;
+                            case BREAK:
+                                nbtType.method_39851(dataInput);
+                                break label33;
+                            case SKIP:
+                                nbtType.method_39851(dataInput);
+                                break;
+                            default:
+                                switch (nbtType.method_39852(dataInput, lvt2)) {
+                                    case HALT:
+                                        return class_6836.class_6838.HALT;
+                                    case BREAK:
+                                }
+                        }
+                }
+            }
+
+            if (b != 0) {
+                while ((b = dataInput.readByte()) != 0) {
+                    NbtString.method_39875(dataInput);
+                    NbtTypes.byId(b).method_39851(dataInput);
+                }
+            }
+
+            return lvt2.method_39870();
+        }
+
+        @Override
+        public void method_39851(DataInput dataInput) throws IOException {
+            byte b;
+            while ((b = dataInput.readByte()) != 0) {
+                NbtString.method_39875(dataInput);
+                NbtTypes.byId(b).method_39851(dataInput);
+            }
         }
 
         @Override
@@ -466,6 +526,43 @@ public class NbtCompound implements NbtElement {
 
     protected Map<String, NbtElement> toMap() {
         return Collections.unmodifiableMap(this.entries);
+    }
+
+    @Override
+    public class_6836.class_6838 method_39850(class_6836 lvt1) {
+        for (Entry<String, NbtElement> entry : this.entries.entrySet()) {
+            NbtElement nbtElement = entry.getValue();
+            NbtType<?> nbtType = nbtElement.getNbtType();
+            class_6836.class_6837 enum_ = lvt1.method_39863(nbtType);
+            switch (enum_) {
+                case HALT:
+                    return class_6836.class_6838.HALT;
+                case BREAK:
+                    return lvt1.method_39870();
+                case SKIP:
+                    break;
+                default:
+                    enum_ = lvt1.method_39865(nbtType, entry.getKey());
+                    switch (enum_) {
+                        case HALT:
+                            return class_6836.class_6838.HALT;
+                        case BREAK:
+                            return lvt1.method_39870();
+                        case SKIP:
+                            break;
+                        default:
+                            class_6836.class_6838 enum_2 = nbtElement.method_39850(lvt1);
+                            switch (enum_2) {
+                                case HALT:
+                                    return class_6836.class_6838.HALT;
+                                case BREAK:
+                                    return lvt1.method_39870();
+                            }
+                    }
+            }
+        }
+
+        return lvt1.method_39870();
     }
 }
 

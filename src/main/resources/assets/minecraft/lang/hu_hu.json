@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Világhatár türelmi zónája beállítva %s blokkra",
   "commands.worldborder.get": "A világhatár jelenleg %s blokk széles",
   "commands.worldborder.set.failed.big": "A világhatár nem lehet nagyobb %s blokknál",
+  "commands.worldborder.set.failed.far": "A világhatár nem lehet kijjebb %s blokknál",
   "commands.worldborder.set.failed.nochange": "Semmi sem változott: a világhatár már ekkora méretű",
   "commands.worldborder.set.failed.small": "A világhatár nem lehet kisebb 1 blokknál",
   "commands.worldborder.set.grow": "Világhatár kitágítása %s blokk szélesre %s másodperc alatt",

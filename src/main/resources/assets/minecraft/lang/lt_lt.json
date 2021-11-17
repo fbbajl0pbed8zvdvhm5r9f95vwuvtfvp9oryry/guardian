@@ -2429,6 +2429,7 @@
   "commands.worldborder.damage.buffer.success": "Pasaulio ribos žalos sušvelninimas nustatytas į %s blokų",
   "commands.worldborder.get": "Dabartinė pasaulio riba yra %s blokų pločio",
   "commands.worldborder.set.failed.big": "Pasaulio siena negali būti didesnė negu %s blokų pločio",
+  "commands.worldborder.set.failed.far": "Pasaulio riba negali būti toliau negu %s blokų",
   "commands.worldborder.set.failed.nochange": "Niekas nepasikeitė. Pasaulio riba jau yra šio dydžio",
   "commands.worldborder.set.grow": "Pasaulio riba auga iki %s blokų pločio per %s sekundes",
   "commands.worldborder.set.immediate": "Pasaulio riba nustatyta į %s blokų plotį",

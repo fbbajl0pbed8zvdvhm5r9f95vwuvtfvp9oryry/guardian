@@ -3,6 +3,8 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import net.minecraft.class_4614$class_6839;
+import net.minecraft.class_6836;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
 
 /**
@@ -10,10 +12,20 @@ import net.minecraft.nbt.visitor.NbtElementVisitor;
  */
 public class NbtLong extends AbstractNbtNumber {
     private static final int SIZE = 128;
-    public static final NbtType<NbtLong> TYPE = new NbtType<NbtLong>() {
+    public static final NbtType<NbtLong> TYPE = new class_4614$class_6839<NbtLong>() {
         public NbtLong read(DataInput dataInput, int i, NbtTagSizeTracker nbtTagSizeTracker) throws IOException {
             nbtTagSizeTracker.add(128L);
             return NbtLong.of(dataInput.readLong());
+        }
+
+        @Override
+        public class_6836.class_6838 method_39852(DataInput dataInput, class_6836 lvt2) throws IOException {
+            return lvt2.method_39861(dataInput.readLong());
+        }
+
+        @Override
+        public int method_39853() {
+            return 8;
         }
 
         @Override
@@ -108,6 +120,11 @@ public class NbtLong extends AbstractNbtNumber {
     @Override
     public Number numberValue() {
         return this.value;
+    }
+
+    @Override
+    public class_6836.class_6838 method_39850(class_6836 lvt1) {
+        return lvt1.method_39861(this.value);
     }
 
     static class Cache {
