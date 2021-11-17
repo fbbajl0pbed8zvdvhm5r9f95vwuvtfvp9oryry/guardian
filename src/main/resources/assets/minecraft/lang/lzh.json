@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "世疆之戒既爲%s方",
   "commands.worldborder.get": "今世疆之尺爲%s方",
   "commands.worldborder.set.failed.big": "疆有界焉，方%s爲限。",
+  "commands.worldborder.set.failed.far": "世界邊界不能大於 %s 格寬",
   "commands.worldborder.set.failed.nochange": "無變。世疆既尺此方矣",
   "commands.worldborder.set.failed.small": "世疆不可小於一方",
   "commands.worldborder.set.grow": "增世疆之尺爲%1$s方於%2$s秒間",

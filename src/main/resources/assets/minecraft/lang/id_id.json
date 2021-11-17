@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Tetapkan penyangga kerusakan Batas Dunia sebesar %s blok",
   "commands.worldborder.get": "Batas Dunia saat ini seluas %s blok",
   "commands.worldborder.set.failed.big": "Luas batas dunia tidak dapat lebih besar dari %s blok",
+  "commands.worldborder.set.failed.far": "Batas dunia tidak bisa lebih jauh dari %s blok",
   "commands.worldborder.set.failed.nochange": "Tidak berubah, ukuran batas dunia tidak berubah",
   "commands.worldborder.set.failed.small": "Batas dunia tidak dapat lebih kecil dari satu blok",
   "commands.worldborder.set.grow": "Menumbuhkan Batas Dunia sebesar %s blok selama %s detik",

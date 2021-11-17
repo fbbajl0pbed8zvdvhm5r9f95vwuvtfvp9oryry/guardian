@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "La zone tampon des dégâts de la bordure du monde a été définie à %s blocs",
   "commands.worldborder.get": "La bordure du monde est actuellement de %s blocs de large",
   "commands.worldborder.set.failed.big": "La bordure du monde ne peut pas être plus grande que %s blocs de large",
+  "commands.worldborder.set.failed.far": "La bordure du monde ne peut pas être plus loin que %s blocs",
   "commands.worldborder.set.failed.nochange": "Rien n'a changé, la bordure du monde est déjà de cette taille",
   "commands.worldborder.set.failed.small": "La bordure du monde ne peut pas être plus petite qu'un bloc de large",
   "commands.worldborder.set.grow": "Agrandissement de la bordure du monde à %s blocs de large durant %s secondes",

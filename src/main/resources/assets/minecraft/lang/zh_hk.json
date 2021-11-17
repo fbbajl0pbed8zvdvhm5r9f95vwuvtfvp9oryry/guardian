@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "已將世界界限傷害緩衝設為 %s 格",
   "commands.worldborder.get": "世界界限目前為 %s 格寬",
   "commands.worldborder.set.failed.big": "世界界限不得大於 %s 格寬",
+  "commands.worldborder.set.failed.far": "世界界限不得大於 %s 格寬",
   "commands.worldborder.set.failed.nochange": "未進行任何變更。世界界限已為該尺寸",
   "commands.worldborder.set.failed.small": "世界界限不得小於 1 格寬",
   "commands.worldborder.set.grow": "正在將世界界限嘅寬度拓寬到 %s 個方塊，時間 %s 秒",

@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Встановлено межу нанесення шкоди до %s блоків",
   "commands.worldborder.get": "Сторона межі світу наразі %s блоків в ширину",
   "commands.worldborder.set.failed.big": "Межа світу не може бути більшою за %s блоків у ширину",
+  "commands.worldborder.set.failed.far": "Межа світу не може бути далі ніж %s блоків",
   "commands.worldborder.set.failed.nochange": "Нічого не змінилося, сторона межі світу вже має цей розмір",
   "commands.worldborder.set.failed.small": "Межа світу не може бути менша за 1 блок в ширину",
   "commands.worldborder.set.grow": "Зростання межі світу до %s блоків через %s секунд",

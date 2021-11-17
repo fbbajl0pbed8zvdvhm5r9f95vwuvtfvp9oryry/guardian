@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Der Unversehrtheitsbereich um de Weydbarriere wurde af %s Blöcke g'setzt",
   "commands.worldborder.get": "De Weydbarriere hot derzeid oane Weite vo %s Blöckn",
   "commands.worldborder.set.failed.big": "De Weite da Weydbarriere darf ned größer als %s Blöcke sein",
+  "commands.worldborder.set.failed.far": "Weltbarriere darf nicht weiter als %s Blöcke entfernt sein",
   "commands.worldborder.set.failed.nochange": "Nichts hot sich g'ändat, de Weydbarriere hot bereits diese Weite",
   "commands.worldborder.set.failed.small": "De Weite da Weydbarriere darf ned kloana als 1 Block sein",
   "commands.worldborder.set.grow": "De Weydbarriere wiad innahoib vo %2$s Sekundn af oane Weite vo %1$s Blöckn vergrößat",

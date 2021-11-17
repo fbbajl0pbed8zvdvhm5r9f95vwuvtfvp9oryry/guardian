@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Maailmapiiri kahjupuhvriks on määratud %s plokki",
   "commands.worldborder.get": "Maailmapiir on hetkel %s plokki lai",
   "commands.worldborder.set.failed.big": "Maailmapiir ei saa olla suurem kui %s plokki lai",
+  "commands.worldborder.set.failed.far": "Maailmapiir ei saa olla kaugemal kui %s plokki",
   "commands.worldborder.set.failed.nochange": "Midagi ei muutunud. Maailmapiir on juba selle suurusega",
   "commands.worldborder.set.failed.small": "Maailmapiir ei saa olla väiksem kui üks plokk lai",
   "commands.worldborder.set.grow": "Kasvatan maailmapiiri %s ploki laiuseks %s sekundi jooksul",

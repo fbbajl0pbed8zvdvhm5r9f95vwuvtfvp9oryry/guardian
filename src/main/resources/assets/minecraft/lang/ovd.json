@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Bistemm wärdsgrensenes skåðåbuffert að %s blokk",
   "commands.worldborder.get": "Just nų ir wärdgrensn %s blokk ǫ brieddem",
   "commands.worldborder.set.failed.big": "Wärdgrenser beller it wårå styörr elld %s blokk brieddem",
+  "commands.worldborder.set.failed.far": "Wärdsgrensn dug it wårå laingger brott elld %s blokk",
   "commands.worldborder.set.failed.nochange": "Prisiss sos för. Wärdsgrensn ir rieð son stur",
   "commands.worldborder.set.failed.small": "Wärdgrensn dug it wårå minner elld ett blokk brieð",
   "commands.worldborder.set.grow": "Oker aut wädsgrensn að %s blokk ǫ brieddem ą̊ %s sikunder",

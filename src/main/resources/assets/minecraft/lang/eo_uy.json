@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "La mondlima damaĝbufro estas ŝanĝita al %s blokoj",
   "commands.worldborder.get": "Mondlimo nuntempe estas %s blokoj larĝa",
   "commands.worldborder.set.failed.big": "La mondlimo ne povas esti pli larĝa ol %s blokoj",
+  "commands.worldborder.set.failed.far": "La mondlimo ne povas esti pli larĝa ol %s blokoj",
   "commands.worldborder.set.failed.nochange": "Nenio ŝanĝiĝis. La mondlimo jam estas tiom granda",
   "commands.worldborder.set.failed.small": "Mondlimo ne povas esti malpli larĝa ol 1 bloko",
   "commands.worldborder.set.grow": "La mondlimo larĝiĝos ĝis %s blokoj dum %s sekundoj",

@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "दुनिआ सीमा क्षति बफर अब %s है",
   "commands.worldborder.get": "दुनिया की सीमा अभी %s प्रखंड दूरी का है",
   "commands.worldborder.set.failed.big": "विश्व सीमा %s ब्लॉक चौड़ी से बड़ी नहीं हो सकती",
+  "commands.worldborder.set.failed.far": "विश्व सीमा %s ब्लॉक से ज्यादा दूर नहीं होगी",
   "commands.worldborder.set.failed.nochange": "कुछ नहीं बदला। दुनिया की सीमा पहले से वही है",
   "commands.worldborder.set.failed.small": "विश्व सीमा 1 ब्लॉक चौड़ाई से कम की नहीं हो सकती",
   "commands.worldborder.set.grow": "दुनिया की सीमा हर %2$s पलों में %1$s प्रखंडों पर बढ़ जाएँगा",

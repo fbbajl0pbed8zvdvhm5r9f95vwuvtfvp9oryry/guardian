@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Velikost bezpečné zóny za hranicí světa byla nastavena na %s bloků",
   "commands.worldborder.get": "Hranice světa je teď široká %s bloků",
   "commands.worldborder.set.failed.big": "Hranice světa nemůže přesahovat %s bloků",
+  "commands.worldborder.set.failed.far": "Hranice světa nemůže přesahovat %s bloků",
   "commands.worldborder.set.failed.nochange": "Nic se nezměnilo, hranice světa již má tuto velikost",
   "commands.worldborder.set.failed.small": "Hranice světa nemůže být menší než 1 blok",
   "commands.worldborder.set.grow": "Hranice světa bude rozšířena na %s bloků během %s sekund",
