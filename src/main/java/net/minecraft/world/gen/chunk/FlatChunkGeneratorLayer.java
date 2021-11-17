@@ -13,7 +13,7 @@ public class FlatChunkGeneratorLayer {
         instance -> instance.group(
                 Codec.intRange(0, DimensionType.MAX_HEIGHT).fieldOf("height").forGetter(FlatChunkGeneratorLayer::getThickness),
                 Registry.BLOCK
-                    .method_39673()
+                    .getCodec()
                     .fieldOf("block")
                     .orElse(Blocks.AIR)
                     .forGetter(flatChunkGeneratorLayer -> flatChunkGeneratorLayer.getBlockState().getBlock())

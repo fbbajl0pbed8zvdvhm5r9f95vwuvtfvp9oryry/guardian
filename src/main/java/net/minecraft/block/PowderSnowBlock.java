@@ -85,8 +85,8 @@ public class PowderSnowBlock extends Block implements FluidDrainable {
     @Override
     public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
         if (!(fallDistance < 4.0) && entity instanceof LivingEntity livingEntity) {
-            LivingEntity.class_6823 record = livingEntity.method_39760();
-            SoundEvent soundEvent = fallDistance < 7.0 ? record.small() : record.big();
+            LivingEntity.FallSounds fallSounds = livingEntity.getFallSounds();
+            SoundEvent soundEvent = fallDistance < 7.0 ? fallSounds.small() : fallSounds.big();
             entity.playSound(soundEvent, 1.0F, 1.0F);
         }
     }

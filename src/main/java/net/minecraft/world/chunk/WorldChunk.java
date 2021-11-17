@@ -11,7 +11,6 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
-import net.minecraft.class_2818$class_6829;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
@@ -43,7 +42,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.event.listener.GameEventDispatcher;
 import net.minecraft.world.event.listener.GameEventListener;
 import net.minecraft.world.event.listener.SimpleGameEventDispatcher;
-import net.minecraft.world.gen.chunk.Blender;
+import net.minecraft.world.gen.chunk.BlendingData;
 import net.minecraft.world.gen.chunk.DebugChunkGenerator;
 import net.minecraft.world.tick.BasicTickScheduler;
 import net.minecraft.world.tick.ChunkTickScheduler;
@@ -74,12 +73,12 @@ public class WorldChunk extends Chunk {
     };
     private final Map<BlockPos, WorldChunk.WrappedBlockEntityTickInvoker> blockEntityTickers = Maps.newHashMap();
     private boolean loadedToWorld;
-    private boolean field_36218 = false;
+    private boolean shouldRenderOnUpdate = false;
     final World world;
     @Nullable
     private Supplier<ChunkHolder.LevelType> levelTypeProvider;
     @Nullable
-    private class_2818$class_6829 loadToWorldConsumer;
+    private WorldChunk.EntityLoader entityLoader;
     private final Int2ObjectMap<GameEventDispatcher> gameEventDispatchers;
     private final ChunkTickScheduler<Block> blockTickScheduler;
     private final ChunkTickScheduler<Fluid> fluidTickScheduler;
@@ -96,8 +95,8 @@ public class WorldChunk extends Chunk {
         ChunkTickScheduler<Fluid> fluidTickScheduler,
         long inhabitedTime,
         @Nullable ChunkSection[] sectionArrayInitializer,
-        @Nullable class_2818$class_6829 lvt9,
-        @Nullable Blender blendingData
+        @Nullable WorldChunk.EntityLoader entityLoader,
+        @Nullable BlendingData blendingData
     ) {
         super(pos, upgradeData, world, world.getRegistryManager().get(Registry.BIOME_KEY), inhabitedTime, sectionArrayInitializer, blendingData);
         this.world = world;
@@ -109,12 +108,12 @@ public class WorldChunk extends Chunk {
             }
         }
 
-        this.loadToWorldConsumer = lvt9;
+        this.entityLoader = entityLoader;
         this.blockTickScheduler = blockTickScheduler;
         this.fluidTickScheduler = fluidTickScheduler;
     }
 
-    public WorldChunk(ServerWorld world, ProtoChunk protoChunk, @Nullable class_2818$class_6829 lvt3) {
+    public WorldChunk(ServerWorld world, ProtoChunk protoChunk, @Nullable WorldChunk.EntityLoader entityLoader) {
         this(
             world,
             protoChunk.getPos(),
@@ -123,8 +122,8 @@ public class WorldChunk extends Chunk {
             protoChunk.getFluidProtoTickScheduler(),
             protoChunk.getInhabitedTime(),
             protoChunk.getSectionArray(),
-            lvt3,
-            protoChunk.getBlender()
+            entityLoader,
+            protoChunk.getBlendingData()
         );
 
         for (BlockEntity blockEntity : protoChunk.getBlockEntities().values()) {
@@ -426,10 +425,10 @@ public class WorldChunk extends Chunk {
         }
     }
 
-    public void loadToWorld() {
-        if (this.loadToWorldConsumer != null) {
-            this.loadToWorldConsumer.run(this);
-            this.loadToWorldConsumer = null;
+    public void loadEntities() {
+        if (this.entityLoader != null) {
+            this.entityLoader.run(this);
+            this.entityLoader = null;
         }
     }
 
@@ -624,12 +623,12 @@ public class WorldChunk extends Chunk {
         return new WorldChunk.DirectBlockEntityTickInvoker<>(blockEntity, blockEntityTicker);
     }
 
-    public boolean method_39791() {
-        return this.field_36218;
+    public boolean shouldRenderOnUpdate() {
+        return this.shouldRenderOnUpdate;
     }
 
-    public void method_39792(boolean bl) {
-        this.field_36218 = bl;
+    public void setShouldRenderOnUpdate(boolean shouldRenderOnUpdate) {
+        this.shouldRenderOnUpdate = shouldRenderOnUpdate;
     }
 
     public enum CreationType {
@@ -695,6 +694,11 @@ public class WorldChunk extends Chunk {
         public String toString() {
             return "Level ticker for " + this.getName() + "@" + this.getPos();
         }
+    }
+
+    @FunctionalInterface
+    public interface EntityLoader {
+        void run(WorldChunk chunk);
     }
 
     class WrappedBlockEntityTickInvoker implements BlockEntityTickInvoker {

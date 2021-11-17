@@ -3,8 +3,7 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.class_4614$class_6839;
-import net.minecraft.class_6836;
+import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
 
 /**
@@ -12,19 +11,19 @@ import net.minecraft.nbt.visitor.NbtElementVisitor;
  */
 public class NbtInt extends AbstractNbtNumber {
     private static final int SIZE = 96;
-    public static final NbtType<NbtInt> TYPE = new class_4614$class_6839<NbtInt>() {
+    public static final NbtType<NbtInt> TYPE = new NbtType.OfFixedSize<NbtInt>() {
         public NbtInt read(DataInput dataInput, int i, NbtTagSizeTracker nbtTagSizeTracker) throws IOException {
             nbtTagSizeTracker.add(96L);
             return NbtInt.of(dataInput.readInt());
         }
 
         @Override
-        public class_6836.class_6838 method_39852(DataInput dataInput, class_6836 lvt2) throws IOException {
-            return lvt2.method_39860(dataInput.readInt());
+        public NbtScanner.Result doAccept(DataInput input, NbtScanner visitor) throws IOException {
+            return visitor.visitInt(input.readInt());
         }
 
         @Override
-        public int method_39853() {
+        public int getSizeInBytes() {
             return 4;
         }
 
@@ -123,8 +122,8 @@ public class NbtInt extends AbstractNbtNumber {
     }
 
     @Override
-    public class_6836.class_6838 method_39850(class_6836 lvt1) {
-        return lvt1.method_39860(this.value);
+    public NbtScanner.Result doAccept(NbtScanner visitor) {
+        return visitor.visitInt(this.value);
     }
 
     static class Cache {

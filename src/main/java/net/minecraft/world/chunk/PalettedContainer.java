@@ -17,7 +17,6 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import javax.annotation.Nullable;
-import net.minecraft.class_3508$class_6685;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.collection.EmptyPaletteStorage;
 import net.minecraft.util.collection.IndexedIterable;
@@ -176,17 +175,9 @@ public class PalettedContainer<T> implements PaletteResizeListener<T> {
 
     public void method_39793(Consumer<T> consumer) {
         Palette<T> palette = this.data.palette();
-        if (palette instanceof IdListPalette<T> idListPalette) {
-            IntSet intSet = new IntArraySet();
-            this.data.storage.forEach(intSet::add);
-            intSet.forEach(ix -> consumer.accept(idListPalette.get(ix)));
-        } else {
-            int i = palette.getSize();
-
-            for (int j = 0; j < i; j++) {
-                consumer.accept(palette.get(j));
-            }
-        }
+        IntSet intSet = new IntArraySet();
+        this.data.storage.forEach(intSet::add);
+        intSet.forEach(i -> consumer.accept(palette.get(i)));
     }
 
     /**
@@ -251,8 +242,8 @@ public class PalettedContainer<T> implements PaletteResizeListener<T> {
                 } else {
                     paletteStorage = new PackedIntegerArray(dataProvider.bits(), i, ls);
                 }
-            } catch (class_3508$class_6685 runtimeException) {
-                return DataResult.error("Failed to read PalettedContainer: " + runtimeException.getMessage());
+            } catch (PackedIntegerArray.InvalidLengthException invalidLengthException) {
+                return DataResult.error("Failed to read PalettedContainer: " + invalidLengthException.getMessage());
             }
         }
 

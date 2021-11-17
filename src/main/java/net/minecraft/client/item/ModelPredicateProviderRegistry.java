@@ -270,7 +270,7 @@ public class ModelPredicateProviderRegistry {
             }
 
             boolean bl = entity.getMainHandStack() == stack;
-            boolean bl2 = entity.getOffHandStack() == stack;
+            boolean bl2 = entity.getOffhandStack() == stack;
             if (entity.getMainHandStack().getItem() instanceof FishingRodItem) {
                 bl2 = false;
             }

@@ -2,7 +2,7 @@ package net.minecraft.nbt;
 
 import java.io.DataOutput;
 import java.io.IOException;
-import net.minecraft.class_6836;
+import net.minecraft.nbt.scanner.NbtScanner;
 import net.minecraft.nbt.visitor.NbtElementVisitor;
 import net.minecraft.nbt.visitor.StringNbtWriter;
 
@@ -133,12 +133,12 @@ public interface NbtElement {
 
     void accept(NbtElementVisitor visitor);
 
-    class_6836.class_6838 method_39850(class_6836 var1);
+    NbtScanner.Result doAccept(NbtScanner visitor);
 
-    default void method_39876(class_6836 lvt1) {
-        class_6836.class_6838 enum_ = lvt1.method_39871(this.getNbtType());
-        if (enum_ == class_6836.class_6838.CONTINUE) {
-            this.method_39850(lvt1);
+    default void accept(NbtScanner visitor) {
+        NbtScanner.Result result = visitor.start(this.getNbtType());
+        if (result == NbtScanner.Result.CONTINUE) {
+            this.doAccept(visitor);
         }
     }
 }
