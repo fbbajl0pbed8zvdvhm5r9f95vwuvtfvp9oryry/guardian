@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "A zona segura fora da barreira do mundo foi definida para %s blocos",
   "commands.worldborder.get": "A barreira do mundo tem %s blocos de extensão",
   "commands.worldborder.set.failed.big": "A barreira do mundo não pode exceder %s blocos de extensão",
+  "commands.worldborder.set.failed.far": "A barreira do mundo não pode exceder %s blocos de extensão",
   "commands.worldborder.set.failed.nochange": "Nada mudou, a barreira do mundo já é desse tamanho",
   "commands.worldborder.set.failed.small": "A barreira do mundo não pode ser inferior a 1 bloco de extensão",
   "commands.worldborder.set.grow": "Expandindo a barreira do mundo para %s blocos de extensão ao longo de %s segundos",

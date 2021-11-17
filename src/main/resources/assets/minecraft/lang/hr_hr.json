@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Postavljeni granični odbojnici na %s blokova",
   "commands.worldborder.get": "Granica je trenutno %s blokova široka",
   "commands.worldborder.set.failed.big": "Granica svijeta ne može biti veća od %s blokova",
+  "commands.worldborder.set.failed.far": "Granica svijeta ne može biti dalje od %s blokova",
   "commands.worldborder.set.failed.nochange": "Izmjena nije učinjena. Granica svijeta već ima ovu veličinu",
   "commands.worldborder.set.failed.small": "Granica svijeta ne može biti manja od širine 1 bloka",
   "commands.worldborder.set.grow": "Povećanje granice do %s blokova širine kroz %s sekundi",

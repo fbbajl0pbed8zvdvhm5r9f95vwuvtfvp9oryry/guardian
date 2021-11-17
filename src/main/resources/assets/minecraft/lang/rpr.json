@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Установленъ предѣлъ нанесенія вреда за границами міра: %s блоковъ",
   "commands.worldborder.get": "Ширина границы міра: %s блоковъ",
   "commands.worldborder.set.failed.big": "Граница міра не можетъ быть больше чѣмъ %s блоковъ въ ширину",
+  "commands.worldborder.set.failed.far": "Граница мира не может быть дальше, чем %s блоков",
   "commands.worldborder.set.failed.nochange": "Ничего не измѣнилось. Ширина предѣла міра уже такого размѣра",
   "commands.worldborder.set.failed.small": "Предѣлъ міра долженъ быть не менѣе 1 блока въ ширину",
   "commands.worldborder.set.grow": "Черезъ %2$s секундъ ширина границы міра увеличится до %1$s блоковъ",

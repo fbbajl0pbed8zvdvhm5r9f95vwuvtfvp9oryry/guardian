@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Asetettiin maailman rajan vahinkopuskuri %s kuutioon",
   "commands.worldborder.get": "Maailman raja on tällä hetkellä %s kuutiota leveä",
   "commands.worldborder.set.failed.big": "Maailman raja voi olla enintään %s kuutiota leveä",
+  "commands.worldborder.set.failed.far": "Maailman raja voi olla enintään %s kuution etäisyydellä",
   "commands.worldborder.set.failed.nochange": "Mitään ei muutettu. Maailman raja on jo tämän kokoinen",
   "commands.worldborder.set.failed.small": "Maailman raja ei voi olla leveydeltään 1 kuutiota pienempi",
   "commands.worldborder.set.grow": "Kasvatetaan maailman rajaa %s kuutiolla %s sekunnin ajan",

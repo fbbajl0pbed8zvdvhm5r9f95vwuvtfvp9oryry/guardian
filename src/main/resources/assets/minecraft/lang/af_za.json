@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Wereldgrens-schadebuffer op %s blokken ingesteld",
   "commands.worldborder.get": "Wereldgrens is nu %s blokken wijd",
   "commands.worldborder.set.failed.big": "Die wêreld-grens kan nie breër as %s blokke wees nie",
+  "commands.worldborder.set.failed.far": "Die wêreldgrens kan nie verder as %s blokke strek nie",
   "commands.worldborder.set.failed.nochange": "Niks het verander nie. Die wêreldgrens is reeds daardie grootte",
   "commands.worldborder.set.failed.small": "Wêreldgrens kan nie kleiner as 1 blok wyd wees nie",
   "commands.worldborder.set.grow": "Vergroot de wereldgrens naar %s blokken wijd over %s seconden",

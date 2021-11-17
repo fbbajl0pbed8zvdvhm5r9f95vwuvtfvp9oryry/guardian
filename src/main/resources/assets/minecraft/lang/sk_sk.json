@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Vzdialenosť postihu hranice sveta nastavená na %s kociek",
   "commands.worldborder.get": "Hranica sveta je aktuálne %s kociek široká",
   "commands.worldborder.set.failed.big": "Hranica sveta nemôže byť širšia než %s kociek",
+  "commands.worldborder.set.failed.far": "Hranica sveta nemôže byť širšia než %s kociek",
   "commands.worldborder.set.failed.nochange": "Nič sa nezmenilo. Hranica sveta má danú veľkosť",
   "commands.worldborder.set.failed.small": "Hranica sveta nemôže byť menšia ako 1 kocka",
   "commands.worldborder.set.grow": "Hranica sveta rastie na %s kociek počas %s sekúnd",

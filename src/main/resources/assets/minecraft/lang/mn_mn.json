@@ -2376,6 +2376,7 @@
   "commands.worldborder.damage.buffer.failed": "Юу ч өөрчлөгдсөнгүй. Дэлхийн хязгаарын анхааруулах зай аль хэдийн тийм байна",
   "commands.worldborder.get": "Дэлхийн хязгаар одоогоор %s блокын өргөнтэй байна",
   "commands.worldborder.set.failed.big": "Дэлхийн хязгаарын өргөн %s блокоос хэтэрч болохгүй",
+  "commands.worldborder.set.failed.far": "Дэлхийн хязгаар %s блокоос хэтэрч болохгүй",
   "commands.worldborder.set.failed.nochange": "Юу ч өөрчлөгдсөнгүй. Дэлхийн хязгаар аль хэдийн тийм хэмжээтэй байна",
   "commands.worldborder.set.grow": "Дэлхийн хилийн өргөнийг %2$s секундын дотор өргөсгөж %1$s болголоо",
   "commands.worldborder.set.immediate": "Дэлхийн хязгаарыг %s блокын өргөнтэй болголоо",
