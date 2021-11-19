@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Wrâldgrinsskeabuffer ynsteld op %s blok(ken)",
   "commands.worldborder.get": "De wrâldgrins is op it stuit %s blokken wiid",
   "commands.worldborder.set.failed.big": "Wrâldgrins kin net grutter wêze as %s blok breed",
+  "commands.worldborder.set.failed.far": "De wrâldgrins kin net fierder út wêze dan %s blokken",
   "commands.worldborder.set.failed.nochange": "Neat wizige, omdat de wrâldgrins dizze grutte al hat",
   "commands.worldborder.set.failed.small": "Wrâldgrins kin net lytser wêze as ien blok breed",
   "commands.worldborder.set.grow": "Wrâldgrins wurdt fergrutte nei %s blokken breed yn %s sekonde(n)",

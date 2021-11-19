@@ -4101,7 +4101,7 @@
   "options.percent_add_value": "%s: +%s%%",
   "options.percent_value": "%s: %s%%",
   "options.pixel_value": "%s: %spx",
-  "options.prioritizeChunkUpdates": "Generación de Chunks",
+  "options.prioritizeChunkUpdates": "Generador de chunks",
   "options.prioritizeChunkUpdates.byPlayer": "Parcialmente Bloqueado",
   "options.prioritizeChunkUpdates.byPlayer.tooltip": "Algunas acciones realizadas en el chunk se volverán a recopilar en él de forma inmediata. Esto incluye la colocación y destrucción de bloques.",
   "options.prioritizeChunkUpdates.nearby": "Completamente Bloqueado",

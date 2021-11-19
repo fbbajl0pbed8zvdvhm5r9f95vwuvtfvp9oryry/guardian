@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "ตั้งระยะกันชนดาเมจของขอบโลกเป็น %s บล็อก",
   "commands.worldborder.get": "ขอบโลกในปัจจุบันกว้าง %s บล็อก",
   "commands.worldborder.set.failed.big": "ความกว้างของขอบโลกไม่สามารถใหญ่กว่า %s บล็อกได้",
+  "commands.worldborder.set.failed.far": "ความกว้างของขอบโลกต้องไม่เกิน %s บล็อก",
   "commands.worldborder.set.failed.nochange": "ไม่มีอะไรเปลี่ยนแปลง ขอบโลกมีขนาดเป็นเท่านั้นอยู่แล้ว",
   "commands.worldborder.set.failed.small": "ขอบโลกไม่สามารถเล็กกว่า 1 บล็อกได้",
   "commands.worldborder.set.grow": "ขยายความกว้างของขอบโลกเป็น %s บล็อกด้วยเวลา %s วินาที",
