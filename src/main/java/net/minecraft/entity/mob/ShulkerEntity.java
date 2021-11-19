@@ -195,14 +195,14 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
     @Override
     protected Box calculateBoundingBox() {
-        float f = method_33342(this.openProgress);
+        float f = getExtraLength(this.openProgress);
         Direction direction = this.getAttachedFace().getOpposite();
         float g = this.getType().getWidth() / 2.0F;
-        return method_33346(direction, f).offset(this.getX() - g, this.getY(), this.getZ() - g);
+        return calculateBoundingBox(direction, f).offset(this.getX() - g, this.getY(), this.getZ() - g);
     }
 
-    private static float method_33342(float f) {
-        return 0.5F - MathHelper.sin((0.5F + f) * (float) Math.PI) * 0.5F;
+    private static float getExtraLength(float openProgress) {
+        return 0.5F - MathHelper.sin((0.5F + openProgress) * (float) Math.PI) * 0.5F;
     }
 
     private boolean tickOpenProgress() {
@@ -223,15 +223,15 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
     private void moveEntities() {
         this.refreshPosition();
-        float f = method_33342(this.openProgress);
-        float g = method_33342(this.prevOpenProgress);
+        float f = getExtraLength(this.openProgress);
+        float g = getExtraLength(this.prevOpenProgress);
         Direction direction = this.getAttachedFace().getOpposite();
         float h = f - g;
         if (!(h <= 0.0F)) {
             for (Entity entity : this.world
                 .getOtherEntities(
                     this,
-                    method_33347(direction, g, f).offset(this.getX() - 0.5, this.getY(), this.getZ() - 0.5),
+                    calculateBoundingBox(direction, g, f).offset(this.getX() - 0.5, this.getY(), this.getZ() - 0.5),
                     EntityPredicates.EXCEPT_SPECTATOR.and(entityx -> !entityx.isConnectedThroughVehicle(this))
                 )) {
                 if (!(entity instanceof ShulkerEntity) && !entity.noClip) {
@@ -241,13 +241,13 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         }
     }
 
-    public static Box method_33346(Direction direction, float f) {
-        return method_33347(direction, -1.0F, f);
+    public static Box calculateBoundingBox(Direction direction, float extraLength) {
+        return calculateBoundingBox(direction, -1.0F, extraLength);
     }
 
-    public static Box method_33347(Direction direction, float f, float g) {
-        double d = Math.max(f, g);
-        double e = Math.min(f, g);
+    public static Box calculateBoundingBox(Direction direction, float prevExtraLength, float extraLength) {
+        double d = Math.max(prevExtraLength, extraLength);
+        double e = Math.min(prevExtraLength, extraLength);
         return new Box(BlockPos.ORIGIN)
             .stretch(direction.getOffsetX() * d, direction.getOffsetY() * d, direction.getOffsetZ() * d)
             .shrink(-direction.getOffsetX() * (1.0 + e), -direction.getOffsetY() * (1.0 + e), -direction.getOffsetZ() * (1.0 + e));
@@ -349,7 +349,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     boolean canStay(BlockPos pos, Direction direction) {
-        if (this.method_33351(pos)) {
+        if (this.isInvalidPosition(pos)) {
             return false;
         }
 
@@ -358,11 +358,11 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             return false;
         }
 
-        Box box = method_33346(direction2, 1.0F).offset(pos).contract(1.0E-6);
+        Box box = calculateBoundingBox(direction2, 1.0F).offset(pos).contract(1.0E-6);
         return this.world.isSpaceEmpty(this, box);
     }
 
-    private boolean method_33351(BlockPos pos) {
+    private boolean isInvalidPosition(BlockPos pos) {
         BlockState blockState = this.world.getBlockState(pos);
         if (blockState.isAir()) {
             return false;

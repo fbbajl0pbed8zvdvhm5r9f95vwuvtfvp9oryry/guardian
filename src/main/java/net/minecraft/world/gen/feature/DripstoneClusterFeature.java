@@ -104,38 +104,42 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterFeatureConf
                 if (optionalInt3.isPresent() && bl3 && !this.isLava(world, pos.withY(optionalInt3.getAsInt()))) {
                     int o = config.dripstoneBlockLayerThickness.get(random);
                     this.placeDripstoneBlocks(world, pos.withY(optionalInt3.getAsInt()), o, Direction.DOWN);
-                    p = Math.max(0, m + MathHelper.nextBetween(random, -config.maxStalagmiteStalactiteHeightDiff, config.maxStalagmiteStalactiteHeightDiff));
+                    if (optionalInt.isPresent()) {
+                        p = Math.max(0, m + MathHelper.nextBetween(random, -config.maxStalagmiteStalactiteHeightDiff, config.maxStalagmiteStalactiteHeightDiff));
+                    } else {
+                        p = this.getHeight(random, localX, localZ, density, height, config);
+                    }
                 } else {
                     p = 0;
                 }
 
+                int z;
                 int y;
-                int x;
                 if (optionalInt.isPresent() && optionalInt3.isPresent() && optionalInt.getAsInt() - m <= optionalInt3.getAsInt() + p) {
-                    int r = optionalInt3.getAsInt();
-                    int s = optionalInt.getAsInt();
-                    int t = Math.max(s - m, r + 1);
-                    int u = Math.min(r + p, s - 1);
-                    int v = MathHelper.nextBetween(random, t, u + 1);
-                    int w = v - 1;
-                    x = s - v;
-                    y = w - r;
+                    int s = optionalInt3.getAsInt();
+                    int t = optionalInt.getAsInt();
+                    int u = Math.max(t - m, s + 1);
+                    int v = Math.min(s + p, t - 1);
+                    int w = MathHelper.nextBetween(random, u, v + 1);
+                    int x = w - 1;
+                    y = t - w;
+                    z = x - s;
                 } else {
-                    x = m;
-                    y = p;
+                    y = m;
+                    z = p;
                 }
 
                 boolean bl4 = random.nextBoolean()
-                    && x > 0
                     && y > 0
+                    && z > 0
                     && caveSurface.getOptionalHeight().isPresent()
-                    && x + y == caveSurface.getOptionalHeight().getAsInt();
+                    && y + z == caveSurface.getOptionalHeight().getAsInt();
                 if (optionalInt.isPresent()) {
-                    DripstoneHelper.generatePointedDripstone(world, pos.withY(optionalInt.getAsInt() - 1), Direction.DOWN, x, bl4);
+                    DripstoneHelper.generatePointedDripstone(world, pos.withY(optionalInt.getAsInt() - 1), Direction.DOWN, y, bl4);
                 }
 
                 if (optionalInt3.isPresent()) {
-                    DripstoneHelper.generatePointedDripstone(world, pos.withY(optionalInt3.getAsInt() + 1), Direction.UP, y, bl4);
+                    DripstoneHelper.generatePointedDripstone(world, pos.withY(optionalInt3.getAsInt() + 1), Direction.UP, z, bl4);
                 }
             }
         }

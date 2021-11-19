@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "S'ha establit la zona segura del límit del món a %s blocs",
   "commands.worldborder.get": "El límit del món té actualment %s blocs d'ample",
   "commands.worldborder.set.failed.big": "La vora del món no pot ser més ampla que %s blocs",
+  "commands.worldborder.set.failed.far": "El límit del món no pot estar més lluny de %s blocs",
   "commands.worldborder.set.failed.nochange": "Res ha canviat, el límit del món ja tenia eixa grandària",
   "commands.worldborder.set.failed.small": "El límit del món no pot ser menor que 1 bloc",
   "commands.worldborder.set.grow": "Ampliant el límit del món a %s blocs d'ample en %s segons",

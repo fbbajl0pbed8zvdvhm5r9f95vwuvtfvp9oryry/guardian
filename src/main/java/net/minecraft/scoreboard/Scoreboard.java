@@ -70,10 +70,10 @@ public class Scoreboard {
         return scoreboardPlayerScore != null;
     }
 
-    public ScoreboardPlayerScore getPlayerScore(String string, ScoreboardObjective objective) {
-        Map<ScoreboardObjective, ScoreboardPlayerScore> map = this.playerObjectives.computeIfAbsent(string, stringx -> Maps.newHashMap());
+    public ScoreboardPlayerScore getPlayerScore(String playerName, ScoreboardObjective objective) {
+        Map<ScoreboardObjective, ScoreboardPlayerScore> map = this.playerObjectives.computeIfAbsent(playerName, string -> Maps.newHashMap());
         return map.computeIfAbsent(objective, objectivex -> {
-            ScoreboardPlayerScore scoreboardPlayerScore = new ScoreboardPlayerScore(this, objectivex, string);
+            ScoreboardPlayerScore scoreboardPlayerScore = new ScoreboardPlayerScore(this, objectivex, playerName);
             scoreboardPlayerScore.setScore(0);
             return scoreboardPlayerScore;
         });

@@ -224,7 +224,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         this.checkBlockCollision();
         Vec3d vec3d2 = this.getVelocity();
         this.setPosition(this.getX() + vec3d2.x, this.getY() + vec3d2.y, this.getZ() + vec3d2.z);
-        ProjectileUtil.method_7484(this, 0.5F);
+        ProjectileUtil.setRotationFromVelocity(this, 0.5F);
         if (this.world.isClient) {
             this.world.addParticle(ParticleTypes.END_ROD, this.getX() - vec3d2.x, this.getY() - vec3d2.y + 0.15, this.getZ() - vec3d2.z, 0.0, 0.0, 0.0);
         } else if (this.target != null && !this.target.isRemoved()) {

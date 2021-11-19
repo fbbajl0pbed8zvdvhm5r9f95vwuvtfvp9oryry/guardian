@@ -5,9 +5,9 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import net.minecraft.class_6834;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.structure.StructureGeneratorFactory;
 import net.minecraft.structure.StructurePiecesGenerator;
 import net.minecraft.structure.StructurePiecesList;
 import net.minecraft.structure.WoodlandMansionGenerator;
@@ -32,9 +32,9 @@ public class WoodlandMansionFeature extends StructureFeature<DefaultFeatureConfi
         return false;
     }
 
-    private static Optional<StructurePiecesGenerator<DefaultFeatureConfig>> addPieces(class_6834.class_6835<DefaultFeatureConfig> record) {
+    private static Optional<StructurePiecesGenerator<DefaultFeatureConfig>> addPieces(StructureGeneratorFactory.Context<DefaultFeatureConfig> context) {
         ChunkRandom chunkRandom = new ChunkRandom(new AtomicSimpleRandom(0L));
-        chunkRandom.setCarverSeed(record.seed(), record.chunkPos().x, record.chunkPos().z);
+        chunkRandom.setCarverSeed(context.seed(), context.chunkPos().x, context.chunkPos().z);
         BlockRotation blockRotation = BlockRotation.random(chunkRandom);
         int i = 5;
         int j = 5;
@@ -47,23 +47,23 @@ public class WoodlandMansionFeature extends StructureFeature<DefaultFeatureConfi
             j = -5;
         }
 
-        int k = record.chunkPos().getOffsetX(7);
-        int l = record.chunkPos().getOffsetZ(7);
-        int[] is = record.method_39847(k, i, l, j);
+        int k = context.chunkPos().getOffsetX(7);
+        int l = context.chunkPos().getOffsetZ(7);
+        int[] is = context.getCornerHeights(k, i, l, j);
         int m = Math.min(Math.min(is[0], is[1]), Math.min(is[2], is[3]));
         if (m < 60) {
             return Optional.empty();
         }
 
-        if (!record.validBiome()
-            .test(record.chunkGenerator().getBiomeForNoiseGen(BiomeCoords.fromBlock(k), BiomeCoords.fromBlock(is[0]), BiomeCoords.fromBlock(l)))) {
+        if (!context.validBiome()
+            .test(context.chunkGenerator().getBiomeForNoiseGen(BiomeCoords.fromBlock(k), BiomeCoords.fromBlock(is[0]), BiomeCoords.fromBlock(l)))) {
             return Optional.empty();
         }
 
-        BlockPos blockPos = new BlockPos(record.chunkPos().getCenterX(), m + 1, record.chunkPos().getCenterZ());
-        return Optional.of((structurePiecesCollector, context) -> {
+        BlockPos blockPos = new BlockPos(context.chunkPos().getCenterX(), m + 1, context.chunkPos().getCenterZ());
+        return Optional.of((structurePiecesCollector, contextx) -> {
             List<WoodlandMansionGenerator.Piece> list = Lists.newLinkedList();
-            WoodlandMansionGenerator.addPieces(context.structureManager(), blockPos, blockRotation, list, chunkRandom);
+            WoodlandMansionGenerator.addPieces(contextx.structureManager(), blockPos, blockRotation, list, chunkRandom);
             list.forEach(structurePiecesCollector::addPiece);
         });
     }

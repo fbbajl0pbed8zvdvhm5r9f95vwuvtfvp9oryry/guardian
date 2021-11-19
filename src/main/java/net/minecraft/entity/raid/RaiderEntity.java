@@ -320,7 +320,7 @@ public abstract class RaiderEntity extends PatrolEntity {
             BlockPos blockPos = this.raider.getBlockPos();
             Optional<BlockPos> optional = serverWorld.getPointOfInterestStorage()
                 .getPosition(
-                    pointOfInterestType -> pointOfInterestType == PointOfInterestType.HOME,
+                    poiType -> poiType == PointOfInterestType.HOME,
                     this::canLootHome,
                     PointOfInterestStorage.OccupationStatus.ANY,
                     blockPos,

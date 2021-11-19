@@ -45,12 +45,12 @@ public abstract class BiomeSource implements BiomeSupplier {
         this(stream.map(Supplier::get).distinct().collect(ImmutableList.toImmutableList()));
     }
 
-    protected BiomeSource(List<Biome> list) {
-        this.biomes = new ObjectLinkedOpenHashSet<>(list);
-        this.field_34469 = this.method_39525(list, true);
+    protected BiomeSource(List<Biome> biomes) {
+        this.biomes = new ObjectLinkedOpenHashSet<>(biomes);
+        this.field_34469 = this.method_39525(biomes, true);
     }
 
-    private List<BiomeSource.class_6827> method_39525(List<Biome> list, boolean bl) {
+    private List<BiomeSource.class_6827> method_39525(List<Biome> biomes, boolean bl) {
         Object2IntMap<PlacedFeature> object2IntMap = new Object2IntOpenHashMap<>();
         MutableInt mutableInt = new MutableInt(0);
 
@@ -61,79 +61,79 @@ public abstract class BiomeSource implements BiomeSupplier {
         Map<class_6543, Set<class_6543>> map = new TreeMap<>(comparator);
         int i = 0;
 
-        for (Biome biome : list) {
-            List<class_6543> list2 = Lists.newArrayList();
-            List<List<Supplier<PlacedFeature>>> list3 = biome.getGenerationSettings().getFeatures();
-            i = Math.max(i, list3.size());
+        for (Biome biome : biomes) {
+            List<class_6543> list = Lists.newArrayList();
+            List<List<Supplier<PlacedFeature>>> list2 = biome.getGenerationSettings().getFeatures();
+            i = Math.max(i, list2.size());
 
-            for (int j = 0; j < list3.size(); j++) {
-                for (Supplier<PlacedFeature> supplier : list3.get(j)) {
+            for (int j = 0; j < list2.size(); j++) {
+                for (Supplier<PlacedFeature> supplier : list2.get(j)) {
                     PlacedFeature placedFeature = supplier.get();
-                    list2.add(new class_6543(object2IntMap.computeIfAbsent(placedFeature, object -> mutableInt.getAndIncrement()), j, placedFeature));
+                    list.add(new class_6543(object2IntMap.computeIfAbsent(placedFeature, object -> mutableInt.getAndIncrement()), j, placedFeature));
                 }
             }
 
-            for (int k = 0; k < list2.size(); k++) {
-                Set<class_6543> set = map.computeIfAbsent(list2.get(k), record -> new TreeSet<>(comparator));
-                if (k < list2.size() - 1) {
-                    set.add(list2.get(k + 1));
+            for (int k = 0; k < list.size(); k++) {
+                Set<class_6543> set = map.computeIfAbsent(list.get(k), record -> new TreeSet<>(comparator));
+                if (k < list.size() - 1) {
+                    set.add(list.get(k + 1));
                 }
             }
         }
 
         Set<class_6543> set2 = new TreeSet<>(comparator);
         Set<class_6543> set3 = new TreeSet<>(comparator);
-        List<class_6543> list4 = Lists.newArrayList();
+        List<class_6543> list3 = Lists.newArrayList();
 
         for (class_6543 record : map.keySet()) {
             if (!set3.isEmpty()) {
                 throw new IllegalStateException("You somehow broke the universe; DFS bork (iteration finished with non-empty in-progress vertex set");
             }
 
-            if (!set2.contains(record) && TopologicalSorts.sort(map, set2, set3, list4::add, record)) {
+            if (!set2.contains(record) && TopologicalSorts.sort(map, set2, set3, list3::add, record)) {
                 if (!bl) {
                     throw new IllegalStateException("Feature order cycle found");
                 }
 
-                List<Biome> list5 = new ArrayList<>(list);
+                List<Biome> list4 = new ArrayList<>(biomes);
 
                 int l;
                 do {
-                    l = list5.size();
-                    ListIterator<Biome> listIterator = list5.listIterator();
+                    l = list4.size();
+                    ListIterator<Biome> listIterator = list4.listIterator();
 
                     while (listIterator.hasNext()) {
                         Biome biome2 = listIterator.next();
                         listIterator.remove();
 
                         try {
-                            this.method_39525(list5, false);
+                            this.method_39525(list4, false);
                         } catch (IllegalStateException illegalStateException) {
                             continue;
                         }
 
                         listIterator.add(biome2);
                     }
-                } while (l != list5.size());
+                } while (l != list4.size());
 
-                throw new IllegalStateException("Feature order cycle found, involved biomes: " + list5);
+                throw new IllegalStateException("Feature order cycle found, involved biomes: " + list4);
             }
         }
 
-        Collections.reverse(list4);
+        Collections.reverse(list3);
         Builder<BiomeSource.class_6827> builder = ImmutableList.builder();
 
         for (int m = 0; m < i; m++) {
             int n = m;
-            List<PlacedFeature> list6 = list4.stream().filter(record -> record.step() == n).map(class_6543::feature).collect(Collectors.toList());
-            int o = list6.size();
+            List<PlacedFeature> list5 = list3.stream().filter(record -> record.step() == n).map(class_6543::feature).collect(Collectors.toList());
+            int o = list5.size();
             Object2IntMap<PlacedFeature> object2IntMap2 = new Object2IntOpenCustomHashMap<>(o, Util.identityHashStrategy());
 
             for (int p = 0; p < o; p++) {
-                object2IntMap2.put(list6.get(p), p);
+                object2IntMap2.put(list5.get(p), p);
             }
 
-            builder.add(new BiomeSource.class_6827(list6, object2IntMap2));
+            builder.add(new BiomeSource.class_6827(list5, object2IntMap2));
         }
 
         return builder.build();

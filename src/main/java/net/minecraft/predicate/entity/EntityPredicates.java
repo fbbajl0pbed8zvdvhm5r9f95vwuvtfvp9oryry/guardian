@@ -69,13 +69,13 @@ public final class EntityPredicates {
         return collisionRule == AbstractTeam.CollisionRule.NEVER
             ? Predicates.alwaysFalse()
             : EXCEPT_SPECTATOR.and(
-                entity2 -> {
-                    if (!entity2.isPushable()) {
+                entityx -> {
+                    if (!entityx.isPushable()) {
                         return false;
                     }
 
-                    if (!entity.world.isClient || entity2 instanceof PlayerEntity && ((PlayerEntity)entity2).isMainPlayer()) {
-                        AbstractTeam abstractTeam2 = entity2.getScoreboardTeam();
+                    if (!entity.world.isClient || entityx instanceof PlayerEntity && ((PlayerEntity)entityx).isMainPlayer()) {
+                        AbstractTeam abstractTeam2 = entityx.getScoreboardTeam();
                         AbstractTeam.CollisionRule collisionRule2 = abstractTeam2 == null
                             ? AbstractTeam.CollisionRule.ALWAYS
                             : abstractTeam2.getCollisionRule();

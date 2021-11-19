@@ -2,10 +2,10 @@ package net.minecraft.world.gen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Optional;
-import net.minecraft.class_6834;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.structure.NetherFossilGenerator;
+import net.minecraft.structure.StructureGeneratorFactory;
 import net.minecraft.structure.StructurePiecesGenerator;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -22,15 +22,15 @@ public class NetherFossilFeature extends MarginedStructureFeature<RangeDecorator
         super(configCodec, NetherFossilFeature::addPieces);
     }
 
-    private static Optional<StructurePiecesGenerator<RangeDecoratorConfig>> addPieces(class_6834.class_6835<RangeDecoratorConfig> record) {
+    private static Optional<StructurePiecesGenerator<RangeDecoratorConfig>> addPieces(StructureGeneratorFactory.Context<RangeDecoratorConfig> context) {
         ChunkRandom chunkRandom = new ChunkRandom(new AtomicSimpleRandom(0L));
-        chunkRandom.setCarverSeed(record.seed(), record.chunkPos().x, record.chunkPos().z);
-        int i = record.chunkPos().getStartX() + chunkRandom.nextInt(16);
-        int j = record.chunkPos().getStartZ() + chunkRandom.nextInt(16);
-        int k = record.chunkGenerator().getSeaLevel();
-        HeightContext heightContext = new HeightContext(record.chunkGenerator(), record.heightAccessor());
-        int l = record.config().heightProvider.get(chunkRandom, heightContext);
-        VerticalBlockSample verticalBlockSample = record.chunkGenerator().getColumnSample(i, j, record.heightAccessor());
+        chunkRandom.setCarverSeed(context.seed(), context.chunkPos().x, context.chunkPos().z);
+        int i = context.chunkPos().getStartX() + chunkRandom.nextInt(16);
+        int j = context.chunkPos().getStartZ() + chunkRandom.nextInt(16);
+        int k = context.chunkGenerator().getSeaLevel();
+        HeightContext heightContext = new HeightContext(context.chunkGenerator(), context.world());
+        int l = context.config().heightProvider.get(chunkRandom, heightContext);
+        VerticalBlockSample verticalBlockSample = context.chunkGenerator().getColumnSample(i, j, context.world());
         BlockPos.Mutable mutable = new BlockPos.Mutable(i, l, j);
 
         while (l > k) {
@@ -46,14 +46,14 @@ public class NetherFossilFeature extends MarginedStructureFeature<RangeDecorator
             return Optional.empty();
         }
 
-        if (!record.validBiome()
-            .test(record.chunkGenerator().getBiomeForNoiseGen(BiomeCoords.fromBlock(i), BiomeCoords.fromBlock(l), BiomeCoords.fromBlock(j)))) {
+        if (!context.validBiome()
+            .test(context.chunkGenerator().getBiomeForNoiseGen(BiomeCoords.fromBlock(i), BiomeCoords.fromBlock(l), BiomeCoords.fromBlock(j)))) {
             return Optional.empty();
         }
 
         BlockPos blockPos = new BlockPos(i, l, j);
         return Optional.of(
-            (structurePiecesCollector, context) -> NetherFossilGenerator.addPieces(record.structureManager(), structurePiecesCollector, chunkRandom, blockPos)
+            (structurePiecesCollector, context2) -> NetherFossilGenerator.addPieces(context.structureManager(), structurePiecesCollector, chunkRandom, blockPos)
         );
     }
 }

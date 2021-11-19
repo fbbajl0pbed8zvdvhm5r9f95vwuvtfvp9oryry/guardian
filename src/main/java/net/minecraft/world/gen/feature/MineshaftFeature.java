@@ -4,11 +4,11 @@ import com.mojang.serialization.Codec;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
-import net.minecraft.class_6834;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.structure.MineshaftGenerator;
+import net.minecraft.structure.StructureGeneratorFactory;
 import net.minecraft.structure.StructurePiecesCollector;
 import net.minecraft.structure.StructurePiecesGenerator;
 import net.minecraft.util.StringIdentifiable;
@@ -21,22 +21,22 @@ import net.minecraft.world.gen.random.ChunkRandom;
 
 public class MineshaftFeature extends StructureFeature<MineshaftFeatureConfig> {
     public MineshaftFeature(Codec<MineshaftFeatureConfig> configCodec) {
-        super(configCodec, class_6834.simple(MineshaftFeature::method_28638, MineshaftFeature::addPieces));
+        super(configCodec, StructureGeneratorFactory.simple(MineshaftFeature::method_28638, MineshaftFeature::addPieces));
     }
 
-    private static boolean method_28638(class_6834.class_6835<MineshaftFeatureConfig> record) {
+    private static boolean method_28638(StructureGeneratorFactory.Context<MineshaftFeatureConfig> context) {
         ChunkRandom chunkRandom = new ChunkRandom(new AtomicSimpleRandom(0L));
-        chunkRandom.setCarverSeed(record.seed(), record.chunkPos().x, record.chunkPos().z);
-        double d = record.config().probability;
+        chunkRandom.setCarverSeed(context.seed(), context.chunkPos().x, context.chunkPos().z);
+        double d = context.config().probability;
         return chunkRandom.nextDouble() >= d
             ? false
-            : record.validBiome()
+            : context.validBiome()
                 .test(
-                    record.chunkGenerator()
+                    context.chunkGenerator()
                         .getBiomeForNoiseGen(
-                            BiomeCoords.fromBlock(record.chunkPos().getCenterX()),
+                            BiomeCoords.fromBlock(context.chunkPos().getCenterX()),
                             BiomeCoords.fromBlock(50),
-                            BiomeCoords.fromBlock(record.chunkPos().getCenterZ())
+                            BiomeCoords.fromBlock(context.chunkPos().getCenterZ())
                         )
                 );
     }

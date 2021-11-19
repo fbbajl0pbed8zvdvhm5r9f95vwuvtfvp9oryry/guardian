@@ -3,8 +3,8 @@ package net.minecraft.world.gen.feature;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
 import java.util.function.Predicate;
-import net.minecraft.class_6834;
 import net.minecraft.structure.PoolStructurePiece;
+import net.minecraft.structure.StructureGeneratorFactory;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.pool.StructurePools;
 import net.minecraft.util.math.BlockPos;
@@ -15,16 +15,16 @@ public class JigsawFeature extends MarginedStructureFeature<StructurePoolFeature
         int structureStartY,
         boolean modifyBoundingBox,
         boolean surface,
-        Predicate<class_6834.class_6835<StructurePoolFeatureConfig>> predicate
+        Predicate<StructureGeneratorFactory.Context<StructurePoolFeatureConfig>> predicate
     ) {
-        super(codec, record -> {
-            if (!predicate.test(record)) {
+        super(codec, context -> {
+            if (!predicate.test(context)) {
                 return Optional.empty();
             }
 
-            BlockPos blockPos = new BlockPos(record.chunkPos().getStartX(), structureStartY, record.chunkPos().getStartZ());
+            BlockPos blockPos = new BlockPos(context.chunkPos().getStartX(), structureStartY, context.chunkPos().getStartZ());
             StructurePools.initDefaultPools();
-            return StructurePoolBasedGenerator.generate(record, PoolStructurePiece::new, blockPos, modifyBoundingBox, surface);
+            return StructurePoolBasedGenerator.generate(context, PoolStructurePiece::new, blockPos, modifyBoundingBox, surface);
         });
     }
 }

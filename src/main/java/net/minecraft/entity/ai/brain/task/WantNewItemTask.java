@@ -21,7 +21,7 @@ public class WantNewItemTask<E extends PiglinEntity> extends Task<E> {
     }
 
     protected boolean shouldRun(ServerWorld serverWorld, E piglinEntity) {
-        if (!piglinEntity.getOffhandStack().isEmpty()) {
+        if (!piglinEntity.getOffHandStack().isEmpty()) {
             return false;
         }
 

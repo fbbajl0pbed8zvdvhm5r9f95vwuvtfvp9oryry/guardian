@@ -153,7 +153,7 @@ public class PotionUtil {
         return stack;
     }
 
-    public static void buildTooltip(ItemStack stack, List<Text> list, float f) {
+    public static void buildTooltip(ItemStack stack, List<Text> list, float durationMultiplier) {
         List<StatusEffectInstance> list2 = getPotionEffects(stack);
         List<Pair<EntityAttribute, EntityAttributeModifier>> list3 = Lists.newArrayList();
         if (list2.isEmpty()) {
@@ -182,7 +182,9 @@ public class PotionUtil {
                 }
 
                 if (statusEffectInstance.getDuration() > 20) {
-                    mutableText = new TranslatableText("potion.withDuration", mutableText, StatusEffectUtil.durationToString(statusEffectInstance, f));
+                    mutableText = new TranslatableText(
+                        "potion.withDuration", mutableText, StatusEffectUtil.durationToString(statusEffectInstance, durationMultiplier)
+                    );
                 }
 
                 list.add(mutableText.formatted(statusEffect.getCategory().getFormatting()));
@@ -196,29 +198,29 @@ public class PotionUtil {
             for (Pair<EntityAttribute, EntityAttributeModifier> pair : list3) {
                 EntityAttributeModifier entityAttributeModifier3 = pair.getSecond();
                 double d = entityAttributeModifier3.getValue();
-                double g;
+                double f;
                 if (entityAttributeModifier3.getOperation() != EntityAttributeModifier.Operation.MULTIPLY_BASE
                     && entityAttributeModifier3.getOperation() != EntityAttributeModifier.Operation.MULTIPLY_TOTAL) {
-                    g = entityAttributeModifier3.getValue();
+                    f = entityAttributeModifier3.getValue();
                 } else {
-                    g = entityAttributeModifier3.getValue() * 100.0;
+                    f = entityAttributeModifier3.getValue() * 100.0;
                 }
 
                 if (d > 0.0) {
                     list.add(
                         new TranslatableText(
                                 "attribute.modifier.plus." + entityAttributeModifier3.getOperation().getId(),
-                                ItemStack.MODIFIER_FORMAT.format(g),
+                                ItemStack.MODIFIER_FORMAT.format(f),
                                 new TranslatableText(pair.getFirst().getTranslationKey())
                             )
                             .formatted(Formatting.BLUE)
                     );
                 } else if (d < 0.0) {
-                    g *= -1.0;
+                    f *= -1.0;
                     list.add(
                         new TranslatableText(
                                 "attribute.modifier.take." + entityAttributeModifier3.getOperation().getId(),
-                                ItemStack.MODIFIER_FORMAT.format(g),
+                                ItemStack.MODIFIER_FORMAT.format(f),
                                 new TranslatableText(pair.getFirst().getTranslationKey())
                             )
                             .formatted(Formatting.RED)

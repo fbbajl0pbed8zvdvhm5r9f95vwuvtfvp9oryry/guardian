@@ -93,11 +93,7 @@ public class BreedTask extends Task<AnimalEntity> {
         return animal.getBrain()
             .getOptionalMemory(MemoryModuleType.VISIBLE_MOBS)
             .get()
-            .findFirst(
-                livingEntity -> livingEntity.getType() == this.targetType
-                    && livingEntity instanceof AnimalEntity animalEntity2
-                    && animal.canBreedWith(animalEntity2)
-            )
+            .findFirst(entity -> entity.getType() == this.targetType && entity instanceof AnimalEntity animalEntity2 && animal.canBreedWith(animalEntity2))
             .map(AnimalEntity.class::cast);
     }
 }

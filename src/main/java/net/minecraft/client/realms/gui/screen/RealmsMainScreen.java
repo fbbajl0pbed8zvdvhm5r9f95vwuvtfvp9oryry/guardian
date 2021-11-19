@@ -637,7 +637,9 @@ public class RealmsMainScreen extends RealmsScreen {
             Text text2 = new TranslatableText("mco.configure.world.leave.question.line2");
             this.client
                 .setScreen(
-                    new RealmsLongConfirmationScreen(bl -> this.leaveServer(bl, selectedServer), RealmsLongConfirmationScreen.Type.INFO, text, text2, true)
+                    new RealmsLongConfirmationScreen(
+                        confirmed -> this.leaveServer(confirmed, selectedServer), RealmsLongConfirmationScreen.Type.INFO, text, text2, true
+                    )
                 );
         }
     }

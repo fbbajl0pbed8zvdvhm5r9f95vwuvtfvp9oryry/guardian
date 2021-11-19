@@ -81,10 +81,10 @@ public class ModelLoader {
     );
     public static final int field_32983 = 10;
     public static final List<Identifier> BLOCK_DESTRUCTION_STAGES = IntStream.range(0, 10)
-        .mapToObj(i -> new Identifier("block/destroy_stage_" + i))
+        .mapToObj(stage -> new Identifier("block/destroy_stage_" + stage))
         .collect(Collectors.toList());
     public static final List<Identifier> BLOCK_DESTRUCTION_STAGE_TEXTURES = BLOCK_DESTRUCTION_STAGES.stream()
-        .map(identifier -> new Identifier("textures/" + identifier.getPath() + ".png"))
+        .map(id -> new Identifier("textures/" + id.getPath() + ".png"))
         .collect(Collectors.toList());
     public static final List<RenderLayer> BLOCK_DESTRUCTION_RENDER_LAYERS = BLOCK_DESTRUCTION_STAGE_TEXTURES.stream()
         .map(RenderLayer::getBlockBreaking)
@@ -126,7 +126,7 @@ public class ModelLoader {
     private static final String BUILTIN_ENTITY = "builtin/entity";
     private static final String MISSING = "missing";
     public static final ModelIdentifier MISSING_ID = new ModelIdentifier("builtin/missing", "missing");
-    private static final String field_21773 = MISSING_ID.toString();
+    private static final String MISSING_ID_STRING = MISSING_ID.toString();
     @VisibleForTesting
     public static final String MISSING_DEFINITION = ("{    'textures': {       'particle': '"
             + MissingSprite.getMissingSpriteId().getPath()
@@ -207,7 +207,7 @@ public class ModelLoader {
             .collect(Collectors.toSet());
         set2.addAll(DEFAULT_TEXTURES);
         set.stream()
-            .filter(pair -> !pair.getSecond().equals(field_21773))
+            .filter(pair -> !pair.getSecond().equals(MISSING_ID_STRING))
             .forEach(pair -> LOGGER.warn("Unable to resolve texture reference: {} in {}", pair.getFirst(), pair.getSecond()));
         Map<Identifier, List<SpriteIdentifier>> map = set2.stream().collect(Collectors.groupingBy(SpriteIdentifier::getAtlasId));
         profiler.swap("stitching");
@@ -238,17 +238,17 @@ public class ModelLoader {
 
         this.spriteAtlasManager = new SpriteAtlasManager(this.spriteAtlasData.values().stream().map(Pair::getFirst).collect(Collectors.toList()));
         profiler.swap("baking");
-        this.modelsToBake.keySet().forEach(identifier -> {
+        this.modelsToBake.keySet().forEach(id -> {
             BakedModel bakedModel = null;
 
             try {
-                bakedModel = this.bake(identifier, ModelRotation.X0_Y0);
+                bakedModel = this.bake(id, ModelRotation.X0_Y0);
             } catch (Exception exception) {
-                LOGGER.warn("Unable to bake model: '{}': {}", identifier, exception);
+                LOGGER.warn("Unable to bake model: '{}': {}", id, exception);
             }
 
             if (bakedModel != null) {
-                this.bakedModels.put(identifier, bakedModel);
+                this.bakedModels.put(id, bakedModel);
             }
         });
         profiler.pop();
@@ -278,10 +278,10 @@ public class ModelLoader {
         }
 
         Block block = stateFactory.getOwner();
-        return blockState -> {
-            if (blockState != null && blockState.isOf(block)) {
+        return state -> {
+            if (state != null && state.isOf(block)) {
                 for (Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
-                    if (!Objects.equals(blockState.get(entry.getKey()), entry.getValue())) {
+                    if (!Objects.equals(state.get(entry.getKey()), entry.getValue())) {
                         return false;
                     }
                 }
@@ -347,7 +347,7 @@ public class ModelLoader {
             List<Property<?>> list = ImmutableList.copyOf(this.blockColors.getProperties(stateManager.getOwner()));
             ImmutableList<BlockState> immutableList = stateManager.getStates();
             Map<ModelIdentifier, BlockState> map = Maps.newHashMap();
-            immutableList.forEach(blockState -> map.put(BlockModels.getModelId(identifier2, blockState), blockState));
+            immutableList.forEach(state -> map.put(BlockModels.getModelId(identifier2, state), state));
             Map<BlockState, Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>>> map2 = Maps.newHashMap();
             Identifier identifier3 = new Identifier(id.getNamespace(), "blockstates/" + id.getPath() + ".json");
             UnbakedModel unbakedModel = this.unbakedModels.get(MISSING_ID);
@@ -450,20 +450,20 @@ public class ModelLoader {
                 throw new ModelLoader.ModelLoaderException(String.format("Exception loading blockstate definition: '%s': %s", identifier3, exception));
             } finally {
                 Map<ModelLoader.ModelDefinition, Set<BlockState>> map6 = Maps.newHashMap();
-                map.forEach((modelIdentifierx, blockState) -> {
+                map.forEach((idx, blockState) -> {
                     Pair<UnbakedModel, Supplier<ModelLoader.ModelDefinition>> pair2x = map2.get(blockState);
                     if (pair2x == null) {
-                        LOGGER.warn("Exception loading blockstate definition: '{}' missing model for variant: '{}'", identifier3, modelIdentifierx);
+                        LOGGER.warn("Exception loading blockstate definition: '{}' missing model for variant: '{}'", identifier3, idx);
                         pair2x = pair;
                     }
 
-                    this.putModel(modelIdentifierx, pair2x.getFirst());
+                    this.putModel(idx, pair2x.getFirst());
 
                     try {
                         ModelLoader.ModelDefinition modelDefinitionx = pair2x.getSecond().get();
                         map6.computeIfAbsent(modelDefinitionx, modelDefinitionxx -> Sets.newIdentityHashSet()).add(blockState);
                     } catch (Exception exception) {
-                        LOGGER.warn("Exception evaluating model definition: '{}'", modelIdentifierx, exceptionx);
+                        LOGGER.warn("Exception evaluating model definition: '{}'", idx, exceptionx);
                     }
                 });
                 map6.forEach((modelDefinitionx, set) -> {
@@ -595,7 +595,7 @@ public class ModelLoader {
             StateManager<Block, BlockState> stateManager = state.getBlock().getStateManager();
             List<UnbakedModel> list = rawModel.getComponents()
                 .stream()
-                .filter(multipartModelComponent -> multipartModelComponent.getPredicate(stateManager).test(state))
+                .filter(component -> component.getPredicate(stateManager).test(state))
                 .map(MultipartModelComponent::getModel)
                 .collect(ImmutableList.toImmutableList());
             List<Object> list2 = getStateValues(state, properties);

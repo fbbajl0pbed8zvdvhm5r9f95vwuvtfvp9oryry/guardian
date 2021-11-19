@@ -45,7 +45,7 @@ public class PlayerInventory implements Inventory, Nameable {
      * 
      * <p>This value is the result of the sum {@code MAIN_SIZE (36) + ARMOR_SIZE (4)}.</p>
      */
-    public static final int OFFHAND_SLOT = 40;
+    public static final int OFF_HAND_SLOT = 40;
     /**
      * The slot index ({@value}) used to indicate no result
      * (item not present / no available space) when querying the inventory's contents
@@ -56,8 +56,8 @@ public class PlayerInventory implements Inventory, Nameable {
     public static final int[] HELMET_SLOTS = new int[]{3};
     public final DefaultedList<ItemStack> main = DefaultedList.ofSize(36, ItemStack.EMPTY);
     public final DefaultedList<ItemStack> armor = DefaultedList.ofSize(4, ItemStack.EMPTY);
-    public final DefaultedList<ItemStack> offhand = DefaultedList.ofSize(1, ItemStack.EMPTY);
-    private final List<DefaultedList<ItemStack>> combinedInventory = ImmutableList.of(this.main, this.armor, this.offhand);
+    public final DefaultedList<ItemStack> offHand = DefaultedList.ofSize(1, ItemStack.EMPTY);
+    private final List<DefaultedList<ItemStack>> combinedInventory = ImmutableList.of(this.main, this.armor, this.offHand);
     public int selectedSlot;
     public final PlayerEntity player;
     private int changeCount;
@@ -443,11 +443,11 @@ public class PlayerInventory implements Inventory, Nameable {
             }
         }
 
-        for (int k = 0; k < this.offhand.size(); k++) {
-            if (!this.offhand.get(k).isEmpty()) {
+        for (int k = 0; k < this.offHand.size(); k++) {
+            if (!this.offHand.get(k).isEmpty()) {
                 NbtCompound nbtCompound3 = new NbtCompound();
                 nbtCompound3.putByte("Slot", (byte)(k + 150));
-                this.offhand.get(k).writeNbt(nbtCompound3);
+                this.offHand.get(k).writeNbt(nbtCompound3);
                 nbtList.add(nbtCompound3);
             }
         }
@@ -458,7 +458,7 @@ public class PlayerInventory implements Inventory, Nameable {
     public void readNbt(NbtList nbtList) {
         this.main.clear();
         this.armor.clear();
-        this.offhand.clear();
+        this.offHand.clear();
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
@@ -469,8 +469,8 @@ public class PlayerInventory implements Inventory, Nameable {
                     this.main.set(j, itemStack);
                 } else if (j >= 100 && j < this.armor.size() + 100) {
                     this.armor.set(j - 100, itemStack);
-                } else if (j >= 150 && j < this.offhand.size() + 150) {
-                    this.offhand.set(j - 150, itemStack);
+                } else if (j >= 150 && j < this.offHand.size() + 150) {
+                    this.offHand.set(j - 150, itemStack);
                 }
             }
         }
@@ -478,7 +478,7 @@ public class PlayerInventory implements Inventory, Nameable {
 
     @Override
     public int size() {
-        return this.main.size() + this.armor.size() + this.offhand.size();
+        return this.main.size() + this.armor.size() + this.offHand.size();
     }
 
     @Override
@@ -495,7 +495,7 @@ public class PlayerInventory implements Inventory, Nameable {
             }
         }
 
-        for (ItemStack itemStack3 : this.offhand) {
+        for (ItemStack itemStack3 : this.offHand) {
             if (!itemStack3.isEmpty()) {
                 return false;
             }

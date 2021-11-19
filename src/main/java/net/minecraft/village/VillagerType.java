@@ -64,7 +64,7 @@ public final class VillagerType {
     }
 
     public static VillagerType forBiome(Optional<RegistryKey<Biome>> biomeKey) {
-        return biomeKey.<VillagerType>flatMap(registryKey -> Optional.ofNullable(BIOME_TO_TYPE.get(registryKey))).orElse(PLAINS);
+        return biomeKey.<VillagerType>flatMap(biomeKeyx -> Optional.ofNullable(BIOME_TO_TYPE.get(biomeKeyx))).orElse(PLAINS);
     }
 }
 

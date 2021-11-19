@@ -125,14 +125,14 @@ public class WrittenBookItem extends Item {
             NbtList nbtList = nbtCompound.getList("pages", NbtElement.STRING_TYPE);
 
             for (int i = 0; i < nbtList.size(); i++) {
-                nbtList.set(i, NbtString.of(method_33826(commandSource, player, nbtList.getString(i))));
+                nbtList.set(i, NbtString.of(textToJson(commandSource, player, nbtList.getString(i))));
             }
 
             if (nbtCompound.contains("filtered_pages", NbtElement.COMPOUND_TYPE)) {
                 NbtCompound nbtCompound2 = nbtCompound.getCompound("filtered_pages");
 
                 for (String string : nbtCompound2.getKeys()) {
-                    nbtCompound2.putString(string, method_33826(commandSource, player, nbtCompound2.getString(string)));
+                    nbtCompound2.putString(string, textToJson(commandSource, player, nbtCompound2.getString(string)));
                 }
             }
 
@@ -142,16 +142,16 @@ public class WrittenBookItem extends Item {
         }
     }
 
-    private static String method_33826(@Nullable ServerCommandSource serverCommandSource, @Nullable PlayerEntity playerEntity, String string) {
-        Text text2;
+    private static String textToJson(@Nullable ServerCommandSource commandSource, @Nullable PlayerEntity player, String text) {
+        Text text3;
         try {
-            text2 = Text.Serializer.fromLenientJson(string);
-            text2 = Texts.parse(serverCommandSource, text2, playerEntity, 0);
+            text3 = Text.Serializer.fromLenientJson(text);
+            text3 = Texts.parse(commandSource, text3, player, 0);
         } catch (Exception exception) {
-            text2 = new LiteralText(string);
+            text3 = new LiteralText(text);
         }
 
-        return Text.Serializer.toJson(text2);
+        return Text.Serializer.toJson(text3);
     }
 
     @Override

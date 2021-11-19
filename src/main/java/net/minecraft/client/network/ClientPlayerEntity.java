@@ -964,7 +964,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
                         Vec3d vec3d13 = vec3d7.add(vec3d9);
                         Iterable<VoxelShape> iterable = this.world.getCollisions(this, box);
                         Iterator<Box> iterator = StreamSupport.stream(iterable.spliterator(), false)
-                            .flatMap(voxelShapex -> voxelShapex.getBoundingBoxes().stream())
+                            .flatMap(shape -> shape.getBoundingBoxes().stream())
                             .iterator();
                         float s = Float.MIN_VALUE;
 

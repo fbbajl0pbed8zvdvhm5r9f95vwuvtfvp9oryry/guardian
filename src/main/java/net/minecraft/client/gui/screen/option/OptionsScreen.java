@@ -180,7 +180,7 @@ public class OptionsScreen extends Screen {
         );
     }
 
-    public static CyclingButtonWidget<Difficulty> createDifficultyButtonWidget(int i, int width, int height, String string, MinecraftClient client) {
+    public static CyclingButtonWidget<Difficulty> createDifficultyButtonWidget(int i, int width, int height, String text, MinecraftClient client) {
         return CyclingButtonWidget.builder(Difficulty::getTranslatableName)
             .values(Difficulty.values())
             .initially(client.world.getDifficulty())
@@ -189,7 +189,7 @@ public class OptionsScreen extends Screen {
                 height / 6 - 12 + 24 * (i >> 1),
                 150,
                 20,
-                new TranslatableText(string),
+                new TranslatableText(text),
                 (cyclingButtonWidget, difficulty) -> client.getNetworkHandler().sendPacket(new UpdateDifficultyC2SPacket(difficulty))
             );
     }

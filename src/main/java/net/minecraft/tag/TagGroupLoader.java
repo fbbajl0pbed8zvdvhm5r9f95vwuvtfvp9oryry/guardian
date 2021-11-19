@@ -111,7 +111,7 @@ public class TagGroupLoader<T> {
     public TagGroup<T> buildGroup(Map<Identifier, Tag.Builder> tags) {
         Map<Identifier, Tag<T>> map = Maps.newHashMap();
         Function<Identifier, Tag<T>> function = map::get;
-        Function<Identifier, T> function2 = identifier -> this.registryGetter.apply(identifier).orElse(null);
+        Function<Identifier, T> function2 = id -> this.registryGetter.apply(id).orElse(null);
         Multimap<Identifier, Identifier> multimap = HashMultimap.create();
         tags.forEach((identifier, builder) -> builder.forEachTagId(identifier2 -> method_32844(multimap, identifier, identifier2)));
         tags.forEach((identifier, builder) -> builder.forEachGroupId(identifier2 -> method_32844(multimap, identifier, identifier2)));
