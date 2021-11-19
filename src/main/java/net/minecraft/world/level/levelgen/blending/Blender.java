@@ -168,10 +168,10 @@ public class Blender {
                 .iterateDensities(
                     QuartPos.fromSection(positionedBlendingData.chunkX),
                     QuartPos.fromSection(positionedBlendingData.chunkZ),
-                    m - 2,
-                    m + 2,
+                    m - 1,
+                    m + 1,
                     (lx, mx, nx, dx) -> {
-                        double ex = Mth.length(l - lx, m - mx, n - nx);
+                        double ex = Mth.length(l - lx, (m - mx) * 2, n - nx);
                         if (!(ex > 2.0)) {
                             if (ex < mutableDouble3.doubleValue()) {
                                 mutableDouble3.setValue(ex);

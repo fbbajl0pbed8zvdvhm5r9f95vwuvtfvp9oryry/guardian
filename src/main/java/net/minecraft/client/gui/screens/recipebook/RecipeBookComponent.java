@@ -281,7 +281,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
     public void renderTooltip(PoseStack poseStack, int i, int j, int k, int l) {
         if (this.isVisible()) {
             this.recipeBookPage.renderTooltip(poseStack, k, l);
-            if (this.filterButton.isHovered()) {
+            if (this.filterButton.isHoveredOrFocused()) {
                 Component component = this.getFilterButtonTooltip();
                 if (this.minecraft.screen != null) {
                     this.minecraft.screen.renderTooltip(poseStack, component, k, l);
@@ -390,7 +390,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
 
         boolean bl = d < i || e < j || d >= i + k || e >= j + l;
         boolean bl2 = i - 147 < d && d < i && j < e && e < j + l;
-        return bl && !bl2 && !this.selectedTab.isHovered();
+        return bl && !bl2 && !this.selectedTab.isHoveredOrFocused();
     }
 
     @Override

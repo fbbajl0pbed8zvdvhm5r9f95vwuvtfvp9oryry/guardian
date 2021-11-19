@@ -2435,7 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "מרחק פגיעת גבול העולם נקבע ל %s בלוקים",
   "commands.worldborder.get": "גבול העולם כרגע ברוחב של %s בלוקים",
   "commands.worldborder.set.failed.big": "גבול העולם לא יכול להיות גדול מ%s בלוקים",
-  "commands.worldborder.set.failed.far": "גבול העולם לא יכול להיות רחוק מ%s בלוקים",
+  "commands.worldborder.set.failed.far": "גבול העולם לא יכול להיות גדול מ%s בלוקים",
   "commands.worldborder.set.failed.nochange": "שום דבר לא השתנה. גבול העולם כבר בגודל זה",
   "commands.worldborder.set.failed.small": "גבול העולם לא יכול להיות קטן מבלוק אחד",
   "commands.worldborder.set.grow": "מגדיל את גבול העולם לרוחב של %s בלוקים במשך %s שניות",

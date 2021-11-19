@@ -2435,7 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Разстоянието преди нараняване от границата на света беше променено на %s блока",
   "commands.worldborder.get": "Границата на света е широка %s блока",
   "commands.worldborder.set.failed.big": "Границата на света не може да е по-голяма от %s блока",
-  "commands.worldborder.set.failed.far": "Границата на света не може да е по-голяма от %s блока",
+  "commands.worldborder.set.failed.far": "Световната граница не може да бъде по-далеч %s блока",
   "commands.worldborder.set.failed.nochange": "Нищо не се промени. Границата на света е вече този размер",
   "commands.worldborder.set.failed.small": "Границата на света не може да е по-малко широка от 1 блок",
   "commands.worldborder.set.grow": "Границата на света се разширява до %s блока за %s секунди",

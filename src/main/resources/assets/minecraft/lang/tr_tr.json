@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Dünya sınırı hasar tamponu %s olarak ayarlandı",
   "commands.worldborder.get": "Dünya sınırı şu anda %s blok genişliğinde",
   "commands.worldborder.set.failed.big": "Dünya sınırı %s bloktan daha geniş olamaz",
+  "commands.worldborder.set.failed.far": "Dünya sınırı %s bloktan daha büyük olamaz",
   "commands.worldborder.set.failed.nochange": "Bir şey değişmedi, dünya sınırı zaten bu boyutta",
   "commands.worldborder.set.failed.small": "Dünya sınırı 1 bloktan daha küçük olamaz",
   "commands.worldborder.set.grow": "Dünya sınırı %2$s saniye içerisinde %1$s blok genişliğine büyütülüyor",
