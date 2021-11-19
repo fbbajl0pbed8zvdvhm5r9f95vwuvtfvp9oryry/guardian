@@ -6,9 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.placement.CaveSurface;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class VegetationPatchConfiguration implements FeatureConfiguration {
     public static final Codec<VegetationPatchConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
@@ -16,7 +16,7 @@ public class VegetationPatchConfiguration implements FeatureConfiguration {
             return vegetationPatchConfiguration.replaceable;
         }), BlockStateProvider.CODEC.fieldOf("ground_state").forGetter((vegetationPatchConfiguration) -> {
             return vegetationPatchConfiguration.groundState;
-        }), ConfiguredFeature.CODEC.fieldOf("vegetation_feature").forGetter((vegetationPatchConfiguration) -> {
+        }), PlacedFeature.CODEC.fieldOf("vegetation_feature").forGetter((vegetationPatchConfiguration) -> {
             return vegetationPatchConfiguration.vegetationFeature;
         }), CaveSurface.CODEC.fieldOf("surface").forGetter((vegetationPatchConfiguration) -> {
             return vegetationPatchConfiguration.surface;
@@ -36,7 +36,7 @@ public class VegetationPatchConfiguration implements FeatureConfiguration {
     });
     public final ResourceLocation replaceable;
     public final BlockStateProvider groundState;
-    public final Supplier<ConfiguredFeature<?, ?>> vegetationFeature;
+    public final Supplier<PlacedFeature> vegetationFeature;
     public final CaveSurface surface;
     public final IntProvider depth;
     public final float extraBottomBlockChance;
@@ -45,7 +45,7 @@ public class VegetationPatchConfiguration implements FeatureConfiguration {
     public final IntProvider xzRadius;
     public final float extraEdgeColumnChance;
 
-    public VegetationPatchConfiguration(ResourceLocation resourceLocation, BlockStateProvider blockStateProvider, Supplier<ConfiguredFeature<?, ?>> supplier, CaveSurface caveSurface, IntProvider intProvider, float f, int i, float g, IntProvider intProvider2, float h) {
+    public VegetationPatchConfiguration(ResourceLocation resourceLocation, BlockStateProvider blockStateProvider, Supplier<PlacedFeature> supplier, CaveSurface caveSurface, IntProvider intProvider, float f, int i, float g, IntProvider intProvider2, float h) {
         this.replaceable = resourceLocation;
         this.groundState = blockStateProvider;
         this.vegetationFeature = supplier;

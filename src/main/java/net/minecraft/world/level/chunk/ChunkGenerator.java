@@ -225,20 +225,25 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
             WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
             long l = worldgenRandom.setDecorationSeed(worldGenLevel.getSeed(), blockPos.getX(), blockPos.getZ());
             Set<Biome> set = new ObjectArraySet();
-            ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach((chunkPosx) -> {
-                ChunkAccess chunkAccess = worldGenLevel.getChunk(chunkPosx.x, chunkPosx.z);
-                LevelChunkSection[] var4 = chunkAccess.getSections();
-                int var5 = var4.length;
+            if (this instanceof FlatLevelSource) {
+                set.addAll(this.biomeSource.possibleBiomes());
+            } else {
+                ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach((chunkPosx) -> {
+                    ChunkAccess chunkAccess = worldGenLevel.getChunk(chunkPosx.x, chunkPosx.z);
+                    LevelChunkSection[] var4 = chunkAccess.getSections();
+                    int var5 = var4.length;
 
-                for(int var6 = 0; var6 < var5; ++var6) {
-                    LevelChunkSection levelChunkSection = var4[var6];
-                    PalettedContainer var10000 = levelChunkSection.getBiomes();
-                    Objects.requireNonNull(set);
-                    var10000.getAll(set::add);
-                }
+                    for(int var6 = 0; var6 < var5; ++var6) {
+                        LevelChunkSection levelChunkSection = var4[var6];
+                        PalettedContainer var10000 = levelChunkSection.getBiomes();
+                        Objects.requireNonNull(set);
+                        var10000.getAll(set::add);
+                    }
 
-            });
-            set.retainAll(this.biomeSource.possibleBiomes());
+                });
+                set.retainAll(this.biomeSource.possibleBiomes());
+            }
+
             int i = list.size();
 
             try {

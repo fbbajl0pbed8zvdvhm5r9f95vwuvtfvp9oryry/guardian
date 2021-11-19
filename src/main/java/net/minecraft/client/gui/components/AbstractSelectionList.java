@@ -322,6 +322,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
             E entry = this.getEntryAtPosition(d, e);
             if (entry != null) {
                 if (entry.mouseClicked(d, e, i)) {
+                    this.setFocused(entry);
                     this.setDragging(true);
                     return true;
                 }

@@ -146,9 +146,9 @@ public class VegetationFeatures {
         TREES_JUNGLE = FeatureUtils.register("trees_jungle", Feature.RANDOM_SELECTOR.configured(new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(TreePlacements.FANCY_OAK_CHECKED, 0.1F), new WeightedPlacedFeature(TreePlacements.JUNGLE_BUSH, 0.5F), new WeightedPlacedFeature(TreePlacements.MEGA_JUNGLE_TREE_CHECKED, 0.33333334F)), TreePlacements.JUNGLE_TREE_CHECKED)));
         BAMBOO_VEGETATION = FeatureUtils.register("bamboo_vegetation", Feature.RANDOM_SELECTOR.configured(new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(TreePlacements.FANCY_OAK_CHECKED, 0.05F), new WeightedPlacedFeature(TreePlacements.JUNGLE_BUSH, 0.15F), new WeightedPlacedFeature(TreePlacements.MEGA_JUNGLE_TREE_CHECKED, 0.7F)), PATCH_GRASS_JUNGLE.placed())));
         MUSHROOM_ISLAND_VEGETATION = FeatureUtils.register("mushroom_island_vegetation", Feature.RANDOM_BOOLEAN_SELECTOR.configured(new RandomBooleanFeatureConfiguration(() -> {
-            return TreeFeatures.HUGE_RED_MUSHROOM;
+            return TreeFeatures.HUGE_RED_MUSHROOM.placed();
         }, () -> {
-            return TreeFeatures.HUGE_BROWN_MUSHROOM;
+            return TreeFeatures.HUGE_BROWN_MUSHROOM.placed();
         })));
     }
 }

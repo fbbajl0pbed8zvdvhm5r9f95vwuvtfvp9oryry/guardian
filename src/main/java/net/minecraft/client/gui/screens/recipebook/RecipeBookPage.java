@@ -107,7 +107,7 @@ public class RecipeBookPage {
         while(var9.hasNext()) {
             RecipeButton recipeButton = (RecipeButton)var9.next();
             recipeButton.render(poseStack, k, l, f);
-            if (recipeButton.visible && recipeButton.isHovered()) {
+            if (recipeButton.visible && recipeButton.isHoveredOrFocused()) {
                 this.hoveredButton = recipeButton;
             }
         }

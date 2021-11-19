@@ -57,6 +57,7 @@ public final class BlockTags {
     public static final Tag.Named<Block> NON_FLAMMABLE_WOOD;
     public static final Tag.Named<Block> CANDLES;
     public static final Tag.Named<Block> DIRT;
+    public static final Tag.Named<Block> TERRACOTTA;
     public static final Tag.Named<Block> FLOWER_POTS;
     public static final Tag.Named<Block> ENDERMAN_HOLDABLE;
     public static final Tag.Named<Block> ICE;
@@ -111,6 +112,7 @@ public final class BlockTags {
     public static final Tag.Named<Block> CAVE_VINES;
     public static final Tag.Named<Block> MOSS_REPLACEABLE;
     public static final Tag.Named<Block> LUSH_GROUND_REPLACEABLE;
+    public static final Tag.Named<Block> AZALEA_ROOT_REPLACEABLE;
     public static final Tag.Named<Block> SMALL_DRIPLEAF_PLACEABLE;
     public static final Tag.Named<Block> BIG_DRIPLEAF_PLACEABLE;
     public static final Tag.Named<Block> SNOW;
@@ -133,6 +135,8 @@ public final class BlockTags {
     public static final Tag.Named<Block> RABBITS_SPAWNABLE_ON;
     public static final Tag.Named<Block> FOXES_SPAWNABLE_ON;
     public static final Tag.Named<Block> WOLVES_SPAWNABLE_ON;
+    public static final Tag.Named<Block> AZALEA_GROWS_ON;
+    public static final Tag.Named<Block> REPLACEABLE_PLANTS;
 
     private BlockTags() {
     }
@@ -199,6 +203,7 @@ public final class BlockTags {
         NON_FLAMMABLE_WOOD = bind("non_flammable_wood");
         CANDLES = bind("candles");
         DIRT = bind("dirt");
+        TERRACOTTA = bind("terracotta");
         FLOWER_POTS = bind("flower_pots");
         ENDERMAN_HOLDABLE = bind("enderman_holdable");
         ICE = bind("ice");
@@ -253,6 +258,7 @@ public final class BlockTags {
         CAVE_VINES = bind("cave_vines");
         MOSS_REPLACEABLE = bind("moss_replaceable");
         LUSH_GROUND_REPLACEABLE = bind("lush_ground_replaceable");
+        AZALEA_ROOT_REPLACEABLE = bind("azalea_root_replaceable");
         SMALL_DRIPLEAF_PLACEABLE = bind("small_dripleaf_placeable");
         BIG_DRIPLEAF_PLACEABLE = bind("big_dripleaf_placeable");
         SNOW = bind("snow");
@@ -275,6 +281,8 @@ public final class BlockTags {
         RABBITS_SPAWNABLE_ON = bind("rabbits_spawnable_on");
         FOXES_SPAWNABLE_ON = bind("foxes_spawnable_on");
         WOLVES_SPAWNABLE_ON = bind("wolves_spawnable_on");
+        AZALEA_GROWS_ON = bind("azalea_grows_on");
+        REPLACEABLE_PLANTS = bind("replaceable_plants");
     }
 }
 

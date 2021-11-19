@@ -70,10 +70,10 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
                 OptionalInt optionalInt3 = column2.getFloor();
                 boolean bl2 = random.nextDouble() < d;
                 int q;
-                int t;
+                int u;
                 if (optionalInt.isPresent() && bl2 && !this.isLava(worldGenLevel, blockPos.atY(optionalInt.getAsInt()))) {
-                    t = dripstoneClusterConfiguration.dripstoneBlockLayerThickness.sample(random);
-                    this.replaceBlocksWithDripstoneBlocks(worldGenLevel, blockPos.atY(optionalInt.getAsInt()), t, Direction.UP);
+                    u = dripstoneClusterConfiguration.dripstoneBlockLayerThickness.sample(random);
+                    this.replaceBlocksWithDripstoneBlocks(worldGenLevel, blockPos.atY(optionalInt.getAsInt()), u, Direction.UP);
                     int o;
                     if (optionalInt3.isPresent()) {
                         o = Math.min(k, optionalInt.getAsInt() - optionalInt3.getAsInt());
@@ -87,37 +87,41 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
                 }
 
                 boolean bl3 = random.nextDouble() < d;
-                int cb;
-                if (optionalInt3.isPresent() && bl3 && !this.isLava(worldGenLevel, blockPos.atY(optionalInt3.getAsInt()))) {
-                    cb = dripstoneClusterConfiguration.dripstoneBlockLayerThickness.sample(random);
-                    this.replaceBlocksWithDripstoneBlocks(worldGenLevel, blockPos.atY(optionalInt3.getAsInt()), cb, Direction.DOWN);
-                    t = Math.max(0, q + Mth.randomBetweenInclusive(random, -dripstoneClusterConfiguration.maxStalagmiteStalactiteHeightDiff, dripstoneClusterConfiguration.maxStalagmiteStalactiteHeightDiff));
-                } else {
-                    t = 0;
-                }
-
                 int db;
-                if (optionalInt.isPresent() && optionalInt3.isPresent() && optionalInt.getAsInt() - q <= optionalInt3.getAsInt() + t) {
-                    int u = optionalInt3.getAsInt();
-                    int v = optionalInt.getAsInt();
-                    int w = Math.max(v - q, u + 1);
-                    int x = Math.min(u + t, v - 1);
-                    int y = Mth.randomBetweenInclusive(random, w, x + 1);
-                    int z = y - 1;
-                    cb = v - y;
-                    db = z - u;
+                if (optionalInt3.isPresent() && bl3 && !this.isLava(worldGenLevel, blockPos.atY(optionalInt3.getAsInt()))) {
+                    db = dripstoneClusterConfiguration.dripstoneBlockLayerThickness.sample(random);
+                    this.replaceBlocksWithDripstoneBlocks(worldGenLevel, blockPos.atY(optionalInt3.getAsInt()), db, Direction.DOWN);
+                    if (optionalInt.isPresent()) {
+                        u = Math.max(0, q + Mth.randomBetweenInclusive(random, -dripstoneClusterConfiguration.maxStalagmiteStalactiteHeightDiff, dripstoneClusterConfiguration.maxStalagmiteStalactiteHeightDiff));
+                    } else {
+                        u = this.getDripstoneHeight(random, i, j, g, k, dripstoneClusterConfiguration);
+                    }
                 } else {
-                    cb = q;
-                    db = t;
+                    u = 0;
                 }
 
-                boolean bl4 = random.nextBoolean() && cb > 0 && db > 0 && column2.getHeight().isPresent() && cb + db == column2.getHeight().getAsInt();
+                int eb;
+                if (optionalInt.isPresent() && optionalInt3.isPresent() && optionalInt.getAsInt() - q <= optionalInt3.getAsInt() + u) {
+                    int v = optionalInt3.getAsInt();
+                    int w = optionalInt.getAsInt();
+                    int x = Math.max(w - q, v + 1);
+                    int y = Math.min(v + u, w - 1);
+                    int z = Mth.randomBetweenInclusive(random, x, y + 1);
+                    int ab = z - 1;
+                    db = w - z;
+                    eb = ab - v;
+                } else {
+                    db = q;
+                    eb = u;
+                }
+
+                boolean bl4 = random.nextBoolean() && db > 0 && eb > 0 && column2.getHeight().isPresent() && db + eb == column2.getHeight().getAsInt();
                 if (optionalInt.isPresent()) {
-                    DripstoneUtils.growPointedDripstone(worldGenLevel, blockPos.atY(optionalInt.getAsInt() - 1), Direction.DOWN, cb, bl4);
+                    DripstoneUtils.growPointedDripstone(worldGenLevel, blockPos.atY(optionalInt.getAsInt() - 1), Direction.DOWN, db, bl4);
                 }
 
                 if (optionalInt3.isPresent()) {
-                    DripstoneUtils.growPointedDripstone(worldGenLevel, blockPos.atY(optionalInt3.getAsInt() + 1), Direction.UP, db, bl4);
+                    DripstoneUtils.growPointedDripstone(worldGenLevel, blockPos.atY(optionalInt3.getAsInt() + 1), Direction.UP, eb, bl4);
                 }
 
             }

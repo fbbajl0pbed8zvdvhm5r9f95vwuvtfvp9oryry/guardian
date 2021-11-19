@@ -6,25 +6,26 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class RandomBooleanFeatureConfiguration implements FeatureConfiguration {
     public static final Codec<RandomBooleanFeatureConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(ConfiguredFeature.CODEC.fieldOf("feature_true").forGetter((randomBooleanFeatureConfiguration) -> {
+        return instance.group(PlacedFeature.CODEC.fieldOf("feature_true").forGetter((randomBooleanFeatureConfiguration) -> {
             return randomBooleanFeatureConfiguration.featureTrue;
-        }), ConfiguredFeature.CODEC.fieldOf("feature_false").forGetter((randomBooleanFeatureConfiguration) -> {
+        }), PlacedFeature.CODEC.fieldOf("feature_false").forGetter((randomBooleanFeatureConfiguration) -> {
             return randomBooleanFeatureConfiguration.featureFalse;
         })).apply(instance, (BiFunction)(RandomBooleanFeatureConfiguration::new));
     });
-    public final Supplier<ConfiguredFeature<?, ?>> featureTrue;
-    public final Supplier<ConfiguredFeature<?, ?>> featureFalse;
+    public final Supplier<PlacedFeature> featureTrue;
+    public final Supplier<PlacedFeature> featureFalse;
 
-    public RandomBooleanFeatureConfiguration(Supplier<ConfiguredFeature<?, ?>> supplier, Supplier<ConfiguredFeature<?, ?>> supplier2) {
+    public RandomBooleanFeatureConfiguration(Supplier<PlacedFeature> supplier, Supplier<PlacedFeature> supplier2) {
         this.featureTrue = supplier;
         this.featureFalse = supplier2;
     }
 
     public Stream<ConfiguredFeature<?, ?>> getFeatures() {
-        return Stream.concat(((ConfiguredFeature)this.featureTrue.get()).getFeatures(), ((ConfiguredFeature)this.featureFalse.get()).getFeatures());
+        return Stream.concat(((PlacedFeature)this.featureTrue.get()).getFeatures(), ((PlacedFeature)this.featureFalse.get()).getFeatures());
     }
 }
 

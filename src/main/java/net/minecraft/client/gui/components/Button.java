@@ -31,7 +31,7 @@ public class Button extends AbstractButton {
 
     public void renderButton(PoseStack poseStack, int i, int j, float f) {
         super.renderButton(poseStack, i, j, f);
-        if (this.isHovered()) {
+        if (this.isHoveredOrFocused()) {
             this.renderToolTip(poseStack, i, j);
         }
 

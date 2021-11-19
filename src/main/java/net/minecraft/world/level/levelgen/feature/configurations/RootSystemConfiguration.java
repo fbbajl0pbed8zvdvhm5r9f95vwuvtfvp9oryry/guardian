@@ -1,10 +1,11 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.mojang.datafixers.util.Function12;
+import com.mojang.datafixers.util.Function13;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
@@ -34,7 +35,9 @@ public class RootSystemConfiguration implements FeatureConfiguration {
             return rootSystemConfiguration.hangingRootPlacementAttempts;
         }), Codec.intRange(1, 64).fieldOf("allowed_vertical_water_for_tree").forGetter((rootSystemConfiguration) -> {
             return rootSystemConfiguration.allowedVerticalWaterForTree;
-        })).apply(instance, (Function12)(RootSystemConfiguration::new));
+        }), BlockPredicate.CODEC.fieldOf("allowed_tree_position").forGetter((rootSystemConfiguration) -> {
+            return rootSystemConfiguration.allowedTreePosition;
+        })).apply(instance, (Function13)(RootSystemConfiguration::new));
     });
     public final Supplier<PlacedFeature> treeFeature;
     public final int requiredVerticalSpaceForTree;
@@ -48,8 +51,9 @@ public class RootSystemConfiguration implements FeatureConfiguration {
     public final BlockStateProvider hangingRootStateProvider;
     public final int hangingRootPlacementAttempts;
     public final int allowedVerticalWaterForTree;
+    public final BlockPredicate allowedTreePosition;
 
-    public RootSystemConfiguration(Supplier<PlacedFeature> supplier, int i, int j, ResourceLocation resourceLocation, BlockStateProvider blockStateProvider, int k, int l, int m, int n, BlockStateProvider blockStateProvider2, int o, int p) {
+    public RootSystemConfiguration(Supplier<PlacedFeature> supplier, int i, int j, ResourceLocation resourceLocation, BlockStateProvider blockStateProvider, int k, int l, int m, int n, BlockStateProvider blockStateProvider2, int o, int p, BlockPredicate blockPredicate) {
         this.treeFeature = supplier;
         this.requiredVerticalSpaceForTree = i;
         this.rootRadius = j;
@@ -62,6 +66,7 @@ public class RootSystemConfiguration implements FeatureConfiguration {
         this.hangingRootStateProvider = blockStateProvider2;
         this.hangingRootPlacementAttempts = o;
         this.allowedVerticalWaterForTree = p;
+        this.allowedTreePosition = blockPredicate;
     }
 }
 

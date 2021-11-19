@@ -166,8 +166,8 @@ public class Blender {
 
             while(var14.hasNext()) {
                 PositionedBlendingData positionedBlendingData = (PositionedBlendingData)var14.next();
-                positionedBlendingData.blendingData.iterateDensities(QuartPos.fromSection(positionedBlendingData.chunkX), QuartPos.fromSection(positionedBlendingData.chunkZ), m - 2, m + 2, (lx, mx, nx, dx) -> {
-                    double e = Mth.length((double)(l - lx), (double)(m - mx), (double)(n - nx));
+                positionedBlendingData.blendingData.iterateDensities(QuartPos.fromSection(positionedBlendingData.chunkX), QuartPos.fromSection(positionedBlendingData.chunkZ), m - 1, m + 1, (lx, mx, nx, dx) -> {
+                    double e = Mth.length((double)(l - lx), (double)((m - mx) * 2), (double)(n - nx));
                     if (!(e > 2.0)) {
                         if (e < mutableDouble3.doubleValue()) {
                             mutableDouble3.setValue(e);

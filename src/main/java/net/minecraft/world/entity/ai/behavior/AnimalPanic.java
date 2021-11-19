@@ -59,8 +59,9 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
     }
 
     private Optional<BlockPos> lookForWater(BlockGetter blockGetter, Entity entity) {
-        return BlockPos.findClosestMatch(entity.blockPosition(), 5, 4, (blockPos) -> {
-            return blockGetter.getFluidState(blockPos).is((Tag)FluidTags.WATER);
+        BlockPos blockPos = entity.blockPosition();
+        return !blockGetter.getBlockState(blockPos).getCollisionShape(blockGetter, blockPos).isEmpty() ? Optional.empty() : BlockPos.findClosestMatch(blockPos, 5, 1, (blockPosx) -> {
+            return blockGetter.getFluidState(blockPosx).is((Tag)FluidTags.WATER);
         });
     }
 }

@@ -15,8 +15,8 @@ import java.util.Optional;
 import java.util.concurrent.Semaphore;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
-import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import javax.annotation.Nullable;
 import net.minecraft.core.IdMap;
@@ -126,7 +126,8 @@ public class PalettedContainer<T> implements PaletteResize<T> {
     }
 
     private void set(int i, T object) {
-        this.data.set(i, object);
+        int j = this.data.palette.idFor(object);
+        this.data.storage.set(i, j);
     }
 
     public T get(int i, int j, int k) {
@@ -196,11 +197,13 @@ public class PalettedContainer<T> implements PaletteResize<T> {
                     Palette<T> palette = new HashMapPalette(idMap, j, (ix, object) -> {
                         return 0;
                     }, list);
-                    SimpleBitStorage simpleBitStorage = new SimpleBitStorage(j, strategy.size(), ls);
-                    IntStream intStream = IntStream.range(0, simpleBitStorage.getSize()).map((ix) -> {
-                        return idMap.getId(palette.valueFor(simpleBitStorage.get(ix)));
+                    SimpleBitStorage simpleBitStorage = new SimpleBitStorage(j, i, ls);
+                    int[] is = new int[i];
+                    simpleBitStorage.unpack(is);
+                    swapPalette(is, (ix) -> {
+                        return idMap.getId(palette.valueFor(ix));
                     });
-                    bitStorage4 = new SimpleBitStorage(configuration.bits(), i, intStream);
+                    bitStorage4 = new SimpleBitStorage(configuration.bits(), i, is);
                 } else {
                     bitStorage4 = new SimpleBitStorage(configuration.bits(), i, ls);
                 }
@@ -215,44 +218,46 @@ public class PalettedContainer<T> implements PaletteResize<T> {
     private DiscData<T> write(IdMap<T> idMap, Strategy strategy) {
         this.acquire();
 
+        DiscData var12;
         try {
             HashMapPalette<T> hashMapPalette = new HashMapPalette(idMap, this.data.storage.getBits(), this.dummyPaletteResize);
-            T object = null;
-            int i = -1;
-            int j = strategy.size();
-            int[] is = new int[j];
-
-            int l;
-            for(l = 0; l < j; ++l) {
-                T object2 = this.get(l);
-                if (object2 != object) {
-                    object = object2;
-                    i = hashMapPalette.idFor(object2);
-                }
-
-                is[l] = i;
-            }
-
-            l = strategy.calculateBitsForSerialization(idMap, hashMapPalette.getSize());
+            int i = strategy.size();
+            int[] is = new int[i];
+            this.data.storage.unpack(is);
+            swapPalette(is, (ix) -> {
+                return hashMapPalette.idFor(this.data.palette.valueFor(ix));
+            });
+            int j = strategy.calculateBitsForSerialization(idMap, hashMapPalette.getSize());
             Optional optional2;
-            if (l != 0) {
-                BitStorage bitStorage = new SimpleBitStorage(l, j);
-
-                for(int m = 0; m < is.length; ++m) {
-                    bitStorage.set(m, is[m]);
-                }
-
-                long[] ls = bitStorage.getRaw();
-                optional2 = Optional.of(Arrays.stream(ls));
+            if (j != 0) {
+                SimpleBitStorage simpleBitStorage = new SimpleBitStorage(j, i, is);
+                optional2 = Optional.of(Arrays.stream(simpleBitStorage.getRaw()));
             } else {
                 optional2 = Optional.empty();
             }
 
-            DiscData var15 = new DiscData(hashMapPalette.getEntries(), optional2);
-            return var15;
+            var12 = new DiscData(hashMapPalette.getEntries(), optional2);
         } finally {
             this.release();
         }
+
+        return var12;
+    }
+
+    private static <T> void swapPalette(int[] is, IntUnaryOperator intUnaryOperator) {
+        int i = -1;
+        int j = -1;
+
+        for(int k = 0; k < is.length; ++k) {
+            int l = is[k];
+            if (l != i) {
+                i = l;
+                j = intUnaryOperator.applyAsInt(l);
+            }
+
+            is[k] = j;
+        }
+
     }
 
     public int getSerializedSize() {
@@ -376,13 +381,10 @@ public class PalettedContainer<T> implements PaletteResize<T> {
 
         public void copyFrom(Palette<T> palette, BitStorage bitStorage) {
             for(int i = 0; i < bitStorage.getSize(); ++i) {
-                this.set(i, palette.valueFor(bitStorage.get(i)));
+                T object = palette.valueFor(bitStorage.get(i));
+                this.storage.set(i, this.palette.idFor(object));
             }
 
-        }
-
-        public void set(int i, T object) {
-            this.storage.set(i, this.palette.idFor(object));
         }
 
         public int getSerializedSize() {

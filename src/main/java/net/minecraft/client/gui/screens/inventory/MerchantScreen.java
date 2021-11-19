@@ -221,7 +221,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
                 for(int var21 = 0; var21 < var20; ++var21) {
                     TradeOfferButton tradeOfferButton = var19[var21];
-                    if (tradeOfferButton.isHovered()) {
+                    if (tradeOfferButton.isHoveredOrFocused()) {
                         tradeOfferButton.renderToolTip(poseStack, i, j);
                     }
 

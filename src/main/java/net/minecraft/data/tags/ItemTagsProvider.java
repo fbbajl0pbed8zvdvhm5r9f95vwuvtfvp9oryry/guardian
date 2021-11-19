@@ -72,6 +72,8 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.COAL_ORES, ItemTags.COAL_ORES);
         this.copy(BlockTags.EMERALD_ORES, ItemTags.EMERALD_ORES);
         this.copy(BlockTags.COPPER_ORES, ItemTags.COPPER_ORES);
+        this.copy(BlockTags.DIRT, ItemTags.DIRT);
+        this.copy(BlockTags.TERRACOTTA, ItemTags.TERRACOTTA);
         this.tag(ItemTags.BANNERS).add((Object[])(Items.WHITE_BANNER, Items.ORANGE_BANNER, Items.MAGENTA_BANNER, Items.LIGHT_BLUE_BANNER, Items.YELLOW_BANNER, Items.LIME_BANNER, Items.PINK_BANNER, Items.GRAY_BANNER, Items.LIGHT_GRAY_BANNER, Items.CYAN_BANNER, Items.PURPLE_BANNER, Items.BLUE_BANNER, Items.BROWN_BANNER, Items.GREEN_BANNER, Items.RED_BANNER, Items.BLACK_BANNER));
         this.tag(ItemTags.BOATS).add((Object[])(Items.OAK_BOAT, Items.SPRUCE_BOAT, Items.BIRCH_BOAT, Items.JUNGLE_BOAT, Items.ACACIA_BOAT, Items.DARK_OAK_BOAT));
         this.tag(ItemTags.FISHES).add((Object[])(Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH));

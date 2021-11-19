@@ -59,6 +59,8 @@ public final class ItemTags {
     public static final Tag.Named<Item> NON_FLAMMABLE_WOOD;
     public static final Tag.Named<Item> SOUL_FIRE_BASE_BLOCKS;
     public static final Tag.Named<Item> CANDLES;
+    public static final Tag.Named<Item> DIRT;
+    public static final Tag.Named<Item> TERRACOTTA;
     public static final Tag.Named<Item> BOATS;
     public static final Tag.Named<Item> FISHES;
     public static final Tag.Named<Item> SIGNS;
@@ -142,6 +144,8 @@ public final class ItemTags {
         NON_FLAMMABLE_WOOD = bind("non_flammable_wood");
         SOUL_FIRE_BASE_BLOCKS = bind("soul_fire_base_blocks");
         CANDLES = bind("candles");
+        DIRT = bind("dirt");
+        TERRACOTTA = bind("terracotta");
         BOATS = bind("boats");
         FISHES = bind("fishes");
         SIGNS = bind("signs");
