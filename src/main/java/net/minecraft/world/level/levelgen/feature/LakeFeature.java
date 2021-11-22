@@ -16,6 +16,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.material.Material;
 
+/** @deprecated */
 @Deprecated
 public class LakeFeature extends Feature<Configuration> {
     private static final BlockState AIR;

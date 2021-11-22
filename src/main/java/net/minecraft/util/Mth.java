@@ -703,6 +703,7 @@ public class Mth {
         return Math.min(f * f * 0.6F + g * g * ((3.0F + g) / 4.0F) + h * h * 0.8F, 1.0F);
     }
 
+    /** @deprecated */
     @Deprecated
     public static float rotlerp(float f, float g, float h) {
         float i;
@@ -716,6 +717,7 @@ public class Mth {
         return f + h * i;
     }
 
+    /** @deprecated */
     @Deprecated
     public static float rotWrap(double d) {
         while(d >= 180.0) {

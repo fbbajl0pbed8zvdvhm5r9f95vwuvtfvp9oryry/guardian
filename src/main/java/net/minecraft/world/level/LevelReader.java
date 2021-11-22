@@ -22,6 +22,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     @Nullable
     ChunkAccess getChunk(int var1, int var2, ChunkStatus var3, boolean var4);
 
+    /** @deprecated */
     @Deprecated
     boolean hasChunk(int var1, int var2);
 
@@ -58,6 +59,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
     boolean isClientSide();
 
+    /** @deprecated */
     @Deprecated
     int getSeaLevel();
 
@@ -99,6 +101,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         }
     }
 
+    /** @deprecated */
     @Deprecated
     default float getBrightness(BlockPos blockPos) {
         return this.dimensionType().brightness(this.getMaxLocalRawBrightness(blockPos));
@@ -160,26 +163,31 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         return blockPos.getX() >= -30000000 && blockPos.getZ() >= -30000000 && blockPos.getX() < 30000000 && blockPos.getZ() < 30000000 ? this.getRawBrightness(blockPos, i) : 15;
     }
 
+    /** @deprecated */
     @Deprecated
     default boolean hasChunkAt(int i, int j) {
         return this.hasChunk(SectionPos.blockToSectionCoord(i), SectionPos.blockToSectionCoord(j));
     }
 
+    /** @deprecated */
     @Deprecated
     default boolean hasChunkAt(BlockPos blockPos) {
         return this.hasChunkAt(blockPos.getX(), blockPos.getZ());
     }
 
+    /** @deprecated */
     @Deprecated
     default boolean hasChunksAt(BlockPos blockPos, BlockPos blockPos2) {
         return this.hasChunksAt(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
     }
 
+    /** @deprecated */
     @Deprecated
     default boolean hasChunksAt(int i, int j, int k, int l, int m, int n) {
         return m >= this.getMinBuildHeight() && j < this.getMaxBuildHeight() ? this.hasChunksAt(i, k, l, n) : false;
     }
 
+    /** @deprecated */
     @Deprecated
     default boolean hasChunksAt(int i, int j, int k, int l) {
         int m = SectionPos.blockToSectionCoord(i);

@@ -322,6 +322,7 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
+    /** @deprecated */
     @Deprecated
     public int[] makePixelArray() {
         if (this.format != NativeImage.Format.RGBA) {

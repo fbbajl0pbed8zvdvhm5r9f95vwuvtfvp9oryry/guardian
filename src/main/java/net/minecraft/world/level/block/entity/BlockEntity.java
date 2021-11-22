@@ -192,6 +192,7 @@ public abstract class BlockEntity {
         return this.type;
     }
 
+    /** @deprecated */
     @Deprecated
     public void setBlockState(BlockState blockState) {
         this.blockState = blockState;

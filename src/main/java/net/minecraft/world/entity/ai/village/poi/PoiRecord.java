@@ -37,6 +37,7 @@ public class PoiRecord {
         this(blockPos, poiType, poiType.getMaxTickets(), runnable);
     }
 
+    /** @deprecated */
     @Deprecated
     @VisibleForDebug
     public int getFreeTickets() {

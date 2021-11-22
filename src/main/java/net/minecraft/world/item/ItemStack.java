@@ -103,6 +103,7 @@ public final class ItemStack {
     private static final Style LORE_STYLE;
     private int count;
     private int popTime;
+    /** @deprecated */
     @Deprecated
     private final Item item;
     @Nullable

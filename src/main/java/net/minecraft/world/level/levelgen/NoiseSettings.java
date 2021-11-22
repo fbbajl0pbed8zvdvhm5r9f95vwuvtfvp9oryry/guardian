@@ -48,16 +48,19 @@ public record NoiseSettings(int minY, int height, NoiseSamplingSettings noiseSam
         return noiseSettings;
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean islandNoiseOverride() {
         return this.islandNoiseOverride;
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean isAmplified() {
         return this.isAmplified;
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean largeBiomes() {
         return this.largeBiomes;

@@ -117,6 +117,7 @@ public class PoiSection {
         }
     }
 
+    /** @deprecated */
     @Deprecated
     @VisibleForDebug
     public int getFreeTickets(BlockPos blockPos) {

@@ -276,6 +276,7 @@ public class LevelChunk extends ChunkAccess {
         }
     }
 
+    /** @deprecated */
     @Deprecated
     public void addEntity(Entity entity) {
     }

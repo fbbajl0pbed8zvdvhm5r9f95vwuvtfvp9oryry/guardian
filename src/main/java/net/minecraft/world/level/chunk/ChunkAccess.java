@@ -58,6 +58,7 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
     private volatile boolean isLightCorrect;
     protected final ChunkPos chunkPos;
     private long inhabitedTime;
+    /** @deprecated */
     @Nullable
     @Deprecated
     private Biome carverBiome;
@@ -349,6 +350,7 @@ public abstract class ChunkAccess implements BlockGetter, BiomeManager.NoiseBiom
         return this.noiseChunk;
     }
 
+    /** @deprecated */
     @Deprecated
     public Biome carverBiome(Supplier<Biome> supplier) {
         if (this.carverBiome == null) {

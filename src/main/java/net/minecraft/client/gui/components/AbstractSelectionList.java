@@ -564,6 +564,7 @@ public abstract class AbstractSelectionList<E extends Entry<E>> extends Abstract
 
     @Environment(EnvType.CLIENT)
     public abstract static class Entry<E extends Entry<E>> implements GuiEventListener {
+        /** @deprecated */
         @Deprecated
         AbstractSelectionList<E> list;
 

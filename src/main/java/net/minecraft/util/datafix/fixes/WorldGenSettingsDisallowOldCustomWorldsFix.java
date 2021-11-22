@@ -14,7 +14,7 @@ public class WorldGenSettingsDisallowOldCustomWorldsFix extends DataFix {
     protected TypeRewriteRule makeRule() {
         Type<?> type = this.getInputSchema().getType(References.WORLD_GEN_SETTINGS);
         OpticFinder<?> opticFinder = type.findField("dimensions");
-        return this.fixTypeEverywhereTyped("WorldGenSettingsDisallowOldCustomWorldsFix", type, (typed) -> {
+        return this.fixTypeEverywhereTyped("WorldGenSettingsDisallowOldCustomWorldsFix_" + this.getOutputSchema().getVersionKey(), type, (typed) -> {
             return typed.updateTyped(opticFinder, (typedx) -> {
                 typedx.write().map((dynamic) -> {
                     return dynamic.getMapValues().map((map) -> {

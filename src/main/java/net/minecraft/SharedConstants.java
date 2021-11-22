@@ -9,24 +9,33 @@ import net.minecraft.commands.BrigadierExceptions;
 import net.minecraft.world.level.ChunkPos;
 
 public class SharedConstants {
+    /** @deprecated */
     @Deprecated
     public static final boolean SNAPSHOT = true;
+    /** @deprecated */
     @Deprecated
-    public static final int WORLD_VERSION = 2851;
+    public static final int WORLD_VERSION = 2853;
+    /** @deprecated */
     @Deprecated
     public static final String SERIES = "main";
+    /** @deprecated */
     @Deprecated
-    public static final String VERSION_STRING = "1.18-pre5";
+    public static final String VERSION_STRING = "1.18-pre6";
+    /** @deprecated */
     @Deprecated
     public static final String RELEASE_TARGET = "1.18";
+    /** @deprecated */
     @Deprecated
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 757;
+    /** @deprecated */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 53;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 54;
     public static final int SNBT_NAG_VERSION = 2830;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
+    /** @deprecated */
     @Deprecated
     public static final int RESOURCE_PACK_FORMAT = 8;
+    /** @deprecated */
     @Deprecated
     public static final int DATA_PACK_FORMAT = 8;
     public static final String DATA_VERSION_TAG = "DataVersion";
@@ -104,7 +113,6 @@ public class SharedConstants {
     public static final boolean DEBUG_SHOW_SERVER_DEBUG_VALUES = false;
     public static final boolean DEBUG_STORE_CHUNK_STACKTRACES = false;
     public static final boolean DEBUG_FEATURE_COUNT = false;
-    public static final float RAIN_THRESHOLD = 0.15F;
     public static final long MAXIMUM_TICK_TIME_NANOS;
     public static boolean CHECK_DATA_FIXER_SCHEMA;
     public static boolean IS_RUNNING_IN_IDE;
@@ -165,7 +173,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073741877;
+        return 1073741878;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

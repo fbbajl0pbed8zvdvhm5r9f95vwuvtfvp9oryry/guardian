@@ -28,6 +28,7 @@ public interface Bucketable {
 
     SoundEvent getPickupSound();
 
+    /** @deprecated */
     @Deprecated
     static void saveDefaultDataToBucketTag(Mob mob, ItemStack itemStack) {
         CompoundTag compoundTag = itemStack.getOrCreateTag();
@@ -58,6 +59,7 @@ public interface Bucketable {
         compoundTag.putFloat("Health", mob.getHealth());
     }
 
+    /** @deprecated */
     @Deprecated
     static void loadDefaultDataFromBucketTag(Mob mob, CompoundTag compoundTag) {
         if (compoundTag.contains("NoAI")) {

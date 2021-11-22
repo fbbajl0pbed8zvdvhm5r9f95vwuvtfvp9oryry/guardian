@@ -24,11 +24,13 @@ public class CarvingContext extends WorldGenerationContext {
         this.noiseChunk = noiseChunk;
     }
 
+    /** @deprecated */
     @Deprecated
     public Optional<BlockState> topMaterial(Function<BlockPos, Biome> function, ChunkAccess chunkAccess, BlockPos blockPos, boolean bl) {
         return this.generator.topMaterial(this, function, chunkAccess, this.noiseChunk, blockPos, bl);
     }
 
+    /** @deprecated */
     @Deprecated
     public RegistryAccess registryAccess() {
         return this.registryAccess;

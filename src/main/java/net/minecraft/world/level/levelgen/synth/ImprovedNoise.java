@@ -35,6 +35,7 @@ public final class ImprovedNoise {
         return this.noise(d, e, f, 0.0, 0.0);
     }
 
+    /** @deprecated */
     @Deprecated
     public double noise(double d, double e, double f, double g, double h) {
         double i = d + this.xo;

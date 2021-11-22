@@ -208,6 +208,7 @@ public class Brain<E extends LivingEntity> {
         return (Long)optional.map(ExpirableValue::getTimeToLive).orElse(0L);
     }
 
+    /** @deprecated */
     @Deprecated
     @VisibleForDebug
     public Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> getMemories() {
@@ -241,12 +242,14 @@ public class Brain<E extends LivingEntity> {
         this.coreActivities = set;
     }
 
+    /** @deprecated */
     @Deprecated
     @VisibleForDebug
     public Set<Activity> getActiveActivities() {
         return this.activeActivities;
     }
 
+    /** @deprecated */
     @Deprecated
     @VisibleForDebug
     public List<Behavior<? super E>> getRunningBehaviors() {

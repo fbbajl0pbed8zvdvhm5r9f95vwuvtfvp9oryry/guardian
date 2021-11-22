@@ -431,6 +431,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         }
     }
 
+    /** @deprecated */
     @Deprecated
     public Optional<BlockState> topMaterial(CarvingContext carvingContext, Function<BlockPos, Biome> function, ChunkAccess chunkAccess, NoiseChunk noiseChunk, BlockPos blockPos, boolean bl) {
         return this.surfaceSystem.topMaterial(((NoiseGeneratorSettings)this.settings.get()).surfaceRule(), carvingContext, function, chunkAccess, noiseChunk, blockPos, bl);

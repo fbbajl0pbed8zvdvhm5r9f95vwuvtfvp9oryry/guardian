@@ -53,7 +53,7 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
             }));
         });
         Codec<Multipoint<C>> codec3 = RecordCodecBuilder.create((instance) -> {
-            return instance.group(codec.fieldOf("coordinate").forGetter(Multipoint::coordinate), codec2.listOf().fieldOf("points").forGetter((multipoint) -> {
+            return instance.group(codec.fieldOf("coordinate").forGetter(Multipoint::coordinate), ExtraCodecs.nonEmptyList(codec2.listOf()).fieldOf("points").forGetter((multipoint) -> {
                 return IntStream.range(0, multipoint.locations.length).mapToObj((i) -> {
                     return new Point(multipoint.locations()[i], (CubicSpline)multipoint.values().get(i), multipoint.derivatives()[i]);
                 }).toList();
@@ -166,7 +166,7 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
     }
 
     @VisibleForDebug
-    public static record Multipoint<C>(ToFloatFunction<C> coordinate, float[] locations, List<CubicSpline<C>> values, float[] derivatives) implements CubicSpline {
+    public static record Multipoint<C>(ToFloatFunction<C> coordinate, float[] locations, List<CubicSpline<C>> values, float[] derivatives) implements CubicSpline<C> {
         public Multipoint(ToFloatFunction<C> toFloatFunction, float[] fs, List<CubicSpline<C>> list, float[] gs) {
             if (fs.length == list.size() && fs.length == gs.length) {
                 this.coordinate = toFloatFunction;

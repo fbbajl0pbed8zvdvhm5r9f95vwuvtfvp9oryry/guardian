@@ -75,6 +75,7 @@ public class Item implements ItemLike {
         return (Item)Registry.ITEM.byId(i);
     }
 
+    /** @deprecated */
     @Deprecated
     public static Item byBlock(Block block) {
         return (Item)BY_BLOCK.getOrDefault(block, Items.AIR);

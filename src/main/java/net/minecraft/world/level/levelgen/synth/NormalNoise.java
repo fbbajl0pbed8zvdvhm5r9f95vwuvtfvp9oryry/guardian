@@ -20,6 +20,7 @@ public class NormalNoise {
     private final PerlinNoise first;
     private final PerlinNoise second;
 
+    /** @deprecated */
     @Deprecated
     public static NormalNoise createLegacyNetherBiome(RandomSource randomSource, NoiseParameters noiseParameters) {
         return new NormalNoise(randomSource, noiseParameters.firstOctave(), noiseParameters.amplitudes(), false);

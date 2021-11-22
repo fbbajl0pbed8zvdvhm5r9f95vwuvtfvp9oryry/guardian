@@ -117,7 +117,7 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
     }
 
     private static boolean isCold(BlockPos blockPos, Biome biome) {
-        return biome.getTemperature(blockPos) < 0.15F;
+        return biome.coldEnoughToSnow(blockPos);
     }
 
     private static int findSuitableY(Random random, ChunkGenerator chunkGenerator, RuinedPortalPiece.VerticalPlacement verticalPlacement, boolean bl, int i, int j, BoundingBox boundingBox, LevelHeightAccessor levelHeightAccessor) {

@@ -39,8 +39,10 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class TextureAtlas extends AbstractTexture implements Tickable {
     private static final Logger LOGGER = LogManager.getLogger();
+    /** @deprecated */
     @Deprecated
     public static final ResourceLocation LOCATION_BLOCKS;
+    /** @deprecated */
     @Deprecated
     public static final ResourceLocation LOCATION_PARTICLES;
     private static final String FILE_EXTENSION = ".png";

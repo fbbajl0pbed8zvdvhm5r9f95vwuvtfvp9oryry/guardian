@@ -152,6 +152,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
         });
     }
 
+    /** @deprecated */
     @Deprecated
     @VisibleForDebug
     public int getFreeTickets(BlockPos blockPos) {

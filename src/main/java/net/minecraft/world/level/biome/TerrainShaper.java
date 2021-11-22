@@ -284,6 +284,7 @@ public final class TerrainShaper {
         CONTINENTS(Point::continents, "continents"),
         EROSION(Point::erosion, "erosion"),
         WEIRDNESS(Point::weirdness, "weirdness"),
+        /** @deprecated */
         @Deprecated
         RIDGES(Point::ridges, "ridges");
 

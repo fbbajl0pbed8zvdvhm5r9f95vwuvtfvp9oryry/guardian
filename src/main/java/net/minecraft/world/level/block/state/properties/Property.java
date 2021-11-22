@@ -97,7 +97,7 @@ public abstract class Property<T extends Comparable<T>> {
         }).setPartial((Object)stateHolder);
     }
 
-    public static record Value<T>(Property<T> property, T value) {
+    public static record Value<T extends Comparable<T>>(Property<T> property, T value) {
         public Value(Property<T> property, T comparable) {
             if (!property.getPossibleValues().contains(comparable)) {
                 throw new IllegalArgumentException("Value " + comparable + " does not belong to property " + property);

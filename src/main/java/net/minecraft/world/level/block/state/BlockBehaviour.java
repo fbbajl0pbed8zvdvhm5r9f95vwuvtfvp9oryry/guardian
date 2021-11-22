@@ -93,10 +93,12 @@ public abstract class BlockBehaviour {
         this.properties = properties;
     }
 
+    /** @deprecated */
     @Deprecated
     public void updateIndirectNeighbourShapes(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, int i, int j) {
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
         switch (pathComputationType) {
@@ -111,25 +113,30 @@ public abstract class BlockBehaviour {
         }
     }
 
+    /** @deprecated */
     @Deprecated
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         return blockState;
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean skipRendering(BlockState blockState, BlockState blockState2, Direction direction) {
         return false;
     }
 
+    /** @deprecated */
     @Deprecated
     public void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
         DebugPackets.sendNeighborsUpdatePacket(level, blockPos);
     }
 
+    /** @deprecated */
     @Deprecated
     public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
     }
 
+    /** @deprecated */
     @Deprecated
     public void onRemove(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (blockState.hasBlockEntity() && !blockState.is(blockState2.getBlock())) {
@@ -138,41 +145,49 @@ public abstract class BlockBehaviour {
 
     }
 
+    /** @deprecated */
     @Deprecated
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
         return InteractionResult.PASS;
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean triggerEvent(BlockState blockState, Level level, BlockPos blockPos, int i, int j) {
         return false;
     }
 
+    /** @deprecated */
     @Deprecated
     public RenderShape getRenderShape(BlockState blockState) {
         return RenderShape.MODEL;
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean useShapeForLightOcclusion(BlockState blockState) {
         return false;
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean isSignalSource(BlockState blockState) {
         return false;
     }
 
+    /** @deprecated */
     @Deprecated
     public PushReaction getPistonPushReaction(BlockState blockState) {
         return this.material.getPushReaction();
     }
 
+    /** @deprecated */
     @Deprecated
     public FluidState getFluidState(BlockState blockState) {
         return Fluids.EMPTY.defaultFluidState();
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean hasAnalogOutputSignal(BlockState blockState) {
         return false;
@@ -190,26 +205,31 @@ public abstract class BlockBehaviour {
         return 0.2F;
     }
 
+    /** @deprecated */
     @Deprecated
     public BlockState rotate(BlockState blockState, Rotation rotation) {
         return blockState;
     }
 
+    /** @deprecated */
     @Deprecated
     public BlockState mirror(BlockState blockState, Mirror mirror) {
         return blockState;
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
         return this.material.isReplaceable() && (blockPlaceContext.getItemInHand().isEmpty() || !blockPlaceContext.getItemInHand().is(this.asItem()));
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean canBeReplaced(BlockState blockState, Fluid fluid) {
         return this.material.isReplaceable() || !this.material.isSolid();
     }
 
+    /** @deprecated */
     @Deprecated
     public List<ItemStack> getDrops(BlockState blockState, LootContext.Builder builder) {
         ResourceLocation resourceLocation = this.getLootTable();
@@ -223,26 +243,31 @@ public abstract class BlockBehaviour {
         }
     }
 
+    /** @deprecated */
     @Deprecated
     public long getSeed(BlockState blockState, BlockPos blockPos) {
         return Mth.getSeed(blockPos);
     }
 
+    /** @deprecated */
     @Deprecated
     public VoxelShape getOcclusionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return blockState.getShape(blockGetter, blockPos);
     }
 
+    /** @deprecated */
     @Deprecated
     public VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return this.getCollisionShape(blockState, blockGetter, blockPos, CollisionContext.empty());
     }
 
+    /** @deprecated */
     @Deprecated
     public VoxelShape getInteractionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return Shapes.empty();
     }
 
+    /** @deprecated */
     @Deprecated
     public int getLightBlock(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         if (blockState.isSolidRender(blockGetter, blockPos)) {
@@ -252,56 +277,67 @@ public abstract class BlockBehaviour {
         }
     }
 
+    /** @deprecated */
     @Nullable
     @Deprecated
     public MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
         return null;
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
         return true;
     }
 
+    /** @deprecated */
     @Deprecated
     public float getShadeBrightness(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return blockState.isCollisionShapeFullBlock(blockGetter, blockPos) ? 0.2F : 1.0F;
     }
 
+    /** @deprecated */
     @Deprecated
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
         return 0;
     }
 
+    /** @deprecated */
     @Deprecated
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return Shapes.block();
     }
 
+    /** @deprecated */
     @Deprecated
     public VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return this.hasCollision ? blockState.getShape(blockGetter, blockPos) : Shapes.empty();
     }
 
+    /** @deprecated */
     @Deprecated
     public boolean isCollisionShapeFullBlock(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return Block.isShapeFullBlock(blockState.getCollisionShape(blockGetter, blockPos));
     }
 
+    /** @deprecated */
     @Deprecated
     public VoxelShape getVisualShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return this.getCollisionShape(blockState, blockGetter, blockPos, collisionContext);
     }
 
+    /** @deprecated */
     @Deprecated
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         this.tick(blockState, serverLevel, blockPos, random);
     }
 
+    /** @deprecated */
     @Deprecated
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
     }
 
+    /** @deprecated */
     @Deprecated
     public float getDestroyProgress(BlockState blockState, Player player, BlockGetter blockGetter, BlockPos blockPos) {
         float f = blockState.getDestroySpeed(blockGetter, blockPos);
@@ -313,23 +349,28 @@ public abstract class BlockBehaviour {
         }
     }
 
+    /** @deprecated */
     @Deprecated
     public void spawnAfterBreak(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack) {
     }
 
+    /** @deprecated */
     @Deprecated
     public void attack(BlockState blockState, Level level, BlockPos blockPos, Player player) {
     }
 
+    /** @deprecated */
     @Deprecated
     public int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
         return 0;
     }
 
+    /** @deprecated */
     @Deprecated
     public void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity) {
     }
 
+    /** @deprecated */
     @Deprecated
     public int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
         return 0;
@@ -344,6 +385,7 @@ public abstract class BlockBehaviour {
         return this.drops;
     }
 
+    /** @deprecated */
     @Deprecated
     public void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
     }

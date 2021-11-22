@@ -24,6 +24,7 @@ public final class FluidTags {
         return HELPER.getAllTags();
     }
 
+    /** @deprecated */
     @Deprecated
     public static List<Tag<Fluid>> getStaticTags() {
         return KNOWN_TAGS;

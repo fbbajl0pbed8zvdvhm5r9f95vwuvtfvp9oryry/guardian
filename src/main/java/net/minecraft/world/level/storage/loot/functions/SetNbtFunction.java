@@ -29,6 +29,7 @@ public class SetNbtFunction extends LootItemConditionalFunction {
         return itemStack;
     }
 
+    /** @deprecated */
     @Deprecated
     public static LootItemConditionalFunction.Builder<?> setTag(CompoundTag compoundTag) {
         return simpleBuilder((lootItemConditions) -> {

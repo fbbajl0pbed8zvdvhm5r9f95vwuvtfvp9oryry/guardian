@@ -21,6 +21,7 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
         return StructurePiece.findCollisionPiece(this.pieces, boundingBox);
     }
 
+    /** @deprecated */
     @Deprecated
     public void offsetPiecesVertically(int i) {
         Iterator var2 = this.pieces.iterator();
@@ -32,6 +33,7 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
 
     }
 
+    /** @deprecated */
     @Deprecated
     public void moveBelowSeaLevel(int i, int j, Random random, int k) {
         int l = i - k;
@@ -45,6 +47,7 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
         this.offsetPiecesVertically(n);
     }
 
+    /** @deprecated */
     public void moveInsideHeights(Random random, int i, int j) {
         BoundingBox boundingBox = this.getBoundingBox();
         int k = j - i + 1 - boundingBox.getYSpan();

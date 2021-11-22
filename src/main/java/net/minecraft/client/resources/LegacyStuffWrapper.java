@@ -10,6 +10,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class LegacyStuffWrapper {
+    /** @deprecated */
     @Deprecated
     public static int[] getPixels(ResourceManager resourceManager, ResourceLocation resourceLocation) throws IOException {
         Resource resource = resourceManager.getResource(resourceLocation);

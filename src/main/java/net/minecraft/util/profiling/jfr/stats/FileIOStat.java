@@ -8,7 +8,7 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
-public record FileIOStat(Duration duration, String path, long bytes) {
+public record FileIOStat(Duration duration, @Nullable String path, long bytes) {
     public FileIOStat(Duration duration, @Nullable String string, long l) {
         this.duration = duration;
         this.path = string;

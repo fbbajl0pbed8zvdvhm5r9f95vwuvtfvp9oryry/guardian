@@ -164,7 +164,7 @@ public abstract class RegistryAccess {
         });
     }
 
-    public static record RegistryData<E>(ResourceKey<? extends Registry<E>> key, Codec<E> codec, Codec<E> networkCodec) {
+    public static record RegistryData<E>(ResourceKey<? extends Registry<E>> key, Codec<E> codec, @Nullable Codec<E> networkCodec) {
         public RegistryData(ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec, @Nullable Codec<E> codec2) {
             this.key = resourceKey;
             this.codec = codec;

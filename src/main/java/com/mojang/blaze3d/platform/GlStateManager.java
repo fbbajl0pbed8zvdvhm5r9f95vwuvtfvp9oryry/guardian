@@ -16,6 +16,7 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -24,27 +25,25 @@ import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL32C;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public class GlStateManager {
+    private static final boolean ON_LINUX;
     public static final int TEXTURE_COUNT = 12;
-    private static final BlendState BLEND = new BlendState();
-    private static final DepthState DEPTH = new DepthState();
-    private static final CullState CULL = new CullState();
-    private static final PolygonOffsetState POLY_OFFSET = new PolygonOffsetState();
-    private static final ColorLogicState COLOR_LOGIC = new ColorLogicState();
-    private static final StencilState STENCIL = new StencilState();
-    private static final ScissorState SCISSOR = new ScissorState();
+    private static final BlendState BLEND;
+    private static final DepthState DEPTH;
+    private static final CullState CULL;
+    private static final PolygonOffsetState POLY_OFFSET;
+    private static final ColorLogicState COLOR_LOGIC;
+    private static final StencilState STENCIL;
+    private static final ScissorState SCISSOR;
     private static int activeTexture;
-    private static final TextureState[] TEXTURES = (TextureState[])IntStream.range(0, 12).mapToObj((i) -> {
-        return new TextureState();
-    }).toArray((i) -> {
-        return new TextureState[i];
-    });
-    private static final ColorMask COLOR_MASK = new ColorMask();
+    private static final TextureState[] TEXTURES;
+    private static final ColorMask COLOR_MASK;
 
     public static void _disableScissorTest() {
         RenderSystem.assertOnRenderThreadOrInit();
@@ -338,6 +337,12 @@ public class GlStateManager {
 
     public static void _glDeleteBuffers(int i) {
         RenderSystem.assertOnRenderThread();
+        if (ON_LINUX) {
+            GL32C.glBindBuffer(34962, i);
+            GL32C.glBufferData(34962, 0L, 35048);
+            GL32C.glBindBuffer(34962, 0);
+        }
+
         GL15.glDeleteBuffers(i);
     }
 
@@ -761,6 +766,23 @@ public class GlStateManager {
     public static int _getInteger(int i) {
         RenderSystem.assertOnRenderThreadOrInit();
         return GL11.glGetInteger(i);
+    }
+
+    static {
+        ON_LINUX = Util.getPlatform() == Util.OS.LINUX;
+        BLEND = new BlendState();
+        DEPTH = new DepthState();
+        CULL = new CullState();
+        POLY_OFFSET = new PolygonOffsetState();
+        COLOR_LOGIC = new ColorLogicState();
+        STENCIL = new StencilState();
+        SCISSOR = new ScissorState();
+        TEXTURES = (TextureState[])IntStream.range(0, 12).mapToObj((i) -> {
+            return new TextureState();
+        }).toArray((i) -> {
+            return new TextureState[i];
+        });
+        COLOR_MASK = new ColorMask();
     }
 
     @Environment(EnvType.CLIENT)

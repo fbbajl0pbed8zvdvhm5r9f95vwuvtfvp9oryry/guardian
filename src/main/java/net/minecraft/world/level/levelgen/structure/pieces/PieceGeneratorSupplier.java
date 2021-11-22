@@ -30,7 +30,7 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
         };
     }
 
-    public static record Context<C>(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long seed, ChunkPos chunkPos, C config, LevelHeightAccessor heightAccessor, Predicate<Biome> validBiome, StructureManager structureManager, RegistryAccess registryAccess) {
+    public static record Context<C extends FeatureConfiguration>(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long seed, ChunkPos chunkPos, C config, LevelHeightAccessor heightAccessor, Predicate<Biome> validBiome, StructureManager structureManager, RegistryAccess registryAccess) {
         public Context(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, ChunkPos chunkPos, C featureConfiguration, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate, StructureManager structureManager, RegistryAccess registryAccess) {
             this.chunkGenerator = chunkGenerator;
             this.biomeSource = biomeSource;

@@ -56,7 +56,6 @@ public class BlendingData {
     protected static final double NO_VALUE = Double.MAX_VALUE;
     private final boolean oldNoise;
     private boolean hasCalculatedData;
-    private final boolean hasSavedHeights;
     private final double[] heights;
     private final transient double[][] densities;
     private final transient double[] floorDensities;
@@ -72,7 +71,6 @@ public class BlendingData {
         this.heights = (double[])optional.orElse((double[])Util.make(new double[CELL_COLUMN_COUNT], (ds) -> {
             Arrays.fill(ds, Double.MAX_VALUE);
         }));
-        this.hasSavedHeights = optional.isPresent();
         this.densities = new double[CELL_COLUMN_COUNT][];
         this.floorDensities = new double[CELL_HORIZONTAL_FLOOR_COUNT * CELL_HORIZONTAL_FLOOR_COUNT];
     }
@@ -119,40 +117,33 @@ public class BlendingData {
 
     private void calculateData(ChunkAccess chunkAccess, Set<Direction8> set) {
         if (!this.hasCalculatedData) {
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(0, AREA_WITH_OLD_GENERATION.getMinBuildHeight(), 0);
-
-            int m;
-            for(m = 0; m < this.floorDensities.length; ++m) {
-                mutableBlockPos.setX(Math.max(QuartPos.toBlock(this.getFloorX(m)), 15));
-                mutableBlockPos.setZ(Math.max(QuartPos.toBlock(this.getFloorZ(m)), 15));
-                this.floorDensities[m] = isGround(chunkAccess, mutableBlockPos) ? 1.0 : -1.0;
-            }
-
+            Arrays.fill(this.floorDensities, 1.0);
             if (set.contains(Direction8.NORTH) || set.contains(Direction8.WEST) || set.contains(Direction8.NORTH_WEST)) {
                 this.addValuesForColumn(getInsideIndex(0, 0), chunkAccess, 0, 0);
             }
 
+            int l;
             if (set.contains(Direction8.NORTH)) {
-                for(m = 1; m < QUARTS_PER_SECTION; ++m) {
-                    this.addValuesForColumn(getInsideIndex(m, 0), chunkAccess, 4 * m, 0);
+                for(l = 1; l < QUARTS_PER_SECTION; ++l) {
+                    this.addValuesForColumn(getInsideIndex(l, 0), chunkAccess, 4 * l, 0);
                 }
             }
 
             if (set.contains(Direction8.WEST)) {
-                for(m = 1; m < QUARTS_PER_SECTION; ++m) {
-                    this.addValuesForColumn(getInsideIndex(0, m), chunkAccess, 0, 4 * m);
+                for(l = 1; l < QUARTS_PER_SECTION; ++l) {
+                    this.addValuesForColumn(getInsideIndex(0, l), chunkAccess, 0, 4 * l);
                 }
             }
 
             if (set.contains(Direction8.EAST)) {
-                for(m = 1; m < QUARTS_PER_SECTION; ++m) {
-                    this.addValuesForColumn(getOutsideIndex(CELL_HORIZONTAL_MAX_INDEX_OUTSIDE, m), chunkAccess, 15, 4 * m);
+                for(l = 1; l < QUARTS_PER_SECTION; ++l) {
+                    this.addValuesForColumn(getOutsideIndex(CELL_HORIZONTAL_MAX_INDEX_OUTSIDE, l), chunkAccess, 15, 4 * l);
                 }
             }
 
             if (set.contains(Direction8.SOUTH)) {
-                for(m = 0; m < QUARTS_PER_SECTION; ++m) {
-                    this.addValuesForColumn(getOutsideIndex(m, CELL_HORIZONTAL_MAX_INDEX_OUTSIDE), chunkAccess, 4 * m, 15);
+                for(l = 0; l < QUARTS_PER_SECTION; ++l) {
+                    this.addValuesForColumn(getOutsideIndex(l, CELL_HORIZONTAL_MAX_INDEX_OUTSIDE), chunkAccess, 4 * l, 15);
                 }
             }
 
@@ -169,7 +160,7 @@ public class BlendingData {
     }
 
     private void addValuesForColumn(int i, ChunkAccess chunkAccess, int j, int k) {
-        if (!this.hasSavedHeights) {
+        if (this.heights[i] == Double.MAX_VALUE) {
             this.heights[i] = (double)getHeightAtXZ(chunkAccess, j, k);
         }
 
@@ -229,7 +220,7 @@ public class BlendingData {
         }
 
         m = Mth.intFloorDiv(k, 8);
-        if (m >= 1) {
+        if (m >= 1 && m < ds.length) {
             g = ((double)k + 0.5) % 8.0 / 8.0;
             h = (1.0 - g) / g;
             double n = Math.max(h, 1.0) * 0.25;

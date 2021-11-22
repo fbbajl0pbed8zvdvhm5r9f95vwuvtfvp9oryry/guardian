@@ -4,6 +4,7 @@ import com.google.common.base.Suppliers;
 import java.util.Objects;
 import java.util.function.Supplier;
 
+/** @deprecated */
 @Deprecated
 public class LazyLoadedValue<T> {
     private final Supplier<T> factory;

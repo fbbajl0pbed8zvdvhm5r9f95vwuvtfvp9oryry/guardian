@@ -108,6 +108,7 @@ public class BoundingBox {
         }
     }
 
+    /** @deprecated */
     @Deprecated
     public BoundingBox encapsulate(BoundingBox boundingBox) {
         this.minX = Math.min(this.minX, boundingBox.minX);
@@ -119,6 +120,7 @@ public class BoundingBox {
         return this;
     }
 
+    /** @deprecated */
     @Deprecated
     public BoundingBox encapsulate(BlockPos blockPos) {
         this.minX = Math.min(this.minX, blockPos.getX());
@@ -130,6 +132,7 @@ public class BoundingBox {
         return this;
     }
 
+    /** @deprecated */
     @Deprecated
     public BoundingBox move(int i, int j, int k) {
         this.minX += i;
@@ -141,6 +144,7 @@ public class BoundingBox {
         return this;
     }
 
+    /** @deprecated */
     @Deprecated
     public BoundingBox move(Vec3i vec3i) {
         return this.move(vec3i.getX(), vec3i.getY(), vec3i.getZ());

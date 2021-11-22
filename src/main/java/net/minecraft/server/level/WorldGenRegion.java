@@ -307,6 +307,7 @@ public class WorldGenRegion implements WorldGenLevel {
         return false;
     }
 
+    /** @deprecated */
     @Deprecated
     public ServerLevel getLevel() {
         return this.level;

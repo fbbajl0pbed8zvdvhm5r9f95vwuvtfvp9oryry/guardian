@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,41 +18,35 @@ public class EntityCollisionContext implements CollisionContext {
     private final boolean descending;
     private final double entityBottom;
     private final ItemStack heldItem;
-    private final ItemStack footItem;
     private final Predicate<Fluid> canStandOnFluid;
     @Nullable
     private final Entity entity;
 
-    protected EntityCollisionContext(boolean bl, double d, ItemStack itemStack, ItemStack itemStack2, Predicate<Fluid> predicate, @Nullable Entity entity) {
+    protected EntityCollisionContext(boolean bl, double d, ItemStack itemStack, Predicate<Fluid> predicate, @Nullable Entity entity) {
         this.descending = bl;
         this.entityBottom = d;
-        this.footItem = itemStack;
-        this.heldItem = itemStack2;
+        this.heldItem = itemStack;
         this.canStandOnFluid = predicate;
         this.entity = entity;
     }
 
+    /** @deprecated */
     @Deprecated
     protected EntityCollisionContext(Entity entity) {
         boolean var10001 = entity.isDescending();
         double var10002 = entity.getY();
-        ItemStack var10003 = entity instanceof LivingEntity ? ((LivingEntity)entity).getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY;
-        ItemStack var10004 = entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem() : ItemStack.EMPTY;
+        ItemStack var10003 = entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem() : ItemStack.EMPTY;
         Predicate var2;
-        if (entity instanceof LivingEntity var10005) {
+        if (entity instanceof LivingEntity var10004) {
             Objects.requireNonNull((LivingEntity)entity);
-            var2 = var10005::canStandOnFluid;
+            var2 = var10004::canStandOnFluid;
         } else {
             var2 = (fluid) -> {
                 return false;
             };
         }
 
-        this(var10001, var10002, var10003, var10004, var2, entity);
-    }
-
-    public boolean hasItemOnFeet(Item item) {
-        return this.footItem.is(item);
+        this(var10001, var10002, var10003, var2, entity);
     }
 
     public boolean isHoldingItem(Item item) {
@@ -78,7 +71,7 @@ public class EntityCollisionContext implements CollisionContext {
     }
 
     static {
-        EMPTY = new EntityCollisionContext(false, -1.7976931348623157E308, ItemStack.EMPTY, ItemStack.EMPTY, (fluid) -> {
+        EMPTY = new EntityCollisionContext(false, -1.7976931348623157E308, ItemStack.EMPTY, (fluid) -> {
             return false;
         }, (Entity)null) {
             public boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl) {

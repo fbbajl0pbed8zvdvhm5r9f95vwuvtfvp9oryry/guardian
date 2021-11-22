@@ -729,6 +729,7 @@ public class RenderSystem {
         blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
     }
 
+    /** @deprecated */
     @Deprecated
     public static void runAsFancy(Runnable runnable) {
         boolean bl = Minecraft.useShaderTransparency();

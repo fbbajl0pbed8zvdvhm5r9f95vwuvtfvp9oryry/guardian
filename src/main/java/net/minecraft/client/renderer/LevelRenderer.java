@@ -317,10 +317,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         if (u != v) {
                             Random random = new Random((long)(p * p * 3121 + p * 45238971 ^ o * o * 418711 + o * 13761));
                             mutableBlockPos.set(p, u, o);
-                            float x = biome.getTemperature(mutableBlockPos);
-                            float z;
-                            float db;
-                            if (x >= 0.15F) {
+                            float y;
+                            float cb;
+                            if (biome.warmEnoughToRain(mutableBlockPos)) {
                                 if (m != 0) {
                                     if (m >= 0) {
                                         tesselator.end();
@@ -331,18 +330,18 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                     bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
                                 }
 
-                                int y = this.ticks + p * p * 3121 + p * 45238971 + o * o * 418711 + o * 13761 & 31;
-                                z = -((float)y + f) / 32.0F * (3.0F + random.nextFloat());
-                                double ab = (double)p + 0.5 - d;
-                                double bb = (double)o + 0.5 - g;
-                                float cb = (float)Math.sqrt(ab * ab + bb * bb) / (float)l;
-                                db = ((1.0F - cb * cb) * 0.5F + 0.5F) * h;
+                                int x = this.ticks + p * p * 3121 + p * 45238971 + o * o * 418711 + o * 13761 & 31;
+                                y = -((float)x + f) / 32.0F * (3.0F + random.nextFloat());
+                                double z = (double)p + 0.5 - d;
+                                double ab = (double)o + 0.5 - g;
+                                float bb = (float)Math.sqrt(z * z + ab * ab) / (float)l;
+                                cb = ((1.0F - bb * bb) * 0.5F + 0.5F) * h;
                                 mutableBlockPos.set(p, w, o);
-                                int eb = getLightColor(level, mutableBlockPos);
-                                bufferBuilder.vertex((double)p - d - r + 0.5, (double)v - e, (double)o - g - s + 0.5).uv(0.0F, (float)u * 0.25F + z).color(1.0F, 1.0F, 1.0F, db).uv2(eb).endVertex();
-                                bufferBuilder.vertex((double)p - d + r + 0.5, (double)v - e, (double)o - g + s + 0.5).uv(1.0F, (float)u * 0.25F + z).color(1.0F, 1.0F, 1.0F, db).uv2(eb).endVertex();
-                                bufferBuilder.vertex((double)p - d + r + 0.5, (double)u - e, (double)o - g + s + 0.5).uv(1.0F, (float)v * 0.25F + z).color(1.0F, 1.0F, 1.0F, db).uv2(eb).endVertex();
-                                bufferBuilder.vertex((double)p - d - r + 0.5, (double)u - e, (double)o - g - s + 0.5).uv(0.0F, (float)v * 0.25F + z).color(1.0F, 1.0F, 1.0F, db).uv2(eb).endVertex();
+                                int db = getLightColor(level, mutableBlockPos);
+                                bufferBuilder.vertex((double)p - d - r + 0.5, (double)v - e, (double)o - g - s + 0.5).uv(0.0F, (float)u * 0.25F + y).color(1.0F, 1.0F, 1.0F, cb).uv2(db).endVertex();
+                                bufferBuilder.vertex((double)p - d + r + 0.5, (double)v - e, (double)o - g + s + 0.5).uv(1.0F, (float)u * 0.25F + y).color(1.0F, 1.0F, 1.0F, cb).uv2(db).endVertex();
+                                bufferBuilder.vertex((double)p - d + r + 0.5, (double)u - e, (double)o - g + s + 0.5).uv(1.0F, (float)v * 0.25F + y).color(1.0F, 1.0F, 1.0F, cb).uv2(db).endVertex();
+                                bufferBuilder.vertex((double)p - d - r + 0.5, (double)u - e, (double)o - g - s + 0.5).uv(0.0F, (float)v * 0.25F + y).color(1.0F, 1.0F, 1.0F, cb).uv2(db).endVertex();
                             } else {
                                 if (m != 1) {
                                     if (m >= 0) {
@@ -354,23 +353,23 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                     bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
                                 }
 
-                                float fb = -((float)(this.ticks & 511) + f) / 512.0F;
-                                z = (float)(random.nextDouble() + (double)n * 0.01 * (double)((float)random.nextGaussian()));
-                                float hb = (float)(random.nextDouble() + (double)(n * (float)random.nextGaussian()) * 0.001);
-                                double ib = (double)p + 0.5 - d;
-                                double jb = (double)o + 0.5 - g;
-                                db = (float)Math.sqrt(ib * ib + jb * jb) / (float)l;
-                                float lb = ((1.0F - db * db) * 0.3F + 0.5F) * h;
+                                float eb = -((float)(this.ticks & 511) + f) / 512.0F;
+                                y = (float)(random.nextDouble() + (double)n * 0.01 * (double)((float)random.nextGaussian()));
+                                float gb = (float)(random.nextDouble() + (double)(n * (float)random.nextGaussian()) * 0.001);
+                                double hb = (double)p + 0.5 - d;
+                                double ib = (double)o + 0.5 - g;
+                                cb = (float)Math.sqrt(hb * hb + ib * ib) / (float)l;
+                                float kb = ((1.0F - cb * cb) * 0.3F + 0.5F) * h;
                                 mutableBlockPos.set(p, w, o);
-                                int mb = getLightColor(level, mutableBlockPos);
-                                int nb = mb >> 16 & '\uffff';
-                                int ob = mb & '\uffff';
+                                int lb = getLightColor(level, mutableBlockPos);
+                                int mb = lb >> 16 & '\uffff';
+                                int nb = lb & '\uffff';
+                                int ob = (mb * 3 + 240) / 4;
                                 int pb = (nb * 3 + 240) / 4;
-                                int qb = (ob * 3 + 240) / 4;
-                                bufferBuilder.vertex((double)p - d - r + 0.5, (double)v - e, (double)o - g - s + 0.5).uv(0.0F + z, (float)u * 0.25F + fb + hb).color(1.0F, 1.0F, 1.0F, lb).uv2(qb, pb).endVertex();
-                                bufferBuilder.vertex((double)p - d + r + 0.5, (double)v - e, (double)o - g + s + 0.5).uv(1.0F + z, (float)u * 0.25F + fb + hb).color(1.0F, 1.0F, 1.0F, lb).uv2(qb, pb).endVertex();
-                                bufferBuilder.vertex((double)p - d + r + 0.5, (double)u - e, (double)o - g + s + 0.5).uv(1.0F + z, (float)v * 0.25F + fb + hb).color(1.0F, 1.0F, 1.0F, lb).uv2(qb, pb).endVertex();
-                                bufferBuilder.vertex((double)p - d - r + 0.5, (double)u - e, (double)o - g - s + 0.5).uv(0.0F + z, (float)v * 0.25F + fb + hb).color(1.0F, 1.0F, 1.0F, lb).uv2(qb, pb).endVertex();
+                                bufferBuilder.vertex((double)p - d - r + 0.5, (double)v - e, (double)o - g - s + 0.5).uv(0.0F + y, (float)u * 0.25F + eb + gb).color(1.0F, 1.0F, 1.0F, kb).uv2(pb, ob).endVertex();
+                                bufferBuilder.vertex((double)p - d + r + 0.5, (double)v - e, (double)o - g + s + 0.5).uv(1.0F + y, (float)u * 0.25F + eb + gb).color(1.0F, 1.0F, 1.0F, kb).uv2(pb, ob).endVertex();
+                                bufferBuilder.vertex((double)p - d + r + 0.5, (double)u - e, (double)o - g + s + 0.5).uv(1.0F + y, (float)v * 0.25F + eb + gb).color(1.0F, 1.0F, 1.0F, kb).uv2(pb, ob).endVertex();
+                                bufferBuilder.vertex((double)p - d - r + 0.5, (double)u - e, (double)o - g - s + 0.5).uv(0.0F + y, (float)v * 0.25F + eb + gb).color(1.0F, 1.0F, 1.0F, kb).uv2(pb, ob).endVertex();
                             }
                         }
                     }
@@ -401,7 +400,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 int l = random.nextInt(21) - 10;
                 BlockPos blockPos3 = levelReader.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos.offset(k, 0, l));
                 Biome biome = levelReader.getBiome(blockPos3);
-                if (blockPos3.getY() > levelReader.getMinBuildHeight() && blockPos3.getY() <= blockPos.getY() + 10 && blockPos3.getY() >= blockPos.getY() - 10 && biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.getTemperature(blockPos3) >= 0.15F) {
+                if (blockPos3.getY() > levelReader.getMinBuildHeight() && blockPos3.getY() <= blockPos.getY() + 10 && blockPos3.getY() >= blockPos.getY() - 10 && biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.warmEnoughToRain(blockPos3)) {
                     blockPos2 = blockPos3.below();
                     if (this.minecraft.options.particles == ParticleStatus.MINIMAL) {
                         break;

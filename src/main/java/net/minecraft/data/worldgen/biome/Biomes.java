@@ -5,8 +5,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 
 public abstract class Biomes {
+    /** @deprecated */
     @Deprecated
     public static final Biome THE_VOID;
+    /** @deprecated */
     @Deprecated
     public static final Biome PLAINS;
 

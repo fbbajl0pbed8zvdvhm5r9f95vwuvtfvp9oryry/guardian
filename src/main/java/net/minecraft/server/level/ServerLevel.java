@@ -428,7 +428,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
                 BlockState blockState = this.getBlockState(blockPos3);
                 Biome.Precipitation precipitation = this.getBiome(blockPos2).getPrecipitation();
-                if (precipitation == Biome.Precipitation.RAIN && biome.isColdEnoughToSnow(blockPos3)) {
+                if (precipitation == Biome.Precipitation.RAIN && biome.coldEnoughToSnow(blockPos3)) {
                     precipitation = Biome.Precipitation.SNOW;
                 }
 
@@ -1016,6 +1016,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         return (Entity)this.getEntities().get(i);
     }
 
+    /** @deprecated */
     @Deprecated
     @Nullable
     public Entity getEntityOrPart(int i) {
@@ -1212,8 +1213,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var12) {
-                    var22.addSuppressed(var12);
+                } catch (Throwable var16) {
+                    var22.addSuppressed(var16);
                 }
             }
 
@@ -1234,8 +1235,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var11) {
-                    var19.addSuppressed(var11);
+                } catch (Throwable var15) {
+                    var19.addSuppressed(var15);
                 }
             }
 
@@ -1255,8 +1256,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var16) {
-                    var18.addSuppressed(var16);
+                } catch (Throwable var12) {
+                    var18.addSuppressed(var12);
                 }
             }
 
@@ -1272,16 +1273,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var17) {
+        } catch (Throwable var20) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var15) {
-                    var17.addSuppressed(var15);
+                } catch (Throwable var13) {
+                    var20.addSuppressed(var13);
                 }
             }
 
-            throw var17;
+            throw var20;
         }
 
         if (writer4 != null) {
@@ -1293,16 +1294,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var20) {
+        } catch (Throwable var21) {
             if (writer5 != null) {
                 try {
                     writer5.close();
                 } catch (Throwable var14) {
-                    var20.addSuppressed(var14);
+                    var21.addSuppressed(var14);
                 }
             }
 
-            throw var20;
+            throw var21;
         }
 
         if (writer5 != null) {
@@ -1314,16 +1315,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var21) {
+        } catch (Throwable var17) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var13) {
-                    var21.addSuppressed(var13);
+                } catch (Throwable var11) {
+                    var17.addSuppressed(var11);
                 }
             }
 
-            throw var21;
+            throw var17;
         }
 
         if (writer6 != null) {
@@ -1461,7 +1462,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public void onStructureStartsAvailable(ChunkAccess chunkAccess) {
-        this.structureCheck.onStructureLoad(chunkAccess.getPos(), chunkAccess.getAllStarts());
+        this.server.execute(() -> {
+            this.structureCheck.onStructureLoad(chunkAccess.getPos(), chunkAccess.getAllStarts());
+        });
     }
 
     public void close() throws IOException {

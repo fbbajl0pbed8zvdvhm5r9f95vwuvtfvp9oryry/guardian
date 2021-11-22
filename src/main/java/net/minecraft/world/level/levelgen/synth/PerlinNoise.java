@@ -26,11 +26,13 @@ public class PerlinNoise {
     private final double lowestFreqValueFactor;
     private final double lowestFreqInputFactor;
 
+    /** @deprecated */
     @Deprecated
     public static PerlinNoise createLegacyForBlendedNoise(RandomSource randomSource, IntStream intStream) {
         return new PerlinNoise(randomSource, makeAmplitudes(new IntRBTreeSet((Collection)intStream.boxed().collect(ImmutableList.toImmutableList()))), false);
     }
 
+    /** @deprecated */
     @Deprecated
     public static PerlinNoise createLegacyForLegacyNormalNoise(RandomSource randomSource, int i, DoubleList doubleList) {
         return new PerlinNoise(randomSource, Pair.of(i, doubleList), false);
@@ -138,6 +140,7 @@ public class PerlinNoise {
         return this.getValue(d, e, f, 0.0, 0.0, false);
     }
 
+    /** @deprecated */
     @Deprecated
     public double getValue(double d, double e, double f, double g, double h, boolean bl) {
         double i = 0.0;
