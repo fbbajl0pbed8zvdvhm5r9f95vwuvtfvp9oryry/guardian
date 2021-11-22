@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.function.Function;
 
-public record Range<T>(T minInclusive, T maxInclusive) {
+public record Range<T extends Comparable<T>>(T minInclusive, T maxInclusive) {
     public static final Codec<Range<Integer>> CODEC = createCodec(Codec.INT);
 
     public Range {

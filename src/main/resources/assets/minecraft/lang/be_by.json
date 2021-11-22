@@ -2435,7 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Усталяванае абмежаванне па нанясенні шкоды за межамі свету: %s блокаў",
   "commands.worldborder.get": "Бягучая мяжа свету мае %s блокаў у шырыню",
   "commands.worldborder.set.failed.big": "Мяжа свету не можа быць больш за %s блокаў",
-  "commands.worldborder.set.failed.far": "Мяжа свету не можа быць далей чым %s блокаў",
+  "commands.worldborder.set.failed.far": "Мяжа свету не можа быць далей за %s блокаў",
   "commands.worldborder.set.failed.nochange": "Нічога не змянілася, шырыня мяжы свету ўжо мае такі памер",
   "commands.worldborder.set.failed.small": "Мяжа свету не можа быць менш за 1 блок ў шырыню",
   "commands.worldborder.set.grow": "Межы свету пашыраны на %s блокаў за %s секунд",

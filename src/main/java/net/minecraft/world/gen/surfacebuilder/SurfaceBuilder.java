@@ -258,45 +258,44 @@ public class SurfaceBuilder {
     }
 
     private void method_39104(int i, Biome biome, BlockColumn blockColumn, BlockPos.Mutable mutablePos, int x, int z, int surfaceY) {
-        float f = biome.getTemperature(mutablePos.set(x, 63, z));
         double d = 1.28;
         double e = Math.min(Math.abs(this.icebergSurfaceNoise.sample(x, 0.0, z) * 8.25), this.icebergPillarNoise.sample(x * 1.28, 0.0, z * 1.28) * 15.0);
         if (!(e <= 1.8)) {
-            double g = 1.17;
-            double h = 1.5;
-            double j = Math.abs(this.icebergPillarRoofNoise.sample(x * 1.17, 0.0, z * 1.17) * 1.5);
-            double k = Math.min(e * e * 1.2, Math.ceil(j * 40.0) + 14.0);
-            if (f > 0.1F) {
-                k -= 2.0;
+            double f = 1.17;
+            double g = 1.5;
+            double h = Math.abs(this.icebergPillarRoofNoise.sample(x * 1.17, 0.0, z * 1.17) * 1.5);
+            double j = Math.min(e * e * 1.2, Math.ceil(h * 40.0) + 14.0);
+            if (biome.method_39928(mutablePos.set(x, 63, z))) {
+                j -= 2.0;
             }
 
-            double l;
-            if (k > 2.0) {
-                l = this.seaLevel - k - 7.0;
-                k += this.seaLevel;
+            double k;
+            if (j > 2.0) {
+                k = this.seaLevel - j - 7.0;
+                j += this.seaLevel;
             } else {
+                j = 0.0;
                 k = 0.0;
-                l = 0.0;
             }
 
-            double n = k;
+            double m = j;
             AbstractRandom abstractRandom = this.randomDeriver.createRandom(x, 0, z);
-            int o = 2 + abstractRandom.nextInt(4);
-            int p = this.seaLevel + 18 + abstractRandom.nextInt(10);
-            int q = 0;
+            int n = 2 + abstractRandom.nextInt(4);
+            int o = this.seaLevel + 18 + abstractRandom.nextInt(10);
+            int p = 0;
 
-            for (int r = Math.max(surfaceY, (int)n + 1); r >= i; r--) {
-                if (blockColumn.getState(r).isAir() && r < (int)n && abstractRandom.nextDouble() > 0.01
-                    || blockColumn.getState(r).getMaterial() == Material.WATER
-                        && r > (int)l
-                        && r < this.seaLevel
-                        && l != 0.0
+            for (int q = Math.max(surfaceY, (int)m + 1); q >= i; q--) {
+                if (blockColumn.getState(q).isAir() && q < (int)m && abstractRandom.nextDouble() > 0.01
+                    || blockColumn.getState(q).getMaterial() == Material.WATER
+                        && q > (int)k
+                        && q < this.seaLevel
+                        && k != 0.0
                         && abstractRandom.nextDouble() > 0.15) {
-                    if (q <= o && r > p) {
-                        blockColumn.setState(r, SNOW_BLOCK);
-                        q++;
+                    if (p <= n && q > o) {
+                        blockColumn.setState(q, SNOW_BLOCK);
+                        p++;
                     } else {
-                        blockColumn.setState(r, PACKED_ICE);
+                        blockColumn.setState(q, PACKED_ICE);
                     }
                 }
             }

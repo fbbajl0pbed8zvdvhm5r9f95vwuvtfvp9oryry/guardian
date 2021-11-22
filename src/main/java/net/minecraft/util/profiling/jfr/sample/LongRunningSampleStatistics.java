@@ -7,7 +7,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.util.math.Quantiles;
 
-public record LongRunningSampleStatistics<T>(
+public record LongRunningSampleStatistics<T extends LongRunningSample>(
     T fastestSample, T slowestSample, @Nullable T secondSlowestSample, int count, Map<Integer, Double> quantiles, Duration totalDuration
 ) {
     public static <T extends LongRunningSample> LongRunningSampleStatistics<T> fromSamples(List<T> samples) {

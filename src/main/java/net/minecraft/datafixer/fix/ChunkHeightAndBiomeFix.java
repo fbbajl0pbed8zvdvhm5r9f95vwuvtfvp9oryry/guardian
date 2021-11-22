@@ -285,7 +285,7 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                 class_6740$class_6741 lvt8 = supplier.get();
                 if (lvt8 != null) {
                     BitSet bitSet = new BitSet(256);
-                    boolean bl4 = false;
+                    boolean bl4 = string.equals("noise");
 
                     for (int i = 0; i < 16; i++) {
                         for (int j = 0; j < 16; j++) {

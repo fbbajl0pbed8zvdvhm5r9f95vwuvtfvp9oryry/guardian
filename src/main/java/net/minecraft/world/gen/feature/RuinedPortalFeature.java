@@ -151,7 +151,7 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalFeatureCon
     }
 
     private static boolean isColdAt(BlockPos pos, Biome biome) {
-        return biome.getTemperature(pos) < 0.15F;
+        return biome.isCold(pos);
     }
 
     private static int getFloorHeight(

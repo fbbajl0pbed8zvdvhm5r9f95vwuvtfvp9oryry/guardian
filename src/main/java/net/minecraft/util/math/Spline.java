@@ -38,7 +38,7 @@ public interface Spline<C> extends ToFloatFunction<C> {
         Codec<Spline.class_6738<C>> codec3 = RecordCodecBuilder.create(
             instance -> instance.group(
                     codec.fieldOf("coordinate").forGetter(Spline.class_6738::coordinate),
-                    codec2.listOf()
+                    Codecs.nonEmptyList(codec2.listOf())
                         .fieldOf("points")
                         .forGetter(
                             record -> IntStream.range(0, record.locations.length)
@@ -141,7 +141,7 @@ public interface Spline<C> extends ToFloatFunction<C> {
     }
 
     @Debug
-    record class_6738<C>(ToFloatFunction<C> coordinate, float[] locations, List<Spline<C>> values, float[] derivatives) implements Spline {
+    record class_6738<C>(ToFloatFunction<C> coordinate, float[] locations, List<Spline<C>> values, float[] derivatives) implements Spline<C> {
         public class_6738(ToFloatFunction<C> coordinate, float[] locations, List<Spline<C>> values, float[] derivatives) {
             if (locations.length == values.size() && locations.length == derivatives.length) {
                 this.coordinate = coordinate;

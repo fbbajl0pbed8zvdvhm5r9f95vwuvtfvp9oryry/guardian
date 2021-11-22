@@ -27,7 +27,7 @@ public interface StructureGeneratorFactory<C extends FeatureConfig> {
         return context -> context.isBiomeValid(heightmapType);
     }
 
-    record Context<C>(
+    record Context<C extends FeatureConfig>(
         ChunkGenerator chunkGenerator,
         BiomeSource biomeSource,
         long seed,

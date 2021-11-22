@@ -15,7 +15,7 @@ import net.minecraft.world.gen.random.ChunkRandom;
 public interface StructurePiecesGenerator<C extends FeatureConfig> {
     void generatePieces(StructurePiecesCollector collector, StructurePiecesGenerator.Context<C> context);
 
-    record Context<C>(
+    record Context<C extends FeatureConfig>(
         C config, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, HeightLimitView world, ChunkRandom random, long seed
     ) {
     }

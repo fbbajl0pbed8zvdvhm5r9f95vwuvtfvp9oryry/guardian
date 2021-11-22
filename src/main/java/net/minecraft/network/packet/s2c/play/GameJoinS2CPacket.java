@@ -30,7 +30,7 @@ public record GameJoinS2CPacket(
     boolean showDeathScreen,
     boolean debugWorld,
     boolean flatWorld
-) implements Packet {
+) implements Packet<ClientPlayPacketListener> {
     public GameJoinS2CPacket(PacketByteBuf buf) {
         this(
             buf.readInt(),

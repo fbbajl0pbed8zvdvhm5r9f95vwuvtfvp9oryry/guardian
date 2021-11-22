@@ -285,7 +285,7 @@ public class Codecs {
         }
     }
 
-    record Lazy<A>(Supplier<Codec<A>> delegate) implements Codec {
+    record Lazy<A>(Supplier<Codec<A>> delegate) implements Codec<A> {
         Lazy {
             delegate = Suppliers.memoize(delegate::get);
         }
