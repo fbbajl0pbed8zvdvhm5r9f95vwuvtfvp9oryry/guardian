@@ -2435,6 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Әлем шекарасы зақым буфері қойылды: %s блок",
   "commands.worldborder.get": "Әлем шекарасының ені %s блок",
   "commands.worldborder.set.failed.big": "Әлем шекарасының ені %s блоктан аса алмайды",
+  "commands.worldborder.set.failed.far": "Әлем шекарасы %s блоктан алыс бола алмайды",
   "commands.worldborder.set.failed.nochange": "Ештеңе өзгермеді. Әлем шекарасының ені сол",
   "commands.worldborder.set.failed.small": "Әлем шекарасының ені 1 блоктан кіші бола алмайды",
   "commands.worldborder.set.grow": "%2$s секундтан кейін әлем шекарасы %1$s блокқа дейін кеңейеді",

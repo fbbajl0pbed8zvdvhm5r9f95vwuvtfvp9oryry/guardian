@@ -4101,7 +4101,7 @@
   "options.percent_add_value": "%s: +%%%s",
   "options.percent_value": "%s: %%%s",
   "options.pixel_value": "%s: %s piksel",
-  "options.prioritizeChunkUpdates": "Konum Oluşturucu",
+  "options.prioritizeChunkUpdates": "Yığın Oluşturucu",
   "options.prioritizeChunkUpdates.byPlayer": "Yarı Kısıtlama",
   "options.prioritizeChunkUpdates.byPlayer.tooltip": "Bir yığın içindeki bazı eylemler, yığını hemen yeniden derleyecektir. Buna blok yerleştirme ve yok etme dahildir.",
   "options.prioritizeChunkUpdates.nearby": "Tamamen Engelleme",

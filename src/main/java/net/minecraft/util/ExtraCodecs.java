@@ -256,7 +256,7 @@ public class ExtraCodecs {
         }
     }
 
-    record LazyInitializedCodec<A>(Supplier<Codec<A>> delegate) implements Codec {
+    record LazyInitializedCodec<A>(Supplier<Codec<A>> delegate) implements Codec<A> {
         LazyInitializedCodec {
             delegate = Suppliers.memoize(delegate::get);
         }

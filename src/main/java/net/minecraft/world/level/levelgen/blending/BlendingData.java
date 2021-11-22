@@ -68,7 +68,6 @@ public class BlendingData {
     protected static final double NO_VALUE = Double.MAX_VALUE;
     private final boolean oldNoise;
     private boolean hasCalculatedData;
-    private final boolean hasSavedHeights;
     private final double[] heights;
     private final transient double[][] densities;
     private final transient double[] floorDensities;
@@ -96,7 +95,6 @@ public class BlendingData {
     private BlendingData(boolean bl, Optional<double[]> optional) {
         this.oldNoise = bl;
         this.heights = optional.orElse(Util.make(new double[CELL_COLUMN_COUNT], ds -> Arrays.fill(ds, Double.MAX_VALUE)));
-        this.hasSavedHeights = optional.isPresent();
         this.densities = new double[CELL_COLUMN_COUNT][];
         this.floorDensities = new double[CELL_HORIZONTAL_FLOOR_COUNT * CELL_HORIZONTAL_FLOOR_COUNT];
     }
@@ -139,39 +137,32 @@ public class BlendingData {
 
     private void calculateData(ChunkAccess chunkAccess, Set<Direction8> set) {
         if (!this.hasCalculatedData) {
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(0, AREA_WITH_OLD_GENERATION.getMinBuildHeight(), 0);
-
-            for (int i = 0; i < this.floorDensities.length; i++) {
-                mutableBlockPos.setX(Math.max(QuartPos.toBlock(this.getFloorX(i)), 15));
-                mutableBlockPos.setZ(Math.max(QuartPos.toBlock(this.getFloorZ(i)), 15));
-                this.floorDensities[i] = isGround(chunkAccess, mutableBlockPos) ? 1.0 : -1.0;
-            }
-
+            Arrays.fill(this.floorDensities, 1.0);
             if (set.contains(Direction8.NORTH) || set.contains(Direction8.WEST) || set.contains(Direction8.NORTH_WEST)) {
                 this.addValuesForColumn(getInsideIndex(0, 0), chunkAccess, 0, 0);
             }
 
             if (set.contains(Direction8.NORTH)) {
-                for (int j = 1; j < QUARTS_PER_SECTION; j++) {
-                    this.addValuesForColumn(getInsideIndex(j, 0), chunkAccess, 4 * j, 0);
+                for (int i = 1; i < QUARTS_PER_SECTION; i++) {
+                    this.addValuesForColumn(getInsideIndex(i, 0), chunkAccess, 4 * i, 0);
                 }
             }
 
             if (set.contains(Direction8.WEST)) {
-                for (int k = 1; k < QUARTS_PER_SECTION; k++) {
-                    this.addValuesForColumn(getInsideIndex(0, k), chunkAccess, 0, 4 * k);
+                for (int j = 1; j < QUARTS_PER_SECTION; j++) {
+                    this.addValuesForColumn(getInsideIndex(0, j), chunkAccess, 0, 4 * j);
                 }
             }
 
             if (set.contains(Direction8.EAST)) {
-                for (int l = 1; l < QUARTS_PER_SECTION; l++) {
-                    this.addValuesForColumn(getOutsideIndex(CELL_HORIZONTAL_MAX_INDEX_OUTSIDE, l), chunkAccess, 15, 4 * l);
+                for (int k = 1; k < QUARTS_PER_SECTION; k++) {
+                    this.addValuesForColumn(getOutsideIndex(CELL_HORIZONTAL_MAX_INDEX_OUTSIDE, k), chunkAccess, 15, 4 * k);
                 }
             }
 
             if (set.contains(Direction8.SOUTH)) {
-                for (int m = 0; m < QUARTS_PER_SECTION; m++) {
-                    this.addValuesForColumn(getOutsideIndex(m, CELL_HORIZONTAL_MAX_INDEX_OUTSIDE), chunkAccess, 4 * m, 15);
+                for (int l = 0; l < QUARTS_PER_SECTION; l++) {
+                    this.addValuesForColumn(getOutsideIndex(l, CELL_HORIZONTAL_MAX_INDEX_OUTSIDE), chunkAccess, 4 * l, 15);
                 }
             }
 
@@ -188,7 +179,7 @@ public class BlendingData {
     }
 
     private void addValuesForColumn(int i, ChunkAccess chunkAccess, int j, int k) {
-        if (!this.hasSavedHeights) {
+        if (this.heights[i] == Double.MAX_VALUE) {
             this.heights[i] = getHeightAtXZ(chunkAccess, j, k);
         }
 
@@ -244,7 +235,7 @@ public class BlendingData {
         }
 
         int m = Mth.intFloorDiv(k, 8);
-        if (m >= 1) {
+        if (m >= 1 && m < ds.length) {
             double g = (k + 0.5) % 8.0 / 8.0;
             double h = (1.0 - g) / g;
             double n = Math.max(h, 1.0) * 0.25;
