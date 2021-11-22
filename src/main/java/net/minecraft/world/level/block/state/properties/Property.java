@@ -95,7 +95,7 @@ public abstract class Property<T extends Comparable<T>> {
         return dataResult.<S>map(comparable -> stateHolder.setValue(this, comparable)).setPartial(stateHolder);
     }
 
-    public record Value<T>(Property<T> property, T value) {
+    public record Value<T extends Comparable<T>>(Property<T> property, T value) {
         public Value {
             if (!property.getPossibleValues().contains(value)) {
                 throw new IllegalArgumentException("Value " + value + " does not belong to property " + property);

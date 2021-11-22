@@ -243,45 +243,44 @@ public class SurfaceSystem {
     }
 
     private void frozenOceanExtension(int i, Biome biome, BlockColumn blockColumn, BlockPos.MutableBlockPos mutableBlockPos, int j, int k, int l) {
-        float f = biome.getTemperature(mutableBlockPos.set(j, 63, k));
         double d = 1.28;
         double e = Math.min(Math.abs(this.icebergSurfaceNoise.getValue(j, 0.0, k) * 8.25), this.icebergPillarNoise.getValue(j * 1.28, 0.0, k * 1.28) * 15.0);
         if (!(e <= 1.8)) {
-            double g = 1.17;
-            double h = 1.5;
-            double m = Math.abs(this.icebergPillarRoofNoise.getValue(j * 1.17, 0.0, k * 1.17) * 1.5);
-            double n = Math.min(e * e * 1.2, Math.ceil(m * 40.0) + 14.0);
-            if (f > 0.1F) {
-                n -= 2.0;
+            double f = 1.17;
+            double g = 1.5;
+            double h = Math.abs(this.icebergPillarRoofNoise.getValue(j * 1.17, 0.0, k * 1.17) * 1.5);
+            double m = Math.min(e * e * 1.2, Math.ceil(h * 40.0) + 14.0);
+            if (biome.shouldMeltFrozenOceanIcebergSlightly(mutableBlockPos.set(j, 63, k))) {
+                m -= 2.0;
             }
 
-            double o;
-            if (n > 2.0) {
-                o = this.seaLevel - n - 7.0;
-                n += this.seaLevel;
+            double n;
+            if (m > 2.0) {
+                n = this.seaLevel - m - 7.0;
+                m += this.seaLevel;
             } else {
+                m = 0.0;
                 n = 0.0;
-                o = 0.0;
             }
 
-            double q = n;
+            double p = m;
             RandomSource randomSource = this.randomFactory.at(j, 0, k);
-            int r = 2 + randomSource.nextInt(4);
-            int s = this.seaLevel + 18 + randomSource.nextInt(10);
-            int t = 0;
+            int q = 2 + randomSource.nextInt(4);
+            int r = this.seaLevel + 18 + randomSource.nextInt(10);
+            int s = 0;
 
-            for (int u = Math.max(l, (int)q + 1); u >= i; u--) {
-                if (blockColumn.getBlock(u).isAir() && u < (int)q && randomSource.nextDouble() > 0.01
-                    || blockColumn.getBlock(u).getMaterial() == Material.WATER
-                        && u > (int)o
-                        && u < this.seaLevel
-                        && o != 0.0
+            for (int t = Math.max(l, (int)p + 1); t >= i; t--) {
+                if (blockColumn.getBlock(t).isAir() && t < (int)p && randomSource.nextDouble() > 0.01
+                    || blockColumn.getBlock(t).getMaterial() == Material.WATER
+                        && t > (int)n
+                        && t < this.seaLevel
+                        && n != 0.0
                         && randomSource.nextDouble() > 0.15) {
-                    if (t <= r && u > s) {
-                        blockColumn.setBlock(u, SNOW_BLOCK);
-                        t++;
+                    if (s <= q && t > r) {
+                        blockColumn.setBlock(t, SNOW_BLOCK);
+                        s++;
                     } else {
-                        blockColumn.setBlock(u, PACKED_ICE);
+                        blockColumn.setBlock(t, PACKED_ICE);
                     }
                 }
             }

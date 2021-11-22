@@ -28,7 +28,7 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
         return context -> context.validBiomeOnTop(types);
     }
 
-    record Context<C>(
+    record Context<C extends FeatureConfiguration>(
         ChunkGenerator chunkGenerator,
         BiomeSource biomeSource,
         long seed,

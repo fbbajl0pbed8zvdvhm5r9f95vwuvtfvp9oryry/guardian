@@ -3980,7 +3980,7 @@
   "options.audioDevice.default": "По умолчанію",
   "options.autoJump": "Автопрыжокъ",
   "options.autoSuggestCommands": "Совѣты къ приказамъ",
-  "options.autosaveIndicator": "Индикатор автосохраненія",
+  "options.autosaveIndicator": "Пок-ль сохраненія",
   "options.biomeBlendRadius": "Смѣсь біомовъ",
   "options.biomeBlendRadius.1": "Выкл. (очень быстро)",
   "options.biomeBlendRadius.11": "11×11 (отлично)",

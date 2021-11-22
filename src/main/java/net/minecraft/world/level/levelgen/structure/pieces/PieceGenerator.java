@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 public interface PieceGenerator<C extends FeatureConfiguration> {
     void generatePieces(StructurePiecesBuilder structurePiecesBuilder, PieceGenerator.Context<C> context);
 
-    record Context<C>(
+    record Context<C extends FeatureConfiguration>(
         C config,
         ChunkGenerator chunkGenerator,
         StructureManager structureManager,
