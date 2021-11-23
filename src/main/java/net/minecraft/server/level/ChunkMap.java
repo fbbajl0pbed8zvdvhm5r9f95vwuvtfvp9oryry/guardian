@@ -602,6 +602,9 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                     crashReportCategory.setDetail("Location", (Object)String.format("%d,%d", chunkPos.x, chunkPos.z));
                     crashReportCategory.setDetail("Position hash", (Object)ChunkPos.asLong(chunkPos.x, chunkPos.z));
                     crashReportCategory.setDetail("Generator", (Object)this.generator);
+                    this.mainThreadExecutor.execute(() -> {
+                        throw new ReportedException(crashReport);
+                    });
                     throw new ReportedException(crashReport);
                 }
             }, (chunkLoadingFailure) -> {

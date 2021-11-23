@@ -55,11 +55,11 @@ import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.StructureSettings;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
@@ -222,7 +222,7 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                 return structureFeaturex.step().ordinal();
             }));
             List<BiomeSource.StepFeatureData> list = this.biomeSource.featuresPerStep();
-            WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
+            WorldgenRandom worldgenRandom = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.seedUniquifier()));
             long l = worldgenRandom.setDecorationSeed(worldGenLevel.getSeed(), blockPos.getX(), blockPos.getZ());
             Set<Biome> set = new ObjectArraySet();
             if (this instanceof FlatLevelSource) {
@@ -272,8 +272,8 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                                 structureFeatureManager.startsForFeature(sectionPos, structureFeature).forEach((structureStart) -> {
                                     structureStart.placeInChunk(worldGenLevel, structureFeatureManager, this, worldgenRandom, getWritableArea(chunkAccess), chunkPos);
                                 });
-                            } catch (Exception var28) {
-                                CrashReport crashReport = CrashReport.forThrowable(var28, "Feature placement");
+                            } catch (Exception var29) {
+                                CrashReport crashReport = CrashReport.forThrowable(var29, "Feature placement");
                                 var10000 = crashReport.addCategory("Feature");
                                 Objects.requireNonNull(supplier);
                                 var10000.setDetail("Description", supplier::get);
@@ -304,33 +304,32 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                         BiomeSource.StepFeatureData stepFeatureData2 = (BiomeSource.StepFeatureData)list.get(k);
 
                         for(int o = 0; o < n; ++o) {
-                            PlacedFeature placedFeature = (PlacedFeature)stepFeatureData2.features().get(is[o]);
+                            int p = is[o];
+                            PlacedFeature placedFeature = (PlacedFeature)stepFeatureData2.features().get(p);
                             Supplier<String> supplier2 = () -> {
                                 Optional var10000 = registry.getResourceKey(placedFeature).map(Object::toString);
                                 Objects.requireNonNull(placedFeature);
                                 return (String)var10000.orElseGet(placedFeature::toString);
                             };
-                            worldgenRandom.setFeatureSeed(l, m, k);
+                            worldgenRandom.setFeatureSeed(l, p, k);
 
                             try {
                                 worldGenLevel.setCurrentlyGenerating(supplier2);
                                 placedFeature.placeWithBiomeCheck(worldGenLevel, this, worldgenRandom, blockPos);
-                            } catch (Exception var29) {
-                                CrashReport crashReport2 = CrashReport.forThrowable(var29, "Feature placement");
+                            } catch (Exception var30) {
+                                CrashReport crashReport2 = CrashReport.forThrowable(var30, "Feature placement");
                                 var10000 = crashReport2.addCategory("Feature");
                                 Objects.requireNonNull(supplier2);
                                 var10000.setDetail("Description", supplier2::get);
                                 throw new ReportedException(crashReport2);
                             }
-
-                            ++m;
                         }
                     }
                 }
 
                 worldGenLevel.setCurrentlyGenerating((Supplier)null);
-            } catch (Exception var30) {
-                CrashReport crashReport3 = CrashReport.forThrowable(var30, "Biome decoration");
+            } catch (Exception var31) {
+                CrashReport crashReport3 = CrashReport.forThrowable(var31, "Biome decoration");
                 crashReport3.addCategory("Generation").setDetail("CenterX", (Object)chunkPos.x).setDetail("CenterZ", (Object)chunkPos.z).setDetail("Seed", (Object)l);
                 throw new ReportedException(crashReport3);
             }

@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen;
 
 import com.google.common.annotations.VisibleForTesting;
 import java.util.concurrent.atomic.AtomicLong;
-import net.minecraft.util.DebugBuffer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ThreadingDetector;
 
@@ -28,7 +27,7 @@ public class LegacyRandomSource implements BitRandomSource {
 
     public void setSeed(long l) {
         if (!this.seed.compareAndSet(this.seed.get(), (l ^ 25214903917L) & 281474976710655L)) {
-            throw ThreadingDetector.makeThreadingException("LegacyRandomSource", (DebugBuffer)null);
+            throw ThreadingDetector.makeThreadingException("LegacyRandomSource", (Thread)null);
         } else {
             this.gaussianSource.reset();
         }
@@ -38,7 +37,7 @@ public class LegacyRandomSource implements BitRandomSource {
         long l = this.seed.get();
         long m = l * 25214903917L + 11L & 281474976710655L;
         if (!this.seed.compareAndSet(l, m)) {
-            throw ThreadingDetector.makeThreadingException("LegacyRandomSource", (DebugBuffer)null);
+            throw ThreadingDetector.makeThreadingException("LegacyRandomSource", (Thread)null);
         } else {
             return (int)(m >> 48 - i);
         }

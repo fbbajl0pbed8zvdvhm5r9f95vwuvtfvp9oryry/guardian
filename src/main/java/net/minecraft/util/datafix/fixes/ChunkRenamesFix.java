@@ -38,7 +38,9 @@ public class ChunkRenamesFix extends DataFix {
                 return renameField(typedx, "Starts", "starts");
             });
             typed3 = renameField(typed3, "Structures", "structures");
-            return typed3;
+            return typed3.update(DSL.remainderFinder(), (dynamic) -> {
+                return dynamic.remove("Level");
+            });
         });
     }
 

@@ -231,6 +231,10 @@ public class WorldGenSettings {
                 }))));
             case "debug_all_block_states":
                 return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, new DebugLevelSource(registry2)));
+            case "amplified":
+                return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, makeOverworld(registryAccess, l, NoiseGeneratorSettings.AMPLIFIED)));
+            case "largebiomes":
+                return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, makeOverworld(registryAccess, l, NoiseGeneratorSettings.LARGE_BIOMES)));
             default:
                 return new WorldGenSettings(l, bl, false, withOverworld((Registry)registry, (MappedRegistry)mappedRegistry, makeDefaultOverworld(registryAccess, l)));
         }

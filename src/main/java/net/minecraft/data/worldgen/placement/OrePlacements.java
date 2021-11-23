@@ -104,7 +104,7 @@ public class OrePlacements {
         ORE_ANCIENT_DEBRIS_SMALL = PlacementUtils.register("ore_debris_small", OreFeatures.ORE_ANCIENT_DEBRIS_SMALL.placed(InSquarePlacement.spread(), PlacementUtils.RANGE_8_8, BiomeFilter.biome()));
         ORE_COPPER = PlacementUtils.register("ore_copper", OreFeatures.ORE_COPPPER_SMALL.placed(commonOrePlacement(16, HeightRangePlacement.triangle(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(112)))));
         ORE_COPPER_LARGE = PlacementUtils.register("ore_copper_large", OreFeatures.ORE_COPPER_LARGE.placed(commonOrePlacement(16, HeightRangePlacement.triangle(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(112)))));
-        ORE_CLAY = PlacementUtils.register("ore_clay", OreFeatures.ORE_CLAY.placed(commonOrePlacement(38, PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT)));
+        ORE_CLAY = PlacementUtils.register("ore_clay", OreFeatures.ORE_CLAY.placed(commonOrePlacement(46, PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT)));
     }
 }
 

@@ -139,8 +139,8 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
             runnable.run();
         } catch (Exception var3) {
             LOGGER.fatal((String)"Error executing task on {}", (Object)this.name(), (Object)var3);
+            throw var3;
         }
-
     }
 
     public List<MetricSampler> profiledMetrics() {
