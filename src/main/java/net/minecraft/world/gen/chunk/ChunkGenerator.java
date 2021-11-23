@@ -57,9 +57,9 @@ import net.minecraft.world.gen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.gen.feature.ConfiguredStructureFeatures;
 import net.minecraft.world.gen.feature.PlacedFeature;
 import net.minecraft.world.gen.feature.StructureFeature;
-import net.minecraft.world.gen.random.AtomicSimpleRandom;
 import net.minecraft.world.gen.random.ChunkRandom;
 import net.minecraft.world.gen.random.RandomSeed;
+import net.minecraft.world.gen.random.Xoroshiro128PlusPlusRandom;
 
 /**
  * In charge of shaping, adding biome specific surface blocks, and carving chunks,
@@ -243,7 +243,7 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
                 .stream()
                 .collect(Collectors.groupingBy(structureFeature -> structureFeature.getGenerationStep().ordinal()));
             List<BiomeSource.class_6827> list = this.populationSource.method_38115();
-            ChunkRandom chunkRandom = new ChunkRandom(new AtomicSimpleRandom(RandomSeed.getSeed()));
+            ChunkRandom chunkRandom = new ChunkRandom(new Xoroshiro128PlusPlusRandom(RandomSeed.getSeed()));
             long l = chunkRandom.setPopulationSeed(world.getSeed(), blockPos.getX(), blockPos.getZ());
             Set<Biome> set = new ObjectArraySet<>();
             if (this instanceof FlatChunkGenerator) {
@@ -309,9 +309,10 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
                         BiomeSource.class_6827 record2 = list.get(k);
 
                         for (int o = 0; o < n; o++) {
-                            PlacedFeature placedFeature = record2.features().get(is[o]);
+                            int p = is[o];
+                            PlacedFeature placedFeature = record2.features().get(p);
                             Supplier<String> supplier2 = () -> registry.getKey(placedFeature).map(Object::toString).orElseGet(placedFeature::toString);
-                            chunkRandom.setDecoratorSeed(l, m, k);
+                            chunkRandom.setDecoratorSeed(l, p, k);
 
                             try {
                                 world.setCurrentlyGeneratingStructureName(supplier2);
@@ -321,8 +322,6 @@ public abstract class ChunkGenerator implements BiomeAccess.Storage {
                                 crashReport2.addElement("Feature").add("Description", supplier2::get);
                                 throw new CrashException(crashReport2);
                             }
-
-                            m++;
                         }
                     }
                 }

@@ -2435,7 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "La zona sicura fuori dal confine del mondo è stata impostata a %s blocchi",
   "commands.worldborder.get": "Al momento il confine del mondo è largo %s blocchi",
   "commands.worldborder.set.failed.big": "La larghezza del confine del mondo non può essere maggiore di %s blocchi",
-  "commands.worldborder.set.failed.far": "Il confine del mondo non può essere esteso per più di %s blocchi",
+  "commands.worldborder.set.failed.far": "Il confine del mondo non può essere distante più di %s blocchi",
   "commands.worldborder.set.failed.nochange": "Nessun cambiamento: il confine del mondo ha già questa larghezza",
   "commands.worldborder.set.failed.small": "La larghezza del confine del mondo non può essere minore di 1 blocco",
   "commands.worldborder.set.grow": "Il confine del mondo si sta espandendo per diventare largo %s blocchi in %s secondi",

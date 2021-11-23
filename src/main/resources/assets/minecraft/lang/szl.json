@@ -4102,7 +4102,7 @@
   "options.percent_value": "%s: %s%%",
   "options.pixel_value": "%s: %s piks.",
   "options.prioritizeChunkUpdates": "Kreator chunk.",
-  "options.prioritizeChunkUpdates.byPlayer": "Blok. połowicz.",
+  "options.prioritizeChunkUpdates.byPlayer": "Blok. części",
   "options.prioritizeChunkUpdates.byPlayer.tooltip": "Niektóre działania w obrębie chunku zrekompilują ten chunk natychmiast. Wlicza się w to stawianie i niszczenie bloków.",
   "options.prioritizeChunkUpdates.nearby": "Blok. całości",
   "options.prioritizeChunkUpdates.nearby.tooltip": "Pobliskie chunki są zawsze natychmiast kompilowane. Może to wpłynąć na wydajność gry, kiedy bloki są stawiane lub niszczone.",

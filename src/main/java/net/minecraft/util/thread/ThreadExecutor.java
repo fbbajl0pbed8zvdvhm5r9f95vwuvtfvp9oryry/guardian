@@ -137,6 +137,7 @@ public abstract class ThreadExecutor<R extends Runnable> implements SampleableEx
             task.run();
         } catch (Exception exception) {
             LOGGER.fatal("Error executing task on {}", this.getName(), exception);
+            throw exception;
         }
     }
 
