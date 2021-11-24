@@ -3967,7 +3967,7 @@
   "options.accessibility.text_background.everywhere": "Усюды",
   "options.accessibility.text_background_opacity": "Непразрыстасць фону",
   "options.accessibility.title": "Спецыяльныя магчымасці...",
-  "options.allowServerListing": "Адлюстраванне ў статыстыцы сервера",
+  "options.allowServerListing": "Паказваць у спісах",
   "options.allowServerListing.tooltip": "Серверы могуць паказваць анлайн-гульцоў, як частку свайго публічнага статусу.\nКалі гэты параметр адключаны, ваша імя не будзе адлюстроўвацца ў такіх спісах.",
   "options.ao": "Мяккае асвятленне",
   "options.ao.max": "Максімум",
