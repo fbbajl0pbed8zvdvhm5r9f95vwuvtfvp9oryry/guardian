@@ -47,5 +47,9 @@ public class GlobalPalette<T> implements Palette<T> {
     public int getSize() {
         return this.registry.size();
     }
+
+    public Palette<T> copy() {
+        return this;
+    }
 }
 

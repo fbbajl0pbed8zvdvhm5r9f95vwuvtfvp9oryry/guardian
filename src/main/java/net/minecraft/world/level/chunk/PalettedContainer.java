@@ -57,8 +57,13 @@ public class PalettedContainer<T> implements PaletteResize<T> {
     public PalettedContainer(IdMap<T> idMap, Strategy strategy, Configuration<T> configuration, BitStorage bitStorage, List<T> list) {
         this.registry = idMap;
         this.strategy = strategy;
-        Palette<T> palette = configuration.factory().create(configuration.bits(), idMap, this, list);
-        this.data = new Data(configuration, bitStorage, palette);
+        this.data = new Data(configuration, bitStorage, configuration.factory().create(configuration.bits(), idMap, this, list));
+    }
+
+    private PalettedContainer(IdMap<T> idMap, Strategy strategy, Data<T> data) {
+        this.registry = idMap;
+        this.strategy = strategy;
+        this.data = data;
     }
 
     public PalettedContainer(IdMap<T> idMap, T object, Strategy strategy) {
@@ -258,6 +263,10 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         return this.data.palette.maybeHas(predicate);
     }
 
+    public PalettedContainer<T> copy() {
+        return new PalettedContainer(this.registry, this.strategy, new Data(this.data.configuration(), this.data.storage().copy(), this.data.palette().copy()));
+    }
+
     public void count(CountConsumer<T> countConsumer) {
         Int2IntMap int2IntMap = new Int2IntOpenHashMap();
         this.data.storage.getAll((i) -> {
@@ -341,27 +350,6 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         }
     }
 
-    private static record Configuration<T>(Palette.Factory factory, int bits) {
-        Configuration(Palette.Factory factory, int i) {
-            this.factory = factory;
-            this.bits = i;
-        }
-
-        public Data<T> createData(IdMap<T> idMap, PaletteResize<T> paletteResize, int i) {
-            BitStorage bitStorage = this.bits == 0 ? new ZeroBitStorage(i) : new SimpleBitStorage(this.bits, i);
-            Palette<T> palette = this.factory.create(this.bits, idMap, paletteResize, List.of());
-            return new Data(this, (BitStorage)bitStorage, palette);
-        }
-
-        public Palette.Factory factory() {
-            return this.factory;
-        }
-
-        public int bits() {
-            return this.bits;
-        }
-    }
-
     private static record Data<T>(Configuration<T> configuration, BitStorage storage, Palette<T> palette) {
         Data(Configuration<T> configuration, BitStorage bitStorage, Palette<T> palette) {
             this.configuration = configuration;
@@ -397,6 +385,27 @@ public class PalettedContainer<T> implements PaletteResize<T> {
 
         public Palette<T> palette() {
             return this.palette;
+        }
+    }
+
+    private static record Configuration<T>(Palette.Factory factory, int bits) {
+        Configuration(Palette.Factory factory, int i) {
+            this.factory = factory;
+            this.bits = i;
+        }
+
+        public Data<T> createData(IdMap<T> idMap, PaletteResize<T> paletteResize, int i) {
+            BitStorage bitStorage = this.bits == 0 ? new ZeroBitStorage(i) : new SimpleBitStorage(this.bits, i);
+            Palette<T> palette = this.factory.create(this.bits, idMap, paletteResize, List.of());
+            return new Data(this, (BitStorage)bitStorage, palette);
+        }
+
+        public Palette.Factory factory() {
+            return this.factory;
+        }
+
+        public int bits() {
+            return this.bits;
         }
     }
 

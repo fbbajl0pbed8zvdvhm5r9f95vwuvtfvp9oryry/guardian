@@ -259,12 +259,7 @@ public class RealmsUploadScreen extends RealmsScreen {
             long l = this.worldId;
 
             try {
-                try {
-                    if (!UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
-                        this.status = new TranslatableComponent("mco.upload.close.failure");
-                        return;
-                    }
-
+                if (UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
                     UploadInfo uploadInfo = null;
 
                     for(int i = 0; i < 20; ++i) {
@@ -310,13 +305,13 @@ public class RealmsUploadScreen extends RealmsScreen {
                         long m = file.length();
                         Unit unit = Unit.getLargest(m);
                         Unit unit2 = Unit.getLargest(5368709120L);
-                        if (Unit.humanReadable(m, unit).equals(Unit.humanReadable(5368709120L, unit2)) && unit != Unit.B) {
-                            Unit unit3 = Unit.values()[unit.ordinal() - 1];
-                            this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit3), Unit.humanReadable(5368709120L, unit3)}));
+                        if (!Unit.humanReadable(m, unit).equals(Unit.humanReadable(5368709120L, unit2)) || unit == Unit.B) {
+                            this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit), Unit.humanReadable(5368709120L, unit2)}));
                             return;
                         }
 
-                        this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit), Unit.humanReadable(5368709120L, unit2)}));
+                        Unit unit3 = Unit.values()[unit.ordinal() - 1];
+                        this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit3), Unit.humanReadable(5368709120L, unit3)}));
                         return;
                     }
 
@@ -351,14 +346,18 @@ public class RealmsUploadScreen extends RealmsScreen {
                     }
 
                     return;
-                } catch (IOException var21) {
-                    this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var21.getMessage()}));
-                } catch (RealmsServiceException var22) {
-                    this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var22.toString()}));
-                } catch (InterruptedException var23) {
-                    LOGGER.error("Could not acquire upload lock");
                 }
 
+                this.status = new TranslatableComponent("mco.upload.close.failure");
+            } catch (IOException var21) {
+                this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var21.getMessage()}));
+                return;
+            } catch (RealmsServiceException var22) {
+                this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var22.toString()}));
+                return;
+            } catch (InterruptedException var23) {
+                LOGGER.error("Could not acquire upload lock");
+                return;
             } finally {
                 this.uploadFinished = true;
                 if (UPLOAD_LOCK.isHeldByCurrentThread()) {
@@ -371,10 +370,11 @@ public class RealmsUploadScreen extends RealmsScreen {
                         file.delete();
                     }
 
-                } else {
-                    return;
                 }
+
+                return;
             }
+
         })).start();
     }
 

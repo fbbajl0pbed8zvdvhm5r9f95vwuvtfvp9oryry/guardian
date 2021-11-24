@@ -42,6 +42,7 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<State> {
                 });
             });
             return completableFuture.thenApplyAsync((void_) -> {
+                LOGGER.debug("Finished reloading " + preparableReloadListener.getName());
                 return new State(preparableReloadListener.getName(), activeProfiler.getResults(), activeProfiler2.getResults(), atomicLong, atomicLong2);
             }, executor2);
         }, completableFuture);

@@ -168,6 +168,10 @@ public class SimpleBitStorage implements BitStorage {
 
     }
 
+    public BitStorage copy() {
+        return new SimpleBitStorage(this.bits, this.size, (long[])this.data.clone());
+    }
+
     public static class InitializationException extends RuntimeException {
         InitializationException(String string) {
             super(string);

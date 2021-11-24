@@ -326,6 +326,10 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     private class PhantomSweepAttackGoal extends PhantomMoveTargetGoal {
+        private static final int CAT_SEARCH_TICK_DELAY = 20;
+        private boolean isScaredOfCat;
+        private int catSearchTick;
+
         PhantomSweepAttackGoal() {
             super();
         }
@@ -340,14 +344,20 @@ public class Phantom extends FlyingMob implements Enemy {
                 return false;
             } else if (!livingEntity.isAlive()) {
                 return false;
-            } else if (livingEntity instanceof Player && (((Player)livingEntity).isSpectator() || ((Player)livingEntity).isCreative())) {
-                return false;
-            } else if (!this.canUse()) {
-                return false;
             } else {
-                if (Phantom.this.tickCount % 20 == Phantom.this.getId() % 2) {
-                    List<Cat> list = Phantom.this.level.getEntitiesOfClass(Cat.class, Phantom.this.getBoundingBox().inflate(16.0), EntitySelector.ENTITY_STILL_ALIVE);
-                    if (!list.isEmpty()) {
+                if (livingEntity instanceof Player) {
+                    Player player = (Player)livingEntity;
+                    if (livingEntity.isSpectator() || player.isCreative()) {
+                        return false;
+                    }
+                }
+
+                if (!this.canUse()) {
+                    return false;
+                } else {
+                    if (Phantom.this.tickCount > this.catSearchTick) {
+                        this.catSearchTick = Phantom.this.tickCount + 20;
+                        List<Cat> list = Phantom.this.level.getEntitiesOfClass(Cat.class, Phantom.this.getBoundingBox().inflate(16.0), EntitySelector.ENTITY_STILL_ALIVE);
                         Iterator var3 = list.iterator();
 
                         while(var3.hasNext()) {
@@ -355,11 +365,11 @@ public class Phantom extends FlyingMob implements Enemy {
                             cat.hiss();
                         }
 
-                        return false;
+                        this.isScaredOfCat = !list.isEmpty();
                     }
-                }
 
-                return true;
+                    return !this.isScaredOfCat;
+                }
             }
         }
 

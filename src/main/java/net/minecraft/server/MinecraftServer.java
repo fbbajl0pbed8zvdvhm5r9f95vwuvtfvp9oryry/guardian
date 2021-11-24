@@ -985,6 +985,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public SystemReport fillSystemReport(SystemReport systemReport) {
+        systemReport.setDetail("Server Running", () -> {
+            return Boolean.toString(this.running);
+        });
         if (this.playerList != null) {
             systemReport.setDetail("Player Count", () -> {
                 int var10000 = this.playerList.getPlayerCount();

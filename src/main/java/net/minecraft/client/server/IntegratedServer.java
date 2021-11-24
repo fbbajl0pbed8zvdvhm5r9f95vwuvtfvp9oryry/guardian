@@ -137,7 +137,9 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     public void onServerCrash(CrashReport crashReport) {
-        this.minecraft.delayCrash(crashReport);
+        this.minecraft.delayCrash(() -> {
+            return crashReport;
+        });
     }
 
     public SystemReport fillServerSystemReport(SystemReport systemReport) {

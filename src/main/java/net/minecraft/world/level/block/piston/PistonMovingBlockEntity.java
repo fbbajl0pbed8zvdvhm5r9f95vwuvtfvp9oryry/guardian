@@ -43,6 +43,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
 
     public PistonMovingBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.PISTON, blockPos, blockState);
+        this.movedState = Blocks.AIR.defaultBlockState();
     }
 
     public PistonMovingBlockEntity(BlockPos blockPos, BlockState blockState, BlockState blockState2, Direction direction, boolean bl, boolean bl2) {
@@ -283,7 +284,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
             } else {
                 level.removeBlockEntity(blockPos);
                 pistonMovingBlockEntity.setRemoved();
-                if (pistonMovingBlockEntity.movedState != null && level.getBlockState(blockPos).is(Blocks.MOVING_PISTON)) {
+                if (level.getBlockState(blockPos).is(Blocks.MOVING_PISTON)) {
                     BlockState blockState2 = Block.updateFromNeighbourShapes(pistonMovingBlockEntity.movedState, level, blockPos);
                     if (blockState2.isAir()) {
                         level.setBlock(blockPos, pistonMovingBlockEntity.movedState, 84);
@@ -332,7 +333,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
 
     public VoxelShape getCollisionShape(BlockGetter blockGetter, BlockPos blockPos) {
         VoxelShape voxelShape2;
-        if (!this.extending && this.isSourcePiston) {
+        if (!this.extending && this.isSourcePiston && this.movedState.getBlock() instanceof PistonBaseBlock) {
             voxelShape2 = ((BlockState)this.movedState.setValue(PistonBaseBlock.EXTENDED, true)).getCollisionShape(blockGetter, blockPos);
         } else {
             voxelShape2 = Shapes.empty();

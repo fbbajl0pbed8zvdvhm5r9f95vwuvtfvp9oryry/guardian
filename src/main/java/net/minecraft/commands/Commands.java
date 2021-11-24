@@ -217,7 +217,9 @@ public class Commands {
 
         commandSourceStack.getServer().getProfiler().push(string);
 
+        byte var19;
         try {
+            TextComponent var10000;
             byte var18;
             try {
                 int var4 = this.dispatcher.execute((StringReader)stringReader, commandSourceStack);
@@ -246,36 +248,38 @@ public class Commands {
                     mutableComponent.append((Component)(new TranslatableComponent("command.context.here")).withStyle(new ChatFormatting[]{ChatFormatting.RED, ChatFormatting.ITALIC}));
                     commandSourceStack.sendFailure(mutableComponent);
                 }
+
+                var18 = 0;
+                return var18;
             } catch (Exception var15) {
-                TextComponent var10000 = new TextComponent;
-                var10000.<init>(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
-                MutableComponent mutableComponent2 = var10000;
-                if (LOGGER.isDebugEnabled()) {
-                    LOGGER.error((String)"Command exception: {}", (Object)string, (Object)var15);
-                    StackTraceElement[] stackTraceElements = var15.getStackTrace();
-
-                    for(int j = 0; j < Math.min(stackTraceElements.length, 3); ++j) {
-                        mutableComponent2.append("\n\n").append(stackTraceElements[j].getMethodName()).append("\n ").append(stackTraceElements[j].getFileName()).append(":").append(String.valueOf(stackTraceElements[j].getLineNumber()));
-                    }
-                }
-
-                commandSourceStack.sendFailure((new TranslatableComponent("command.failed")).withStyle((style) -> {
-                    return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2));
-                }));
-                if (SharedConstants.IS_RUNNING_IN_IDE) {
-                    commandSourceStack.sendFailure(new TextComponent(Util.describeError(var15)));
-                    LOGGER.error((String)"'{}' threw an exception", (Object)string, (Object)var15);
-                }
-
-                byte var19 = 0;
-                return var19;
+                var10000 = new TextComponent;
             }
 
-            var18 = 0;
-            return var18;
+            var10000.<init>(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
+            MutableComponent mutableComponent2 = var10000;
+            if (LOGGER.isDebugEnabled()) {
+                LOGGER.error((String)"Command exception: {}", (Object)string, (Object)var15);
+                StackTraceElement[] stackTraceElements = var15.getStackTrace();
+
+                for(int j = 0; j < Math.min(stackTraceElements.length, 3); ++j) {
+                    mutableComponent2.append("\n\n").append(stackTraceElements[j].getMethodName()).append("\n ").append(stackTraceElements[j].getFileName()).append(":").append(String.valueOf(stackTraceElements[j].getLineNumber()));
+                }
+            }
+
+            commandSourceStack.sendFailure((new TranslatableComponent("command.failed")).withStyle((style) -> {
+                return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2));
+            }));
+            if (SharedConstants.IS_RUNNING_IN_IDE) {
+                commandSourceStack.sendFailure(new TextComponent(Util.describeError(var15)));
+                LOGGER.error((String)"'{}' threw an exception", (Object)string, (Object)var15);
+            }
+
+            var19 = 0;
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
         }
+
+        return var19;
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {
