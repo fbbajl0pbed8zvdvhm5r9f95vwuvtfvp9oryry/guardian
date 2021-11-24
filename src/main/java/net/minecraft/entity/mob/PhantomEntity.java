@@ -467,6 +467,10 @@ public class PhantomEntity extends FlyingEntity implements Monster {
     }
 
     class SwoopMovementGoal extends PhantomEntity.MovementGoal {
+        private static final int field_36305 = 20;
+        private boolean field_36306;
+        private int field_36307;
+
         @Override
         public boolean canStart() {
             return PhantomEntity.this.getTarget() != null && PhantomEntity.this.movementType == PhantomEntity.PhantomMovementType.SWOOP;
@@ -477,32 +481,28 @@ public class PhantomEntity extends FlyingEntity implements Monster {
             LivingEntity livingEntity = PhantomEntity.this.getTarget();
             if (livingEntity == null) {
                 return false;
-            }
-
-            if (!livingEntity.isAlive()) {
+            } else if (!livingEntity.isAlive()) {
                 return false;
-            }
-
-            if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator() && !((PlayerEntity)livingEntity).isCreative()) {
+            } else if (livingEntity instanceof PlayerEntity playerEntity && (livingEntity.isSpectator() || playerEntity.isCreative())) {
+                return false;
+            } else {
                 if (!this.canStart()) {
                     return false;
                 }
 
-                if (PhantomEntity.this.age % 20 == PhantomEntity.this.getId() % 2) {
+                if (PhantomEntity.this.age > this.field_36307) {
+                    this.field_36307 = PhantomEntity.this.age + 20;
                     List<CatEntity> list = PhantomEntity.this.world
                         .getEntitiesByClass(CatEntity.class, PhantomEntity.this.getBoundingBox().expand(16.0), EntityPredicates.VALID_ENTITY);
-                    if (!list.isEmpty()) {
-                        for (CatEntity catEntity : list) {
-                            catEntity.hiss();
-                        }
 
-                        return false;
+                    for (CatEntity catEntity : list) {
+                        catEntity.hiss();
                     }
+
+                    this.field_36306 = !list.isEmpty();
                 }
 
-                return true;
-            } else {
-                return false;
+                return !this.field_36306;
             }
         }
 

@@ -53,5 +53,7 @@ public interface PaletteStorage {
     void forEach(IntConsumer action);
 
     void method_39892(int[] is);
+
+    PaletteStorage copy();
 }
 

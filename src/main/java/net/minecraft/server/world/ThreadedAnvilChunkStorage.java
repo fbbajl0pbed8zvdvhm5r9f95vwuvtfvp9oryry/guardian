@@ -697,16 +697,20 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
     private boolean save(ChunkHolder chunkHolder) {
         if (!chunkHolder.isAccessible()) {
             return false;
+        } else {
+            Chunk chunk = chunkHolder.getSavingFuture().getNow(null);
+            if (chunk instanceof ReadOnlyChunk readOnlyChunk) {
+                boolean bl = this.save(readOnlyChunk.getWrappedChunk());
+                chunkHolder.updateAccessibleStatus();
+                return bl;
+            } else if (chunk instanceof WorldChunk) {
+                boolean bl2 = this.save(chunk);
+                chunkHolder.updateAccessibleStatus();
+                return bl2;
+            } else {
+                return false;
+            }
         }
-
-        Chunk chunk = chunkHolder.getSavingFuture().getNow(null);
-        if (!(chunk instanceof ReadOnlyChunk) && !(chunk instanceof WorldChunk)) {
-            return false;
-        }
-
-        boolean bl = this.save(chunk);
-        chunkHolder.updateAccessibleStatus();
-        return bl;
     }
 
     private boolean save(Chunk chunk) {
