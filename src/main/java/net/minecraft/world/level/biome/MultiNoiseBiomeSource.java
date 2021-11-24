@@ -22,6 +22,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.RegistryLookupCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.levelgen.NoiseSampler;
 import net.minecraft.world.level.levelgen.TerrainInfo;
@@ -30,14 +31,16 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 public class MultiNoiseBiomeSource extends BiomeSource {
     public static final MapCodec<MultiNoiseBiomeSource> DIRECT_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                RecordCodecBuilder.create(
-                        instancex -> instancex.group(
-                                Climate.ParameterPoint.CODEC.fieldOf("parameters").forGetter(Pair::getFirst),
-                                Biome.CODEC.fieldOf("biome").forGetter(Pair::getSecond)
+                ExtraCodecs.<Pair<Climate.ParameterPoint, T>>nonEmptyList(
+                        RecordCodecBuilder.create(
+                                instancex -> instancex.group(
+                                        Climate.ParameterPoint.CODEC.fieldOf("parameters").forGetter(Pair::getFirst),
+                                        Biome.CODEC.fieldOf("biome").forGetter(Pair::getSecond)
+                                    )
+                                    .apply(instancex, Pair::of)
                             )
-                            .apply(instancex, Pair::of)
+                            .listOf()
                     )
-                    .listOf()
                     .xmap(Climate.ParameterList::new, Climate.ParameterList::values)
                     .fieldOf("biomes")
                     .forGetter(multiNoiseBiomeSource -> multiNoiseBiomeSource.parameters)
