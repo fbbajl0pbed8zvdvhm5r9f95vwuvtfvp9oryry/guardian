@@ -4104,7 +4104,7 @@
   "options.prioritizeChunkUpdates": "Lohkojen rakennus",
   "options.prioritizeChunkUpdates.byPlayer.tooltip": "Jotkin toiminnot lohkon sisällä kokoavat lohkon välittömästi uudelleen. Tämä pitää sisällään kuutioiden asettamisen & rikkomisen.",
   "options.prioritizeChunkUpdates.nearby.tooltip": "Läheiset lohkot kootaan välittömästi. Tämä saattaa vaikuttaa pelin suorituskykyyn asetettaessa ja rikottaessa kuutioita.",
-  "options.prioritizeChunkUpdates.none": "Kierteinen",
+  "options.prioritizeChunkUpdates.none": "Säikeistetty",
   "options.prioritizeChunkUpdates.none.tooltip": "Läheiset lohkot kootaan rinnakkaisiin ketjuihin. Tämä saattaa johtaa hetkellisiin visuaalisiin aukkoihin rikottaessa kuutioita.",
   "options.rawMouseInput": "Raakasyöte",
   "options.realmsNotifications": "Realms-ilmoitukset",

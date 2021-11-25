@@ -7,6 +7,7 @@ import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.IntConsumer;
@@ -283,6 +284,14 @@ public class ChunkHolder {
         }
     }
 
+    protected void method_39967(String string, CompletableFuture<?> completableFuture) {
+        if (this.actionStack != null) {
+            this.actionStack.push(new ChunkHolder.MultithreadAction(Thread.currentThread(), completableFuture, string));
+        }
+
+        this.savingFuture = this.savingFuture.thenCombine((CompletionStage<? extends Object>)completableFuture, (chunk, object) -> (Chunk)chunk);
+    }
+
     private void combineSavingFuture(CompletableFuture<? extends Either<? extends Chunk, ChunkHolder.Unloaded>> then, String thenDesc) {
         if (this.actionStack != null) {
             this.actionStack.push(new ChunkHolder.MultithreadAction(Thread.currentThread(), then, thenDesc));
@@ -456,10 +465,10 @@ public class ChunkHolder {
 
     static final class MultithreadAction {
         private final Thread thread;
-        private final CompletableFuture<? extends Either<? extends Chunk, ChunkHolder.Unloaded>> action;
+        private final CompletableFuture<?> action;
         private final String actionDesc;
 
-        MultithreadAction(Thread thread, CompletableFuture<? extends Either<? extends Chunk, ChunkHolder.Unloaded>> action, String actionDesc) {
+        MultithreadAction(Thread thread, CompletableFuture<?> action, String actionDesc) {
             this.thread = thread;
             this.action = action;
             this.actionDesc = actionDesc;

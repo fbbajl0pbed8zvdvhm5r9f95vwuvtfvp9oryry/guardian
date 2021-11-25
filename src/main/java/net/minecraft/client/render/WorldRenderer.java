@@ -34,6 +34,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_6850;
 import net.minecraft.class_761$class_6600;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -2243,6 +2244,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
     private void updateChunks(Camera camera) {
         this.client.getProfiler().push("populate_chunks_to_compile");
+        class_6850 lvt2 = new class_6850();
         BlockPos blockPos = camera.getBlockPos();
         List<ChunkBuilder.BuiltChunk> list = Lists.newArrayList();
 
@@ -2260,7 +2262,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
                 if (bl) {
                     this.client.getProfiler().push("build_near_sync");
-                    this.chunkBuilder.rebuild(builtChunk);
+                    this.chunkBuilder.rebuild(builtChunk, lvt2);
                     builtChunk.cancelRebuild();
                     this.client.getProfiler().pop();
                 } else {
@@ -2274,7 +2276,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.client.getProfiler().swap("schedule_async_compile");
 
         for (ChunkBuilder.BuiltChunk builtChunk2 : list) {
-            builtChunk2.scheduleRebuild(this.chunkBuilder);
+            builtChunk2.scheduleRebuild(this.chunkBuilder, lvt2);
             builtChunk2.cancelRebuild();
         }
 
