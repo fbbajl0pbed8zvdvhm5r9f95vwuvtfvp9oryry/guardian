@@ -5128,7 +5128,7 @@
   "title.oldgl.deprecation.line2": "برا بازی کردن در آینده نیازمند OpenGL 3.2 خواهید بود!",
   "title.oldgl.eol.line1": "کارت گرافیک قدیمی شناسایی شد; این باعث می شود است شما را منع كند از",
   "title.oldgl.eol.line2": "بازی در بروزرسانی های آینده نیازمند OpenGL 2.0 خواهد بود!",
-  "title.singleplayer": "یک نفره",
+  "title.singleplayer": "يک نفره",
   "translation.test.args": "%s %s",
   "translation.test.complex": "پیشوند، %s%2$s دوباره %s و %1$s در نهایت %s و همچنین %1$s دوباره!",
   "translation.test.escape": "%%s %%%s %%%%s %%%%%s",

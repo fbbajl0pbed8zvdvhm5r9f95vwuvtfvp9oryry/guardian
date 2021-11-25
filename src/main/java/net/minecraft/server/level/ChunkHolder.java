@@ -7,6 +7,7 @@ import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.IntConsumer;
@@ -274,6 +275,15 @@ public class ChunkHolder {
         }
     }
 
+    protected void addSaveDependency(String string, CompletableFuture<?> completableFuture) {
+        if (this.chunkToSaveHistory != null) {
+            this.chunkToSaveHistory.push(new ChunkHolder.ChunkSaveDebug(Thread.currentThread(), completableFuture, string));
+        }
+
+        this.chunkToSave = this.chunkToSave
+            .thenCombine((CompletionStage<? extends Object>)completableFuture, (chunkAccess, object) -> (ChunkAccess)chunkAccess);
+    }
+
     private void updateChunkToSave(CompletableFuture<? extends Either<? extends ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture, String string) {
         if (this.chunkToSaveHistory != null) {
             this.chunkToSaveHistory.push(new ChunkHolder.ChunkSaveDebug(Thread.currentThread(), completableFuture, string));
@@ -441,12 +451,10 @@ public class ChunkHolder {
 
     static final class ChunkSaveDebug {
         private final Thread thread;
-        private final CompletableFuture<? extends Either<? extends ChunkAccess, ChunkHolder.ChunkLoadingFailure>> future;
+        private final CompletableFuture<?> future;
         private final String source;
 
-        ChunkSaveDebug(
-            Thread thread, CompletableFuture<? extends Either<? extends ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture, String string
-        ) {
+        ChunkSaveDebug(Thread thread, CompletableFuture<?> completableFuture, String string) {
             this.thread = thread;
             this.future = completableFuture;
             this.source = string;
