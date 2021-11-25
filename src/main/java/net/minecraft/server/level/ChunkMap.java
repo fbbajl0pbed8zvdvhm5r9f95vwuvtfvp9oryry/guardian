@@ -24,6 +24,7 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.io.IOException;
 import java.io.Writer;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Iterator;
 import java.util.List;
@@ -289,7 +290,8 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     private CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> getChunkRangeFuture(ChunkPos chunkPos, int i, IntFunction<ChunkStatus> intFunction) {
-        List<CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> list = Lists.newArrayList();
+        List<CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> list = new ArrayList();
+        List<ChunkHolder> list2 = new ArrayList();
         int j = chunkPos.x;
         int k = chunkPos.z;
 
@@ -309,12 +311,13 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
                 ChunkStatus chunkStatus = (ChunkStatus)intFunction.apply(n);
                 CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = chunkHolder.getOrScheduleFuture(chunkStatus, this);
+                list2.add(chunkHolder);
                 list.add(completableFuture);
             }
         }
 
         CompletableFuture<List<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> completableFuture2 = Util.sequence(list);
-        return completableFuture2.thenApply((listx) -> {
+        CompletableFuture<Either<List<ChunkAccess>, ChunkHolder.ChunkLoadingFailure>> completableFuture3 = completableFuture2.thenApply((listx) -> {
             List<ChunkAccess> list2 = Lists.newArrayList();
             final int l = 0;
 
@@ -335,6 +338,14 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
             return Either.left(list2);
         });
+        Iterator var17 = list2.iterator();
+
+        while(var17.hasNext()) {
+            ChunkHolder chunkHolder2 = (ChunkHolder)var17.next();
+            chunkHolder2.addSaveDependency("getChunkRangeFuture " + chunkPos + " " + i, completableFuture3);
+        }
+
+        return completableFuture3;
     }
 
     public CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> prepareEntityTickingChunk(ChunkPos chunkPos) {

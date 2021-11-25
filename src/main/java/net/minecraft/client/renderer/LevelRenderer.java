@@ -67,6 +67,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
+import net.minecraft.client.renderer.chunk.RenderRegionCache;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -2153,24 +2154,25 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     private void compileChunks(Camera camera) {
         this.minecraft.getProfiler().push("populate_chunks_to_compile");
+        RenderRegionCache renderRegionCache = new RenderRegionCache();
         BlockPos blockPos = camera.getBlockPosition();
         List<ChunkRenderDispatcher.RenderChunk> list = Lists.newArrayList();
-        ObjectListIterator var4 = this.renderChunksInFrustum.iterator();
+        ObjectListIterator var5 = this.renderChunksInFrustum.iterator();
 
         while(true) {
             ChunkRenderDispatcher.RenderChunk renderChunk;
             ChunkPos chunkPos;
             do {
                 do {
-                    if (!var4.hasNext()) {
+                    if (!var5.hasNext()) {
                         this.minecraft.getProfiler().popPush("upload");
                         this.chunkRenderDispatcher.uploadAllPendingUploads();
                         this.minecraft.getProfiler().popPush("schedule_async_compile");
-                        Iterator var10 = list.iterator();
+                        Iterator var11 = list.iterator();
 
-                        while(var10.hasNext()) {
-                            ChunkRenderDispatcher.RenderChunk renderChunk2 = (ChunkRenderDispatcher.RenderChunk)var10.next();
-                            renderChunk2.rebuildChunkAsync(this.chunkRenderDispatcher);
+                        while(var11.hasNext()) {
+                            ChunkRenderDispatcher.RenderChunk renderChunk2 = (ChunkRenderDispatcher.RenderChunk)var11.next();
+                            renderChunk2.rebuildChunkAsync(this.chunkRenderDispatcher, renderRegionCache);
                             renderChunk2.setNotDirty();
                         }
 
@@ -2178,7 +2180,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         return;
                     }
 
-                    RenderChunkInfo renderChunkInfo = (RenderChunkInfo)var4.next();
+                    RenderChunkInfo renderChunkInfo = (RenderChunkInfo)var5.next();
                     renderChunk = renderChunkInfo.chunk;
                     chunkPos = new ChunkPos(renderChunk.getOrigin());
                 } while(!renderChunk.isDirty());
@@ -2196,7 +2198,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
             if (bl) {
                 this.minecraft.getProfiler().push("build_near_sync");
-                this.chunkRenderDispatcher.rebuildChunkSync(renderChunk);
+                this.chunkRenderDispatcher.rebuildChunkSync(renderChunk, renderRegionCache);
                 renderChunk.setNotDirty();
                 this.minecraft.getProfiler().pop();
             } else {

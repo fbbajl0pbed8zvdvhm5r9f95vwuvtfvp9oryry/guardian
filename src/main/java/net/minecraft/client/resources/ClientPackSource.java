@@ -54,7 +54,7 @@ public class ClientPackSource implements RepositorySource {
     private static final PackMetadataSection BUILT_IN;
     private static final Logger LOGGER;
     private static final Pattern SHA1;
-    private static final int MAX_WEB_FILESIZE = 104857600;
+    private static final int MAX_PACK_SIZE_BYTES = 262144000;
     private static final int MAX_KEPT_PACKS = 10;
     private static final String VANILLA_ID = "vanilla";
     private static final String SERVER_ID = "server";
@@ -130,7 +130,7 @@ public class ClientPackSource implements RepositorySource {
                 minecraft.executeBlocking(() -> {
                     minecraft.setScreen(progressScreen);
                 });
-                completableFuture2 = HttpUtil.downloadTo(file, string, map, 104857600, progressScreen, minecraft.getProxy());
+                completableFuture2 = HttpUtil.downloadTo(file, string, map, 262144000, progressScreen, minecraft.getProxy());
             }
 
             this.currentDownload = completableFuture2.thenCompose((object) -> {
