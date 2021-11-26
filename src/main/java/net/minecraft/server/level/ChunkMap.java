@@ -717,20 +717,16 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     private boolean saveChunkIfNeeded(ChunkHolder chunkHolder) {
         if (!chunkHolder.wasAccessibleSinceLastSave()) {
             return false;
-        } else {
-            ChunkAccess chunkAccess = chunkHolder.getChunkToSave().getNow(null);
-            if (chunkAccess instanceof ImposterProtoChunk imposterProtoChunk) {
-                boolean bl = this.save(imposterProtoChunk.getWrapped());
-                chunkHolder.refreshAccessibility();
-                return bl;
-            } else if (chunkAccess instanceof LevelChunk) {
-                boolean bl2 = this.save(chunkAccess);
-                chunkHolder.refreshAccessibility();
-                return bl2;
-            } else {
-                return false;
-            }
         }
+
+        ChunkAccess chunkAccess = chunkHolder.getChunkToSave().getNow(null);
+        if (!(chunkAccess instanceof ImposterProtoChunk) && !(chunkAccess instanceof LevelChunk)) {
+            return false;
+        }
+
+        boolean bl = this.save(chunkAccess);
+        chunkHolder.refreshAccessibility();
+        return bl;
     }
 
     private boolean save(ChunkAccess chunkAccess) {
