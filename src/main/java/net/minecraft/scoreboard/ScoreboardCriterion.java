@@ -111,7 +111,7 @@ public class ScoreboardCriterion {
             ? Optional.empty()
             : Registry.STAT_TYPE
                 .getOrEmpty(Identifier.splitOn(name.substring(0, i), '.'))
-                .flatMap(statType -> getOrCreateStatCriterion((StatType<?>)statType, Identifier.splitOn(name.substring(i + 1), '.')));
+                .flatMap(type -> getOrCreateStatCriterion((StatType<?>)type, Identifier.splitOn(name.substring(i + 1), '.')));
     }
 
     private static <T> Optional<ScoreboardCriterion> getOrCreateStatCriterion(StatType<T> statType, Identifier id) {
