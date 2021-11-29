@@ -2435,7 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Sat verdengrænse skade bufferen til %s blokke",
   "commands.worldborder.get": "Verdengrænsen er i øjeblikket %s blokke bred",
   "commands.worldborder.set.failed.big": "Verdensgrænsen kan ikke være større end %s blokke bred",
-  "commands.worldborder.set.failed.far": "Verdensgrænsen kan ikke være længere væk end %s blokke",
+  "commands.worldborder.set.failed.far": "Verdensgrænsen kan ikke være større end %s blokke",
   "commands.worldborder.set.failed.nochange": "Intet forandres, verdengrænse er allerede den størrelse",
   "commands.worldborder.set.failed.small": "Verdensgrænsen kan ikke være mindre end 1 blok bred",
   "commands.worldborder.set.grow": "Forstørrer verdengrænsen til %s blokke bred over %s sekunder",
