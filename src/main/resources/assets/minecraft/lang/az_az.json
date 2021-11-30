@@ -2417,6 +2417,7 @@
   "commands.worldborder.damage.buffer.success": "Dünya sərhədlərinə zərər tamponu %s bloklarına təyin edin",
   "commands.worldborder.get": "Dünya sərhədi bu anda %s blok genişliyində",
   "commands.worldborder.set.failed.big": "Dünya sərhədi %s blok genişliyindən böyük ola bilməz",
+  "commands.worldborder.set.failed.far": "Dünya sərhədi %s blok genişliyindən böyük ola bilməz",
   "commands.worldborder.set.failed.nochange": "Heçnə dəyişmədi. Dünya sərhədi artıq oradadır",
   "commands.worldborder.set.grow": "Dünya sərhədi %s saniyədən çox %s bloka qədər böyüdü",
   "commands.worldborder.set.immediate": "Dünya sərhədini %s bloklar səviyyəsinə təyin edin",
