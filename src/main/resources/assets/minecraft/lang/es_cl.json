@@ -3967,7 +3967,7 @@
   "options.accessibility.text_background.everywhere": "Siempre",
   "options.accessibility.text_background_opacity": "Opacidad del fondo",
   "options.accessibility.title": "Accesibilidad...",
-  "options.allowServerListing": "Permitir listado de servers",
+  "options.allowServerListing": "Listado de servers",
   "options.allowServerListing.tooltip": "Los servers pueden mostrar usuarios conectados como parte de su estado público.\nAl desactivar esta opción, tu nombre no se mostrará en dichas listas.",
   "options.ao": "Iluminación suave",
   "options.ao.max": "Máxima",
