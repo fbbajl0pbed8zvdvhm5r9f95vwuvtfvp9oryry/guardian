@@ -239,7 +239,8 @@ public class FogRenderer {
                 h = 0.0F;
                 i = f;
             } else {
-                h = f * 0.75F;
+                float bb = Mth.clamp(f / 10.0F, 4.0F, 64.0F);
+                h = f - bb;
                 i = f;
             }
 
