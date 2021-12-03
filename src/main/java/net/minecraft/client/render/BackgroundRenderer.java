@@ -235,7 +235,8 @@ public class BackgroundRenderer {
                 g = 0.0F;
                 h = viewDistance;
             } else {
-                g = viewDistance * 0.75F;
+                float ab = MathHelper.clamp(viewDistance / 10.0F, 4.0F, 64.0F);
+                g = viewDistance - ab;
                 h = viewDistance;
             }
 

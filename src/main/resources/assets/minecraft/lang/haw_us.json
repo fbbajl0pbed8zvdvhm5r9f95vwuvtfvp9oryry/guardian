@@ -2093,6 +2093,7 @@
   "commands.scoreboard.players.list.empty": "ʻAʻohe mea nānā ʻia",
   "commands.scoreboard.players.list.entity.entry": "%s: %s",
   "commands.seed.success": "Ua kohoʻia:%s",
+  "commands.setidletimeout.success": "ʻO %s mau minuke ka manawa hoʻomaha hoʻokani pila",
   "commands.setworldspawn.success": "Hoʻohui i ka helu honuaʻāpana %s, %s, %s [%s]",
   "commands.spawnpoint.success.single": "E hoʻonoho i ka kiko spawn i %s, %s, %s [%s] i %s no %s",
   "commands.spectate.not_spectator": "%s ʻaʻole ia ma ke ʻano mākaʻikaʻi\n",

@@ -2239,7 +2239,7 @@
   "commands.list.nameAndId": "%s (%s)",
   "commands.list.players": "Şu anda %2$s oyuncudan %1$s'i çevrimiçi: %3$s",
   "commands.locate.failed": "Yakınlarda bu yapıdan bulunamadı",
-  "commands.locate.success": "En yakın %s; %s'de (%s blok uzaklıkta)",
+  "commands.locate.success": "En yakın %s; %s'de (%s blok mesafede)",
   "commands.locatebiome.invalid": "\"%s\" türünde biyom yok",
   "commands.locatebiome.notFound": "Desteklenen uzaklık içinde \"%s\" Biyomundan bulunamadı",
   "commands.locatebiome.success": "En yakın %s; %s'de (%s blok uzaklıkta)",
