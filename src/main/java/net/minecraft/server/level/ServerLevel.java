@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -171,6 +172,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final LevelTicks<Block> blockTicks;
     private final LevelTicks<Fluid> fluidTicks;
     final Set<Mob> navigatingMobs;
+    volatile boolean isUpdatingNavigations;
     protected final Raids raids;
     private final ObjectLinkedOpenHashSet<BlockEventData> blockEvents;
     private final List<BlockEventData> blockEventsToReschedule;
@@ -878,20 +880,31 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public void sendBlockUpdated(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
-        this.getChunkSource().blockChanged(blockPos);
-        VoxelShape voxelShape = blockState.getCollisionShape(this, blockPos);
-        VoxelShape voxelShape2 = blockState2.getCollisionShape(this, blockPos);
-        if (Shapes.joinIsNotEmpty(voxelShape, voxelShape2, BooleanOp.NOT_SAME)) {
-            Iterator var7 = this.navigatingMobs.iterator();
+        if (this.isUpdatingNavigations) {
+            String string = "recursive call to sendBlockUpdated";
+            throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("recursive call to sendBlockUpdated"));
+        } else {
+            this.getChunkSource().blockChanged(blockPos);
+            VoxelShape voxelShape = blockState.getCollisionShape(this, blockPos);
+            VoxelShape voxelShape2 = blockState2.getCollisionShape(this, blockPos);
+            if (Shapes.joinIsNotEmpty(voxelShape, voxelShape2, BooleanOp.NOT_SAME)) {
+                this.isUpdatingNavigations = true;
 
-            while(var7.hasNext()) {
-                Mob mob = (Mob)var7.next();
-                PathNavigation pathNavigation = mob.getNavigation();
-                if (!pathNavigation.hasDelayedRecomputation()) {
-                    pathNavigation.recomputePath(blockPos);
+                try {
+                    Iterator var7 = this.navigatingMobs.iterator();
+
+                    while(var7.hasNext()) {
+                        Mob mob = (Mob)var7.next();
+                        PathNavigation pathNavigation = mob.getNavigation();
+                        if (!pathNavigation.hasDelayedRecomputation()) {
+                            pathNavigation.recomputePath(blockPos);
+                        }
+                    }
+                } finally {
+                    this.isUpdatingNavigations = false;
                 }
-            }
 
+            }
         }
     }
 
@@ -1231,16 +1244,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var18) {
+        } catch (Throwable var19) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var13) {
-                    var18.addSuppressed(var13);
+                } catch (Throwable var11) {
+                    var19.addSuppressed(var11);
                 }
             }
 
-            throw var18;
+            throw var19;
         }
 
         if (writer2 != null) {
@@ -1252,16 +1265,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             chunkMap.dumpChunks(writer3);
-        } catch (Throwable var21) {
+        } catch (Throwable var18) {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                } catch (Throwable var14) {
+                    var18.addSuppressed(var14);
                 }
             }
 
-            throw var21;
+            throw var18;
         }
 
         if (writer3 != null) {
@@ -1273,16 +1286,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var17) {
+        } catch (Throwable var21) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var11) {
-                    var17.addSuppressed(var11);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var17;
+            throw var21;
         }
 
         if (writer4 != null) {
@@ -1294,16 +1307,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var20) {
+        } catch (Throwable var17) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var15) {
-                    var20.addSuppressed(var15);
+                } catch (Throwable var13) {
+                    var17.addSuppressed(var13);
                 }
             }
 
-            throw var20;
+            throw var17;
         }
 
         if (writer5 != null) {
@@ -1315,16 +1328,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var19) {
+        } catch (Throwable var20) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var14) {
-                    var19.addSuppressed(var14);
+                } catch (Throwable var15) {
+                    var20.addSuppressed(var15);
                 }
             }
 
-            throw var19;
+            throw var20;
         }
 
         if (writer6 != null) {
@@ -1511,21 +1524,26 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         public void onTrackingStart(Entity entity) {
             ServerLevel.this.getChunkSource().addEntity(entity);
-            if (entity instanceof ServerPlayer) {
-                ServerLevel.this.players.add((ServerPlayer)entity);
+            if (entity instanceof ServerPlayer serverPlayer) {
+                ServerLevel.this.players.add(serverPlayer);
                 ServerLevel.this.updateSleepingPlayerList();
             }
 
-            if (entity instanceof Mob) {
-                ServerLevel.this.navigatingMobs.add((Mob)entity);
+            if (entity instanceof Mob mob) {
+                if (ServerLevel.this.isUpdatingNavigations) {
+                    String string = "onTrackingStart called during navigation iteration";
+                    throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("onTrackingStart called during navigation iteration"));
+                }
+
+                ServerLevel.this.navigatingMobs.add(mob);
             }
 
-            if (entity instanceof EnderDragon) {
-                EnderDragonPart[] var2 = ((EnderDragon)entity).getSubEntities();
-                int var3 = var2.length;
+            if (entity instanceof EnderDragon enderDragon) {
+                EnderDragonPart[] var3 = enderDragon.getSubEntities();
+                int var4 = var3.length;
 
-                for(int var4 = 0; var4 < var3; ++var4) {
-                    EnderDragonPart enderDragonPart = var2[var4];
+                for(int var5 = 0; var5 < var4; ++var5) {
+                    EnderDragonPart enderDragonPart = var3[var5];
                     ServerLevel.this.dragonParts.put(enderDragonPart.getId(), enderDragonPart);
                 }
             }
@@ -1539,16 +1557,21 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 ServerLevel.this.updateSleepingPlayerList();
             }
 
-            if (entity instanceof Mob) {
-                ServerLevel.this.navigatingMobs.remove(entity);
+            if (entity instanceof Mob mob) {
+                if (ServerLevel.this.isUpdatingNavigations) {
+                    String string = "onTrackingStart called during navigation iteration";
+                    throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("onTrackingStart called during navigation iteration"));
+                }
+
+                ServerLevel.this.navigatingMobs.remove(mob);
             }
 
-            if (entity instanceof EnderDragon) {
-                EnderDragonPart[] var6 = ((EnderDragon)entity).getSubEntities();
-                int var3 = var6.length;
+            if (entity instanceof EnderDragon enderDragon) {
+                EnderDragonPart[] var3 = enderDragon.getSubEntities();
+                int var4 = var3.length;
 
-                for(int var4 = 0; var4 < var3; ++var4) {
-                    EnderDragonPart enderDragonPart = var6[var4];
+                for(int var5 = 0; var5 < var4; ++var5) {
+                    EnderDragonPart enderDragonPart = var3[var5];
                     ServerLevel.this.dragonParts.remove(enderDragonPart.getId());
                 }
             }

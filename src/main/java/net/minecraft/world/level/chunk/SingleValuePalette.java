@@ -53,7 +53,7 @@ public class SingleValuePalette<T> implements Palette<T> {
     }
 
     public void read(FriendlyByteBuf friendlyByteBuf) {
-        this.value = this.registry.byId(friendlyByteBuf.readVarInt());
+        this.value = this.registry.byIdOrThrow(friendlyByteBuf.readVarInt());
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {

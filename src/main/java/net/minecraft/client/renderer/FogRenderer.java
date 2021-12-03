@@ -206,49 +206,50 @@ public class FogRenderer {
             RenderSystem.setShaderFogStart(-8.0F);
             RenderSystem.setShaderFogEnd(z * 0.5F);
         } else {
-            float cb;
+            float db;
             if (fogType == FogType.LAVA) {
                 if (entity.isSpectator()) {
                     z = -8.0F;
-                    cb = f * 0.5F;
+                    db = f * 0.5F;
                 } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.FIRE_RESISTANCE)) {
                     z = 0.0F;
-                    cb = 3.0F;
+                    db = 3.0F;
                 } else {
                     z = 0.25F;
-                    cb = 1.0F;
+                    db = 1.0F;
                 }
             } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.BLINDNESS)) {
                 int n = ((LivingEntity)entity).getEffect(MobEffects.BLINDNESS).getDuration();
                 float o = Mth.lerp(Math.min(1.0F, (float)n / 20.0F), f, 5.0F);
                 if (fogMode == FogRenderer.FogMode.FOG_SKY) {
                     z = 0.0F;
-                    cb = o * 0.8F;
+                    db = o * 0.8F;
                 } else {
                     z = o * 0.25F;
-                    cb = o;
+                    db = o;
                 }
             } else if (fogType == FogType.POWDER_SNOW) {
                 if (entity.isSpectator()) {
                     z = -8.0F;
-                    cb = f * 0.5F;
+                    db = f * 0.5F;
                 } else {
                     z = 0.0F;
-                    cb = 2.0F;
+                    db = 2.0F;
                 }
             } else if (bl) {
                 z = f * 0.05F;
-                cb = Math.min(f, 192.0F) * 0.5F;
+                db = Math.min(f, 192.0F) * 0.5F;
             } else if (fogMode == FogRenderer.FogMode.FOG_SKY) {
                 z = 0.0F;
-                cb = f;
+                db = f;
             } else {
-                z = f * 0.75F;
-                cb = f;
+                float bb = Mth.clamp(f / 10.0F, 4.0F, 64.0F);
+                z = f - bb;
+                db = f;
             }
 
             RenderSystem.setShaderFogStart(z);
-            RenderSystem.setShaderFogEnd(cb);
+            RenderSystem.setShaderFogEnd(db);
         }
 
     }

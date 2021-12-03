@@ -259,35 +259,30 @@ public class RealmsUploadScreen extends RealmsScreen {
             long l = this.worldId;
 
             try {
-                try {
-                    if (!UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
-                        this.status = new TranslatableComponent("mco.upload.close.failure");
-                        return;
-                    }
+                if (!UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
-                    UploadInfo uploadInfo = null;
+                UploadInfo uploadInfo = null;
 
-                    for(int i = 0; i < 20; ++i) {
-                        try {
-                            if (this.cancelled) {
-                                this.uploadCancelled();
-                                return;
-                            }
-
-                            uploadInfo = realmsClient.requestUploadInfo(l, UploadTokenCache.get(l));
-                            if (uploadInfo != null) {
-                                break;
-                            }
-                        } catch (RetryCallException var20) {
-                            Thread.sleep((long)(var20.delaySeconds * 1000));
+                for(int i = 0; i < 20; ++i) {
+                    try {
+                        if (this.cancelled) {
+                            this.uploadCancelled();
+                            return;
                         }
-                    }
 
-                    if (uploadInfo == null) {
-                        this.status = new TranslatableComponent("mco.upload.close.failure");
-                        return;
+                        uploadInfo = realmsClient.requestUploadInfo(l, UploadTokenCache.get(l));
+                        if (uploadInfo != null) {
+                            break;
+                        }
+                    } catch (RetryCallException var20) {
+                        Thread.sleep((long)(var20.delaySeconds * 1000));
                     }
+                }
 
+                if (uploadInfo != null) {
                     UploadTokenCache.put(l, uploadInfo.getToken());
                     if (!uploadInfo.isWorldClosed()) {
                         this.status = new TranslatableComponent("mco.upload.close.failure");
@@ -351,14 +346,18 @@ public class RealmsUploadScreen extends RealmsScreen {
                     }
 
                     return;
-                } catch (IOException var21) {
-                    this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var21.getMessage()}));
-                } catch (RealmsServiceException var22) {
-                    this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var22.toString()}));
-                } catch (InterruptedException var23) {
-                    LOGGER.error("Could not acquire upload lock");
                 }
 
+                this.status = new TranslatableComponent("mco.upload.close.failure");
+            } catch (IOException var21) {
+                this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var21.getMessage()}));
+                return;
+            } catch (RealmsServiceException var22) {
+                this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var22.toString()}));
+                return;
+            } catch (InterruptedException var23) {
+                LOGGER.error("Could not acquire upload lock");
+                return;
             } finally {
                 this.uploadFinished = true;
                 if (UPLOAD_LOCK.isHeldByCurrentThread()) {
@@ -371,10 +370,11 @@ public class RealmsUploadScreen extends RealmsScreen {
                         file.delete();
                     }
 
-                } else {
-                    return;
                 }
+
+                return;
             }
+
         })).start();
     }
 
