@@ -1,7 +1,6 @@
 package net.minecraft.resource;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -71,7 +70,7 @@ public abstract class AbstractFileResourcePack implements ResourcePack {
         JsonObject jsonObject;
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             jsonObject = JsonHelper.deserialize(bufferedReader);
-        } catch (IOException | JsonParseException exception) {
+        } catch (Exception exception) {
             LOGGER.error("Couldn't load {} metadata", metaReader.getKey(), exception);
             return null;
         }
@@ -82,8 +81,8 @@ public abstract class AbstractFileResourcePack implements ResourcePack {
 
         try {
             return metaReader.fromJson(JsonHelper.getObject(jsonObject, metaReader.getKey()));
-        } catch (JsonParseException jsonParseException) {
-            LOGGER.error("Couldn't load {} metadata", metaReader.getKey(), jsonParseException);
+        } catch (Exception exception2) {
+            LOGGER.error("Couldn't load {} metadata", metaReader.getKey(), exception2);
             return null;
         }
     }

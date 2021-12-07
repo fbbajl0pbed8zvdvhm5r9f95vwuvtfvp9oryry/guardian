@@ -2435,7 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Dat Schotzarejal hinger de Weltbarrjeer wood op %s Sekunde jesetz",
   "commands.worldborder.get": "De Weltbarrjeer is jetzich %s Blöck wick",
   "commands.worldborder.set.failed.big": "De Wick vun dä Weltbarrjeer darf nit jrößer als %s Blöck sin",
-  "commands.worldborder.set.failed.far": "Weltbarriere darf nicht weiter als %s Blöcke entfernt sein",
+  "commands.worldborder.set.failed.far": "Die Weltbarriere darf nicht weiter als %s Blöcke entfernt sein",
   "commands.worldborder.set.failed.nochange": "Nix hät sich jeängert, de Weltbarrjeer hät allt die Wick",
   "commands.worldborder.set.failed.small": "Die Weite der Weltbarriere darf nicht kleiner als 1 Block sein",
   "commands.worldborder.set.grow": "De Weltbarrjer weed in %2$s Sekunde op ein Wick vun %1$s erhüht",
