@@ -48,7 +48,7 @@ public class GetServerDetailsTask extends LongRunningTask {
             LOGGER.info("User aborted connecting to realms");
             return;
         } catch (RealmsServiceException var5) {
-            switch (var5.errorCode) {
+            switch (var5.realmsErrorCodeOrDefault(-1)) {
                 case 6002:
                     setScreen(new RealmsTermsScreen(this.lastScreen, this.mainScreen, this.server));
                     return;
@@ -102,19 +102,19 @@ public class GetServerDetailsTask extends LongRunningTask {
     private RealmsLongConfirmationScreen resourcePackDownloadConfirmationScreen(RealmsServerAddress realmsServerAddress, Function<RealmsServerAddress, Screen> function) {
         BooleanConsumer booleanConsumer = (bl) -> {
             try {
-                if (bl) {
-                    this.scheduleResourcePackDownload(realmsServerAddress).thenRun(() -> {
-                        setScreen((Screen)function.apply(realmsServerAddress));
-                    }).exceptionally((throwable) -> {
-                        Minecraft.getInstance().getClientPackSource().clearServerPack();
-                        LOGGER.error((Object)throwable);
-                        setScreen(new RealmsGenericErrorScreen(new TextComponent("Failed to download resource pack!"), this.lastScreen));
-                        return null;
-                    });
+                if (!bl) {
+                    setScreen(this.lastScreen);
                     return;
                 }
 
-                setScreen(this.lastScreen);
+                this.scheduleResourcePackDownload(realmsServerAddress).thenRun(() -> {
+                    setScreen((Screen)function.apply(realmsServerAddress));
+                }).exceptionally((throwable) -> {
+                    Minecraft.getInstance().getClientPackSource().clearServerPack();
+                    LOGGER.error((Object)throwable);
+                    setScreen(new RealmsGenericErrorScreen(new TextComponent("Failed to download resource pack!"), this.lastScreen));
+                    return null;
+                });
             } finally {
                 if (this.connectLock.isHeldByCurrentThread()) {
                     this.connectLock.unlock();

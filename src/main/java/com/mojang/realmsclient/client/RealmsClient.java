@@ -31,6 +31,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.language.I18n;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -181,7 +182,7 @@ public class RealmsClient {
             CompatibleVersionResponse compatibleVersionResponse2 = RealmsClient.CompatibleVersionResponse.valueOf(string2);
             return compatibleVersionResponse2;
         } catch (IllegalArgumentException var5) {
-            throw new RealmsServiceException(500, "Could not check compatible version, got response: " + string2, -1, "");
+            throw new RealmsServiceException(500, "Could not check compatible version, got response: " + string2);
         }
     }
 
@@ -384,22 +385,38 @@ public class RealmsClient {
                 } else if (i == 401) {
                     String string2 = request.getHeader("WWW-Authenticate");
                     LOGGER.info((String)"Could not authorize you against Realms server: {}", (Object)string2);
-                    throw new RealmsServiceException(i, string2, -1, string2);
-                } else if (string != null && string.length() != 0) {
-                    RealmsError realmsError = RealmsError.create(string);
-                    LOGGER.error((String)"Realms http code: {} -  error code: {} -  message: {} - raw body: {}", (Object)i, realmsError.getErrorCode(), realmsError.getErrorMessage(), string);
-                    throw new RealmsServiceException(i, string, realmsError);
+                    throw new RealmsServiceException(i, string2);
                 } else {
-                    LOGGER.error((String)"Realms error code: {} message: {}", (Object)i, (Object)string);
-                    throw new RealmsServiceException(i, string, i, "");
+                    RealmsError realmsError = RealmsError.parse(string);
+                    if (realmsError != null) {
+                        LOGGER.error((String)"Realms http code: {} -  error code: {} -  message: {} - raw body: {}", (Object)i, realmsError.getErrorCode(), realmsError.getErrorMessage(), string);
+                        throw new RealmsServiceException(i, string, realmsError);
+                    } else {
+                        LOGGER.error((String)"Realms http code: {} - raw body (message failed to parse): {}", (Object)i, (Object)string);
+                        String string3 = getHttpCodeDescription(i);
+                        throw new RealmsServiceException(i, string3);
+                    }
                 }
             } else {
                 int j = request.getRetryAfterHeader();
                 throw new RetryCallException(j, i);
             }
-        } catch (RealmsHttpException var5) {
-            throw new RealmsServiceException(500, "Could not connect to Realms: " + var5.getMessage(), -1, "");
+        } catch (RealmsHttpException var6) {
+            throw new RealmsServiceException(500, "Could not connect to Realms: " + var6.getMessage());
         }
+    }
+
+    private static String getHttpCodeDescription(int i) {
+        String var10000;
+        switch (i) {
+            case 429:
+                var10000 = I18n.get("mco.errorMessage.serviceBusy");
+                break;
+            default:
+                var10000 = "Unknown error";
+        }
+
+        return var10000;
     }
 
     static {

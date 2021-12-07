@@ -1,7 +1,6 @@
 package net.minecraft.server.packs;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -101,7 +100,7 @@ public abstract class AbstractPackResources implements PackResources {
             }
 
             bufferedReader.close();
-        } catch (JsonParseException | IOException var9) {
+        } catch (Exception var9) {
             LOGGER.error((String)"Couldn't load {} metadata", (Object)metadataSectionSerializer.getMetadataSectionName(), (Object)var9);
             return null;
         }
@@ -111,7 +110,7 @@ public abstract class AbstractPackResources implements PackResources {
         } else {
             try {
                 return metadataSectionSerializer.fromJson(GsonHelper.getAsJsonObject(jsonObject3, metadataSectionSerializer.getMetadataSectionName()));
-            } catch (JsonParseException var7) {
+            } catch (Exception var7) {
                 LOGGER.error((String)"Couldn't load {} metadata", (Object)metadataSectionSerializer.getMetadataSectionName(), (Object)var7);
                 return null;
             }
