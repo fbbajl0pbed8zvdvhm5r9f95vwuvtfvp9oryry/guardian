@@ -5,7 +5,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import java.util.Collection;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -40,8 +39,8 @@ public class ServerAdvancementManager extends SimpleJsonResourceReloadListener {
                 JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "advancement");
                 Advancement.Builder builder = Advancement.Builder.fromJson(jsonObject, new DeserializationContext(resourceLocation, this.predicateManager));
                 map2.put(resourceLocation, builder);
-            } catch (JsonParseException | IllegalArgumentException runtimeException) {
-                LOGGER.error("Parsing error loading custom advancement {}: {}", resourceLocation, runtimeException.getMessage());
+            } catch (Exception exception) {
+                LOGGER.error("Parsing error loading custom advancement {}: {}", resourceLocation, exception.getMessage());
             }
         });
         AdvancementList advancementList = new AdvancementList();

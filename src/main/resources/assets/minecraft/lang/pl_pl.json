@@ -4212,7 +4212,7 @@
   "selectWorld.backupJoinSkipButton": "Wiem, co robię!",
   "selectWorld.backupQuestion.customized": "Spersonalizowane światy nie są już obsługiwane",
   "selectWorld.backupQuestion.downgrade": "Obniżenie wersji jest nieobsługiwane dla tego świata",
-  "selectWorld.backupQuestion.experimental": "Światy używające ustawień eksperymentalnych są nieobsługiwane",
+  "selectWorld.backupQuestion.experimental": "Światy używające ustawień eksperymentalnych nie są wspierane",
   "selectWorld.backupQuestion.snapshot": "Czy na pewno chcesz załadować ten świat?",
   "selectWorld.backupWarning.customized": "Niestety nie obsługujemy spersonalizowanych światów w tej wersji Minecrafta. Nadal możemy załadować ten świat i zachować wszystko, jak było, ale nowo wygenerowany teren nie będzie dostosowany. Przepraszamy za niedogodności!",
   "selectWorld.backupWarning.downgrade": "Ten świat był ostatnio otwierany w wersji %s. Obecnie używasz wersji %s. Cofnięcie wersji gry może spowodować jego uszkodzenie — nie możemy zagwarantować, że świat się załaduje, ani że będzie poprawnie działał. Prosimy o zrobienie kopii zapasowej!",

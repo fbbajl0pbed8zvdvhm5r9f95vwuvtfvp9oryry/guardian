@@ -2435,7 +2435,7 @@
   "commands.worldborder.damage.buffer.success": "Da Unversehrtheitsbereich um de Wödbarriere is auf %s Bleck gsetzt wordn",
   "commands.worldborder.get": "De Wödbarriere hot derzeit a Weitn vo %s Bleck",
   "commands.worldborder.set.failed.big": "Da Durchmessa von da Wödbegrenzung deaf ned greßa ois %s Bleck sei",
-  "commands.worldborder.set.failed.far": "Weltbarriere darf nicht weiter als %s Blöcke entfernt sein",
+  "commands.worldborder.set.failed.far": "Die Weltbarriere darf nicht weiter als %s Blöcke entfernt sein",
   "commands.worldborder.set.failed.nochange": "Es is nix vaändat wordn. Da Durchmessa von da Wödbegrenzung hot scho den Wert",
   "commands.worldborder.set.failed.small": "Da Durchmessa der Weltbegrenzung teaf ned kloana als 1 Block sein",
   "commands.worldborder.set.grow": "De Wödbarriere wead innahoib vo %2$s Sekundn auf a Weitn vo %1$s Bleck vagreßat",

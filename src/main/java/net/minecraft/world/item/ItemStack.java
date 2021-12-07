@@ -3,7 +3,6 @@ package net.minecraft.world.item;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
-import com.google.gson.JsonParseException;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
@@ -530,7 +529,7 @@ public final class ItemStack {
                 }
 
                 compoundTag.remove("Name");
-            } catch (JsonParseException jsonParseException) {
+            } catch (Exception exception) {
                 compoundTag.remove("Name");
             }
         }
@@ -614,7 +613,7 @@ public final class ItemStack {
                             if (mutableComponent2 != null) {
                                 list.add(ComponentUtils.mergeStyles(mutableComponent2, LORE_STYLE));
                             }
-                        } catch (JsonParseException jsonParseException) {
+                        } catch (Exception exception) {
                             compoundTag.remove("Lore");
                         }
                     }

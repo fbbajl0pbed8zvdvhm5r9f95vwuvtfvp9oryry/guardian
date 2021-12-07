@@ -2753,7 +2753,7 @@
   "disconnect.loginFailed": "登入失敗",
   "disconnect.loginFailedInfo": "登入失敗：%s",
   "disconnect.loginFailedInfo.insufficientPrivileges": "多人遊戲已停用。請檢查你嘅 Microsoft 帳户設定。",
-  "disconnect.loginFailedInfo.invalidSession": "無效對談（請嘗試重新啟動遊戲與啟動器）",
+  "disconnect.loginFailedInfo.invalidSession": "無效連接階段（請嘗試重新啟動遊戲與啟動器）",
   "disconnect.loginFailedInfo.serversUnavailable": "暫時無法連線到驗證伺服器，請稍後再試。",
   "disconnect.lost": "失去連線",
   "disconnect.overflow": "緩衝區溢位",
