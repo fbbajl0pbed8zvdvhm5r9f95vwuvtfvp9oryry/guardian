@@ -264,7 +264,7 @@ public interface AquiferSampler {
         }
 
         private static double maxDistance(int i, int a) {
-            double b = 25.0;
+            double d = 25.0;
             return 1.0 - Math.abs(a - i) / 25.0;
         }
 

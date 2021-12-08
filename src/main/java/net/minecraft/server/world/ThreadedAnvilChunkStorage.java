@@ -933,8 +933,8 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
             }
         }
 
-        for (int k = i - this.watchDistance; k <= i + this.watchDistance; k++) {
-            for (int l = j - this.watchDistance; l <= j + this.watchDistance; l++) {
+        for (int k = i - this.watchDistance - 1; k <= i + this.watchDistance + 1; k++) {
+            for (int l = j - this.watchDistance - 1; l <= j + this.watchDistance + 1; l++) {
                 if (method_39975(k, l, i, j, this.watchDistance)) {
                     ChunkPos chunkPos = new ChunkPos(k, l);
                     this.sendWatchPackets(player, chunkPos, new MutableObject<>(), !added, added);
@@ -1004,10 +1004,10 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         int k = chunkSectionPos.getSectionX();
         int n = chunkSectionPos.getSectionZ();
         if (Math.abs(k - i) <= this.watchDistance * 2 && Math.abs(n - j) <= this.watchDistance * 2) {
-            int o = Math.min(i, k) - this.watchDistance;
-            int p = Math.min(j, n) - this.watchDistance;
-            int q = Math.max(i, k) + this.watchDistance;
-            int r = Math.max(j, n) + this.watchDistance;
+            int o = Math.min(i, k) - this.watchDistance - 1;
+            int p = Math.min(j, n) - this.watchDistance - 1;
+            int q = Math.max(i, k) + this.watchDistance + 1;
+            int r = Math.max(j, n) + this.watchDistance + 1;
 
             for (int s = o; s <= q; s++) {
                 for (int t = p; t <= r; t++) {
@@ -1017,8 +1017,8 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
                 }
             }
         } else {
-            for (int u = k - this.watchDistance; u <= k + this.watchDistance; u++) {
-                for (int v = n - this.watchDistance; v <= n + this.watchDistance; v++) {
+            for (int u = k - this.watchDistance - 1; u <= k + this.watchDistance + 1; u++) {
+                for (int v = n - this.watchDistance - 1; v <= n + this.watchDistance + 1; v++) {
                     if (method_39975(u, v, k, n, this.watchDistance)) {
                         boolean bl6 = true;
                         boolean bl7 = false;
@@ -1027,8 +1027,8 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
                 }
             }
 
-            for (int w = i - this.watchDistance; w <= i + this.watchDistance; w++) {
-                for (int x = j - this.watchDistance; x <= j + this.watchDistance; x++) {
+            for (int w = i - this.watchDistance - 1; w <= i + this.watchDistance + 1; w++) {
+                for (int x = j - this.watchDistance - 1; x <= j + this.watchDistance + 1; x++) {
                     if (method_39975(w, x, i, j, this.watchDistance)) {
                         boolean bl8 = false;
                         boolean bl9 = true;
