@@ -3073,7 +3073,7 @@
   "gamerule.playersSleepingPercentage.description": "跳过夜晚所需的入睡玩家占比。",
   "gamerule.randomTickSpeed": "随机刻速率",
   "gamerule.reducedDebugInfo": "简化调试信息",
-  "gamerule.reducedDebugInfo.description": "限制调试屏幕内容",
+  "gamerule.reducedDebugInfo.description": "限制调试界面内容",
   "gamerule.sendCommandFeedback": "发送命令反馈",
   "gamerule.showDeathMessages": "显示死亡消息",
   "gamerule.spawnRadius": "重生点半径",
