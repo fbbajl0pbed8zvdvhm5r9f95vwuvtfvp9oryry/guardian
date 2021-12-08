@@ -942,8 +942,8 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             }
         }
 
-        for(int k = i - this.viewDistance; k <= i + this.viewDistance; ++k) {
-            for(int l = j - this.viewDistance; l <= j + this.viewDistance; ++l) {
+        for(int k = i - this.viewDistance - 1; k <= i + this.viewDistance + 1; ++k) {
+            for(int l = j - this.viewDistance - 1; l <= j + this.viewDistance + 1; ++l) {
                 if (isChunkInRange(k, l, i, j, this.viewDistance)) {
                     ChunkPos chunkPos = new ChunkPos(k, l);
                     this.updateChunkTracking(serverPlayer, chunkPos, new MutableObject(), !bl, bl);
@@ -1009,10 +1009,10 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         int w;
         int x;
         if (Math.abs(k - i) <= this.viewDistance * 2 && Math.abs(n - j) <= this.viewDistance * 2) {
-            w = Math.min(i, k) - this.viewDistance;
-            x = Math.min(j, n) - this.viewDistance;
-            int q = Math.max(i, k) + this.viewDistance;
-            int r = Math.max(j, n) + this.viewDistance;
+            w = Math.min(i, k) - this.viewDistance - 1;
+            x = Math.min(j, n) - this.viewDistance - 1;
+            int q = Math.max(i, k) + this.viewDistance + 1;
+            int r = Math.max(j, n) + this.viewDistance + 1;
 
             for(int s = w; s <= q; ++s) {
                 for(int t = x; t <= r; ++t) {
@@ -1024,8 +1024,8 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         } else {
             boolean bl8;
             boolean bl9;
-            for(w = k - this.viewDistance; w <= k + this.viewDistance; ++w) {
-                for(x = n - this.viewDistance; x <= n + this.viewDistance; ++x) {
+            for(w = k - this.viewDistance - 1; w <= k + this.viewDistance + 1; ++w) {
+                for(x = n - this.viewDistance - 1; x <= n + this.viewDistance + 1; ++x) {
                     if (isChunkInRange(w, x, k, n, this.viewDistance)) {
                         bl8 = true;
                         bl9 = false;
@@ -1034,8 +1034,8 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
                 }
             }
 
-            for(w = i - this.viewDistance; w <= i + this.viewDistance; ++w) {
-                for(x = j - this.viewDistance; x <= j + this.viewDistance; ++x) {
+            for(w = i - this.viewDistance - 1; w <= i + this.viewDistance + 1; ++w) {
+                for(x = j - this.viewDistance - 1; x <= j + this.viewDistance + 1; ++x) {
                     if (isChunkInRange(w, x, i, j, this.viewDistance)) {
                         bl8 = false;
                         bl9 = true;
