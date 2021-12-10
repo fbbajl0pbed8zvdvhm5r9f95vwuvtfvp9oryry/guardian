@@ -3980,7 +3980,7 @@
   "options.audioDevice.default": "Por defecto del sistema",
   "options.autoJump": "Salto automático",
   "options.autoSuggestCommands": "Sugerir comandos",
-  "options.autosaveIndicator": "Indicador de autoguardado",
+  "options.autosaveIndicator": "Indicar autoguardado",
   "options.biomeBlendRadius": "Transición de biomas",
   "options.biomeBlendRadius.1": "NO (más rápido)",
   "options.biomeBlendRadius.11": "11x11 (extremo)",
