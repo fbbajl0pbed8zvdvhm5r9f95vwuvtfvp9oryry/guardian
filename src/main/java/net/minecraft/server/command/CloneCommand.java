@@ -301,8 +301,8 @@ public class CloneCommand {
 
             for (CloneCommand.BlockInfo blockInfo3 : list2) {
                 BlockEntity blockEntity4 = serverWorld.getBlockEntity(blockInfo3.pos);
-                if (blockInfo3.blockEntityTag != null && blockEntity4 != null) {
-                    blockEntity4.readNbt(blockInfo3.blockEntityTag);
+                if (blockInfo3.blockEntityNbt != null && blockEntity4 != null) {
+                    blockEntity4.readNbt(blockInfo3.blockEntityNbt);
                     blockEntity4.markDirty();
                 }
 
@@ -329,12 +329,12 @@ public class CloneCommand {
         public final BlockPos pos;
         public final BlockState state;
         @Nullable
-        public final NbtCompound blockEntityTag;
+        public final NbtCompound blockEntityNbt;
 
-        public BlockInfo(BlockPos pos, BlockState state, @Nullable NbtCompound blockEntityTag) {
+        public BlockInfo(BlockPos pos, BlockState state, @Nullable NbtCompound blockEntityNbt) {
             this.pos = pos;
             this.state = state;
-            this.blockEntityTag = blockEntityTag;
+            this.blockEntityNbt = blockEntityNbt;
         }
     }
 

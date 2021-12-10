@@ -71,7 +71,7 @@ public class DebugCommand {
         }
 
         ProfileResult profileResult = minecraftServer.stopDebug();
-        double d = (double)profileResult.getTimeSpan() / TimeHelper.SECOND_IN_MILLIS;
+        double d = (double)profileResult.getTimeSpan() / TimeHelper.SECOND_IN_NANOS;
         double e = profileResult.getTickSpan() / d;
         source.sendFeedback(
             new TranslatableText("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), profileResult.getTickSpan(), String.format("%.2f", e)), true

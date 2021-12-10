@@ -51,9 +51,9 @@ public class DefaultedList<E> extends AbstractList<E> {
     }
 
     @Override
-    public void add(int value, E element) {
+    public void add(int index, E element) {
         Validate.notNull(element);
-        this.delegate.add(value, element);
+        this.delegate.add(index, element);
     }
 
     @Override

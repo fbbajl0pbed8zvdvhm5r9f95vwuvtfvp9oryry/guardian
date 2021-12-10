@@ -13,7 +13,7 @@ public interface SimpleNbtScanner extends NbtScanner {
     SimpleNbtScanner NOOP = new SimpleNbtScanner() {};
 
     @Override
-    default NbtScanner.Result visitNull() {
+    default NbtScanner.Result visitEnd() {
         return NbtScanner.Result.CONTINUE;
     }
 

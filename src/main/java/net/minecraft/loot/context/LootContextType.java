@@ -30,8 +30,7 @@ public class LootContextType {
     @Override
     public String toString() {
         return "["
-            + Joiner.on(", ")
-                .join(this.allowed.stream().map(parameter -> (this.required.contains(parameter) ? "!" : "") + parameter.getIdentifier()).iterator())
+            + Joiner.on(", ").join(this.allowed.stream().map(parameter -> (this.required.contains(parameter) ? "!" : "") + parameter.getId()).iterator())
             + "]";
     }
 
@@ -53,7 +52,7 @@ public class LootContextType {
 
         public LootContextType.Builder require(LootContextParameter<?> parameter) {
             if (this.allowed.contains(parameter)) {
-                throw new IllegalArgumentException("Parameter " + parameter.getIdentifier() + " is already optional");
+                throw new IllegalArgumentException("Parameter " + parameter.getId() + " is already optional");
             }
 
             this.required.add(parameter);
@@ -62,7 +61,7 @@ public class LootContextType {
 
         public LootContextType.Builder allow(LootContextParameter<?> parameter) {
             if (this.required.contains(parameter)) {
-                throw new IllegalArgumentException("Parameter " + parameter.getIdentifier() + " is already required");
+                throw new IllegalArgumentException("Parameter " + parameter.getId() + " is already required");
             }
 
             this.allowed.add(parameter);

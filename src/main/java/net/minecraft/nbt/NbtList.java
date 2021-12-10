@@ -119,7 +119,7 @@ public class NbtList extends AbstractNbtList<NbtElement> {
     }
 
     public NbtList() {
-        this(Lists.newArrayList(), NbtElement.NULL_TYPE);
+        this(Lists.newArrayList(), NbtElement.END_TYPE);
     }
 
     @Override

@@ -532,8 +532,8 @@ public class MultiNoiseUtil {
         abstract static class TreeNode<T> {
             protected final MultiNoiseUtil.ParameterRange[] parameters;
 
-            protected TreeNode(List<MultiNoiseUtil.ParameterRange> subTree) {
-                this.parameters = subTree.toArray(new MultiNoiseUtil.ParameterRange[0]);
+            protected TreeNode(List<MultiNoiseUtil.ParameterRange> parameters) {
+                this.parameters = parameters.toArray(new MultiNoiseUtil.ParameterRange[0]);
             }
 
             protected abstract MultiNoiseUtil.SearchTree.TreeLeafNode<T> getResultingNode(

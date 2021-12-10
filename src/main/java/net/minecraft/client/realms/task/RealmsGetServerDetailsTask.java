@@ -49,7 +49,7 @@ public class RealmsGetServerDetailsTask extends LongRunningTask {
             LOGGER.info("User aborted connecting to realms");
             return;
         } catch (RealmsServiceException realmsServiceException) {
-            switch (realmsServiceException.method_39980(-1)) {
+            switch (realmsServiceException.getErrorCode(-1)) {
                 case 6002:
                     setScreen(new RealmsTermsScreen(this.lastScreen, this.mainScreen, this.server));
                     return;

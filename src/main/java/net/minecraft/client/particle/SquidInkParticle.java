@@ -2,10 +2,10 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.hud.BackgroundHelper;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.DefaultParticleType;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class SquidInkParticle extends AnimatedParticle {
@@ -15,8 +15,8 @@ public class SquidInkParticle extends AnimatedParticle {
         super(world, x, y, z, spriteProvider, 0.0F);
         this.velocityMultiplier = 0.92F;
         this.scale = 0.5F;
-        this.setColorAlpha(1.0F);
-        this.setColor(BackgroundHelper.ColorMixer.getRed(color), BackgroundHelper.ColorMixer.getGreen(color), BackgroundHelper.ColorMixer.getBlue(color));
+        this.setAlpha(1.0F);
+        this.setColor(ColorHelper.Argb.getRed(color), ColorHelper.Argb.getGreen(color), ColorHelper.Argb.getBlue(color));
         this.maxAge = (int)(this.scale * 12.0F / (Math.random() * 0.8F + 0.2F));
         this.setSpriteForAge(spriteProvider);
         this.collidesWithWorld = false;
@@ -31,7 +31,7 @@ public class SquidInkParticle extends AnimatedParticle {
         if (!this.dead) {
             this.setSpriteForAge(this.spriteProvider);
             if (this.age > this.maxAge / 2) {
-                this.setColorAlpha(1.0F - ((float)this.age - this.maxAge / 2) / this.maxAge);
+                this.setAlpha(1.0F - ((float)this.age - this.maxAge / 2) / this.maxAge);
             }
 
             if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).isAir()) {
@@ -51,7 +51,7 @@ public class SquidInkParticle extends AnimatedParticle {
         public Particle createParticle(
             DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
-            return new SquidInkParticle(clientWorld, d, e, f, g, h, i, BackgroundHelper.ColorMixer.getArgb(255, 255, 255, 255), this.spriteProvider);
+            return new SquidInkParticle(clientWorld, d, e, f, g, h, i, ColorHelper.Argb.getArgb(255, 255, 255, 255), this.spriteProvider);
         }
     }
 
@@ -66,7 +66,7 @@ public class SquidInkParticle extends AnimatedParticle {
         public Particle createParticle(
             DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
-            return new SquidInkParticle(clientWorld, d, e, f, g, h, i, BackgroundHelper.ColorMixer.getArgb(255, 204, 31, 102), this.spriteProvider);
+            return new SquidInkParticle(clientWorld, d, e, f, g, h, i, ColorHelper.Argb.getArgb(255, 204, 31, 102), this.spriteProvider);
         }
     }
 }

@@ -64,7 +64,7 @@ public abstract class MoveToTargetPosGoal extends Goal {
         this.mob.getNavigation().startMovingTo(this.targetPos.getX() + 0.5, this.targetPos.getY() + 1, this.targetPos.getZ() + 0.5, this.speed);
     }
 
-    public double getDesiredSquaredDistanceToTarget() {
+    public double getDesiredDistanceToTarget() {
         return 1.0;
     }
 
@@ -80,7 +80,7 @@ public abstract class MoveToTargetPosGoal extends Goal {
     @Override
     public void tick() {
         BlockPos blockPos = this.getTargetPos();
-        if (!blockPos.isWithinDistance(this.mob.getPos(), this.getDesiredSquaredDistanceToTarget())) {
+        if (!blockPos.isWithinDistance(this.mob.getPos(), this.getDesiredDistanceToTarget())) {
             this.reached = false;
             this.tryingTime++;
             if (this.shouldResetPath()) {
