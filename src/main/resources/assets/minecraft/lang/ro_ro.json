@@ -4105,7 +4105,7 @@
   "options.prioritizeChunkUpdates.byPlayer": "Semiblocare",
   "options.prioritizeChunkUpdates.byPlayer.tooltip": "Unele acțiuni dintr-o bucată vor recompila imediat fragmentul. Aceasta include plasarea blocurilor și distrugerea.",
   "options.prioritizeChunkUpdates.nearby": "Blocare completă",
-  "options.prioritizeChunkUpdates.nearby.tooltip": "Bucățile din apropiere sunt întotdeauna compilate imediat. Acest lucru poate afecta performanța jocului atunci când blocurile sunt plasate sau distruse.",
+  "options.prioritizeChunkUpdates.nearby.tooltip": "Chunk-urile din apropiere sunt întotdeauna compilate imediat. Acest lucru poate afecta performanța jocului atunci când blocurile sunt plasate sau distruse.",
   "options.prioritizeChunkUpdates.none": "Filetat",
   "options.prioritizeChunkUpdates.none.tooltip": "Bucățile din apropiere sunt compilate în fire paralele. Acest lucru poate duce la găuri vizuale scurte atunci când blocurile sunt distruse.",
   "options.rawMouseInput": "Intrare directă",
