@@ -43,7 +43,7 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Main {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER;
 
     @DontObfuscate
     public static void main(String[] strings) {
@@ -253,7 +253,9 @@ public class Main {
     }
 
     static {
+        Util.preInitLog4j();
         System.setProperty("java.awt.headless", "true");
+        LOGGER = LogManager.getLogger();
     }
 }
 
