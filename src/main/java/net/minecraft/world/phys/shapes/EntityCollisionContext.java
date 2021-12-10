@@ -1,11 +1,10 @@
 package net.minecraft.world.phys.shapes;
 
-import java.util.Optional;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -14,9 +13,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 
 public class EntityCollisionContext implements CollisionContext {
-    protected static final CollisionContext EMPTY = new EntityCollisionContext(
-        false, -Double.MAX_VALUE, ItemStack.EMPTY, ItemStack.EMPTY, fluid -> false, Optional.empty()
-    ) {
+    protected static final CollisionContext EMPTY = new EntityCollisionContext(false, -Double.MAX_VALUE, ItemStack.EMPTY, fluid -> false, null) {
         @Override
         public boolean isAbove(VoxelShape shape, BlockPos pos, boolean canAscend) {
             return canAscend;
@@ -25,16 +22,13 @@ public class EntityCollisionContext implements CollisionContext {
     private final boolean descending;
     private final double entityBottom;
     private final ItemStack heldItem;
-    private final ItemStack footItem;
     private final Predicate<Fluid> canStandOnFluid;
-    private final Optional<Entity> entity;
+    @Nullable
+    private final Entity entity;
 
-    protected EntityCollisionContext(
-        boolean descending, double entityBottom, ItemStack footItem, ItemStack heldItem, Predicate<Fluid> canStandOnFluid, Optional<Entity> entity
-    ) {
+    protected EntityCollisionContext(boolean descending, double entityBottom, ItemStack heldItem, Predicate<Fluid> canStandOnFluid, @Nullable Entity entity) {
         this.descending = descending;
         this.entityBottom = entityBottom;
-        this.footItem = footItem;
         this.heldItem = heldItem;
         this.canStandOnFluid = canStandOnFluid;
         this.entity = entity;
@@ -45,16 +39,10 @@ public class EntityCollisionContext implements CollisionContext {
         this(
             entity.isDescending(),
             entity.getY(),
-            entity instanceof LivingEntity ? ((LivingEntity)entity).getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY,
             entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem() : ItemStack.EMPTY,
             entity instanceof LivingEntity ? ((LivingEntity)entity)::canStandOnFluid : fluid -> false,
-            Optional.of(entity)
+            entity
         );
-    }
-
-    @Override
-    public boolean hasItemOnFeet(Item item) {
-        return this.footItem.is(item);
     }
 
     @Override
@@ -77,7 +65,8 @@ public class EntityCollisionContext implements CollisionContext {
         return this.entityBottom > pos.getY() + shape.max(Direction.Axis.Y) - 1.0E-5F;
     }
 
-    public Optional<Entity> getEntity() {
+    @Nullable
+    public Entity getEntity() {
         return this.entity;
     }
 }

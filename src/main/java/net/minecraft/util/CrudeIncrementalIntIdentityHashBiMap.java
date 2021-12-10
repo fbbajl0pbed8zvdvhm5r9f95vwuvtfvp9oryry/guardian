@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.IdMap;
 
 public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
-    public static final int NOT_FOUND = -1;
+    private static final int NOT_FOUND = -1;
     private static final Object EMPTY_SLOT = null;
     private static final float LOADFACTOR = 0.8F;
     private K[] keys;
@@ -17,11 +17,22 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
     private int nextId;
     private int size;
 
-    public CrudeIncrementalIntIdentityHashBiMap(int i) {
-        i = (int)(i / 0.8F);
+    private CrudeIncrementalIntIdentityHashBiMap(int i) {
         this.keys = (K[])(new Object[i]);
         this.values = new int[i];
         this.byId = (K[])(new Object[i]);
+    }
+
+    private CrudeIncrementalIntIdentityHashBiMap(K[] objects, int[] is, K[] objects2, int i, int j) {
+        this.keys = objects;
+        this.values = is;
+        this.byId = objects2;
+        this.nextId = i;
+        this.size = j;
+    }
+
+    public static <A> CrudeIncrementalIntIdentityHashBiMap<A> create(int i) {
+        return new CrudeIncrementalIntIdentityHashBiMap((int)(i / 0.8F));
     }
 
     /**
@@ -73,17 +84,19 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
     private void grow(int capacity) {
         K[] objects = this.keys;
         int[] is = this.values;
-        this.keys = (K[])(new Object[capacity]);
-        this.values = new int[capacity];
-        this.byId = (K[])(new Object[capacity]);
-        this.nextId = 0;
-        this.size = 0;
+        CrudeIncrementalIntIdentityHashBiMap<K> crudeIncrementalIntIdentityHashBiMap = new CrudeIncrementalIntIdentityHashBiMap<>(capacity);
 
         for (int i = 0; i < objects.length; i++) {
             if (objects[i] != null) {
-                this.addMapping(objects[i], is[i]);
+                crudeIncrementalIntIdentityHashBiMap.addMapping(objects[i], is[i]);
             }
         }
+
+        this.keys = crudeIncrementalIntIdentityHashBiMap.keys;
+        this.values = crudeIncrementalIntIdentityHashBiMap.values;
+        this.byId = crudeIncrementalIntIdentityHashBiMap.byId;
+        this.nextId = crudeIncrementalIntIdentityHashBiMap.nextId;
+        this.size = crudeIncrementalIntIdentityHashBiMap.size;
     }
 
     /**
@@ -167,8 +180,15 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
         this.size = 0;
     }
 
+    @Override
     public int size() {
         return this.size;
+    }
+
+    public CrudeIncrementalIntIdentityHashBiMap<K> copy() {
+        return new CrudeIncrementalIntIdentityHashBiMap<>(
+            (K[])((Object[])this.keys.clone()), (int[])this.values.clone(), (K[])((Object[])this.byId.clone()), this.nextId, this.size
+        );
     }
 }
 

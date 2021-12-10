@@ -4,76 +4,59 @@ import com.mojang.serialization.Codec;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
+import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.MineshaftConfiguration;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.MineShaftPieces;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGenerator;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGeneratorSupplier;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
 public class MineshaftFeature extends StructureFeature<MineshaftConfiguration> {
     public MineshaftFeature(Codec<MineshaftConfiguration> codec) {
-        super(codec);
+        super(codec, PieceGeneratorSupplier.simple(MineshaftFeature::checkLocation, MineshaftFeature::generatePieces));
     }
 
-    protected boolean isFeatureChunk(
-        ChunkGenerator generator,
-        BiomeSource biomeSource,
-        long seed,
-        WorldgenRandom random,
-        ChunkPos chunkPos,
-        Biome biome,
-        ChunkPos potentialPos,
-        MineshaftConfiguration config,
-        LevelHeightAccessor level
-    ) {
-        random.setLargeFeatureSeed(seed, chunkPos.x, chunkPos.z);
-        double d = config.probability;
-        return random.nextDouble() < d;
+    private static boolean checkLocation(PieceGeneratorSupplier.Context<MineshaftConfiguration> context) {
+        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
+        worldgenRandom.setLargeFeatureSeed(context.seed(), context.chunkPos().x, context.chunkPos().z);
+        double d = context.config().probability;
+        return worldgenRandom.nextDouble() >= d
+            ? false
+            : context.validBiome()
+                .test(
+                    context.chunkGenerator()
+                        .getNoiseBiome(
+                            QuartPos.fromBlock(context.chunkPos().getMiddleBlockX()),
+                            QuartPos.fromBlock(50),
+                            QuartPos.fromBlock(context.chunkPos().getMiddleBlockZ())
+                        )
+                );
     }
 
-    @Override
-    public StructureFeature.StructureStartFactory<MineshaftConfiguration> getStartFactory() {
-        return MineshaftFeature.MineShaftStart::new;
-    }
-
-    public static class MineShaftStart extends StructureStart<MineshaftConfiguration> {
-        public MineShaftStart(StructureFeature<MineshaftConfiguration> structureFeature, ChunkPos chunkPos, int i, long l) {
-            super(structureFeature, chunkPos, i, l);
-        }
-
-        public void generatePieces(
-            RegistryAccess registryAccess,
-            ChunkGenerator chunkGenerator,
-            StructureManager structureManager,
-            ChunkPos chunkPos,
-            Biome biome,
-            MineshaftConfiguration mineshaftConfiguration,
-            LevelHeightAccessor levelHeightAccessor
-        ) {
-            MineShaftPieces.MineShaftRoom mineShaftRoom = new MineShaftPieces.MineShaftRoom(
-                0, this.random, chunkPos.getBlockX(2), chunkPos.getBlockZ(2), mineshaftConfiguration.type
-            );
-            this.addPiece(mineShaftRoom);
-            mineShaftRoom.addChildren(mineShaftRoom, this, this.random);
-            if (mineshaftConfiguration.type == MineshaftFeature.Type.MESA) {
-                int i = -5;
-                BoundingBox boundingBox = this.getBoundingBox();
-                int j = chunkGenerator.getSeaLevel() - boundingBox.maxY() + boundingBox.getYSpan() / 2 - -5;
-                this.offsetPiecesVertically(j);
-            } else {
-                this.moveBelowSeaLevel(chunkGenerator.getSeaLevel(), chunkGenerator.getMinY(), this.random, 10);
-            }
+    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, PieceGenerator.Context<MineshaftConfiguration> context) {
+        MineShaftPieces.MineShaftRoom mineShaftRoom = new MineShaftPieces.MineShaftRoom(
+            0, context.random(), context.chunkPos().getBlockX(2), context.chunkPos().getBlockZ(2), context.config().type
+        );
+        structurePiecesBuilder.addPiece(mineShaftRoom);
+        mineShaftRoom.addChildren(mineShaftRoom, structurePiecesBuilder, context.random());
+        int i = context.chunkGenerator().getSeaLevel();
+        if (context.config().type == MineshaftFeature.Type.MESA) {
+            BlockPos blockPos = structurePiecesBuilder.getBoundingBox().getCenter();
+            int j = context.chunkGenerator().getBaseHeight(blockPos.getX(), blockPos.getZ(), Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor());
+            int k = j <= i ? i : Mth.randomBetweenInclusive(context.random(), i, j);
+            int l = k - blockPos.getY();
+            structurePiecesBuilder.offsetPiecesVertically(l);
+        } else {
+            structurePiecesBuilder.moveBelowSeaLevel(i, context.chunkGenerator().getMinY(), context.random(), 10);
         }
     }
 

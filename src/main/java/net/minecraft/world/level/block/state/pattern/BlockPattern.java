@@ -53,9 +53,9 @@ public class BlockPattern {
 
     @Nullable
     @VisibleForTesting
-    public BlockPattern.BlockPatternMatch matches(LevelReader levelReader, BlockPos blockPos, Direction direction, Direction direction2) {
-        LoadingCache<BlockPos, BlockInWorld> loadingCache = createLevelCache(levelReader, false);
-        return this.matches(blockPos, direction, direction2, loadingCache);
+    public BlockPattern.BlockPatternMatch matches(LevelReader level, BlockPos pos, Direction finger, Direction thumb) {
+        LoadingCache<BlockPos, BlockInWorld> loadingCache = createLevelCache(level, false);
+        return this.matches(pos, finger, thumb, loadingCache);
     }
 
     /**
@@ -134,8 +134,8 @@ public class BlockPattern {
             this.loadChunks = loadChunks;
         }
 
-        public BlockInWorld load(BlockPos blockPos) {
-            return new BlockInWorld(this.level, blockPos, this.loadChunks);
+        public BlockInWorld load(BlockPos pos) {
+            return new BlockInWorld(this.level, pos, this.loadChunks);
         }
     }
 

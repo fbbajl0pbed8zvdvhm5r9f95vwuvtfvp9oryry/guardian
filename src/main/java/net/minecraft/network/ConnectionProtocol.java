@@ -3,6 +3,9 @@ package net.minecraft.network;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.List;
@@ -47,7 +50,7 @@ import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
 import net.minecraft.network.protocol.game.ClientboundKeepAlivePacket;
-import net.minecraft.network.protocol.game.ClientboundLevelChunkPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
@@ -98,6 +101,7 @@ import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket;
+import net.minecraft.network.protocol.game.ClientboundSetSimulationDistancePacket;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -178,6 +182,7 @@ import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket;
 import net.minecraft.network.protocol.status.ServerStatusPacketListener;
 import net.minecraft.network.protocol.status.ServerboundPingRequestPacket;
 import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
+import net.minecraft.util.VisibleForDebug;
 import org.apache.logging.log4j.LogManager;
 
 /**
@@ -244,7 +249,7 @@ public enum ConnectionProtocol {
                     .addPacket(ClientboundHorseScreenOpenPacket.class, ClientboundHorseScreenOpenPacket::new)
                     .addPacket(ClientboundInitializeBorderPacket.class, ClientboundInitializeBorderPacket::new)
                     .addPacket(ClientboundKeepAlivePacket.class, ClientboundKeepAlivePacket::new)
-                    .addPacket(ClientboundLevelChunkPacket.class, ClientboundLevelChunkPacket::new)
+                    .addPacket(ClientboundLevelChunkWithLightPacket.class, ClientboundLevelChunkWithLightPacket::new)
                     .addPacket(ClientboundLevelEventPacket.class, ClientboundLevelEventPacket::new)
                     .addPacket(ClientboundLevelParticlesPacket.class, ClientboundLevelParticlesPacket::new)
                     .addPacket(ClientboundLightUpdatePacket.class, ClientboundLightUpdatePacket::new)
@@ -297,6 +302,7 @@ public enum ConnectionProtocol {
                     .addPacket(ClientboundSetPassengersPacket.class, ClientboundSetPassengersPacket::new)
                     .addPacket(ClientboundSetPlayerTeamPacket.class, ClientboundSetPlayerTeamPacket::new)
                     .addPacket(ClientboundSetScorePacket.class, ClientboundSetScorePacket::new)
+                    .addPacket(ClientboundSetSimulationDistancePacket.class, ClientboundSetSimulationDistancePacket::new)
                     .addPacket(ClientboundSetSubtitleTextPacket.class, ClientboundSetSubtitleTextPacket::new)
                     .addPacket(ClientboundSetTimePacket.class, ClientboundSetTimePacket::new)
                     .addPacket(ClientboundSetTitleTextPacket.class, ClientboundSetTitleTextPacket::new)
@@ -435,6 +441,18 @@ public enum ConnectionProtocol {
         return this.flows.get(direction).getId(packet.getClass());
     }
 
+    @VisibleForDebug
+    public Int2ObjectMap<Class<? extends Packet<?>>> getPacketsByIds(PacketFlow packetFlow) {
+        Int2ObjectMap<Class<? extends Packet<?>>> int2ObjectMap = new Int2ObjectOpenHashMap<>();
+        ConnectionProtocol.PacketSet<?> packetSet = (ConnectionProtocol.PacketSet<?>)this.flows.get(packetFlow);
+        if (packetSet == null) {
+            return Int2ObjectMaps.emptyMap();
+        }
+
+        packetSet.classToId.forEach((class_, integer) -> int2ObjectMap.put(integer.intValue(), (Class<? extends Packet<?>>)class_));
+        return int2ObjectMap;
+    }
+
     /**
      * Create a packet for this protocol using the given direction, packetId and data.
      * Returns null if the packetId is not valid for this protocol/direction.
@@ -498,7 +516,7 @@ public enum ConnectionProtocol {
     }
 
     static class PacketSet<T extends PacketListener> {
-        private final Object2IntMap<Class<? extends Packet<T>>> classToId = Util.make(
+        final Object2IntMap<Class<? extends Packet<T>>> classToId = Util.make(
             new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
         );
         private final List<Function<FriendlyByteBuf, ? extends Packet<T>>> idToDeserializer = Lists.newArrayList();

@@ -50,6 +50,7 @@ public class ConnectScreen extends Screen {
     public static void startConnecting(Screen screen, Minecraft minecraft, ServerAddress serverAddress, @Nullable ServerData serverData) {
         ConnectScreen connectScreen = new ConnectScreen(screen);
         minecraft.clearLevel();
+        minecraft.prepareForMultiplayer();
         minecraft.setCurrentServer(serverData);
         minecraft.setScreen(connectScreen);
         connectScreen.connect(minecraft, serverAddress);
@@ -99,10 +100,19 @@ public class ConnectScreen extends Screen {
                         return;
                     }
 
+                    Exception exception3;
+                    if (exception.getCause() instanceof Exception exception2) {
+                        exception3 = exception2;
+                    } else {
+                        exception3 = exception;
+                    }
+
                     ConnectScreen.LOGGER.error("Couldn't connect to server", exception);
                     String string = inetSocketAddress == null
-                        ? exception.toString()
-                        : exception.toString().replaceAll(inetSocketAddress.getHostName() + ":" + inetSocketAddress.getPort(), "");
+                        ? exception3.getMessage()
+                        : exception3.getMessage()
+                            .replaceAll(inetSocketAddress.getHostName() + ":" + inetSocketAddress.getPort(), "")
+                            .replaceAll(inetSocketAddress.toString(), "");
                     minecraft.execute(
                         () -> minecraft.setScreen(
                             new DisconnectedScreen(

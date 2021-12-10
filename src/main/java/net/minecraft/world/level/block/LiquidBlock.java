@@ -117,7 +117,7 @@ public class LiquidBlock extends Block implements BucketPickup {
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
         if (this.shouldSpreadLiquid(level, pos, state)) {
-            level.getLiquidTicks().scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
+            level.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
     }
 
@@ -129,7 +129,7 @@ public class LiquidBlock extends Block implements BucketPickup {
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (state.getFluidState().isSource() || facingState.getFluidState().isSource()) {
-            level.getLiquidTicks().scheduleTick(currentPos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
+            level.scheduleTick(currentPos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
 
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
@@ -138,7 +138,7 @@ public class LiquidBlock extends Block implements BucketPickup {
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
         if (this.shouldSpreadLiquid(level, pos, state)) {
-            level.getLiquidTicks().scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
+            level.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
     }
 

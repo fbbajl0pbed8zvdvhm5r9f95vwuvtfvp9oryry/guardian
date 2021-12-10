@@ -140,8 +140,8 @@ public class Tutorial {
         return new KeybindComponent("key." + keybind).withStyle(ChatFormatting.BOLD);
     }
 
-    public void onInventoryAction(ItemStack itemStack, ItemStack itemStack2, ClickAction clickAction) {
-        this.bundleTutorial.onInventoryAction(itemStack, itemStack2, clickAction);
+    public void onInventoryAction(ItemStack carriedStack, ItemStack slottedStack, ClickAction action) {
+        this.bundleTutorial.onInventoryAction(carriedStack, slottedStack, action);
     }
 
     @Environment(EnvType.CLIENT)

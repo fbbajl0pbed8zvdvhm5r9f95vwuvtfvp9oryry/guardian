@@ -1,42 +1,51 @@
 package net.minecraft.client.color.block;
 
+import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import java.util.Arrays;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
-import java.util.function.IntSupplier;
+import java.util.function.ToIntFunction;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 
 @Environment(EnvType.CLIENT)
 public class BlockTintCache {
     private static final int MAX_CACHE_ENTRIES = 256;
     private final ThreadLocal<BlockTintCache.LatestCacheInfo> latestChunkOnThread = ThreadLocal.withInitial(BlockTintCache.LatestCacheInfo::new);
-    private final Long2ObjectLinkedOpenHashMap<int[]> cache = new Long2ObjectLinkedOpenHashMap<>(256, 0.25F);
+    private final Long2ObjectLinkedOpenHashMap<BlockTintCache.CacheData> cache = new Long2ObjectLinkedOpenHashMap<>(256, 0.25F);
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+    private final ToIntFunction<BlockPos> source;
 
-    public int getColor(BlockPos blockPos, IntSupplier colorSupplier) {
-        int i = SectionPos.blockToSectionCoord(blockPos.getX());
-        int j = SectionPos.blockToSectionCoord(blockPos.getZ());
+    public BlockTintCache(ToIntFunction<BlockPos> source) {
+        this.source = source;
+    }
+
+    public int getColor(BlockPos pos) {
+        int i = SectionPos.blockToSectionCoord(pos.getX());
+        int j = SectionPos.blockToSectionCoord(pos.getZ());
         BlockTintCache.LatestCacheInfo latestCacheInfo = this.latestChunkOnThread.get();
-        if (latestCacheInfo.x != i || latestCacheInfo.z != j) {
+        if (latestCacheInfo.x != i || latestCacheInfo.z != j || latestCacheInfo.cache == null) {
             latestCacheInfo.x = i;
             latestCacheInfo.z = j;
             latestCacheInfo.cache = this.findOrCreateChunkCache(i, j);
         }
 
-        int k = blockPos.getX() & 15;
-        int l = blockPos.getZ() & 15;
+        int[] is = latestCacheInfo.cache.getLayer(pos.getY());
+        int k = pos.getX() & 15;
+        int l = pos.getZ() & 15;
         int m = l << 4 | k;
-        int n = latestCacheInfo.cache[m];
+        int n = is[m];
         if (n != -1) {
             return n;
         }
 
-        int o = colorSupplier.getAsInt();
-        latestCacheInfo.cache[m] = o;
+        int o = this.source.applyAsInt(pos);
+        is[m] = o;
         return o;
     }
 
@@ -64,43 +73,79 @@ public class BlockTintCache {
         }
     }
 
-    private int[] findOrCreateChunkCache(int chunkX, int chunkZ) {
+    private BlockTintCache.CacheData findOrCreateChunkCache(int chunkX, int chunkZ) {
         long l = ChunkPos.asLong(chunkX, chunkZ);
         this.lock.readLock().lock();
 
-        int[] is;
         try {
-            is = this.cache.get(l);
+            BlockTintCache.CacheData cacheData = this.cache.get(l);
+            if (cacheData != null) {
+                return cacheData;
+            }
         } finally {
             this.lock.readLock().unlock();
         }
 
-        if (is != null) {
-            return is;
-        }
-
-        int[] ks = new int[256];
-        Arrays.fill(ks, -1);
+        this.lock.writeLock().lock();
 
         try {
-            this.lock.writeLock().lock();
+            BlockTintCache.CacheData cacheData2 = this.cache.get(l);
+            if (cacheData2 != null) {
+                return cacheData2;
+            }
+
+            BlockTintCache.CacheData cacheData3 = new BlockTintCache.CacheData();
             if (this.cache.size() >= 256) {
                 this.cache.removeFirst();
             }
 
-            this.cache.put(l, ks);
+            this.cache.put(l, cacheData3);
+            return cacheData3;
         } finally {
             this.lock.writeLock().unlock();
         }
+    }
 
-        return ks;
+    @Environment(EnvType.CLIENT)
+    static class CacheData {
+        private final Int2ObjectArrayMap<int[]> cache = new Int2ObjectArrayMap<>(16);
+        private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+        private static final int BLOCKS_PER_LAYER = Mth.square(16);
+
+        public int[] getLayer(int height) {
+            this.lock.readLock().lock();
+
+            try {
+                int[] is = this.cache.get(height);
+                if (is != null) {
+                    return is;
+                }
+            } finally {
+                this.lock.readLock().unlock();
+            }
+
+            this.lock.writeLock().lock();
+
+            try {
+                return this.cache.computeIfAbsent(height, newHeight -> this.allocateLayer());
+            } finally {
+                this.lock.writeLock().unlock();
+            }
+        }
+
+        private int[] allocateLayer() {
+            int[] is = new int[BLOCKS_PER_LAYER];
+            Arrays.fill(is, -1);
+            return is;
+        }
     }
 
     @Environment(EnvType.CLIENT)
     static class LatestCacheInfo {
         public int x = Integer.MIN_VALUE;
         public int z = Integer.MIN_VALUE;
-        public int[] cache;
+        @Nullable
+        BlockTintCache.CacheData cache;
 
         private LatestCacheInfo() {
         }

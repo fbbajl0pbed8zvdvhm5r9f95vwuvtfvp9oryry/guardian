@@ -267,14 +267,12 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         if (!this.getBook().isEmpty()) {
-            compound.put("Book", this.getBook().save(new CompoundTag()));
-            compound.putInt("Page", this.page);
+            tag.put("Book", this.getBook().save(new CompoundTag()));
+            tag.putInt("Page", this.page);
         }
-
-        return compound;
     }
 
     @Override

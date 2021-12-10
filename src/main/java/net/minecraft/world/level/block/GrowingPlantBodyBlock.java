@@ -33,7 +33,7 @@ public abstract class GrowingPlantBodyBlock extends GrowingPlantBlock implements
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (facing == this.growthDirection.getOpposite() && !state.canSurvive(level, currentPos)) {
-            level.getBlockTicks().scheduleTick(currentPos, this, 1);
+            level.scheduleTick(currentPos, this, 1);
         }
 
         GrowingPlantHeadBlock growingPlantHeadBlock = this.getHeadBlock();
@@ -42,7 +42,7 @@ public abstract class GrowingPlantBodyBlock extends GrowingPlantBlock implements
         }
 
         if (this.scheduleFluidTicks) {
-            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);

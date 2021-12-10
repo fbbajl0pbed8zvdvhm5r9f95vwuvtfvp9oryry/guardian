@@ -3,10 +3,14 @@ package net.minecraft.world.level.storage.loot.functions;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSyntaxException;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -18,11 +22,13 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 public class SetContainerLootTable extends LootItemConditionalFunction {
     final ResourceLocation name;
     final long seed;
+    final BlockEntityType<?> type;
 
-    SetContainerLootTable(LootItemCondition[] conditions, ResourceLocation lootTableId, long lootTableSeed) {
+    SetContainerLootTable(LootItemCondition[] conditions, ResourceLocation name, long seed, BlockEntityType<?> type) {
         super(conditions);
-        this.name = lootTableId;
-        this.seed = lootTableSeed;
+        this.name = name;
+        this.seed = seed;
+        this.type = type;
     }
 
     @Override
@@ -39,13 +45,17 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
             return stack;
         }
 
-        CompoundTag compoundTag = new CompoundTag();
+        CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
+        if (compoundTag == null) {
+            compoundTag = new CompoundTag();
+        }
+
         compoundTag.putString("LootTable", this.name.toString());
         if (this.seed != 0L) {
             compoundTag.putLong("LootTableSeed", this.seed);
         }
 
-        stack.getOrCreateTag().put("BlockEntityTag", compoundTag);
+        BlockItem.setBlockEntityData(stack, this.type, compoundTag);
         return stack;
     }
 
@@ -67,12 +77,12 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
         }
     }
 
-    public static LootItemConditionalFunction.Builder<?> withLootTable(ResourceLocation lootTableId) {
-        return simpleBuilder(lootItemConditions -> new SetContainerLootTable(lootItemConditions, lootTableId, 0L));
+    public static LootItemConditionalFunction.Builder<?> withLootTable(BlockEntityType<?> blockEntityType, ResourceLocation resourceLocation) {
+        return simpleBuilder(lootItemConditions -> new SetContainerLootTable(lootItemConditions, resourceLocation, 0L, blockEntityType));
     }
 
-    public static LootItemConditionalFunction.Builder<?> withLootTable(ResourceLocation lootTableId, long lootTableSeed) {
-        return simpleBuilder(lootItemConditions -> new SetContainerLootTable(lootItemConditions, lootTableId, lootTableSeed));
+    public static LootItemConditionalFunction.Builder<?> withLootTable(BlockEntityType<?> blockEntityType, ResourceLocation resourceLocation, long l) {
+        return simpleBuilder(lootItemConditions -> new SetContainerLootTable(lootItemConditions, resourceLocation, l, blockEntityType));
     }
 
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerLootTable> {
@@ -82,6 +92,7 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
         public void serialize(JsonObject json, SetContainerLootTable value, JsonSerializationContext serializationContext) {
             super.serialize(json, value, serializationContext);
             json.addProperty("name", value.name.toString());
+            json.addProperty("type", Registry.BLOCK_ENTITY_TYPE.getKey(value.type).toString());
             if (value.seed != 0L) {
                 json.addProperty("seed", value.seed);
             }
@@ -90,7 +101,11 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
         public SetContainerLootTable deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "name"));
             long l = GsonHelper.getAsLong(object, "seed", 0L);
-            return new SetContainerLootTable(conditions, resourceLocation, l);
+            ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(object, "type"));
+            BlockEntityType<?> blockEntityType = Registry.BLOCK_ENTITY_TYPE
+                .getOptional(resourceLocation2)
+                .orElseThrow(() -> new JsonSyntaxException("Unknown block entity type id '" + resourceLocation2 + "'"));
+            return new SetContainerLootTable(conditions, resourceLocation, l, blockEntityType);
         }
     }
 }

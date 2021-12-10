@@ -339,8 +339,12 @@ public abstract class LivingEntity extends Entity {
 
         super.baseTick();
         this.level.getProfiler().push("livingEntityBaseTick");
-        boolean bl = this instanceof Player;
+        if (this.fireImmune() || this.level.isClientSide) {
+            this.clearFire();
+        }
+
         if (this.isAlive()) {
+            boolean bl = this instanceof Player;
             if (this.isInWall()) {
                 this.hurt(DamageSource.IN_WALL, 1.0F);
             } else if (bl && !this.level.getWorldBorder().isWithinBounds(this.getBoundingBox())) {
@@ -352,17 +356,11 @@ public abstract class LivingEntity extends Entity {
                     }
                 }
             }
-        }
 
-        if (this.fireImmune() || this.level.isClientSide) {
-            this.clearFire();
-        }
-
-        boolean bl2 = bl && ((Player)this).getAbilities().invulnerable;
-        if (this.isAlive()) {
             if (this.isEyeInFluid(FluidTags.WATER)
                 && !this.level.getBlockState(new BlockPos(this.getX(), this.getEyeY(), this.getZ())).is(Blocks.BUBBLE_COLUMN)) {
-                if (!this.canBreatheUnderwater() && !MobEffectUtil.hasWaterBreathing(this) && !bl2) {
+                boolean bl2 = !this.canBreatheUnderwater() && !MobEffectUtil.hasWaterBreathing(this) && (!bl || !((Player)this).getAbilities().invulnerable);
+                if (bl2) {
                     this.setAirSupply(this.decreaseAirSupply(this.getAirSupply()));
                     if (this.getAirSupply() == -20) {
                         this.setAirSupply(0);
@@ -411,7 +409,7 @@ public abstract class LivingEntity extends Entity {
             this.invulnerableTime--;
         }
 
-        if (this.isDeadOrDying()) {
+        if (this.isDeadOrDying() && this.level.shouldTickDeath(this)) {
             this.tickDeath();
         }
 
@@ -900,7 +898,7 @@ public abstract class LivingEntity extends Entity {
      */
     public static boolean areAllEffectsAmbient(Collection<MobEffectInstance> potionEffects) {
         for (MobEffectInstance mobEffectInstance : potionEffects) {
-            if (!mobEffectInstance.isAmbient()) {
+            if (mobEffectInstance.isVisible() && !mobEffectInstance.isAmbient()) {
                 return false;
             }
         }
@@ -1469,8 +1467,12 @@ public abstract class LivingEntity extends Entity {
         return SoundEvents.GENERIC_DEATH;
     }
 
-    protected SoundEvent getFallDamageSound(int height) {
-        return height > 4 ? SoundEvents.GENERIC_BIG_FALL : SoundEvents.GENERIC_SMALL_FALL;
+    private SoundEvent getFallDamageSound(int height) {
+        return height > 4 ? this.getFallSounds().big() : this.getFallSounds().small();
+    }
+
+    public LivingEntity.Fallsounds getFallSounds() {
+        return new LivingEntity.Fallsounds(SoundEvents.GENERIC_SMALL_FALL, SoundEvents.GENERIC_BIG_FALL);
     }
 
     protected SoundEvent getDrinkingSound(ItemStack stack) {
@@ -2141,7 +2143,7 @@ public abstract class LivingEntity extends Entity {
             boolean bl = this.getDeltaMovement().y <= 0.0;
             if (bl && this.hasEffect(MobEffects.SLOW_FALLING)) {
                 d = 0.01;
-                this.fallDistance = 0.0F;
+                this.resetFallDistance();
             }
 
             FluidState fluidState = this.level.getFluidState(this.blockPosition());
@@ -2251,7 +2253,7 @@ public abstract class LivingEntity extends Entity {
                 double v = vec37.y;
                 if (this.hasEffect(MobEffects.LEVITATION)) {
                     v += (0.05 * (this.getEffect(MobEffects.LEVITATION).getAmplifier() + 1) - vec37.y) * 0.2;
-                    this.fallDistance = 0.0F;
+                    this.resetFallDistance();
                 } else if (this.level.isClientSide && !this.level.hasChunkAt(blockPos)) {
                     if (this.getY() > this.level.getMinBuildHeight()) {
                         v = -0.1;
@@ -2317,7 +2319,7 @@ public abstract class LivingEntity extends Entity {
 
     private Vec3 handleOnClimbable(Vec3 vec3) {
         if (this.onClimbable()) {
-            this.fallDistance = 0.0F;
+            this.resetFallDistance();
             float f = 0.15F;
             double d = Mth.clamp(vec3.x, -0.15F, 0.15F);
             double e = Mth.clamp(vec3.z, -0.15F, 0.15F);
@@ -2846,7 +2848,7 @@ public abstract class LivingEntity extends Entity {
         super.rideTick();
         this.oRun = this.run;
         this.run = 0.0F;
-        this.fallDistance = 0.0F;
+        this.resetFallDistance();
     }
 
     /**
@@ -3147,18 +3149,20 @@ public abstract class LivingEntity extends Entity {
      * Used for when item use count runs out, ie: eating completed
      */
     protected void completeUsingItem() {
-        InteractionHand interactionHand = this.getUsedItemHand();
-        if (!this.useItem.equals(this.getItemInHand(interactionHand))) {
-            this.releaseUsingItem();
-        } else {
-            if (!this.useItem.isEmpty() && this.isUsingItem()) {
-                this.triggerItemUseEffects(this.useItem, 16);
-                ItemStack itemStack = this.useItem.finishUsingItem(this.level, this);
-                if (itemStack != this.useItem) {
-                    this.setItemInHand(interactionHand, itemStack);
-                }
+        if (!this.level.isClientSide || this.isUsingItem()) {
+            InteractionHand interactionHand = this.getUsedItemHand();
+            if (!this.useItem.equals(this.getItemInHand(interactionHand))) {
+                this.releaseUsingItem();
+            } else {
+                if (!this.useItem.isEmpty() && this.isUsingItem()) {
+                    this.triggerItemUseEffects(this.useItem, 16);
+                    ItemStack itemStack = this.useItem.finishUsingItem(this.level, this);
+                    if (itemStack != this.useItem) {
+                        this.setItemInHand(interactionHand, itemStack);
+                    }
 
-                this.stopUsingItem();
+                    this.stopUsingItem();
+                }
             }
         }
     }
@@ -3561,10 +3565,15 @@ public abstract class LivingEntity extends Entity {
         this.setPacketCoordinates(d, e, f);
         this.yBodyRot = clientboundAddMobPacket.getyHeadRot() * 360 / 256.0F;
         this.yHeadRot = clientboundAddMobPacket.getyHeadRot() * 360 / 256.0F;
+        this.yBodyRotO = this.yBodyRot;
+        this.yHeadRotO = this.yHeadRot;
         this.setId(clientboundAddMobPacket.getId());
         this.setUUID(clientboundAddMobPacket.getUUID());
         this.absMoveTo(d, e, f, g, h);
         this.setDeltaMovement(clientboundAddMobPacket.getXd() / 8000.0F, clientboundAddMobPacket.getYd() / 8000.0F, clientboundAddMobPacket.getZd() / 8000.0F);
+    }
+
+    public record Fallsounds(SoundEvent small, SoundEvent big) {
     }
 }
 

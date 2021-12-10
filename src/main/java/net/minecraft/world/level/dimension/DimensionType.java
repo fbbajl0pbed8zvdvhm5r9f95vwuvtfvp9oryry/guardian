@@ -5,7 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.io.File;
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.function.Function;
@@ -23,15 +23,12 @@ import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeZoomer;
-import net.minecraft.world.level.biome.FuzzyOffsetBiomeZoomer;
-import net.minecraft.world.level.biome.FuzzyOffsetConstantColumnBiomeZoomer;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.TheEndBiomeSource;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public class DimensionType {
     public static final int BITS_FOR_Y = BlockPos.PACKED_Y_LENGTH;
@@ -39,6 +36,8 @@ public class DimensionType {
     public static final int Y_SIZE = (1 << BITS_FOR_Y) - 32;
     public static final int MAX_Y = (Y_SIZE >> 1) - 1;
     public static final int MIN_Y = MAX_Y - Y_SIZE + 1;
+    public static final int WAY_ABOVE_MAX_Y = MAX_Y << 4;
+    public static final int WAY_BELOW_MIN_Y = MIN_Y << 4;
     public static final ResourceLocation OVERWORLD_EFFECTS = new ResourceLocation("overworld");
     public static final ResourceLocation NETHER_EFFECTS = new ResourceLocation("the_nether");
     public static final ResourceLocation END_EFFECTS = new ResourceLocation("the_end");
@@ -87,10 +86,9 @@ public class DimensionType {
         true,
         false,
         true,
-        0,
-        256,
-        256,
-        FuzzyOffsetConstantColumnBiomeZoomer.INSTANCE,
+        -64,
+        384,
+        384,
         BlockTags.INFINIBURN_OVERWORLD.getName(),
         OVERWORLD_EFFECTS,
         0.0F
@@ -110,7 +108,6 @@ public class DimensionType {
         0,
         256,
         128,
-        FuzzyOffsetBiomeZoomer.INSTANCE,
         BlockTags.INFINIBURN_NETHER.getName(),
         NETHER_EFFECTS,
         0.1F
@@ -130,7 +127,6 @@ public class DimensionType {
         0,
         256,
         256,
-        FuzzyOffsetBiomeZoomer.INSTANCE,
         BlockTags.INFINIBURN_END.getName(),
         END_EFFECTS,
         0.0F
@@ -150,10 +146,9 @@ public class DimensionType {
         true,
         false,
         true,
-        0,
-        256,
-        256,
-        FuzzyOffsetConstantColumnBiomeZoomer.INSTANCE,
+        -64,
+        384,
+        384,
         BlockTags.INFINIBURN_OVERWORLD.getName(),
         OVERWORLD_EFFECTS,
         0.0F
@@ -173,7 +168,6 @@ public class DimensionType {
     private final int minY;
     private final int height;
     private final int logicalHeight;
-    private final BiomeZoomer biomeZoomer;
     private final ResourceLocation infiniburn;
     private final ResourceLocation effectsLocation;
     private final float ambientLight;
@@ -226,7 +220,6 @@ public class DimensionType {
             minY,
             height,
             logicalHeight,
-            FuzzyOffsetBiomeZoomer.INSTANCE,
             infiniburn,
             effectsLocation,
             ambientLight
@@ -240,7 +233,7 @@ public class DimensionType {
         boolean ultraWarm,
         boolean natural,
         double coordinateScale,
-        boolean createDragonFight,
+        boolean createDragonScale,
         boolean piglinSafe,
         boolean bedWorks,
         boolean respawnAnchorWorks,
@@ -248,7 +241,6 @@ public class DimensionType {
         int minY,
         int height,
         int logicalHeight,
-        BiomeZoomer biomeZoomer,
         ResourceLocation infiniburn,
         ResourceLocation effectsLocation,
         float ambientLight
@@ -260,7 +252,7 @@ public class DimensionType {
             ultraWarm,
             natural,
             coordinateScale,
-            createDragonFight,
+            createDragonScale,
             piglinSafe,
             bedWorks,
             respawnAnchorWorks,
@@ -268,7 +260,6 @@ public class DimensionType {
             minY,
             height,
             logicalHeight,
-            biomeZoomer,
             infiniburn,
             effectsLocation,
             ambientLight
@@ -295,7 +286,6 @@ public class DimensionType {
         int minY,
         int height,
         int logicalHeight,
-        BiomeZoomer biomeZoomer,
         ResourceLocation infiniburn,
         ResourceLocation effectsLocation,
         float ambientLight
@@ -314,7 +304,6 @@ public class DimensionType {
         this.minY = minY;
         this.height = height;
         this.logicalHeight = logicalHeight;
-        this.biomeZoomer = biomeZoomer;
         this.infiniburn = infiniburn;
         this.effectsLocation = effectsLocation;
         this.ambientLight = ambientLight;
@@ -354,50 +343,40 @@ public class DimensionType {
         return Level.RESOURCE_KEY_CODEC.parse(dynamic);
     }
 
-    public static RegistryAccess.RegistryHolder registerBuiltin(RegistryAccess.RegistryHolder impl) {
-        WritableRegistry<DimensionType> writableRegistry = impl.ownedRegistryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
+    public static RegistryAccess registerBuiltin(RegistryAccess registryAccess) {
+        WritableRegistry<DimensionType> writableRegistry = registryAccess.ownedRegistryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
         writableRegistry.register(OVERWORLD_LOCATION, DEFAULT_OVERWORLD, Lifecycle.stable());
         writableRegistry.register(OVERWORLD_CAVES_LOCATION, DEFAULT_OVERWORLD_CAVES, Lifecycle.stable());
         writableRegistry.register(NETHER_LOCATION, DEFAULT_NETHER, Lifecycle.stable());
         writableRegistry.register(END_LOCATION, DEFAULT_END, Lifecycle.stable());
-        return impl;
+        return registryAccess;
     }
 
-    private static ChunkGenerator defaultEndGenerator(Registry<Biome> lookUpRegistryBiome, Registry<NoiseGeneratorSettings> settingsRegistry, long seed) {
-        return new NoiseBasedChunkGenerator(
-            new TheEndBiomeSource(lookUpRegistryBiome, seed), seed, () -> settingsRegistry.getOrThrow(NoiseGeneratorSettings.END)
-        );
+    public static MappedRegistry<LevelStem> defaultDimensions(RegistryAccess registryAccess, long seed) {
+        return defaultDimensions(registryAccess, seed, true);
     }
 
-    private static ChunkGenerator defaultNetherGenerator(
-        Registry<Biome> lookUpRegistryBiome, Registry<NoiseGeneratorSettings> lookUpRegistryDimensionType, long seed
-    ) {
-        return new NoiseBasedChunkGenerator(
-            MultiNoiseBiomeSource.Preset.NETHER.biomeSource(lookUpRegistryBiome, seed),
-            seed,
-            () -> lookUpRegistryDimensionType.getOrThrow(NoiseGeneratorSettings.NETHER)
-        );
-    }
-
-    public static MappedRegistry<LevelStem> defaultDimensions(
-        Registry<DimensionType> lookUpRegistryDimensionType,
-        Registry<Biome> lookUpRegistryBiome,
-        Registry<NoiseGeneratorSettings> lookUpRegistryDimensionSettings,
-        long seed
-    ) {
+    public static MappedRegistry<LevelStem> defaultDimensions(RegistryAccess registryAccess, long l, boolean bl) {
         MappedRegistry<LevelStem> mappedRegistry = new MappedRegistry<>(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
+        Registry<DimensionType> registry = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
+        Registry<Biome> registry2 = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
+        Registry<NoiseGeneratorSettings> registry3 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
+        Registry<NormalNoise.NoiseParameters> registry4 = registryAccess.registryOrThrow(Registry.NOISE_REGISTRY);
         mappedRegistry.register(
             LevelStem.NETHER,
             new LevelStem(
-                () -> lookUpRegistryDimensionType.getOrThrow(NETHER_LOCATION),
-                defaultNetherGenerator(lookUpRegistryBiome, lookUpRegistryDimensionSettings, seed)
+                () -> registry.getOrThrow(NETHER_LOCATION),
+                new NoiseBasedChunkGenerator(
+                    registry4, MultiNoiseBiomeSource.Preset.NETHER.biomeSource(registry2, bl), l, () -> registry3.getOrThrow(NoiseGeneratorSettings.NETHER)
+                )
             ),
             Lifecycle.stable()
         );
         mappedRegistry.register(
             LevelStem.END,
             new LevelStem(
-                () -> lookUpRegistryDimensionType.getOrThrow(END_LOCATION), defaultEndGenerator(lookUpRegistryBiome, lookUpRegistryDimensionSettings, seed)
+                () -> registry.getOrThrow(END_LOCATION),
+                new NoiseBasedChunkGenerator(registry4, new TheEndBiomeSource(registry2, l), l, () -> registry3.getOrThrow(NoiseGeneratorSettings.END))
             ),
             Lifecycle.stable()
         );
@@ -415,15 +394,15 @@ public class DimensionType {
         return this.equalTo(DEFAULT_END) ? "_end" : "";
     }
 
-    public static File getStorageFolder(ResourceKey<Level> dimensionKey, File levelFolder) {
+    public static Path getStorageFolder(ResourceKey<Level> dimensionKey, Path levelFolder) {
         if (dimensionKey == Level.OVERWORLD) {
             return levelFolder;
         } else if (dimensionKey == Level.END) {
-            return new File(levelFolder, "DIM1");
+            return levelFolder.resolve("DIM1");
         } else {
             return dimensionKey == Level.NETHER
-                ? new File(levelFolder, "DIM-1")
-                : new File(levelFolder, "dimensions/" + dimensionKey.location().getNamespace() + "/" + dimensionKey.location().getPath());
+                ? levelFolder.resolve("DIM-1")
+                : levelFolder.resolve("dimensions").resolve(dimensionKey.location().getNamespace()).resolve(dimensionKey.location().getPath());
         }
     }
 
@@ -479,10 +458,6 @@ public class DimensionType {
         return this.createDragonFight;
     }
 
-    public BiomeZoomer getBiomeZoomer() {
-        return this.biomeZoomer;
-    }
-
     public boolean hasFixedTime() {
         return this.fixedTime.isPresent();
     }
@@ -528,7 +503,6 @@ public class DimensionType {
                 && this.logicalHeight == type.logicalHeight
                 && Float.compare(type.ambientLight, this.ambientLight) == 0
                 && this.fixedTime.equals(type.fixedTime)
-                && this.biomeZoomer.equals(type.biomeZoomer)
                 && this.infiniburn.equals(type.infiniburn)
                 && this.effectsLocation.equals(type.effectsLocation);
     }

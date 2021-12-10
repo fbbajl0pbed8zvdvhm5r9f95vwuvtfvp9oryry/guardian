@@ -1,8 +1,10 @@
 package net.minecraft.world.level.chunk.storage;
 
 import com.mojang.datafixers.DataFixer;
-import java.io.File;
+import com.mojang.serialization.Codec;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
@@ -12,23 +14,29 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.LegacyStructureDataHandler;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 
 public class ChunkStorage implements AutoCloseable {
+    public static final int LAST_MONOLYTH_STRUCTURE_DATA_VERSION = 1493;
     private final IOWorker worker;
     protected final DataFixer fixerUpper;
     @Nullable
     private LegacyStructureDataHandler legacyStructureHandler;
 
-    public ChunkStorage(File regionFolder, DataFixer fixerUpper, boolean sync) {
+    public ChunkStorage(Path regionFolder, DataFixer fixerUpper, boolean sync) {
         this.fixerUpper = fixerUpper;
         this.worker = new IOWorker(regionFolder, sync, "chunk");
     }
 
-    public CompoundTag upgradeChunkTag(ResourceKey<Level> levelKey, Supplier<DimensionDataStorage> storage, CompoundTag chunkData) {
+    public CompoundTag upgradeChunkTag(
+        ResourceKey<Level> levelKey,
+        Supplier<DimensionDataStorage> storage,
+        CompoundTag chunkData,
+        Optional<ResourceKey<Codec<? extends ChunkGenerator>>> chunkGeneratorKey
+    ) {
         int i = getVersion(chunkData);
-        int j = 1493;
         if (i < 1493) {
             chunkData = NbtUtils.update(this.fixerUpper, DataFixTypes.CHUNK, chunkData, i, 1493);
             if (chunkData.getCompound("Level").getBoolean("hasLegacyStructureData")) {
@@ -40,12 +48,23 @@ public class ChunkStorage implements AutoCloseable {
             }
         }
 
+        injectDatafixingContext(chunkData, levelKey, chunkGeneratorKey);
         chunkData = NbtUtils.update(this.fixerUpper, DataFixTypes.CHUNK, chunkData, Math.max(1493, i));
         if (i < SharedConstants.getCurrentVersion().getWorldVersion()) {
             chunkData.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
         }
 
+        chunkData.remove("__context");
         return chunkData;
+    }
+
+    public static void injectDatafixingContext(
+        CompoundTag chunkData, ResourceKey<Level> levelKey, Optional<ResourceKey<Codec<? extends ChunkGenerator>>> chunkGeneratorKey
+    ) {
+        CompoundTag compoundTag = new CompoundTag();
+        compoundTag.putString("dimension", levelKey.location().toString());
+        chunkGeneratorKey.ifPresent(resourceKey -> compoundTag.putString("generator", resourceKey.location().toString()));
+        chunkData.put("__context", compoundTag);
     }
 
     public static int getVersion(CompoundTag chunkData) {
@@ -71,6 +90,10 @@ public class ChunkStorage implements AutoCloseable {
     @Override
     public void close() throws IOException {
         this.worker.close();
+    }
+
+    public ChunkScanAccess chunkScanner() {
+        return this.worker;
     }
 }
 

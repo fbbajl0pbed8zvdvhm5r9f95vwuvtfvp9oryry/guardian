@@ -257,7 +257,7 @@ public class Inventory implements Container, Nameable {
     }
 
     /**
-     * Decrement the number of animations remaining. Only called on client side. This is used to handle the animation of receiving a block.
+     * Ticks every item in inventory. Used for animations. Is called on client and server.
      */
     public void tick() {
         for (NonNullList<ItemStack> nonNullList : this.compartments) {

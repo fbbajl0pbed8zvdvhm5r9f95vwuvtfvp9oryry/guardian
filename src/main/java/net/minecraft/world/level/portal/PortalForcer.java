@@ -39,11 +39,12 @@ public class PortalForcer {
         this.level = serverLevel;
     }
 
-    public Optional<BlockUtil.FoundRectangle> findPortalAround(BlockPos pos, boolean isNether) {
+    public Optional<BlockUtil.FoundRectangle> findPortalAround(BlockPos pos, boolean isNether, WorldBorder worldBorder) {
         PoiManager poiManager = this.level.getPoiManager();
         int i = isNether ? 16 : 128;
         poiManager.ensureLoadedAndValid(this.level, pos, i);
         Optional<PoiRecord> optional = poiManager.getInSquare(poiType -> poiType == PoiType.NETHER_PORTAL, pos, i, PoiManager.Occupancy.ANY)
+            .filter(poiRecord -> worldBorder.isWithinBounds(poiRecord.getPos()))
             .sorted(
                 Comparator.<PoiRecord>comparingDouble(poiRecord -> poiRecord.getPos().distSqr(pos)).thenComparingInt(poiRecord -> poiRecord.getPos().getY())
             )

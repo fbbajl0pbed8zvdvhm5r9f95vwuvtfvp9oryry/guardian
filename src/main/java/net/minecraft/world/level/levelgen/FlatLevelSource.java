@@ -4,16 +4,23 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 
 public class FlatLevelSource extends ChunkGenerator {
@@ -42,11 +49,8 @@ public class FlatLevelSource extends ChunkGenerator {
         return this.settings;
     }
 
-    /**
-     * Generate the SURFACE part of a chunk
-     */
     @Override
-    public void buildSurfaceAndBedrock(WorldGenRegion level, ChunkAccess chunk) {
+    public void buildSurface(WorldGenRegion level, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
     }
 
     @Override
@@ -55,7 +59,12 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
+    protected boolean validBiome(Registry<Biome> registry, Predicate<ResourceKey<Biome>> predicate, Biome biome) {
+        return registry.getResourceKey(this.settings.getBiome()).filter(predicate).isPresent();
+    }
+
+    @Override
+    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, Blender blender, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
         List<BlockState> list = this.settings.getLayers();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         Heightmap heightmap = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
@@ -104,6 +113,41 @@ public class FlatLevelSource extends ChunkGenerator {
                 .map(blockState -> blockState == null ? Blocks.AIR.defaultBlockState() : blockState)
                 .toArray(BlockState[]::new)
         );
+    }
+
+    @Override
+    public Climate.Sampler climateSampler() {
+        return (i, j, k) -> Climate.target(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+    }
+
+    @Override
+    public void applyCarvers(
+        WorldGenRegion level,
+        long seed,
+        BiomeManager biomeManager,
+        StructureFeatureManager structureFeatureManager,
+        ChunkAccess chunk,
+        GenerationStep.Carving step
+    ) {
+    }
+
+    @Override
+    public void spawnOriginalMobs(WorldGenRegion level) {
+    }
+
+    @Override
+    public int getMinY() {
+        return 0;
+    }
+
+    @Override
+    public int getGenDepth() {
+        return 384;
+    }
+
+    @Override
+    public int getSeaLevel() {
+        return -63;
     }
 }
 

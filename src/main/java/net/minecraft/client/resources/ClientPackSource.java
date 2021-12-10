@@ -2,9 +2,10 @@ package net.minecraft.client.resources;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.hash.Hashing;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.Locale;
@@ -39,7 +40,6 @@ import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.util.HttpUtil;
-import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.comparator.LastModifiedFileComparator;
 import org.apache.commons.io.filefilter.TrueFileFilter;
@@ -53,7 +53,7 @@ public class ClientPackSource implements RepositorySource {
     );
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
-    private static final int MAX_WEB_FILESIZE = 104857600;
+    private static final int MAX_PACK_SIZE_BYTES = 262144000;
     private static final int MAX_KEPT_PACKS = 10;
     private static final String VANILLA_ID = "vanilla";
     private static final String SERVER_ID = "server";
@@ -108,7 +108,7 @@ public class ClientPackSource implements RepositorySource {
     }
 
     public CompletableFuture<?> downloadAndSelectResourcePack(String url, String hash, boolean bl) {
-        String string = DigestUtils.sha1Hex(url);
+        String string = Hashing.sha1().hashString(url, StandardCharsets.UTF_8).toString();
         String string2 = SHA1.matcher(hash).matches() ? hash : "";
         this.downloadLock.lock();
 
@@ -124,7 +124,7 @@ public class ClientPackSource implements RepositorySource {
                 Map<String, String> map = getDownloadHeaders();
                 Minecraft minecraft = Minecraft.getInstance();
                 minecraft.executeBlocking(() -> minecraft.setScreen(progressScreen));
-                completableFuture = HttpUtil.downloadTo(file, url, map, 104857600, progressScreen, minecraft.getProxy());
+                completableFuture = HttpUtil.downloadTo(file, url, map, 262144000, progressScreen, minecraft.getProxy());
             }
 
             this.currentDownload = completableFuture.<Void>thenCompose(object -> {
@@ -203,22 +203,7 @@ public class ClientPackSource implements RepositorySource {
 
     private boolean checkHash(String expectedHash, File file) {
         try {
-            FileInputStream fileInputStream = new FileInputStream(file);
-
-            String string;
-            try {
-                string = DigestUtils.sha1Hex(fileInputStream);
-            } catch (Throwable var8) {
-                try {
-                    fileInputStream.close();
-                } catch (Throwable var7) {
-                    var8.addSuppressed(var7);
-                }
-
-                throw var8;
-            }
-
-            fileInputStream.close();
+            String string = com.google.common.io.Files.asByteSource(file).hash(Hashing.sha1()).toString();
             if (expectedHash.isEmpty()) {
                 LOGGER.info("Found file {} without verification hash", file);
                 return true;
@@ -238,19 +223,21 @@ public class ClientPackSource implements RepositorySource {
     }
 
     private void clearOldDownloads() {
-        try {
-            List<File> list = Lists.newArrayList(FileUtils.listFiles(this.serverPackDir, TrueFileFilter.TRUE, null));
-            list.sort(LastModifiedFileComparator.LASTMODIFIED_REVERSE);
-            int i = 0;
+        if (this.serverPackDir.isDirectory()) {
+            try {
+                List<File> list = Lists.newArrayList(FileUtils.listFiles(this.serverPackDir, TrueFileFilter.TRUE, null));
+                list.sort(LastModifiedFileComparator.LASTMODIFIED_REVERSE);
+                int i = 0;
 
-            for (File file : list) {
-                if (i++ >= 10) {
-                    LOGGER.info("Deleting old server resource pack {}", file.getName());
-                    FileUtils.deleteQuietly(file);
+                for (File file : list) {
+                    if (i++ >= 10) {
+                        LOGGER.info("Deleting old server resource pack {}", file.getName());
+                        FileUtils.deleteQuietly(file);
+                    }
                 }
+            } catch (Exception exception) {
+                LOGGER.error("Error while deleting old server resource pack : {}", exception.getMessage());
             }
-        } catch (IllegalArgumentException illegalArgumentException) {
-            LOGGER.error("Error while deleting old server resource pack : {}", illegalArgumentException.getMessage());
         }
     }
 

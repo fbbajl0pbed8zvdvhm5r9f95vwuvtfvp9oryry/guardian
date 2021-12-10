@@ -7,7 +7,6 @@ import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import java.io.File;
 import java.io.IOException;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
@@ -16,7 +15,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
-import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.MinecraftServer;
@@ -26,8 +24,8 @@ import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.ModCheck;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.Snooper;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
@@ -36,15 +34,18 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedServer extends MinecraftServer {
-    public static final int CLIENT_VIEW_DISTANCE_OFFSET = -1;
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int MIN_SIM_DISTANCE = 2;
     private final Minecraft minecraft;
-    private boolean paused;
+    private boolean paused = true;
     private int publishedPort = -1;
     @Nullable
     private GameType publishedGameType;
+    @Nullable
     private LanServerPinger lanPinger;
+    @Nullable
     private UUID uuid;
+    private int previousSimulationDistance = 0;
 
     public IntegratedServer(
         Thread serverThread,
@@ -100,24 +101,31 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public void tickServer(BooleanSupplier hasTimeLeft) {
         boolean bl = this.paused;
-        this.paused = Minecraft.getInstance().getConnection() != null && Minecraft.getInstance().isPaused();
+        this.paused = Minecraft.getInstance().isPaused();
         ProfilerFiller profilerFiller = this.getProfiler();
         if (!bl && this.paused) {
             profilerFiller.push("autoSave");
             LOGGER.info("Saving and pausing game...");
-            this.getPlayerList().saveAll();
-            this.saveAllChunks(false, false, false);
+            this.saveEverything(false, false, false);
             profilerFiller.pop();
         }
 
-        if (this.paused) {
+        boolean bl2 = Minecraft.getInstance().getConnection() != null;
+        if (bl2 && this.paused) {
             this.tickPaused();
         } else {
             super.tickServer(hasTimeLeft);
-            int i = Math.max(2, this.minecraft.options.renderDistance + -1);
+            int i = Math.max(2, this.minecraft.options.renderDistance);
             if (i != this.getPlayerList().getViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerList().getViewDistance());
                 this.getPlayerList().setViewDistance(i);
+            }
+
+            int j = Math.max(2, this.minecraft.options.simulationDistance);
+            if (j != this.previousSimulationDistance) {
+                LOGGER.info("Changing simulation distance to {}, from {}", j, this.previousSimulationDistance);
+                this.getPlayerList().setSimulationDistance(j);
+                this.previousSimulationDistance = j;
             }
         }
     }
@@ -166,45 +174,25 @@ public class IntegratedServer extends MinecraftServer {
      */
     @Override
     public void onServerCrash(CrashReport report) {
-        this.minecraft.delayCrash(report);
+        this.minecraft.delayCrash(() -> report);
     }
 
     @Override
     public SystemReport fillServerSystemReport(SystemReport report) {
         report.setDetail("Type", "Integrated Server (map_client.txt)");
-        report.setDetail("Is Modded", () -> this.getModdedStatus().orElse("Probably not. Jar signature remains and both client + server brands are untouched."));
+        report.setDetail("Is Modded", () -> this.getModdedStatus().fullDescription());
         return report;
     }
 
     @Override
-    public Optional<String> getModdedStatus() {
-        String string = ClientBrandRetriever.getClientModName();
-        if (!string.equals("vanilla")) {
-            return Optional.of("Definitely; Client brand changed to '" + string + "'");
-        } else {
-            string = this.getServerModName();
-            if (!"vanilla".equals(string)) {
-                return Optional.of("Definitely; Server brand changed to '" + string + "'");
-            } else {
-                return Minecraft.class.getSigners() == null ? Optional.of("Very likely; Jar signature invalidated") : Optional.empty();
-            }
-        }
-    }
-
-    @Override
-    public void populateSnooper(Snooper snooper) {
-        super.populateSnooper(snooper);
-        snooper.setDynamicData("snooper_partner", this.minecraft.getSnooper().getToken());
-    }
-
-    @Override
-    public boolean isSnooperEnabled() {
-        return Minecraft.getInstance().isSnooperEnabled();
+    public ModCheck getModdedStatus() {
+        return Minecraft.checkModStatus().merge(super.getModdedStatus());
     }
 
     @Override
     public boolean publishServer(@Nullable GameType gameMode, boolean cheats, int port) {
         try {
+            this.minecraft.prepareForMultiplayer();
             this.getConnection().startTcpServerListener(null, port);
             LOGGER.info("Started serving on {}", port);
             this.publishedPort = port;

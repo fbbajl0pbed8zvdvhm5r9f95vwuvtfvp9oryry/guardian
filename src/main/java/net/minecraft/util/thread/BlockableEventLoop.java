@@ -22,8 +22,8 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
     private final Queue<R> pendingRunnables = Queues.newConcurrentLinkedQueue();
     private int blockingCount;
 
-    protected BlockableEventLoop(String string) {
-        this.name = string;
+    protected BlockableEventLoop(String name) {
+        this.name = name;
         MetricsRegistry.INSTANCE.add(this);
     }
 
@@ -84,11 +84,11 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
     }
 
     @Override
-    public void execute(Runnable runnable) {
+    public void execute(Runnable task) {
         if (this.scheduleExecutables()) {
-            this.tell(this.wrapRunnable(runnable));
+            this.tell(this.wrapRunnable(task));
         } else {
-            runnable.run();
+            task.run();
         }
     }
 

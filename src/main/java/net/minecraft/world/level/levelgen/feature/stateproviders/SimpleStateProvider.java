@@ -12,7 +12,7 @@ public class SimpleStateProvider extends BlockStateProvider {
         .codec();
     private final BlockState state;
 
-    public SimpleStateProvider(BlockState state) {
+    protected SimpleStateProvider(BlockState state) {
         this.state = state;
     }
 

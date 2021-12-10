@@ -50,6 +50,7 @@ import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
 import net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetExperiencePacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
+import net.minecraft.network.protocol.game.ClientboundSetSimulationDistancePacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
@@ -115,15 +116,16 @@ public abstract class PlayerList {
     private final RegistryAccess.RegistryHolder registryHolder;
     protected final int maxPlayers;
     private int viewDistance;
+    private int simulationDistance;
     private boolean allowCheatsForAllPlayers;
     private static final boolean ALLOW_LOGOUTIVATOR = false;
     private int sendAllPlayerInfoIn;
 
-    public PlayerList(MinecraftServer minecraftServer, RegistryAccess.RegistryHolder registryHolder, PlayerDataStorage playerDataStorage, int i) {
-        this.server = minecraftServer;
+    public PlayerList(MinecraftServer server, RegistryAccess.RegistryHolder registryHolder, PlayerDataStorage playerIo, int maxPlayers) {
+        this.server = server;
         this.registryHolder = registryHolder;
-        this.maxPlayers = i;
-        this.playerIo = playerDataStorage;
+        this.maxPlayers = maxPlayers;
+        this.playerIo = playerIo;
     }
 
     public void placeNewPlayer(Connection netManager, ServerPlayer player) {
@@ -169,16 +171,17 @@ public abstract class PlayerList {
         serverGamePacketListenerImpl.send(
             new ClientboundLoginPacket(
                 player.getId(),
+                levelData.isHardcore(),
                 player.gameMode.getGameModeForPlayer(),
                 player.gameMode.getPreviousGameModeForPlayer(),
-                BiomeManager.obfuscateSeed(serverLevel2.getSeed()),
-                levelData.isHardcore(),
                 this.server.levelKeys(),
                 this.registryHolder,
                 serverLevel2.dimensionType(),
                 serverLevel2.dimension(),
+                BiomeManager.obfuscateSeed(serverLevel2.getSeed()),
                 this.getMaxPlayers(),
                 this.viewDistance,
+                this.simulationDistance,
                 bl2,
                 !bl,
                 serverLevel2.isDebug(),
@@ -287,7 +290,7 @@ public abstract class PlayerList {
         }
     }
 
-    public void setLevel(ServerLevel serverLevel) {
+    public void addWorldborderListener(ServerLevel serverLevel) {
         serverLevel.getWorldBorder().addListener(new BorderChangeListener() {
             @Override
             public void onBorderSizeSet(WorldBorder border, double newSize) {
@@ -451,83 +454,83 @@ public abstract class PlayerList {
         return new ServerPlayer(this.server, this.server.overworld(), profile);
     }
 
-    public ServerPlayer respawn(ServerPlayer serverPlayer, boolean bl) {
-        this.players.remove(serverPlayer);
-        serverPlayer.getLevel().removePlayerImmediately(serverPlayer, Entity.RemovalReason.DISCARDED);
-        BlockPos blockPos = serverPlayer.getRespawnPosition();
-        float f = serverPlayer.getRespawnAngle();
-        boolean bl2 = serverPlayer.isRespawnForced();
-        ServerLevel serverLevel = this.server.getLevel(serverPlayer.getRespawnDimension());
+    public ServerPlayer respawn(ServerPlayer player, boolean keepEverything) {
+        this.players.remove(player);
+        player.getLevel().removePlayerImmediately(player, Entity.RemovalReason.DISCARDED);
+        BlockPos blockPos = player.getRespawnPosition();
+        float f = player.getRespawnAngle();
+        boolean bl = player.isRespawnForced();
+        ServerLevel serverLevel = this.server.getLevel(player.getRespawnDimension());
         Optional<Vec3> optional;
         if (serverLevel != null && blockPos != null) {
-            optional = Player.findRespawnPositionAndUseSpawnBlock(serverLevel, blockPos, f, bl2, bl);
+            optional = Player.findRespawnPositionAndUseSpawnBlock(serverLevel, blockPos, f, bl, keepEverything);
         } else {
             optional = Optional.empty();
         }
 
         ServerLevel serverLevel2 = serverLevel != null && optional.isPresent() ? serverLevel : this.server.overworld();
-        ServerPlayer serverPlayer2 = new ServerPlayer(this.server, serverLevel2, serverPlayer.getGameProfile());
-        serverPlayer2.connection = serverPlayer.connection;
-        serverPlayer2.restoreFrom(serverPlayer, bl);
-        serverPlayer2.setId(serverPlayer.getId());
-        serverPlayer2.setMainArm(serverPlayer.getMainArm());
+        ServerPlayer serverPlayer = new ServerPlayer(this.server, serverLevel2, player.getGameProfile());
+        serverPlayer.connection = player.connection;
+        serverPlayer.restoreFrom(player, keepEverything);
+        serverPlayer.setId(player.getId());
+        serverPlayer.setMainArm(player.getMainArm());
 
-        for (String string : serverPlayer.getTags()) {
-            serverPlayer2.addTag(string);
+        for (String string : player.getTags()) {
+            serverPlayer.addTag(string);
         }
 
-        boolean bl3 = false;
+        boolean bl2 = false;
         if (optional.isPresent()) {
             BlockState blockState = serverLevel2.getBlockState(blockPos);
-            boolean bl4 = blockState.is(Blocks.RESPAWN_ANCHOR);
+            boolean bl3 = blockState.is(Blocks.RESPAWN_ANCHOR);
             Vec3 vec3 = optional.get();
             float h;
-            if (!blockState.is(BlockTags.BEDS) && !bl4) {
+            if (!blockState.is(BlockTags.BEDS) && !bl3) {
                 h = f;
             } else {
                 Vec3 vec32 = Vec3.atBottomCenterOf(blockPos).subtract(vec3).normalize();
                 h = (float)Mth.wrapDegrees(Mth.atan2(vec32.z, vec32.x) * 180.0F / (float)Math.PI - 90.0);
             }
 
-            serverPlayer2.moveTo(vec3.x, vec3.y, vec3.z, h, 0.0F);
-            serverPlayer2.setRespawnPosition(serverLevel2.dimension(), blockPos, f, bl2, false);
-            bl3 = !bl && bl4;
+            serverPlayer.moveTo(vec3.x, vec3.y, vec3.z, h, 0.0F);
+            serverPlayer.setRespawnPosition(serverLevel2.dimension(), blockPos, f, bl, false);
+            bl2 = !keepEverything && bl3;
         } else if (blockPos != null) {
-            serverPlayer2.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.NO_RESPAWN_BLOCK_AVAILABLE, 0.0F));
+            serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.NO_RESPAWN_BLOCK_AVAILABLE, 0.0F));
         }
 
-        while (!serverLevel2.noCollision(serverPlayer2) && serverPlayer2.getY() < serverLevel2.getMaxBuildHeight()) {
-            serverPlayer2.setPos(serverPlayer2.getX(), serverPlayer2.getY() + 1.0, serverPlayer2.getZ());
+        while (!serverLevel2.noCollision(serverPlayer) && serverPlayer.getY() < serverLevel2.getMaxBuildHeight()) {
+            serverPlayer.setPos(serverPlayer.getX(), serverPlayer.getY() + 1.0, serverPlayer.getZ());
         }
 
-        LevelData levelData = serverPlayer2.level.getLevelData();
-        serverPlayer2.connection
+        LevelData levelData = serverPlayer.level.getLevelData();
+        serverPlayer.connection
             .send(
                 new ClientboundRespawnPacket(
-                    serverPlayer2.level.dimensionType(),
-                    serverPlayer2.level.dimension(),
-                    BiomeManager.obfuscateSeed(serverPlayer2.getLevel().getSeed()),
-                    serverPlayer2.gameMode.getGameModeForPlayer(),
-                    serverPlayer2.gameMode.getPreviousGameModeForPlayer(),
-                    serverPlayer2.getLevel().isDebug(),
-                    serverPlayer2.getLevel().isFlat(),
-                    bl
+                    serverPlayer.level.dimensionType(),
+                    serverPlayer.level.dimension(),
+                    BiomeManager.obfuscateSeed(serverPlayer.getLevel().getSeed()),
+                    serverPlayer.gameMode.getGameModeForPlayer(),
+                    serverPlayer.gameMode.getPreviousGameModeForPlayer(),
+                    serverPlayer.getLevel().isDebug(),
+                    serverPlayer.getLevel().isFlat(),
+                    keepEverything
                 )
             );
-        serverPlayer2.connection.teleport(serverPlayer2.getX(), serverPlayer2.getY(), serverPlayer2.getZ(), serverPlayer2.getYRot(), serverPlayer2.getXRot());
-        serverPlayer2.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel2.getSharedSpawnPos(), serverLevel2.getSharedSpawnAngle()));
-        serverPlayer2.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
-        serverPlayer2.connection
-            .send(new ClientboundSetExperiencePacket(serverPlayer2.experienceProgress, serverPlayer2.totalExperience, serverPlayer2.experienceLevel));
-        this.sendLevelInfo(serverPlayer2, serverLevel2);
-        this.sendPlayerPermissionLevel(serverPlayer2);
-        serverLevel2.addRespawnedPlayer(serverPlayer2);
-        this.players.add(serverPlayer2);
-        this.playersByUUID.put(serverPlayer2.getUUID(), serverPlayer2);
-        serverPlayer2.initInventoryMenu();
-        serverPlayer2.setHealth(serverPlayer2.getHealth());
-        if (bl3) {
-            serverPlayer2.connection
+        serverPlayer.connection.teleport(serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), serverPlayer.getYRot(), serverPlayer.getXRot());
+        serverPlayer.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel2.getSharedSpawnPos(), serverLevel2.getSharedSpawnAngle()));
+        serverPlayer.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
+        serverPlayer.connection
+            .send(new ClientboundSetExperiencePacket(serverPlayer.experienceProgress, serverPlayer.totalExperience, serverPlayer.experienceLevel));
+        this.sendLevelInfo(serverPlayer, serverLevel2);
+        this.sendPlayerPermissionLevel(serverPlayer);
+        serverLevel2.addRespawnedPlayer(serverPlayer);
+        this.players.add(serverPlayer);
+        this.playersByUUID.put(serverPlayer.getUUID(), serverPlayer);
+        serverPlayer.initInventoryMenu();
+        serverPlayer.setHealth(serverPlayer.getHealth());
+        if (bl2) {
+            serverPlayer.connection
                 .send(
                     new ClientboundSoundPacket(
                         SoundEvents.RESPAWN_ANCHOR_DEPLETE, SoundSource.BLOCKS, blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0F, 1.0F
@@ -535,7 +538,7 @@ public abstract class PlayerList {
                 );
         }
 
-        return serverPlayer2;
+        return serverPlayer;
     }
 
     public void sendPlayerPermissionLevel(ServerPlayer player) {
@@ -560,9 +563,9 @@ public abstract class PlayerList {
         }
     }
 
-    public void broadcastAll(Packet<?> packet, ResourceKey<Level> resourceKey) {
+    public void broadcastAll(Packet<?> packet, ResourceKey<Level> dimension) {
         for (ServerPlayer serverPlayer : this.players) {
-            if (serverPlayer.level.dimension() == resourceKey) {
+            if (serverPlayer.level.dimension() == dimension) {
                 serverPlayer.connection.send(packet);
             }
         }
@@ -779,6 +782,10 @@ public abstract class PlayerList {
         return this.viewDistance;
     }
 
+    public int getSimulationDistance() {
+        return this.simulationDistance;
+    }
+
     public MinecraftServer getServer() {
         return this.server;
     }
@@ -786,6 +793,7 @@ public abstract class PlayerList {
     /**
      * On integrated servers, returns the host's player data to be written to level.dat.
      */
+    @Nullable
     public CompoundTag getSingleplayerData() {
         return null;
     }
@@ -793,8 +801,8 @@ public abstract class PlayerList {
     /**
      * Sets whether all players are allowed to use commands (cheats) on the server.
      */
-    public void setAllowCheatsForAllPlayers(boolean bl) {
-        this.allowCheatsForAllPlayers = bl;
+    public void setAllowCheatsForAllPlayers(boolean allowCheatsForAllPlayers) {
+        this.allowCheatsForAllPlayers = allowCheatsForAllPlayers;
     }
 
     /**
@@ -806,11 +814,11 @@ public abstract class PlayerList {
         }
     }
 
-    public void broadcastMessage(Component component, ChatType chatType, UUID uUID) {
-        this.server.sendMessage(component, uUID);
+    public void broadcastMessage(Component message, ChatType chatType, UUID senderUuid) {
+        this.server.sendMessage(message, senderUuid);
 
         for (ServerPlayer serverPlayer : this.players) {
-            serverPlayer.sendMessage(component, chatType, uUID);
+            serverPlayer.sendMessage(message, chatType, senderUuid);
         }
     }
 
@@ -827,7 +835,7 @@ public abstract class PlayerList {
 
     public ServerStatsCounter getPlayerStats(Player player) {
         UUID uUID = player.getUUID();
-        ServerStatsCounter serverStatsCounter = uUID == null ? null : this.stats.get(uUID);
+        ServerStatsCounter serverStatsCounter = this.stats.get(uUID);
         if (serverStatsCounter == null) {
             File file = this.server.getWorldPath(LevelResource.PLAYER_STATS_DIR).toFile();
             File file2 = new File(file, uUID + ".json");
@@ -867,6 +875,17 @@ public abstract class PlayerList {
         for (ServerLevel serverLevel : this.server.getAllLevels()) {
             if (serverLevel != null) {
                 serverLevel.getChunkSource().setViewDistance(viewDistance);
+            }
+        }
+    }
+
+    public void setSimulationDistance(int simulationDistance) {
+        this.simulationDistance = simulationDistance;
+        this.broadcastAll(new ClientboundSetSimulationDistancePacket(simulationDistance));
+
+        for (ServerLevel serverLevel : this.server.getAllLevels()) {
+            if (serverLevel != null) {
+                serverLevel.getChunkSource().setSimulationDistance(simulationDistance);
             }
         }
     }

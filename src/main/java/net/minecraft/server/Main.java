@@ -1,6 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.collect.ImmutableSet;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
@@ -28,7 +27,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.resources.RegistryReadOps;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
 import net.minecraft.server.dedicated.DedicatedServerSettings;
@@ -41,10 +39,11 @@ import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.profiling.jfr.Environment;
+import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelResource;
@@ -75,7 +74,8 @@ public class Main {
         OptionSpec<String> optionSpec11 = optionParser.accepts("world").withRequiredArg();
         OptionSpec<Integer> optionSpec12 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(-1);
         OptionSpec<String> optionSpec13 = optionParser.accepts("serverId").withRequiredArg();
-        OptionSpec<String> optionSpec14 = optionParser.nonOptions();
+        OptionSpec<Void> optionSpec14 = optionParser.accepts("jfrProfile");
+        OptionSpec<String> optionSpec15 = optionParser.nonOptions();
 
         try {
             OptionSet optionSet = optionParser.parse(args);
@@ -85,6 +85,10 @@ public class Main {
             }
 
             CrashReport.preload();
+            if (optionSet.has(optionSpec14)) {
+                JvmProfiler.INSTANCE.start(Environment.SERVER);
+            }
+
             Bootstrap.bootStrap();
             Bootstrap.validate();
             Util.startTimerHackThread();
@@ -112,11 +116,17 @@ public class Main {
             String string = Optional.ofNullable(optionSet.valueOf(optionSpec11)).orElse(dedicatedServerSettings.getProperties().levelName);
             LevelStorageSource levelStorageSource = LevelStorageSource.createDefault(file.toPath());
             LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess(string);
-            MinecraftServer.convertFromRegionFormatIfNeeded(levelStorageAccess);
             LevelSummary levelSummary = levelStorageAccess.getSummary();
-            if (levelSummary != null && levelSummary.isIncompatibleWorldHeight()) {
-                LOGGER.info("Loading of worlds with extended height is disabled.");
-                return;
+            if (levelSummary != null) {
+                if (levelSummary.requiresManualConversion()) {
+                    LOGGER.info("This world must be opened in an older version (like 1.6.4) to be safely converted");
+                    return;
+                }
+
+                if (!levelSummary.isCompatible()) {
+                    LOGGER.info("This world was created by an incompatible version.");
+                    return;
+                }
             }
 
             DataPackConfig dataPackConfig = levelStorageAccess.getDataPacks();
@@ -184,7 +194,7 @@ public class Main {
             }
 
             if (optionSet.has(optionSpec5)) {
-                forceUpgrade(levelStorageAccess, DataFixers.getDataFixer(), optionSet.has(optionSpec6), () -> true, worldData.worldGenSettings().levels());
+                forceUpgrade(levelStorageAccess, DataFixers.getDataFixer(), optionSet.has(optionSpec6), () -> true, worldData.worldGenSettings());
             }
 
             levelStorageAccess.saveDataTag(registryHolder, worldData);
@@ -209,7 +219,7 @@ public class Main {
                     dedicatedServerx.setPort(optionSet.valueOf(optionSpec12));
                     dedicatedServerx.setDemo(optionSet.has(optionSpec3));
                     dedicatedServerx.setId(optionSet.valueOf(optionSpec13));
-                    boolean blx = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec14).contains("nogui");
+                    boolean blx = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec15).contains("nogui");
                     if (blx && !GraphicsEnvironment.isHeadless()) {
                         dedicatedServerx.showGui();
                     }
@@ -235,10 +245,10 @@ public class Main {
         DataFixer fixer,
         boolean clearHeightAndLightMaps,
         BooleanSupplier booleanSupplier,
-        ImmutableSet<ResourceKey<Level>> immutableSet
+        WorldGenSettings worldGenSettings
     ) {
         LOGGER.info("Forcing world upgrade!");
-        WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorage, fixer, immutableSet, clearHeightAndLightMaps);
+        WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorage, fixer, worldGenSettings, clearHeightAndLightMaps);
         Component component = null;
 
         while (!worldUpgrader.isFinished()) {
@@ -263,6 +273,10 @@ public class Main {
                 }
             }
         }
+    }
+
+    static {
+        Util.preInitLog4j();
     }
 }
 

@@ -103,6 +103,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     private final WorldBorder worldBorder;
     private final BiomeManager biomeManager;
     private final ResourceKey<Level> dimension;
+    private long subTickCount;
 
     protected Level(
         WritableLevelData levelData,
@@ -135,7 +136,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         this.thread = Thread.currentThread();
-        this.biomeManager = new BiomeManager(this, biomeZoomSeed, dimensionType.getBiomeZoomer());
+        this.biomeManager = new BiomeManager(this, biomeZoomSeed);
         this.isDebug = isDebug;
     }
 
@@ -484,7 +485,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             TickingBlockEntity tickingBlockEntity = iterator.next();
             if (tickingBlockEntity.isRemoved()) {
                 iterator.remove();
-            } else {
+            } else if (this.shouldTickBlocksAt(ChunkPos.asLong(tickingBlockEntity.getPos()))) {
                 tickingBlockEntity.tick();
             }
         }
@@ -502,6 +503,14 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             entity.fillCrashReportCategory(crashReportCategory);
             throw new ReportedException(crashReport);
         }
+    }
+
+    public boolean shouldTickDeath(Entity entity) {
+        return true;
+    }
+
+    public boolean shouldTickBlocksAt(long l) {
+        return true;
     }
 
     public Explosion explode(@Nullable Entity entity, double x, double y, double z, float explosionRadius, Explosion.BlockInteraction mode) {
@@ -650,8 +659,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 list.add(entity);
             }
 
-            if (entity instanceof EnderDragon) {
-                for (EnderDragonPart enderDragonPart : ((EnderDragon)entity).getSubEntities()) {
+            if (entity instanceof EnderDragon enderDragon) {
+                for (EnderDragonPart enderDragonPart : enderDragon.getSubEntities()) {
                     T entity2 = entityTypeTest.tryCast(enderDragonPart);
                     if (entity2 != null && predicate.test(entity2)) {
                         list.add(entity2);
@@ -670,7 +679,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public void blockEntityChanged(BlockPos pos) {
         if (this.hasChunkAt(pos)) {
-            this.getChunkAt(pos).markUnsaved();
+            this.getChunkAt(pos).setUnsaved(true);
         }
     }
 
@@ -860,7 +869,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         Biome biome = this.getBiome(position);
-        return biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.getTemperature(position) >= 0.15F;
+        return biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.warmEnoughToRain(position);
     }
 
     public boolean isHumidAt(BlockPos pos) {
@@ -1025,6 +1034,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 }
             }
         }
+    }
+
+    @Override
+    public long nextSubTickCount() {
+        return this.subTickCount++;
+    }
+
+    public boolean shouldDelayFallingBlockEntityRemoval(Entity.RemovalReason removalReason) {
+        return false;
     }
 }
 

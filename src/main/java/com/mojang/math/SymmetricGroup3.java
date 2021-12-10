@@ -17,26 +17,20 @@ public enum SymmetricGroup3 {
     private final int[] permutation;
     private final Matrix3f transformation;
     private static final int ORDER = 3;
-    private static final SymmetricGroup3[][] cayleyTable = Util.make(
-        new SymmetricGroup3[values().length][values().length],
-        symmetricGroup3s -> {
-            for (SymmetricGroup3 symmetricGroup3 : values()) {
-                for (SymmetricGroup3 symmetricGroup32 : values()) {
-                    int[] is = new int[3];
+    private static final SymmetricGroup3[][] cayleyTable = Util.make(new SymmetricGroup3[values().length][values().length], groups -> {
+        for (SymmetricGroup3 symmetricGroup3 : values()) {
+            for (SymmetricGroup3 symmetricGroup32 : values()) {
+                int[] is = new int[3];
 
-                    for (int i = 0; i < 3; i++) {
-                        is[i] = symmetricGroup3.permutation[symmetricGroup32.permutation[i]];
-                    }
-
-                    SymmetricGroup3 symmetricGroup33 = Arrays.stream(values())
-                        .filter(symmetricGroup3x -> Arrays.equals(symmetricGroup3x.permutation, is))
-                        .findFirst()
-                        .get();
-                    symmetricGroup3s[symmetricGroup3.ordinal()][symmetricGroup32.ordinal()] = symmetricGroup33;
+                for (int i = 0; i < 3; i++) {
+                    is[i] = symmetricGroup3.permutation[symmetricGroup32.permutation[i]];
                 }
+
+                SymmetricGroup3 symmetricGroup33 = Arrays.stream(values()).filter(group -> Arrays.equals(group.permutation, is)).findFirst().get();
+                groups[symmetricGroup3.ordinal()][symmetricGroup32.ordinal()] = symmetricGroup33;
             }
         }
-    );
+    });
 
     SymmetricGroup3(int first, int second, int third) {
         this.permutation = new int[]{first, second, third};

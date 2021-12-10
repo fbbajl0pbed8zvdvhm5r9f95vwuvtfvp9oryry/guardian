@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.multiplayer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
@@ -36,9 +37,11 @@ public class JoinMultiplayerScreen extends Screen {
     /**
      * The text to be displayed when the player's cursor hovers over a server listing.
      */
+    @Nullable
     private List<Component> toolTip;
     private ServerData editingServer;
     private LanServerDetection.LanServerList lanServerList;
+    @Nullable
     private LanServerDetection.LanServerDetector lanServerDetector;
     private boolean initedOnce;
 

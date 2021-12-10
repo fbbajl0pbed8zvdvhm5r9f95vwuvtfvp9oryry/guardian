@@ -42,7 +42,7 @@ public class CoralWallFanBlock extends BaseCoralWallFanBlock {
         }
 
         if (state.getValue(WATERLOGGED)) {
-            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         this.tryScheduleDieTick(state, level, currentPos);

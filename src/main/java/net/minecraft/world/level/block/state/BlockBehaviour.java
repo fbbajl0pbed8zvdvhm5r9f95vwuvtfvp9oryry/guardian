@@ -778,8 +778,8 @@ public abstract class BlockBehaviour {
             return this.getBlock() instanceof EntityBlock ? ((EntityBlock)this.getBlock()).getTicker(level, this.asState(), blockEntityType) : null;
         }
 
-        public boolean is(Block tag) {
-            return this.getBlock() == tag;
+        public boolean is(Block block) {
+            return this.getBlock() == block;
         }
 
         public FluidState getFluidState() {

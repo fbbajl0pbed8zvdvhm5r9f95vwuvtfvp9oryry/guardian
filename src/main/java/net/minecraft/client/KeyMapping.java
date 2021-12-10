@@ -25,14 +25,14 @@ public class KeyMapping implements Comparable<KeyMapping> {
     public static final String CATEGORY_INVENTORY = "key.categories.inventory";
     public static final String CATEGORY_INTERFACE = "key.categories.ui";
     public static final String CATEGORY_CREATIVE = "key.categories.creative";
-    private static final Map<String, Integer> CATEGORY_SORT_ORDER = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("key.categories.movement", 1);
-        hashMap.put("key.categories.gameplay", 2);
-        hashMap.put("key.categories.inventory", 3);
-        hashMap.put("key.categories.creative", 4);
-        hashMap.put("key.categories.multiplayer", 5);
-        hashMap.put("key.categories.ui", 6);
-        hashMap.put("key.categories.misc", 7);
+    private static final Map<String, Integer> CATEGORY_SORT_ORDER = Util.make(Maps.newHashMap(), map -> {
+        map.put("key.categories.movement", 1);
+        map.put("key.categories.gameplay", 2);
+        map.put("key.categories.inventory", 3);
+        map.put("key.categories.creative", 4);
+        map.put("key.categories.multiplayer", 5);
+        map.put("key.categories.ui", 6);
+        map.put("key.categories.misc", 7);
     });
     private final String name;
     private final InputConstants.Key defaultKey;
@@ -80,13 +80,13 @@ public class KeyMapping implements Comparable<KeyMapping> {
         }
     }
 
-    public KeyMapping(String name, int i, String category) {
-        this(name, InputConstants.Type.KEYSYM, i, category);
+    public KeyMapping(String name, int keyCode, String category) {
+        this(name, InputConstants.Type.KEYSYM, keyCode, category);
     }
 
-    public KeyMapping(String name, InputConstants.Type type, int i, String category) {
+    public KeyMapping(String name, InputConstants.Type type, int keyCode, String category) {
         this.name = name;
-        this.key = type.getOrCreate(i);
+        this.key = type.getOrCreate(keyCode);
         this.defaultKey = this.key;
         this.category = category;
         ALL.put(name, this);

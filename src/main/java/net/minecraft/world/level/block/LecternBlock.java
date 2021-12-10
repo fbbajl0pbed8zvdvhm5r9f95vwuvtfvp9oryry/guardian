@@ -15,6 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -97,12 +98,11 @@ public class LecternBlock extends BaseEntityBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         ItemStack itemStack = context.getItemInHand();
-        CompoundTag compoundTag = itemStack.getTag();
         Player player = context.getPlayer();
         boolean bl = false;
-        if (!level.isClientSide && player != null && compoundTag != null && player.canUseGameMasterBlocks() && compoundTag.contains("BlockEntityTag")) {
-            CompoundTag compoundTag2 = compoundTag.getCompound("BlockEntityTag");
-            if (compoundTag2.contains("Book")) {
+        if (!level.isClientSide && player != null && player.canUseGameMasterBlocks()) {
+            CompoundTag compoundTag = BlockItem.getBlockEntityData(itemStack);
+            if (compoundTag != null && compoundTag.contains("Book")) {
                 bl = true;
             }
         }
@@ -187,7 +187,7 @@ public class LecternBlock extends BaseEntityBlock {
 
     public static void signalPageChange(Level level, BlockPos pos, BlockState state) {
         changePowered(level, pos, state, true);
-        level.getBlockTicks().scheduleTick(pos, state.getBlock(), 2);
+        level.scheduleTick(pos, state.getBlock(), 2);
         level.levelEvent(1043, pos, 0);
     }
 

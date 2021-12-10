@@ -189,13 +189,13 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
             return this.withValues(ImmutableList.copyOf(values));
         }
 
-        public CycleButton.Builder<T> withValues(List<T> list, List<T> list2) {
-            this.values = CycleButton.ValueListSupplier.create(CycleButton.DEFAULT_ALT_LIST_SELECTOR, list, list2);
+        public CycleButton.Builder<T> withValues(List<T> defaultList, List<T> selectedList) {
+            this.values = CycleButton.ValueListSupplier.create(CycleButton.DEFAULT_ALT_LIST_SELECTOR, defaultList, selectedList);
             return this;
         }
 
-        public CycleButton.Builder<T> withValues(BooleanSupplier booleanSupplier, List<T> list, List<T> list2) {
-            this.values = CycleButton.ValueListSupplier.create(booleanSupplier, list, list2);
+        public CycleButton.Builder<T> withValues(BooleanSupplier altListSelector, List<T> defaultList, List<T> selectedList) {
+            this.values = CycleButton.ValueListSupplier.create(altListSelector, defaultList, selectedList);
             return this;
         }
 
@@ -287,18 +287,18 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
             };
         }
 
-        static <T> CycleButton.ValueListSupplier<T> create(final BooleanSupplier booleanSupplier, List<T> list, List<T> list2) {
-            final List<T> list3 = ImmutableList.copyOf(list);
-            final List<T> list4 = ImmutableList.copyOf(list2);
+        static <T> CycleButton.ValueListSupplier<T> create(final BooleanSupplier altListSelector, List<T> defaultList, List<T> selectedList) {
+            final List<T> list = ImmutableList.copyOf(defaultList);
+            final List<T> list2 = ImmutableList.copyOf(selectedList);
             return new CycleButton.ValueListSupplier<T>() {
                 @Override
                 public List<T> getSelectedList() {
-                    return booleanSupplier.getAsBoolean() ? list4 : list3;
+                    return altListSelector.getAsBoolean() ? list2 : list;
                 }
 
                 @Override
                 public List<T> getDefaultList() {
-                    return list3;
+                    return list;
                 }
             };
         }

@@ -29,21 +29,21 @@ public class ClientRecipeBook extends RecipeBook {
     private Map<RecipeBookCategories, List<RecipeCollection>> collectionsByTab = ImmutableMap.of();
     private List<RecipeCollection> allCollections = ImmutableList.of();
 
-    public void setupCollections(Iterable<Recipe<?>> iterable) {
-        Map<RecipeBookCategories, List<List<Recipe<?>>>> map = categorizeAndGroupRecipes(iterable);
+    public void setupCollections(Iterable<Recipe<?>> recipes) {
+        Map<RecipeBookCategories, List<List<Recipe<?>>>> map = categorizeAndGroupRecipes(recipes);
         Map<RecipeBookCategories, List<RecipeCollection>> map2 = Maps.newHashMap();
         Builder<RecipeCollection> builder = ImmutableList.builder();
         map.forEach(
-            (recipeBookCategories, list) -> map2.put(
-                recipeBookCategories, list.stream().map(RecipeCollection::new).peek(builder::add).collect(ImmutableList.toImmutableList())
+            (category, recipeList) -> map2.put(
+                category, recipeList.stream().map(RecipeCollection::new).peek(builder::add).collect(ImmutableList.toImmutableList())
             )
         );
         RecipeBookCategories.AGGREGATE_CATEGORIES
             .forEach(
-                (recipeBookCategories, list) -> map2.put(
-                    recipeBookCategories,
-                    list.stream()
-                        .flatMap(recipeBookCategoriesx -> map2.getOrDefault(recipeBookCategoriesx, ImmutableList.of()).stream())
+                (mainCategory, subCategories) -> map2.put(
+                    mainCategory,
+                    subCategories.stream()
+                        .flatMap(category -> map2.getOrDefault(category, ImmutableList.of()).stream())
                         .collect(ImmutableList.toImmutableList())
                 )
             );
@@ -51,22 +51,22 @@ public class ClientRecipeBook extends RecipeBook {
         this.allCollections = builder.build();
     }
 
-    private static Map<RecipeBookCategories, List<List<Recipe<?>>>> categorizeAndGroupRecipes(Iterable<Recipe<?>> iterable) {
+    private static Map<RecipeBookCategories, List<List<Recipe<?>>>> categorizeAndGroupRecipes(Iterable<Recipe<?>> recipes) {
         Map<RecipeBookCategories, List<List<Recipe<?>>>> map = Maps.newHashMap();
         Table<RecipeBookCategories, String, List<Recipe<?>>> table = HashBasedTable.create();
 
-        for (Recipe<?> recipe : iterable) {
+        for (Recipe<?> recipe : recipes) {
             if (!recipe.isSpecial() && !recipe.isIncomplete()) {
                 RecipeBookCategories recipeBookCategories = getCategory(recipe);
                 String string = recipe.getGroup();
                 if (string.isEmpty()) {
-                    map.computeIfAbsent(recipeBookCategories, recipeBookCategoriesx -> Lists.newArrayList()).add(ImmutableList.of(recipe));
+                    map.computeIfAbsent(recipeBookCategories, category -> Lists.newArrayList()).add(ImmutableList.of(recipe));
                 } else {
                     List<Recipe<?>> list = table.get(recipeBookCategories, string);
                     if (list == null) {
                         list = Lists.newArrayList();
                         table.put(recipeBookCategories, string, list);
-                        map.computeIfAbsent(recipeBookCategories, recipeBookCategoriesx -> Lists.newArrayList()).add(list);
+                        map.computeIfAbsent(recipeBookCategories, category -> Lists.newArrayList()).add(list);
                     }
 
                     list.add(recipe);

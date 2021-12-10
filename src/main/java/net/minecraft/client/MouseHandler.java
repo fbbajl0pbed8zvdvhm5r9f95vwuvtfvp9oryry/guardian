@@ -169,14 +169,14 @@ public class MouseHandler {
             (windowPointerx, xpos, ypos) -> this.minecraft.execute(() -> this.onMove(windowPointerx, xpos, ypos)),
             (windowPointerx, button, action, modifiers) -> this.minecraft.execute(() -> this.onPress(windowPointerx, button, action, modifiers)),
             (windowPointerx, xOffset, yOffset) -> this.minecraft.execute(() -> this.onScroll(windowPointerx, xOffset, yOffset)),
-            (l, i, m) -> {
-                Path[] paths = new Path[i];
+            (window, count, names) -> {
+                Path[] paths = new Path[count];
 
-                for (int j = 0; j < i; j++) {
-                    paths[j] = Paths.get(GLFWDropCallback.getName(m, j));
+                for (int i = 0; i < count; i++) {
+                    paths[i] = Paths.get(GLFWDropCallback.getName(names, i));
                 }
 
-                this.minecraft.execute(() -> this.onDrop(l, Arrays.asList(paths)));
+                this.minecraft.execute(() -> this.onDrop(window, Arrays.asList(paths)));
             }
         );
     }

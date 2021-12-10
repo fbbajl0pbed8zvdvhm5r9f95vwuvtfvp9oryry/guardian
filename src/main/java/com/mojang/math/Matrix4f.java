@@ -531,17 +531,17 @@ public final class Matrix4f {
         return matrix4f;
     }
 
-    public static Matrix4f orthographic(float f, float g, float h, float i, float j, float k) {
+    public static Matrix4f orthographic(float minX, float maxX, float minY, float maxY, float minZ, float maxZ) {
         Matrix4f matrix4f = new Matrix4f();
-        float l = g - f;
-        float m = h - i;
-        float n = k - j;
-        matrix4f.m00 = 2.0F / l;
-        matrix4f.m11 = 2.0F / m;
-        matrix4f.m22 = -2.0F / n;
-        matrix4f.m03 = -(g + f) / l;
-        matrix4f.m13 = -(h + i) / m;
-        matrix4f.m23 = -(k + j) / n;
+        float f = maxX - minX;
+        float g = minY - maxY;
+        float h = maxZ - minZ;
+        matrix4f.m00 = 2.0F / f;
+        matrix4f.m11 = 2.0F / g;
+        matrix4f.m22 = -2.0F / h;
+        matrix4f.m03 = -(maxX + minX) / f;
+        matrix4f.m13 = -(minY + maxY) / g;
+        matrix4f.m23 = -(maxZ + minZ) / h;
         matrix4f.m33 = 1.0F;
         return matrix4f;
     }
@@ -556,31 +556,31 @@ public final class Matrix4f {
         return new Matrix4f(this);
     }
 
-    public void multiplyWithTranslation(float f, float g, float h) {
-        this.m03 = this.m00 * f + this.m01 * g + this.m02 * h + this.m03;
-        this.m13 = this.m10 * f + this.m11 * g + this.m12 * h + this.m13;
-        this.m23 = this.m20 * f + this.m21 * g + this.m22 * h + this.m23;
-        this.m33 = this.m30 * f + this.m31 * g + this.m32 * h + this.m33;
+    public void multiplyWithTranslation(float scalarX, float scalarY, float scalarZ) {
+        this.m03 = this.m00 * scalarX + this.m01 * scalarY + this.m02 * scalarZ + this.m03;
+        this.m13 = this.m10 * scalarX + this.m11 * scalarY + this.m12 * scalarZ + this.m13;
+        this.m23 = this.m20 * scalarX + this.m21 * scalarY + this.m22 * scalarZ + this.m23;
+        this.m33 = this.m30 * scalarX + this.m31 * scalarY + this.m32 * scalarZ + this.m33;
     }
 
-    public static Matrix4f createScaleMatrix(float f, float g, float h) {
+    public static Matrix4f createScaleMatrix(float scalarX, float scalarY, float scalarZ) {
         Matrix4f matrix4f = new Matrix4f();
-        matrix4f.m00 = f;
-        matrix4f.m11 = g;
-        matrix4f.m22 = h;
+        matrix4f.m00 = scalarX;
+        matrix4f.m11 = scalarY;
+        matrix4f.m22 = scalarZ;
         matrix4f.m33 = 1.0F;
         return matrix4f;
     }
 
-    public static Matrix4f createTranslateMatrix(float f, float g, float h) {
+    public static Matrix4f createTranslateMatrix(float x, float y, float z) {
         Matrix4f matrix4f = new Matrix4f();
         matrix4f.m00 = 1.0F;
         matrix4f.m11 = 1.0F;
         matrix4f.m22 = 1.0F;
         matrix4f.m33 = 1.0F;
-        matrix4f.m03 = f;
-        matrix4f.m13 = g;
-        matrix4f.m23 = h;
+        matrix4f.m03 = x;
+        matrix4f.m13 = y;
+        matrix4f.m23 = z;
         return matrix4f;
     }
 }

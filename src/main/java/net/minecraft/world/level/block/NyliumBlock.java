@@ -3,15 +3,14 @@ package net.minecraft.world.level.block;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.data.worldgen.Features;
+import net.minecraft.data.worldgen.features.NetherFeatures;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.NetherForestVegetationFeature;
-import net.minecraft.world.level.levelgen.feature.TwistingVinesFeature;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.lighting.LayerLightEngine;
 
 public class NyliumBlock extends Block implements BonemealableBlock {
@@ -53,13 +52,14 @@ public class NyliumBlock extends Block implements BonemealableBlock {
     public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
         BlockState blockState = level.getBlockState(pos);
         BlockPos blockPos = pos.above();
+        ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
         if (blockState.is(Blocks.CRIMSON_NYLIUM)) {
-            NetherForestVegetationFeature.place(level, rand, blockPos, Features.Configs.CRIMSON_FOREST_CONFIG, 3, 1);
+            NetherFeatures.CRIMSON_FOREST_VEGETATION_BONEMEAL.place(level, chunkGenerator, rand, blockPos);
         } else if (blockState.is(Blocks.WARPED_NYLIUM)) {
-            NetherForestVegetationFeature.place(level, rand, blockPos, Features.Configs.WARPED_FOREST_CONFIG, 3, 1);
-            NetherForestVegetationFeature.place(level, rand, blockPos, Features.Configs.NETHER_SPROUTS_CONFIG, 3, 1);
+            NetherFeatures.WARPED_FOREST_VEGETATION_BONEMEAL.place(level, chunkGenerator, rand, blockPos);
+            NetherFeatures.NETHER_SPROUTS_BONEMEAL.place(level, chunkGenerator, rand, blockPos);
             if (rand.nextInt(8) == 0) {
-                TwistingVinesFeature.place(level, rand, blockPos, 3, 1, 2);
+                NetherFeatures.TWISTING_VINES_BONEMEAL.place(level, chunkGenerator, rand, blockPos);
             }
         }
     }

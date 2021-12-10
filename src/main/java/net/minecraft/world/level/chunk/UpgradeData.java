@@ -125,10 +125,10 @@ public class UpgradeData {
         LevelAccessor levelAccessor = chunk.getLevel();
 
         for (int i = 0; i < this.index.length; i++) {
-            LevelChunkSection levelChunkSection = chunk.getSections()[i];
+            LevelChunkSection levelChunkSection = chunk.getSection(i);
             int[] is = this.index[i];
             this.index[i] = null;
-            if (levelChunkSection != null && is != null && is.length > 0) {
+            if (is != null && is.length > 0) {
                 Direction[] directions = Direction.values();
                 PalettedContainer<BlockState> palettedContainer = levelChunkSection.getStates();
 

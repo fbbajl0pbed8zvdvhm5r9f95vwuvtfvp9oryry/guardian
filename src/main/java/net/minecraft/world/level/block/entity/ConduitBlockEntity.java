@@ -61,24 +61,20 @@ public class ConduitBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         if (this.destroyTarget != null) {
-            compound.putUUID("Target", this.destroyTarget.getUUID());
+            tag.putUUID("Target", this.destroyTarget.getUUID());
         }
-
-        return compound;
     }
 
-    @Nullable
-    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 5, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, ConduitBlockEntity blockEntity) {

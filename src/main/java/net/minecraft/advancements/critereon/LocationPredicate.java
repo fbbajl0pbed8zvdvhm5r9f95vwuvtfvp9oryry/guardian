@@ -117,6 +117,12 @@ public class LocationPredicate {
         );
     }
 
+    public static LocationPredicate atYLocation(MinMaxBounds.Doubles yRange) {
+        return new LocationPredicate(
+            MinMaxBounds.Doubles.ANY, yRange, MinMaxBounds.Doubles.ANY, null, null, null, null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY
+        );
+    }
+
     public boolean matches(ServerLevel level, double x, double y, double z) {
         if (!this.x.matches(x)) {
             return false;
@@ -142,7 +148,7 @@ public class LocationPredicate {
         }
 
         if (this.biome == null || bl && this.biome == optional.get()) {
-            if (this.feature == null || bl && level.structureFeatureManager().getStructureAt(blockPos, true, this.feature).isValid()) {
+            if (this.feature == null || bl && level.structureFeatureManager().getStructureWithPieceAt(blockPos, this.feature).isValid()) {
                 if (this.smokey == null || bl && this.smokey == CampfireBlock.isSmokeyPos(level, blockPos)) {
                     if (!this.light.matches(level, blockPos)) {
                         return false;

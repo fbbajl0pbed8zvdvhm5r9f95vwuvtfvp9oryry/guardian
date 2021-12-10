@@ -3,31 +3,64 @@ package net.minecraft.world.level.biome;
 import com.google.common.hash.Hashing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
+import net.minecraft.util.LinearCongruentialGenerator;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.ChunkPos;
 
 public class BiomeManager {
-    static final int CHUNK_CENTER_QUART = QuartPos.fromBlock(8);
+    public static final int CHUNK_CENTER_QUART = QuartPos.fromBlock(8);
+    private static final int ZOOM_BITS = 2;
+    private static final int ZOOM = 4;
+    private static final int ZOOM_MASK = 3;
     private final BiomeManager.NoiseBiomeSource noiseBiomeSource;
     private final long biomeZoomSeed;
-    private final BiomeZoomer zoomer;
 
-    public BiomeManager(BiomeManager.NoiseBiomeSource noiseBiomeSource, long biomeZoomSeed, BiomeZoomer zoomer) {
+    public BiomeManager(BiomeManager.NoiseBiomeSource noiseBiomeSource, long biomeZoomSeed) {
         this.noiseBiomeSource = noiseBiomeSource;
         this.biomeZoomSeed = biomeZoomSeed;
-        this.zoomer = zoomer;
     }
 
     public static long obfuscateSeed(long seed) {
         return Hashing.sha256().hashLong(seed).asLong();
     }
 
-    public BiomeManager withDifferentSource(BiomeSource newSource) {
-        return new BiomeManager(newSource, this.biomeZoomSeed, this.zoomer);
+    public BiomeManager withDifferentSource(BiomeManager.NoiseBiomeSource newSource) {
+        return new BiomeManager(newSource, this.biomeZoomSeed);
     }
 
     public Biome getBiome(BlockPos pos) {
-        return this.zoomer.getBiome(this.biomeZoomSeed, pos.getX(), pos.getY(), pos.getZ(), this.noiseBiomeSource);
+        int i = pos.getX() - 2;
+        int j = pos.getY() - 2;
+        int k = pos.getZ() - 2;
+        int l = i >> 2;
+        int m = j >> 2;
+        int n = k >> 2;
+        double d = (i & 3) / 4.0;
+        double e = (j & 3) / 4.0;
+        double f = (k & 3) / 4.0;
+        int o = 0;
+        double g = Double.POSITIVE_INFINITY;
+
+        for (int p = 0; p < 8; p++) {
+            boolean bl = (p & 4) == 0;
+            boolean bl2 = (p & 2) == 0;
+            boolean bl3 = (p & 1) == 0;
+            int q = bl ? l : l + 1;
+            int r = bl2 ? m : m + 1;
+            int s = bl3 ? n : n + 1;
+            double h = bl ? d : d - 1.0;
+            double t = bl2 ? e : e - 1.0;
+            double u = bl3 ? f : f - 1.0;
+            double v = getFiddledDistance(this.biomeZoomSeed, q, r, s, h, t, u);
+            if (g > v) {
+                o = p;
+                g = v;
+            }
+        }
+
+        int w = (o & 4) == 0 ? l : l + 1;
+        int x = (o & 2) == 0 ? m : m + 1;
+        int y = (o & 1) == 0 ? n : n + 1;
+        return this.noiseBiomeSource.getNoiseBiome(w, x, y);
     }
 
     public Biome getNoiseBiomeAtPosition(double x, double y, double z) {
@@ -48,8 +81,25 @@ public class BiomeManager {
         return this.noiseBiomeSource.getNoiseBiome(x, y, z);
     }
 
-    public Biome getPrimaryBiomeAtChunk(ChunkPos chunkPos) {
-        return this.noiseBiomeSource.getPrimaryBiome(chunkPos);
+    private static double getFiddledDistance(long l, int i, int j, int k, double d, double e, double f) {
+        long m = l;
+        m = LinearCongruentialGenerator.next(m, i);
+        m = LinearCongruentialGenerator.next(m, j);
+        m = LinearCongruentialGenerator.next(m, k);
+        m = LinearCongruentialGenerator.next(m, i);
+        m = LinearCongruentialGenerator.next(m, j);
+        m = LinearCongruentialGenerator.next(m, k);
+        double g = getFiddle(m);
+        m = LinearCongruentialGenerator.next(m, l);
+        double h = getFiddle(m);
+        m = LinearCongruentialGenerator.next(m, l);
+        double n = getFiddle(m);
+        return Mth.square(f + n) + Mth.square(e + h) + Mth.square(d + g);
+    }
+
+    private static double getFiddle(long l) {
+        double d = Math.floorMod(l >> 24, 1024) / 1024.0;
+        return (d - 0.5) * 0.9;
     }
 
     public interface NoiseBiomeSource {
@@ -58,12 +108,6 @@ public class BiomeManager {
          * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
          */
         Biome getNoiseBiome(int x, int y, int z);
-
-        default Biome getPrimaryBiome(ChunkPos chunkPos) {
-            return this.getNoiseBiome(
-                QuartPos.fromSection(chunkPos.x) + BiomeManager.CHUNK_CENTER_QUART, 0, QuartPos.fromSection(chunkPos.z) + BiomeManager.CHUNK_CENTER_QUART
-            );
-        }
     }
 }
 

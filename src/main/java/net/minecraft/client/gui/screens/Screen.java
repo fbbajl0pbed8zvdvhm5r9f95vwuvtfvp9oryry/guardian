@@ -73,6 +73,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     private final List<Widget> renderables = Lists.newArrayList();
     public boolean passEvents;
     protected Font font;
+    @Nullable
     private URI clickedLink;
     private static final long NARRATE_SUPPRESS_AFTER_INIT_TIME = TimeUnit.SECONDS.toMillis(2L);
     private static final long NARRATE_DELAY_NARRATOR_ENABLED = NARRATE_SUPPRESS_AFTER_INIT_TIME;
@@ -267,7 +268,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
 
             for (int v = 0; v < clientTooltipComponents.size(); v++) {
                 ClientTooltipComponent clientTooltipComponent3 = clientTooltipComponents.get(v);
-                clientTooltipComponent3.renderImage(this.font, l, t, poseStack, this.itemRenderer, 400, this.minecraft.getTextureManager());
+                clientTooltipComponent3.renderImage(this.font, l, t, poseStack, this.itemRenderer, 400);
                 t += clientTooltipComponent3.getHeight() + (v == 0 ? 2 : 0);
             }
 

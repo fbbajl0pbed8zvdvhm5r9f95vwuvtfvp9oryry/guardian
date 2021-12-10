@@ -11,8 +11,8 @@ import com.mojang.serialization.OptionalDynamic;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -43,7 +43,7 @@ public class SectionStorage<R> implements AutoCloseable {
     protected final LevelHeightAccessor levelHeightAccessor;
 
     public SectionStorage(
-        File folder,
+        Path folder,
         Function<Runnable, Codec<R>> codec,
         Function<Runnable, R> factory,
         DataFixer fixerUpper,
@@ -56,31 +56,31 @@ public class SectionStorage<R> implements AutoCloseable {
         this.fixerUpper = fixerUpper;
         this.type = type;
         this.levelHeightAccessor = levelHeightAccessor;
-        this.worker = new IOWorker(folder, sync, folder.getName());
+        this.worker = new IOWorker(folder, sync, folder.getFileName().toString());
     }
 
-    protected void tick(BooleanSupplier booleanSupplier) {
-        while (!this.dirty.isEmpty() && booleanSupplier.getAsBoolean()) {
+    protected void tick(BooleanSupplier aheadOfTime) {
+        while (!this.dirty.isEmpty() && aheadOfTime.getAsBoolean()) {
             ChunkPos chunkPos = SectionPos.of(this.dirty.firstLong()).chunk();
             this.writeColumn(chunkPos);
         }
     }
 
     @Nullable
-    protected Optional<R> get(long l) {
-        return this.storage.get(l);
+    protected Optional<R> get(long sectionKey) {
+        return this.storage.get(sectionKey);
     }
 
-    protected Optional<R> getOrLoad(long l) {
-        if (this.outsideStoredRange(l)) {
+    protected Optional<R> getOrLoad(long sectionKey) {
+        if (this.outsideStoredRange(sectionKey)) {
             return Optional.empty();
         } else {
-            Optional<R> optional = this.get(l);
+            Optional<R> optional = this.get(sectionKey);
             if (optional != null) {
                 return optional;
             } else {
-                this.readColumn(SectionPos.of(l).chunk());
-                optional = this.get(l);
+                this.readColumn(SectionPos.of(sectionKey).chunk());
+                optional = this.get(sectionKey);
                 if (optional == null) {
                     throw (IllegalStateException)Util.pauseInIde(new IllegalStateException());
                 } else {
@@ -90,23 +90,23 @@ public class SectionStorage<R> implements AutoCloseable {
         }
     }
 
-    protected boolean outsideStoredRange(long l) {
-        int i = SectionPos.sectionToBlockCoord(SectionPos.y(l));
+    protected boolean outsideStoredRange(long sectionKey) {
+        int i = SectionPos.sectionToBlockCoord(SectionPos.y(sectionKey));
         return this.levelHeightAccessor.isOutsideBuildHeight(i);
     }
 
-    protected R getOrCreate(long l) {
-        if (this.outsideStoredRange(l)) {
+    protected R getOrCreate(long sectionKey) {
+        if (this.outsideStoredRange(sectionKey)) {
             throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException("sectionPos out of bounds"));
         }
 
-        Optional<R> optional = this.getOrLoad(l);
+        Optional<R> optional = this.getOrLoad(sectionKey);
         if (optional.isPresent()) {
             return optional.get();
         }
 
-        R object = this.factory.apply(() -> this.setDirty(l));
-        this.storage.put(l, Optional.of(object));
+        R object = this.factory.apply(() -> this.setDirty(sectionKey));
+        this.storage.put(sectionKey, Optional.of(object));
         return object;
     }
 
@@ -124,13 +124,13 @@ public class SectionStorage<R> implements AutoCloseable {
         }
     }
 
-    private <T> void readColumn(ChunkPos chunkPos, DynamicOps<T> dynamicOps, @Nullable T object) {
-        if (object == null) {
+    private <T> void readColumn(ChunkPos chunkPos, DynamicOps<T> ops, @Nullable T value) {
+        if (value == null) {
             for (int i = this.levelHeightAccessor.getMinSection(); i < this.levelHeightAccessor.getMaxSection(); i++) {
                 this.storage.put(getKey(chunkPos, i), Optional.empty());
             }
         } else {
-            Dynamic<T> dynamic = new Dynamic<>(dynamicOps, object);
+            Dynamic<T> dynamic = new Dynamic<>(ops, value);
             int j = getVersion(dynamic);
             int k = SharedConstants.getCurrentVersion().getWorldVersion();
             boolean bl = j != k;
@@ -143,7 +143,7 @@ public class SectionStorage<R> implements AutoCloseable {
                     .result()
                     .flatMap(dynamicx -> this.codec.apply(() -> this.setDirty(m)).parse(dynamicx).resultOrPartial(LOGGER::error));
                 this.storage.put(m, optional);
-                optional.ifPresent(objectx -> {
+                optional.ifPresent(object -> {
                     this.onSectionLoad(m);
                     if (bl) {
                         this.setDirty(m);
@@ -163,7 +163,7 @@ public class SectionStorage<R> implements AutoCloseable {
         }
     }
 
-    private <T> Dynamic<T> writeColumn(ChunkPos chunkPos, DynamicOps<T> dynamicOps) {
+    private <T> Dynamic<T> writeColumn(ChunkPos chunkPos, DynamicOps<T> ops) {
         Map<T, T> map = Maps.newHashMap();
 
         for (int i = this.levelHeightAccessor.getMinSection(); i < this.levelHeightAccessor.getMaxSection(); i++) {
@@ -171,30 +171,30 @@ public class SectionStorage<R> implements AutoCloseable {
             this.dirty.remove(l);
             Optional<R> optional = this.storage.get(l);
             if (optional != null && optional.isPresent()) {
-                DataResult<T> dataResult = this.codec.apply(() -> this.setDirty(l)).encodeStart(dynamicOps, optional.get());
+                DataResult<T> dataResult = this.codec.apply(() -> this.setDirty(l)).encodeStart(ops, optional.get());
                 String string = Integer.toString(i);
-                dataResult.resultOrPartial(LOGGER::error).ifPresent(object -> map.put(dynamicOps.createString(string), (T)object));
+                dataResult.resultOrPartial(LOGGER::error).ifPresent(object -> map.put(ops.createString(string), (T)object));
             }
         }
 
         return new Dynamic<>(
-            dynamicOps,
-            dynamicOps.createMap(
+            ops,
+            ops.createMap(
                 ImmutableMap.of(
-                    dynamicOps.createString("Sections"),
-                    dynamicOps.createMap(map),
-                    dynamicOps.createString("DataVersion"),
-                    dynamicOps.createInt(SharedConstants.getCurrentVersion().getWorldVersion())
+                    ops.createString("Sections"),
+                    ops.createMap(map),
+                    ops.createString("DataVersion"),
+                    ops.createInt(SharedConstants.getCurrentVersion().getWorldVersion())
                 )
             )
         );
     }
 
-    private static long getKey(ChunkPos chunkPos, int i) {
-        return SectionPos.asLong(chunkPos.x, i, chunkPos.z);
+    private static long getKey(ChunkPos chunkPos, int sectionY) {
+        return SectionPos.asLong(chunkPos.x, sectionY, chunkPos.z);
     }
 
-    protected void onSectionLoad(long l) {
+    protected void onSectionLoad(long sectionKey) {
     }
 
     protected void setDirty(long sectionPos) {
@@ -206,8 +206,8 @@ public class SectionStorage<R> implements AutoCloseable {
         }
     }
 
-    private static int getVersion(Dynamic<?> dynamic) {
-        return dynamic.get("DataVersion").asInt(1945);
+    private static int getVersion(Dynamic<?> columnData) {
+        return columnData.get("DataVersion").asInt(1945);
     }
 
     public void flush(ChunkPos chunkPos) {

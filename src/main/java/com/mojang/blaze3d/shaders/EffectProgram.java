@@ -11,7 +11,7 @@ import net.fabricmc.api.Environment;
 public class EffectProgram extends Program {
     private static final GlslPreprocessor PREPROCESSOR = new GlslPreprocessor() {
         @Override
-        public String applyImport(boolean bl, String string) {
+        public String applyImport(boolean useFullPath, String directory) {
             return "#error Import statement not supported";
         }
     };
@@ -22,14 +22,14 @@ public class EffectProgram extends Program {
     }
 
     public void attachToEffect(Effect effect) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         this.references++;
         this.attachToShader(effect);
     }
 
     @Override
     public void close() {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         this.references--;
         if (this.references <= 0) {
             super.close();
@@ -37,7 +37,7 @@ public class EffectProgram extends Program {
     }
 
     public static EffectProgram compileShader(Program.Type type, String name, InputStream shaderData, String sourceName) throws IOException {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         int i = compileShaderInternal(type, name, shaderData, sourceName, PREPROCESSOR);
         EffectProgram effectProgram = new EffectProgram(type, i, name);
         type.getPrograms().put(name, effectProgram);

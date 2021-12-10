@@ -3,6 +3,7 @@ package net.minecraft.network.protocol.game;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.function.IntFunction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.inventory.ClickType;
@@ -48,12 +49,9 @@ public class ServerboundContainerClickPacket implements Packet<ServerGamePacketL
         this.slotNum = buffer.readShort();
         this.buttonNum = buffer.readByte();
         this.clickType = buffer.readEnum(ClickType.class);
+        IntFunction<Int2ObjectOpenHashMap<ItemStack>> intFunction = FriendlyByteBuf.limitValue(Int2ObjectOpenHashMap::new, 128);
         this.changedSlots = Int2ObjectMaps.unmodifiable(
-            buffer.readMap(
-                FriendlyByteBuf.limitValue(Int2ObjectOpenHashMap::new, 128),
-                friendlyByteBuf -> Integer.valueOf(friendlyByteBuf.readShort()),
-                FriendlyByteBuf::readItem
-            )
+            buffer.readMap(intFunction, friendlyByteBuf -> Integer.valueOf(friendlyByteBuf.readShort()), FriendlyByteBuf::readItem)
         );
         this.carriedItem = buffer.readItem();
     }

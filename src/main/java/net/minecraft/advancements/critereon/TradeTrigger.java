@@ -40,6 +40,10 @@ public class TradeTrigger extends SimpleCriterionTrigger<TradeTrigger.TriggerIns
             return new TradeTrigger.TriggerInstance(EntityPredicate.Composite.ANY, EntityPredicate.Composite.ANY, ItemPredicate.ANY);
         }
 
+        public static TradeTrigger.TriggerInstance tradedWithVillager(EntityPredicate.Builder villager) {
+            return new TradeTrigger.TriggerInstance(EntityPredicate.Composite.wrap(villager.build()), EntityPredicate.Composite.ANY, ItemPredicate.ANY);
+        }
+
         public boolean matches(LootContext context, ItemStack stack) {
             return !this.villager.matches(context) ? false : this.item.matches(stack);
         }

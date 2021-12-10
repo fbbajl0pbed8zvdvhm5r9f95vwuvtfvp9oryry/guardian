@@ -50,7 +50,7 @@ public abstract class Sensor<E extends LivingEntity> {
     /**
      * @return if the entity is remembered as a target and then tests the condition
      */
-    protected static boolean isEntityTargetable(LivingEntity livingEntity, LivingEntity target) {
+    public static boolean isEntityTargetable(LivingEntity livingEntity, LivingEntity target) {
         return livingEntity.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, target)
             ? TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.test(livingEntity, target)
             : TARGET_CONDITIONS.test(livingEntity, target);

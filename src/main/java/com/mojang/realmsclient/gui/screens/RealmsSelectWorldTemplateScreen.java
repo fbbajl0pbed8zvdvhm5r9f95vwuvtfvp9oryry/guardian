@@ -51,6 +51,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     private Button publisherButton;
     @Nullable
     Component toolTip;
+    @Nullable
     String currentLink;
     private final RealmsServer.WorldType worldType;
     int clicks;
@@ -482,9 +483,9 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             return super.mouseClicked(mouseX, mouseY, button);
         }
 
-        public void setSelected(@Nullable RealmsSelectWorldTemplateScreen.Entry selected) {
-            super.setSelected(selected);
-            RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.children().indexOf(selected);
+        public void setSelected(@Nullable RealmsSelectWorldTemplateScreen.Entry entry) {
+            super.setSelected(entry);
+            RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.children().indexOf(entry);
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
         }
 

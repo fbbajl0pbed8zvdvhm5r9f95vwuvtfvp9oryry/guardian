@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen.carver;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
-import java.util.BitSet;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
@@ -10,7 +9,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
@@ -18,10 +16,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Aquifer;
-import net.minecraft.world.level.levelgen.BaseStoneSource;
-import net.minecraft.world.level.levelgen.SingleBaseStoneSource;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -31,18 +28,12 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     public static final WorldCarver<CaveCarverConfiguration> CAVE = register("cave", new CaveWorldCarver(CaveCarverConfiguration.CODEC));
     public static final WorldCarver<CaveCarverConfiguration> NETHER_CAVE = register("nether_cave", new NetherWorldCarver(CaveCarverConfiguration.CODEC));
     public static final WorldCarver<CanyonCarverConfiguration> CANYON = register("canyon", new CanyonWorldCarver(CanyonCarverConfiguration.CODEC));
-    public static final WorldCarver<CanyonCarverConfiguration> UNDERWATER_CANYON = register(
-        "underwater_canyon", new UnderwaterCanyonWorldCarver(CanyonCarverConfiguration.CODEC)
-    );
-    public static final WorldCarver<CaveCarverConfiguration> UNDERWATER_CAVE = register(
-        "underwater_cave", new UnderwaterCaveWorldCarver(CaveCarverConfiguration.CODEC)
-    );
-    protected static final BaseStoneSource STONE_SOURCE = new SingleBaseStoneSource(Blocks.STONE.defaultBlockState());
     protected static final BlockState AIR = Blocks.AIR.defaultBlockState();
     protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();
     protected static final FluidState WATER = Fluids.WATER.defaultFluidState();
     protected static final FluidState LAVA = Fluids.LAVA.defaultFluidState();
     protected Set<Block> replaceableBlocks = ImmutableSet.of(
+        Blocks.WATER,
         Blocks.STONE,
         Blocks.GRANITE,
         Blocks.DIORITE,
@@ -74,6 +65,10 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         Blocks.SNOW,
         Blocks.PACKED_ICE,
         Blocks.DEEPSLATE,
+        Blocks.CALCITE,
+        Blocks.SAND,
+        Blocks.RED_SAND,
+        Blocks.GRAVEL,
         Blocks.TUFF,
         Blocks.GRANITE,
         Blocks.IRON_ORE,
@@ -116,62 +111,51 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         C config,
         ChunkAccess chunk,
         Function<BlockPos, Biome> biomeAccessor,
-        long seed,
         Aquifer aquifer,
         double x,
         double y,
         double z,
         double horizontalRadius,
         double verticalRadius,
-        BitSet carvingMask,
+        CarvingMask carvingMask,
         WorldCarver.CarveSkipChecker skipChecker
     ) {
         ChunkPos chunkPos = chunk.getPos();
-        int i = chunkPos.x;
-        int j = chunkPos.z;
-        Random random = new Random(seed + i + j);
         double d = chunkPos.getMiddleBlockX();
         double e = chunkPos.getMiddleBlockZ();
         double f = 16.0 + horizontalRadius * 2.0;
         if (!(Math.abs(x - d) > f) && !(Math.abs(z - e) > f)) {
-            int k = chunkPos.getMinBlockX();
-            int l = chunkPos.getMinBlockZ();
-            int m = Math.max(Mth.floor(x - horizontalRadius) - k - 1, 0);
-            int n = Math.min(Mth.floor(x + horizontalRadius) - k, 15);
-            int o = Math.max(Mth.floor(y - verticalRadius) - 1, context.getMinGenY() + 1);
-            int p = Math.min(Mth.floor(y + verticalRadius) + 1, context.getMinGenY() + context.getGenDepth() - 8);
-            int q = Math.max(Mth.floor(z - horizontalRadius) - l - 1, 0);
-            int r = Math.min(Mth.floor(z + horizontalRadius) - l, 15);
-            if (!config.aquifersEnabled && this.hasDisallowedLiquid(chunk, m, n, o, p, q, r)) {
-                return false;
-            }
-
+            int i = chunkPos.getMinBlockX();
+            int j = chunkPos.getMinBlockZ();
+            int k = Math.max(Mth.floor(x - horizontalRadius) - i - 1, 0);
+            int l = Math.min(Mth.floor(x + horizontalRadius) - i, 15);
+            int m = Math.max(Mth.floor(y - verticalRadius) - 1, context.getMinGenY() + 1);
+            int n = chunk.isUpgrading() ? 0 : 7;
+            int o = Math.min(Mth.floor(y + verticalRadius) + 1, context.getMinGenY() + context.getGenDepth() - 1 - n);
+            int p = Math.max(Mth.floor(z - horizontalRadius) - j - 1, 0);
+            int q = Math.min(Mth.floor(z + horizontalRadius) - j, 15);
             boolean bl = false;
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
             BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
 
-            for (int s = m; s <= n; s++) {
-                int t = chunkPos.getBlockX(s);
-                double g = (t + 0.5 - x) / horizontalRadius;
+            for (int r = k; r <= l; r++) {
+                int s = chunkPos.getBlockX(r);
+                double g = (s + 0.5 - x) / horizontalRadius;
 
-                for (int u = q; u <= r; u++) {
-                    int v = chunkPos.getBlockZ(u);
-                    double h = (v + 0.5 - z) / horizontalRadius;
+                for (int t = p; t <= q; t++) {
+                    int u = chunkPos.getBlockZ(t);
+                    double h = (u + 0.5 - z) / horizontalRadius;
                     if (!(g * g + h * h >= 1.0)) {
                         MutableBoolean mutableBoolean = new MutableBoolean(false);
 
-                        for (int w = p; w > o; w--) {
-                            double ab = (w - 0.5 - y) / verticalRadius;
-                            if (!skipChecker.shouldSkip(context, g, ab, h, w)) {
-                                int bb = w - context.getMinGenY();
-                                int cb = s | u << 4 | bb << 8;
-                                if (!carvingMask.get(cb) || isDebugEnabled(config)) {
-                                    carvingMask.set(cb);
-                                    mutableBlockPos.set(t, w, v);
-                                    bl |= this.carveBlock(
-                                        context, config, chunk, biomeAccessor, carvingMask, random, mutableBlockPos, mutableBlockPos2, aquifer, mutableBoolean
-                                    );
-                                }
+                        for (int v = o; v > m; v--) {
+                            double w = (v - 0.5 - y) / verticalRadius;
+                            if (!skipChecker.shouldSkip(context, g, w, h, v) && (!carvingMask.get(r, v, t) || isDebugEnabled(config))) {
+                                carvingMask.set(r, v, t);
+                                mutableBlockPos.set(s, v, u);
+                                bl |= this.carveBlock(
+                                    context, config, chunk, biomeAccessor, carvingMask, mutableBlockPos, mutableBlockPos2, aquifer, mutableBoolean
+                                );
                             }
                         }
                     }
@@ -196,33 +180,40 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         C config,
         ChunkAccess chunk,
         Function<BlockPos, Biome> biomeAccessor,
-        BitSet carvingMask,
-        Random random,
+        CarvingMask carvingMask,
         BlockPos.MutableBlockPos pos,
         BlockPos.MutableBlockPos checkPos,
         Aquifer aquifer,
         MutableBoolean reachedSurface
     ) {
         BlockState blockState = chunk.getBlockState(pos);
-        BlockState blockState2 = chunk.getBlockState(checkPos.setWithOffset(pos, Direction.UP));
         if (blockState.is(Blocks.GRASS_BLOCK) || blockState.is(Blocks.MYCELIUM)) {
             reachedSurface.setTrue();
         }
 
-        if (!this.canReplaceBlock(blockState, blockState2) && !isDebugEnabled(config)) {
+        if (!this.canReplaceBlock(blockState) && !isDebugEnabled(config)) {
             return false;
         }
 
-        BlockState blockState3 = this.getCarveState(context, config, pos, aquifer);
-        if (blockState3 == null) {
+        BlockState blockState2 = this.getCarveState(context, config, pos, aquifer);
+        if (blockState2 == null) {
             return false;
         }
 
-        chunk.setBlockState(pos, blockState3, false);
+        chunk.setBlockState(pos, blockState2, false);
+        if (aquifer.shouldScheduleFluidUpdate() && !blockState2.getFluidState().isEmpty()) {
+            chunk.markPosForPostprocessing(pos);
+        }
+
         if (reachedSurface.isTrue()) {
             checkPos.setWithOffset(pos, Direction.DOWN);
             if (chunk.getBlockState(checkPos).is(Blocks.DIRT)) {
-                chunk.setBlockState(checkPos, biomeAccessor.apply(pos).getGenerationSettings().getSurfaceBuilderConfig().getTopMaterial(), false);
+                context.topMaterial(biomeAccessor, chunk, checkPos, !blockState2.getFluidState().isEmpty()).ifPresent(blockStatex -> {
+                    chunk.setBlockState(checkPos, blockStatex, false);
+                    if (!blockStatex.getFluidState().isEmpty()) {
+                        chunk.markPosForPostprocessing(checkPos);
+                    }
+                });
             }
         }
 
@@ -233,11 +224,9 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     private BlockState getCarveState(CarvingContext context, C config, BlockPos pos, Aquifer aquifer) {
         if (pos.getY() <= config.lavaLevel.resolveY(context)) {
             return LAVA.createLegacyBlock();
-        } else if (!config.aquifersEnabled) {
-            return isDebugEnabled(config) ? getDebugState(config, AIR) : AIR;
         } else {
-            BlockState blockState = aquifer.computeState(STONE_SOURCE, pos.getX(), pos.getY(), pos.getZ(), 0.0);
-            if (blockState == Blocks.STONE.defaultBlockState()) {
+            BlockState blockState = aquifer.computeSubstance(pos.getX(), pos.getY(), pos.getZ(), 0.0, 0.0);
+            if (blockState == null) {
                 return isDebugEnabled(config) ? config.debugSettings.getBarrierState() : null;
             } else {
                 return isDebugEnabled(config) ? getDebugState(config, blockState) : blockState;
@@ -273,45 +262,13 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         Random random,
         Aquifer aquifer,
         ChunkPos chunkPos,
-        BitSet carvingMask
+        CarvingMask carvingMask
     );
 
     public abstract boolean isStartChunk(C config, Random random);
 
     protected boolean canReplaceBlock(BlockState state) {
         return this.replaceableBlocks.contains(state.getBlock());
-    }
-
-    protected boolean canReplaceBlock(BlockState state, BlockState aboveState) {
-        return this.canReplaceBlock(state) || (state.is(Blocks.SAND) || state.is(Blocks.GRAVEL)) && !aboveState.getFluidState().is(FluidTags.WATER);
-    }
-
-    protected boolean hasDisallowedLiquid(ChunkAccess chunk, int minX, int maxX, int minY, int maxY, int minZ, int maxZ) {
-        ChunkPos chunkPos = chunk.getPos();
-        int i = chunkPos.getMinBlockX();
-        int j = chunkPos.getMinBlockZ();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-
-        for (int k = minX; k <= maxX; k++) {
-            for (int l = minZ; l <= maxZ; l++) {
-                for (int m = minY - 1; m <= maxY + 1; m++) {
-                    mutableBlockPos.set(i + k, m, j + l);
-                    if (this.liquids.contains(chunk.getFluidState(mutableBlockPos).getType())) {
-                        return true;
-                    }
-
-                    if (m != maxY + 1 && !isEdge(k, l, minX, maxX, minZ, maxZ)) {
-                        m = maxY;
-                    }
-                }
-            }
-        }
-
-        return false;
-    }
-
-    private static boolean isEdge(int x, int z, int minX, int maxX, int minZ, int maxZ) {
-        return x == minX || x == maxX || z == minZ || z == maxZ;
     }
 
     protected static boolean canReach(ChunkPos chunkPos, double x, double z, int branchIndex, int branchCount, float width) {

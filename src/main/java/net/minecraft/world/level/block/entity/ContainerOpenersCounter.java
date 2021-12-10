@@ -78,7 +78,7 @@ public abstract class ContainerOpenersCounter {
     }
 
     private static void scheduleRecheck(Level level, BlockPos pos, BlockState state) {
-        level.getBlockTicks().scheduleTick(pos, state.getBlock(), 5);
+        level.scheduleTick(pos, state.getBlock(), 5);
     }
 }
 

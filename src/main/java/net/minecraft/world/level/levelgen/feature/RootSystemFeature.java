@@ -37,14 +37,14 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
         BlockPos blockPos2 = context.origin();
         RootSystemConfiguration rootSystemConfiguration = context.config();
         BlockPos.MutableBlockPos mutableBlockPos = blockPos2.mutable();
-        if (this.placeDirtAndTree(worldGenLevel, context.chunkGenerator(), rootSystemConfiguration, random, mutableBlockPos, blockPos2)) {
-            this.placeRoots(worldGenLevel, rootSystemConfiguration, random, blockPos2, mutableBlockPos);
+        if (placeDirtAndTree(worldGenLevel, context.chunkGenerator(), rootSystemConfiguration, random, mutableBlockPos, blockPos2)) {
+            placeRoots(worldGenLevel, rootSystemConfiguration, random, blockPos2, mutableBlockPos);
         }
 
         return true;
     }
 
-    private boolean spaceForTree(WorldGenLevel level, RootSystemConfiguration config, BlockPos pos) {
+    private static boolean spaceForTree(WorldGenLevel level, RootSystemConfiguration config, BlockPos pos) {
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
         for (int i = 1; i <= config.requiredVerticalSpaceForTree; i++) {
@@ -59,41 +59,46 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
     }
 
     private static boolean isAllowedTreeSpace(BlockState state, int y, int allowedVerticalWater) {
-        return state.isAir() || y <= allowedVerticalWater && state.getFluidState().is(FluidTags.WATER);
+        if (state.isAir()) {
+            return true;
+        }
+
+        int i = y + 1;
+        return i <= allowedVerticalWater && state.getFluidState().is(FluidTags.WATER);
     }
 
-    private boolean placeDirtAndTree(
+    private static boolean placeDirtAndTree(
         WorldGenLevel level, ChunkGenerator generator, RootSystemConfiguration config, Random random, BlockPos.MutableBlockPos mutablePos, BlockPos basePos
     ) {
-        int i = basePos.getX();
-        int j = basePos.getZ();
-
-        for (int k = 0; k < config.rootColumnMaxHeight; k++) {
+        for (int i = 0; i < config.rootColumnMaxHeight; i++) {
             mutablePos.move(Direction.UP);
-            if (TreeFeature.validTreePos(level, mutablePos)) {
-                if (this.spaceForTree(level, config, mutablePos)) {
-                    BlockPos blockPos = mutablePos.below();
-                    if (level.getFluidState(blockPos).is(FluidTags.LAVA) || !level.getBlockState(blockPos).getMaterial().isSolid()) {
-                        return false;
-                    }
-
-                    if (this.tryPlaceAzaleaTree(level, generator, config, random, mutablePos)) {
-                        return true;
-                    }
+            if (config.allowedTreePosition.test(level, mutablePos) && spaceForTree(level, config, mutablePos)) {
+                BlockPos blockPos = mutablePos.below();
+                if (level.getFluidState(blockPos).is(FluidTags.LAVA) || !level.getBlockState(blockPos).getMaterial().isSolid()) {
+                    return false;
                 }
-            } else {
-                this.placeRootedDirt(level, config, random, i, j, mutablePos);
+
+                if (config.treeFeature.get().place(level, generator, random, mutablePos)) {
+                    placeDirt(basePos, basePos.getY() + i, level, config, random);
+                    return true;
+                }
             }
         }
 
         return false;
     }
 
-    private boolean tryPlaceAzaleaTree(WorldGenLevel level, ChunkGenerator chunkGenerator, RootSystemConfiguration config, Random random, BlockPos pos) {
-        return config.treeFeature.get().place(level, chunkGenerator, random, pos);
+    private static void placeDirt(BlockPos blockPos, int i, WorldGenLevel worldGenLevel, RootSystemConfiguration rootSystemConfiguration, Random random) {
+        int j = blockPos.getX();
+        int k = blockPos.getZ();
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+
+        for (int l = blockPos.getY(); l < i; l++) {
+            placeRootedDirt(worldGenLevel, rootSystemConfiguration, random, j, k, mutableBlockPos.set(j, l, k));
+        }
     }
 
-    private void placeRootedDirt(WorldGenLevel level, RootSystemConfiguration config, Random random, int i, int j, BlockPos.MutableBlockPos pos) {
+    private static void placeRootedDirt(WorldGenLevel level, RootSystemConfiguration config, Random random, int i, int j, BlockPos.MutableBlockPos pos) {
         int k = config.rootRadius;
         Tag<Block> tag = BlockTags.getAllTags().getTag(config.rootReplaceable);
         Predicate<BlockState> predicate = tag == null ? blockState -> true : blockState -> blockState.is(tag);
@@ -109,7 +114,7 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
         }
     }
 
-    private void placeRoots(WorldGenLevel level, RootSystemConfiguration config, Random random, BlockPos basePos, BlockPos.MutableBlockPos mutablePos) {
+    private static void placeRoots(WorldGenLevel level, RootSystemConfiguration config, Random random, BlockPos basePos, BlockPos.MutableBlockPos mutablePos) {
         int i = config.hangingRootRadius;
         int j = config.hangingRootsVerticalSpan;
 

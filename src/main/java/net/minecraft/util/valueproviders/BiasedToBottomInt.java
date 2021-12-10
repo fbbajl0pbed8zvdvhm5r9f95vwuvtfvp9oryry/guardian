@@ -25,13 +25,13 @@ public class BiasedToBottomInt extends IntProvider {
     private final int minInclusive;
     private final int maxInclusive;
 
-    private BiasedToBottomInt(int i, int j) {
-        this.minInclusive = i;
-        this.maxInclusive = j;
+    private BiasedToBottomInt(int minInclusive, int maxInclusive) {
+        this.minInclusive = minInclusive;
+        this.maxInclusive = maxInclusive;
     }
 
-    public static BiasedToBottomInt of(int i, int j) {
-        return new BiasedToBottomInt(i, j);
+    public static BiasedToBottomInt of(int minInclusive, int maxInclusive) {
+        return new BiasedToBottomInt(minInclusive, maxInclusive);
     }
 
     @Override

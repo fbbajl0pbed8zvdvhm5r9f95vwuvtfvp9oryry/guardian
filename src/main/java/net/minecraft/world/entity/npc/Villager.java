@@ -61,6 +61,7 @@ import net.minecraft.world.entity.ai.gossip.GossipContainer;
 import net.minecraft.world.entity.ai.gossip.GossipType;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.sensing.GolemSensor;
 import net.minecraft.world.entity.ai.sensing.Sensor;
@@ -384,6 +385,11 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return true;
     }
 
+    @Override
+    public boolean isClientSide() {
+        return this.getLevel().isClientSide;
+    }
+
     public void restock() {
         this.updateDemand();
 
@@ -639,13 +645,11 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     private void tellWitnessesThatIWasMurdered(Entity murderer) {
-        if (this.level instanceof ServerLevel) {
-            Optional<List<LivingEntity>> optional = this.brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
-            if (optional.isPresent()) {
-                ServerLevel serverLevel = (ServerLevel)this.level;
+        if (this.level instanceof ServerLevel serverLevel) {
+            Optional<NearestVisibleLivingEntities> optional = this.brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+            if (!optional.isEmpty()) {
                 optional.get()
-                    .stream()
-                    .filter(livingEntity -> livingEntity instanceof ReputationEventHandler)
+                    .findAll(ReputationEventHandler.class::isInstance)
                     .forEach(livingEntity -> serverLevel.onReputationEvent(ReputationEventType.VILLAGER_KILLED, murderer, (ReputationEventHandler)livingEntity));
             }
         }

@@ -49,18 +49,18 @@ public final class NativeImage implements AutoCloseable {
     private long pixels;
     private final long size;
 
-    public NativeImage(int width, int height, boolean bl) {
-        this(NativeImage.Format.RGBA, width, height, bl);
+    public NativeImage(int width, int height, boolean useCalloc) {
+        this(NativeImage.Format.RGBA, width, height, useCalloc);
     }
 
-    public NativeImage(NativeImage.Format format, int width, int height, boolean bl) {
+    public NativeImage(NativeImage.Format format, int width, int height, boolean useCalloc) {
         if (width > 0 && height > 0) {
             this.format = format;
             this.width = width;
             this.height = height;
             this.size = (long)width * height * format.components();
             this.useStbFree = false;
-            if (bl) {
+            if (useCalloc) {
                 this.pixels = MemoryUtil.nmemCalloc(1L, this.size);
             } else {
                 this.pixels = MemoryUtil.nmemAlloc(this.size);
@@ -142,7 +142,7 @@ public final class NativeImage implements AutoCloseable {
     }
 
     private static void setFilter(boolean linear, boolean mipmap) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         if (linear) {
             GlStateManager._texParameter(3553, 10241, mipmap ? 9987 : 9729);
             GlStateManager._texParameter(3553, 10240, 9729);
@@ -212,7 +212,7 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public void setPixelLuminance(int x, int y, byte luminance) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         if (!this.format.hasLuminance()) {
             throw new IllegalArgumentException(String.format("setPixelLuminance only works on image with luminance; have %s", this.format));
         }
@@ -227,7 +227,7 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public byte getRedOrLuminance(int x, int y) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         if (!this.format.hasLuminanceOrRed()) {
             throw new IllegalArgumentException(String.format("no red or luminance in %s", this.format));
         }
@@ -241,7 +241,7 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public byte getGreenOrLuminance(int x, int y) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         if (!this.format.hasLuminanceOrGreen()) {
             throw new IllegalArgumentException(String.format("no green or luminance in %s", this.format));
         }
@@ -255,7 +255,7 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public byte getBlueOrLuminance(int x, int y) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         if (!this.format.hasLuminanceOrBlue()) {
             throw new IllegalArgumentException(String.format("no blue or luminance in %s", this.format));
         }
@@ -391,7 +391,7 @@ public final class NativeImage implements AutoCloseable {
         boolean mipmap,
         boolean autoClose
     ) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         this.checkAllocated();
         setFilter(blur, mipmap);
         if (width == this.getWidth()) {
@@ -415,7 +415,7 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public void downloadTexture(int level, boolean opaque) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         this.checkAllocated();
         this.format.setPackPixelStoreState();
         GlStateManager._getTexImage(3553, level, this.format.glFormat(), 5121, this.pixels);
@@ -428,8 +428,8 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
-    public void downloadDepthBuffer(float f) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+    public void downloadDepthBuffer(float unused) {
+        RenderSystem.assertOnRenderThread();
         if (this.format.components() != 1) {
             throw new IllegalStateException("Depth buffer must be stored in NativeImage with 1 component.");
         }
@@ -440,7 +440,7 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public void drawPixels() {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         this.format.setUnpackPixelStoreState();
         GlStateManager._glDrawPixels(this.width, this.height, this.format.glFormat(), 5121, this.pixels);
     }
@@ -681,12 +681,12 @@ public final class NativeImage implements AutoCloseable {
         }
 
         public void setPackPixelStoreState() {
-            RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+            RenderSystem.assertOnRenderThread();
             GlStateManager._pixelStore(3333, this.components());
         }
 
         public void setUnpackPixelStoreState() {
-            RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+            RenderSystem.assertOnRenderThreadOrInit();
             GlStateManager._pixelStore(3317, this.components());
         }
 
@@ -814,8 +814,8 @@ public final class NativeImage implements AutoCloseable {
         }
 
         @Override
-        public void invoke(long l, long m, int i) {
-            ByteBuffer byteBuffer = getData(m, i);
+        public void invoke(long context, long data, int size) {
+            ByteBuffer byteBuffer = getData(data, size);
 
             try {
                 this.output.write(byteBuffer);

@@ -2,6 +2,7 @@ package net.minecraft.world.level.chunk.storage;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -10,6 +11,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import java.util.zip.InflaterInputStream;
 import javax.annotation.Nullable;
+import net.minecraft.util.FastBufferedInputStream;
 
 /**
  * A decorator for input and output streams used to read and write the chunk data from region files. This exists as there are different ways of compressing the chunk data inside a region file.
@@ -22,11 +24,23 @@ public class RegionFileVersion {
     /**
      * Used to store the chunk data in gzip format. Unused in practice.
      */
-    public static final RegionFileVersion VERSION_GZIP = register(new RegionFileVersion(1, GZIPInputStream::new, GZIPOutputStream::new));
+    public static final RegionFileVersion VERSION_GZIP = register(
+        new RegionFileVersion(
+            1,
+            inputStream -> new FastBufferedInputStream(new GZIPInputStream(inputStream)),
+            outputStream -> new BufferedOutputStream(new GZIPOutputStream(outputStream))
+        )
+    );
     /**
      * Used to store the chunk data in zlib format. This is the default.
      */
-    public static final RegionFileVersion VERSION_DEFLATE = register(new RegionFileVersion(2, InflaterInputStream::new, DeflaterOutputStream::new));
+    public static final RegionFileVersion VERSION_DEFLATE = register(
+        new RegionFileVersion(
+            2,
+            inputStream -> new FastBufferedInputStream(new InflaterInputStream(inputStream)),
+            outputStream -> new BufferedOutputStream(new DeflaterOutputStream(outputStream))
+        )
+    );
     /**
      * Used to keep the chunk data uncompressed. Unused in practice.
      */

@@ -1,6 +1,8 @@
 package net.minecraft.world.level;
 
-import java.util.stream.Stream;
+import java.util.List;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
@@ -12,10 +14,13 @@ public interface WorldGenLevel extends ServerLevelAccessor {
      */
     long getSeed();
 
-    Stream<? extends StructureStart<?>> startsForFeature(SectionPos pos, StructureFeature<?> structure);
+    List<? extends StructureStart<?>> startsForFeature(SectionPos pos, StructureFeature<?> structure);
 
     default boolean ensureCanWrite(BlockPos pos) {
         return true;
+    }
+
+    default void setCurrentlyGenerating(@Nullable Supplier<String> supplier) {
     }
 }
 

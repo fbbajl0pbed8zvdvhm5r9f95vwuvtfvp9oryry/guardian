@@ -41,11 +41,11 @@ public class FrostedIceBlock extends IceBlock {
                 mutableBlockPos.setWithOffset(pos, direction);
                 BlockState blockState = level.getBlockState(mutableBlockPos);
                 if (blockState.is(this) && !this.slightlyMelt(blockState, level, mutableBlockPos)) {
-                    level.getBlockTicks().scheduleTick(mutableBlockPos, this, Mth.nextInt(rand, 20, 40));
+                    level.scheduleTick(mutableBlockPos, this, Mth.nextInt(rand, 20, 40));
                 }
             }
         } else {
-            level.getBlockTicks().scheduleTick(pos, this, Mth.nextInt(rand, 20, 40));
+            level.scheduleTick(pos, this, Mth.nextInt(rand, 20, 40));
         }
     }
 

@@ -2,13 +2,12 @@ package net.minecraft.data.loot;
 
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import net.minecraft.Util;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.FishingHookPredicate;
 import net.minecraft.advancements.critereon.LocationPredicate;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -20,7 +19,7 @@ import net.minecraft.world.level.storage.loot.entries.LootTableReference;
 import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemDamageFunction;
-import net.minecraft.world.level.storage.loot.functions.SetNbtFunction;
+import net.minecraft.world.level.storage.loot.functions.SetPotionFunction;
 import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
@@ -29,23 +28,11 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public class FishingLoot implements Consumer<BiConsumer<ResourceLocation, LootTable.Builder>> {
     public static final LootItemCondition.Builder IN_JUNGLE = LocationCheck.checkLocation(LocationPredicate.Builder.location().setBiome(Biomes.JUNGLE));
-    public static final LootItemCondition.Builder IN_JUNGLE_HILLS = LocationCheck.checkLocation(
-        LocationPredicate.Builder.location().setBiome(Biomes.JUNGLE_HILLS)
-    );
-    public static final LootItemCondition.Builder IN_JUNGLE_EDGE = LocationCheck.checkLocation(
-        LocationPredicate.Builder.location().setBiome(Biomes.JUNGLE_EDGE)
+    public static final LootItemCondition.Builder IN_SPARSE_JUNGLE = LocationCheck.checkLocation(
+        LocationPredicate.Builder.location().setBiome(Biomes.SPARSE_JUNGLE)
     );
     public static final LootItemCondition.Builder IN_BAMBOO_JUNGLE = LocationCheck.checkLocation(
         LocationPredicate.Builder.location().setBiome(Biomes.BAMBOO_JUNGLE)
-    );
-    public static final LootItemCondition.Builder IN_MODIFIED_JUNGLE = LocationCheck.checkLocation(
-        LocationPredicate.Builder.location().setBiome(Biomes.MODIFIED_JUNGLE)
-    );
-    public static final LootItemCondition.Builder IN_MODIFIED_JUNGLE_EDGE = LocationCheck.checkLocation(
-        LocationPredicate.Builder.location().setBiome(Biomes.MODIFIED_JUNGLE_EDGE)
-    );
-    public static final LootItemCondition.Builder IN_BAMBOO_JUNGLE_HILLS = LocationCheck.checkLocation(
-        LocationPredicate.Builder.location().setBiome(Biomes.BAMBOO_JUNGLE_HILLS)
     );
 
     public void accept(BiConsumer<ResourceLocation, LootTable.Builder> biConsumer) {
@@ -93,11 +80,7 @@ public class FishingLoot implements Consumer<BiConsumer<ResourceLocation, LootTa
                         )
                         .add(LootItem.lootTableItem(Items.LEATHER).setWeight(10))
                         .add(LootItem.lootTableItem(Items.BONE).setWeight(10))
-                        .add(
-                            LootItem.lootTableItem(Items.POTION)
-                                .setWeight(10)
-                                .apply(SetNbtFunction.setTag(Util.make(new CompoundTag(), compoundTag -> compoundTag.putString("Potion", "minecraft:water"))))
-                        )
+                        .add(LootItem.lootTableItem(Items.POTION).setWeight(10).apply(SetPotionFunction.setPotion(Potions.WATER)))
                         .add(LootItem.lootTableItem(Items.STRING).setWeight(5))
                         .add(
                             LootItem.lootTableItem(Items.FISHING_ROD).setWeight(2).apply(SetItemDamageFunction.setDamage(UniformGenerator.between(0.0F, 0.9F)))
@@ -107,18 +90,7 @@ public class FishingLoot implements Consumer<BiConsumer<ResourceLocation, LootTa
                         .add(LootItem.lootTableItem(Items.INK_SAC).setWeight(1).apply(SetItemCountFunction.setCount(ConstantValue.exactly(10.0F))))
                         .add(LootItem.lootTableItem(Blocks.TRIPWIRE_HOOK).setWeight(10))
                         .add(LootItem.lootTableItem(Items.ROTTEN_FLESH).setWeight(10))
-                        .add(
-                            LootItem.lootTableItem(Blocks.BAMBOO)
-                                .when(
-                                    IN_JUNGLE.or(IN_JUNGLE_HILLS)
-                                        .or(IN_JUNGLE_EDGE)
-                                        .or(IN_BAMBOO_JUNGLE)
-                                        .or(IN_MODIFIED_JUNGLE)
-                                        .or(IN_MODIFIED_JUNGLE_EDGE)
-                                        .or(IN_BAMBOO_JUNGLE_HILLS)
-                                )
-                                .setWeight(10)
-                        )
+                        .add(LootItem.lootTableItem(Blocks.BAMBOO).when(IN_JUNGLE.or(IN_SPARSE_JUNGLE).or(IN_BAMBOO_JUNGLE)).setWeight(10))
                 )
         );
         biConsumer.accept(

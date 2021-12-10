@@ -7,9 +7,8 @@ import net.minecraft.core.Registry;
 public class ParticleTypes {
     public static final SimpleParticleType AMBIENT_ENTITY_EFFECT = register("ambient_entity_effect", false);
     public static final SimpleParticleType ANGRY_VILLAGER = register("angry_villager", false);
-    public static final SimpleParticleType BARRIER = register("barrier", false);
-    public static final SimpleParticleType LIGHT = register("light", false);
     public static final ParticleType<BlockParticleOption> BLOCK = register("block", BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
+    public static final ParticleType<BlockParticleOption> BLOCK_MARKER = register("block_marker", BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
     public static final SimpleParticleType BUBBLE = register("bubble", false);
     public static final SimpleParticleType CLOUD = register("cloud", false);
     public static final SimpleParticleType CRIT = register("crit", false);
@@ -98,7 +97,7 @@ public class ParticleTypes {
     public static final SimpleParticleType WAX_OFF = register("wax_off", true);
     public static final SimpleParticleType ELECTRIC_SPARK = register("electric_spark", true);
     public static final SimpleParticleType SCRAPE = register("scrape", true);
-    public static final Codec<ParticleOptions> CODEC = Registry.PARTICLE_TYPE.dispatch("type", ParticleOptions::getType, ParticleType::codec);
+    public static final Codec<ParticleOptions> CODEC = Registry.PARTICLE_TYPE.byNameCodec().dispatch("type", ParticleOptions::getType, ParticleType::codec);
 
     private static SimpleParticleType register(String key, boolean alwaysShow) {
         return Registry.register(Registry.PARTICLE_TYPE, key, new SimpleParticleType(alwaysShow));

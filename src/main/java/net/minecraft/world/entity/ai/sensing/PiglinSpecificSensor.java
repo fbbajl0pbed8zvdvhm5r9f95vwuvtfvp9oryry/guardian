@@ -13,6 +13,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
@@ -58,35 +59,37 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
         int i = 0;
         List<AbstractPiglin> list = Lists.newArrayList();
         List<AbstractPiglin> list2 = Lists.newArrayList();
+        NearestVisibleLivingEntities nearestVisibleLivingEntities = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
+            .orElse(NearestVisibleLivingEntities.empty());
 
-        for (LivingEntity livingEntity : brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(ImmutableList.of())) {
+        for (LivingEntity livingEntity : nearestVisibleLivingEntities.findAll(livingEntityx -> true)) {
             if (livingEntity instanceof Hoglin hoglin) {
-                if (hoglin.isBaby() && !optional3.isPresent()) {
+                if (hoglin.isBaby() && optional3.isEmpty()) {
                     optional3 = Optional.of(hoglin);
                 } else if (hoglin.isAdult()) {
                     i++;
-                    if (!optional2.isPresent() && hoglin.canBeHunted()) {
+                    if (optional2.isEmpty() && hoglin.canBeHunted()) {
                         optional2 = Optional.of(hoglin);
                     }
                 }
-            } else if (livingEntity instanceof PiglinBrute) {
-                list.add((PiglinBrute)livingEntity);
+            } else if (livingEntity instanceof PiglinBrute piglinBrute) {
+                list.add(piglinBrute);
             } else if (livingEntity instanceof Piglin piglin) {
-                if (piglin.isBaby() && !optional4.isPresent()) {
+                if (piglin.isBaby() && optional4.isEmpty()) {
                     optional4 = Optional.of(piglin);
                 } else if (piglin.isAdult()) {
                     list.add(piglin);
                 }
             } else if (livingEntity instanceof Player player) {
-                if (!optional6.isPresent() && entity.canAttack(livingEntity) && !PiglinAi.isWearingGold(player)) {
+                if (optional6.isEmpty() && !PiglinAi.isWearingGold(player) && entity.canAttack(livingEntity)) {
                     optional6 = Optional.of(player);
                 }
 
-                if (!optional7.isPresent() && !player.isSpectator() && PiglinAi.isPlayerHoldingLovedItem(player)) {
+                if (optional7.isEmpty() && !player.isSpectator() && PiglinAi.isPlayerHoldingLovedItem(player)) {
                     optional7 = Optional.of(player);
                 }
-            } else if (optional.isPresent() || !(livingEntity instanceof WitherSkeleton) && !(livingEntity instanceof WitherBoss)) {
-                if (!optional5.isPresent() && PiglinAi.isZombified(livingEntity.getType())) {
+            } else if (!optional.isEmpty() || !(livingEntity instanceof WitherSkeleton) && !(livingEntity instanceof WitherBoss)) {
+                if (optional5.isEmpty() && PiglinAi.isZombified(livingEntity.getType())) {
                     optional5 = Optional.of(livingEntity);
                 }
             } else {
@@ -95,8 +98,8 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
         }
 
         for (LivingEntity livingEntity2 : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of())) {
-            if (livingEntity2 instanceof AbstractPiglin && ((AbstractPiglin)livingEntity2).isAdult()) {
-                list2.add((AbstractPiglin)livingEntity2);
+            if (livingEntity2 instanceof AbstractPiglin abstractPiglin && abstractPiglin.isAdult()) {
+                list2.add(abstractPiglin);
             }
         }
 
@@ -113,7 +116,7 @@ public class PiglinSpecificSensor extends Sensor<LivingEntity> {
     }
 
     private static Optional<BlockPos> findNearestRepellent(ServerLevel level, LivingEntity livingEntity) {
-        return BlockPos.findClosestMatch(livingEntity.blockPosition(), 8, 4, pos -> isValidRepellent(level, pos));
+        return BlockPos.findClosestMatch(livingEntity.blockPosition(), 8, 4, blockPos -> isValidRepellent(level, blockPos));
     }
 
     private static boolean isValidRepellent(ServerLevel level, BlockPos pos) {

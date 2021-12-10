@@ -29,7 +29,7 @@ public class TextureUtil {
     private static final int DEFAULT_IMAGE_BUFFER_SIZE = 8192;
 
     public static int generateTextureId() {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             int[] is = new int[ThreadLocalRandom.current().nextInt(15) + 1];
             GlStateManager._genTextures(is);
@@ -42,7 +42,7 @@ public class TextureUtil {
     }
 
     public static void releaseTextureId(int textureId) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         GlStateManager._deleteTexture(textureId);
     }
 
@@ -59,7 +59,7 @@ public class TextureUtil {
     }
 
     public static void prepareImage(NativeImage.InternalGlFormat pixelFormat, int textureId, int mipmapLevel, int width, int height) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         bind(textureId);
         if (mipmapLevel >= 0) {
             GlStateManager._texParameter(3553, 33085, mipmapLevel);
@@ -74,7 +74,7 @@ public class TextureUtil {
     }
 
     private static void bind(int textureId) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         GlStateManager._bindTexture(textureId);
     }
 
@@ -102,7 +102,7 @@ public class TextureUtil {
 
     @Nullable
     public static String readResourceAsString(InputStream inputStream) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         ByteBuffer byteBuffer = null;
 
         try {
@@ -120,17 +120,17 @@ public class TextureUtil {
         return null;
     }
 
-    public static void writeAsPNG(String textureName, int textureId, int i, int j, int k) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+    public static void writeAsPNG(String textureName, int textureId, int amount, int width, int height) {
+        RenderSystem.assertOnRenderThread();
         bind(textureId);
 
-        for (int l = 0; l <= i; l++) {
-            String string = textureName + "_" + l + ".png";
-            int m = j >> l;
-            int n = k >> l;
+        for (int i = 0; i <= amount; i++) {
+            String string = textureName + "_" + i + ".png";
+            int j = width >> i;
+            int k = height >> i;
 
-            try (NativeImage nativeImage = new NativeImage(m, n, false)) {
-                nativeImage.downloadTexture(l, false);
+            try (NativeImage nativeImage = new NativeImage(j, k, false)) {
+                nativeImage.downloadTexture(i, false);
                 nativeImage.writeToFile(string);
                 LOGGER.debug("Exported png to: {}", new File(string).getAbsolutePath());
             } catch (IOException iOException) {
@@ -140,7 +140,7 @@ public class TextureUtil {
     }
 
     public static void initTexture(IntBuffer buffer, int width, int height) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         GL11.glPixelStorei(3312, 0);
         GL11.glPixelStorei(3313, 0);
         GL11.glPixelStorei(3314, 0);

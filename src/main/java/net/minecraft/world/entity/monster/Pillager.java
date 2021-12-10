@@ -51,8 +51,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 
 public class Pillager extends AbstractIllager implements CrossbowAttackMob, InventoryCarrier {
     private static final EntityDataAccessor<Boolean> IS_CHARGING_CROSSBOW = SynchedEntityData.defineId(Pillager.class, EntityDataSerializers.BOOLEAN);
@@ -159,8 +157,7 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
 
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
-        BlockState blockState = level.getBlockState(pos.below());
-        return !blockState.is(Blocks.GRASS_BLOCK) && !blockState.is(Blocks.SAND) ? 0.5F - level.getBrightness(pos) : 10.0F;
+        return 0.0F;
     }
 
     /**

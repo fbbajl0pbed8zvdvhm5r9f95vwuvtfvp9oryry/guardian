@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
     @Override
@@ -30,10 +29,10 @@ public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
      * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of the huge variant of this tree
      */
     @Nullable
-    protected abstract ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random random);
+    protected abstract ConfiguredFeature<?, ?> getConfiguredMegaFeature(Random random);
 
     public boolean placeMega(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, Random random, int branchX, int branchY) {
-        ConfiguredFeature<TreeConfiguration, ?> configuredFeature = this.getConfiguredMegaFeature(random);
+        ConfiguredFeature<?, ?> configuredFeature = this.getConfiguredMegaFeature(random);
         if (configuredFeature == null) {
             return false;
         }

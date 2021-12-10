@@ -3,6 +3,7 @@ package net.minecraft.world;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 public class SimpleContainer implements Container, StackedContentsCompatible {
     private final int size;
     private final NonNullList<ItemStack> items;
+    @Nullable
     private List<ContainerListener> listeners;
 
     public SimpleContainer(int size) {
@@ -42,7 +44,9 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
      * removes the specified IInvBasic from receiving further change notices
      */
     public void removeListener(ContainerListener listener) {
-        this.listeners.remove(listener);
+        if (this.listeners != null) {
+            this.listeners.remove(listener);
+        }
     }
 
     /**

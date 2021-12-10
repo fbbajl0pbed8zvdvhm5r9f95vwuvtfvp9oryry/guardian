@@ -277,15 +277,13 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
         return this.levels == 0 ? ImmutableList.of() : this.beamSections;
     }
 
-    @Nullable
-    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 3, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     @Nullable
@@ -307,17 +305,16 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
-        compound.putInt("Primary", MobEffect.getId(this.primaryPower));
-        compound.putInt("Secondary", MobEffect.getId(this.secondaryPower));
-        compound.putInt("Levels", this.levels);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putInt("Primary", MobEffect.getId(this.primaryPower));
+        tag.putInt("Secondary", MobEffect.getId(this.secondaryPower));
+        tag.putInt("Levels", this.levels);
         if (this.name != null) {
-            compound.putString("CustomName", Component.Serializer.toJson(this.name));
+            tag.putString("CustomName", Component.Serializer.toJson(this.name));
         }
 
-        this.lockKey.addToTag(compound);
-        return compound;
+        this.lockKey.addToTag(tag);
     }
 
     /**

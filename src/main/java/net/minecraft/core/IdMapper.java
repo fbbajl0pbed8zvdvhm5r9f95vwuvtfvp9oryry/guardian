@@ -1,17 +1,18 @@
 package net.minecraft.core;
 
-import com.google.common.base.Predicates;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
-import java.util.IdentityHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 
 public class IdMapper<T> implements IdMap<T> {
-    public static final int DEFAULT = -1;
     private int nextId;
-    private final IdentityHashMap<T, Integer> tToId;
+    private final Object2IntMap<T> tToId;
     private final List<T> idToT;
 
     public IdMapper() {
@@ -20,7 +21,8 @@ public class IdMapper<T> implements IdMap<T> {
 
     public IdMapper(int expectedSize) {
         this.idToT = Lists.newArrayListWithExpectedSize(expectedSize);
-        this.tToId = new IdentityHashMap<>(expectedSize);
+        this.tToId = new Object2IntOpenCustomHashMap<>(expectedSize, Util.identityStrategy());
+        this.tToId.defaultReturnValue(-1);
     }
 
     public void addMapping(T key, int value) {
@@ -45,8 +47,7 @@ public class IdMapper<T> implements IdMap<T> {
      */
     @Override
     public int getId(T value) {
-        Integer integer = this.tToId.get(value);
-        return integer == null ? -1 : integer;
+        return this.tToId.getInt(value);
     }
 
     @Nullable
@@ -57,13 +58,14 @@ public class IdMapper<T> implements IdMap<T> {
 
     @Override
     public Iterator<T> iterator() {
-        return Iterators.filter(this.idToT.iterator(), Predicates.notNull());
+        return Iterators.filter(this.idToT.iterator(), Objects::nonNull);
     }
 
     public boolean contains(int id) {
         return this.byId(id) != null;
     }
 
+    @Override
     public int size() {
         return this.tToId.size();
     }

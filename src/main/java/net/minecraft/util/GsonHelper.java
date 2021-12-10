@@ -21,6 +21,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.Contract;
 
 public class GsonHelper {
     private static final Gson GSON = new GsonBuilder().create();
@@ -105,7 +106,9 @@ public class GsonHelper {
     /**
      * Gets the string value of the field on the JsonObject with the given name, or the given default value if the field is missing.
      */
-    public static String getAsString(JsonObject json, String memberName, String fallback) {
+    @Nullable
+    @Contract("_,_,!null->!null;_,_,null->_")
+    public static String getAsString(JsonObject json, String memberName, @Nullable String fallback) {
         return json.has(memberName) ? convertToString(json.get(memberName), memberName) : fallback;
     }
 
@@ -128,7 +131,9 @@ public class GsonHelper {
         }
     }
 
-    public static Item getAsItem(JsonObject jsonObject, String string, Item item) {
+    @Nullable
+    @Contract("_,_,!null->!null;_,_,null->_")
+    public static Item getAsItem(JsonObject jsonObject, String string, @Nullable Item item) {
         return jsonObject.has(string) ? convertToItem(jsonObject.get(string), string) : item;
     }
 
@@ -387,7 +392,9 @@ public class GsonHelper {
     /**
      * Gets the JsonObject field on the JsonObject with the given name, or the given default value if the field is missing.
      */
-    public static JsonObject getAsJsonObject(JsonObject json, String memberName, JsonObject fallback) {
+    @Nullable
+    @Contract("_,_,!null->!null;_,_,null->_")
+    public static JsonObject getAsJsonObject(JsonObject json, String memberName, @Nullable JsonObject fallback) {
         return json.has(memberName) ? convertToJsonObject(json.get(memberName), memberName) : fallback;
     }
 
@@ -417,6 +424,7 @@ public class GsonHelper {
      * Gets the JsonArray field on the JsonObject with the given name, or the given default value if the field is missing.
      */
     @Nullable
+    @Contract("_,_,!null->!null;_,_,null->_")
     public static JsonArray getAsJsonArray(JsonObject json, String memberName, @Nullable JsonArray fallback) {
         return json.has(memberName) ? convertToJsonArray(json.get(memberName), memberName) : fallback;
     }
@@ -437,14 +445,16 @@ public class GsonHelper {
         }
     }
 
-    public static <T> T getAsObject(JsonObject json, String memberName, T fallback, JsonDeserializationContext context, Class<? extends T> adapter) {
+    @Nullable
+    @Contract("_,_,!null,_,_->!null;_,_,null,_,_->_")
+    public static <T> T getAsObject(JsonObject json, String memberName, @Nullable T fallback, JsonDeserializationContext context, Class<? extends T> adapter) {
         return json.has(memberName) ? convertToObject(json.get(memberName), memberName, context, adapter) : fallback;
     }
 
     /**
      * Gets a human-readable description of the given JsonElement's type.  For example: "a number (4)"
      */
-    public static String getType(JsonElement json) {
+    public static String getType(@Nullable JsonElement json) {
         String string = StringUtils.abbreviateMiddle(String.valueOf(json), "...", 10);
         if (json == null) {
             return "null (missing)";

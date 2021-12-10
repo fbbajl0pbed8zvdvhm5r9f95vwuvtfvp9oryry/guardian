@@ -100,7 +100,7 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
         BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
     ) {
         if (state.getValue(WATERLOGGED)) {
-            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
@@ -141,7 +141,7 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
                 level.setBlock(pos, blockState, 3);
             }
 
-            level.getLiquidTicks().scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
+            level.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
             return true;
         } else {
             return false;

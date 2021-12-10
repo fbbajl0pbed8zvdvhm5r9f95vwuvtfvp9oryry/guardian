@@ -5,41 +5,41 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Function;
+import net.minecraft.core.QuartPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.biome.TerrainShaper;
 import net.minecraft.world.level.dimension.DimensionType;
 
-public class NoiseSettings {
+public record NoiseSettings(
+    int minY,
+    int height,
+    NoiseSamplingSettings noiseSamplingSettings,
+    NoiseSlider topSlideSettings,
+    NoiseSlider bottomSlideSettings,
+    int noiseSizeHorizontal,
+    int noiseSizeVertical,
+    @Deprecated boolean islandNoiseOverride,
+    @Deprecated boolean isAmplified,
+    @Deprecated boolean largeBiomes,
+    TerrainShaper terrainShaper
+) {
     public static final Codec<NoiseSettings> CODEC = RecordCodecBuilder.<NoiseSettings>create(
             instance -> instance.group(
                     Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y).fieldOf("min_y").forGetter(NoiseSettings::minY),
                     Codec.intRange(0, DimensionType.Y_SIZE).fieldOf("height").forGetter(NoiseSettings::height),
                     NoiseSamplingSettings.CODEC.fieldOf("sampling").forGetter(NoiseSettings::noiseSamplingSettings),
-                    NoiseSlideSettings.CODEC.fieldOf("top_slide").forGetter(NoiseSettings::topSlideSettings),
-                    NoiseSlideSettings.CODEC.fieldOf("bottom_slide").forGetter(NoiseSettings::bottomSlideSettings),
+                    NoiseSlider.CODEC.fieldOf("top_slide").forGetter(NoiseSettings::topSlideSettings),
+                    NoiseSlider.CODEC.fieldOf("bottom_slide").forGetter(NoiseSettings::bottomSlideSettings),
                     Codec.intRange(1, 4).fieldOf("size_horizontal").forGetter(NoiseSettings::noiseSizeHorizontal),
                     Codec.intRange(1, 4).fieldOf("size_vertical").forGetter(NoiseSettings::noiseSizeVertical),
-                    Codec.DOUBLE.fieldOf("density_factor").forGetter(NoiseSettings::densityFactor),
-                    Codec.DOUBLE.fieldOf("density_offset").forGetter(NoiseSettings::densityOffset),
-                    Codec.BOOL.fieldOf("simplex_surface_noise").forGetter(NoiseSettings::useSimplexSurfaceNoise),
-                    Codec.BOOL.optionalFieldOf("random_density_offset", false, Lifecycle.experimental()).forGetter(NoiseSettings::randomDensityOffset),
                     Codec.BOOL.optionalFieldOf("island_noise_override", false, Lifecycle.experimental()).forGetter(NoiseSettings::islandNoiseOverride),
-                    Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(NoiseSettings::isAmplified)
+                    Codec.BOOL.optionalFieldOf("amplified", false, Lifecycle.experimental()).forGetter(NoiseSettings::isAmplified),
+                    Codec.BOOL.optionalFieldOf("large_biomes", false, Lifecycle.experimental()).forGetter(NoiseSettings::largeBiomes),
+                    TerrainShaper.CODEC.fieldOf("terrain_shaper").forGetter(NoiseSettings::terrainShaper)
                 )
                 .apply(instance, NoiseSettings::new)
         )
         .comapFlatMap(NoiseSettings::guardY, Function.identity());
-    private final int minY;
-    private final int height;
-    private final NoiseSamplingSettings noiseSamplingSettings;
-    private final NoiseSlideSettings topSlideSettings;
-    private final NoiseSlideSettings bottomSlideSettings;
-    private final int noiseSizeHorizontal;
-    private final int noiseSizeVertical;
-    private final double densityFactor;
-    private final double densityOffset;
-    private final boolean useSimplexSurfaceNoise;
-    private final boolean randomDensityOffset;
-    private final boolean islandNoiseOverride;
-    private final boolean isAmplified;
 
     private static DataResult<NoiseSettings> guardY(NoiseSettings settings) {
         if (settings.minY() + settings.height() > DimensionType.MAX_Y + 1) {
@@ -51,50 +51,18 @@ public class NoiseSettings {
         }
     }
 
-    private NoiseSettings(
-        int minY,
-        int height,
-        NoiseSamplingSettings noiseSamplingSettings,
-        NoiseSlideSettings topSlideSettings,
-        NoiseSlideSettings bottomSlideSettings,
-        int noiseSizeHorizontal,
-        int noiseSizeVertical,
-        double densityFactor,
-        double densityOffset,
-        boolean useSimplexSurfaceNoise,
-        boolean randomDensityOffset,
-        boolean islandNoiseOverride,
-        boolean isAmplified
-    ) {
-        this.minY = minY;
-        this.height = height;
-        this.noiseSamplingSettings = noiseSamplingSettings;
-        this.topSlideSettings = topSlideSettings;
-        this.bottomSlideSettings = bottomSlideSettings;
-        this.noiseSizeHorizontal = noiseSizeHorizontal;
-        this.noiseSizeVertical = noiseSizeVertical;
-        this.densityFactor = densityFactor;
-        this.densityOffset = densityOffset;
-        this.useSimplexSurfaceNoise = useSimplexSurfaceNoise;
-        this.randomDensityOffset = randomDensityOffset;
-        this.islandNoiseOverride = islandNoiseOverride;
-        this.isAmplified = isAmplified;
-    }
-
     public static NoiseSettings create(
         int minY,
         int height,
         NoiseSamplingSettings noiseSamplingSettings,
-        NoiseSlideSettings topSlideSettings,
-        NoiseSlideSettings bottomSlideSettings,
+        NoiseSlider topSlideSettings,
+        NoiseSlider bottomSlideSettings,
         int noiseSizeHorizontal,
         int noiseSizeVertical,
-        double densityFactor,
-        double densityOffset,
-        boolean useSimplexSurfaceNoise,
-        boolean randomDensityOffset,
         boolean islandNoiseOverride,
-        boolean isAmplified
+        boolean isAmplified,
+        boolean largeBiomes,
+        TerrainShaper terrarianShaper
     ) {
         NoiseSettings noiseSettings = new NoiseSettings(
             minY,
@@ -104,12 +72,10 @@ public class NoiseSettings {
             bottomSlideSettings,
             noiseSizeHorizontal,
             noiseSizeVertical,
-            densityFactor,
-            densityOffset,
-            useSimplexSurfaceNoise,
-            randomDensityOffset,
             islandNoiseOverride,
-            isAmplified
+            isAmplified,
+            largeBiomes,
+            terrarianShaper
         );
         guardY(noiseSettings).error().ifPresent(result -> {
             throw new IllegalStateException(result.message());
@@ -117,60 +83,20 @@ public class NoiseSettings {
         return noiseSettings;
     }
 
-    public int minY() {
-        return this.minY;
+    public int getCellHeight() {
+        return QuartPos.toBlock(this.noiseSizeVertical());
     }
 
-    public int height() {
-        return this.height;
+    public int getCellWidth() {
+        return QuartPos.toBlock(this.noiseSizeHorizontal());
     }
 
-    public NoiseSamplingSettings noiseSamplingSettings() {
-        return this.noiseSamplingSettings;
+    public int getCellCountY() {
+        return this.height() / this.getCellHeight();
     }
 
-    public NoiseSlideSettings topSlideSettings() {
-        return this.topSlideSettings;
-    }
-
-    public NoiseSlideSettings bottomSlideSettings() {
-        return this.bottomSlideSettings;
-    }
-
-    public int noiseSizeHorizontal() {
-        return this.noiseSizeHorizontal;
-    }
-
-    public int noiseSizeVertical() {
-        return this.noiseSizeVertical;
-    }
-
-    public double densityFactor() {
-        return this.densityFactor;
-    }
-
-    public double densityOffset() {
-        return this.densityOffset;
-    }
-
-    @Deprecated
-    public boolean useSimplexSurfaceNoise() {
-        return this.useSimplexSurfaceNoise;
-    }
-
-    @Deprecated
-    public boolean randomDensityOffset() {
-        return this.randomDensityOffset;
-    }
-
-    @Deprecated
-    public boolean islandNoiseOverride() {
-        return this.islandNoiseOverride;
-    }
-
-    @Deprecated
-    public boolean isAmplified() {
-        return this.isAmplified;
+    public int getMinCellY() {
+        return Mth.intFloorDiv(this.minY(), this.getCellHeight());
     }
 }
 

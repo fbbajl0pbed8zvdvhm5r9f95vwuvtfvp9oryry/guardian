@@ -298,7 +298,9 @@ public class RealmsResetWorldScreen extends RealmsScreen {
 
         @Override
         public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-            RealmsResetWorldScreen.this.drawFrame(poseStack, this.x, this.y, this.getMessage(), this.image, this.isHovered(), this.isMouseOver(mouseX, mouseY));
+            RealmsResetWorldScreen.this.drawFrame(
+                poseStack, this.x, this.y, this.getMessage(), this.image, this.isHoveredOrFocused(), this.isMouseOver(mouseX, mouseY)
+            );
         }
     }
 }

@@ -9,7 +9,7 @@ public class RetryCallException extends RealmsServiceException {
     public final int delaySeconds;
 
     public RetryCallException(int retryAfter, int httpResultCode) {
-        super(httpResultCode, "Retry operation", -1, "");
+        super(httpResultCode, "Retry operation");
         if (retryAfter >= 0 && retryAfter <= 120) {
             this.delaySeconds = retryAfter;
         } else {

@@ -18,7 +18,7 @@ public abstract class SimpleCriterionTrigger<T extends AbstractCriterionTriggerI
 
     @Override
     public final void addPlayerListener(PlayerAdvancements playerAdvancements, CriterionTrigger.Listener<T> listener) {
-        this.players.computeIfAbsent(playerAdvancements, playerAdvancementsx -> Sets.newHashSet()).add(listener);
+        this.players.computeIfAbsent(playerAdvancements, advancements -> Sets.newHashSet()).add(listener);
     }
 
     @Override

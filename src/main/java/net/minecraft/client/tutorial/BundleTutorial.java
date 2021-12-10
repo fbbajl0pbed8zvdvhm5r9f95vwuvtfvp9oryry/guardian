@@ -46,15 +46,15 @@ public class BundleTutorial {
         }
     }
 
-    public void onInventoryAction(ItemStack itemStack, ItemStack itemStack2, ClickAction clickAction) {
+    public void onInventoryAction(ItemStack carriedStack, ItemStack slottedStack, ClickAction action) {
         if (!this.options.hideBundleTutorial) {
-            if (!itemStack.isEmpty() && itemStack2.is(Items.BUNDLE)) {
-                if (clickAction == ClickAction.PRIMARY) {
+            if (!carriedStack.isEmpty() && slottedStack.is(Items.BUNDLE)) {
+                if (action == ClickAction.PRIMARY) {
                     this.showToast();
-                } else if (clickAction == ClickAction.SECONDARY) {
+                } else if (action == ClickAction.SECONDARY) {
                     this.clearToast();
                 }
-            } else if (itemStack.is(Items.BUNDLE) && !itemStack2.isEmpty() && clickAction == ClickAction.SECONDARY) {
+            } else if (carriedStack.is(Items.BUNDLE) && !slottedStack.isEmpty() && action == ClickAction.SECONDARY) {
                 this.clearToast();
             }
         }

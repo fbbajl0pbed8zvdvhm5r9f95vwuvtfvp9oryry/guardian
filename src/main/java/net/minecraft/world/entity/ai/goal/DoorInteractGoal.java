@@ -103,6 +103,11 @@ public abstract class DoorInteractGoal extends Goal {
         this.doorOpenDirZ = (float)(this.doorPos.getZ() + 0.5 - this.mob.getZ());
     }
 
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     /**
      * Keep ticking a continuous task that has already been started
      */

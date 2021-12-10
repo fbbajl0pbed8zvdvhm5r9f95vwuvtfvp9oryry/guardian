@@ -169,6 +169,7 @@ public class BoundingBox {
     /**
      * Expands this box to be at least large enough to contain {@code box}.
      */
+    @Deprecated
     public BoundingBox encapsulate(BoundingBox box) {
         this.minX = Math.min(this.minX, box.minX);
         this.minY = Math.min(this.minY, box.minY);
@@ -182,6 +183,7 @@ public class BoundingBox {
     /**
      * Expands this box to be at least large enough to contain {@code pos}.
      */
+    @Deprecated
     public BoundingBox encapsulate(BlockPos pos) {
         this.minX = Math.min(this.minX, pos.getX());
         this.minY = Math.min(this.minY, pos.getY());
@@ -193,21 +195,9 @@ public class BoundingBox {
     }
 
     /**
-     * Expands this box by a fixed {@code value} in all directions.
-     */
-    public BoundingBox inflate(int value) {
-        this.minX -= value;
-        this.minY -= value;
-        this.minZ -= value;
-        this.maxX += value;
-        this.maxY += value;
-        this.maxZ += value;
-        return this;
-    }
-
-    /**
      * Translates this box by the given coordinates, modifying the current box.
      */
+    @Deprecated
     public BoundingBox move(int x, int y, int z) {
         this.minX += x;
         this.minY += y;
@@ -221,6 +211,7 @@ public class BoundingBox {
     /**
      * Translates this box by the given vector, modifying the current box.
      */
+    @Deprecated
     public BoundingBox move(Vec3i vector) {
         return this.move(vector.getX(), vector.getY(), vector.getZ());
     }
@@ -230,6 +221,13 @@ public class BoundingBox {
      */
     public BoundingBox moved(int x, int y, int z) {
         return new BoundingBox(this.minX + x, this.minY + y, this.minZ + z, this.maxX + x, this.maxY + y, this.maxZ + z);
+    }
+
+    /**
+     * Expands this box by a fixed {@code value} in all directions.
+     */
+    public BoundingBox inflatedBy(int value) {
+        return new BoundingBox(this.minX() - value, this.minY() - value, this.minZ() - value, this.maxX() + value, this.maxY() + value, this.maxZ() + value);
     }
 
     /**

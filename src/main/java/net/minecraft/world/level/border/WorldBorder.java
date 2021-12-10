@@ -16,6 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WorldBorder {
     public static final double MAX_SIZE = 5.999997E7F;
+    public static final double MAX_CENTER_COORDINATE = 2.9999984E7;
     private final List<BorderChangeListener> listeners = Lists.newArrayList();
     private double damagePerBlock = 0.2;
     private double damageSafeZone = 5.0;
@@ -42,8 +43,16 @@ public class WorldBorder {
         return x > this.getMinX() && x < this.getMaxX() && z > this.getMinZ() && z < this.getMaxZ();
     }
 
+    public boolean isWithinBounds(double d, double e, double f) {
+        return d > this.getMinX() - f && d < this.getMaxX() + f && e > this.getMinZ() - f && e < this.getMaxZ() + f;
+    }
+
     public boolean isWithinBounds(AABB box) {
         return box.maxX > this.getMinX() && box.minX < this.getMaxX() && box.maxZ > this.getMinZ() && box.minZ < this.getMaxZ();
+    }
+
+    public BlockPos clampToBounds(double d, double e, double f) {
+        return new BlockPos(Mth.clamp(d, this.getMinX(), this.getMaxX()), e, Mth.clamp(f, this.getMinZ(), this.getMaxZ()));
     }
 
     public double getDistanceToBorder(Entity entity) {
@@ -62,6 +71,11 @@ public class WorldBorder {
         double h = Math.min(f, g);
         h = Math.min(h, d);
         return Math.min(h, e);
+    }
+
+    public boolean isInsideCloseToBorder(Entity entity, AABB aABB) {
+        double d = Math.max(Mth.absMax(aABB.getXsize(), aABB.getZsize()), 1.0);
+        return this.getDistanceToBorder(entity) < d * 2.0 && this.isWithinBounds(entity.getX(), entity.getZ(), d);
     }
 
     public BorderStatus getStatus() {
@@ -425,8 +439,8 @@ public class WorldBorder {
         }
 
         public static WorldBorder.Settings read(DynamicLike<?> dynamic, WorldBorder.Settings defaultValue) {
-            double d = dynamic.get("BorderCenterX").asDouble(defaultValue.centerX);
-            double e = dynamic.get("BorderCenterZ").asDouble(defaultValue.centerZ);
+            double d = Mth.clamp(dynamic.get("BorderCenterX").asDouble(defaultValue.centerX), -2.9999984E7, 2.9999984E7);
+            double e = Mth.clamp(dynamic.get("BorderCenterZ").asDouble(defaultValue.centerZ), -2.9999984E7, 2.9999984E7);
             double f = dynamic.get("BorderSize").asDouble(defaultValue.size);
             long l = dynamic.get("BorderSizeLerpTime").asLong(defaultValue.sizeLerpTime);
             double g = dynamic.get("BorderSizeLerpTarget").asDouble(defaultValue.sizeLerpTarget);

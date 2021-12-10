@@ -12,8 +12,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 
 public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetGoal {
+    private static final int DEFAULT_RANDOM_INTERVAL = 10;
     protected final Class<T> targetType;
     protected final int randomInterval;
+    @Nullable
     protected LivingEntity target;
     /**
      * This filter is applied to the Entity search. Only matching entities will be targeted.
@@ -21,7 +23,11 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
     protected TargetingConditions targetConditions;
 
     public NearestAttackableTargetGoal(Mob mob, Class<T> targetType, boolean mustSee) {
-        this(mob, targetType, mustSee, false);
+        this(mob, targetType, 10, mustSee, false, null);
+    }
+
+    public NearestAttackableTargetGoal(Mob mob, Class<T> class_, boolean bl, Predicate<LivingEntity> predicate) {
+        this(mob, class_, 10, bl, false, predicate);
     }
 
     public NearestAttackableTargetGoal(Mob mob, Class<T> targetType, boolean mustSee, boolean mustReach) {
@@ -33,7 +39,7 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
     ) {
         super(mob, mustSee, mustReach);
         this.targetType = targetType;
-        this.randomInterval = randomInterval;
+        this.randomInterval = reducedTickDelay(randomInterval);
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
         this.targetConditions = TargetingConditions.forCombat().range(this.getFollowDistance()).selector(targetPredicate);
     }

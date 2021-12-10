@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -30,6 +29,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.NoiseEffect;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class StrongholdPieces {
@@ -210,14 +210,14 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public ChestCorridor(ServerLevel level, CompoundTag tag) {
+        public ChestCorridor(CompoundTag tag) {
             super(StructurePieceType.STRONGHOLD_CHEST_CORRIDOR, tag);
             this.hasPlacedChest = tag.getBoolean("Chest");
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Chest", this.hasPlacedChest);
         }
 
@@ -236,10 +236,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -262,8 +262,6 @@ public class StrongholdPieces {
                 this.hasPlacedChest = true;
                 this.createChest(level, box, random, 3, 2, 3, BuiltInLootTables.STRONGHOLD_CORRIDOR);
             }
-
-            return true;
         }
     }
 
@@ -276,14 +274,14 @@ public class StrongholdPieces {
             this.steps = orientation != Direction.NORTH && orientation != Direction.SOUTH ? box.getXSpan() : box.getZSpan();
         }
 
-        public FillerCorridor(ServerLevel level, CompoundTag tag) {
+        public FillerCorridor(CompoundTag tag) {
             super(StructurePieceType.STRONGHOLD_FILLER_CORRIDOR, tag);
             this.steps = tag.getInt("Steps");
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putInt("Steps", this.steps);
         }
 
@@ -308,10 +306,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -338,8 +336,6 @@ public class StrongholdPieces {
                 this.placeBlock(level, Blocks.STONE_BRICKS.defaultBlockState(), 3, 4, i, box);
                 this.placeBlock(level, Blocks.STONE_BRICKS.defaultBlockState(), 4, 4, i, box);
             }
-
-            return true;
         }
     }
 
@@ -362,7 +358,7 @@ public class StrongholdPieces {
             this.rightHigh = random.nextInt(3) > 0;
         }
 
-        public FiveCrossing(ServerLevel level, CompoundTag tag) {
+        public FiveCrossing(CompoundTag tag) {
             super(StructurePieceType.STRONGHOLD_FIVE_CROSSING, tag);
             this.leftLow = tag.getBoolean("leftLow");
             this.leftHigh = tag.getBoolean("leftHigh");
@@ -371,8 +367,8 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putBoolean("leftLow", this.leftLow);
             tag.putBoolean("leftHigh", this.leftHigh);
             tag.putBoolean("rightLow", this.rightLow);
@@ -417,10 +413,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -471,7 +467,6 @@ public class StrongholdPieces {
                 false
             );
             this.placeBlock(level, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH), 6, 5, 6, box);
-            return true;
         }
     }
 
@@ -482,7 +477,7 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public LeftTurn(ServerLevel level, CompoundTag tag) {
+        public LeftTurn(CompoundTag tag) {
             super(StructurePieceType.STRONGHOLD_LEFT_TURN, tag);
         }
 
@@ -506,10 +501,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -523,8 +518,6 @@ public class StrongholdPieces {
             } else {
                 this.generateBox(level, box, 0, 1, 1, 0, 3, 3, CAVE_AIR, CAVE_AIR, false);
             }
-
-            return true;
         }
     }
 
@@ -542,14 +535,14 @@ public class StrongholdPieces {
             this.isTall = box.getYSpan() > 6;
         }
 
-        public Library(ServerLevel level, CompoundTag tag) {
+        public Library(CompoundTag tag) {
             super(StructurePieceType.STRONGHOLD_LIBRARY, tag);
             this.isTall = tag.getBoolean("Tall");
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Tall", this.isTall);
         }
 
@@ -568,10 +561,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -684,8 +677,6 @@ public class StrongholdPieces {
                 this.placeBlock(level, CAVE_AIR, 12, 9, 1, box);
                 this.createChest(level, box, random, 12, 8, 1, BuiltInLootTables.STRONGHOLD_LIBRARY);
             }
-
-            return true;
         }
     }
 
@@ -721,14 +712,14 @@ public class StrongholdPieces {
             this.setOrientation(orientation);
         }
 
-        public PortalRoom(ServerLevel level, CompoundTag tag) {
+        public PortalRoom(CompoundTag tag) {
             super(StructurePieceType.STRONGHOLD_PORTAL_ROOM, tag);
             this.hasPlacedSpawner = tag.getBoolean("Mob");
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Mob", this.hasPlacedSpawner);
         }
 
@@ -747,10 +738,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -840,8 +831,6 @@ public class StrongholdPieces {
                     }
                 }
             }
-
-            return true;
         }
     }
 
@@ -856,7 +845,7 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public PrisonHall(ServerLevel level, CompoundTag tag) {
+        public PrisonHall(CompoundTag tag) {
             super(StructurePieceType.STRONGHOLD_PRISON_HALL, tag);
         }
 
@@ -875,10 +864,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -927,7 +916,6 @@ public class StrongholdPieces {
             this.placeBlock(level, blockState2, 4, 2, 2, box);
             this.placeBlock(level, blockState, 4, 1, 8, box);
             this.placeBlock(level, blockState2, 4, 2, 8, box);
-            return true;
         }
     }
 
@@ -938,7 +926,7 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public RightTurn(ServerLevel level, CompoundTag tag) {
+        public RightTurn(CompoundTag tag) {
             super(StructurePieceType.STRONGHOLD_RIGHT_TURN, tag);
         }
 
@@ -962,10 +950,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -979,8 +967,6 @@ public class StrongholdPieces {
             } else {
                 this.generateBox(level, box, 4, 1, 1, 4, 3, 3, CAVE_AIR, CAVE_AIR, false);
             }
-
-            return true;
         }
     }
 
@@ -997,14 +983,14 @@ public class StrongholdPieces {
             this.type = random.nextInt(5);
         }
 
-        public RoomCrossing(ServerLevel level, CompoundTag tag) {
+        public RoomCrossing(CompoundTag tag) {
             super(StructurePieceType.STRONGHOLD_ROOM_CROSSING, tag);
             this.type = tag.getInt("Type");
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putInt("Type", this.type);
         }
 
@@ -1025,10 +1011,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1118,8 +1104,6 @@ public class StrongholdPieces {
                     this.placeBlock(level, blockState, 9, 3, 3, box);
                     this.createChest(level, box, random, 3, 4, 8, BuiltInLootTables.STRONGHOLD_CROSSING);
             }
-
-            return true;
         }
     }
 
@@ -1168,13 +1152,13 @@ public class StrongholdPieces {
             this.isSource = compoundTag.getBoolean("Source");
         }
 
-        public StairsDown(ServerLevel level, CompoundTag tag) {
+        public StairsDown(CompoundTag tag) {
             this(StructurePieceType.STRONGHOLD_STAIRS_DOWN, tag);
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Source", this.isSource);
         }
 
@@ -1197,10 +1181,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1226,7 +1210,6 @@ public class StrongholdPieces {
             this.placeBlock(level, Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), 1, 2, 1, box);
             this.placeBlock(level, Blocks.STONE_BRICKS.defaultBlockState(), 1, 1, 2, box);
             this.placeBlock(level, Blocks.SMOOTH_STONE_SLAB.defaultBlockState(), 1, 1, 3, box);
-            return true;
         }
     }
 
@@ -1240,7 +1223,7 @@ public class StrongholdPieces {
             super(StructurePieceType.STRONGHOLD_START, 0, x, z, getRandomHorizontalDirection(random));
         }
 
-        public StartPiece(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public StartPiece(CompoundTag compoundTag) {
             super(StructurePieceType.STRONGHOLD_START, compoundTag);
         }
 
@@ -1265,15 +1248,15 @@ public class StrongholdPieces {
             this.rightChild = random.nextInt(2) == 0;
         }
 
-        public Straight(ServerLevel level, CompoundTag tag) {
+        public Straight(CompoundTag tag) {
             super(StructurePieceType.STRONGHOLD_STRAIGHT, tag);
             this.leftChild = tag.getBoolean("Left");
             this.rightChild = tag.getBoolean("Right");
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Left", this.leftChild);
             tag.putBoolean("Right", this.rightChild);
         }
@@ -1300,10 +1283,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1325,8 +1308,6 @@ public class StrongholdPieces {
             if (this.rightChild) {
                 this.generateBox(level, box, 4, 1, 2, 4, 3, 4, CAVE_AIR, CAVE_AIR, false);
             }
-
-            return true;
         }
     }
 
@@ -1341,7 +1322,7 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public StraightStairsDown(ServerLevel level, CompoundTag tag) {
+        public StraightStairsDown(CompoundTag tag) {
             super(StructurePieceType.STRONGHOLD_STRAIGHT_STAIRS_DOWN, tag);
         }
 
@@ -1360,10 +1341,10 @@ public class StrongholdPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1384,8 +1365,6 @@ public class StrongholdPieces {
                     this.placeBlock(level, Blocks.STONE_BRICKS.defaultBlockState(), 3, 5 - i, 1 + i, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -1407,7 +1386,7 @@ public class StrongholdPieces {
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             tag.putString("EntryDoor", this.entryDoor.name());
         }
 

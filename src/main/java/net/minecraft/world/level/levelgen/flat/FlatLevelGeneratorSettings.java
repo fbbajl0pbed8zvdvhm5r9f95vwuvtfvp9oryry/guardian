@@ -7,15 +7,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Map.Entry;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.Util;
 import net.minecraft.core.Registry;
-import net.minecraft.data.worldgen.Features;
-import net.minecraft.data.worldgen.StructureFeatures;
+import net.minecraft.data.worldgen.placement.MiscOverworldPlacements;
 import net.minecraft.resources.RegistryLookupCodec;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
@@ -26,12 +22,10 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.StructureSettings;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.LayerConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -53,24 +47,6 @@ public class FlatLevelGeneratorSettings {
         )
         .comapFlatMap(FlatLevelGeneratorSettings::validateHeight, Function.identity())
         .stable();
-    private static final Map<StructureFeature<?>, ConfiguredStructureFeature<?, ?>> STRUCTURE_FEATURES = Util.make(Maps.newHashMap(), structureFeatures -> {
-        structureFeatures.put(StructureFeature.MINESHAFT, StructureFeatures.MINESHAFT);
-        structureFeatures.put(StructureFeature.VILLAGE, StructureFeatures.VILLAGE_PLAINS);
-        structureFeatures.put(StructureFeature.STRONGHOLD, StructureFeatures.STRONGHOLD);
-        structureFeatures.put(StructureFeature.SWAMP_HUT, StructureFeatures.SWAMP_HUT);
-        structureFeatures.put(StructureFeature.DESERT_PYRAMID, StructureFeatures.DESERT_PYRAMID);
-        structureFeatures.put(StructureFeature.JUNGLE_TEMPLE, StructureFeatures.JUNGLE_TEMPLE);
-        structureFeatures.put(StructureFeature.IGLOO, StructureFeatures.IGLOO);
-        structureFeatures.put(StructureFeature.OCEAN_RUIN, StructureFeatures.OCEAN_RUIN_COLD);
-        structureFeatures.put(StructureFeature.SHIPWRECK, StructureFeatures.SHIPWRECK);
-        structureFeatures.put(StructureFeature.OCEAN_MONUMENT, StructureFeatures.OCEAN_MONUMENT);
-        structureFeatures.put(StructureFeature.END_CITY, StructureFeatures.END_CITY);
-        structureFeatures.put(StructureFeature.WOODLAND_MANSION, StructureFeatures.WOODLAND_MANSION);
-        structureFeatures.put(StructureFeature.NETHER_BRIDGE, StructureFeatures.NETHER_BRIDGE);
-        structureFeatures.put(StructureFeature.PILLAGER_OUTPOST, StructureFeatures.PILLAGER_OUTPOST);
-        structureFeatures.put(StructureFeature.RUINED_PORTAL, StructureFeatures.RUINED_PORTAL_STANDARD);
-        structureFeatures.put(StructureFeature.BASTION_REMNANT, StructureFeatures.BASTION_REMNANT);
-    });
     private final Registry<Biome> biomes;
     private final StructureSettings structureSettings;
     private final List<FlatLayerInfo> layersInfo = Lists.newArrayList();
@@ -162,23 +138,19 @@ public class FlatLevelGeneratorSettings {
     public Biome getBiomeFromSettings() {
         Biome biome = this.getBiome();
         BiomeGenerationSettings biomeGenerationSettings = biome.getGenerationSettings();
-        BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder().surfaceBuilder(biomeGenerationSettings.getSurfaceBuilder());
+        BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder();
         if (this.addLakes) {
-            builder.addFeature(GenerationStep.Decoration.LAKES, Features.LAKE_WATER);
-            builder.addFeature(GenerationStep.Decoration.LAKES, Features.LAKE_LAVA);
-        }
-
-        for (Entry<StructureFeature<?>, StructureFeatureConfiguration> entry : this.structureSettings.structureConfig().entrySet()) {
-            builder.addStructureStart(biomeGenerationSettings.withBiomeConfig(STRUCTURE_FEATURES.get(entry.getKey())));
+            builder.addFeature(GenerationStep.Decoration.LAKES, MiscOverworldPlacements.LAKE_LAVA_UNDERGROUND);
+            builder.addFeature(GenerationStep.Decoration.LAKES, MiscOverworldPlacements.LAKE_LAVA_SURFACE);
         }
 
         boolean bl = (!this.voidGen || this.biomes.getResourceKey(biome).equals(Optional.of(Biomes.THE_VOID))) && this.decoration;
         if (bl) {
-            List<List<Supplier<ConfiguredFeature<?, ?>>>> list = biomeGenerationSettings.features();
+            List<List<Supplier<PlacedFeature>>> list = biomeGenerationSettings.features();
 
             for (int i = 0; i < list.size(); i++) {
                 if (i != GenerationStep.Decoration.UNDERGROUND_STRUCTURES.ordinal() && i != GenerationStep.Decoration.SURFACE_STRUCTURES.ordinal()) {
-                    for (Supplier<ConfiguredFeature<?, ?>> supplier : list.get(i)) {
+                    for (Supplier<PlacedFeature> supplier : list.get(i)) {
                         builder.addFeature(i, supplier);
                     }
                 }
@@ -191,15 +163,15 @@ public class FlatLevelGeneratorSettings {
             BlockState blockState = list3.get(j);
             if (!Heightmap.Types.MOTION_BLOCKING.isOpaque().test(blockState)) {
                 list3.set(j, null);
-                builder.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Feature.FILL_LAYER.configured(new LayerConfiguration(j, blockState)));
+                builder.addFeature(
+                    GenerationStep.Decoration.TOP_LAYER_MODIFICATION, Feature.FILL_LAYER.configured(new LayerConfiguration(j, blockState)).placed()
+                );
             }
         }
 
         return new Biome.BiomeBuilder()
             .precipitation(biome.getPrecipitation())
             .biomeCategory(biome.getBiomeCategory())
-            .depth(biome.getDepth())
-            .scale(biome.getScale())
             .temperature(biome.getBaseTemperature())
             .downfall(biome.getDownfall())
             .specialEffects(biome.getSpecialEffects())
@@ -243,7 +215,7 @@ public class FlatLevelGeneratorSettings {
             }
         }
 
-        this.voidGen = this.layers.stream().allMatch(state -> state.is(Blocks.AIR));
+        this.voidGen = this.layers.stream().allMatch(blockState -> blockState.is(Blocks.AIR));
     }
 
     public static FlatLevelGeneratorSettings getDefault(Registry<Biome> biomes) {

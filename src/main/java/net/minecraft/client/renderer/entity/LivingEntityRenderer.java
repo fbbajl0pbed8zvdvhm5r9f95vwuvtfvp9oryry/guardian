@@ -79,6 +79,11 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
 
         float j = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
+        if (isEntityUpsideDown(entity)) {
+            j *= -1.0F;
+            h *= -1.0F;
+        }
+
         if (entity.getPose() == Pose.SLEEPING) {
             Direction direction = entity.getBedOrientation();
             if (direction != null) {
@@ -195,13 +200,9 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             matrixStack.mulPose(Vector3f.YP.rotationDegrees(g));
             matrixStack.mulPose(Vector3f.ZP.rotationDegrees(this.getFlipDegrees(entityLiving)));
             matrixStack.mulPose(Vector3f.YP.rotationDegrees(270.0F));
-        } else if (entityLiving.hasCustomName() || entityLiving instanceof Player) {
-            String string = ChatFormatting.stripFormatting(entityLiving.getName().getString());
-            if (("Dinnerbone".equals(string) || "Grumm".equals(string))
-                && (!(entityLiving instanceof Player) || ((Player)entityLiving).isModelPartShown(PlayerModelPart.CAPE))) {
-                matrixStack.translate(0.0, entityLiving.getBbHeight() + 0.1F, 0.0);
-                matrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
-            }
+        } else if (isEntityUpsideDown(entityLiving)) {
+            matrixStack.translate(0.0, entityLiving.getBbHeight() + 0.1F, 0.0);
+            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
         }
     }
 
@@ -261,6 +262,17 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
 
         return Minecraft.renderNames() && entity != minecraft.getCameraEntity() && bl && !entity.isVehicle();
+    }
+
+    public static boolean isEntityUpsideDown(LivingEntity livingEntity) {
+        if (livingEntity instanceof Player || livingEntity.hasCustomName()) {
+            String string = ChatFormatting.stripFormatting(livingEntity.getName().getString());
+            if ("Dinnerbone".equals(string) || "Grumm".equals(string)) {
+                return !(livingEntity instanceof Player) || ((Player)livingEntity).isModelPartShown(PlayerModelPart.CAPE);
+            }
+        }
+
+        return false;
     }
 }
 

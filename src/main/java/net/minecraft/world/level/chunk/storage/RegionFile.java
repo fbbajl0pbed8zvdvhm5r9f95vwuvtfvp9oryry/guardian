@@ -1,13 +1,10 @@
 package net.minecraft.world.level.chunk.storage;
 
 import com.google.common.annotations.VisibleForTesting;
-import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -47,8 +44,8 @@ public class RegionFile implements AutoCloseable {
     @VisibleForTesting
     protected final RegionBitmap usedSectors = new RegionBitmap();
 
-    public RegionFile(File regionFile, File containingFolder, boolean sync) throws IOException {
-        this(regionFile.toPath(), containingFolder.toPath(), RegionFileVersion.VERSION_DEFLATE, sync);
+    public RegionFile(Path regionFile, Path containingFolder, boolean sync) throws IOException {
+        this(regionFile, containingFolder, RegionFileVersion.VERSION_DEFLATE, sync);
     }
 
     public RegionFile(Path regionFile, Path containingFolder, RegionFileVersion version, boolean sync) throws IOException {
@@ -173,7 +170,7 @@ public class RegionFile implements AutoCloseable {
             LOGGER.error("Chunk {} has invalid chunk stream version {}", chunkPos, versionByte);
             return null;
         } else {
-            return new DataInputStream(new BufferedInputStream(regionFileVersion.wrap(inputStream)));
+            return new DataInputStream(regionFileVersion.wrap(inputStream));
         }
     }
 
@@ -272,7 +269,7 @@ public class RegionFile implements AutoCloseable {
      * Creates a new {@link java.io.InputStream} for a chunk stored in a separate file.
      */
     public DataOutputStream getChunkDataOutputStream(ChunkPos chunkPos) throws IOException {
-        return new DataOutputStream(new BufferedOutputStream(this.version.wrap(new RegionFile.ChunkBuffer(chunkPos))));
+        return new DataOutputStream(this.version.wrap(new RegionFile.ChunkBuffer(chunkPos)));
     }
 
     public void flush() throws IOException {

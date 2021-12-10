@@ -4,7 +4,6 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -13,6 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class BuriedTreasurePieces {
@@ -21,19 +21,19 @@ public class BuriedTreasurePieces {
             super(StructurePieceType.BURIED_TREASURE_PIECE, 0, new BoundingBox(pos));
         }
 
-        public BuriedTreasurePiece(ServerLevel level, CompoundTag tag) {
+        public BuriedTreasurePiece(CompoundTag tag) {
             super(StructurePieceType.BURIED_TREASURE_PIECE, tag);
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -67,13 +67,12 @@ public class BuriedTreasurePieces {
                     }
 
                     this.boundingBox = new BoundingBox(mutableBlockPos);
-                    return this.createChest(level, box, random, mutableBlockPos, BuiltInLootTables.BURIED_TREASURE, null);
+                    this.createChest(level, box, random, mutableBlockPos, BuiltInLootTables.BURIED_TREASURE, null);
+                    return;
                 }
 
                 mutableBlockPos.move(0, -1, 0);
             }
-
-            return false;
         }
 
         private boolean isLiquid(BlockState state) {

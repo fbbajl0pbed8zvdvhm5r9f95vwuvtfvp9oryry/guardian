@@ -14,6 +14,7 @@ public class Potion {
     /**
      * The base name for the potion type.
      */
+    @Nullable
     private final String name;
     private final ImmutableList<MobEffectInstance> effects;
 

@@ -7,8 +7,8 @@ public abstract class StoredUserEntry<T> {
     @Nullable
     private final T user;
 
-    public StoredUserEntry(@Nullable T object) {
-        this.user = object;
+    public StoredUserEntry(@Nullable T user) {
+        this.user = user;
     }
 
     @Nullable

@@ -2,7 +2,6 @@ package net.minecraft;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.mojang.bridge.game.GameVersion;
 import com.mojang.bridge.game.PackType;
 import java.io.IOException;
 import java.io.InputStream;
@@ -11,16 +10,17 @@ import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.UUID;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.world.level.storage.DataVersion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class DetectedVersion implements GameVersion {
+public class DetectedVersion implements WorldVersion {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final GameVersion BUILT_IN = new DetectedVersion();
+    public static final WorldVersion BUILT_IN = new DetectedVersion();
     private final String id;
     private final String name;
     private final boolean stable;
-    private final int worldVersion;
+    private final DataVersion worldVersion;
     private final int protocolVersion;
     private final int resourcePackVersion;
     private final int dataPackVersion;
@@ -29,14 +29,14 @@ public class DetectedVersion implements GameVersion {
 
     private DetectedVersion() {
         this.id = UUID.randomUUID().toString().replaceAll("-", "");
-        this.name = "1.17.1";
+        this.name = "1.18.1";
         this.stable = true;
-        this.worldVersion = 2730;
+        this.worldVersion = new DataVersion(2865, "main");
         this.protocolVersion = SharedConstants.getProtocolVersion();
-        this.resourcePackVersion = 7;
-        this.dataPackVersion = 7;
+        this.resourcePackVersion = 8;
+        this.dataPackVersion = 8;
         this.buildTime = new Date();
-        this.releaseTarget = "1.17.1";
+        this.releaseTarget = "1.18.1";
     }
 
     private DetectedVersion(JsonObject json) {
@@ -44,7 +44,7 @@ public class DetectedVersion implements GameVersion {
         this.name = GsonHelper.getAsString(json, "name");
         this.releaseTarget = GsonHelper.getAsString(json, "release_target");
         this.stable = GsonHelper.getAsBoolean(json, "stable");
-        this.worldVersion = GsonHelper.getAsInt(json, "world_version");
+        this.worldVersion = new DataVersion(GsonHelper.getAsInt(json, "world_version"), GsonHelper.getAsString(json, "series_id", DataVersion.MAIN_SERIES));
         this.protocolVersion = GsonHelper.getAsInt(json, "protocol_version");
         JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "pack_version");
         this.resourcePackVersion = GsonHelper.getAsInt(jsonObject, "resource");
@@ -53,11 +53,11 @@ public class DetectedVersion implements GameVersion {
     }
 
     /**
-     * Creates a new instance containing game version data from version.json (or fallback data if necessary).
+     * Creates a new instance containing world version data from version.json (or fallback data if necessary).
      * 
-     * For getting data, use {@link SharedConstants#getVersion} instead, as that is cached.
+     * For getting data, use {@link SharedConstants#getCurrentVersion} instead, as that is cached.
      */
-    public static GameVersion tryDetectVersion() {
+    public static WorldVersion tryDetectVersion() {
         try (InputStream inputStream = DetectedVersion.class.getResourceAsStream("/version.json")) {
             if (inputStream == null) {
                 LOGGER.warn("Missing version information!");
@@ -88,7 +88,7 @@ public class DetectedVersion implements GameVersion {
     }
 
     @Override
-    public int getWorldVersion() {
+    public DataVersion getDataVersion() {
         return this.worldVersion;
     }
 

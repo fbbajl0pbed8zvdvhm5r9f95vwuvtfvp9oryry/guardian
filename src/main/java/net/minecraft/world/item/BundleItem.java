@@ -10,10 +10,12 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -45,10 +47,14 @@ public class BundleItem extends Item {
 
         ItemStack itemStack = slot.getItem();
         if (itemStack.isEmpty()) {
+            this.playRemoveOneSound(player);
             removeOne(stack).ifPresent(insertedStack -> add(stack, slot.safeInsert(insertedStack)));
         } else if (itemStack.getItem().canFitInsideContainerItems()) {
             int i = (64 - getContentWeight(stack)) / getWeight(itemStack);
-            add(stack, slot.safeTake(itemStack.getCount(), i, player));
+            int j = add(stack, slot.safeTake(itemStack.getCount(), i, player));
+            if (j > 0) {
+                this.playInsertSound(player);
+            }
         }
 
         return true;
@@ -58,9 +64,16 @@ public class BundleItem extends Item {
     public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess access) {
         if (action == ClickAction.SECONDARY && slot.allowModification(player)) {
             if (other.isEmpty()) {
-                removeOne(stack).ifPresent(access::set);
+                removeOne(stack).ifPresent(itemStack -> {
+                    this.playRemoveOneSound(player);
+                    access.set(itemStack);
+                });
             } else {
-                other.shrink(add(stack, other));
+                int i = add(stack, other);
+                if (i > 0) {
+                    this.playInsertSound(player);
+                    other.shrink(i);
+                }
             }
 
             return true;
@@ -76,6 +89,7 @@ public class BundleItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         ItemStack itemStack = player.getItemInHand(usedHand);
         if (dropContents(itemStack, player)) {
+            this.playDropContentsSound(player);
             player.awardStat(Stats.ITEM_USED.get(this));
             return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
         } else {
@@ -151,7 +165,7 @@ public class BundleItem extends Item {
         }
 
         if ((stack.is(Items.BEEHIVE) || stack.is(Items.BEE_NEST)) && stack.hasTag()) {
-            CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
+            CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
             if (compoundTag != null && !compoundTag.getList("Bees", 10).isEmpty()) {
                 return 64;
             }
@@ -161,7 +175,7 @@ public class BundleItem extends Item {
     }
 
     private static int getContentWeight(ItemStack stack) {
-        return getContents(stack).mapToInt(mappedStack -> getWeight(mappedStack) * mappedStack.getCount()).sum();
+        return getContents(stack).mapToInt(itemStack -> getWeight(itemStack) * itemStack.getCount()).sum();
     }
 
     private static Optional<ItemStack> removeOne(ItemStack stack) {
@@ -234,6 +248,18 @@ public class BundleItem extends Item {
     @Override
     public void onDestroyed(ItemEntity itemEntity) {
         ItemUtils.onContainerDestroyed(itemEntity, getContents(itemEntity.getItem()));
+    }
+
+    private void playRemoveOneSound(Entity entity) {
+        entity.playSound(SoundEvents.BUNDLE_REMOVE_ONE, 0.8F, 0.8F + entity.getLevel().getRandom().nextFloat() * 0.4F);
+    }
+
+    private void playInsertSound(Entity entity) {
+        entity.playSound(SoundEvents.BUNDLE_INSERT, 0.8F, 0.8F + entity.getLevel().getRandom().nextFloat() * 0.4F);
+    }
+
+    private void playDropContentsSound(Entity entity) {
+        entity.playSound(SoundEvents.BUNDLE_DROP_CONTENTS, 0.8F, 0.8F + entity.getLevel().getRandom().nextFloat() * 0.4F);
     }
 }
 

@@ -17,7 +17,7 @@ public class MainTarget extends RenderTarget {
 
     public MainTarget(int width, int height) {
         super(true);
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         if (!RenderSystem.isOnRenderThread()) {
             RenderSystem.recordRenderCall(() -> this.createFrameBuffer(width, height));
         } else {
@@ -26,7 +26,7 @@ public class MainTarget extends RenderTarget {
     }
 
     private void createFrameBuffer(int width, int height) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         MainTarget.Dimension dimension = this.allocateAttachments(width, height);
         this.frameBufferId = GlStateManager.glGenFramebuffers();
         GlStateManager._glBindFramebuffer(36160, this.frameBufferId);
@@ -53,7 +53,7 @@ public class MainTarget extends RenderTarget {
     }
 
     private MainTarget.Dimension allocateAttachments(int width, int height) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         this.colorTextureId = TextureUtil.generateTextureId();
         this.depthBufferId = TextureUtil.generateTextureId();
         MainTarget.AttachmentState attachmentState = MainTarget.AttachmentState.NONE;
@@ -77,7 +77,7 @@ public class MainTarget extends RenderTarget {
     }
 
     private boolean allocateColorAttachment(MainTarget.Dimension dimension) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         GlStateManager._getError();
         GlStateManager._bindTexture(this.colorTextureId);
         GlStateManager._texImage2D(3553, 0, 32856, dimension.width, dimension.height, 0, 6408, 5121, null);
@@ -85,7 +85,7 @@ public class MainTarget extends RenderTarget {
     }
 
     private boolean allocateDepthAttachment(MainTarget.Dimension dimension) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         GlStateManager._getError();
         GlStateManager._bindTexture(this.depthBufferId);
         GlStateManager._texImage2D(3553, 0, 6402, dimension.width, dimension.height, 0, 6402, 5126, null);
@@ -117,7 +117,7 @@ public class MainTarget extends RenderTarget {
         }
 
         static List<MainTarget.Dimension> listWithFallback(int width, int height) {
-            RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+            RenderSystem.assertOnRenderThreadOrInit();
             int i = RenderSystem.maxSupportedTextureSize();
             return width > 0 && width <= i && height > 0 && height <= i
                 ? ImmutableList.of(new MainTarget.Dimension(width, height), MainTarget.DEFAULT_DIMENSIONS)

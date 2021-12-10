@@ -21,9 +21,9 @@ public class ClientMetricsSamplersProvider implements MetricsSamplerProvider {
     private final Set<MetricSampler> samplers = new ObjectOpenHashSet<>();
     private final ProfilerSamplerAdapter samplerFactory = new ProfilerSamplerAdapter();
 
-    public ClientMetricsSamplersProvider(LongSupplier longSupplier, LevelRenderer levelRenderer) {
+    public ClientMetricsSamplersProvider(LongSupplier ticker, LevelRenderer levelRenderer) {
         this.levelRenderer = levelRenderer;
-        this.samplers.add(ServerMetricsSamplersProvider.tickTimeSampler(longSupplier));
+        this.samplers.add(ServerMetricsSamplersProvider.tickTimeSampler(ticker));
         this.registerStaticSamplers();
     }
 

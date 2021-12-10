@@ -54,7 +54,7 @@ public abstract class MoveToBlockGoal extends Goal {
     }
 
     protected int nextStartTick(PathfinderMob creature) {
-        return 200 + creature.getRandom().nextInt(200);
+        return reducedTickDelay(200 + creature.getRandom().nextInt(200));
     }
 
     /**
@@ -85,6 +85,11 @@ public abstract class MoveToBlockGoal extends Goal {
 
     protected BlockPos getMoveToTarget() {
         return this.blockPos.above();
+    }
+
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
     }
 
     /**

@@ -12,11 +12,11 @@ public abstract class DefaultedVertexConsumer implements VertexConsumer {
     protected int defaultA = 255;
 
     @Override
-    public void defaultColor(int red, int green, int blue, int alpha) {
-        this.defaultR = red;
-        this.defaultG = green;
-        this.defaultB = blue;
-        this.defaultA = alpha;
+    public void defaultColor(int defaultR, int defaultG, int defaultB, int defaultA) {
+        this.defaultR = defaultR;
+        this.defaultG = defaultG;
+        this.defaultB = defaultB;
+        this.defaultA = defaultA;
         this.defaultColorSet = true;
     }
 

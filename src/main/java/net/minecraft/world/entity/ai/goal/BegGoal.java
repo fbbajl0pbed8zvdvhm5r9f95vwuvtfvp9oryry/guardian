@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
+import javax.annotation.Nullable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.Wolf;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.Level;
 
 public class BegGoal extends Goal {
     private final Wolf wolf;
+    @Nullable
     private Player player;
     private final Level level;
     private final float lookDistance;
@@ -54,7 +56,7 @@ public class BegGoal extends Goal {
     @Override
     public void start() {
         this.wolf.setIsInterested(true);
-        this.lookTime = 40 + this.wolf.getRandom().nextInt(40);
+        this.lookTime = this.adjustedTickDelay(40 + this.wolf.getRandom().nextInt(40));
     }
 
     /**

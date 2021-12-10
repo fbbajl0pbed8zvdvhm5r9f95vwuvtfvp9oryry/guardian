@@ -4,13 +4,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Supplier;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class RootSystemConfiguration implements FeatureConfiguration {
     public static final Codec<RootSystemConfiguration> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ConfiguredFeature.CODEC.fieldOf("feature").forGetter(rootSystemConfiguration -> rootSystemConfiguration.treeFeature),
+                PlacedFeature.CODEC.fieldOf("feature").forGetter(rootSystemConfiguration -> rootSystemConfiguration.treeFeature),
                 Codec.intRange(1, 64)
                     .fieldOf("required_vertical_space_for_tree")
                     .forGetter(rootSystemConfiguration -> rootSystemConfiguration.requiredVerticalSpaceForTree),
@@ -31,11 +32,12 @@ public class RootSystemConfiguration implements FeatureConfiguration {
                     .forGetter(rootSystemConfiguration -> rootSystemConfiguration.hangingRootPlacementAttempts),
                 Codec.intRange(1, 64)
                     .fieldOf("allowed_vertical_water_for_tree")
-                    .forGetter(rootSystemConfiguration -> rootSystemConfiguration.allowedVerticalWaterForTree)
+                    .forGetter(rootSystemConfiguration -> rootSystemConfiguration.allowedVerticalWaterForTree),
+                BlockPredicate.CODEC.fieldOf("allowed_tree_position").forGetter(rootSystemConfiguration -> rootSystemConfiguration.allowedTreePosition)
             )
             .apply(instance, RootSystemConfiguration::new)
     );
-    public final Supplier<ConfiguredFeature<?, ?>> treeFeature;
+    public final Supplier<PlacedFeature> treeFeature;
     public final int requiredVerticalSpaceForTree;
     public final int rootRadius;
     public final ResourceLocation rootReplaceable;
@@ -47,9 +49,10 @@ public class RootSystemConfiguration implements FeatureConfiguration {
     public final BlockStateProvider hangingRootStateProvider;
     public final int hangingRootPlacementAttempts;
     public final int allowedVerticalWaterForTree;
+    public final BlockPredicate allowedTreePosition;
 
     public RootSystemConfiguration(
-        Supplier<ConfiguredFeature<?, ?>> treeFeature,
+        Supplier<PlacedFeature> treeFeature,
         int requiredVerticalSpaceForTree,
         int rootRadius,
         ResourceLocation rootReplaceable,
@@ -57,10 +60,11 @@ public class RootSystemConfiguration implements FeatureConfiguration {
         int rootPlacementAttempts,
         int rootColumnMaxHeight,
         int hangingRootRadius,
-        int hangingRootsVerticalSpan,
+        int hangingRootsVerticalSpawn,
         BlockStateProvider hangingRootStateProvider,
         int hangingRootPlacementAttempts,
-        int allowedVerticalWaterForTree
+        int allowedVerticalWaterForTree,
+        BlockPredicate allowedTreePosition
     ) {
         this.treeFeature = treeFeature;
         this.requiredVerticalSpaceForTree = requiredVerticalSpaceForTree;
@@ -70,10 +74,11 @@ public class RootSystemConfiguration implements FeatureConfiguration {
         this.rootPlacementAttempts = rootPlacementAttempts;
         this.rootColumnMaxHeight = rootColumnMaxHeight;
         this.hangingRootRadius = hangingRootRadius;
-        this.hangingRootsVerticalSpan = hangingRootsVerticalSpan;
+        this.hangingRootsVerticalSpan = hangingRootsVerticalSpawn;
         this.hangingRootStateProvider = hangingRootStateProvider;
         this.hangingRootPlacementAttempts = hangingRootPlacementAttempts;
         this.allowedVerticalWaterForTree = allowedVerticalWaterForTree;
+        this.allowedTreePosition = allowedTreePosition;
     }
 }
 

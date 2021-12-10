@@ -94,7 +94,7 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
         state = state.cycle(OPEN);
         level.setBlock(pos, state, 2);
         if (state.getValue(WATERLOGGED)) {
-            level.getLiquidTicks().scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         this.playSound(player, level, pos, state.getValue(OPEN));
@@ -125,7 +125,7 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
 
                 level.setBlock(pos, state.setValue(POWERED, bl), 2);
                 if (state.getValue(WATERLOGGED)) {
-                    level.getLiquidTicks().scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+                    level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
                 }
             }
         }
@@ -169,7 +169,7 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (state.getValue(WATERLOGGED)) {
-            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);

@@ -62,7 +62,7 @@ public class RecipeBookTabButton extends StateSwitchingButton {
             i += this.xDiffTex;
         }
 
-        if (this.isHovered()) {
+        if (this.isHoveredOrFocused()) {
             j += this.yDiffTex;
         }
 

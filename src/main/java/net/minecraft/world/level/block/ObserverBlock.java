@@ -51,7 +51,7 @@ public class ObserverBlock extends DirectionalBlock {
             level.setBlock(pos, state.setValue(POWERED, false), 2);
         } else {
             level.setBlock(pos, state.setValue(POWERED, true), 2);
-            level.getBlockTicks().scheduleTick(pos, this, 2);
+            level.scheduleTick(pos, this, 2);
         }
 
         this.updateNeighborsInFront(level, pos, state);
@@ -73,7 +73,7 @@ public class ObserverBlock extends DirectionalBlock {
 
     private void startSignal(LevelAccessor level, BlockPos pos) {
         if (!level.isClientSide() && !level.getBlockTicks().hasScheduledTick(pos, this)) {
-            level.getBlockTicks().scheduleTick(pos, this, 2);
+            level.scheduleTick(pos, this, 2);
         }
     }
 

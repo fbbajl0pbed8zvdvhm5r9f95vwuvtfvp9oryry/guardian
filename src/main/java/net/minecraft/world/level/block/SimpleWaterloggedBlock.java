@@ -24,7 +24,7 @@ public interface SimpleWaterloggedBlock extends BucketPickup, LiquidBlockContain
         if (!state.getValue(BlockStateProperties.WATERLOGGED) && fluidState.getType() == Fluids.WATER) {
             if (!level.isClientSide()) {
                 level.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, true), 3);
-                level.getLiquidTicks().scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
+                level.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
             }
 
             return true;

@@ -48,7 +48,7 @@ public class LighthingBoltPredicate {
         return jsonObject;
     }
 
-    public boolean matches(Entity entity, ServerLevel serverLevel, @Nullable Vec3 vec3) {
+    public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 position) {
         if (this == ANY) {
             return true;
         } else {
@@ -57,7 +57,7 @@ public class LighthingBoltPredicate {
                 : this.blocksSetOnFire.matches(lightningBolt.getBlocksSetOnFire())
                     && (
                         this.entityStruck == EntityPredicate.ANY
-                            || lightningBolt.getHitEntities().anyMatch(entityx -> this.entityStruck.matches(serverLevel, vec3, entityx))
+                            || lightningBolt.getHitEntities().anyMatch(hitEntity -> this.entityStruck.matches(level, position, hitEntity))
                     );
         }
     }

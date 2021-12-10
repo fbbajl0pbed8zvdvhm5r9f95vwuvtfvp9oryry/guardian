@@ -18,7 +18,6 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -50,7 +49,6 @@ import net.minecraft.server.rcon.thread.QueryThreadGs4;
 import net.minecraft.server.rcon.thread.RconThread;
 import net.minecraft.util.Mth;
 import net.minecraft.util.monitoring.jmx.MinecraftServerStatistics;
-import net.minecraft.world.Snooper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Items;
@@ -69,8 +67,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     private static final int CONVERSION_RETRIES = 2;
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
     private final List<ConsoleInput> consoleInput = Collections.synchronizedList(Lists.newArrayList());
+    @Nullable
     private QueryThreadGs4 queryThreadGs4;
     private final RconConsoleSource rconConsoleSource;
+    @Nullable
     private RconThread rconThread;
     private final DedicatedServerSettings settings;
     @Nullable
@@ -200,9 +200,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
         this.setPlayerList(new DedicatedPlayerList(this, this.registryHolder, this.playerDataStorage));
         long l = Util.getNanos();
-        SkullBlockEntity.setProfileCache(this.getProfileCache());
-        SkullBlockEntity.setSessionService(this.getSessionService());
-        SkullBlockEntity.setMainThreadExecutor(this);
+        SkullBlockEntity.setup(this.getProfileCache(), this.getSessionService(), this);
         GameProfileCache.setUsesAuthentication(this.usesAuthentication());
         LOGGER.info("Preparing level \"{}\"", this.getLevelIdName());
         this.loadLevel();
@@ -303,7 +301,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     @Override
     public SystemReport fillServerSystemReport(SystemReport report) {
-        report.setDetail("Is Modded", () -> this.getModdedStatus().orElse("Unknown (can't tell)"));
+        report.setDetail("Is Modded", () -> this.getModdedStatus().fullDescription());
         report.setDetail("Type", () -> "Dedicated Server (map_server.txt)");
         return report;
     }
@@ -320,17 +318,12 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             writer.write(String.format("max-world-size=%d%n", dedicatedServerProperties.maxWorldSize));
             writer.write(String.format("spawn-npcs=%s%n", dedicatedServerProperties.spawnNpcs));
             writer.write(String.format("view-distance=%d%n", dedicatedServerProperties.viewDistance));
+            writer.write(String.format("simulation-distance=%d%n", dedicatedServerProperties.simulationDistance));
             writer.write(String.format("spawn-animals=%s%n", dedicatedServerProperties.spawnAnimals));
             writer.write(String.format("generate-structures=%s%n", dedicatedServerProperties.getWorldGenSettings(this.registryHolder).generateFeatures()));
             writer.write(String.format("use-native=%s%n", dedicatedServerProperties.useNativeTransport));
             writer.write(String.format("rate-limit=%d%n", dedicatedServerProperties.rateLimitPacketsPerSecond));
         }
-    }
-
-    @Override
-    public Optional<String> getModdedStatus() {
-        String string = this.getServerModName();
-        return !"vanilla".equals(string) ? Optional.of("Definitely; Server brand changed to '" + string + "'") : Optional.empty();
     }
 
     /**
@@ -364,18 +357,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Override
     public boolean isNetherEnabled() {
         return this.getProperties().allowNether;
-    }
-
-    @Override
-    public void populateSnooper(Snooper snooper) {
-        snooper.setDynamicData("whitelist_enabled", this.getPlayerList().isUsingWhitelist());
-        snooper.setDynamicData("whitelist_count", this.getPlayerList().getWhiteListNames().length);
-        super.populateSnooper(snooper);
-    }
-
-    @Override
-    public boolean isSnooperEnabled() {
-        return this.getProperties().snooperEnabled;
     }
 
     public void handleConsoleInput(String string, CommandSourceStack commandSourceStack) {
@@ -498,6 +479,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Override
     public boolean repliesToStatus() {
         return this.getProperties().enableStatus;
+    }
+
+    @Override
+    public boolean hidesOnlinePlayers() {
+        return this.getProperties().hideOnlinePlayers;
     }
 
     @Override
@@ -638,6 +624,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     public void stopServer() {
         super.stopServer();
         Util.shutdownExecutors();
+        SkullBlockEntity.clear();
     }
 
     @Override

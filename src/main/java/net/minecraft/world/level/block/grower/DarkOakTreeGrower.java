@@ -2,9 +2,8 @@ package net.minecraft.world.level.block.grower;
 
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.data.worldgen.Features;
+import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public class DarkOakTreeGrower extends AbstractMegaTreeGrower {
     /**
@@ -12,7 +11,7 @@ public class DarkOakTreeGrower extends AbstractMegaTreeGrower {
      */
     @Nullable
     @Override
-    protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredFeature(Random random, boolean largeHive) {
+    protected ConfiguredFeature<?, ?> getConfiguredFeature(Random random, boolean largeHive) {
         return null;
     }
 
@@ -21,8 +20,8 @@ public class DarkOakTreeGrower extends AbstractMegaTreeGrower {
      */
     @Nullable
     @Override
-    protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random rand) {
-        return Features.DARK_OAK;
+    protected ConfiguredFeature<?, ?> getConfiguredMegaFeature(Random rand) {
+        return TreeFeatures.DARK_OAK;
     }
 }
 

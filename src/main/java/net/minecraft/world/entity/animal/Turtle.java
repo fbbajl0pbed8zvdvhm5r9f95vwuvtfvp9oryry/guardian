@@ -185,7 +185,7 @@ public class Turtle extends Animal {
     ) {
         return blockPos.getY() < levelAccessor.getSeaLevel() + 4
             && TurtleEggBlock.onSand(levelAccessor, blockPos)
-            && levelAccessor.getRawBrightness(blockPos, 0) > 8;
+            && isBrightEnoughToSpawn(levelAccessor, blockPos);
     }
 
     @Override
@@ -414,7 +414,7 @@ public class Turtle extends Animal {
             } else if (this.turtle.hasEgg()) {
                 return true;
             } else {
-                return this.turtle.getRandom().nextInt(700) != 0 ? false : !this.turtle.getHomePos().closerThan(this.turtle.position(), 64.0);
+                return this.turtle.getRandom().nextInt(reducedTickDelay(700)) != 0 ? false : !this.turtle.getHomePos().closerThan(this.turtle.position(), 64.0);
             }
         }
 
@@ -441,7 +441,7 @@ public class Turtle extends Animal {
          */
         @Override
         public boolean canContinueToUse() {
-            return !this.turtle.getHomePos().closerThan(this.turtle.position(), 7.0) && !this.stuck && this.closeToHomeTryTicks <= 600;
+            return !this.turtle.getHomePos().closerThan(this.turtle.position(), 7.0) && !this.stuck && this.closeToHomeTryTicks <= this.adjustedTickDelay(600);
         }
 
         /**
@@ -554,7 +554,7 @@ public class Turtle extends Animal {
             if (!this.turtle.isInWater() && this.isReachedTarget()) {
                 if (this.turtle.layEggCounter < 1) {
                     this.turtle.setLayingEgg(true);
-                } else if (this.turtle.layEggCounter > 200) {
+                } else if (this.turtle.layEggCounter > this.adjustedTickDelay(200)) {
                     Level level = this.turtle.level;
                     level.playSound(null, blockPos, SoundEvents.TURTLE_LAY_EGG, SoundSource.BLOCKS, 0.3F, 0.9F + level.random.nextFloat() * 0.2F);
                     level.setBlock(
@@ -637,7 +637,7 @@ public class Turtle extends Animal {
             if (this.mob.getLastHurtByMob() == null && !this.mob.isOnFire()) {
                 return false;
             } else {
-                BlockPos blockPos = this.lookForWater(this.mob.level, this.mob, 7, 4);
+                BlockPos blockPos = this.lookForWater(this.mob.level, this.mob, 7);
                 if (blockPos != null) {
                     this.posX = blockPos.getX();
                     this.posY = blockPos.getY();
@@ -666,8 +666,6 @@ public class Turtle extends Animal {
         @Override
         protected PathFinder createPathFinder(int i) {
             this.nodeEvaluator = new AmphibiousNodeEvaluator(true);
-            this.nodeEvaluator.setCanOpenDoors(false);
-            this.nodeEvaluator.setCanPassDoors(false);
             return new PathFinder(this.nodeEvaluator, i);
         }
 

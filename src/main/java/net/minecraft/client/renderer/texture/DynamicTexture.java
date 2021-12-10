@@ -30,7 +30,7 @@ public class DynamicTexture extends AbstractTexture {
     }
 
     public DynamicTexture(int width, int height, boolean bl) {
-        RenderSystem.assertThread(RenderSystem::isOnGameThreadOrInit);
+        RenderSystem.assertOnGameThreadOrInit();
         this.pixels = new NativeImage(width, height, bl);
         TextureUtil.prepareImage(this.getId(), this.pixels.getWidth(), this.pixels.getHeight());
     }

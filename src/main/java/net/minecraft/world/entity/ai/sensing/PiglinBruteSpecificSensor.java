@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
@@ -26,19 +27,17 @@ public class PiglinBruteSpecificSensor extends Sensor<LivingEntity> {
     @Override
     protected void doTick(ServerLevel level, LivingEntity entity) {
         Brain<?> brain = entity.getBrain();
-        Optional<Mob> optional = Optional.empty();
         List<AbstractPiglin> list = Lists.newArrayList();
+        NearestVisibleLivingEntities nearestVisibleLivingEntities = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
+            .orElse(NearestVisibleLivingEntities.empty());
+        Optional<Mob> optional = nearestVisibleLivingEntities.findClosest(
+                livingEntityx -> livingEntityx instanceof WitherSkeleton || livingEntityx instanceof WitherBoss
+            )
+            .map(Mob.class::cast);
 
-        for (LivingEntity livingEntity : brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).orElse(ImmutableList.of())) {
-            if (livingEntity instanceof WitherSkeleton || livingEntity instanceof WitherBoss) {
-                optional = Optional.of((Mob)livingEntity);
-                break;
-            }
-        }
-
-        for (LivingEntity livingEntity2 : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of())) {
-            if (livingEntity2 instanceof AbstractPiglin && ((AbstractPiglin)livingEntity2).isAdult()) {
-                list.add((AbstractPiglin)livingEntity2);
+        for (LivingEntity livingEntity : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of())) {
+            if (livingEntity instanceof AbstractPiglin && ((AbstractPiglin)livingEntity).isAdult()) {
+                list.add((AbstractPiglin)livingEntity);
             }
         }
 

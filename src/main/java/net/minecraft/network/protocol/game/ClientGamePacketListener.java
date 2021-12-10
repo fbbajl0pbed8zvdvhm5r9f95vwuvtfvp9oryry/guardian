@@ -140,10 +140,7 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handleKeepAlive(ClientboundKeepAlivePacket packet);
 
-    /**
-     * Updates the specified chunk with the supplied data, marks it for re-rendering and lighting recalculation
-     */
-    void handleLevelChunk(ClientboundLevelChunkPacket packet);
+    void handleLevelChunkWithLight(ClientboundLevelChunkWithLightPacket packet);
 
     void handleForgetLevelChunk(ClientboundForgetLevelChunkPacket packet);
 
@@ -298,7 +295,7 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handleTagQueryPacket(ClientboundTagQueryPacket packet);
 
-    void handleLightUpdatePacked(ClientboundLightUpdatePacket packet);
+    void handleLightUpdatePacket(ClientboundLightUpdatePacket packet);
 
     void handleOpenBook(ClientboundOpenBookPacket packet);
 
@@ -307,6 +304,8 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleMerchantOffers(ClientboundMerchantOffersPacket packet);
 
     void handleSetChunkCacheRadius(ClientboundSetChunkCacheRadiusPacket packet);
+
+    void handleSetSimulationDistance(ClientboundSetSimulationDistancePacket clientboundSetSimulationDistancePacket);
 
     void handleSetChunkCacheCenter(ClientboundSetChunkCacheCenterPacket packet);
 

@@ -1,28 +1,24 @@
 package net.minecraft.world.level.block.grower;
 
 import java.util.Random;
-import javax.annotation.Nullable;
-import net.minecraft.data.worldgen.Features;
+import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public class JungleTreeGrower extends AbstractMegaTreeGrower {
     /**
      * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of this tree
      */
-    @Nullable
     @Override
-    protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredFeature(Random random, boolean largeHive) {
-        return Features.JUNGLE_TREE_NO_VINE;
+    protected ConfiguredFeature<?, ?> getConfiguredFeature(Random random, boolean largeHive) {
+        return TreeFeatures.JUNGLE_TREE_NO_VINE;
     }
 
     /**
      * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of the huge variant of this tree
      */
-    @Nullable
     @Override
-    protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random rand) {
-        return Features.MEGA_JUNGLE_TREE;
+    protected ConfiguredFeature<?, ?> getConfiguredMegaFeature(Random rand) {
+        return TreeFeatures.MEGA_JUNGLE_TREE;
     }
 }
 

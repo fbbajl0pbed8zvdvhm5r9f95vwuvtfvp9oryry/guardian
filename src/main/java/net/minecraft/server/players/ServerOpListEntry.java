@@ -9,16 +9,16 @@ public class ServerOpListEntry extends StoredUserEntry<GameProfile> {
     private final int level;
     private final boolean bypassesPlayerLimit;
 
-    public ServerOpListEntry(GameProfile gameProfile, int i, boolean bl) {
-        super(gameProfile);
-        this.level = i;
-        this.bypassesPlayerLimit = bl;
+    public ServerOpListEntry(GameProfile user, int level, boolean bypassesPlayerLimit) {
+        super(user);
+        this.level = level;
+        this.bypassesPlayerLimit = bypassesPlayerLimit;
     }
 
-    public ServerOpListEntry(JsonObject jsonObject) {
-        super(createGameProfile(jsonObject));
-        this.level = jsonObject.has("level") ? jsonObject.get("level").getAsInt() : 0;
-        this.bypassesPlayerLimit = jsonObject.has("bypassesPlayerLimit") && jsonObject.get("bypassesPlayerLimit").getAsBoolean();
+    public ServerOpListEntry(JsonObject entryData) {
+        super(createGameProfile(entryData));
+        this.level = entryData.has("level") ? entryData.get("level").getAsInt() : 0;
+        this.bypassesPlayerLimit = entryData.has("bypassesPlayerLimit") && entryData.get("bypassesPlayerLimit").getAsBoolean();
     }
 
     /**
@@ -43,9 +43,9 @@ public class ServerOpListEntry extends StoredUserEntry<GameProfile> {
     }
 
     @Nullable
-    private static GameProfile createGameProfile(JsonObject jsonObject) {
-        if (jsonObject.has("uuid") && jsonObject.has("name")) {
-            String string = jsonObject.get("uuid").getAsString();
+    private static GameProfile createGameProfile(JsonObject profileData) {
+        if (profileData.has("uuid") && profileData.has("name")) {
+            String string = profileData.get("uuid").getAsString();
 
             UUID uUID;
             try {
@@ -54,7 +54,7 @@ public class ServerOpListEntry extends StoredUserEntry<GameProfile> {
                 return null;
             }
 
-            return new GameProfile(uUID, jsonObject.get("name").getAsString());
+            return new GameProfile(uUID, profileData.get("name").getAsString());
         } else {
             return null;
         }

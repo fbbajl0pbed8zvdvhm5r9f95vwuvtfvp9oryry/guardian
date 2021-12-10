@@ -58,9 +58,7 @@ public class FluidPredicate {
             if (jsonObject.has("tag")) {
                 ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
                 tag = SerializationTags.getInstance()
-                    .getTagOrThrow(
-                        Registry.FLUID_REGISTRY, resourceLocation2, resourceLocation -> new JsonSyntaxException("Unknown fluid tag '" + resourceLocation + "'")
-                    );
+                    .getTagOrThrow(Registry.FLUID_REGISTRY, resourceLocation2, tagName -> new JsonSyntaxException("Unknown fluid tag '" + tagName + "'"));
             }
 
             StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("state"));

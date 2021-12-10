@@ -11,12 +11,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 
 @Environment(EnvType.CLIENT)
 public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft minecraft;
+    private static final int CELL_BORDER = FastColor.ARGB32.color(255, 0, 155, 155);
+    private static final int YELLOW = FastColor.ARGB32.color(255, 255, 255, 0);
 
     public ChunkBorderRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -49,35 +52,38 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         for (int k = 2; k < 16; k += 2) {
+            int l = k % 4 == 0 ? CELL_BORDER : YELLOW;
             bufferBuilder.vertex(f + k, d, g).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(f + k, d, g).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f + k, e, g).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(f + k, d, g).color(l).endVertex();
+            bufferBuilder.vertex(f + k, e, g).color(l).endVertex();
             bufferBuilder.vertex(f + k, e, g).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
             bufferBuilder.vertex(f + k, d, g + 16.0).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(f + k, d, g + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f + k, e, g + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(f + k, d, g + 16.0).color(l).endVertex();
+            bufferBuilder.vertex(f + k, e, g + 16.0).color(l).endVertex();
             bufferBuilder.vertex(f + k, e, g + 16.0).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
         }
 
-        for (int l = 2; l < 16; l += 2) {
-            bufferBuilder.vertex(f, d, g + l).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(f, d, g + l).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f, e, g + l).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f, e, g + l).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(f + 16.0, d, g + l).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(f + 16.0, d, g + l).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f + 16.0, e, g + l).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f + 16.0, e, g + l).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+        for (int m = 2; m < 16; m += 2) {
+            int n = m % 4 == 0 ? CELL_BORDER : YELLOW;
+            bufferBuilder.vertex(f, d, g + m).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(f, d, g + m).color(n).endVertex();
+            bufferBuilder.vertex(f, e, g + m).color(n).endVertex();
+            bufferBuilder.vertex(f, e, g + m).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(f + 16.0, d, g + m).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(f + 16.0, d, g + m).color(n).endVertex();
+            bufferBuilder.vertex(f + 16.0, e, g + m).color(n).endVertex();
+            bufferBuilder.vertex(f + 16.0, e, g + m).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
         }
 
-        for (int m = this.minecraft.level.getMinBuildHeight(); m <= this.minecraft.level.getMaxBuildHeight(); m += 2) {
-            double h = m - camY;
+        for (int o = this.minecraft.level.getMinBuildHeight(); o <= this.minecraft.level.getMaxBuildHeight(); o += 2) {
+            double h = o - camY;
+            int p = o % 8 == 0 ? CELL_BORDER : YELLOW;
             bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f, h, g + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f + 16.0, h, g + 16.0).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f + 16.0, h, g).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(f, h, g).color(p).endVertex();
+            bufferBuilder.vertex(f, h, g + 16.0).color(p).endVertex();
+            bufferBuilder.vertex(f + 16.0, h, g + 16.0).color(p).endVertex();
+            bufferBuilder.vertex(f + 16.0, h, g).color(p).endVertex();
+            bufferBuilder.vertex(f, h, g).color(p).endVertex();
             bufferBuilder.vertex(f, h, g).color(1.0F, 1.0F, 0.0F, 0.0F).endVertex();
         }
 
@@ -85,24 +91,24 @@ public class ChunkBorderRenderer implements DebugRenderer.SimpleDebugRenderer {
         RenderSystem.lineWidth(2.0F);
         bufferBuilder.begin(VertexFormat.Mode.DEBUG_LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 
-        for (int n = 0; n <= 16; n += 16) {
-            for (int o = 0; o <= 16; o += 16) {
-                bufferBuilder.vertex(f + n, d, g + o).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
-                bufferBuilder.vertex(f + n, d, g + o).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-                bufferBuilder.vertex(f + n, e, g + o).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-                bufferBuilder.vertex(f + n, e, g + o).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
+        for (int q = 0; q <= 16; q += 16) {
+            for (int r = 0; r <= 16; r += 16) {
+                bufferBuilder.vertex(f + q, d, g + r).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
+                bufferBuilder.vertex(f + q, d, g + r).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+                bufferBuilder.vertex(f + q, e, g + r).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+                bufferBuilder.vertex(f + q, e, g + r).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
             }
         }
 
-        for (int p = this.minecraft.level.getMinBuildHeight(); p <= this.minecraft.level.getMaxBuildHeight(); p += 16) {
-            double q = p - camY;
-            bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f, q, g + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f + 16.0, q, g + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f + 16.0, q, g).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(f, q, g).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
+        for (int s = this.minecraft.level.getMinBuildHeight(); s <= this.minecraft.level.getMaxBuildHeight(); s += 16) {
+            double t = s - camY;
+            bufferBuilder.vertex(f, t, g).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(f, t, g).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(f, t, g + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(f + 16.0, t, g + 16.0).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(f + 16.0, t, g).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(f, t, g).color(0.25F, 0.25F, 1.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(f, t, g).color(0.25F, 0.25F, 1.0F, 0.0F).endVertex();
         }
 
         tesselator.end();

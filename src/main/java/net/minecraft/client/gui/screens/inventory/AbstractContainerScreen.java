@@ -329,7 +329,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             return true;
         }
 
-        boolean bl = this.minecraft.options.keyPickItem.matchesMouse(button);
+        boolean bl = this.minecraft.options.keyPickItem.matchesMouse(button) && this.minecraft.gameMode.hasInfiniteItems();
         Slot slot = this.findSlot(mouseX, mouseY);
         long l = Util.getMillis();
         this.doubleclick = this.lastClickSlot == slot && l - this.lastClickTime < 250L && this.lastClickButton == button;
@@ -365,7 +365,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                     }
                 } else if (!this.isQuickCrafting) {
                     if (this.menu.getCarried().isEmpty()) {
-                        if (this.minecraft.options.keyPickItem.matchesMouse(button)) {
+                        if (bl) {
                             this.slotClicked(slot, k, button, ClickType.CLONE);
                         } else {
                             boolean bl3 = k != -999
@@ -393,7 +393,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                             this.quickCraftingType = 0;
                         } else if (button == 1) {
                             this.quickCraftingType = 1;
-                        } else if (this.minecraft.options.keyPickItem.matchesMouse(button)) {
+                        } else if (bl) {
                             this.quickCraftingType = 2;
                         }
                     }

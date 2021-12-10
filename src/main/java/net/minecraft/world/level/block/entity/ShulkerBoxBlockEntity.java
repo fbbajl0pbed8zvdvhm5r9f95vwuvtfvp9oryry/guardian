@@ -198,9 +198,11 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
-        return this.saveToTag(compound);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        if (!this.trySaveLootTable(tag)) {
+            ContainerHelper.saveAllItems(tag, this.itemStacks, false);
+        }
     }
 
     public void loadFromTag(CompoundTag tag) {
@@ -208,14 +210,6 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         if (!this.tryLoadLootTable(tag) && tag.contains("Items", 9)) {
             ContainerHelper.loadAllItems(tag, this.itemStacks);
         }
-    }
-
-    public CompoundTag saveToTag(CompoundTag tag) {
-        if (!this.trySaveLootTable(tag)) {
-            ContainerHelper.saveAllItems(tag, this.itemStacks, false);
-        }
-
-        return tag;
     }
 
     @Override

@@ -34,14 +34,12 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
-        this.lockKey.addToTag(compound);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        this.lockKey.addToTag(tag);
         if (this.name != null) {
-            compound.putString("CustomName", Component.Serializer.toJson(this.name));
+            tag.putString("CustomName", Component.Serializer.toJson(this.name));
         }
-
-        return compound;
     }
 
     public void setCustomName(Component name) {

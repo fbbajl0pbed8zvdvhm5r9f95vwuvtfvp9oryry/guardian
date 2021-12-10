@@ -2,6 +2,7 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
@@ -25,7 +26,7 @@ public class ShieldItem extends Item {
      */
     @Override
     public String getDescriptionId(ItemStack stack) {
-        return stack.getTagElement("BlockEntityTag") != null ? this.getDescriptionId() + "." + getColor(stack).getName() : super.getDescriptionId(stack);
+        return BlockItem.getBlockEntityData(stack) != null ? this.getDescriptionId() + "." + getColor(stack).getName() : super.getDescriptionId(stack);
     }
 
     /**
@@ -71,7 +72,8 @@ public class ShieldItem extends Item {
     }
 
     public static DyeColor getColor(ItemStack stack) {
-        return DyeColor.byId(stack.getOrCreateTagElement("BlockEntityTag").getInt("Base"));
+        CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
+        return compoundTag != null ? DyeColor.byId(compoundTag.getInt("Base")) : DyeColor.WHITE;
     }
 }
 

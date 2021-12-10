@@ -116,7 +116,7 @@ public class VertexBuffer implements AutoCloseable {
 
     public void _drawWithShader(Matrix4f modelViewMatrix, Matrix4f projectionMatrix, ShaderInstance shaderInstance) {
         if (this.indexCount != 0) {
-            RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+            RenderSystem.assertOnRenderThread();
             BufferUploader.reset();
 
             for (int i = 0; i < 12; i++) {
@@ -130,6 +130,10 @@ public class VertexBuffer implements AutoCloseable {
 
             if (shaderInstance.PROJECTION_MATRIX != null) {
                 shaderInstance.PROJECTION_MATRIX.set(projectionMatrix);
+            }
+
+            if (shaderInstance.INVERSE_VIEW_ROTATION_MATRIX != null) {
+                shaderInstance.INVERSE_VIEW_ROTATION_MATRIX.set(RenderSystem.getInverseViewRotationMatrix());
             }
 
             if (shaderInstance.COLOR_MODULATOR != null) {
@@ -180,7 +184,7 @@ public class VertexBuffer implements AutoCloseable {
 
     public void drawChunkLayer() {
         if (this.indexCount != 0) {
-            RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+            RenderSystem.assertOnRenderThread();
             this.bindVertexArray();
             this.bind();
             this.format.setupBufferState();

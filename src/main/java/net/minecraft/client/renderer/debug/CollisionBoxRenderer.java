@@ -1,10 +1,10 @@
 package net.minecraft.client.renderer.debug;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -31,7 +31,7 @@ public class CollisionBoxRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (d - this.lastUpdateTime > 1.0E8) {
             this.lastUpdateTime = d;
             Entity entity = this.minecraft.gameRenderer.getMainCamera().getEntity();
-            this.shapes = entity.level.getCollisions(entity, entity.getBoundingBox().inflate(6.0), currentEntity -> true).collect(Collectors.toList());
+            this.shapes = ImmutableList.copyOf(entity.level.getCollisions(entity, entity.getBoundingBox().inflate(6.0)));
         }
 
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());

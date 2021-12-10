@@ -1,12 +1,12 @@
 package net.minecraft.world.level.levelgen.structure;
 
+import java.util.Map;
 import java.util.Random;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -18,6 +18,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.feature.configurations.ShipwreckConfiguration;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -60,6 +61,14 @@ public class ShipwreckPieces {
         new ResourceLocation("shipwreck/rightsideup_fronthalf_degraded"),
         new ResourceLocation("shipwreck/rightsideup_backhalf_degraded")
     };
+    static final Map<String, ResourceLocation> MARKERS_TO_LOOT = Map.of(
+        "map_chest",
+        BuiltInLootTables.SHIPWRECK_MAP,
+        "treasure_chest",
+        BuiltInLootTables.SHIPWRECK_TREASURE,
+        "supply_chest",
+        BuiltInLootTables.SHIPWRECK_SUPPLY
+    );
 
     public static void addPieces(
         StructureManager structureManager, BlockPos pos, Rotation rotation, StructurePieceAccessor pieces, Random random, ShipwreckConfiguration config
@@ -76,14 +85,14 @@ public class ShipwreckPieces {
             this.isBeached = isBeached;
         }
 
-        public ShipwreckPiece(ServerLevel level, CompoundTag tag) {
-            super(StructurePieceType.SHIPWRECK_PIECE, tag, level, resourceLocation -> makeSettings(Rotation.valueOf(tag.getString("Rot"))));
+        public ShipwreckPiece(StructureManager structureManager, CompoundTag tag) {
+            super(StructurePieceType.SHIPWRECK_PIECE, tag, structureManager, resourceLocation -> makeSettings(Rotation.valueOf(tag.getString("Rot"))));
             this.isBeached = tag.getBoolean("isBeached");
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putBoolean("isBeached", this.isBeached);
             tag.putString("Rot", this.placeSettings.getRotation().name());
         }
@@ -98,20 +107,17 @@ public class ShipwreckPieces {
 
         @Override
         protected void handleDataMarker(String marker, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox box) {
-            if ("map_chest".equals(marker)) {
-                RandomizableContainerBlockEntity.setLootTable(level, random, pos.below(), BuiltInLootTables.SHIPWRECK_MAP);
-            } else if ("treasure_chest".equals(marker)) {
-                RandomizableContainerBlockEntity.setLootTable(level, random, pos.below(), BuiltInLootTables.SHIPWRECK_TREASURE);
-            } else if ("supply_chest".equals(marker)) {
-                RandomizableContainerBlockEntity.setLootTable(level, random, pos.below(), BuiltInLootTables.SHIPWRECK_SUPPLY);
+            ResourceLocation resourceLocation = ShipwreckPieces.MARKERS_TO_LOOT.get(marker);
+            if (resourceLocation != null) {
+                RandomizableContainerBlockEntity.setLootTable(level, random, pos.below(), resourceLocation);
             }
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -138,7 +144,7 @@ public class ShipwreckPieces {
 
             int m = this.isBeached ? i - vec3i.getY() / 2 - random.nextInt(3) : j;
             this.templatePosition = new BlockPos(this.templatePosition.getX(), m, this.templatePosition.getZ());
-            return super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
+            super.postProcess(level, structureFeatureManager, chunkGenerator, random, box, chunkPos, pos);
         }
     }
 }

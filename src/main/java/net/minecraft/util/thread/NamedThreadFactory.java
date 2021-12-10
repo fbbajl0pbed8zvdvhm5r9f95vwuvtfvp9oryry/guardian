@@ -11,17 +11,17 @@ public class NamedThreadFactory implements ThreadFactory {
     private final AtomicInteger threadNumber = new AtomicInteger(1);
     private final String namePrefix;
 
-    public NamedThreadFactory(String string) {
+    public NamedThreadFactory(String namePrefix) {
         SecurityManager securityManager = System.getSecurityManager();
         this.group = securityManager != null ? securityManager.getThreadGroup() : Thread.currentThread().getThreadGroup();
-        this.namePrefix = string + "-";
+        this.namePrefix = namePrefix + "-";
     }
 
     @Override
-    public Thread newThread(Runnable runnable) {
-        Thread thread = new Thread(this.group, runnable, this.namePrefix + this.threadNumber.getAndIncrement(), 0L);
+    public Thread newThread(Runnable task) {
+        Thread thread = new Thread(this.group, task, this.namePrefix + this.threadNumber.getAndIncrement(), 0L);
         thread.setUncaughtExceptionHandler((threadx, throwable) -> {
-            LOGGER.error("Caught exception in thread {} from {}", threadx, runnable);
+            LOGGER.error("Caught exception in thread {} from {}", threadx, task);
             LOGGER.error("", throwable);
         });
         if (thread.getPriority() != 5) {

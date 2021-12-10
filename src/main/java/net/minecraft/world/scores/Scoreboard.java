@@ -15,21 +15,24 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class Scoreboard {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final int DISPLAY_SLOT_LIST = 0;
     public static final int DISPLAY_SLOT_SIDEBAR = 1;
     public static final int DISPLAY_SLOT_BELOW_NAME = 2;
     public static final int DISPLAY_SLOT_TEAMS_SIDEBAR_START = 3;
     public static final int DISPLAY_SLOT_TEAMS_SIDEBAR_END = 18;
     public static final int DISPLAY_SLOTS = 19;
-    public static final int MAX_NAME_LENGTH = 40;
     private final Map<String, Objective> objectivesByName = Maps.newHashMap();
     private final Map<ObjectiveCriteria, List<Objective>> objectivesByCriteria = Maps.newHashMap();
     private final Map<String, Map<Objective, Score>> playerScores = Maps.newHashMap();
     private final Objective[] displayObjectives = new Objective[19];
     private final Map<String, PlayerTeam> teamsByName = Maps.newHashMap();
     private final Map<String, PlayerTeam> teamsByPlayer = Maps.newHashMap();
+    @Nullable
     private static String[] displaySlotNames;
 
     public boolean hasObjective(String string) {
@@ -49,10 +52,6 @@ public class Scoreboard {
     }
 
     public Objective addObjective(String string, ObjectiveCriteria objectiveCriteria, Component component, ObjectiveCriteria.RenderType renderType) {
-        if (string.length() > 16) {
-            throw new IllegalArgumentException("The objective name '" + string + "' is too long!");
-        }
-
         if (this.objectivesByName.containsKey(string)) {
             throw new IllegalArgumentException("An objective with the name '" + string + "' already exists!");
         }
@@ -87,10 +86,6 @@ public class Scoreboard {
      * Get a player's score or create it if it does not exist
      */
     public Score getOrCreatePlayerScore(String username, Objective objective) {
-        if (username.length() > 40) {
-            throw new IllegalArgumentException("The player name '" + username + "' is too long!");
-        }
-
         Map<Objective, Score> map = this.playerScores.computeIfAbsent(username, string -> Maps.newHashMap());
         return map.computeIfAbsent(objective, objectivex -> {
             Score score = new Score(this, objectivex, username);
@@ -210,19 +205,16 @@ public class Scoreboard {
     }
 
     public PlayerTeam addPlayerTeam(String name) {
-        if (name.length() > 16) {
-            throw new IllegalArgumentException("The team name '" + name + "' is too long!");
-        }
-
         PlayerTeam playerTeam = this.getPlayerTeam(name);
         if (playerTeam != null) {
-            throw new IllegalArgumentException("A team with the name '" + name + "' already exists!");
+            LOGGER.warn("Requested creation of existing team '{}'", name);
+            return playerTeam;
+        } else {
+            playerTeam = new PlayerTeam(this, name);
+            this.teamsByName.put(name, playerTeam);
+            this.onTeamAdded(playerTeam);
+            return playerTeam;
         }
-
-        playerTeam = new PlayerTeam(this, name);
-        this.teamsByName.put(name, playerTeam);
-        this.onTeamAdded(playerTeam);
-        return playerTeam;
     }
 
     /**
@@ -239,10 +231,6 @@ public class Scoreboard {
     }
 
     public boolean addPlayerToTeam(String string, PlayerTeam playerTeam) {
-        if (string.length() > 40) {
-            throw new IllegalArgumentException("The player name '" + string + "' is too long!");
-        }
-
         if (this.getPlayersTeam(string) != null) {
             this.removePlayerFromTeam(string);
         }
@@ -414,10 +402,6 @@ public class Scoreboard {
             CompoundTag compoundTag = listTag.getCompound(i);
             Objective objective = this.getOrCreateObjective(compoundTag.getString("Objective"));
             String string = compoundTag.getString("Name");
-            if (string.length() > 40) {
-                string = string.substring(0, 40);
-            }
-
             Score score = this.getOrCreatePlayerScore(string, objective);
             score.setScore(compoundTag.getInt("Score"));
             if (compoundTag.contains("Locked")) {

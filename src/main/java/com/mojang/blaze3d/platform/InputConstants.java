@@ -334,14 +334,14 @@ public class InputConstants {
         }
 
         public InputConstants.Key getOrCreate(int keyCode) {
-            return this.map.computeIfAbsent(keyCode, i -> {
-                int j = i;
+            return this.map.computeIfAbsent(keyCode, code -> {
+                int i = code;
                 if (this == MOUSE) {
-                    j++;
+                    i++;
                 }
 
-                String string = this.defaultPrefix + "." + j;
-                return new InputConstants.Key(string, this, i);
+                String string = this.defaultPrefix + "." + i;
+                return new InputConstants.Key(string, this, code);
             });
         }
 

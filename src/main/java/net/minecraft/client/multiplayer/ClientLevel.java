@@ -3,10 +3,13 @@ package net.minecraft.client.multiplayer;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Queues;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -17,6 +20,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.PrioritizeChunkUpdates;
 import net.minecraft.client.color.block.BlockTintCache;
 import net.minecraft.client.particle.FireworkParticles;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -30,6 +34,7 @@ import net.minecraft.core.Cursor3D;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -46,22 +51,21 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ColorResolver;
-import net.minecraft.world.level.EmptyTickList;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -78,10 +82,14 @@ import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.ticks.BlackholeTickAccess;
+import net.minecraft.world.ticks.LevelTickAccess;
 
 @Environment(EnvType.CLIENT)
 public class ClientLevel extends Level {
     private static final double FLUID_PARTICLE_SPAWN_OFFSET = 0.05;
+    private static final int NORMAL_LIGHT_UPDATES_PER_FRAME = 10;
+    private static final int LIGHT_UPDATE_QUEUE_SIZE_THRESHOLD = 1000;
     final EntityTickList tickingEntities = new EntityTickList();
     private final TransientEntitySectionManager<Entity> entityStorage = new TransientEntitySectionManager<>(Entity.class, new ClientLevel.EntityCallbacks());
     private final ClientPacketListener connection;
@@ -95,32 +103,59 @@ public class ClientLevel extends Level {
     private static final long CLOUD_COLOR = 16777215L;
     private int skyFlashTime;
     private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(new Object2ObjectArrayMap<>(3), map -> {
-        map.put(BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache());
-        map.put(BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache());
-        map.put(BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache());
+        map.put(BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.GRASS_COLOR_RESOLVER)));
+        map.put(BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.FOLIAGE_COLOR_RESOLVER)));
+        map.put(BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.WATER_COLOR_RESOLVER)));
     });
     private final ClientChunkCache chunkSource;
+    private final Deque<Runnable> lightUpdateQueue = Queues.newArrayDeque();
+    private int serverSimulationDistance;
+    private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
 
     public ClientLevel(
         ClientPacketListener connection,
-        ClientLevel.ClientLevelData levelData,
+        ClientLevel.ClientLevelData clientLevelData,
         ResourceKey<Level> dimension,
         DimensionType dimensionType,
         int viewDistance,
+        int serverSimulationDistance,
         Supplier<ProfilerFiller> profiler,
         LevelRenderer levelRenderer,
         boolean isDebug,
         long biomeZoomSeed
     ) {
-        super(levelData, dimension, dimensionType, profiler, true, isDebug, biomeZoomSeed);
+        super(clientLevelData, dimension, dimensionType, profiler, true, isDebug, biomeZoomSeed);
         this.connection = connection;
         this.chunkSource = new ClientChunkCache(this, viewDistance);
-        this.clientLevelData = levelData;
+        this.clientLevelData = clientLevelData;
         this.levelRenderer = levelRenderer;
         this.effects = DimensionSpecialEffects.forType(dimensionType);
         this.setDefaultSpawnPos(new BlockPos(8, 64, 8), 0.0F);
+        this.serverSimulationDistance = serverSimulationDistance;
         this.updateSkyBrightness();
         this.prepareWeather();
+    }
+
+    public void queueLightUpdate(Runnable task) {
+        this.lightUpdateQueue.add(task);
+    }
+
+    public void pollLightUpdates() {
+        int i = this.lightUpdateQueue.size();
+        int j = i < 1000 ? Math.max(10, i / 10) : i;
+
+        for (int k = 0; k < j; k++) {
+            Runnable runnable = this.lightUpdateQueue.poll();
+            if (runnable == null) {
+                break;
+            }
+
+            runnable.run();
+        }
+    }
+
+    public boolean isLightUpdateQueueEmpty() {
+        return this.lightUpdateQueue.isEmpty();
     }
 
     public DimensionSpecialEffects effects() {
@@ -179,6 +214,11 @@ public class ClientLevel extends Level {
         this.tickBlockEntities();
     }
 
+    @Override
+    public boolean shouldTickDeath(Entity entity) {
+        return entity.chunkPosition().getChessboardDistance(this.minecraft.player.chunkPosition()) <= this.serverSimulationDistance;
+    }
+
     public void tickNonPassenger(Entity entity) {
         entity.setOldPosAndRot();
         entity.tickCount++;
@@ -206,18 +246,18 @@ public class ClientLevel extends Level {
     }
 
     public void unload(LevelChunk chunk) {
-        chunk.invalidateAllBlockEntities();
+        chunk.clearAllBlockEntities();
         this.chunkSource.getLightEngine().enableLightSources(chunk.getPos(), false);
         this.entityStorage.stopTicking(chunk.getPos());
     }
 
     public void onChunkLoaded(ChunkPos chunkPos) {
-        this.tintCaches.forEach((colorResolver, blockTintCache) -> blockTintCache.invalidateForChunk(chunkPos.x, chunkPos.z));
+        this.tintCaches.forEach((resolver, cache) -> cache.invalidateForChunk(chunkPos.x, chunkPos.z));
         this.entityStorage.startTicking(chunkPos);
     }
 
     public void clearTintCaches() {
-        this.tintCaches.forEach((colorResolver, blockTintCache) -> blockTintCache.invalidateAll());
+        this.tintCaches.forEach((resolver, cache) -> cache.invalidateAll());
     }
 
     @Override
@@ -274,40 +314,29 @@ public class ClientLevel extends Level {
     public void animateTick(int posX, int posY, int posZ) {
         int i = 32;
         Random random = new Random();
-        ClientLevel.MarkerParticleStatus markerParticleStatus = this.getMarkerParticleStatus();
+        Block block = this.getMarkerParticleTarget();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int j = 0; j < 667; j++) {
-            this.doAnimateTick(posX, posY, posZ, 16, random, markerParticleStatus, mutableBlockPos);
-            this.doAnimateTick(posX, posY, posZ, 32, random, markerParticleStatus, mutableBlockPos);
+            this.doAnimateTick(posX, posY, posZ, 16, random, block, mutableBlockPos);
+            this.doAnimateTick(posX, posY, posZ, 32, random, block, mutableBlockPos);
         }
     }
 
     @Nullable
-    private ClientLevel.MarkerParticleStatus getMarkerParticleStatus() {
+    private Block getMarkerParticleTarget() {
         if (this.minecraft.gameMode.getPlayerMode() == GameType.CREATIVE) {
             ItemStack itemStack = this.minecraft.player.getMainHandItem();
-            if (itemStack.getItem() == Items.BARRIER) {
-                return ClientLevel.MarkerParticleStatus.BARRIER;
-            }
-
-            if (itemStack.getItem() == Items.LIGHT) {
-                return ClientLevel.MarkerParticleStatus.LIGHT;
+            Item item = itemStack.getItem();
+            if (MARKER_PARTICLE_ITEMS.contains(item) && item instanceof BlockItem blockItem) {
+                return blockItem.getBlock();
             }
         }
 
         return null;
     }
 
-    public void doAnimateTick(
-        int posX,
-        int posY,
-        int posZ,
-        int range,
-        Random random,
-        @Nullable ClientLevel.MarkerParticleStatus markerParticleStatus,
-        BlockPos.MutableBlockPos blockPos
-    ) {
+    public void doAnimateTick(int posX, int posY, int posZ, int range, Random random, @Nullable Block block, BlockPos.MutableBlockPos blockPos) {
         int i = posX + this.random.nextInt(range) - this.random.nextInt(range);
         int j = posY + this.random.nextInt(range) - this.random.nextInt(range);
         int k = posZ + this.random.nextInt(range) - this.random.nextInt(range);
@@ -325,18 +354,18 @@ public class ClientLevel extends Level {
             }
         }
 
-        if (markerParticleStatus != null && blockState.getBlock() == markerParticleStatus.block) {
-            this.addParticle(markerParticleStatus.particle, i + 0.5, j + 0.5, k + 0.5, 0.0, 0.0, 0.0);
+        if (block == blockState.getBlock()) {
+            this.addParticle(new BlockParticleOption(ParticleTypes.BLOCK_MARKER, blockState), i + 0.5, j + 0.5, k + 0.5, 0.0, 0.0, 0.0);
         }
 
         if (!blockState.isCollisionShapeFullBlock(this, blockPos)) {
             this.getBiome(blockPos)
                 .getAmbientParticle()
                 .ifPresent(
-                    ambientParticleSettings -> {
-                        if (ambientParticleSettings.canSpawn(this.random)) {
+                    particleSettings -> {
+                        if (particleSettings.canSpawn(this.random)) {
                             this.addParticle(
-                                ambientParticleSettings.getOptions(),
+                                particleSettings.getOptions(),
                                 blockPos.getX() + this.random.nextDouble(),
                                 blockPos.getY() + this.random.nextDouble(),
                                 blockPos.getZ() + this.random.nextDouble(),
@@ -455,13 +484,13 @@ public class ClientLevel extends Level {
     }
 
     @Override
-    public TickList<Block> getBlockTicks() {
-        return EmptyTickList.empty();
+    public LevelTickAccess<Block> getBlockTicks() {
+        return BlackholeTickAccess.emptyLevelList();
     }
 
     @Override
-    public TickList<Fluid> getLiquidTicks() {
-        return EmptyTickList.empty();
+    public LevelTickAccess<Fluid> getFluidTicks() {
+        return BlackholeTickAccess.emptyLevelList();
     }
 
     /**
@@ -517,6 +546,13 @@ public class ClientLevel extends Level {
 
     public void setSectionDirtyWithNeighbors(int sectionX, int sectionY, int sectionZ) {
         this.levelRenderer.setSectionDirtyWithNeighbors(sectionX, sectionY, sectionZ);
+    }
+
+    public void setLightReady(int x, int z) {
+        LevelChunk levelChunk = this.chunkSource.getChunk(x, z, false);
+        if (levelChunk != null) {
+            levelChunk.setClientLightReady(true);
+        }
     }
 
     @Override
@@ -590,7 +626,7 @@ public class ClientLevel extends Level {
         float f = this.getTimeOfDay(partialTick);
         Vec3 vec3 = pos.subtract(2.0, 2.0, 2.0).scale(0.25);
         BiomeManager biomeManager = this.getBiomeManager();
-        Vec3 vec32 = CubicSampler.gaussianSampleVec3(vec3, (ix, jx, kx) -> Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(ix, jx, kx).getSkyColor()));
+        Vec3 vec32 = CubicSampler.gaussianSampleVec3(vec3, (x, y, z) -> Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(x, y, z).getSkyColor()));
         float g = Mth.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
         g = Mth.clamp(g, 0.0F, 1.0F);
         float h = (float)vec32.x * g;
@@ -614,7 +650,7 @@ public class ClientLevel extends Level {
             j = j * p + o * (1.0F - p);
         }
 
-        if (this.skyFlashTime > 0) {
+        if (!this.minecraft.options.hideLightningFlashes && this.skyFlashTime > 0) {
             float q = this.skyFlashTime - partialTick;
             if (q > 1.0F) {
                 q = 1.0F;
@@ -702,7 +738,7 @@ public class ClientLevel extends Level {
     @Override
     public int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
         BlockTintCache blockTintCache = this.tintCaches.get(colorResolver);
-        return blockTintCache.getColor(blockPos, () -> this.calculateBlockTint(blockPos, colorResolver));
+        return blockTintCache.getColor(blockPos);
     }
 
     public int calculateBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
@@ -788,6 +824,19 @@ public class ClientLevel extends Level {
     @Override
     public void addDestroyBlockEffect(BlockPos pos, BlockState state) {
         this.minecraft.particleEngine.destroy(pos, state);
+    }
+
+    public void setServerSimulationDistance(int serverSimulationDistnace) {
+        this.serverSimulationDistance = serverSimulationDistnace;
+    }
+
+    public int getServerSimulationDistance() {
+        return this.serverSimulationDistance;
+    }
+
+    @Override
+    public boolean shouldDelayFallingBlockEntityRemoval(Entity.RemovalReason removalReason) {
+        return removalReason == Entity.RemovalReason.DISCARDED && this.minecraft.options.prioritizeChunkUpdates != PrioritizeChunkUpdates.NEARBY;
     }
 
     @Environment(EnvType.CLIENT)
@@ -996,20 +1045,6 @@ public class ClientLevel extends Level {
         public void onTrackingEnd(Entity entity) {
             entity.unRide();
             ClientLevel.this.players.remove(entity);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    enum MarkerParticleStatus {
-        BARRIER(Blocks.BARRIER, ParticleTypes.BARRIER),
-        LIGHT(Blocks.LIGHT, ParticleTypes.LIGHT);
-
-        final Block block;
-        final ParticleOptions particle;
-
-        MarkerParticleStatus(Block block, ParticleOptions particle) {
-            this.block = block;
-            this.particle = particle;
         }
     }
 }

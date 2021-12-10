@@ -28,7 +28,7 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
         BlockState blockState = entity.getBlockState();
         if (blockState.getRenderShape() == RenderShape.MODEL) {
             Level level = entity.getLevel();
-            if (blockState != level.getBlockState(entity.blockPosition()) && blockState.getRenderShape() != RenderShape.INVISIBLE) {
+            if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
                 matrixStack.pushPose();
                 BlockPos blockPos = new BlockPos(entity.getX(), entity.getBoundingBox().maxY, entity.getZ());
                 matrixStack.translate(-0.5, 0.0, -0.5);

@@ -210,7 +210,10 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         Direction direction = context.getHorizontalDirection();
         BlockPos blockPos = context.getClickedPos();
         BlockPos blockPos2 = blockPos.relative(direction);
-        return context.getLevel().getBlockState(blockPos2).canBeReplaced(context) ? this.defaultBlockState().setValue(FACING, direction) : null;
+        Level level = context.getLevel();
+        return level.getBlockState(blockPos2).canBeReplaced(context) && level.getWorldBorder().isWithinBounds(blockPos2)
+            ? this.defaultBlockState().setValue(FACING, direction)
+            : null;
     }
 
     @Override

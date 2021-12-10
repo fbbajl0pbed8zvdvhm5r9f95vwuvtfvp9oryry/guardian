@@ -1,43 +1,39 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.level.LightLayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.BaseStoneSource;
-import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.material.Material;
 
-public class LakeFeature extends Feature<BlockStateConfiguration> {
+@Deprecated
+public class LakeFeature extends Feature<LakeFeature.Configuration> {
     private static final BlockState AIR = Blocks.CAVE_AIR.defaultBlockState();
 
-    public LakeFeature(Codec<BlockStateConfiguration> codec) {
+    public LakeFeature(Codec<LakeFeature.Configuration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockStateConfiguration> context) {
+    public boolean place(FeaturePlaceContext<LakeFeature.Configuration> context) {
         BlockPos blockPos = context.origin();
         WorldGenLevel worldGenLevel = context.level();
         Random random = context.random();
-        BlockStateConfiguration blockStateConfiguration = context.config();
-
-        while (blockPos.getY() > worldGenLevel.getMinBuildHeight() + 5 && worldGenLevel.isEmptyBlock(blockPos)) {
-            blockPos = blockPos.below();
-        }
-
+        LakeFeature.Configuration configuration = context.config();
         if (blockPos.getY() <= worldGenLevel.getMinBuildHeight() + 4) {
             return false;
         }
 
         blockPos = blockPos.below(4);
-        if (worldGenLevel.startsForFeature(SectionPos.of(blockPos), StructureFeature.VILLAGE).findAny().isPresent()) {
+        if (!worldGenLevel.startsForFeature(SectionPos.of(blockPos), StructureFeature.VILLAGE).isEmpty()) {
             return false;
         }
 
@@ -67,6 +63,8 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
             }
         }
 
+        BlockState blockState = configuration.fluid().getState(random, blockPos);
+
         for (int s = 0; s < 16; s++) {
             for (int t = 0; t < 16; t++) {
                 for (int u = 0; u < 8; u++) {
@@ -85,7 +83,7 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                             return false;
                         }
 
-                        if (u < 4 && !material.isSolid() && worldGenLevel.getBlockState(blockPos.offset(s, u, t)) != blockStateConfiguration.state) {
+                        if (u < 4 && !material.isSolid() && worldGenLevel.getBlockState(blockPos.offset(s, u, t)) != blockState) {
                             return false;
                         }
                     }
@@ -98,28 +96,12 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
                 for (int x = 0; x < 8; x++) {
                     if (bls[(v * 16 + w) * 8 + x]) {
                         BlockPos blockPos2 = blockPos.offset(v, x, w);
-                        boolean bl2 = x >= 4;
-                        worldGenLevel.setBlock(blockPos2, bl2 ? AIR : blockStateConfiguration.state, 2);
-                        if (bl2) {
-                            worldGenLevel.getBlockTicks().scheduleTick(blockPos2, AIR.getBlock(), 0);
-                            this.markAboveForPostProcessing(worldGenLevel, blockPos2);
-                        }
-                    }
-                }
-            }
-        }
-
-        for (int y = 0; y < 16; y++) {
-            for (int z = 0; z < 16; z++) {
-                for (int ab = 4; ab < 8; ab++) {
-                    if (bls[(y * 16 + z) * 8 + ab]) {
-                        BlockPos blockPos3 = blockPos.offset(y, ab - 1, z);
-                        if (isDirt(worldGenLevel.getBlockState(blockPos3)) && worldGenLevel.getBrightness(LightLayer.SKY, blockPos.offset(y, ab, z)) > 0) {
-                            Biome biome = worldGenLevel.getBiome(blockPos3);
-                            if (biome.getGenerationSettings().getSurfaceBuilderConfig().getTopMaterial().is(Blocks.MYCELIUM)) {
-                                worldGenLevel.setBlock(blockPos3, Blocks.MYCELIUM.defaultBlockState(), 2);
-                            } else {
-                                worldGenLevel.setBlock(blockPos3, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                        if (this.canReplaceBlock(worldGenLevel.getBlockState(blockPos2))) {
+                            boolean bl2 = x >= 4;
+                            worldGenLevel.setBlock(blockPos2, bl2 ? AIR : blockState, 2);
+                            if (bl2) {
+                                worldGenLevel.scheduleTick(blockPos2, AIR.getBlock(), 0);
+                                this.markAboveForPostProcessing(worldGenLevel, blockPos2);
                             }
                         }
                     }
@@ -127,47 +109,61 @@ public class LakeFeature extends Feature<BlockStateConfiguration> {
             }
         }
 
-        if (blockStateConfiguration.state.getMaterial() == Material.LAVA) {
-            BaseStoneSource baseStoneSource = context.chunkGenerator().getBaseStoneSource();
+        BlockState blockState2 = configuration.barrier().getState(random, blockPos);
+        if (!blockState2.isAir()) {
+            for (int y = 0; y < 16; y++) {
+                for (int z = 0; z < 16; z++) {
+                    for (int ab = 0; ab < 8; ab++) {
+                        boolean bl3 = !bls[(y * 16 + z) * 8 + ab]
+                            && (
+                                y < 15 && bls[((y + 1) * 16 + z) * 8 + ab]
+                                    || y > 0 && bls[((y - 1) * 16 + z) * 8 + ab]
+                                    || z < 15 && bls[(y * 16 + z + 1) * 8 + ab]
+                                    || z > 0 && bls[(y * 16 + (z - 1)) * 8 + ab]
+                                    || ab < 7 && bls[(y * 16 + z) * 8 + ab + 1]
+                                    || ab > 0 && bls[(y * 16 + z) * 8 + (ab - 1)]
+                            );
+                        if (bl3 && (ab < 4 || random.nextInt(2) != 0)) {
+                            BlockState blockState3 = worldGenLevel.getBlockState(blockPos.offset(y, ab, z));
+                            if (blockState3.getMaterial().isSolid() && !blockState3.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
+                                BlockPos blockPos3 = blockPos.offset(y, ab, z);
+                                worldGenLevel.setBlock(blockPos3, blockState2, 2);
+                                this.markAboveForPostProcessing(worldGenLevel, blockPos3);
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
+        if (blockState.getFluidState().is(FluidTags.WATER)) {
             for (int bb = 0; bb < 16; bb++) {
                 for (int cb = 0; cb < 16; cb++) {
-                    for (int db = 0; db < 8; db++) {
-                        boolean bl3 = !bls[(bb * 16 + cb) * 8 + db]
-                            && (
-                                bb < 15 && bls[((bb + 1) * 16 + cb) * 8 + db]
-                                    || bb > 0 && bls[((bb - 1) * 16 + cb) * 8 + db]
-                                    || cb < 15 && bls[(bb * 16 + cb + 1) * 8 + db]
-                                    || cb > 0 && bls[(bb * 16 + (cb - 1)) * 8 + db]
-                                    || db < 7 && bls[(bb * 16 + cb) * 8 + db + 1]
-                                    || db > 0 && bls[(bb * 16 + cb) * 8 + (db - 1)]
-                            );
-                        if (bl3 && (db < 4 || random.nextInt(2) != 0)) {
-                            BlockState blockState = worldGenLevel.getBlockState(blockPos.offset(bb, db, cb));
-                            if (blockState.getMaterial().isSolid() && !blockState.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
-                                BlockPos blockPos4 = blockPos.offset(bb, db, cb);
-                                worldGenLevel.setBlock(blockPos4, baseStoneSource.getBaseBlock(blockPos4), 2);
-                                this.markAboveForPostProcessing(worldGenLevel, blockPos4);
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (blockStateConfiguration.state.getMaterial() == Material.WATER) {
-            for (int eb = 0; eb < 16; eb++) {
-                for (int fb = 0; fb < 16; fb++) {
-                    int gb = 4;
-                    BlockPos blockPos5 = blockPos.offset(eb, 4, fb);
-                    if (worldGenLevel.getBiome(blockPos5).shouldFreeze(worldGenLevel, blockPos5, false)) {
-                        worldGenLevel.setBlock(blockPos5, Blocks.ICE.defaultBlockState(), 2);
+                    int db = 4;
+                    BlockPos blockPos4 = blockPos.offset(bb, 4, cb);
+                    if (worldGenLevel.getBiome(blockPos4).shouldFreeze(worldGenLevel, blockPos4, false)
+                        && this.canReplaceBlock(worldGenLevel.getBlockState(blockPos4))) {
+                        worldGenLevel.setBlock(blockPos4, Blocks.ICE.defaultBlockState(), 2);
                     }
                 }
             }
         }
 
         return true;
+    }
+
+    private boolean canReplaceBlock(BlockState blockState) {
+        return !blockState.is(BlockTags.FEATURES_CANNOT_REPLACE);
+    }
+
+    public record Configuration(BlockStateProvider fluid, BlockStateProvider barrier) implements FeatureConfiguration {
+        public static final Codec<LakeFeature.Configuration> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    BlockStateProvider.CODEC.fieldOf("fluid").forGetter(LakeFeature.Configuration::fluid),
+                    BlockStateProvider.CODEC.fieldOf("barrier").forGetter(LakeFeature.Configuration::barrier)
+                )
+                .apply(instance, LakeFeature.Configuration::new)
+        );
     }
 }
 

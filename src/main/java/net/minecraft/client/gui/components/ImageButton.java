@@ -95,13 +95,13 @@ public class ImageButton extends Button {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, this.resourceLocation);
         int i = this.yTexStart;
-        if (this.isHovered()) {
+        if (this.isHoveredOrFocused()) {
             i += this.yDiffTex;
         }
 
         RenderSystem.enableDepthTest();
         blit(poseStack, this.x, this.y, this.xTexStart, i, this.width, this.height, this.textureWidth, this.textureHeight);
-        if (this.isHovered()) {
+        if (this.isHovered) {
             this.renderToolTip(poseStack, mouseX, mouseY);
         }
     }

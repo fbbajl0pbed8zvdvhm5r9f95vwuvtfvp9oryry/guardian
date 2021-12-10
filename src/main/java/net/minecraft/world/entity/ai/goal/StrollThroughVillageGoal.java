@@ -21,7 +21,7 @@ public class StrollThroughVillageGoal extends Goal {
 
     public StrollThroughVillageGoal(PathfinderMob mob, int interval) {
         this.mob = mob;
-        this.interval = interval;
+        this.interval = reducedTickDelay(interval);
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 

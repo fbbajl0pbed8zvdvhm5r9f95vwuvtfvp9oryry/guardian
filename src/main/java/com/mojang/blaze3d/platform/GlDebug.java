@@ -132,7 +132,7 @@ public class GlDebug {
     }
 
     public static void enableDebugCallback(int debugVerbosity, boolean synchronous) {
-        RenderSystem.assertThread(RenderSystem::isInInitPhase);
+        RenderSystem.assertInInitPhase();
         if (debugVerbosity > 0) {
             GLCapabilities gLCapabilities = GL.getCapabilities();
             if (gLCapabilities.GL_KHR_debug) {

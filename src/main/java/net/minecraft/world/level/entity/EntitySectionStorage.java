@@ -12,7 +12,6 @@ import java.util.Objects;
 import java.util.Spliterators;
 import java.util.PrimitiveIterator.OfLong;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -33,7 +32,7 @@ public class EntitySectionStorage<T extends EntityAccess> {
         this.intialSectionVisibility = intialSectionVisibility;
     }
 
-    public void forEachAccessibleSection(AABB boundingBox, Consumer<EntitySection<T>> section) {
+    public void forEachAccessibleNonEmptySection(AABB boundingBox, Consumer<EntitySection<T>> consumer) {
         int i = SectionPos.posToSectionCoord(boundingBox.minX - 2.0);
         int j = SectionPos.posToSectionCoord(boundingBox.minY - 2.0);
         int k = SectionPos.posToSectionCoord(boundingBox.minZ - 2.0);
@@ -52,8 +51,8 @@ public class EntitySectionStorage<T extends EntityAccess> {
                 int t = SectionPos.z(r);
                 if (s >= j && s <= m && t >= k && t <= n) {
                     EntitySection<T> entitySection = this.sections.get(r);
-                    if (entitySection != null && entitySection.getStatus().isAccessible()) {
-                        section.accept(entitySection);
+                    if (entitySection != null && !entitySection.isEmpty() && entitySection.getStatus().isAccessible()) {
+                        consumer.accept(entitySection);
                     }
                 }
             }
@@ -108,16 +107,12 @@ public class EntitySectionStorage<T extends EntityAccess> {
         return longSet;
     }
 
-    private static <T extends EntityAccess> Predicate<T> createBoundingBoxCheck(AABB aABB) {
-        return entityAccess -> entityAccess.getBoundingBox().intersects(aABB);
-    }
-
     public void getEntities(AABB aABB, Consumer<T> consumer) {
-        this.forEachAccessibleSection(aABB, entitySection -> entitySection.getEntities(createBoundingBoxCheck(aABB), consumer));
+        this.forEachAccessibleNonEmptySection(aABB, entitySection -> entitySection.getEntities(aABB, consumer));
     }
 
     public <U extends T> void getEntities(EntityTypeTest<T, U> entityTypeTest, AABB aABB, Consumer<U> consumer) {
-        this.forEachAccessibleSection(aABB, entitySection -> entitySection.getEntities(entityTypeTest, createBoundingBoxCheck(aABB), consumer));
+        this.forEachAccessibleNonEmptySection(aABB, entitySection -> entitySection.getEntities(entityTypeTest, aABB, consumer));
     }
 
     public void remove(long l) {

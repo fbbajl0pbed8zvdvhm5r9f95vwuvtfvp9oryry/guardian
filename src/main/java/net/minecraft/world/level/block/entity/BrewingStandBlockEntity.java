@@ -210,12 +210,11 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
-        compound.putShort("BrewTime", (short)this.brewTime);
-        ContainerHelper.saveAllItems(compound, this.items);
-        compound.putByte("Fuel", (byte)this.fuel);
-        return compound;
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putShort("BrewTime", (short)this.brewTime);
+        ContainerHelper.saveAllItems(tag, this.items);
+        tag.putByte("Fuel", (byte)this.fuel);
     }
 
     /**

@@ -8,6 +8,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.RecordItem;
@@ -36,12 +37,9 @@ public class JukeboxBlock extends BaseEntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        CompoundTag compoundTag = stack.getOrCreateTag();
-        if (compoundTag.contains("BlockEntityTag")) {
-            CompoundTag compoundTag2 = compoundTag.getCompound("BlockEntityTag");
-            if (compoundTag2.contains("RecordItem")) {
-                level.setBlock(pos, state.setValue(HAS_RECORD, true), 2);
-            }
+        CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
+        if (compoundTag != null && compoundTag.contains("RecordItem")) {
+            level.setBlock(pos, state.setValue(HAS_RECORD, true), 2);
         }
     }
 

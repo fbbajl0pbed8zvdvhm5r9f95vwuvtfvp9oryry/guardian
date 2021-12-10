@@ -13,6 +13,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Column;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.LargeDripstoneConfiguration;
 import net.minecraft.world.phys.Vec3;
 
@@ -171,8 +172,11 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
 
                             BlockPos.MutableBlockPos mutableBlockPos = this.root.offset(i, 0, j).mutable();
                             boolean bl = false;
+                            int l = this.pointingUp
+                                ? level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, mutableBlockPos.getX(), mutableBlockPos.getZ())
+                                : Integer.MAX_VALUE;
 
-                            for (int l = 0; l < k; l++) {
+                            for (int m = 0; m < k && mutableBlockPos.getY() < l; m++) {
                                 BlockPos blockPos = windOffsetter.offset(mutableBlockPos);
                                 if (DripstoneUtils.isEmptyOrWaterOrLava(level, blockPos)) {
                                     bl = true;

@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableMap.Builder;
 import com.google.gson.JsonParseException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.UnboundedMapCodec;
@@ -16,7 +17,9 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.resources.RegistryLookupCodec;
 import net.minecraft.resources.RegistryReadOps;
+import net.minecraft.resources.RegistryResourceAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
@@ -26,8 +29,9 @@ import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.structures.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
-import net.minecraft.world.level.levelgen.surfacebuilders.ConfiguredSurfaceBuilder;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -35,7 +39,7 @@ import org.apache.logging.log4j.Logger;
  * The root level registry, essentially a registry of registries. It is also an access point, hence the name, for other dynamic registries.
  */
 public abstract class RegistryAccess {
-    private static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogManager.getLogger();
     /**
      * Metadata about all registries. Maps registry keys to a {@link RegistryData} object, which defines the codecs, and if applicable, codecs for synchronization of the registry's elements.
      */
@@ -43,13 +47,14 @@ public abstract class RegistryAccess {
         Builder<ResourceKey<? extends Registry<?>>, RegistryAccess.RegistryData<?>> builder = ImmutableMap.builder();
         put(builder, Registry.DIMENSION_TYPE_REGISTRY, DimensionType.DIRECT_CODEC, DimensionType.DIRECT_CODEC);
         put(builder, Registry.BIOME_REGISTRY, Biome.DIRECT_CODEC, Biome.NETWORK_CODEC);
-        put(builder, Registry.CONFIGURED_SURFACE_BUILDER_REGISTRY, ConfiguredSurfaceBuilder.DIRECT_CODEC);
         put(builder, Registry.CONFIGURED_CARVER_REGISTRY, ConfiguredWorldCarver.DIRECT_CODEC);
         put(builder, Registry.CONFIGURED_FEATURE_REGISTRY, ConfiguredFeature.DIRECT_CODEC);
+        put(builder, Registry.PLACED_FEATURE_REGISTRY, PlacedFeature.DIRECT_CODEC);
         put(builder, Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, ConfiguredStructureFeature.DIRECT_CODEC);
         put(builder, Registry.PROCESSOR_LIST_REGISTRY, StructureProcessorType.DIRECT_CODEC);
         put(builder, Registry.TEMPLATE_POOL_REGISTRY, StructureTemplatePool.DIRECT_CODEC);
         put(builder, Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, NoiseGeneratorSettings.DIRECT_CODEC);
+        put(builder, Registry.NOISE_REGISTRY, NormalNoise.NoiseParameters.DIRECT_CODEC);
         return builder.build();
     });
     /**
@@ -114,6 +119,10 @@ public abstract class RegistryAccess {
         builder.put(registryKey, new RegistryAccess.RegistryData<>(registryKey, elementCodec, networkCodec));
     }
 
+    public static Iterable<RegistryAccess.RegistryData<?>> knownRegistries() {
+        return REGISTRIES.values();
+    }
+
     /**
      * Creates a {@link RegistryHolder} containing the builtin vanilla registries.
      * The way it does so is a little convoluted.
@@ -127,13 +136,13 @@ public abstract class RegistryAccess {
      */
     public static RegistryAccess.RegistryHolder builtin() {
         RegistryAccess.RegistryHolder registryHolder = new RegistryAccess.RegistryHolder();
-        RegistryReadOps.ResourceAccess.MemoryMap memoryMap = new RegistryReadOps.ResourceAccess.MemoryMap();
+        RegistryResourceAccess.InMemoryStorage inMemoryStorage = new RegistryResourceAccess.InMemoryStorage();
 
         for (RegistryAccess.RegistryData<?> registryData : REGISTRIES.values()) {
-            addBuiltinElements(registryHolder, memoryMap, registryData);
+            addBuiltinElements(registryHolder, inMemoryStorage, registryData);
         }
 
-        RegistryReadOps.createAndLoad(JsonOps.INSTANCE, memoryMap, registryHolder);
+        RegistryReadOps.createAndLoad(JsonOps.INSTANCE, inMemoryStorage, registryHolder);
         return registryHolder;
     }
 
@@ -147,7 +156,7 @@ public abstract class RegistryAccess {
      * </ul>
      */
     private static <E> void addBuiltinElements(
-        RegistryAccess.RegistryHolder destinationRegistryHolder, RegistryReadOps.ResourceAccess.MemoryMap resourceAccess, RegistryAccess.RegistryData<E> data
+        RegistryAccess.RegistryHolder destinationRegistryHolder, RegistryResourceAccess.InMemoryStorage resourceAccess, RegistryAccess.RegistryData<E> data
     ) {
         ResourceKey<? extends Registry<E>> resourceKey = data.key();
         boolean bl = !resourceKey.equals(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY) && !resourceKey.equals(Registry.DIMENSION_TYPE_REGISTRY);
@@ -210,45 +219,7 @@ public abstract class RegistryAccess {
     /**
      * A small record representing metadata about a given registry.
      */
-    static final class RegistryData<E> {
-        private final ResourceKey<? extends Registry<E>> key;
-        private final Codec<E> codec;
-        @Nullable
-        private final Codec<E> networkCodec;
-
-        /**
-         * @param key The registry key of this registry.
-         * @param codec The codec used to serialize this registry's elements internally.
-         * @param networkCodec The codec used to serialize this registry's elements when sending them to the client. This being null implies that the contents of this registry are not synchronized to client.
-         */
-        public RegistryData(ResourceKey<? extends Registry<E>> key, Codec<E> codec, @Nullable Codec<E> networkCodec) {
-            this.key = key;
-            this.codec = codec;
-            this.networkCodec = networkCodec;
-        }
-
-        /**
-         * @return The registry key of the registry this metadata is describing.
-         */
-        public ResourceKey<? extends Registry<E>> key() {
-            return this.key;
-        }
-
-        /**
-         * @return The codec used to serialize this registry's elements internally.
-         */
-        public Codec<E> codec() {
-            return this.codec;
-        }
-
-        /**
-         * @return The codec used to serialize this registry's elements when sending them to the client. Returns {@code null} if this registry should not be synchronized with the client.
-         */
-        @Nullable
-        public Codec<E> networkCodec() {
-            return this.networkCodec;
-        }
-
+    public record RegistryData<E>(ResourceKey<? extends Registry<E>> key, Codec<E> codec, @Nullable Codec<E> networkCodec) {
         /**
          * @return {@code true} if this registry should be synchronized with the client.
          */
@@ -309,6 +280,23 @@ public abstract class RegistryAccess {
             this(RegistryAccess.REGISTRIES.keySet().stream().collect(Collectors.toMap(Function.identity(), RegistryAccess.RegistryHolder::createRegistry)));
         }
 
+        public static RegistryAccess readFromDisk(Dynamic<?> dynamic) {
+            return new RegistryAccess.RegistryHolder(
+                RegistryAccess.REGISTRIES
+                    .keySet()
+                    .stream()
+                    .collect(Collectors.toMap(Function.identity(), resourceKey -> parseRegistry((ResourceKey<? extends Registry<?>>)resourceKey, dynamic)))
+            );
+        }
+
+        private static <E> MappedRegistry<?> parseRegistry(ResourceKey<? extends Registry<?>> key, Dynamic<?> dynamic) {
+            return (MappedRegistry<?>)RegistryLookupCodec.create(key)
+                .codec()
+                .parse(dynamic)
+                .resultOrPartial(Util.prefix(key + " registry: ", RegistryAccess.LOGGER::error))
+                .orElseThrow(() -> new IllegalStateException("Failed to get " + key + " registry"));
+        }
+
         private RegistryHolder(Map<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> registries) {
             this.registries = registries;
         }
@@ -322,7 +310,7 @@ public abstract class RegistryAccess {
          */
         @Override
         public <E> Optional<WritableRegistry<E>> ownedRegistry(ResourceKey<? extends Registry<? extends E>> registryKey) {
-            return Optional.ofNullable(this.registries.get(registryKey)).map(registry -> (WritableRegistry<E>)registry);
+            return Optional.ofNullable(this.registries.get(registryKey)).map(mappedRegistry -> (WritableRegistry<E>)mappedRegistry);
         }
     }
 }

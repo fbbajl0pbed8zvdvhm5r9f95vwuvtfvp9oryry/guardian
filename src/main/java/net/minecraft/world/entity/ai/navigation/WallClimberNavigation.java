@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai.navigation;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -10,6 +11,7 @@ public class WallClimberNavigation extends GroundPathNavigation {
     /**
      * Current path navigation target
      */
+    @Nullable
     private BlockPos pathToPosition;
 
     public WallClimberNavigation(Mob mob, Level level) {

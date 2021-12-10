@@ -29,10 +29,9 @@ public class SculkSensorBlockEntity extends BlockEntity implements VibrationList
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) {
-        super.save(tag);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putInt("last_vibration_frequency", this.lastVibrationFrequency);
-        return tag;
     }
 
     public VibrationListener getListener() {

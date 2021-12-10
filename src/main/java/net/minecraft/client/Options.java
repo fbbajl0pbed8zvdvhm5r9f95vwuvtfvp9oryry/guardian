@@ -40,6 +40,7 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.HumanoidArm;
@@ -62,14 +63,19 @@ public class Options {
     public static final int RENDER_DISTANCE_EXTREME = 32;
     private static final Splitter OPTION_SPLITTER = Splitter.on(':').limit(2);
     private static final float DEFAULT_VOLUME = 1.0F;
+    public static final String DEFAULT_SOUND_DEVICE = "";
     public boolean darkMojangStudiosBackground;
+    public boolean hideLightningFlashes;
     public double sensitivity = 0.5;
     public int renderDistance;
+    public int simulationDistance;
+    private int serverRenderDistance = 0;
     public float entityDistanceScaling = 1.0F;
     public int framerateLimit = 120;
     public CloudStatus renderClouds = CloudStatus.FANCY;
     public GraphicsStatus graphicsMode = GraphicsStatus.FANCY;
     public AmbientOcclusionStatus ambientOcclusion = AmbientOcclusionStatus.MAX;
+    public PrioritizeChunkUpdates prioritizeChunkUpdates = PrioritizeChunkUpdates.NONE;
     public List<String> resourcePacks = Lists.newArrayList();
     public List<String> incompatibleResourcePacks = Lists.newArrayList();
     public ChatVisiblity chatVisibility = ChatVisiblity.FULL;
@@ -115,8 +121,8 @@ public class Options {
     public boolean invertYMouse;
     public boolean discreteMouseScroll;
     public boolean realmsNotifications = true;
+    public boolean allowServerListing = true;
     public boolean reducedDebugInfo;
-    public boolean snooperEnabled = true;
     public boolean showSubtitles;
     public boolean backgroundForChatOnly = true;
     public boolean touchscreen;
@@ -126,6 +132,7 @@ public class Options {
     public boolean toggleSprint;
     public boolean skipMultiplayerWarning;
     public boolean hideMatchedNames = true;
+    public boolean showAutosaveIndicator = true;
     public final KeyMapping keyUp = new KeyMapping("key.forward", 87, "key.categories.movement");
     public final KeyMapping keyLeft = new KeyMapping("key.left", 65, "key.categories.movement");
     public final KeyMapping keyDown = new KeyMapping("key.back", 83, "key.categories.movement");
@@ -210,6 +217,7 @@ public class Options {
     public ParticleStatus particles = ParticleStatus.ALL;
     public NarratorStatus narratorStatus = NarratorStatus.OFF;
     public String languageCode = "en_us";
+    public String soundDevice = "";
     public boolean syncWrites;
 
     public Options(Minecraft minecraft, File gameDirectory) {
@@ -217,11 +225,15 @@ public class Options {
         this.optionsFile = new File(gameDirectory, "options.txt");
         if (minecraft.is64Bit() && Runtime.getRuntime().maxMemory() >= 1000000000L) {
             Option.RENDER_DISTANCE.setMaxValue(32.0F);
+            Option.SIMULATION_DISTANCE.setMaxValue(32.0F);
         } else {
             Option.RENDER_DISTANCE.setMaxValue(16.0F);
+            Option.SIMULATION_DISTANCE.setMaxValue(16.0F);
         }
 
         this.renderDistance = minecraft.is64Bit() ? 12 : 8;
+        this.simulationDistance = minecraft.is64Bit() ? 12 : 8;
+        this.gamma = 0.5;
         this.syncWrites = Util.getPlatform() == Util.OS.WINDOWS;
         this.load();
     }
@@ -243,82 +255,93 @@ public class Options {
         this.save();
     }
 
-    private void processOptions(Options.FieldAccess fieldAccess) {
-        this.autoJump = fieldAccess.process("autoJump", this.autoJump);
-        this.autoSuggestions = fieldAccess.process("autoSuggestions", this.autoSuggestions);
-        this.chatColors = fieldAccess.process("chatColors", this.chatColors);
-        this.chatLinks = fieldAccess.process("chatLinks", this.chatLinks);
-        this.chatLinksPrompt = fieldAccess.process("chatLinksPrompt", this.chatLinksPrompt);
-        this.enableVsync = fieldAccess.process("enableVsync", this.enableVsync);
-        this.entityShadows = fieldAccess.process("entityShadows", this.entityShadows);
-        this.forceUnicodeFont = fieldAccess.process("forceUnicodeFont", this.forceUnicodeFont);
-        this.discreteMouseScroll = fieldAccess.process("discrete_mouse_scroll", this.discreteMouseScroll);
-        this.invertYMouse = fieldAccess.process("invertYMouse", this.invertYMouse);
-        this.realmsNotifications = fieldAccess.process("realmsNotifications", this.realmsNotifications);
-        this.reducedDebugInfo = fieldAccess.process("reducedDebugInfo", this.reducedDebugInfo);
-        this.snooperEnabled = fieldAccess.process("snooperEnabled", this.snooperEnabled);
-        this.showSubtitles = fieldAccess.process("showSubtitles", this.showSubtitles);
-        this.touchscreen = fieldAccess.process("touchscreen", this.touchscreen);
-        this.fullscreen = fieldAccess.process("fullscreen", this.fullscreen);
-        this.bobView = fieldAccess.process("bobView", this.bobView);
-        this.toggleCrouch = fieldAccess.process("toggleCrouch", this.toggleCrouch);
-        this.toggleSprint = fieldAccess.process("toggleSprint", this.toggleSprint);
-        this.darkMojangStudiosBackground = fieldAccess.process("darkMojangStudiosBackground", this.darkMojangStudiosBackground);
-        this.sensitivity = fieldAccess.process("mouseSensitivity", this.sensitivity);
-        this.fov = fieldAccess.process("fov", (this.fov - 70.0) / 40.0) * 40.0 + 70.0;
-        this.screenEffectScale = fieldAccess.process("screenEffectScale", this.screenEffectScale);
-        this.fovEffectScale = fieldAccess.process("fovEffectScale", this.fovEffectScale);
-        this.gamma = fieldAccess.process("gamma", this.gamma);
-        this.renderDistance = fieldAccess.process("renderDistance", this.renderDistance);
-        this.entityDistanceScaling = fieldAccess.process("entityDistanceScaling", this.entityDistanceScaling);
-        this.guiScale = fieldAccess.process("guiScale", this.guiScale);
-        this.particles = fieldAccess.process("particles", this.particles, ParticleStatus::byId, ParticleStatus::getId);
-        this.framerateLimit = fieldAccess.process("maxFps", this.framerateLimit);
-        this.difficulty = fieldAccess.process("difficulty", this.difficulty, Difficulty::byId, Difficulty::getId);
-        this.graphicsMode = fieldAccess.process("graphicsMode", this.graphicsMode, GraphicsStatus::byId, GraphicsStatus::getId);
-        this.ambientOcclusion = fieldAccess.process(
+    private void processOptions(Options.FieldAccess accessor) {
+        this.autoJump = accessor.process("autoJump", this.autoJump);
+        this.autoSuggestions = accessor.process("autoSuggestions", this.autoSuggestions);
+        this.chatColors = accessor.process("chatColors", this.chatColors);
+        this.chatLinks = accessor.process("chatLinks", this.chatLinks);
+        this.chatLinksPrompt = accessor.process("chatLinksPrompt", this.chatLinksPrompt);
+        this.enableVsync = accessor.process("enableVsync", this.enableVsync);
+        this.entityShadows = accessor.process("entityShadows", this.entityShadows);
+        this.forceUnicodeFont = accessor.process("forceUnicodeFont", this.forceUnicodeFont);
+        this.discreteMouseScroll = accessor.process("discrete_mouse_scroll", this.discreteMouseScroll);
+        this.invertYMouse = accessor.process("invertYMouse", this.invertYMouse);
+        this.realmsNotifications = accessor.process("realmsNotifications", this.realmsNotifications);
+        this.reducedDebugInfo = accessor.process("reducedDebugInfo", this.reducedDebugInfo);
+        this.showSubtitles = accessor.process("showSubtitles", this.showSubtitles);
+        this.touchscreen = accessor.process("touchscreen", this.touchscreen);
+        this.fullscreen = accessor.process("fullscreen", this.fullscreen);
+        this.bobView = accessor.process("bobView", this.bobView);
+        this.toggleCrouch = accessor.process("toggleCrouch", this.toggleCrouch);
+        this.toggleSprint = accessor.process("toggleSprint", this.toggleSprint);
+        this.darkMojangStudiosBackground = accessor.process("darkMojangStudiosBackground", this.darkMojangStudiosBackground);
+        this.hideLightningFlashes = accessor.process("hideLightningFlashes", this.hideLightningFlashes);
+        this.sensitivity = accessor.process("mouseSensitivity", this.sensitivity);
+        this.fov = accessor.process("fov", (this.fov - 70.0) / 40.0) * 40.0 + 70.0;
+        this.screenEffectScale = accessor.process("screenEffectScale", this.screenEffectScale);
+        this.fovEffectScale = accessor.process("fovEffectScale", this.fovEffectScale);
+        this.gamma = accessor.process("gamma", this.gamma);
+        this.renderDistance = (int)Mth.clamp(
+            accessor.process("renderDistance", this.renderDistance), Option.RENDER_DISTANCE.getMinValue(), Option.RENDER_DISTANCE.getMaxValue()
+        );
+        this.simulationDistance = (int)Mth.clamp(
+            accessor.process("simulationDistance", this.simulationDistance), Option.SIMULATION_DISTANCE.getMinValue(), Option.SIMULATION_DISTANCE.getMaxValue()
+        );
+        this.entityDistanceScaling = accessor.process("entityDistanceScaling", this.entityDistanceScaling);
+        this.guiScale = accessor.process("guiScale", this.guiScale);
+        this.particles = accessor.process("particles", this.particles, ParticleStatus::byId, ParticleStatus::getId);
+        this.framerateLimit = accessor.process("maxFps", this.framerateLimit);
+        this.difficulty = accessor.process("difficulty", this.difficulty, Difficulty::byId, Difficulty::getId);
+        this.graphicsMode = accessor.process("graphicsMode", this.graphicsMode, GraphicsStatus::byId, GraphicsStatus::getId);
+        this.ambientOcclusion = accessor.process(
             "ao", this.ambientOcclusion, Options::readAmbientOcclusion, ambientOcclusionStatus -> Integer.toString(ambientOcclusionStatus.getId())
         );
-        this.biomeBlendRadius = fieldAccess.process("biomeBlendRadius", this.biomeBlendRadius);
-        this.renderClouds = fieldAccess.process("renderClouds", this.renderClouds, Options::readCloudStatus, Options::writeCloudStatus);
-        this.resourcePacks = fieldAccess.process("resourcePacks", this.resourcePacks, Options::readPackList, GSON::toJson);
-        this.incompatibleResourcePacks = fieldAccess.process("incompatibleResourcePacks", this.incompatibleResourcePacks, Options::readPackList, GSON::toJson);
-        this.lastMpIp = fieldAccess.process("lastServer", this.lastMpIp);
-        this.languageCode = fieldAccess.process("lang", this.languageCode);
-        this.chatVisibility = fieldAccess.process("chatVisibility", this.chatVisibility, ChatVisiblity::byId, ChatVisiblity::getId);
-        this.chatOpacity = fieldAccess.process("chatOpacity", this.chatOpacity);
-        this.chatLineSpacing = fieldAccess.process("chatLineSpacing", this.chatLineSpacing);
-        this.textBackgroundOpacity = fieldAccess.process("textBackgroundOpacity", this.textBackgroundOpacity);
-        this.backgroundForChatOnly = fieldAccess.process("backgroundForChatOnly", this.backgroundForChatOnly);
-        this.hideServerAddress = fieldAccess.process("hideServerAddress", this.hideServerAddress);
-        this.advancedItemTooltips = fieldAccess.process("advancedItemTooltips", this.advancedItemTooltips);
-        this.pauseOnLostFocus = fieldAccess.process("pauseOnLostFocus", this.pauseOnLostFocus);
-        this.overrideWidth = fieldAccess.process("overrideWidth", this.overrideWidth);
-        this.overrideHeight = fieldAccess.process("overrideHeight", this.overrideHeight);
-        this.heldItemTooltips = fieldAccess.process("heldItemTooltips", this.heldItemTooltips);
-        this.chatHeightFocused = fieldAccess.process("chatHeightFocused", this.chatHeightFocused);
-        this.chatDelay = fieldAccess.process("chatDelay", this.chatDelay);
-        this.chatHeightUnfocused = fieldAccess.process("chatHeightUnfocused", this.chatHeightUnfocused);
-        this.chatScale = fieldAccess.process("chatScale", this.chatScale);
-        this.chatWidth = fieldAccess.process("chatWidth", this.chatWidth);
-        this.mipmapLevels = fieldAccess.process("mipmapLevels", this.mipmapLevels);
-        this.useNativeTransport = fieldAccess.process("useNativeTransport", this.useNativeTransport);
-        this.mainHand = fieldAccess.process("mainHand", this.mainHand, Options::readMainHand, Options::writeMainHand);
-        this.attackIndicator = fieldAccess.process("attackIndicator", this.attackIndicator, AttackIndicatorStatus::byId, AttackIndicatorStatus::getId);
-        this.narratorStatus = fieldAccess.process("narrator", this.narratorStatus, NarratorStatus::byId, NarratorStatus::getId);
-        this.tutorialStep = fieldAccess.process("tutorialStep", this.tutorialStep, TutorialSteps::getByName, TutorialSteps::getName);
-        this.mouseWheelSensitivity = fieldAccess.process("mouseWheelSensitivity", this.mouseWheelSensitivity);
-        this.rawMouseInput = fieldAccess.process("rawMouseInput", this.rawMouseInput);
-        this.glDebugVerbosity = fieldAccess.process("glDebugVerbosity", this.glDebugVerbosity);
-        this.skipMultiplayerWarning = fieldAccess.process("skipMultiplayerWarning", this.skipMultiplayerWarning);
-        this.hideMatchedNames = fieldAccess.process("hideMatchedNames", this.hideMatchedNames);
-        this.joinedFirstServer = fieldAccess.process("joinedFirstServer", this.joinedFirstServer);
-        this.hideBundleTutorial = fieldAccess.process("hideBundleTutorial", this.hideBundleTutorial);
-        this.syncWrites = fieldAccess.process("syncChunkWrites", this.syncWrites);
+        this.prioritizeChunkUpdates = accessor.process(
+            "prioritizeChunkUpdates", this.prioritizeChunkUpdates, PrioritizeChunkUpdates::byId, PrioritizeChunkUpdates::getId
+        );
+        this.biomeBlendRadius = accessor.process("biomeBlendRadius", this.biomeBlendRadius);
+        this.renderClouds = accessor.process("renderClouds", this.renderClouds, Options::readCloudStatus, Options::writeCloudStatus);
+        this.resourcePacks = accessor.process("resourcePacks", this.resourcePacks, Options::readPackList, GSON::toJson);
+        this.incompatibleResourcePacks = accessor.process("incompatibleResourcePacks", this.incompatibleResourcePacks, Options::readPackList, GSON::toJson);
+        this.lastMpIp = accessor.process("lastServer", this.lastMpIp);
+        this.languageCode = accessor.process("lang", this.languageCode);
+        this.soundDevice = accessor.process("soundDevice", this.soundDevice);
+        this.chatVisibility = accessor.process("chatVisibility", this.chatVisibility, ChatVisiblity::byId, ChatVisiblity::getId);
+        this.chatOpacity = accessor.process("chatOpacity", this.chatOpacity);
+        this.chatLineSpacing = accessor.process("chatLineSpacing", this.chatLineSpacing);
+        this.textBackgroundOpacity = accessor.process("textBackgroundOpacity", this.textBackgroundOpacity);
+        this.backgroundForChatOnly = accessor.process("backgroundForChatOnly", this.backgroundForChatOnly);
+        this.hideServerAddress = accessor.process("hideServerAddress", this.hideServerAddress);
+        this.advancedItemTooltips = accessor.process("advancedItemTooltips", this.advancedItemTooltips);
+        this.pauseOnLostFocus = accessor.process("pauseOnLostFocus", this.pauseOnLostFocus);
+        this.overrideWidth = accessor.process("overrideWidth", this.overrideWidth);
+        this.overrideHeight = accessor.process("overrideHeight", this.overrideHeight);
+        this.heldItemTooltips = accessor.process("heldItemTooltips", this.heldItemTooltips);
+        this.chatHeightFocused = accessor.process("chatHeightFocused", this.chatHeightFocused);
+        this.chatDelay = accessor.process("chatDelay", this.chatDelay);
+        this.chatHeightUnfocused = accessor.process("chatHeightUnfocused", this.chatHeightUnfocused);
+        this.chatScale = accessor.process("chatScale", this.chatScale);
+        this.chatWidth = accessor.process("chatWidth", this.chatWidth);
+        this.mipmapLevels = accessor.process("mipmapLevels", this.mipmapLevels);
+        this.useNativeTransport = accessor.process("useNativeTransport", this.useNativeTransport);
+        this.mainHand = accessor.process("mainHand", this.mainHand, Options::readMainHand, Options::writeMainHand);
+        this.attackIndicator = accessor.process("attackIndicator", this.attackIndicator, AttackIndicatorStatus::byId, AttackIndicatorStatus::getId);
+        this.narratorStatus = accessor.process("narrator", this.narratorStatus, NarratorStatus::byId, NarratorStatus::getId);
+        this.tutorialStep = accessor.process("tutorialStep", this.tutorialStep, TutorialSteps::getByName, TutorialSteps::getName);
+        this.mouseWheelSensitivity = accessor.process("mouseWheelSensitivity", this.mouseWheelSensitivity);
+        this.rawMouseInput = accessor.process("rawMouseInput", this.rawMouseInput);
+        this.glDebugVerbosity = accessor.process("glDebugVerbosity", this.glDebugVerbosity);
+        this.skipMultiplayerWarning = accessor.process("skipMultiplayerWarning", this.skipMultiplayerWarning);
+        this.hideMatchedNames = accessor.process("hideMatchedNames", this.hideMatchedNames);
+        this.joinedFirstServer = accessor.process("joinedFirstServer", this.joinedFirstServer);
+        this.hideBundleTutorial = accessor.process("hideBundleTutorial", this.hideBundleTutorial);
+        this.syncWrites = accessor.process("syncChunkWrites", this.syncWrites);
+        this.showAutosaveIndicator = accessor.process("showAutosaveIndicator", this.showAutosaveIndicator);
+        this.allowServerListing = accessor.process("allowServerListing", this.allowServerListing);
 
         for (KeyMapping keyMapping : this.keyMappings) {
             String string = keyMapping.saveString();
-            String string2 = fieldAccess.process("key_" + keyMapping.getName(), string);
+            String string2 = accessor.process("key_" + keyMapping.getName(), string);
             if (!string.equals(string2)) {
                 keyMapping.setKey(InputConstants.getKey(string2));
             }
@@ -326,14 +349,12 @@ public class Options {
 
         for (SoundSource soundSource : SoundSource.values()) {
             this.sourceVolumes
-                .computeFloat(
-                    soundSource, (soundSourcex, float_) -> fieldAccess.process("soundCategory_" + soundSourcex.getName(), float_ != null ? float_ : 1.0F)
-                );
+                .computeFloat(soundSource, (source, volume) -> accessor.process("soundCategory_" + source.getName(), volume != null ? volume : 1.0F));
         }
 
         for (PlayerModelPart playerModelPart : PlayerModelPart.values()) {
             boolean bl = this.modelParts.contains(playerModelPart);
-            boolean bl2 = fieldAccess.process("modelPart_" + playerModelPart.getId(), bl);
+            boolean bl2 = accessor.process("modelPart_" + playerModelPart.getId(), bl);
             if (bl2 != bl) {
                 this.setModelPart(playerModelPart, bl2);
             }
@@ -374,18 +395,18 @@ public class Options {
 
             this.processOptions(new Options.FieldAccess() {
                 @Nullable
-                private String getValueOrNull(String string) {
-                    return compoundTag2.contains(string) ? compoundTag2.getString(string) : null;
+                private String getValueOrNull(String key) {
+                    return compoundTag2.contains(key) ? compoundTag2.getString(key) : null;
                 }
 
                 @Override
-                public int process(String prefix, int value) {
-                    String string = this.getValueOrNull(prefix);
+                public int process(String name, int value) {
+                    String string = this.getValueOrNull(name);
                     if (string != null) {
                         try {
                             return Integer.parseInt(string);
                         } catch (NumberFormatException numberFormatException) {
-                            Options.LOGGER.warn("Invalid integer value for option {} = {}", prefix, string, numberFormatException);
+                            Options.LOGGER.warn("Invalid integer value for option {} = {}", name, string, numberFormatException);
                         }
                     }
 
@@ -393,19 +414,19 @@ public class Options {
                 }
 
                 @Override
-                public boolean process(String prefix, boolean value) {
-                    String string = this.getValueOrNull(prefix);
+                public boolean process(String name, boolean value) {
+                    String string = this.getValueOrNull(name);
                     return string != null ? Options.isTrue(string) : value;
                 }
 
                 @Override
-                public String process(String prefix, String value) {
-                    return MoreObjects.firstNonNull(this.getValueOrNull(prefix), value);
+                public String process(String name, String value) {
+                    return MoreObjects.firstNonNull(this.getValueOrNull(name), value);
                 }
 
                 @Override
-                public double process(String prefix, double value) {
-                    String string = this.getValueOrNull(prefix);
+                public double process(String name, double value) {
+                    String string = this.getValueOrNull(name);
                     if (string == null) {
                         return value;
                     }
@@ -421,14 +442,14 @@ public class Options {
                     try {
                         return Double.parseDouble(string);
                     } catch (NumberFormatException numberFormatException) {
-                        Options.LOGGER.warn("Invalid floating point value for option {} = {}", prefix, string, numberFormatException);
+                        Options.LOGGER.warn("Invalid floating point value for option {} = {}", name, string, numberFormatException);
                         return value;
                     }
                 }
 
                 @Override
-                public float process(String prefix, float value) {
-                    String string = this.getValueOrNull(prefix);
+                public float process(String name, float value) {
+                    String string = this.getValueOrNull(name);
                     if (string == null) {
                         return value;
                     }
@@ -444,29 +465,29 @@ public class Options {
                     try {
                         return Float.parseFloat(string);
                     } catch (NumberFormatException numberFormatException) {
-                        Options.LOGGER.warn("Invalid floating point value for option {} = {}", prefix, string, numberFormatException);
+                        Options.LOGGER.warn("Invalid floating point value for option {} = {}", name, string, numberFormatException);
                         return value;
                     }
                 }
 
                 @Override
-                public <T> T process(String prefix, T object, Function<String, T> function, Function<T, String> function2) {
-                    String string = this.getValueOrNull(prefix);
-                    return string == null ? object : function.apply(string);
+                public <T> T process(String name, T value, Function<String, T> stringValuefier, Function<T, String> valueStringifier) {
+                    String string = this.getValueOrNull(name);
+                    return string == null ? value : stringValuefier.apply(string);
                 }
 
                 @Override
-                public <T> T process(String prefix, T object, IntFunction<T> intFunction, ToIntFunction<T> toIntFunction) {
-                    String string = this.getValueOrNull(prefix);
+                public <T> T process(String name, T value, IntFunction<T> intValuefier, ToIntFunction<T> valueIntifier) {
+                    String string = this.getValueOrNull(name);
                     if (string != null) {
                         try {
-                            return intFunction.apply(Integer.parseInt(string));
+                            return intValuefier.apply(Integer.parseInt(string));
                         } catch (Exception exception) {
-                            Options.LOGGER.warn("Invalid integer value for option {} = {}", prefix, string, exception);
+                            Options.LOGGER.warn("Invalid integer value for option {} = {}", name, string, exception);
                         }
                     }
 
-                    return object;
+                    return value;
                 }
             });
             if (compoundTag2.contains("fullscreenResolution")) {
@@ -509,58 +530,58 @@ public class Options {
         try (final PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.optionsFile), StandardCharsets.UTF_8))) {
             printWriter.println("version:" + SharedConstants.getCurrentVersion().getWorldVersion());
             this.processOptions(new Options.FieldAccess() {
-                public void writePrefix(String prefix) {
-                    printWriter.print(prefix);
+                public void writePrefix(String name) {
+                    printWriter.print(name);
                     printWriter.print(':');
                 }
 
                 @Override
-                public int process(String prefix, int value) {
-                    this.writePrefix(prefix);
+                public int process(String name, int value) {
+                    this.writePrefix(name);
                     printWriter.println(value);
                     return value;
                 }
 
                 @Override
-                public boolean process(String prefix, boolean value) {
-                    this.writePrefix(prefix);
+                public boolean process(String name, boolean value) {
+                    this.writePrefix(name);
                     printWriter.println(value);
                     return value;
                 }
 
                 @Override
-                public String process(String prefix, String value) {
-                    this.writePrefix(prefix);
+                public String process(String name, String value) {
+                    this.writePrefix(name);
                     printWriter.println(value);
                     return value;
                 }
 
                 @Override
-                public double process(String prefix, double value) {
-                    this.writePrefix(prefix);
+                public double process(String name, double value) {
+                    this.writePrefix(name);
                     printWriter.println(value);
                     return value;
                 }
 
                 @Override
-                public float process(String prefix, float value) {
-                    this.writePrefix(prefix);
+                public float process(String name, float value) {
+                    this.writePrefix(name);
                     printWriter.println(value);
                     return value;
                 }
 
                 @Override
-                public <T> T process(String prefix, T object, Function<String, T> function, Function<T, String> function2) {
-                    this.writePrefix(prefix);
-                    printWriter.println(function2.apply(object));
-                    return object;
+                public <T> T process(String name, T value, Function<String, T> stringValuefier, Function<T, String> valueStringifier) {
+                    this.writePrefix(name);
+                    printWriter.println(valueStringifier.apply(value));
+                    return value;
                 }
 
                 @Override
-                public <T> T process(String prefix, T object, IntFunction<T> intFunction, ToIntFunction<T> toIntFunction) {
-                    this.writePrefix(prefix);
-                    printWriter.println(toIntFunction.applyAsInt(object));
-                    return object;
+                public <T> T process(String name, T value, IntFunction<T> intValuefier, ToIntFunction<T> valueIntifier) {
+                    this.writePrefix(name);
+                    printWriter.println(valueIntifier.applyAsInt(value));
+                    return value;
                 }
             });
             if (this.minecraft.getWindow().getPreferredFullscreenVideoMode().isPresent()) {
@@ -598,7 +619,14 @@ public class Options {
                 .connection
                 .send(
                     new ServerboundClientInformationPacket(
-                        this.languageCode, this.renderDistance, this.chatVisibility, this.chatColors, i, this.mainHand, this.minecraft.isTextFilteringEnabled()
+                        this.languageCode,
+                        this.renderDistance,
+                        this.chatVisibility,
+                        this.chatColors,
+                        i,
+                        this.mainHand,
+                        this.minecraft.isTextFilteringEnabled(),
+                        this.allowServerListing
                     )
                 );
         }
@@ -622,7 +650,7 @@ public class Options {
     }
 
     public CloudStatus getCloudsType() {
-        return this.renderDistance >= 4 ? this.renderClouds : CloudStatus.OFF;
+        return this.getEffectiveRenderDistance() >= 4 ? this.renderClouds : CloudStatus.OFF;
     }
 
     /**
@@ -668,13 +696,13 @@ public class Options {
         this.cameraType = pointOfView;
     }
 
-    private static List<String> readPackList(String string) {
-        List<String> list = GsonHelper.fromJson(GSON, string, RESOURCE_PACK_TYPE);
+    private static List<String> readPackList(String compressedPackList) {
+        List<String> list = GsonHelper.fromJson(GSON, compressedPackList, RESOURCE_PACK_TYPE);
         return list != null ? list : Lists.newArrayList();
     }
 
-    private static CloudStatus readCloudStatus(String string) {
-        switch (string) {
+    private static CloudStatus readCloudStatus(String status) {
+        switch (status) {
             case "true":
                 return CloudStatus.FANCY;
             case "fast":
@@ -685,8 +713,8 @@ public class Options {
         }
     }
 
-    private static String writeCloudStatus(CloudStatus cloudStatus) {
-        switch (cloudStatus) {
+    private static String writeCloudStatus(CloudStatus status) {
+        switch (status) {
             case FANCY:
                 return "true";
             case FAST:
@@ -697,20 +725,20 @@ public class Options {
         }
     }
 
-    private static AmbientOcclusionStatus readAmbientOcclusion(String string) {
-        if (isTrue(string)) {
+    private static AmbientOcclusionStatus readAmbientOcclusion(String status) {
+        if (isTrue(status)) {
             return AmbientOcclusionStatus.MAX;
         } else {
-            return isFalse(string) ? AmbientOcclusionStatus.OFF : AmbientOcclusionStatus.byId(Integer.parseInt(string));
+            return isFalse(status) ? AmbientOcclusionStatus.OFF : AmbientOcclusionStatus.byId(Integer.parseInt(status));
         }
     }
 
-    private static HumanoidArm readMainHand(String hand) {
-        return "left".equals(hand) ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+    private static HumanoidArm readMainHand(String arm) {
+        return "left".equals(arm) ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
     }
 
-    private static String writeMainHand(HumanoidArm humanoidArm) {
-        return humanoidArm == HumanoidArm.LEFT ? "left" : "right";
+    private static String writeMainHand(HumanoidArm arm) {
+        return arm == HumanoidArm.LEFT ? "left" : "right";
     }
 
     public File getFile() {
@@ -727,6 +755,7 @@ public class Options {
             .add(Pair.of("forceUnicodeFont", String.valueOf(this.forceUnicodeFont)))
             .add(Pair.of("fov", String.valueOf(this.fov)))
             .add(Pair.of("fovEffectScale", String.valueOf(this.fovEffectScale)))
+            .add(Pair.of("prioritizeChunkUpdates", String.valueOf(this.prioritizeChunkUpdates)))
             .add(Pair.of("fullscreen", String.valueOf(this.fullscreen)))
             .add(Pair.of("fullscreenResolution", String.valueOf(this.fullscreenVideoModeString)))
             .add(Pair.of("gamma", String.valueOf(this.gamma)))
@@ -742,29 +771,39 @@ public class Options {
             .add(Pair.of("reducedDebugInfo", String.valueOf(this.reducedDebugInfo)))
             .add(Pair.of("renderClouds", String.valueOf(this.renderClouds)))
             .add(Pair.of("renderDistance", String.valueOf(this.renderDistance)))
+            .add(Pair.of("simulationDistance", String.valueOf(this.simulationDistance)))
             .add(Pair.of("resourcePacks", String.valueOf(this.resourcePacks)))
             .add(Pair.of("screenEffectScale", String.valueOf(this.screenEffectScale)))
             .add(Pair.of("syncChunkWrites", String.valueOf(this.syncWrites)))
             .add(Pair.of("useNativeTransport", String.valueOf(this.useNativeTransport)))
+            .add(Pair.of("soundDevice", String.valueOf(this.soundDevice)))
             .build();
-        return immutableList.stream().map(pair -> pair.getFirst() + ": " + pair.getSecond()).collect(Collectors.joining(System.lineSeparator()));
+        return immutableList.stream().map(entry -> entry.getFirst() + ": " + entry.getSecond()).collect(Collectors.joining(System.lineSeparator()));
+    }
+
+    public void setServerRenderDistance(int serverRenderDistance) {
+        this.serverRenderDistance = serverRenderDistance;
+    }
+
+    public int getEffectiveRenderDistance() {
+        return this.serverRenderDistance > 0 ? Math.min(this.renderDistance, this.serverRenderDistance) : this.renderDistance;
     }
 
     @Environment(EnvType.CLIENT)
     interface FieldAccess {
-        int process(String prefix, int value);
+        int process(String name, int value);
 
-        boolean process(String prefix, boolean value);
+        boolean process(String name, boolean value);
 
-        String process(String prefix, String value);
+        String process(String name, String value);
 
-        double process(String prefix, double value);
+        double process(String name, double value);
 
-        float process(String prefix, float value);
+        float process(String name, float value);
 
-        <T> T process(String prefix, T object, Function<String, T> function, Function<T, String> function2);
+        <T> T process(String name, T value, Function<String, T> stringValuefier, Function<T, String> valueStringifier);
 
-        <T> T process(String prefix, T object, IntFunction<T> intFunction, ToIntFunction<T> toIntFunction);
+        <T> T process(String name, T value, IntFunction<T> intValuefier, ToIntFunction<T> valueIntifier);
     }
 }
 

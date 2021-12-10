@@ -59,7 +59,7 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
         BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
     ) {
         if (state.getValue(WATERLOGGED)) {
-            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
@@ -89,7 +89,7 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     public void onLightningStrike(BlockState state, Level level, BlockPos pos) {
         level.setBlock(pos, state.setValue(POWERED, true), 3);
         this.updateNeighbours(state, level, pos);
-        level.getBlockTicks().scheduleTick(pos, this, 8);
+        level.scheduleTick(pos, this, 8);
         level.levelEvent(3002, pos, state.getValue(FACING).getAxis().ordinal());
     }
 

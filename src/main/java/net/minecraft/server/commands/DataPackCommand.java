@@ -35,8 +35,7 @@ public class DataPackCommand {
         PackRepository packRepository = commandContext.getSource().getServer().getPackRepository();
         Collection<String> collection = packRepository.getSelectedIds();
         return SharedSuggestionProvider.suggest(
-            packRepository.getAvailableIds().stream().filter(string -> !collection.contains(string)).map(StringArgumentType::escapeIfRequired),
-            suggestionsBuilder
+            packRepository.getAvailableIds().stream().filter(id -> !collection.contains(id)).map(StringArgumentType::escapeIfRequired), suggestionsBuilder
         );
     };
 

@@ -36,7 +36,7 @@ public class CoralBlock extends Block {
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (!this.scanForWater(level, currentPos)) {
-            level.getBlockTicks().scheduleTick(currentPos, this, 60 + level.getRandom().nextInt(40));
+            level.scheduleTick(currentPos, this, 60 + level.getRandom().nextInt(40));
         }
 
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
@@ -57,7 +57,7 @@ public class CoralBlock extends Block {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         if (!this.scanForWater(context.getLevel(), context.getClickedPos())) {
-            context.getLevel().getBlockTicks().scheduleTick(context.getClickedPos(), this, 60 + context.getLevel().getRandom().nextInt(40));
+            context.getLevel().scheduleTick(context.getClickedPos(), this, 60 + context.getLevel().getRandom().nextInt(40));
         }
 
         return this.defaultBlockState();

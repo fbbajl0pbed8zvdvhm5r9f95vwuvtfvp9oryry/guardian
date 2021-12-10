@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -20,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -51,14 +51,14 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     }
 
     public TemplateStructurePiece(
-        StructurePieceType type, CompoundTag tag, ServerLevel level, Function<ResourceLocation, StructurePlaceSettings> placeSettingsFactory
+        StructurePieceType type, CompoundTag tag, StructureManager structureManager, Function<ResourceLocation, StructurePlaceSettings> placeSettingsFactory
     ) {
         super(type, tag);
         this.setOrientation(Direction.NORTH);
         this.templateName = tag.getString("Template");
         this.templatePosition = new BlockPos(tag.getInt("TPX"), tag.getInt("TPY"), tag.getInt("TPZ"));
         ResourceLocation resourceLocation = this.makeTemplateLocation();
-        this.template = level.getStructureManager().getOrCreate(resourceLocation);
+        this.template = structureManager.getOrCreate(resourceLocation);
         this.placeSettings = placeSettingsFactory.apply(resourceLocation);
         this.boundingBox = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
     }
@@ -68,7 +68,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     }
 
     @Override
-    protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         tag.putInt("TPX", this.templatePosition.getX());
         tag.putInt("TPY", this.templatePosition.getY());
         tag.putInt("TPZ", this.templatePosition.getZ());
@@ -76,10 +76,10 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     }
 
     @Override
-    public boolean postProcess(
+    public void postProcess(
         WorldGenLevel level,
-        StructureFeatureManager structureManager,
-        ChunkGenerator generator,
+        StructureFeatureManager structureFeatureManager,
+        ChunkGenerator chunkGenerator,
         Random random,
         BoundingBox box,
         ChunkPos chunkPos,
@@ -121,12 +121,11 @@ public abstract class TemplateStructurePiece extends StructurePiece {
                 }
             }
         }
-
-        return true;
     }
 
     protected abstract void handleDataMarker(String marker, BlockPos pos, ServerLevelAccessor level, Random random, BoundingBox box);
 
+    @Deprecated
     @Override
     public void move(int x, int y, int z) {
         super.move(x, y, z);

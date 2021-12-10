@@ -8,9 +8,9 @@ public class PlayerListComponent extends JList<String> {
     private final MinecraftServer server;
     private int tickCount;
 
-    public PlayerListComponent(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
-        minecraftServer.addTickable(this::tick);
+    public PlayerListComponent(MinecraftServer server) {
+        this.server = server;
+        server.addTickable(this::tick);
     }
 
     public void tick() {

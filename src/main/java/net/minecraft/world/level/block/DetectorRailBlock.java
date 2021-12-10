@@ -107,7 +107,7 @@ public class DetectorRailBlock extends BaseRailBlock {
             }
 
             if (bl2) {
-                level.getBlockTicks().scheduleTick(pos, this, 20);
+                level.scheduleTick(pos, this, 20);
             }
 
             level.updateNeighbourForOutputSignal(pos, this);

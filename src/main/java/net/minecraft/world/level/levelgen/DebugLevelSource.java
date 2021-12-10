@@ -16,14 +16,17 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.blending.Blender;
 
 public class DebugLevelSource extends ChunkGenerator {
     public static final Codec<DebugLevelSource> CODEC = RegistryLookupCodec.create(Registry.BIOME_REGISTRY)
@@ -64,37 +67,30 @@ public class DebugLevelSource extends ChunkGenerator {
         return this;
     }
 
-    /**
-     * Generate the SURFACE part of a chunk
-     */
     @Override
-    public void buildSurfaceAndBedrock(WorldGenRegion level, ChunkAccess chunk) {
+    public void buildSurface(WorldGenRegion level, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
     }
 
     @Override
-    public void applyCarvers(long seed, BiomeManager biomeManager, ChunkAccess chunk, GenerationStep.Carving step) {
-    }
-
-    @Override
-    public void applyBiomeDecoration(WorldGenRegion level, StructureFeatureManager structureFeatureManager) {
+    public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureFeatureManager structureFeatureManager) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        ChunkPos chunkPos = level.getCenter();
+        ChunkPos chunkPos = chunk.getPos();
+        int i = chunkPos.x;
+        int j = chunkPos.z;
 
-        for (int i = 0; i < 16; i++) {
-            for (int j = 0; j < 16; j++) {
-                int k = SectionPos.sectionToBlockCoord(chunkPos.x, i);
-                int l = SectionPos.sectionToBlockCoord(chunkPos.z, j);
-                level.setBlock(mutableBlockPos.set(k, 60, l), BARRIER, 2);
-                BlockState blockState = getBlockStateFor(k, l);
-                if (blockState != null) {
-                    level.setBlock(mutableBlockPos.set(k, 70, l), blockState, 2);
-                }
+        for (int k = 0; k < 16; k++) {
+            for (int l = 0; l < 16; l++) {
+                int m = SectionPos.sectionToBlockCoord(i, k);
+                int n = SectionPos.sectionToBlockCoord(j, l);
+                level.setBlock(mutableBlockPos.set(m, 60, n), BARRIER, 2);
+                BlockState blockState = getBlockStateFor(m, n);
+                level.setBlock(mutableBlockPos.set(m, 70, n), blockState, 2);
             }
         }
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
+    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, Blender blender, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
         return CompletableFuture.completedFuture(chunk);
     }
 
@@ -122,6 +118,41 @@ public class DebugLevelSource extends ChunkGenerator {
         }
 
         return blockState;
+    }
+
+    @Override
+    public Climate.Sampler climateSampler() {
+        return (i, j, k) -> Climate.target(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+    }
+
+    @Override
+    public void applyCarvers(
+        WorldGenRegion level,
+        long seed,
+        BiomeManager biomeManager,
+        StructureFeatureManager structureFeatureManager,
+        ChunkAccess chunk,
+        GenerationStep.Carving step
+    ) {
+    }
+
+    @Override
+    public void spawnOriginalMobs(WorldGenRegion level) {
+    }
+
+    @Override
+    public int getMinY() {
+        return 0;
+    }
+
+    @Override
+    public int getGenDepth() {
+        return 384;
+    }
+
+    @Override
+    public int getSeaLevel() {
+        return 63;
     }
 }
 

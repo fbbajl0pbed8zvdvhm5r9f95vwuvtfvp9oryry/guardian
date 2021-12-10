@@ -1,69 +1,33 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.worldgen.Pools;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.JigsawConfiguration;
 import net.minecraft.world.level.levelgen.feature.structures.JigsawPlacement;
-import net.minecraft.world.level.levelgen.structure.NoiseAffectingStructureStart;
+import net.minecraft.world.level.levelgen.structure.NoiseAffectingStructureFeature;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGeneratorSupplier;
 
-public class JigsawFeature extends StructureFeature<JigsawConfiguration> {
-    final int startY;
-    final boolean doExpansionHack;
-    final boolean projectStartToHeightmap;
+public class JigsawFeature extends NoiseAffectingStructureFeature<JigsawConfiguration> {
+    public JigsawFeature(
+        Codec<JigsawConfiguration> codec,
+        int startY,
+        boolean doExpansionHack,
+        boolean projectStartToHeightmap,
+        Predicate<PieceGeneratorSupplier.Context<JigsawConfiguration>> predicate
+    ) {
+        super(codec, context -> {
+            if (!predicate.test(context)) {
+                return Optional.empty();
+            }
 
-    public JigsawFeature(Codec<JigsawConfiguration> codec, int startY, boolean doExpansionHack, boolean projectStartToHeightmap) {
-        super(codec);
-        this.startY = startY;
-        this.doExpansionHack = doExpansionHack;
-        this.projectStartToHeightmap = projectStartToHeightmap;
-    }
-
-    @Override
-    public StructureFeature.StructureStartFactory<JigsawConfiguration> getStartFactory() {
-        return (structureFeature, chunkPos, references, seed) -> new JigsawFeature.FeatureStart(this, chunkPos, references, seed);
-    }
-
-    public static class FeatureStart extends NoiseAffectingStructureStart<JigsawConfiguration> {
-        private final JigsawFeature feature;
-
-        public FeatureStart(JigsawFeature feature, ChunkPos chunkPos, int references, long seed) {
-            super(feature, chunkPos, references, seed);
-            this.feature = feature;
-        }
-
-        public void generatePieces(
-            RegistryAccess registryAccess,
-            ChunkGenerator chunkGenerator,
-            StructureManager structureManager,
-            ChunkPos chunkPos,
-            Biome biome,
-            JigsawConfiguration config,
-            LevelHeightAccessor level
-        ) {
-            BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), this.feature.startY, chunkPos.getMinBlockZ());
+            BlockPos blockPos = new BlockPos(context.chunkPos().getMinBlockX(), startY, context.chunkPos().getMinBlockZ());
             Pools.bootstrap();
-            JigsawPlacement.addPieces(
-                registryAccess,
-                config,
-                PoolElementStructurePiece::new,
-                chunkGenerator,
-                structureManager,
-                blockPos,
-                this,
-                this.random,
-                this.feature.doExpansionHack,
-                this.feature.projectStartToHeightmap,
-                level
-            );
-        }
+            return JigsawPlacement.addPieces(context, PoolElementStructurePiece::new, blockPos, doExpansionHack, projectStartToHeightmap);
+        });
     }
 }
 

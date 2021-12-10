@@ -22,6 +22,7 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -67,6 +68,8 @@ public class ShaderInstance implements Shader, AutoCloseable {
     public final Uniform MODEL_VIEW_MATRIX;
     @Nullable
     public final Uniform PROJECTION_MATRIX;
+    @Nullable
+    public final Uniform INVERSE_VIEW_ROTATION_MATRIX;
     @Nullable
     public final Uniform TEXTURE_MATRIX;
     @Nullable
@@ -184,6 +187,7 @@ public class ShaderInstance implements Shader, AutoCloseable {
         this.markDirty();
         this.MODEL_VIEW_MATRIX = this.getUniform("ModelViewMat");
         this.PROJECTION_MATRIX = this.getUniform("ProjMat");
+        this.INVERSE_VIEW_ROTATION_MATRIX = this.getUniform("IViewRotMat");
         this.TEXTURE_MATRIX = this.getUniform("TextureMat");
         this.SCREEN_SIZE = this.getUniform("ScreenSize");
         this.COLOR_MODULATOR = this.getUniform("ColorModulator");
@@ -211,18 +215,18 @@ public class ShaderInstance implements Shader, AutoCloseable {
                     private final Set<String> importedPaths = Sets.newHashSet();
 
                     @Override
-                    public String applyImport(boolean bl, String stringx) {
-                        stringx = FileUtil.normalizeResourcePath((bl ? string2 : "shaders/include/") + stringx);
-                        if (!this.importedPaths.add(stringx)) {
+                    public String applyImport(boolean useFullPath, String directory) {
+                        directory = FileUtil.normalizeResourcePath((useFullPath ? string2 : "shaders/include/") + directory);
+                        if (!this.importedPaths.add(directory)) {
                             return null;
                         }
 
-                        ResourceLocation resourceLocationx = new ResourceLocation(stringx);
+                        ResourceLocation resourceLocationx = new ResourceLocation(directory);
 
                         try (Resource resourcex = resourceProvider.getResource(resourceLocationx)) {
                             return IOUtils.toString(resourcex.getInputStream(), StandardCharsets.UTF_8);
                         } catch (IOException iOException) {
-                            ShaderInstance.LOGGER.error("Could not open GLSL import {}: {}", stringx, iOException.getMessage());
+                            ShaderInstance.LOGGER.error("Could not open GLSL import {}: {}", directory, iOException.getMessage());
                             return "#error " + iOException.getMessage();
                         }
                     }
@@ -305,7 +309,7 @@ public class ShaderInstance implements Shader, AutoCloseable {
     }
 
     public void clear() {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         ProgramManager.glUseProgram(0);
         lastProgramId = -1;
         lastAppliedShader = null;
@@ -322,7 +326,7 @@ public class ShaderInstance implements Shader, AutoCloseable {
     }
 
     public void apply() {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         this.dirty = false;
         lastAppliedShader = this;
         this.blend.apply();
@@ -370,18 +374,18 @@ public class ShaderInstance implements Shader, AutoCloseable {
 
     @Nullable
     public Uniform getUniform(String name) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         return this.uniformMap.get(name);
     }
 
     public AbstractUniform safeGetUniform(String name) {
-        RenderSystem.assertThread(RenderSystem::isOnGameThread);
+        RenderSystem.assertOnGameThread();
         Uniform uniform = this.getUniform(name);
         return uniform == null ? DUMMY_UNIFORM : uniform;
     }
 
     private void updateLocations() {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         IntList intList = new IntArrayList();
 
         for (int i = 0; i < this.samplerNames.size(); i++) {
@@ -469,7 +473,7 @@ public class ShaderInstance implements Shader, AutoCloseable {
         } else if (i <= 7) {
             uniform.setSafe(fs[0], fs[1], fs[2], fs[3]);
         } else {
-            uniform.set(fs);
+            uniform.set(Arrays.copyOfRange(fs, 0, j));
         }
 
         this.uniforms.add(uniform);

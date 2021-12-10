@@ -52,11 +52,11 @@ public class InactiveProfiler implements ProfileCollector {
     }
 
     @Override
-    public void incrementCounter(String entryId) {
+    public void incrementCounter(String string, int i) {
     }
 
     @Override
-    public void incrementCounter(Supplier<String> entryIdSupplier) {
+    public void incrementCounter(Supplier<String> supplier, int i) {
     }
 
     @Override

@@ -71,7 +71,7 @@ public class TargetBlock extends Block {
 
     private static void setOutputPower(LevelAccessor level, BlockState state, int power, BlockPos pos, int waitTime) {
         level.setBlock(pos, state.setValue(OUTPUT_POWER, power), 3);
-        level.getBlockTicks().scheduleTick(pos, state.getBlock(), waitTime);
+        level.scheduleTick(pos, state.getBlock(), waitTime);
     }
 
     @Override

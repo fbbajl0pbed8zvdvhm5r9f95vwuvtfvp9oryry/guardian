@@ -12,39 +12,40 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
     public static final String EXPIRES_NEVER = "forever";
     protected final Date created;
     protected final String source;
+    @Nullable
     protected final Date expires;
     protected final String reason;
 
-    public BanListEntry(T object, @Nullable Date date, @Nullable String string, @Nullable Date date2, @Nullable String string2) {
-        super(object);
-        this.created = date == null ? new Date() : date;
-        this.source = string == null ? "(Unknown)" : string;
-        this.expires = date2;
-        this.reason = string2 == null ? "Banned by an operator." : string2;
+    public BanListEntry(T user, @Nullable Date created, @Nullable String source, @Nullable Date expires, @Nullable String reason) {
+        super(user);
+        this.created = created == null ? new Date() : created;
+        this.source = source == null ? "(Unknown)" : source;
+        this.expires = expires;
+        this.reason = reason == null ? "Banned by an operator." : reason;
     }
 
-    protected BanListEntry(T object, JsonObject jsonObject) {
-        super(object);
+    protected BanListEntry(T user, JsonObject entryData) {
+        super(user);
 
         Date date;
         try {
-            date = jsonObject.has("created") ? DATE_FORMAT.parse(jsonObject.get("created").getAsString()) : new Date();
+            date = entryData.has("created") ? DATE_FORMAT.parse(entryData.get("created").getAsString()) : new Date();
         } catch (ParseException parseException) {
             date = new Date();
         }
 
         this.created = date;
-        this.source = jsonObject.has("source") ? jsonObject.get("source").getAsString() : "(Unknown)";
+        this.source = entryData.has("source") ? entryData.get("source").getAsString() : "(Unknown)";
 
         Date date3;
         try {
-            date3 = jsonObject.has("expires") ? DATE_FORMAT.parse(jsonObject.get("expires").getAsString()) : null;
+            date3 = entryData.has("expires") ? DATE_FORMAT.parse(entryData.get("expires").getAsString()) : null;
         } catch (ParseException parseException2) {
             date3 = null;
         }
 
         this.expires = date3;
-        this.reason = jsonObject.has("reason") ? jsonObject.get("reason").getAsString() : "Banned by an operator.";
+        this.reason = entryData.has("reason") ? entryData.get("reason").getAsString() : "Banned by an operator.";
     }
 
     public Date getCreated() {
@@ -55,6 +56,7 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
         return this.source;
     }
 
+    @Nullable
     public Date getExpires() {
         return this.expires;
     }

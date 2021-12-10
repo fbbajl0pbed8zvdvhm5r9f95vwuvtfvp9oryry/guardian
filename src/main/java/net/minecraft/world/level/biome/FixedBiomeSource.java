@@ -10,7 +10,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 
-public class FixedBiomeSource extends BiomeSource {
+public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseBiomeSource {
     public static final Codec<FixedBiomeSource> CODEC = Biome.CODEC
         .fieldOf("biome")
         .xmap(FixedBiomeSource::new, fixedBiomeSource -> fixedBiomeSource.biome)
@@ -37,6 +37,11 @@ public class FixedBiomeSource extends BiomeSource {
         return this;
     }
 
+    @Override
+    public Biome getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
+        return this.biome.get();
+    }
+
     /**
      * Gets the biome at the given quart positions.
      * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
@@ -48,7 +53,9 @@ public class FixedBiomeSource extends BiomeSource {
 
     @Nullable
     @Override
-    public BlockPos findBiomeHorizontal(int x, int y, int z, int radius, int increment, Predicate<Biome> biomes, Random random, boolean findClosest) {
+    public BlockPos findBiomeHorizontal(
+        int x, int y, int z, int radius, int increment, Predicate<Biome> biomes, Random random, boolean findClosest, Climate.Sampler sampler
+    ) {
         if (biomes.test(this.biome.get())) {
             return findClosest
                 ? new BlockPos(x, y, z)
@@ -58,11 +65,8 @@ public class FixedBiomeSource extends BiomeSource {
         }
     }
 
-    /**
-     * @return The set of all biomes within a distance of {@code radius} blocks from the provided position.
-     */
     @Override
-    public Set<Biome> getBiomesWithin(int x, int y, int z, int radius) {
+    public Set<Biome> getBiomesWithin(int x, int y, int z, int radius, Climate.Sampler sampler) {
         return Sets.newHashSet(this.biome.get());
     }
 }

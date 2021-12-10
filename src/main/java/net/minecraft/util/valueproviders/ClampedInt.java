@@ -26,14 +26,14 @@ public class ClampedInt extends IntProvider {
     private int minInclusive;
     private int maxInclusive;
 
-    public static ClampedInt of(IntProvider intProvider, int i, int j) {
-        return new ClampedInt(intProvider, i, j);
+    public static ClampedInt of(IntProvider source, int minInclusive, int maxInclusive) {
+        return new ClampedInt(source, minInclusive, maxInclusive);
     }
 
-    public ClampedInt(IntProvider intProvider, int i, int j) {
-        this.source = intProvider;
-        this.minInclusive = i;
-        this.maxInclusive = j;
+    public ClampedInt(IntProvider source, int minInclusive, int maxInclusive) {
+        this.source = source;
+        this.minInclusive = minInclusive;
+        this.maxInclusive = maxInclusive;
     }
 
     @Override

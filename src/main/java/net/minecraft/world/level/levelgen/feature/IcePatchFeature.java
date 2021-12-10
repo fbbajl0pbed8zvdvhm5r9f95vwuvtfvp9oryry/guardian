@@ -27,7 +27,9 @@ public class IcePatchFeature extends BaseDiskFeature {
 
         return !worldGenLevel.getBlockState(blockPos).is(Blocks.SNOW_BLOCK)
             ? false
-            : super.place(new FeaturePlaceContext<>(worldGenLevel, chunkGenerator, random, blockPos, diskConfiguration));
+            : super.place(
+                new FeaturePlaceContext<>(context.topFeature(), worldGenLevel, context.chunkGenerator(), context.random(), blockPos, context.config())
+            );
     }
 }
 

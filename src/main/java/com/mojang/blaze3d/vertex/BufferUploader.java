@@ -79,7 +79,7 @@ public class BufferUploader {
         int indexCount,
         boolean sequentialIndex
     ) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         buffer.clear();
         if (vertexCount > 0) {
             int i = vertexCount * format.getVertexSize();
@@ -125,6 +125,10 @@ public class BufferUploader {
                 shaderInstance.PROJECTION_MATRIX.set(RenderSystem.getProjectionMatrix());
             }
 
+            if (shaderInstance.INVERSE_VIEW_ROTATION_MATRIX != null) {
+                shaderInstance.INVERSE_VIEW_ROTATION_MATRIX.set(RenderSystem.getInverseViewRotationMatrix());
+            }
+
             if (shaderInstance.COLOR_MODULATOR != null) {
                 shaderInstance.COLOR_MODULATOR.set(RenderSystem.getShaderColor());
             }
@@ -167,7 +171,7 @@ public class BufferUploader {
     }
 
     public static void _endInternal(BufferBuilder builder) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         Pair<BufferBuilder.DrawState, ByteBuffer> pair = builder.popNextBuffer();
         BufferBuilder.DrawState drawState = pair.getFirst();
         ByteBuffer byteBuffer = pair.getSecond();

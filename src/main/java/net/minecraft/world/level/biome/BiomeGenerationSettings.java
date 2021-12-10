@@ -4,43 +4,33 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.DataFixUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import net.minecraft.Util;
-import net.minecraft.data.worldgen.SurfaceBuilders;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.carver.CarverConfiguration;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
-import net.minecraft.world.level.levelgen.surfacebuilders.ConfiguredSurfaceBuilder;
-import net.minecraft.world.level.levelgen.surfacebuilders.SurfaceBuilderConfiguration;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class BiomeGenerationSettings {
     public static final Logger LOGGER = LogManager.getLogger();
-    public static final BiomeGenerationSettings EMPTY = new BiomeGenerationSettings(
-        () -> SurfaceBuilders.NOPE, ImmutableMap.of(), ImmutableList.of(), ImmutableList.of()
-    );
+    public static final BiomeGenerationSettings EMPTY = new BiomeGenerationSettings(ImmutableMap.of(), ImmutableList.of());
     public static final MapCodec<BiomeGenerationSettings> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                ConfiguredSurfaceBuilder.CODEC
-                    .fieldOf("surface_builder")
-                    .flatXmap(ExtraCodecs.nonNullSupplierCheck(), ExtraCodecs.nonNullSupplierCheck())
-                    .forGetter(biomeGenerationSettings -> biomeGenerationSettings.surfaceBuilder),
                 Codec.simpleMap(
                         GenerationStep.Carving.CODEC,
                         ConfiguredWorldCarver.LIST_CODEC
@@ -50,115 +40,64 @@ public class BiomeGenerationSettings {
                     )
                     .fieldOf("carvers")
                     .forGetter(biomeGenerationSettings -> biomeGenerationSettings.carvers),
-                ConfiguredFeature.LIST_CODEC
+                PlacedFeature.LIST_CODEC
                     .promotePartial(Util.prefix("Feature: ", LOGGER::error))
                     .flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck())
                     .listOf()
                     .fieldOf("features")
-                    .forGetter(biomeGenerationSettings -> biomeGenerationSettings.features),
-                ConfiguredStructureFeature.LIST_CODEC
-                    .promotePartial(Util.prefix("Structure start: ", LOGGER::error))
-                    .fieldOf("starts")
-                    .flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck())
-                    .forGetter(biomeGenerationSettings -> biomeGenerationSettings.structureStarts)
+                    .forGetter(biomeGenerationSettings -> biomeGenerationSettings.features)
             )
             .apply(instance, BiomeGenerationSettings::new)
     );
-    private final Supplier<ConfiguredSurfaceBuilder<?>> surfaceBuilder;
     private final Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> carvers;
-    private final List<List<Supplier<ConfiguredFeature<?, ?>>>> features;
-    private final List<Supplier<ConfiguredStructureFeature<?, ?>>> structureStarts;
+    private final List<List<Supplier<PlacedFeature>>> features;
     private final List<ConfiguredFeature<?, ?>> flowerFeatures;
+    private final Set<PlacedFeature> featureSet;
 
-    BiomeGenerationSettings(
-        Supplier<ConfiguredSurfaceBuilder<?>> surfaceBuilder,
-        Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> carvers,
-        List<List<Supplier<ConfiguredFeature<?, ?>>>> features,
-        List<Supplier<ConfiguredStructureFeature<?, ?>>> structureStarts
-    ) {
-        this.surfaceBuilder = surfaceBuilder;
+    BiomeGenerationSettings(Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> carvers, List<List<Supplier<PlacedFeature>>> features) {
         this.carvers = carvers;
         this.features = features;
-        this.structureStarts = structureStarts;
         this.flowerFeatures = features.stream()
             .flatMap(Collection::stream)
             .map(Supplier::get)
-            .flatMap(ConfiguredFeature::getFeatures)
+            .flatMap(PlacedFeature::getFeatures)
             .filter(configuredFeature -> configuredFeature.feature == Feature.FLOWER)
             .collect(ImmutableList.toImmutableList());
+        this.featureSet = features.stream().flatMap(Collection::stream).map(Supplier::get).collect(Collectors.toSet());
     }
 
     public List<Supplier<ConfiguredWorldCarver<?>>> getCarvers(GenerationStep.Carving step) {
         return this.carvers.getOrDefault(step, ImmutableList.of());
     }
 
-    public boolean isValidStart(StructureFeature<?> structure) {
-        return this.structureStarts.stream().anyMatch(supplier -> supplier.get().feature == structure);
-    }
-
-    public Collection<Supplier<ConfiguredStructureFeature<?, ?>>> structures() {
-        return this.structureStarts;
-    }
-
-    public ConfiguredStructureFeature<?, ?> withBiomeConfig(ConfiguredStructureFeature<?, ?> structure) {
-        return DataFixUtils.orElse(
-            this.structureStarts
-                .stream()
-                .map(Supplier::get)
-                .filter(configuredStructureFeature2 -> configuredStructureFeature2.feature == structure.feature)
-                .findAny(),
-            structure
-        );
-    }
-
     public List<ConfiguredFeature<?, ?>> getFlowerFeatures() {
         return this.flowerFeatures;
     }
 
-    public List<List<Supplier<ConfiguredFeature<?, ?>>>> features() {
+    public List<List<Supplier<PlacedFeature>>> features() {
         return this.features;
     }
 
-    public Supplier<ConfiguredSurfaceBuilder<?>> getSurfaceBuilder() {
-        return this.surfaceBuilder;
-    }
-
-    public SurfaceBuilderConfiguration getSurfaceBuilderConfig() {
-        return this.surfaceBuilder.get().config();
+    public boolean hasFeature(PlacedFeature placedFeature) {
+        return this.featureSet.contains(placedFeature);
     }
 
     public static class Builder {
-        private Optional<Supplier<ConfiguredSurfaceBuilder<?>>> surfaceBuilder = Optional.empty();
         private final Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> carvers = Maps.newLinkedHashMap();
-        private final List<List<Supplier<ConfiguredFeature<?, ?>>>> features = Lists.newArrayList();
-        private final List<Supplier<ConfiguredStructureFeature<?, ?>>> structureStarts = Lists.newArrayList();
+        private final List<List<Supplier<PlacedFeature>>> features = Lists.newArrayList();
 
-        public BiomeGenerationSettings.Builder surfaceBuilder(ConfiguredSurfaceBuilder<?> surfaceBuilder) {
-            return this.surfaceBuilder(() -> surfaceBuilder);
-        }
-
-        public BiomeGenerationSettings.Builder surfaceBuilder(Supplier<ConfiguredSurfaceBuilder<?>> surfaceBuilder) {
-            this.surfaceBuilder = Optional.of(surfaceBuilder);
-            return this;
-        }
-
-        public BiomeGenerationSettings.Builder addFeature(GenerationStep.Decoration step, ConfiguredFeature<?, ?> feature) {
+        public BiomeGenerationSettings.Builder addFeature(GenerationStep.Decoration step, PlacedFeature feature) {
             return this.addFeature(step.ordinal(), () -> feature);
         }
 
-        public BiomeGenerationSettings.Builder addFeature(int step, Supplier<ConfiguredFeature<?, ?>> features) {
+        public BiomeGenerationSettings.Builder addFeature(int step, Supplier<PlacedFeature> features) {
             this.addFeatureStepsUpTo(step);
             this.features.get(step).add(features);
             return this;
         }
 
         public <C extends CarverConfiguration> BiomeGenerationSettings.Builder addCarver(GenerationStep.Carving step, ConfiguredWorldCarver<C> carver) {
-            this.carvers.computeIfAbsent(step, stepIn -> Lists.newArrayList()).add(() -> carver);
-            return this;
-        }
-
-        public BiomeGenerationSettings.Builder addStructureStart(ConfiguredStructureFeature<?, ?> structure) {
-            this.structureStarts.add(() -> structure);
+            this.carvers.computeIfAbsent(step, carving -> Lists.newArrayList()).add(() -> carver);
             return this;
         }
 
@@ -170,10 +109,8 @@ public class BiomeGenerationSettings {
 
         public BiomeGenerationSettings build() {
             return new BiomeGenerationSettings(
-                this.surfaceBuilder.orElseThrow(() -> new IllegalStateException("Missing surface builder")),
                 this.carvers.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> ImmutableList.copyOf(entry.getValue()))),
-                this.features.stream().map(ImmutableList::copyOf).collect(ImmutableList.toImmutableList()),
-                ImmutableList.copyOf(this.structureStarts)
+                this.features.stream().map(ImmutableList::copyOf).collect(ImmutableList.toImmutableList())
             );
         }
     }

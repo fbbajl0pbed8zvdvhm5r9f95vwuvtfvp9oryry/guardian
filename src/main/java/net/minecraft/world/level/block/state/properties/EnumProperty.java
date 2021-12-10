@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.state.properties;
 
-import com.google.common.base.Predicates;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -73,7 +72,7 @@ public class EnumProperty<T extends Enum<T> & StringRepresentable> extends Prope
      * Create a new EnumProperty with all Enum constants of the given class.
      */
     public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String name, Class<T> clazz) {
-        return create(name, clazz, Predicates.alwaysTrue());
+        return create(name, clazz, enum_ -> true);
     }
 
     /**

@@ -37,20 +37,19 @@ import org.apache.logging.log4j.Logger;
 public class MappedRegistry<T> extends WritableRegistry<T> {
     protected static final Logger LOGGER = LogManager.getLogger();
     private final ObjectList<T> byId = new ObjectArrayList<>(256);
-    private final Object2IntMap<T> toId = new Object2IntOpenCustomHashMap<>(Util.identityStrategy());
-    private final BiMap<ResourceLocation, T> storage;
-    private final BiMap<ResourceKey<T>, T> keyStorage;
-    private final Map<T, Lifecycle> lifecycles;
+    private final Object2IntMap<T> toId = Util.make(
+        new Object2IntOpenCustomHashMap<>(Util.identityStrategy()), object2IntOpenCustomHashMap -> object2IntOpenCustomHashMap.defaultReturnValue(-1)
+    );
+    private final BiMap<ResourceLocation, T> storage = HashBiMap.create();
+    private final BiMap<ResourceKey<T>, T> keyStorage = HashBiMap.create();
+    private final Map<T, Lifecycle> lifecycles = Maps.newIdentityHashMap();
     private Lifecycle elementsLifecycle;
+    @Nullable
     protected Object[] randomCache;
     private int nextId;
 
     public MappedRegistry(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle) {
         super(resourceKey, lifecycle);
-        this.toId.defaultReturnValue(-1);
-        this.storage = HashBiMap.create();
-        this.keyStorage = HashBiMap.create();
-        this.lifecycles = Maps.newIdentityHashMap();
         this.elementsLifecycle = lifecycle;
     }
 
@@ -60,9 +59,9 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
                     ResourceLocation.CODEC
                         .xmap(ResourceKey.elementKey(registryKey), ResourceKey::location)
                         .fieldOf("name")
-                        .forGetter(registryEntry -> registryEntry.key),
-                    Codec.INT.fieldOf("id").forGetter(registryEntry -> registryEntry.id),
-                    mapCodec.forGetter(registryEntry -> registryEntry.value)
+                        .forGetter(MappedRegistry.RegistryEntry::key),
+                    Codec.INT.fieldOf("id").forGetter(MappedRegistry.RegistryEntry::id),
+                    mapCodec.forGetter(MappedRegistry.RegistryEntry::value)
                 )
                 .apply(instance, MappedRegistry.RegistryEntry::new)
         );
@@ -81,11 +80,11 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         this.toId.put((T)value, id);
         this.randomCache = null;
         if (logDuplicateKeys && this.keyStorage.containsKey(key)) {
-            LOGGER.debug("Adding duplicate key '{}' to registry", key);
+            Util.logAndPauseIfInIde("Adding duplicate key '" + key + "' to registry");
         }
 
         if (this.storage.containsValue(value)) {
-            LOGGER.error("Adding duplicate value '{}' to registry", value);
+            Util.logAndPauseIfInIde("Adding duplicate value '" + value + "' to registry");
         }
 
         this.storage.put(key.location(), (T)value);
@@ -160,6 +159,11 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     @Override
+    public int size() {
+        return this.storage.size();
+    }
+
+    @Override
     public Lifecycle lifecycle(T value) {
         return this.lifecycles.get(value);
     }
@@ -207,7 +211,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
                 return null;
             }
 
-            this.randomCache = collection.toArray(new Object[collection.size()]);
+            this.randomCache = collection.toArray(Object[]::new);
         }
 
         return Util.getRandom((T[])this.randomCache, random);
@@ -228,7 +232,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
             MappedRegistry<T> mappedRegistry = new MappedRegistry<>(registryKey, lifecycle);
 
             for (MappedRegistry.RegistryEntry<T> registryEntry : list) {
-                mappedRegistry.registerMapping(registryEntry.id, registryEntry.key, registryEntry.value, lifecycle);
+                mappedRegistry.registerMapping(registryEntry.id(), registryEntry.key(), registryEntry.value(), lifecycle);
             }
 
             return mappedRegistry;
@@ -255,16 +259,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         }, mappedRegistry -> ImmutableMap.copyOf(mappedRegistry.keyStorage));
     }
 
-    public static class RegistryEntry<T> {
-        public final ResourceKey<T> key;
-        public final int id;
-        public final T value;
-
-        public RegistryEntry(ResourceKey<T> key, int id, T value) {
-            this.key = key;
-            this.id = id;
-            this.value = value;
-        }
+    record RegistryEntry<T>(ResourceKey<T> key, int id, T value) {
     }
 }
 

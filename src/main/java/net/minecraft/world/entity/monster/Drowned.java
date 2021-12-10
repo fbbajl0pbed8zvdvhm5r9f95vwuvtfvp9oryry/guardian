@@ -101,6 +101,10 @@ public class Drowned extends Zombie implements RangedAttackMob {
     public static boolean checkDrownedSpawnRules(
         EntityType<Drowned> entityType, ServerLevelAccessor serverLevelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
     ) {
+        if (!serverLevelAccessor.getFluidState(blockPos.below()).is(FluidTags.WATER)) {
+            return false;
+        }
+
         Optional<ResourceKey<Biome>> optional = serverLevelAccessor.getBiomeName(blockPos);
         boolean bl = serverLevelAccessor.getDifficulty() != Difficulty.PEACEFUL
             && isDarkEnoughToSpawn(serverLevelAccessor, blockPos, random)

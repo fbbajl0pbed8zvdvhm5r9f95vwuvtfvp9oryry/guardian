@@ -11,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
+import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.gui.chat.NarratorChatListener;
@@ -19,7 +20,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.SimpleOptionsSubScreen;
-import net.minecraft.client.gui.screens.controls.ControlsScreen;
+import net.minecraft.client.gui.screens.controls.KeyBindsScreen;
 import net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
@@ -32,6 +33,7 @@ import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.NativeModuleLister;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -56,8 +58,8 @@ public class KeyboardHandler {
         this.minecraft = minecraft;
     }
 
-    private boolean handleChunkDebugKeys(int i) {
-        switch (i) {
+    private boolean handleChunkDebugKeys(int keyCode) {
+        switch (keyCode) {
             case 69:
                 this.minecraft.chunkPath = !this.minecraft.chunkPath;
                 this.debugFeedback("ChunkPath: {0}", this.minecraft.chunkPath ? "shown" : "hidden");
@@ -89,20 +91,17 @@ public class KeyboardHandler {
         }
     }
 
-    private void debugComponent(ChatFormatting formatting, Component component) {
+    private void debugComponent(ChatFormatting formatting, Component message) {
         this.minecraft
             .gui
             .getChat()
             .addMessage(
-                new TextComponent("")
-                    .append(new TranslatableComponent("debug.prefix").withStyle(formatting, ChatFormatting.BOLD))
-                    .append(" ")
-                    .append(component)
+                new TextComponent("").append(new TranslatableComponent("debug.prefix").withStyle(formatting, ChatFormatting.BOLD)).append(" ").append(message)
             );
     }
 
-    private void debugFeedbackComponent(Component component) {
-        this.debugComponent(ChatFormatting.YELLOW, component);
+    private void debugFeedbackComponent(Component message) {
+        this.debugComponent(ChatFormatting.YELLOW, message);
     }
 
     private void debugFeedbackTranslated(String message, Object... args) {
@@ -257,13 +256,13 @@ public class KeyboardHandler {
                     BlockState blockState = this.minecraft.player.level.getBlockState(blockPos);
                     if (privileged) {
                         if (askServer) {
-                            this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, compoundTagx -> {
-                                this.copyCreateBlockCommand(blockState, blockPos, compoundTagx);
+                            this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, tag -> {
+                                this.copyCreateBlockCommand(blockState, blockPos, tag);
                                 this.debugFeedbackTranslated("debug.inspect.server.block");
                             });
                         } else {
                             BlockEntity blockEntity = this.minecraft.player.level.getBlockEntity(blockPos);
-                            CompoundTag compoundTag = blockEntity != null ? blockEntity.save(new CompoundTag()) : null;
+                            CompoundTag compoundTag = blockEntity != null ? blockEntity.saveWithoutMetadata() : null;
                             this.copyCreateBlockCommand(blockState, blockPos, compoundTag);
                             this.debugFeedbackTranslated("debug.inspect.client.block");
                         }
@@ -277,8 +276,8 @@ public class KeyboardHandler {
                     ResourceLocation resourceLocation = Registry.ENTITY_TYPE.getKey(entity.getType());
                     if (privileged) {
                         if (askServer) {
-                            this.minecraft.player.connection.getDebugQueryHandler().queryEntityTag(entity.getId(), compoundTagx -> {
-                                this.copyCreateEntityCommand(resourceLocation, entity.position(), compoundTagx);
+                            this.minecraft.player.connection.getDebugQueryHandler().queryEntityTag(entity.getId(), tag -> {
+                                this.copyCreateEntityCommand(resourceLocation, entity.position(), tag);
                                 this.debugFeedbackTranslated("debug.inspect.server.entity");
                             });
                         } else {
@@ -295,13 +294,6 @@ public class KeyboardHandler {
     }
 
     private void copyCreateBlockCommand(BlockState state, BlockPos pos, @Nullable CompoundTag compound) {
-        if (compound != null) {
-            compound.remove("x");
-            compound.remove("y");
-            compound.remove("z");
-            compound.remove("id");
-        }
-
         StringBuilder stringBuilder = new StringBuilder(BlockStateParser.serialize(state));
         if (compound != null) {
             stringBuilder.append(compound);
@@ -342,7 +334,7 @@ public class KeyboardHandler {
             }
 
             Screen screen = this.minecraft.screen;
-            if (action == 1 && (!(this.minecraft.screen instanceof ControlsScreen) || ((ControlsScreen)screen).lastKeySelection <= Util.getMillis() - 20L)) {
+            if (action == 1 && (!(this.minecraft.screen instanceof KeyBindsScreen) || ((KeyBindsScreen)screen).lastKeySelection <= Util.getMillis() - 20L)) {
                 if (this.minecraft.options.keyFullscreen.matches(key, scanCode)) {
                     this.minecraft.getWindow().toggleFullScreen();
                     this.minecraft.options.fullscreen = this.minecraft.getWindow().isFullscreen();
@@ -357,7 +349,7 @@ public class KeyboardHandler {
                     Screenshot.grab(
                         this.minecraft.gameDirectory,
                         this.minecraft.getMainRenderTarget(),
-                        component -> this.minecraft.execute(() -> this.minecraft.gui.getChat().addMessage(component))
+                        message -> this.minecraft.execute(() -> this.minecraft.gui.getChat().addMessage(message))
                     );
                     return;
                 }
@@ -475,9 +467,9 @@ public class KeyboardHandler {
     }
 
     public String getClipboard() {
-        return this.clipboardManager.getClipboard(this.minecraft.getWindow().getWindow(), (i, l) -> {
-            if (i != 65545) {
-                this.minecraft.getWindow().defaultErrorCallback(i, l);
+        return this.clipboardManager.getClipboard(this.minecraft.getWindow().getWindow(), (error, description) -> {
+            if (error != 65545) {
+                this.minecraft.getWindow().defaultErrorCallback(error, description);
             }
         });
     }
@@ -498,7 +490,10 @@ public class KeyboardHandler {
                     Blaze3D.youJustLostTheGame();
                 }
 
-                throw new ReportedException(new CrashReport("Manually triggered debug crash", new Throwable()));
+                CrashReport crashReport = new CrashReport("Manually triggered debug crash", new Throwable());
+                CrashReportCategory crashReportCategory = crashReport.addCategory("Manual crash details");
+                NativeModuleLister.addCrashSection(crashReportCategory);
+                throw new ReportedException(crashReport);
             }
 
             if (n >= 1000L) {

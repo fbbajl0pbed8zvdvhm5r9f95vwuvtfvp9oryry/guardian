@@ -55,8 +55,8 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
         return this.map.get(this.getKeyForUser(obj));
     }
 
-    public void remove(K entry) {
-        this.map.remove(this.getKeyForUser(entry));
+    public void remove(K user) {
+        this.map.remove(this.getKeyForUser(user));
 
         try {
             this.save();
@@ -65,8 +65,8 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
         }
     }
 
-    public void remove(StoredUserEntry<K> storedUserEntry) {
-        this.remove(storedUserEntry.getUser());
+    public void remove(StoredUserEntry<K> entry) {
+        this.remove(entry.getUser());
     }
 
     public String[] getUserList() {

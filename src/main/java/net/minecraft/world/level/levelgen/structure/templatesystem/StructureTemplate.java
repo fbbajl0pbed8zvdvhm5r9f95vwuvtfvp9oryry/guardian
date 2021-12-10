@@ -100,11 +100,7 @@ public class StructureTemplate {
                     BlockEntity blockEntity = level.getBlockEntity(blockPos4);
                     StructureTemplate.StructureBlockInfo structureBlockInfo;
                     if (blockEntity != null) {
-                        CompoundTag compoundTag = blockEntity.save(new CompoundTag());
-                        compoundTag.remove("x");
-                        compoundTag.remove("y");
-                        compoundTag.remove("z");
-                        structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, compoundTag.copy());
+                        structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, blockEntity.saveWithId());
                     } else {
                         structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, null);
                     }
@@ -252,9 +248,6 @@ public class StructureTemplate {
                         if (structureBlockInfo.nbt != null) {
                             BlockEntity blockEntity2 = serverLevel.getBlockEntity(blockPos2);
                             if (blockEntity2 != null) {
-                                structureBlockInfo.nbt.putInt("x", blockPos2.getX());
-                                structureBlockInfo.nbt.putInt("y", blockPos2.getY());
-                                structureBlockInfo.nbt.putInt("z", blockPos2.getZ());
                                 if (blockEntity2 instanceof RandomizableContainerBlockEntity) {
                                     structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
                                 }

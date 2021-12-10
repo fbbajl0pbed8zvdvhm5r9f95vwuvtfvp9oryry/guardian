@@ -9,7 +9,6 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.ElderGuardian;
@@ -21,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 public class OceanMonumentPieces {
     private OceanMonumentPieces() {
@@ -203,7 +203,7 @@ public class OceanMonumentPieces {
             this.childPieces.add(new OceanMonumentPieces.OceanMonumentPenthouse(orientation, boundingBox3));
         }
 
-        public MonumentBuilding(ServerLevel level, CompoundTag tag) {
+        public MonumentBuilding(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_BUILDING, tag);
         }
 
@@ -321,10 +321,10 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -376,11 +376,9 @@ public class OceanMonumentPieces {
 
             for (OceanMonumentPieces.OceanMonumentPiece oceanMonumentPiece : this.childPieces) {
                 if (oceanMonumentPiece.getBoundingBox().intersects(box)) {
-                    oceanMonumentPiece.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
+                    oceanMonumentPiece.postProcess(level, structureFeatureManager, chunkGenerator, random, box, chunkPos, pos);
                 }
             }
-
-            return true;
         }
 
         private void generateWing(boolean wing, int x, WorldGenLevel level, Random random, BoundingBox box) {
@@ -711,15 +709,15 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_CORE_ROOM, 1, direction, room, 2, 2, 2);
         }
 
-        public OceanMonumentCoreRoom(ServerLevel level, CompoundTag tag) {
+        public OceanMonumentCoreRoom(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_CORE_ROOM, tag);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -789,7 +787,6 @@ public class OceanMonumentPieces {
             this.generateBox(level, box, 3, 1, 13, 3, 1, 13, BASE_LIGHT, BASE_LIGHT, false);
             this.generateBox(level, box, 13, 1, 12, 13, 1, 13, BASE_LIGHT, BASE_LIGHT, false);
             this.generateBox(level, box, 12, 1, 13, 12, 1, 13, BASE_LIGHT, BASE_LIGHT, false);
-            return true;
         }
     }
 
@@ -798,15 +795,15 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_X_ROOM, 1, direction, room, 2, 1, 1);
         }
 
-        public OceanMonumentDoubleXRoom(ServerLevel level, CompoundTag tag) {
+        public OceanMonumentDoubleXRoom(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_X_ROOM, tag);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -867,8 +864,6 @@ public class OceanMonumentPieces {
             if (roomDefinition.hasOpening[Direction.EAST.get3DDataValue()]) {
                 this.generateWaterBox(level, box, 15, 1, 3, 15, 2, 4);
             }
-
-            return true;
         }
     }
 
@@ -877,15 +872,15 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_XY_ROOM, 1, direction, room, 2, 2, 1);
         }
 
-        public OceanMonumentDoubleXYRoom(ServerLevel level, CompoundTag tag) {
+        public OceanMonumentDoubleXYRoom(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_XY_ROOM, tag);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -990,8 +985,6 @@ public class OceanMonumentPieces {
             if (roomDefinition4.hasOpening[Direction.EAST.get3DDataValue()]) {
                 this.generateWaterBox(level, box, 15, 5, 3, 15, 6, 4);
             }
-
-            return true;
         }
     }
 
@@ -1000,15 +993,15 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_Y_ROOM, 1, direction, room, 1, 2, 1);
         }
 
-        public OceanMonumentDoubleYRoom(ServerLevel level, CompoundTag tag) {
+        public OceanMonumentDoubleYRoom(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_Y_ROOM, tag);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1080,8 +1073,6 @@ public class OceanMonumentPieces {
 
                 roomDefinition2 = roomDefinition;
             }
-
-            return true;
         }
     }
 
@@ -1090,15 +1081,15 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_YZ_ROOM, 1, direction, room, 1, 2, 2);
         }
 
-        public OceanMonumentDoubleYZRoom(ServerLevel level, CompoundTag tag) {
+        public OceanMonumentDoubleYZRoom(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_YZ_ROOM, tag);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1201,8 +1192,6 @@ public class OceanMonumentPieces {
                 this.generateBox(level, box, 6, 1, 10, 6, 3, 10, BASE_LIGHT, BASE_LIGHT, false);
                 this.generateBox(level, box, 6, 1, 13, 6, 3, 13, BASE_LIGHT, BASE_LIGHT, false);
             }
-
-            return true;
         }
     }
 
@@ -1211,15 +1200,15 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_Z_ROOM, 1, direction, room, 1, 1, 2);
         }
 
-        public OceanMonumentDoubleZRoom(ServerLevel level, CompoundTag tag) {
+        public OceanMonumentDoubleZRoom(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_DOUBLE_Z_ROOM, tag);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1299,8 +1288,6 @@ public class OceanMonumentPieces {
             if (roomDefinition.hasOpening[Direction.EAST.get3DDataValue()]) {
                 this.generateWaterBox(level, box, 7, 1, 11, 7, 2, 12);
             }
-
-            return true;
         }
     }
 
@@ -1309,15 +1296,15 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_ENTRY_ROOM, 1, direction, room, 1, 1, 1);
         }
 
-        public OceanMonumentEntryRoom(ServerLevel level, CompoundTag tag) {
+        public OceanMonumentEntryRoom(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_ENTRY_ROOM, tag);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1343,8 +1330,6 @@ public class OceanMonumentPieces {
             if (this.roomDefinition.hasOpening[Direction.EAST.get3DDataValue()]) {
                 this.generateWaterBox(level, box, 6, 1, 3, 7, 2, 4);
             }
-
-            return true;
         }
     }
 
@@ -1353,15 +1338,15 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_PENTHOUSE, direction, 1, box);
         }
 
-        public OceanMonumentPenthouse(ServerLevel level, CompoundTag tag) {
+        public OceanMonumentPenthouse(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_PENTHOUSE, tag);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1408,7 +1393,6 @@ public class OceanMonumentPieces {
             this.generateBox(level, box, 6, -1, 7, 7, -1, 8, BASE_BLACK, BASE_BLACK, false);
             this.generateWaterBox(level, box, 6, -1, 3, 7, -1, 4);
             this.spawnElder(level, box, 6, 1, 6);
-            return true;
         }
     }
 
@@ -1489,7 +1473,7 @@ public class OceanMonumentPieces {
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         }
 
         protected void generateWaterBox(WorldGenLevel level, BoundingBox boundingBox, int x1, int y1, int z1, int x2, int y2, int z2) {
@@ -1567,15 +1551,15 @@ public class OceanMonumentPieces {
             this.mainDesign = random.nextInt(3);
         }
 
-        public OceanMonumentSimpleRoom(ServerLevel level, CompoundTag tag) {
+        public OceanMonumentSimpleRoom(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_SIMPLE_ROOM, tag);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1733,8 +1717,6 @@ public class OceanMonumentPieces {
                 this.generateBox(level, box, 3, 2, 3, 4, 2, 4, BASE_GRAY, BASE_GRAY, false);
                 this.generateBox(level, box, 3, 3, 3, 4, 3, 4, BASE_LIGHT, BASE_LIGHT, false);
             }
-
-            return true;
         }
     }
 
@@ -1743,15 +1725,15 @@ public class OceanMonumentPieces {
             super(StructurePieceType.OCEAN_MONUMENT_SIMPLE_TOP_ROOM, 1, direction, room, 1, 1, 1);
         }
 
-        public OceanMonumentSimpleTopRoom(ServerLevel level, CompoundTag tag) {
+        public OceanMonumentSimpleTopRoom(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_SIMPLE_TOP_ROOM, tag);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1794,8 +1776,6 @@ public class OceanMonumentPieces {
             if (this.roomDefinition.hasOpening[Direction.SOUTH.get3DDataValue()]) {
                 this.generateWaterBox(level, box, 3, 1, 0, 4, 2, 0);
             }
-
-            return true;
         }
     }
 
@@ -1807,15 +1787,15 @@ public class OceanMonumentPieces {
             this.mainDesign = flag & 1;
         }
 
-        public OceanMonumentWingRoom(ServerLevel level, CompoundTag tag) {
+        public OceanMonumentWingRoom(CompoundTag tag) {
             super(StructurePieceType.OCEAN_MONUMENT_WING_ROOM, tag);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1908,8 +1888,6 @@ public class OceanMonumentPieces {
                 this.generateBox(level, box, 14, 3, 8, 14, 3, 13, BASE_BLACK, BASE_BLACK, false);
                 this.spawnElder(level, box, 11, 5, 13);
             }
-
-            return true;
         }
     }
 

@@ -37,7 +37,7 @@ public class DataGenerator {
     }
 
     /**
-     * Runs all the previously registered data providors.
+     * Runs all the previously registered data providers.
      */
     public void run() throws IOException {
         HashCache hashCache = new HashCache(this.outputFolder, "cache");

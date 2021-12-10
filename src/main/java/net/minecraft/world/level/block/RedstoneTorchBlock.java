@@ -72,7 +72,7 @@ public class RedstoneTorchBlock extends TorchBlock {
                 level.setBlock(pos, state.setValue(LIT, false), 3);
                 if (isToggledTooFrequently(level, pos, true)) {
                     level.levelEvent(1502, pos, 0);
-                    level.getBlockTicks().scheduleTick(pos, level.getBlockState(pos).getBlock(), 160);
+                    level.scheduleTick(pos, level.getBlockState(pos).getBlock(), 160);
                 }
             }
         } else if (!bl && !isToggledTooFrequently(level, pos, false)) {
@@ -83,7 +83,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
         if (state.getValue(LIT) == this.hasNeighborSignal(level, pos, state) && !level.getBlockTicks().willTickThisTick(pos, this)) {
-            level.getBlockTicks().scheduleTick(pos, this, 2);
+            level.scheduleTick(pos, this, 2);
         }
     }
 

@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -11,7 +12,6 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -19,6 +19,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 
 public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F extends StructureFeature<FC>> {
     public static final Codec<ConfiguredStructureFeature<?, ?>> DIRECT_CODEC = Registry.STRUCTURE_FEATURE
+        .byNameCodec()
         .dispatch(configuredStructureFeature -> configuredStructureFeature.feature, StructureFeature::configuredStructureCodec);
     public static final Codec<Supplier<ConfiguredStructureFeature<?, ?>>> CODEC = RegistryFileCodec.create(
         Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, DIRECT_CODEC
@@ -41,15 +42,12 @@ public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F exten
         StructureManager structureManager,
         long seed,
         ChunkPos chunkPos,
-        Biome biome,
-        int references,
+        int biome,
         StructureFeatureConfiguration config,
-        LevelHeightAccessor level
+        LevelHeightAccessor level,
+        Predicate<Biome> predicate
     ) {
-        return this.feature
-            .generate(
-                registry, chunkGenerator, biomeSource, structureManager, seed, chunkPos, biome, references, new WorldgenRandom(), config, this.config, level
-            );
+        return this.feature.generate(registry, chunkGenerator, biomeSource, structureManager, seed, chunkPos, biome, config, this.config, level, predicate);
     }
 }
 

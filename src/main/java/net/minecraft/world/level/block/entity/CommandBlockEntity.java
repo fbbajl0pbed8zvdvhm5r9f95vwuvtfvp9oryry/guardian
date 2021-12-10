@@ -1,10 +1,8 @@
 package net.minecraft.world.level.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.block.Block;
@@ -18,7 +16,6 @@ public class CommandBlockEntity extends BlockEntity {
     private boolean powered;
     private boolean auto;
     private boolean conditionMet;
-    private boolean sendToClient;
     private final BaseCommandBlock commandBlock = new BaseCommandBlock() {
         /**
          * Sets the command.
@@ -66,13 +63,12 @@ public class CommandBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
-        this.commandBlock.save(compound);
-        compound.putBoolean("powered", this.isPowered());
-        compound.putBoolean("conditionMet", this.wasConditionMet());
-        compound.putBoolean("auto", this.isAutomatic());
-        return compound;
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        this.commandBlock.save(tag);
+        tag.putBoolean("powered", this.isPowered());
+        tag.putBoolean("conditionMet", this.wasConditionMet());
+        tag.putBoolean("auto", this.isAutomatic());
     }
 
     @Override
@@ -82,18 +78,6 @@ public class CommandBlockEntity extends BlockEntity {
         this.powered = tag.getBoolean("powered");
         this.conditionMet = tag.getBoolean("conditionMet");
         this.setAutomatic(tag.getBoolean("auto"));
-    }
-
-    @Nullable
-    @Override
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        if (this.isSendToClient()) {
-            this.setSendToClient(false);
-            CompoundTag compoundTag = this.save(new CompoundTag());
-            return new ClientboundBlockEntityDataPacket(this.worldPosition, 2, compoundTag);
-        } else {
-            return null;
-        }
     }
 
     @Override
@@ -136,7 +120,7 @@ public class CommandBlockEntity extends BlockEntity {
         Block block = this.getBlockState().getBlock();
         if (block instanceof CommandBlock) {
             this.markConditionMet();
-            this.level.getBlockTicks().scheduleTick(this.worldPosition, block, 1);
+            this.level.scheduleTick(this.worldPosition, block, 1);
         }
     }
 
@@ -157,14 +141,6 @@ public class CommandBlockEntity extends BlockEntity {
         }
 
         return this.conditionMet;
-    }
-
-    public boolean isSendToClient() {
-        return this.sendToClient;
-    }
-
-    public void setSendToClient(boolean sendToClient) {
-        this.sendToClient = sendToClient;
     }
 
     public CommandBlockEntity.Mode getMode() {

@@ -13,11 +13,11 @@ import java.util.function.UnaryOperator;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.util.datafix.fixes.AbstractArrowPickupFix;
+import net.minecraft.util.datafix.fixes.AddFlagIfNotPresentFix;
 import net.minecraft.util.datafix.fixes.AddNewChoices;
 import net.minecraft.util.datafix.fixes.AdvancementsFix;
 import net.minecraft.util.datafix.fixes.AdvancementsRenameFix;
 import net.minecraft.util.datafix.fixes.AttributesRename;
-import net.minecraft.util.datafix.fixes.BedBlockEntityInjecter;
 import net.minecraft.util.datafix.fixes.BedItemColorFix;
 import net.minecraft.util.datafix.fixes.BeehivePoiRenameFix;
 import net.minecraft.util.datafix.fixes.BiomeFix;
@@ -37,9 +37,14 @@ import net.minecraft.util.datafix.fixes.BlockRenameFixWithJigsaw;
 import net.minecraft.util.datafix.fixes.BlockStateStructureTemplateFix;
 import net.minecraft.util.datafix.fixes.CatTypeFix;
 import net.minecraft.util.datafix.fixes.CauldronRenameFix;
+import net.minecraft.util.datafix.fixes.CavesAndCliffsRenames;
+import net.minecraft.util.datafix.fixes.ChunkBedBlockEntityInjecterFix;
 import net.minecraft.util.datafix.fixes.ChunkBiomeFix;
+import net.minecraft.util.datafix.fixes.ChunkHeightAndBiomeFix;
 import net.minecraft.util.datafix.fixes.ChunkLightRemoveFix;
 import net.minecraft.util.datafix.fixes.ChunkPalettedStorageFix;
+import net.minecraft.util.datafix.fixes.ChunkProtoTickListFix;
+import net.minecraft.util.datafix.fixes.ChunkRenamesFix;
 import net.minecraft.util.datafix.fixes.ChunkStatusFix;
 import net.minecraft.util.datafix.fixes.ChunkStatusFix2;
 import net.minecraft.util.datafix.fixes.ChunkStructuresTemplateRenameFix;
@@ -133,6 +138,7 @@ import net.minecraft.util.datafix.fixes.ReorganizePoi;
 import net.minecraft.util.datafix.fixes.SavedDataFeaturePoolElementFix;
 import net.minecraft.util.datafix.fixes.SavedDataUUIDFix;
 import net.minecraft.util.datafix.fixes.SavedDataVillageCropFix;
+import net.minecraft.util.datafix.fixes.SpawnerDataFix;
 import net.minecraft.util.datafix.fixes.StatsCounterFix;
 import net.minecraft.util.datafix.fixes.StatsRenameFix;
 import net.minecraft.util.datafix.fixes.StriderGravityFix;
@@ -144,7 +150,9 @@ import net.minecraft.util.datafix.fixes.VillagerFollowRangeFix;
 import net.minecraft.util.datafix.fixes.VillagerRebuildLevelAndXpFix;
 import net.minecraft.util.datafix.fixes.VillagerTradeFix;
 import net.minecraft.util.datafix.fixes.WallPropertyFix;
+import net.minecraft.util.datafix.fixes.WorldGenSettingsDisallowOldCustomWorldsFix;
 import net.minecraft.util.datafix.fixes.WorldGenSettingsFix;
+import net.minecraft.util.datafix.fixes.WorldGenSettingsHeightAndBiomeFix;
 import net.minecraft.util.datafix.fixes.WriteAndReadFix;
 import net.minecraft.util.datafix.fixes.ZombieVillagerRebuildXpFix;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
@@ -195,6 +203,9 @@ import net.minecraft.util.datafix.schemas.V2686;
 import net.minecraft.util.datafix.schemas.V2688;
 import net.minecraft.util.datafix.schemas.V2704;
 import net.minecraft.util.datafix.schemas.V2707;
+import net.minecraft.util.datafix.schemas.V2831;
+import net.minecraft.util.datafix.schemas.V2832;
+import net.minecraft.util.datafix.schemas.V2842;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -296,7 +307,7 @@ public class DataFixers {
         Schema schema33 = builder.addSchema(1022, V1022::new);
         builder.addFixer(new WriteAndReadFix(schema33, "added shoulder entities to players", References.PLAYER));
         Schema schema34 = builder.addSchema(1125, V1125::new);
-        builder.addFixer(new BedBlockEntityInjecter(schema34, true));
+        builder.addFixer(new ChunkBedBlockEntityInjecterFix(schema34, true));
         builder.addFixer(new BedItemColorFix(schema34, false));
         Schema schema35 = builder.addSchema(1344, SAME_NAMESPACED);
         builder.addFixer(new OptionsKeyLwjgl3Fix(schema35, false));
@@ -744,7 +755,9 @@ public class DataFixers {
             .build();
         builder.addFixer(ItemRenameFix.create(schema133, "Rename copper item suffixes", createRenamer(immutableMap2)));
         builder.addFixer(BlockRenameFixWithJigsaw.create(schema133, "Rename copper blocks suffixes", createRenamer(immutableMap2)));
-        Schema schema134 = builder.addSchema(2696, SAME_NAMESPACED);
+        Schema schema134 = builder.addSchema(2693, SAME_NAMESPACED);
+        builder.addFixer(new AddFlagIfNotPresentFix(schema134, References.WORLD_GEN_SETTINGS, "has_increased_height_already", false));
+        Schema schema135 = builder.addSchema(2696, SAME_NAMESPACED);
         ImmutableMap<String, String> immutableMap3 = ImmutableMap.<String, String>builder()
             .put("minecraft:grimstone", "minecraft:deepslate")
             .put("minecraft:grimstone_slab", "minecraft:cobbled_deepslate_slab")
@@ -764,43 +777,81 @@ public class DataFixers {
             .put("minecraft:grimstone_brick_wall", "minecraft:deepslate_brick_wall")
             .put("minecraft:chiseled_grimstone", "minecraft:chiseled_deepslate")
             .build();
-        builder.addFixer(ItemRenameFix.create(schema134, "Renamed grimstone block items to deepslate", createRenamer(immutableMap3)));
-        builder.addFixer(BlockRenameFixWithJigsaw.create(schema134, "Renamed grimstone blocks to deepslate", createRenamer(immutableMap3)));
-        Schema schema135 = builder.addSchema(2700, SAME_NAMESPACED);
+        builder.addFixer(ItemRenameFix.create(schema135, "Renamed grimstone block items to deepslate", createRenamer(immutableMap3)));
+        builder.addFixer(BlockRenameFixWithJigsaw.create(schema135, "Renamed grimstone blocks to deepslate", createRenamer(immutableMap3)));
+        Schema schema136 = builder.addSchema(2700, SAME_NAMESPACED);
         builder.addFixer(
             BlockRenameFixWithJigsaw.create(
-                schema135,
+                schema136,
                 "Renamed cave vines blocks",
                 createRenamer(ImmutableMap.of("minecraft:cave_vines_head", "minecraft:cave_vines", "minecraft:cave_vines_body", "minecraft:cave_vines_plant"))
             )
         );
-        Schema schema136 = builder.addSchema(2701, SAME_NAMESPACED);
-        builder.addFixer(new SavedDataFeaturePoolElementFix(schema136));
-        Schema schema137 = builder.addSchema(2702, SAME_NAMESPACED);
-        builder.addFixer(new AbstractArrowPickupFix(schema137));
-        Schema schema138 = builder.addSchema(2704, V2704::new);
-        builder.addFixer(new AddNewChoices(schema138, "Added Goat", References.ENTITY));
-        Schema schema139 = builder.addSchema(2707, V2707::new);
-        builder.addFixer(new AddNewChoices(schema139, "Added Marker", References.ENTITY));
-        Schema schema140 = builder.addSchema(2710, SAME_NAMESPACED);
+        Schema schema137 = builder.addSchema(2701, SAME_NAMESPACED);
+        builder.addFixer(new SavedDataFeaturePoolElementFix(schema137));
+        Schema schema138 = builder.addSchema(2702, SAME_NAMESPACED);
+        builder.addFixer(new AbstractArrowPickupFix(schema138));
+        Schema schema139 = builder.addSchema(2704, V2704::new);
+        builder.addFixer(new AddNewChoices(schema139, "Added Goat", References.ENTITY));
+        Schema schema140 = builder.addSchema(2707, V2707::new);
+        builder.addFixer(new AddNewChoices(schema140, "Added Marker", References.ENTITY));
+        builder.addFixer(new AddFlagIfNotPresentFix(schema140, References.WORLD_GEN_SETTINGS, "has_increased_height_already", true));
+        Schema schema141 = builder.addSchema(2710, SAME_NAMESPACED);
         builder.addFixer(
-            new StatsRenameFix(schema140, "Renamed play_one_minute stat to play_time", ImmutableMap.of("minecraft:play_one_minute", "minecraft:play_time"))
+            new StatsRenameFix(schema141, "Renamed play_one_minute stat to play_time", ImmutableMap.of("minecraft:play_one_minute", "minecraft:play_time"))
         );
-        Schema schema141 = builder.addSchema(2717, SAME_NAMESPACED);
+        Schema schema142 = builder.addSchema(2717, SAME_NAMESPACED);
         builder.addFixer(
             ItemRenameFix.create(
-                schema141,
+                schema142,
                 "Rename azalea_leaves_flowers",
                 createRenamer(ImmutableMap.of("minecraft:azalea_leaves_flowers", "minecraft:flowering_azalea_leaves"))
             )
         );
         builder.addFixer(
             BlockRenameFix.create(
-                schema141,
+                schema142,
                 "Rename azalea_leaves_flowers items",
                 createRenamer(ImmutableMap.of("minecraft:azalea_leaves_flowers", "minecraft:flowering_azalea_leaves"))
             )
         );
+        Schema schema143 = builder.addSchema(2825, SAME_NAMESPACED);
+        builder.addFixer(new AddFlagIfNotPresentFix(schema143, References.WORLD_GEN_SETTINGS, "has_increased_height_already", false));
+        Schema schema144 = builder.addSchema(2831, V2831::new);
+        builder.addFixer(new SpawnerDataFix(schema144));
+        Schema schema145 = builder.addSchema(2832, V2832::new);
+        builder.addFixer(new WorldGenSettingsHeightAndBiomeFix(schema145));
+        builder.addFixer(new ChunkHeightAndBiomeFix(schema145));
+        Schema schema146 = builder.addSchema(2833, SAME_NAMESPACED);
+        builder.addFixer(new WorldGenSettingsDisallowOldCustomWorldsFix(schema146));
+        Schema schema147 = builder.addSchema(2838, SAME_NAMESPACED);
+        builder.addFixer(new RenameBiomesFix(schema147, false, "Caves and Cliffs biome renames", CavesAndCliffsRenames.RENAMES));
+        Schema schema148 = builder.addSchema(2841, SAME_NAMESPACED);
+        builder.addFixer(new ChunkProtoTickListFix(schema148));
+        Schema schema149 = builder.addSchema(2842, V2842::new);
+        builder.addFixer(new ChunkRenamesFix(schema149));
+        Schema schema150 = builder.addSchema(2843, SAME_NAMESPACED);
+        builder.addFixer(new RenameBiomesFix(schema150, false, "Remove Deep Warm Ocean", Map.of("minecraft:deep_warm_ocean", "minecraft:warm_ocean")));
+        Schema schema151 = builder.addSchema(2846, SAME_NAMESPACED);
+        builder.addFixer(
+            new AdvancementsRenameFix(
+                schema151,
+                false,
+                "Rename some C&C part 2 advancements",
+                createRenamer(
+                    ImmutableMap.of(
+                        "minecraft:husbandry/play_jukebox_in_meadows",
+                        "minecraft:adventure/play_jukebox_in_meadows",
+                        "minecraft:adventure/caves_and_cliff",
+                        "minecraft:adventure/fall_from_world_height",
+                        "minecraft:adventure/ride_strider_in_overworld_lava",
+                        "minecraft:nether/ride_strider_in_overworld_lava"
+                    )
+                )
+            )
+        );
+        Schema schema152 = builder.addSchema(2852, SAME_NAMESPACED);
+        builder.addFixer(new WorldGenSettingsDisallowOldCustomWorldsFix(schema152));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> renameMap) {

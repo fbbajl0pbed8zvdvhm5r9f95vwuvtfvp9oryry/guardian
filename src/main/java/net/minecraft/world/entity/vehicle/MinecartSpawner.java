@@ -56,7 +56,7 @@ public class MinecartSpawner extends AbstractMinecart {
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        this.spawner.save(this.level, this.blockPosition(), compound);
+        this.spawner.save(compound);
     }
 
     /**

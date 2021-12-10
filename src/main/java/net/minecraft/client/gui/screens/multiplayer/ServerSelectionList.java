@@ -84,7 +84,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         ServerSelectionList.Entry entry = this.getSelected();
-        return entry != null ? entry.keyPressed(keyCode, scanCode, modifiers) : super.keyPressed(keyCode, scanCode, modifiers);
+        return entry != null && entry.keyPressed(keyCode, scanCode, modifiers) || super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override
@@ -228,6 +228,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         private final Minecraft minecraft;
         private final ServerData serverData;
         private final ResourceLocation iconLocation;
+        @Nullable
         private String lastIconB64;
         @Nullable
         private DynamicTexture icon;
@@ -429,6 +430,10 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             if (Screen.hasShiftDown()) {
                 ServerSelectionList serverSelectionList = this.screen.serverSelectionList;
                 int i = serverSelectionList.children().indexOf(this);
+                if (i == -1) {
+                    return true;
+                }
+
                 if (keyCode == 264 && i < this.screen.getServers().size() - 1 || keyCode == 265 && i > 0) {
                     this.swap(i, keyCode == 264 ? i + 1 : i - 1);
                     return true;

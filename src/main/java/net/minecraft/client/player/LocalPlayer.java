@@ -3,7 +3,9 @@ package net.minecraft.client.player;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -86,6 +88,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private static final int WATER_VISION_QUICK_TIME = 100;
     private static final float WATER_VISION_QUICK_PERCENT = 0.6F;
     private static final double SUFFOCATING_COLLISION_CHECK_SCALE = 0.35;
+    private static final double MINOR_COLLISION_ANGLE_THRESHOLD_RADIAN = 0.13962634F;
     public final ClientPacketListener connection;
     private final StatsCounter stats;
     private final ClientRecipeBook recipeBook;
@@ -123,6 +126,7 @@ public class LocalPlayer extends AbstractClientPlayer {
      */
     private int positionReminder;
     private boolean flashOnSetHealth;
+    @Nullable
     private String serverBrand;
     public Input input;
     protected final Minecraft minecraft;
@@ -137,6 +141,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     public float portalTime;
     public float oPortalTime;
     private boolean startedUsingItem;
+    @Nullable
     private InteractionHand usingItemHand;
     private boolean handsBusy;
     private boolean autoJumpEnabled = true;
@@ -440,13 +445,14 @@ public class LocalPlayer extends AbstractClientPlayer {
     /**
      * Sets the brand of the currently connected server. Server brand information is sent over the {@code MC|Brand} plugin channel, and is used to identify modded servers in crash reports.
      */
-    public void setServerBrand(String serverBrand) {
+    public void setServerBrand(@Nullable String serverBrand) {
         this.serverBrand = serverBrand;
     }
 
     /**
      * Gets the brand of the currently connected server. May be null if the server hasn't yet sent brand information. Server brand information is sent over the {@code MC|Brand} plugin channel, and is used to identify modded servers in crash reports.
      */
+    @Nullable
     public String getServerBrand() {
         return this.serverBrand;
     }
@@ -516,7 +522,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private boolean suffocatesAt(BlockPos pos) {
         AABB aABB = this.getBoundingBox();
         AABB aABB2 = new AABB(pos.getX(), aABB.minY, pos.getZ(), pos.getX() + 1.0, aABB.maxY, pos.getZ() + 1.0).deflate(1.0E-7);
-        return this.level.hasBlockCollision(this, aABB2, (blockState, blockPos) -> blockState.isSuffocating(this.level, blockPos));
+        return this.level.collidesWithSuffocatingBlock(this, aABB2);
     }
 
     /**
@@ -606,7 +612,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     @Override
     public InteractionHand getUsedItemHand() {
-        return this.usingItemHand;
+        return Objects.requireNonNullElse(this.usingItemHand, InteractionHand.MAIN_HAND);
     }
 
     @Override
@@ -803,7 +809,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
         if (this.isSprinting()) {
             boolean bl6 = !this.input.hasForwardImpulse() || !bl5;
-            boolean bl7 = bl6 || this.horizontalCollision || this.isInWater() && !this.isUnderWater();
+            boolean bl7 = bl6 || this.horizontalCollision && !this.minorHorizontalCollision || this.isInWater() && !this.isUnderWater();
             if (this.isSwimming()) {
                 if (!this.onGround && !this.input.shiftKeyDown && bl6 || !this.isInWater()) {
                     this.setSprinting(false);
@@ -1051,10 +1057,8 @@ public class LocalPlayer extends AbstractClientPlayer {
                         Vec3 vec311 = vec37.subtract(vec39);
                         Vec3 vec312 = vec36.add(vec39);
                         Vec3 vec313 = vec37.add(vec39);
-                        Iterator<AABB> iterator = this.level
-                            .getCollisions(this, aABB, entity -> true)
-                            .flatMap(voxelShapex -> voxelShapex.toAabbs().stream())
-                            .iterator();
+                        Iterable<VoxelShape> iterable = this.level.getCollisions(this, aABB);
+                        Iterator<AABB> iterator = StreamSupport.stream(iterable.spliterator(), false).flatMap(shape -> shape.toAabbs().stream()).iterator();
                         float s = Float.MIN_VALUE;
 
                         while (iterator.hasNext()) {
@@ -1096,6 +1100,24 @@ public class LocalPlayer extends AbstractClientPlayer {
                     }
                 }
             }
+        }
+    }
+
+    @Override
+    protected boolean isHorizontalCollisionMinor(Vec3 vec3) {
+        float f = this.getYRot() * (float) (Math.PI / 180.0);
+        double d = Mth.sin(f);
+        double e = Mth.cos(f);
+        double g = this.xxa * e - this.zza * d;
+        double h = this.zza * e + this.xxa * d;
+        double i = Mth.square(g) + Mth.square(h);
+        double j = Mth.square(vec3.x) + Mth.square(vec3.z);
+        if (!(i < 1.0E-5F) && !(j < 1.0E-5F)) {
+            double k = g * vec3.x + h * vec3.z;
+            double l = Math.acos(k / Math.sqrt(i * j));
+            return l < 0.13962634F;
+        } else {
+            return false;
         }
     }
 

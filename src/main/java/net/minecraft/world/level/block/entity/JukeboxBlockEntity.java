@@ -22,13 +22,11 @@ public class JukeboxBlockEntity extends BlockEntity implements Clearable {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         if (!this.getRecord().isEmpty()) {
-            compound.put("RecordItem", this.getRecord().save(new CompoundTag()));
+            tag.put("RecordItem", this.getRecord().save(new CompoundTag()));
         }
-
-        return compound;
     }
 
     public ItemStack getRecord() {

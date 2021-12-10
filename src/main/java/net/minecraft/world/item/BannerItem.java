@@ -23,7 +23,7 @@ public class BannerItem extends StandingAndWallBlockItem {
     }
 
     public static void appendHoverTextFromBannerBlockEntityTag(ItemStack stack, List<Component> tooltipComponents) {
-        CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
+        CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
         if (compoundTag != null && compoundTag.contains("Patterns")) {
             ListTag listTag = compoundTag.getList("Patterns", 10);
 

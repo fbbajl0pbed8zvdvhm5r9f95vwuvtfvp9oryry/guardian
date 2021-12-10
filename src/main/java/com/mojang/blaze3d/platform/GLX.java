@@ -32,14 +32,14 @@ public class GLX {
     private static String cpuInfo;
 
     public static String getOpenGLVersionString() {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         return GLFW.glfwGetCurrentContext() == 0L
             ? "NO CONTEXT"
             : GlStateManager._getString(7937) + " GL version " + GlStateManager._getString(7938) + ", " + GlStateManager._getString(7936);
     }
 
     public static int _getRefreshRate(Window window) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         long l = GLFW.glfwGetWindowMonitor(window.getWindow());
         if (l == 0L) {
             l = GLFW.glfwGetPrimaryMonitor();
@@ -50,17 +50,19 @@ public class GLX {
     }
 
     public static String _getLWJGLVersion() {
-        RenderSystem.assertThread(RenderSystem::isInInitPhase);
+        RenderSystem.assertInInitPhase();
         return Version.getVersion();
     }
 
     public static LongSupplier _initGlfw() {
-        RenderSystem.assertThread(RenderSystem::isInInitPhase);
-        Window.checkGlfwError((errorId, stringx) -> {
-            throw new IllegalStateException(String.format("GLFW error before init: [0x%X]%s", errorId, stringx));
+        RenderSystem.assertInInitPhase();
+        Window.checkGlfwError((error, description) -> {
+            throw new IllegalStateException(String.format("GLFW error before init: [0x%X]%s", error, description));
         });
         List<String> list = Lists.newArrayList();
-        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback((errorId, l) -> list.add(String.format("GLFW error during init: [0x%X]%s", errorId, l)));
+        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback(
+            (error, description) -> list.add(String.format("GLFW error during init: [0x%X]%s", error, description))
+        );
         if (!GLFW.glfwInit()) {
             throw new IllegalStateException("Failed to initialize GLFW, errors: " + Joiner.on(",").join(list));
         }
@@ -76,7 +78,7 @@ public class GLX {
     }
 
     public static void _setGlfwErrorCallback(GLFWErrorCallbackI errorCallback) {
-        RenderSystem.assertThread(RenderSystem::isInInitPhase);
+        RenderSystem.assertInInitPhase();
         GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback(errorCallback);
         if (gLFWErrorCallback != null) {
             gLFWErrorCallback.free();
@@ -88,7 +90,7 @@ public class GLX {
     }
 
     public static void _init(int debugVerbosity, boolean synchronous) {
-        RenderSystem.assertThread(RenderSystem::isInInitPhase);
+        RenderSystem.assertInInitPhase();
 
         try {
             CentralProcessor centralProcessor = new SystemInfo().getHardware().getProcessor();
@@ -104,8 +106,8 @@ public class GLX {
         return cpuInfo == null ? "<unknown>" : cpuInfo;
     }
 
-    public static void _renderCrosshair(int i, boolean bl, boolean bl2, boolean bl3) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+    public static void _renderCrosshair(int lineLength, boolean renderX, boolean renderY, boolean renderZ) {
+        RenderSystem.assertOnRenderThread();
         GlStateManager._disableTexture();
         GlStateManager._depthMask(false);
         GlStateManager._disableCull();
@@ -114,37 +116,37 @@ public class GLX {
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         RenderSystem.lineWidth(4.0F);
         bufferBuilder.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-        if (bl) {
+        if (renderX) {
             bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).normal(1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(i, 0.0, 0.0).color(0, 0, 0, 255).normal(1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(lineLength, 0.0, 0.0).color(0, 0, 0, 255).normal(1.0F, 0.0F, 0.0F).endVertex();
         }
 
-        if (bl2) {
+        if (renderY) {
             bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).normal(0.0F, 1.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(0.0, i, 0.0).color(0, 0, 0, 255).normal(0.0F, 1.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(0.0, lineLength, 0.0).color(0, 0, 0, 255).normal(0.0F, 1.0F, 0.0F).endVertex();
         }
 
-        if (bl3) {
+        if (renderZ) {
             bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 0, 255).normal(0.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(0.0, 0.0, i).color(0, 0, 0, 255).normal(0.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(0.0, 0.0, lineLength).color(0, 0, 0, 255).normal(0.0F, 0.0F, 1.0F).endVertex();
         }
 
         tesselator.end();
         RenderSystem.lineWidth(2.0F);
         bufferBuilder.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-        if (bl) {
+        if (renderX) {
             bufferBuilder.vertex(0.0, 0.0, 0.0).color(255, 0, 0, 255).normal(1.0F, 0.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(i, 0.0, 0.0).color(255, 0, 0, 255).normal(1.0F, 0.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(lineLength, 0.0, 0.0).color(255, 0, 0, 255).normal(1.0F, 0.0F, 0.0F).endVertex();
         }
 
-        if (bl2) {
+        if (renderY) {
             bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 255, 0, 255).normal(0.0F, 1.0F, 0.0F).endVertex();
-            bufferBuilder.vertex(0.0, i, 0.0).color(0, 255, 0, 255).normal(0.0F, 1.0F, 0.0F).endVertex();
+            bufferBuilder.vertex(0.0, lineLength, 0.0).color(0, 255, 0, 255).normal(0.0F, 1.0F, 0.0F).endVertex();
         }
 
-        if (bl3) {
+        if (renderZ) {
             bufferBuilder.vertex(0.0, 0.0, 0.0).color(127, 127, 255, 255).normal(0.0F, 0.0F, 1.0F).endVertex();
-            bufferBuilder.vertex(0.0, 0.0, i).color(127, 127, 255, 255).normal(0.0F, 0.0F, 1.0F).endVertex();
+            bufferBuilder.vertex(0.0, 0.0, lineLength).color(127, 127, 255, 255).normal(0.0F, 0.0F, 1.0F).endVertex();
         }
 
         tesselator.end();

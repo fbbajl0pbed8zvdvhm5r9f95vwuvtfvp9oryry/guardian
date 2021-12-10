@@ -24,16 +24,16 @@ public class UniformFloat extends FloatProvider {
     private final float minInclusive;
     private final float maxExclusive;
 
-    private UniformFloat(float f, float g) {
-        this.minInclusive = f;
-        this.maxExclusive = g;
+    private UniformFloat(float minInclusive, float maxExclusive) {
+        this.minInclusive = minInclusive;
+        this.maxExclusive = maxExclusive;
     }
 
-    public static UniformFloat of(float f, float g) {
-        if (g <= f) {
+    public static UniformFloat of(float minInclusive, float maxExclusive) {
+        if (maxExclusive <= minInclusive) {
             throw new IllegalArgumentException("Max must exceed min");
         } else {
-            return new UniformFloat(f, g);
+            return new UniformFloat(minInclusive, maxExclusive);
         }
     }
 

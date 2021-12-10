@@ -238,7 +238,8 @@ public class FogRenderer {
                 g = 0.0F;
                 h = farPlaneDistance;
             } else {
-                g = farPlaneDistance * 0.75F;
+                float ab = Mth.clamp(farPlaneDistance / 10.0F, 4.0F, 64.0F);
+                g = farPlaneDistance - ab;
                 h = farPlaneDistance;
             }
 

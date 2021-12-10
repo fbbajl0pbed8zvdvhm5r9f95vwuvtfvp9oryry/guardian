@@ -13,6 +13,7 @@ public class TargetingConditions {
     private double range = -1.0;
     private boolean checkLineOfSight = true;
     private boolean testInvisible = true;
+    @Nullable
     private Predicate<LivingEntity> selector;
 
     private TargetingConditions(boolean isCombat) {
@@ -87,7 +88,7 @@ public class TargetingConditions {
                 }
             }
 
-            if (this.checkLineOfSight && attacker instanceof Mob && !((Mob)attacker).getSensing().hasLineOfSight(target)) {
+            if (this.checkLineOfSight && attacker instanceof Mob mob && !mob.getSensing().hasLineOfSight(target)) {
                 return false;
             }
         }

@@ -26,18 +26,17 @@ public class CanyonCarverConfiguration extends CarverConfiguration {
         HeightProvider y,
         FloatProvider yScale,
         VerticalAnchor lavaLevel,
-        boolean aquifersEnabled,
         CarverDebugSettings debugSettings,
         FloatProvider verticalRotation,
         CanyonCarverConfiguration.CanyonShapeConfiguration shape
     ) {
-        super(probability, y, yScale, lavaLevel, aquifersEnabled, debugSettings);
+        super(probability, y, yScale, lavaLevel, debugSettings);
         this.verticalRotation = verticalRotation;
         this.shape = shape;
     }
 
     public CanyonCarverConfiguration(CarverConfiguration config, FloatProvider verticalRotation, CanyonCarverConfiguration.CanyonShapeConfiguration shape) {
-        this(config.probability, config.y, config.yScale, config.lavaLevel, config.aquifersEnabled, config.debugSettings, verticalRotation, shape);
+        this(config.probability, config.y, config.yScale, config.lavaLevel, config.debugSettings, verticalRotation, shape);
     }
 
     public static class CanyonShapeConfiguration {

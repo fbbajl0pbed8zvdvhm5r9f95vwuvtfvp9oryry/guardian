@@ -60,7 +60,7 @@ public class StateSwitchingButton extends AbstractWidget {
             i += this.xDiffTex;
         }
 
-        if (this.isHovered()) {
+        if (this.isHoveredOrFocused()) {
             j += this.yDiffTex;
         }
 

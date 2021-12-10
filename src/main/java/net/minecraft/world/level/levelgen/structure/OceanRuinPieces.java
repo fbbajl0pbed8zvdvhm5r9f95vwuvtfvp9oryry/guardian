@@ -7,7 +7,6 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -30,6 +29,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.feature.configurations.OceanRuinConfiguration;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockRotProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
@@ -207,8 +207,8 @@ public class OceanRuinPieces {
             this.isLarge = isLarge;
         }
 
-        public OceanRuinPiece(ServerLevel level, CompoundTag tag) {
-            super(StructurePieceType.OCEAN_RUIN, tag, level, resourceLocation -> makeSettings(Rotation.valueOf(tag.getString("Rot"))));
+        public OceanRuinPiece(StructureManager structureManager, CompoundTag tag) {
+            super(StructurePieceType.OCEAN_RUIN, tag, structureManager, resourceLocation -> makeSettings(Rotation.valueOf(tag.getString("Rot"))));
             this.integrity = tag.getFloat("Integrity");
             this.biomeType = OceanRuinFeature.Type.valueOf(tag.getString("BiomeType"));
             this.isLarge = tag.getBoolean("IsLarge");
@@ -219,8 +219,8 @@ public class OceanRuinPieces {
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putString("Rot", this.placeSettings.getRotation().name());
             tag.putFloat("Integrity", this.integrity);
             tag.putString("BiomeType", this.biomeType.toString());
@@ -251,10 +251,10 @@ public class OceanRuinPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -273,7 +273,7 @@ public class OceanRuinPieces {
             this.templatePosition = new BlockPos(
                 this.templatePosition.getX(), this.getHeight(this.templatePosition, level, blockPos), this.templatePosition.getZ()
             );
-            return super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
+            super.postProcess(level, structureFeatureManager, chunkGenerator, random, box, chunkPos, pos);
         }
 
         private int getHeight(BlockPos templatePos, BlockGetter level, BlockPos pos) {

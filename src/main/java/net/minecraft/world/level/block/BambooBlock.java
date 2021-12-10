@@ -157,7 +157,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (!state.canSurvive(level, currentPos)) {
-            level.getBlockTicks().scheduleTick(currentPos, this, 1);
+            level.scheduleTick(currentPos, this, 1);
         }
 
         if (facing == Direction.UP && facingState.is(Blocks.BAMBOO) && facingState.getValue(AGE) > state.getValue(AGE)) {

@@ -1,10 +1,12 @@
 package net.minecraft.world.level.material;
 
+import com.google.common.base.Preconditions;
+
 public class MaterialColor {
     /**
      * Holds all the 16 colors used on maps, very similar of a pallete system.
      */
-    public static final MaterialColor[] MATERIAL_COLORS = new MaterialColor[64];
+    private static final MaterialColor[] MATERIAL_COLORS = new MaterialColor[64];
     public static final MaterialColor NONE = new MaterialColor(0, 0);
     public static final MaterialColor GRASS = new MaterialColor(1, 8368696);
     public static final MaterialColor SAND = new MaterialColor(2, 16247203);
@@ -80,28 +82,60 @@ public class MaterialColor {
         }
     }
 
-    public int calculateRGBColor(int index) {
-        int i = 220;
-        if (index == 3) {
-            i = 135;
+    public int calculateRGBColor(MaterialColor.Brightness brightness) {
+        if (this == NONE) {
+            return 0;
         }
 
-        if (index == 2) {
-            i = 255;
-        }
-
-        if (index == 1) {
-            i = 220;
-        }
-
-        if (index == 0) {
-            i = 180;
-        }
-
+        int i = brightness.modifier;
         int j = (this.col >> 16 & 0xFF) * i / 255;
         int k = (this.col >> 8 & 0xFF) * i / 255;
         int l = (this.col & 0xFF) * i / 255;
         return 0xFF000000 | l << 16 | k << 8 | j;
+    }
+
+    public static MaterialColor byId(int i) {
+        Preconditions.checkPositionIndex(i, MATERIAL_COLORS.length, "material id");
+        return byIdUnsafe(i);
+    }
+
+    private static MaterialColor byIdUnsafe(int i) {
+        MaterialColor materialColor = MATERIAL_COLORS[i];
+        return materialColor != null ? materialColor : NONE;
+    }
+
+    public static int getColorFromPackedId(int i) {
+        int j = i & 0xFF;
+        return byIdUnsafe(j >> 2).calculateRGBColor(MaterialColor.Brightness.byIdUnsafe(j & 3));
+    }
+
+    public byte getPackedId(MaterialColor.Brightness brightness) {
+        return (byte)(this.id << 2 | brightness.id & 3);
+    }
+
+    public enum Brightness {
+        LOW(0, 180),
+        NORMAL(1, 220),
+        HIGH(2, 255),
+        LOWEST(3, 135);
+
+        private static final MaterialColor.Brightness[] VALUES = new MaterialColor.Brightness[]{LOW, NORMAL, HIGH, LOWEST};
+        public final int id;
+        public final int modifier;
+
+        Brightness(int i, int j) {
+            this.id = i;
+            this.modifier = j;
+        }
+
+        public static MaterialColor.Brightness byId(int i) {
+            Preconditions.checkPositionIndex(i, VALUES.length, "brightness id");
+            return byIdUnsafe(i);
+        }
+
+        static MaterialColor.Brightness byIdUnsafe(int i) {
+            return VALUES[i];
+        }
     }
 }
 

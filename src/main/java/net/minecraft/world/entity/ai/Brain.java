@@ -87,7 +87,7 @@ public class Brain<E extends LivingEntity> {
                         input.entries()
                             .forEach(
                                 memoryEntry -> {
-                                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.parse(ops, memoryEntry.getFirst());
+                                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.byNameCodec().parse(ops, memoryEntry.getFirst());
                                     DataResult<? extends Brain.MemoryValue<?>> dataResult2 = dataResult.flatMap(
                                         memoryType -> this.captureRead((MemoryModuleType<T>)memoryType, ops, (T)memoryEntry.getSecond())
                                     );
@@ -496,7 +496,8 @@ public class Brain<E extends LivingEntity> {
                     codec -> this.value
                         .ifPresent(
                             expirableValue -> builder.add(
-                                Registry.MEMORY_MODULE_TYPE.encodeStart(ops, (T)this.type), codec.encodeStart(ops, (ExpirableValue<U>)expirableValue)
+                                Registry.MEMORY_MODULE_TYPE.byNameCodec().encodeStart(ops, this.type),
+                                codec.encodeStart(ops, (ExpirableValue<U>)expirableValue)
                             )
                         )
                 );

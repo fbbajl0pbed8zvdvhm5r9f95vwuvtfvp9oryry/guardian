@@ -9,7 +9,7 @@ import net.minecraft.core.Registry;
 
 public abstract class IntProvider {
     private static final Codec<Either<Integer, IntProvider>> CONSTANT_OR_DISPATCH_CODEC = Codec.either(
-        Codec.INT, Registry.INT_PROVIDER_TYPES.dispatch(IntProvider::getType, IntProviderType::codec)
+        Codec.INT, Registry.INT_PROVIDER_TYPES.byNameCodec().dispatch(IntProvider::getType, IntProviderType::codec)
     );
     public static final Codec<IntProvider> CODEC = CONSTANT_OR_DISPATCH_CODEC.xmap(
         either -> either.map(ConstantInt::of, intProvider -> (IntProvider)intProvider),
@@ -18,13 +18,16 @@ public abstract class IntProvider {
     public static final Codec<IntProvider> NON_NEGATIVE_CODEC = codec(0, Integer.MAX_VALUE);
     public static final Codec<IntProvider> POSITIVE_CODEC = codec(1, Integer.MAX_VALUE);
 
-    public static Codec<IntProvider> codec(int i, int j) {
+    /**
+     * Creates a codec for an IntProvider that only accepts numbers in the given range.
+     */
+    public static Codec<IntProvider> codec(int minInclusive, int maxInclusive) {
         Function<IntProvider, DataResult<IntProvider>> function = intProvider -> {
-            if (intProvider.getMinValue() < i) {
-                return DataResult.error("Value provider too low: " + i + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]");
+            if (intProvider.getMinValue() < minInclusive) {
+                return DataResult.error("Value provider too low: " + minInclusive + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]");
             } else {
-                return intProvider.getMaxValue() > j
-                    ? DataResult.error("Value provider too high: " + j + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]")
+                return intProvider.getMaxValue() > maxInclusive
+                    ? DataResult.error("Value provider too high: " + maxInclusive + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]")
                     : DataResult.success(intProvider);
             }
         };

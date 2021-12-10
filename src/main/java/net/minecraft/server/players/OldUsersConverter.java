@@ -317,12 +317,12 @@ public class OldUsersConverter {
                         }
                     }
 
-                    private void movePlayerFile(File filex, String string, String string2) {
-                        File file2x = new File(file, string + ".dat");
-                        File file3x = new File(file, string2 + ".dat");
+                    private void movePlayerFile(File filex, String oldFileName, String newFileName) {
+                        File file2x = new File(file, oldFileName + ".dat");
+                        File file3x = new File(file, newFileName + ".dat");
                         OldUsersConverter.ensureDirectoryExists(file);
                         if (!file2x.renameTo(file3x)) {
-                            throw new OldUsersConverter.ConversionError("Could not convert file for " + string);
+                            throw new OldUsersConverter.ConversionError("Could not convert file for " + oldFileName);
                         }
                     }
 
@@ -366,9 +366,9 @@ public class OldUsersConverter {
         }
     }
 
-    public static boolean serverReadyAfterUserconversion(MinecraftServer minecraftServer) {
+    public static boolean serverReadyAfterUserconversion(MinecraftServer server) {
         boolean bl = areOldUserlistsRemoved();
-        return bl && areOldPlayersConverted(minecraftServer);
+        return bl && areOldPlayersConverted(server);
     }
 
     private static boolean areOldUserlistsRemoved() {
@@ -417,8 +417,8 @@ public class OldUsersConverter {
         return false;
     }
 
-    private static boolean areOldPlayersConverted(MinecraftServer minecraftServer) {
-        File file = getWorldPlayersDirectory(minecraftServer);
+    private static boolean areOldPlayersConverted(MinecraftServer server) {
+        File file = getWorldPlayersDirectory(server);
         if (!file.exists() || !file.isDirectory() || file.list().length <= 0 && file.delete()) {
             return true;
         }
@@ -429,8 +429,8 @@ public class OldUsersConverter {
         return false;
     }
 
-    private static File getWorldPlayersDirectory(MinecraftServer minecraftServer) {
-        return minecraftServer.getWorldPath(LevelResource.PLAYER_OLD_DATA_DIR).toFile();
+    private static File getWorldPlayersDirectory(MinecraftServer server) {
+        return server.getWorldPath(LevelResource.PLAYER_OLD_DATA_DIR).toFile();
     }
 
     private static void renameOldFile(File convertedFile) {

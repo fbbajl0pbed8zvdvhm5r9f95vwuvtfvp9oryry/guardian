@@ -127,7 +127,7 @@ public interface CauldronInteraction {
         );
     }
 
-    InteractionResult interact(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, ItemStack itemStack);
+    InteractionResult interact(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand hand, ItemStack stack);
 
     static void bootStrap() {
         addDefaultInteractions(EMPTY);
@@ -266,51 +266,51 @@ public interface CauldronInteraction {
         addDefaultInteractions(POWDER_SNOW);
     }
 
-    static void addDefaultInteractions(Map<Item, CauldronInteraction> map) {
-        map.put(Items.LAVA_BUCKET, FILL_LAVA);
-        map.put(Items.WATER_BUCKET, FILL_WATER);
-        map.put(Items.POWDER_SNOW_BUCKET, FILL_POWDER_SNOW);
+    static void addDefaultInteractions(Map<Item, CauldronInteraction> interactionsMap) {
+        interactionsMap.put(Items.LAVA_BUCKET, FILL_LAVA);
+        interactionsMap.put(Items.WATER_BUCKET, FILL_WATER);
+        interactionsMap.put(Items.POWDER_SNOW_BUCKET, FILL_POWDER_SNOW);
     }
 
     static InteractionResult fillBucket(
         BlockState blockState,
         Level level,
-        BlockPos blockPos,
+        BlockPos pos,
         Player player,
-        InteractionHand interactionHand,
-        ItemStack itemStack,
-        ItemStack itemStack2,
-        Predicate<BlockState> predicate,
-        SoundEvent soundEvent
+        InteractionHand hand,
+        ItemStack emptyStack,
+        ItemStack filledStack,
+        Predicate<BlockState> statePredicate,
+        SoundEvent fillSound
     ) {
-        if (!predicate.test(blockState)) {
+        if (!statePredicate.test(blockState)) {
             return InteractionResult.PASS;
         }
 
         if (!level.isClientSide) {
-            Item item = itemStack.getItem();
-            player.setItemInHand(interactionHand, ItemUtils.createFilledResult(itemStack, player, itemStack2));
+            Item item = emptyStack.getItem();
+            player.setItemInHand(hand, ItemUtils.createFilledResult(emptyStack, player, filledStack));
             player.awardStat(Stats.USE_CAULDRON);
             player.awardStat(Stats.ITEM_USED.get(item));
-            level.setBlockAndUpdate(blockPos, Blocks.CAULDRON.defaultBlockState());
-            level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
-            level.gameEvent(null, GameEvent.FLUID_PICKUP, blockPos);
+            level.setBlockAndUpdate(pos, Blocks.CAULDRON.defaultBlockState());
+            level.playSound(null, pos, fillSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
         }
 
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     static InteractionResult emptyBucket(
-        Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, ItemStack itemStack, BlockState blockState, SoundEvent soundEvent
+        Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack filledStack, BlockState state, SoundEvent emptySound
     ) {
         if (!level.isClientSide) {
-            Item item = itemStack.getItem();
-            player.setItemInHand(interactionHand, ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.BUCKET)));
+            Item item = filledStack.getItem();
+            player.setItemInHand(hand, ItemUtils.createFilledResult(filledStack, player, new ItemStack(Items.BUCKET)));
             player.awardStat(Stats.FILL_CAULDRON);
             player.awardStat(Stats.ITEM_USED.get(item));
-            level.setBlockAndUpdate(blockPos, blockState);
-            level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
-            level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
+            level.setBlockAndUpdate(pos, state);
+            level.playSound(null, pos, emptySound, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
         }
 
         return InteractionResult.sidedSuccess(level.isClientSide);

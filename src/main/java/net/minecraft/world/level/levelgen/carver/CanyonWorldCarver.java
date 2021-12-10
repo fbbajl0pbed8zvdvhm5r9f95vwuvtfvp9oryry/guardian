@@ -1,24 +1,20 @@
 package net.minecraft.world.level.levelgen.carver;
 
 import com.mojang.serialization.Codec;
-import java.util.BitSet;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Aquifer;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 /**
  * A carver responsible for creating ravines, or canyons.
  */
 public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
-    private static final Logger LOGGER = LogManager.getLogger();
-
     public CanyonWorldCarver(Codec<CanyonCarverConfiguration> codec) {
         super(codec);
     }
@@ -44,7 +40,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         Random random,
         Aquifer aquifer,
         ChunkPos chunkPos,
-        BitSet carvingMask
+        CarvingMask carvingMask
     ) {
         int i = (this.getRange() * 2 - 1) * 16;
         double d = chunkPos.getBlockX(random.nextInt(16));
@@ -76,7 +72,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         int branchIndex,
         int branchCount,
         double horizontalVerticalRatio,
-        BitSet carvingMask
+        CarvingMask carvingMask
     ) {
         Random random = new Random(seed);
         float[] fs = this.initWidthFactors(context, config, random);
@@ -110,7 +106,6 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
                     config,
                     chunk,
                     biomeAccessor,
-                    seed,
                     aquifer,
                     x,
                     y,

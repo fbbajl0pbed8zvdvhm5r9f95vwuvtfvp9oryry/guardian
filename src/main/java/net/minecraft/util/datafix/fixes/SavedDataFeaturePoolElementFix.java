@@ -51,16 +51,12 @@ public class SavedDataFeaturePoolElementFix extends DataFix {
                 String string = dynamic.get("id").asString("");
                 if (!PIECE_TYPE.contains(string)) {
                     return dynamic;
-                } else {
-                    OptionalDynamic<?> optionalDynamic = dynamic.get("pool_element");
-                    if (!optionalDynamic.get("element_type").asString("").equals("minecraft:feature_pool_element")) {
-                        return dynamic;
-                    } else {
-                        return !optionalDynamic.get("feature").get("name").result().isPresent()
-                            ? dynamic
-                            : dynamic.update("pool_element", dynamicx -> dynamicx.update("feature", SavedDataFeaturePoolElementFix::fixFeature));
-                    }
                 }
+
+                OptionalDynamic<?> optionalDynamic = dynamic.get("pool_element");
+                return !optionalDynamic.get("element_type").asString("").equals("minecraft:feature_pool_element")
+                    ? dynamic
+                    : dynamic.update("pool_element", dynamicx -> dynamicx.update("feature", SavedDataFeaturePoolElementFix::fixFeature));
             }
         );
     }

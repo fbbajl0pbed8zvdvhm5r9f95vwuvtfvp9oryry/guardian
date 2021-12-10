@@ -16,12 +16,12 @@ public class ConstantInt extends IntProvider {
         .xmap(either -> either.map(ConstantInt::of, constantInt -> (ConstantInt)constantInt), constantInt -> Either.left(constantInt.value));
     private final int value;
 
-    public static ConstantInt of(int i) {
-        return i == 0 ? ZERO : new ConstantInt(i);
+    public static ConstantInt of(int value) {
+        return value == 0 ? ZERO : new ConstantInt(value);
     }
 
-    private ConstantInt(int i) {
-        this.value = i;
+    private ConstantInt(int value) {
+        this.value = value;
     }
 
     public int getValue() {

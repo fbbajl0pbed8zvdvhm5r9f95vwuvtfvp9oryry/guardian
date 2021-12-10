@@ -1,5 +1,6 @@
 package net.minecraft.core;
 
+import it.unimi.dsi.fastutil.longs.LongConsumer;
 import java.util.Spliterators.AbstractSpliterator;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -12,7 +13,7 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 public class SectionPos extends Vec3i {
     public static final int SECTION_BITS = 4;
     public static final int SECTION_SIZE = 16;
-    private static final int SECTION_MASK = 15;
+    public static final int SECTION_MASK = 15;
     public static final int SECTION_HALF_SIZE = 8;
     public static final int SECTION_MAX_INDEX = 15;
     private static final int PACKED_X_LENGTH = 22;
@@ -48,8 +49,8 @@ public class SectionPos extends Vec3i {
         return new SectionPos(blockToSectionCoord(entity.getBlockX()), blockToSectionCoord(entity.getBlockY()), blockToSectionCoord(entity.getBlockZ()));
     }
 
-    public static SectionPos of(long l) {
-        return new SectionPos(x(l), y(l), z(l));
+    public static SectionPos of(long packed) {
+        return new SectionPos(x(packed), y(packed), z(packed));
     }
 
     public static SectionPos bottomOf(ChunkAccess chunkAccess) {
@@ -192,11 +193,11 @@ public class SectionPos extends Vec3i {
         return asLong(blockToSectionCoord(blockPos.getX()), blockToSectionCoord(blockPos.getY()), blockToSectionCoord(blockPos.getZ()));
     }
 
-    public static long asLong(int i, int j, int k) {
+    public static long asLong(int x, int y, int z) {
         long l = 0L;
-        l |= (i & 4194303L) << 42;
-        l |= (j & 1048575L) << 0;
-        return l | (k & 4194303L) << 20;
+        l |= (x & 4194303L) << 42;
+        l |= (y & 1048575L) << 0;
+        return l | (z & 4194303L) << 20;
     }
 
     public long asLong() {
@@ -238,6 +239,34 @@ public class SectionPos extends Vec3i {
                 }
             }
         }, false);
+    }
+
+    public static void aroundAndAtBlockPos(BlockPos blockPos, LongConsumer longConsumer) {
+        aroundAndAtBlockPos(blockPos.getX(), blockPos.getY(), blockPos.getZ(), longConsumer);
+    }
+
+    public static void aroundAndAtBlockPos(long l, LongConsumer longConsumer) {
+        aroundAndAtBlockPos(BlockPos.getX(l), BlockPos.getY(l), BlockPos.getZ(l), longConsumer);
+    }
+
+    public static void aroundAndAtBlockPos(int i, int j, int k, LongConsumer longConsumer) {
+        int l = blockToSectionCoord(i - 1);
+        int m = blockToSectionCoord(i + 1);
+        int n = blockToSectionCoord(j - 1);
+        int o = blockToSectionCoord(j + 1);
+        int p = blockToSectionCoord(k - 1);
+        int q = blockToSectionCoord(k + 1);
+        if (l == m && n == o && p == q) {
+            longConsumer.accept(asLong(l, n, p));
+        } else {
+            for (int r = l; r <= m; r++) {
+                for (int s = n; s <= o; s++) {
+                    for (int t = p; t <= q; t++) {
+                        longConsumer.accept(asLong(r, s, t));
+                    }
+                }
+            }
+        }
     }
 }
 

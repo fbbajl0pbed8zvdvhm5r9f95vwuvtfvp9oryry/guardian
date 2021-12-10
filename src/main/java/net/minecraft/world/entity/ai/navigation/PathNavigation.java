@@ -39,9 +39,13 @@ public abstract class PathNavigation {
     protected long lastTimeoutCheck;
     protected double timeoutLimit;
     protected float maxDistanceToWaypoint = 0.5F;
+    /**
+     * Whether the path can be changed by {@link net.minecraft.pathfinding.PathNavigate#onUpdateNavigation() onUpdateNavigation()}
+     */
     protected boolean hasDelayedRecomputation;
     protected long timeLastRecompute;
     protected NodeEvaluator nodeEvaluator;
+    @Nullable
     private BlockPos targetPos;
     /**
      * Distance in which a path point counts as target-reaching
@@ -66,6 +70,7 @@ public abstract class PathNavigation {
         this.maxVisitedNodesMultiplier = multiplier;
     }
 
+    @Nullable
     public BlockPos getTargetPos() {
         return this.targetPos;
     }
@@ -77,13 +82,6 @@ public abstract class PathNavigation {
      */
     public void setSpeedModifier(double speed) {
         this.speedModifier = speed;
-    }
-
-    /**
-     * Returns true if path can be changed by {@link net.minecraft.pathfinding.PathNavigate#onUpdateNavigation() onUpdateNavigation()}
-     */
-    public boolean hasDelayedRecomputation() {
-        return this.hasDelayedRecomputation;
     }
 
     public void recomputePath() {
@@ -254,17 +252,14 @@ public abstract class PathNavigation {
             DebugPackets.sendPathFindingPacket(this.level, this.mob, this.path, this.maxDistanceToWaypoint);
             if (!this.isDone()) {
                 Vec3 vec33 = this.path.getNextEntityPos(this.mob);
-                BlockPos blockPos = new BlockPos(vec33);
-                this.mob
-                    .getMoveControl()
-                    .setWantedPosition(
-                        vec33.x,
-                        this.level.getBlockState(blockPos.below()).isAir() ? vec33.y : WalkNodeEvaluator.getFloorLevel(this.level, blockPos),
-                        vec33.z,
-                        this.speedModifier
-                    );
+                this.mob.getMoveControl().setWantedPosition(vec33.x, this.getGroundY(vec33), vec33.z, this.speedModifier);
             }
         }
+    }
+
+    protected double getGroundY(Vec3 vec3) {
+        BlockPos blockPos = new BlockPos(vec3);
+        return this.level.getBlockState(blockPos.below()).isAir() ? vec3.y : WalkNodeEvaluator.getFloorLevel(this.level, blockPos);
     }
 
     protected void followThePath() {
@@ -290,6 +285,10 @@ public abstract class PathNavigation {
         Vec3 vec32 = Vec3.atBottomCenterOf(this.path.getNextNodePos());
         if (!vec3.closerThan(vec32, 2.0)) {
             return false;
+        }
+
+        if (this.canMoveDirectly(vec3, this.path.getNextEntityPos(this.mob))) {
+            return true;
         }
 
         Vec3 vec33 = Vec3.atBottomCenterOf(this.path.getNodePos(this.path.getNextNodeIndex() + 1));
@@ -395,10 +394,9 @@ public abstract class PathNavigation {
         }
     }
 
-    /**
-     * Checks if the specified entity can safely walk to the specified location.
-     */
-    protected abstract boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32, int sizeX, int sizeY, int sizeZ);
+    protected boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32) {
+        return false;
+    }
 
     public boolean isStableDestination(BlockPos pos) {
         BlockPos blockPos = pos.below();
@@ -417,13 +415,15 @@ public abstract class PathNavigation {
         return this.nodeEvaluator.canFloat();
     }
 
-    public void recomputePath(BlockPos pos) {
-        if (this.path != null && !this.path.isDone() && this.path.getNodeCount() != 0) {
+    public boolean shouldRecomputePath(BlockPos blockPos) {
+        if (this.hasDelayedRecomputation) {
+            return false;
+        } else if (this.path != null && !this.path.isDone() && this.path.getNodeCount() != 0) {
             Node node = this.path.getEndNode();
             Vec3 vec3 = new Vec3((node.x + this.mob.getX()) / 2.0, (node.y + this.mob.getY()) / 2.0, (node.z + this.mob.getZ()) / 2.0);
-            if (pos.closerThan(vec3, this.path.getNodeCount() - this.path.getNextNodeIndex())) {
-                this.recomputePath();
-            }
+            return blockPos.closerThan(vec3, this.path.getNodeCount() - this.path.getNextNodeIndex());
+        } else {
+            return false;
         }
     }
 

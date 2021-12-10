@@ -17,13 +17,13 @@ public class Cursor3D {
     private int y;
     private int z;
 
-    public Cursor3D(int originX, int originY, int originZ, int i, int j, int k) {
+    public Cursor3D(int originX, int originY, int originZ, int endX, int endY, int endZ) {
         this.originX = originX;
         this.originY = originY;
         this.originZ = originZ;
-        this.width = i - originX + 1;
-        this.height = j - originY + 1;
-        this.depth = k - originZ + 1;
+        this.width = endX - originX + 1;
+        this.height = endY - originY + 1;
+        this.depth = endZ - originZ + 1;
         this.end = this.width * this.height * this.depth;
     }
 

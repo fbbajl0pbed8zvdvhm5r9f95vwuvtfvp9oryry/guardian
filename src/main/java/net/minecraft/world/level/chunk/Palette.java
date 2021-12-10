@@ -1,8 +1,8 @@
 package net.minecraft.world.level.chunk;
 
+import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 
 public interface Palette<T> {
@@ -10,7 +10,6 @@ public interface Palette<T> {
 
     boolean maybeHas(Predicate<T> filter);
 
-    @Nullable
     T valueFor(int id);
 
     void read(FriendlyByteBuf buffer);
@@ -21,6 +20,10 @@ public interface Palette<T> {
 
     int getSize();
 
-    void read(ListTag tag);
+    Palette<T> copy();
+
+    interface Factory {
+        <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list);
+    }
 }
 

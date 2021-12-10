@@ -101,14 +101,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
             SectionPos.sectionRelative(BlockPos.getZ(levelPos)),
             lightLevel
         );
-
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                for (int k = -1; k <= 1; k++) {
-                    this.sectionsAffectedByLightUpdates.add(SectionPos.blockToSection(BlockPos.offset(levelPos, j, k, i)));
-                }
-            }
-        }
+        SectionPos.aroundAndAtBlockPos(levelPos, this.sectionsAffectedByLightUpdates::add);
     }
 
     @Override
@@ -151,11 +144,14 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
                 this.updatingSectionData.setLayer(sectionPos, this.createDataLayer(sectionPos));
                 this.changedSections.add(sectionPos);
                 this.onNodeAdded(sectionPos);
+                int j = SectionPos.x(sectionPos);
+                int k = SectionPos.y(sectionPos);
+                int l = SectionPos.z(sectionPos);
 
-                for (int j = -1; j <= 1; j++) {
-                    for (int k = -1; k <= 1; k++) {
-                        for (int l = -1; l <= 1; l++) {
-                            this.sectionsAffectedByLightUpdates.add(SectionPos.blockToSection(BlockPos.offset(sectionPos, k, l, j)));
+                for (int m = -1; m <= 1; m++) {
+                    for (int n = -1; n <= 1; n++) {
+                        for (int o = -1; o <= 1; o++) {
+                            this.sectionsAffectedByLightUpdates.add(SectionPos.asLong(j + n, k + o, l + m));
                         }
                     }
                 }
@@ -175,18 +171,20 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
     }
 
     protected void clearQueuedSectionBlocks(LayerLightEngine<?, ?> engine, long sectionPos) {
-        if (engine.getQueueSize() < 8192) {
-            engine.removeIf(mx -> SectionPos.blockToSection(mx) == sectionPos);
-        } else {
-            int i = SectionPos.sectionToBlockCoord(SectionPos.x(sectionPos));
-            int j = SectionPos.sectionToBlockCoord(SectionPos.y(sectionPos));
-            int k = SectionPos.sectionToBlockCoord(SectionPos.z(sectionPos));
+        if (engine.getQueueSize() != 0) {
+            if (engine.getQueueSize() < 8192) {
+                engine.removeIf(mx -> SectionPos.blockToSection(mx) == sectionPos);
+            } else {
+                int i = SectionPos.sectionToBlockCoord(SectionPos.x(sectionPos));
+                int j = SectionPos.sectionToBlockCoord(SectionPos.y(sectionPos));
+                int k = SectionPos.sectionToBlockCoord(SectionPos.z(sectionPos));
 
-            for (int l = 0; l < 16; l++) {
-                for (int m = 0; m < 16; m++) {
-                    for (int n = 0; n < 16; n++) {
-                        long o = BlockPos.asLong(i + l, j + m, k + n);
-                        engine.removeFromQueue(o);
+                for (int l = 0; l < 16; l++) {
+                    for (int m = 0; m < 16; m++) {
+                        for (int n = 0; n < 16; n++) {
+                            long o = BlockPos.asLong(i + l, j + m, k + n);
+                            engine.removeFromQueue(o);
+                        }
                     }
                 }
             }

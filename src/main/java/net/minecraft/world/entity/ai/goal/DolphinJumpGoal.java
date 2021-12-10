@@ -17,7 +17,7 @@ public class DolphinJumpGoal extends JumpGoal {
 
     public DolphinJumpGoal(Dolphin dolphin, int interval) {
         this.dolphin = dolphin;
-        this.interval = interval;
+        this.interval = reducedTickDelay(interval);
     }
 
     /**

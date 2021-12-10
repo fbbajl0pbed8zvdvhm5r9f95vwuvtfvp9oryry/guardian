@@ -135,7 +135,7 @@ public class Screenshot {
         this.outputStream.write(bs);
     }
 
-    public void addRegion(ByteBuffer byteBuffer, int i, int j, int k, int l) {
+    public void addRegion(ByteBuffer buffer, int i, int j, int k, int l) {
         int m = k;
         int n = l;
         if (m > this.width - i) {
@@ -149,9 +149,9 @@ public class Screenshot {
         this.rowHeight = n;
 
         for (int o = 0; o < n; o++) {
-            byteBuffer.position((l - n) * k * 3 + o * k * 3);
+            buffer.position((l - n) * k * 3 + o * k * 3);
             int p = (i + o * this.width) * 3;
-            byteBuffer.get(this.bytes, p, m * 3);
+            buffer.get(this.bytes, p, m * 3);
         }
     }
 

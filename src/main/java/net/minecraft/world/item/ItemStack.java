@@ -3,7 +3,6 @@ package net.minecraft.world.item;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
-import com.google.gson.JsonParseException;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
@@ -13,18 +12,15 @@ import java.text.DecimalFormatSymbols;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -77,7 +73,7 @@ import org.apache.logging.log4j.Logger;
 public final class ItemStack {
     public static final Codec<ItemStack> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Registry.ITEM.fieldOf("id").forGetter(stack -> stack.item),
+                Registry.ITEM.byNameCodec().fieldOf("id").forGetter(stack -> stack.item),
                 Codec.INT.fieldOf("Count").forGetter(stack -> stack.count),
                 CompoundTag.CODEC.optionalFieldOf("tag").forGetter(stack -> Optional.ofNullable(stack.tag))
             )
@@ -105,16 +101,18 @@ public final class ItemStack {
     private int popTime;
     @Deprecated
     private final Item item;
+    @Nullable
     private CompoundTag tag;
     private boolean emptyCacheFlag;
     /**
      * The entity the item is attached to, like an Item Frame.
      */
+    @Nullable
     private Entity entityRepresentation;
-    private BlockInWorld cachedBreakBlock;
-    private boolean cachedBreakBlockResult;
-    private BlockInWorld cachedPlaceBlock;
-    private boolean cachedPlaceBlockResult;
+    @Nullable
+    private AdventureModeCheck adventureBreakCheck;
+    @Nullable
+    private AdventureModeCheck adventurePlaceCheck;
 
     public Optional<TooltipComponent> getTooltipImage() {
         return this.getItem().getTooltipImage(this);
@@ -606,7 +604,7 @@ public final class ItemStack {
                 }
 
                 compoundTag.remove("Name");
-            } catch (JsonParseException jsonParseException) {
+            } catch (Exception exception) {
                 compoundTag.remove("Name");
             }
         }
@@ -699,7 +697,7 @@ public final class ItemStack {
                             if (mutableComponent2 != null) {
                                 list.add(ComponentUtils.mergeStyles(mutableComponent2, LORE_STYLE));
                             }
-                        } catch (JsonParseException jsonParseException) {
+                        } catch (Exception exception) {
                             compoundTag.remove("Lore");
                         }
                     }
@@ -1013,70 +1011,20 @@ public final class ItemStack {
         return mutableComponent2;
     }
 
-    private static boolean areSameBlocks(BlockInWorld block, @Nullable BlockInWorld other) {
-        if (other == null || block.getState() != other.getState()) {
-            return false;
-        } else if (block.getEntity() == null && other.getEntity() == null) {
-            return true;
-        } else {
-            return block.getEntity() != null && other.getEntity() != null
-                ? Objects.equals(block.getEntity().save(new CompoundTag()), other.getEntity().save(new CompoundTag()))
-                : false;
+    public boolean hasAdventureModePlaceTagForBlock(TagContainer tagContainer, BlockInWorld block) {
+        if (this.adventurePlaceCheck == null) {
+            this.adventurePlaceCheck = new AdventureModeCheck("CanPlaceOn");
         }
+
+        return this.adventurePlaceCheck.test(this, tagContainer, block);
     }
 
     public boolean hasAdventureModeBreakTagForBlock(TagContainer tagContainer, BlockInWorld block) {
-        if (areSameBlocks(block, this.cachedBreakBlock)) {
-            return this.cachedBreakBlockResult;
+        if (this.adventureBreakCheck == null) {
+            this.adventureBreakCheck = new AdventureModeCheck("CanDestroy");
         }
 
-        this.cachedBreakBlock = block;
-        if (this.hasTag() && this.tag.contains("CanDestroy", 9)) {
-            ListTag listTag = this.tag.getList("CanDestroy", 8);
-
-            for (int i = 0; i < listTag.size(); i++) {
-                String string = listTag.getString(i);
-
-                try {
-                    Predicate<BlockInWorld> predicate = BlockPredicateArgument.blockPredicate().parse(new StringReader(string)).create(tagContainer);
-                    if (predicate.test(block)) {
-                        this.cachedBreakBlockResult = true;
-                        return true;
-                    }
-                } catch (CommandSyntaxException var7) {
-                }
-            }
-        }
-
-        this.cachedBreakBlockResult = false;
-        return false;
-    }
-
-    public boolean hasAdventureModePlaceTagForBlock(TagContainer tagContainer, BlockInWorld block) {
-        if (areSameBlocks(block, this.cachedPlaceBlock)) {
-            return this.cachedPlaceBlockResult;
-        }
-
-        this.cachedPlaceBlock = block;
-        if (this.hasTag() && this.tag.contains("CanPlaceOn", 9)) {
-            ListTag listTag = this.tag.getList("CanPlaceOn", 8);
-
-            for (int i = 0; i < listTag.size(); i++) {
-                String string = listTag.getString(i);
-
-                try {
-                    Predicate<BlockInWorld> predicate = BlockPredicateArgument.blockPredicate().parse(new StringReader(string)).create(tagContainer);
-                    if (predicate.test(block)) {
-                        this.cachedPlaceBlockResult = true;
-                        return true;
-                    }
-                } catch (CommandSyntaxException var7) {
-                }
-            }
-        }
-
-        this.cachedPlaceBlockResult = false;
-        return false;
+        return this.adventureBreakCheck.test(this, tagContainer, block);
     }
 
     public int getPopTime() {

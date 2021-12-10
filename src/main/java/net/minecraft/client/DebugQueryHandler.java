@@ -36,14 +36,14 @@ public class DebugQueryHandler {
         return ++this.transactionId;
     }
 
-    public void queryEntityTag(int entId, Consumer<CompoundTag> consumer) {
-        int i = this.startTransaction(consumer);
+    public void queryEntityTag(int entId, Consumer<CompoundTag> tag) {
+        int i = this.startTransaction(tag);
         this.connection.send(new ServerboundEntityTagQuery(i, entId));
     }
 
-    public void queryBlockEntityTag(BlockPos blockPos, Consumer<CompoundTag> consumer) {
-        int i = this.startTransaction(consumer);
-        this.connection.send(new ServerboundBlockEntityTagQuery(i, blockPos));
+    public void queryBlockEntityTag(BlockPos pos, Consumer<CompoundTag> tag) {
+        int i = this.startTransaction(tag);
+        this.connection.send(new ServerboundBlockEntityTagQuery(i, pos));
     }
 }
 

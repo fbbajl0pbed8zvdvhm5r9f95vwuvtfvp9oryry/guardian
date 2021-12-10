@@ -12,83 +12,45 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 
-public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> {
-    private static final int HARDCORE_FLAG = 8;
-    private final int playerId;
-    /**
-     * First 8 bytes of the SHA-256 hash of the world's seed
-     */
-    private final long seed;
-    private final boolean hardcore;
-    private final GameType gameType;
-    @Nullable
-    private final GameType previousGameType;
-    private final Set<ResourceKey<Level>> levels;
-    private final RegistryAccess.RegistryHolder registryHolder;
-    private final DimensionType dimensionType;
-    private final ResourceKey<Level> dimension;
-    private final int maxPlayers;
-    private final int chunkRadius;
-    private final boolean reducedDebugInfo;
-    /**
-     * Set to false when the doImmediateRespawn gamerule is true
-     */
-    private final boolean showDeathScreen;
-    private final boolean isDebug;
-    private final boolean isFlat;
-
-    public ClientboundLoginPacket(
-        int playerId,
-        GameType gameType,
-        @Nullable GameType previousGameType,
-        long seed,
-        boolean hardcore,
-        Set<ResourceKey<Level>> levels,
-        RegistryAccess.RegistryHolder registryHolder,
-        DimensionType dimensionType,
-        ResourceKey<Level> dimension,
-        int maxPlayers,
-        int chunkRadius,
-        boolean reducedDebugInfo,
-        boolean showDeathScreen,
-        boolean isDebug,
-        boolean isFlat
-    ) {
-        this.playerId = playerId;
-        this.levels = levels;
-        this.registryHolder = registryHolder;
-        this.dimensionType = dimensionType;
-        this.dimension = dimension;
-        this.seed = seed;
-        this.gameType = gameType;
-        this.previousGameType = previousGameType;
-        this.maxPlayers = maxPlayers;
-        this.hardcore = hardcore;
-        this.chunkRadius = chunkRadius;
-        this.reducedDebugInfo = reducedDebugInfo;
-        this.showDeathScreen = showDeathScreen;
-        this.isDebug = isDebug;
-        this.isFlat = isFlat;
-    }
-
+public record ClientboundLoginPacket(
+    int playerId,
+    boolean hardcore,
+    GameType gameType,
+    @Nullable GameType previousGameType,
+    Set<ResourceKey<Level>> levels,
+    RegistryAccess.RegistryHolder registryHolder,
+    DimensionType dimensionType,
+    ResourceKey<Level> dimension,
+    long seed,
+    int maxPlayers,
+    int chunkRadius,
+    int simulationDistance,
+    boolean reducedDebugInfo,
+    boolean showDeathScreen,
+    boolean isDebug,
+    boolean isFlat
+) implements Packet<ClientGamePacketListener> {
     public ClientboundLoginPacket(FriendlyByteBuf buffer) {
-        this.playerId = buffer.readInt();
-        this.hardcore = buffer.readBoolean();
-        this.gameType = GameType.byId(buffer.readByte());
-        this.previousGameType = GameType.byNullableId(buffer.readByte());
-        this.levels = buffer.readCollection(
-            Sets::newHashSetWithExpectedSize, friendlyByteBuf -> ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBuf.readResourceLocation())
+        this(
+            buffer.readInt(),
+            buffer.readBoolean(),
+            GameType.byId(buffer.readByte()),
+            GameType.byNullableId(buffer.readByte()),
+            buffer.readCollection(
+                Sets::newHashSetWithExpectedSize, friendlyByteBuf -> ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBuf.readResourceLocation())
+            ),
+            buffer.readWithCodec(RegistryAccess.RegistryHolder.NETWORK_CODEC),
+            buffer.readWithCodec(DimensionType.CODEC).get(),
+            ResourceKey.create(Registry.DIMENSION_REGISTRY, buffer.readResourceLocation()),
+            buffer.readLong(),
+            buffer.readVarInt(),
+            buffer.readVarInt(),
+            buffer.readVarInt(),
+            buffer.readBoolean(),
+            buffer.readBoolean(),
+            buffer.readBoolean(),
+            buffer.readBoolean()
         );
-        this.registryHolder = buffer.readWithCodec(RegistryAccess.RegistryHolder.NETWORK_CODEC);
-        this.dimensionType = buffer.readWithCodec(DimensionType.CODEC).get();
-        this.dimension = ResourceKey.create(Registry.DIMENSION_REGISTRY, buffer.readResourceLocation());
-        this.seed = buffer.readLong();
-        this.maxPlayers = buffer.readVarInt();
-        this.chunkRadius = buffer.readVarInt();
-        this.reducedDebugInfo = buffer.readBoolean();
-        this.showDeathScreen = buffer.readBoolean();
-        this.isDebug = buffer.readBoolean();
-        this.isFlat = buffer.readBoolean();
     }
 
     /**
@@ -107,6 +69,7 @@ public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> 
         buffer.writeLong(this.seed);
         buffer.writeVarInt(this.maxPlayers);
         buffer.writeVarInt(this.chunkRadius);
+        buffer.writeVarInt(this.simulationDistance);
         buffer.writeBoolean(this.reducedDebugInfo);
         buffer.writeBoolean(this.showDeathScreen);
         buffer.writeBoolean(this.isDebug);
@@ -118,70 +81,6 @@ public class ClientboundLoginPacket implements Packet<ClientGamePacketListener> 
      */
     public void handle(ClientGamePacketListener handler) {
         handler.handleLogin(this);
-    }
-
-    public int getPlayerId() {
-        return this.playerId;
-    }
-
-    /**
-     * get value
-     */
-    public long getSeed() {
-        return this.seed;
-    }
-
-    public boolean isHardcore() {
-        return this.hardcore;
-    }
-
-    public GameType getGameType() {
-        return this.gameType;
-    }
-
-    @Nullable
-    public GameType getPreviousGameType() {
-        return this.previousGameType;
-    }
-
-    public Set<ResourceKey<Level>> levels() {
-        return this.levels;
-    }
-
-    public RegistryAccess registryAccess() {
-        return this.registryHolder;
-    }
-
-    public DimensionType getDimensionType() {
-        return this.dimensionType;
-    }
-
-    public ResourceKey<Level> getDimension() {
-        return this.dimension;
-    }
-
-    public int getMaxPlayers() {
-        return this.maxPlayers;
-    }
-
-    public int getChunkRadius() {
-        return this.chunkRadius;
-    }
-
-    public boolean isReducedDebugInfo() {
-        return this.reducedDebugInfo;
-    }
-
-    public boolean shouldShowDeathScreen() {
-        return this.showDeathScreen;
-    }
-
-    public boolean isDebug() {
-        return this.isDebug;
-    }
-
-    public boolean isFlat() {
-        return this.isFlat;
     }
 }
 

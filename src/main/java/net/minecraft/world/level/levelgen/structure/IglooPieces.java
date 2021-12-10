@@ -6,7 +6,6 @@ import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -20,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -64,8 +64,8 @@ public class IglooPieces {
             );
         }
 
-        public IglooPiece(ServerLevel level, CompoundTag tag) {
-            super(StructurePieceType.IGLOO, tag, level, resourceLocation -> makeSettings(Rotation.valueOf(tag.getString("Rot")), resourceLocation));
+        public IglooPiece(StructureManager structureManager, CompoundTag tag) {
+            super(StructurePieceType.IGLOO, tag, structureManager, resourceLocation -> makeSettings(Rotation.valueOf(tag.getString("Rot")), resourceLocation));
         }
 
         private static StructurePlaceSettings makeSettings(Rotation rotation, ResourceLocation location) {
@@ -81,8 +81,8 @@ public class IglooPieces {
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putString("Rot", this.placeSettings.getRotation().name());
         }
 
@@ -98,10 +98,10 @@ public class IglooPieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -115,7 +115,7 @@ public class IglooPieces {
             int i = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, blockPos2.getX(), blockPos2.getZ());
             BlockPos blockPos3 = this.templatePosition;
             this.templatePosition = this.templatePosition.offset(0, i - 90 - 1, 0);
-            boolean bl = super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
+            super.postProcess(level, structureFeatureManager, chunkGenerator, random, box, chunkPos, pos);
             if (resourceLocation.equals(IglooPieces.STRUCTURE_LOCATION_IGLOO)) {
                 BlockPos blockPos4 = this.templatePosition.offset(StructureTemplate.calculateRelativePosition(structurePlaceSettings, new BlockPos(3, 0, 5)));
                 BlockState blockState = level.getBlockState(blockPos4.below());
@@ -125,7 +125,6 @@ public class IglooPieces {
             }
 
             this.templatePosition = blockPos3;
-            return bl;
         }
     }
 }

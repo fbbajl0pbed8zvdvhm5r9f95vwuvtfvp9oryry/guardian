@@ -24,14 +24,14 @@ public class ProcessorMailbox<T> implements ProfilerMeasured, ProcessorHandle<T>
     private final Executor dispatcher;
     private final String name;
 
-    public static ProcessorMailbox<Runnable> create(Executor executor, String string) {
-        return new ProcessorMailbox<>(new StrictQueue.QueueStrictQueue<>(new ConcurrentLinkedQueue<>()), executor, string);
+    public static ProcessorMailbox<Runnable> create(Executor dispatcher, String name) {
+        return new ProcessorMailbox<>(new StrictQueue.QueueStrictQueue<>(new ConcurrentLinkedQueue<>()), dispatcher, name);
     }
 
-    public ProcessorMailbox(StrictQueue<? super T, ? extends Runnable> strictQueue, Executor executor, String string) {
-        this.dispatcher = executor;
-        this.queue = strictQueue;
-        this.name = string;
+    public ProcessorMailbox(StrictQueue<? super T, ? extends Runnable> queue, Executor dispatcher, String name) {
+        this.dispatcher = dispatcher;
+        this.queue = queue;
+        this.name = name;
         MetricsRegistry.INSTANCE.add(this);
     }
 

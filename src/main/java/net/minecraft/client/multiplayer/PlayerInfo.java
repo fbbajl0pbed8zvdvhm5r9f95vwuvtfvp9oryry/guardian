@@ -111,10 +111,10 @@ public class PlayerInfo {
         synchronized (this) {
             if (!this.pendingTextures) {
                 this.pendingTextures = true;
-                Minecraft.getInstance().getSkinManager().registerSkins(this.profile, (type, resourceLocation, minecraftProfileTexture) -> {
-                    this.textureLocations.put(type, resourceLocation);
-                    if (type == Type.SKIN) {
-                        this.skinModel = minecraftProfileTexture.getMetadata("model");
+                Minecraft.getInstance().getSkinManager().registerSkins(this.profile, (textureType, location, profileTexture) -> {
+                    this.textureLocations.put(textureType, location);
+                    if (textureType == Type.SKIN) {
+                        this.skinModel = profileTexture.getMetadata("model");
                         if (this.skinModel == null) {
                             this.skinModel = "default";
                         }

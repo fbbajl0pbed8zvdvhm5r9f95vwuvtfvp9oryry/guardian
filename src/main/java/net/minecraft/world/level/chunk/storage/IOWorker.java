@@ -2,8 +2,8 @@ package net.minecraft.world.level.chunk.storage;
 
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Either;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -15,6 +15,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.StreamTagVisitor;
 import net.minecraft.util.Unit;
 import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.util.thread.StrictQueue;
@@ -22,14 +23,14 @@ import net.minecraft.world.level.ChunkPos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class IOWorker implements AutoCloseable {
+public class IOWorker implements ChunkScanAccess, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger();
     private final AtomicBoolean shutdownRequested = new AtomicBoolean();
     private final ProcessorMailbox<StrictQueue.IntRunnable> mailbox;
     private final RegionFileStorage storage;
     private final Map<ChunkPos, IOWorker.PendingStore> pendingWrites = Maps.newLinkedHashMap();
 
-    protected IOWorker(File folder, boolean sync, String workerName) {
+    protected IOWorker(Path folder, boolean sync, String workerName) {
         this.storage = new RegionFileStorage(folder, sync);
         this.mailbox = new ProcessorMailbox<>(new StrictQueue.FixedPriorityQueue(IOWorker.Priority.values().length), Util.ioPool(), "IOWorker-" + workerName);
     }
@@ -74,14 +75,14 @@ public class IOWorker implements AutoCloseable {
         });
     }
 
-    public CompletableFuture<Void> synchronize(boolean bl) {
+    public CompletableFuture<Void> synchronize(boolean flushStorage) {
         CompletableFuture<Void> completableFuture = this.<CompletableFuture<Void>>submitTask(
                 () -> Either.left(
                     CompletableFuture.allOf(this.pendingWrites.values().stream().map(pendingStore -> pendingStore.result).toArray(CompletableFuture[]::new))
                 )
             )
             .thenCompose(Function.identity());
-        return bl ? completableFuture.thenCompose(void_ -> this.submitTask(() -> {
+        return flushStorage ? completableFuture.thenCompose(void_ -> this.submitTask(() -> {
             try {
                 this.storage.flush();
                 return Either.left(null);
@@ -90,6 +91,27 @@ public class IOWorker implements AutoCloseable {
                 return Either.right(exception);
             }
         })) : completableFuture.thenCompose(void_ -> this.submitTask(() -> Either.left(null)));
+    }
+
+    @Override
+    public CompletableFuture<Void> scanChunk(ChunkPos chunkPos, StreamTagVisitor visitor) {
+        return this.submitTask(() -> {
+            try {
+                IOWorker.PendingStore pendingStore = this.pendingWrites.get(chunkPos);
+                if (pendingStore != null) {
+                    if (pendingStore.data != null) {
+                        pendingStore.data.acceptAsRoot(visitor);
+                    }
+                } else {
+                    this.storage.scanChunk(chunkPos, visitor);
+                }
+
+                return Either.left(null);
+            } catch (Exception exception) {
+                LOGGER.warn("Failed to bulk scan chunk {}", chunkPos, exception);
+                return Either.right(exception);
+            }
+        });
     }
 
     private <T> CompletableFuture<T> submitTask(Supplier<Either<T, Exception>> task) {

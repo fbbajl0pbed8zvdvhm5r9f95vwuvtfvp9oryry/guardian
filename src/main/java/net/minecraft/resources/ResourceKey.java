@@ -1,8 +1,10 @@
 package net.minecraft.resources;
 
 import com.google.common.collect.Maps;
+import com.mojang.serialization.Codec;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 
@@ -25,6 +27,10 @@ public class ResourceKey<T> {
      */
     private final ResourceLocation location;
 
+    public static <T> Codec<ResourceKey<T>> codec(ResourceKey<? extends Registry<T>> resourceKey) {
+        return ResourceLocation.CODEC.xmap(resourceLocation -> create(resourceKey, resourceLocation), ResourceKey::location);
+    }
+
     /**
      * Constructs a new {@code ResourceKey} for a resource with the specified {@code location} within the registry specified by the given {@code registryKey}.
      * 
@@ -43,7 +49,7 @@ public class ResourceKey<T> {
 
     private static <T> ResourceKey<T> create(ResourceLocation registryName, ResourceLocation location) {
         String string = (registryName + ":" + location).intern();
-        return (ResourceKey<T>)VALUES.computeIfAbsent(string, key -> new ResourceKey(registryName, location));
+        return (ResourceKey<T>)VALUES.computeIfAbsent(string, stringx -> new ResourceKey(registryName, location));
     }
 
     private ResourceKey(ResourceLocation registryName, ResourceLocation location) {
@@ -63,6 +69,10 @@ public class ResourceKey<T> {
         return this.registryName.equals(registryKey.location());
     }
 
+    public <E> Optional<ResourceKey<E>> cast(ResourceKey<? extends Registry<E>> resourceKey) {
+        return this.isFor(resourceKey) ? Optional.of((ResourceKey<E>)this) : Optional.empty();
+    }
+
     public ResourceLocation location() {
         return this.location;
     }
@@ -71,7 +81,7 @@ public class ResourceKey<T> {
      * @return a function that maps a {@link net.minecraft.resources.ResourceLocation} to an equivalent child {@code ResourceKey} of the specified {@code registryKey}.
      */
     public static <T> Function<ResourceLocation, ResourceKey<T>> elementKey(ResourceKey<? extends Registry<T>> registryKey) {
-        return location -> create(registryKey, location);
+        return resourceLocation -> create(registryKey, resourceLocation);
     }
 }
 

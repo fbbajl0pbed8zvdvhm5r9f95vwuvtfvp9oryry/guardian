@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Registry for {@link EntityDataSerializer}.
  */
 public class EntityDataSerializers {
-    private static final CrudeIncrementalIntIdentityHashBiMap<EntityDataSerializer<?>> SERIALIZERS = new CrudeIncrementalIntIdentityHashBiMap<>(16);
+    private static final CrudeIncrementalIntIdentityHashBiMap<EntityDataSerializer<?>> SERIALIZERS = CrudeIncrementalIntIdentityHashBiMap.create(16);
     public static final EntityDataSerializer<Byte> BYTE = new EntityDataSerializer<Byte>() {
         public void write(FriendlyByteBuf buffer, Byte value) {
             buffer.writeByte(value);

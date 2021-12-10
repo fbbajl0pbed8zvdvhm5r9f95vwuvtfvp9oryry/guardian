@@ -1511,7 +1511,7 @@ public abstract class Player extends LivingEntity {
             Vec3 vec32 = this.getDeltaMovement();
             this.setDeltaMovement(vec32.x, i * 0.6, vec32.z);
             this.flyingSpeed = j;
-            this.fallDistance = 0.0F;
+            this.resetFallDistance();
             this.setSharedFlag(7, false);
         } else {
             super.travel(travelVector);
@@ -1662,8 +1662,8 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    protected SoundEvent getFallDamageSound(int height) {
-        return height > 4 ? SoundEvents.PLAYER_BIG_FALL : SoundEvents.PLAYER_SMALL_FALL;
+    public LivingEntity.Fallsounds getFallSounds() {
+        return new LivingEntity.Fallsounds(SoundEvents.PLAYER_SMALL_FALL, SoundEvents.PLAYER_BIG_FALL);
     }
 
     @Override

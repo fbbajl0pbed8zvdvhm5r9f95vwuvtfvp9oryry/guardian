@@ -12,10 +12,9 @@ public class ComparatorBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
-        compound.putInt("OutputSignal", this.output);
-        return compound;
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putInt("OutputSignal", this.output);
     }
 
     @Override

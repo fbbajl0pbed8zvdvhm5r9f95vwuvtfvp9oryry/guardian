@@ -77,19 +77,21 @@ public class DripstoneUtils {
         }
     }
 
-    protected static void growPointedDripstone(WorldGenLevel level, BlockPos pos, Direction direction, int height, boolean mergeTip) {
-        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
-        buildBaseToTipColumn(direction, height, mergeTip, state -> {
-            if (state.is(Blocks.POINTED_DRIPSTONE)) {
-                state = state.setValue(PointedDripstoneBlock.WATERLOGGED, level.isWaterAt(mutableBlockPos));
-            }
+    protected static void growPointedDripstone(LevelAccessor level, BlockPos pos, Direction direction, int height, boolean mergeTip) {
+        if (isDripstoneBase(level.getBlockState(pos.relative(direction.getOpposite())))) {
+            BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
+            buildBaseToTipColumn(direction, height, mergeTip, blockState -> {
+                if (blockState.is(Blocks.POINTED_DRIPSTONE)) {
+                    blockState = blockState.setValue(PointedDripstoneBlock.WATERLOGGED, level.isWaterAt(mutableBlockPos));
+                }
 
-            level.setBlock(mutableBlockPos, state, 2);
-            mutableBlockPos.move(direction);
-        });
+                level.setBlock(mutableBlockPos, blockState, 2);
+                mutableBlockPos.move(direction);
+            });
+        }
     }
 
-    protected static boolean placeDripstoneBlockIfPossible(WorldGenLevel level, BlockPos pos) {
+    protected static boolean placeDripstoneBlockIfPossible(LevelAccessor level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
         if (blockState.is(BlockTags.DRIPSTONE_REPLACEABLE)) {
             level.setBlock(pos, Blocks.DRIPSTONE_BLOCK.defaultBlockState(), 2);

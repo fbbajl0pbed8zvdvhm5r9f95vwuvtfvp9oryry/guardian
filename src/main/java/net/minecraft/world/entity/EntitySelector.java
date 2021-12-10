@@ -22,6 +22,7 @@ public final class EntitySelector {
      * Selects entities which are either not players or players that are not spectating
      */
     public static final Predicate<Entity> NO_SPECTATORS = entity -> !entity.isSpectator();
+    public static final Predicate<Entity> CAN_BE_COLLIDED_WITH = NO_SPECTATORS.and(Entity::canBeCollidedWith);
 
     private EntitySelector() {
     }

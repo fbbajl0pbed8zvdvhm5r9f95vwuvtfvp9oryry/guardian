@@ -10,6 +10,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
@@ -122,6 +123,10 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.reload();
     }
 
+    public List<String> getAvailableSoundDevices() {
+        return this.soundEngine.getAvailableSoundDevices();
+    }
+
     static boolean validateSoundResource(Sound sound, ResourceLocation soundLocation, ResourceManager resourceManager) {
         ResourceLocation resourceLocation = sound.getPath();
         if (!resourceManager.hasResource(resourceLocation)) {
@@ -213,6 +218,10 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
 
     public String getDebugString() {
         return this.soundEngine.getDebugString();
+    }
+
+    public void reload() {
+        this.soundEngine.reload();
     }
 
     @Environment(EnvType.CLIENT)

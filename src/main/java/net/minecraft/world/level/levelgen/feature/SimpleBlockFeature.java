@@ -17,26 +17,22 @@ public class SimpleBlockFeature extends Feature<SimpleBlockConfiguration> {
         SimpleBlockConfiguration simpleBlockConfiguration = context.config();
         WorldGenLevel worldGenLevel = context.level();
         BlockPos blockPos = context.origin();
-        if ((simpleBlockConfiguration.placeOn.isEmpty() || simpleBlockConfiguration.placeOn.contains(worldGenLevel.getBlockState(blockPos.below())))
-            && (simpleBlockConfiguration.placeIn.isEmpty() || simpleBlockConfiguration.placeIn.contains(worldGenLevel.getBlockState(blockPos)))
-            && (simpleBlockConfiguration.placeUnder.isEmpty() || simpleBlockConfiguration.placeUnder.contains(worldGenLevel.getBlockState(blockPos.above())))) {
-            BlockState blockState = simpleBlockConfiguration.toPlace.getState(context.random(), blockPos);
-            if (blockState.canSurvive(worldGenLevel, blockPos)) {
-                if (blockState.getBlock() instanceof DoublePlantBlock) {
-                    if (!worldGenLevel.isEmptyBlock(blockPos.above())) {
-                        return false;
-                    }
-
-                    DoublePlantBlock.placeAt(worldGenLevel, blockState, blockPos, 2);
-                } else {
-                    worldGenLevel.setBlock(blockPos, blockState, 2);
+        BlockState blockState = simpleBlockConfiguration.toPlace().getState(context.random(), blockPos);
+        if (blockState.canSurvive(worldGenLevel, blockPos)) {
+            if (blockState.getBlock() instanceof DoublePlantBlock) {
+                if (!worldGenLevel.isEmptyBlock(blockPos.above())) {
+                    return false;
                 }
 
-                return true;
+                DoublePlantBlock.placeAt(worldGenLevel, blockState, blockPos, 2);
+            } else {
+                worldGenLevel.setBlock(blockPos, blockState, 2);
             }
-        }
 
-        return false;
+            return true;
+        } else {
+            return false;
+        }
     }
 }
 

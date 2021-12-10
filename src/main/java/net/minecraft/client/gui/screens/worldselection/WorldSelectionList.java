@@ -70,7 +70,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
     static final Component SNAPSHOT_TOOLTIP_1 = new TranslatableComponent("selectWorld.tooltip.snapshot1").withStyle(ChatFormatting.GOLD);
     static final Component SNAPSHOT_TOOLTIP_2 = new TranslatableComponent("selectWorld.tooltip.snapshot2").withStyle(ChatFormatting.GOLD);
     static final Component WORLD_LOCKED_TOOLTIP = new TranslatableComponent("selectWorld.locked").withStyle(ChatFormatting.RED);
-    static final Component WORLD_PRE_WORLDHEIGHT_TOOLTIP = new TranslatableComponent("selectWorld.pre_worldheight").withStyle(ChatFormatting.RED);
+    static final Component WORLD_REQUIRES_CONVERSION = new TranslatableComponent("selectWorld.conversion.tooltip").withStyle(ChatFormatting.RED);
     private final SelectWorldScreen screen;
     @Nullable
     private List<LevelSummary> cachedList;
@@ -172,6 +172,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
         private final SelectWorldScreen screen;
         final LevelSummary summary;
         private final ResourceLocation iconLocation;
+        @Nullable
         private File iconFile;
         @Nullable
         private final DynamicTexture icon;
@@ -208,8 +209,6 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
             Component component;
             if (this.summary.isLocked()) {
                 component = CommonComponents.joinForNarration(translatableComponent, WorldSelectionList.WORLD_LOCKED_TOOLTIP);
-            } else if (this.summary.isIncompatibleWorldHeight()) {
-                component = CommonComponents.joinForNarration(translatableComponent, WorldSelectionList.WORLD_PRE_WORLDHEIGHT_TOOLTIP);
             } else {
                 component = translatableComponent;
             }
@@ -250,10 +249,10 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
                     if (bl) {
                         this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_LOCKED_TOOLTIP, 175));
                     }
-                } else if (this.summary.isIncompatibleWorldHeight()) {
-                    GuiComponent.blit(poseStack, left, top, 96.0F, 32.0F, 32, 32, 256, 256);
+                } else if (this.summary.requiresManualConversion()) {
+                    GuiComponent.blit(poseStack, left, top, 96.0F, j, 32, 32, 256, 256);
                     if (bl) {
-                        this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_PRE_WORLDHEIGHT_TOOLTIP, 175));
+                        this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_REQUIRES_CONVERSION, 175));
                     }
                 } else if (this.summary.markVersionInList()) {
                     GuiComponent.blit(poseStack, left, top, 32.0F, j, 32, 32, 256, 256);

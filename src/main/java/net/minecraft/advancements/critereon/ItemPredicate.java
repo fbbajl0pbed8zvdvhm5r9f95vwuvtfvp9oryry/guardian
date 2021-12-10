@@ -155,9 +155,7 @@ public class ItemPredicate {
             if (jsonObject.has("tag")) {
                 ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
                 tag = SerializationTags.getInstance()
-                    .getTagOrThrow(
-                        Registry.ITEM_REGISTRY, resourceLocation2, resourceLocation -> new JsonSyntaxException("Unknown item tag '" + resourceLocation + "'")
-                    );
+                    .getTagOrThrow(Registry.ITEM_REGISTRY, resourceLocation2, tagName -> new JsonSyntaxException("Unknown item tag '" + tagName + "'"));
             }
 
             Potion potion = null;

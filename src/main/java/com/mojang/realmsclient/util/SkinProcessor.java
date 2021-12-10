@@ -15,7 +15,7 @@ public class SkinProcessor {
     private int height;
 
     @Nullable
-    public BufferedImage process(BufferedImage skinTexture) {
+    public BufferedImage process(@Nullable BufferedImage skinTexture) {
         if (skinTexture == null) {
             return null;
         }

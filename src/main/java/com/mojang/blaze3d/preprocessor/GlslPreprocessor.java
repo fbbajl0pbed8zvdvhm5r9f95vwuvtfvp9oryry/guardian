@@ -110,23 +110,23 @@ public abstract class GlslPreprocessor {
         return !isDirectiveDisabled(shaderData, matcher, 0);
     }
 
-    private static boolean isDirectiveDisabled(String shaderData, Matcher matcher, int i) {
-        int j = matcher.start() - i;
-        if (j == 0) {
+    private static boolean isDirectiveDisabled(String shaderData, Matcher matcher, int offset) {
+        int i = matcher.start() - offset;
+        if (i == 0) {
             return false;
         }
 
-        Matcher matcher2 = REGEX_ENDS_WITH_WHITESPACE.matcher(shaderData.substring(i, matcher.start()));
+        Matcher matcher2 = REGEX_ENDS_WITH_WHITESPACE.matcher(shaderData.substring(offset, matcher.start()));
         if (!matcher2.find()) {
             return true;
         }
 
-        int k = matcher2.end(1);
-        return k == matcher.start();
+        int j = matcher2.end(1);
+        return j == matcher.start();
     }
 
     @Nullable
-    public abstract String applyImport(boolean bl, String string);
+    public abstract String applyImport(boolean useFullPath, String directory);
 
     @Environment(EnvType.CLIENT)
     static final class Context {

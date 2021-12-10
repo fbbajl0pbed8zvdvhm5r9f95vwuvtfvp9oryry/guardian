@@ -14,7 +14,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
@@ -32,6 +31,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.AlwaysTrueTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlackstoneReplaceProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockAgeProcessor;
@@ -81,15 +81,15 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         this.properties = properties;
     }
 
-    public RuinedPortalPiece(ServerLevel level, CompoundTag tag) {
-        super(StructurePieceType.RUINED_PORTAL, tag, level, resourceLocation -> makeSettings(level, tag, resourceLocation));
+    public RuinedPortalPiece(StructureManager structureManager, CompoundTag tag) {
+        super(StructurePieceType.RUINED_PORTAL, tag, structureManager, resourceLocation -> makeSettings(structureManager, tag, resourceLocation));
         this.verticalPlacement = RuinedPortalPiece.VerticalPlacement.byName(tag.getString("VerticalPlacement"));
         this.properties = RuinedPortalPiece.Properties.CODEC.parse(new Dynamic<>(NbtOps.INSTANCE, tag.get("Properties"))).getOrThrow(true, LOGGER::error);
     }
 
     @Override
-    protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-        super.addAdditionalSaveData(level, tag);
+    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+        super.addAdditionalSaveData(context, tag);
         tag.putString("Rotation", this.placeSettings.getRotation().name());
         tag.putString("Mirror", this.placeSettings.getMirror().name());
         tag.putString("VerticalPlacement", this.verticalPlacement.getName());
@@ -99,8 +99,8 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             .ifPresent(tagx -> tag.put("Properties", tagx));
     }
 
-    private static StructurePlaceSettings makeSettings(ServerLevel level, CompoundTag tag, ResourceLocation location) {
-        StructureTemplate structureTemplate = level.getStructureManager().getOrCreate(location);
+    private static StructurePlaceSettings makeSettings(StructureManager structureManager, CompoundTag tag, ResourceLocation location) {
+        StructureTemplate structureTemplate = structureManager.getOrCreate(location);
         BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
         return makeSettings(
             Mirror.valueOf(tag.getString("Mirror")),
@@ -147,37 +147,33 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     }
 
     @Override
-    public boolean postProcess(
+    public void postProcess(
         WorldGenLevel level,
-        StructureFeatureManager structureManager,
-        ChunkGenerator generator,
+        StructureFeatureManager structureFeatureManager,
+        ChunkGenerator chunkGenerator,
         Random random,
         BoundingBox box,
         ChunkPos chunkPos,
         BlockPos pos
     ) {
         BoundingBox boundingBox = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
-        if (!box.isInside(boundingBox.getCenter())) {
-            return true;
+        if (box.isInside(boundingBox.getCenter())) {
+            box.encapsulate(boundingBox);
+            super.postProcess(level, structureFeatureManager, chunkGenerator, random, box, chunkPos, pos);
+            this.spreadNetherrack(random, level);
+            this.addNetherrackDripColumnsBelowPortal(random, level);
+            if (this.properties.vines || this.properties.overgrown) {
+                BlockPos.betweenClosedStream(this.getBoundingBox()).forEach(blockPos -> {
+                    if (this.properties.vines) {
+                        this.maybeAddVines(random, level, blockPos);
+                    }
+
+                    if (this.properties.overgrown) {
+                        this.maybeAddLeavesAbove(random, level, blockPos);
+                    }
+                });
+            }
         }
-
-        box.encapsulate(boundingBox);
-        boolean bl = super.postProcess(level, structureManager, generator, random, box, chunkPos, pos);
-        this.spreadNetherrack(random, level);
-        this.addNetherrackDripColumnsBelowPortal(random, level);
-        if (this.properties.vines || this.properties.overgrown) {
-            BlockPos.betweenClosedStream(this.getBoundingBox()).forEach(blockPos -> {
-                if (this.properties.vines) {
-                    this.maybeAddVines(random, level, blockPos);
-                }
-
-                if (this.properties.overgrown) {
-                    this.maybeAddLeavesAbove(random, level, blockPos);
-                }
-            });
-        }
-
-        return bl;
     }
 
     @Override
@@ -319,7 +315,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         public Properties() {
         }
 
-        public <T> Properties(boolean cold, float mossiness, boolean airPocket, boolean overgrown, boolean vines, boolean replaceWithBlackstone) {
+        public Properties(boolean cold, float mossiness, boolean airPocket, boolean overgrown, boolean vines, boolean replaceWithBlackstone) {
             this.cold = cold;
             this.mossiness = mossiness;
             this.airPocket = airPocket;

@@ -7,11 +7,13 @@ import com.mojang.serialization.DynamicOps;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.world.level.block.state.StateHolder;
 
 public abstract class Property<T extends Comparable<T>> {
     private final Class<T> clazz;
     private final String name;
+    @Nullable
     private Integer hashCode;
     private final Codec<T> codec = Codec.STRING
         .comapFlatMap(
@@ -99,45 +101,16 @@ public abstract class Property<T extends Comparable<T>> {
         return dataResult.<S>map(comparable -> stateHolder.setValue(this, comparable)).setPartial(stateHolder);
     }
 
-    public static final class Value<T extends Comparable<T>> {
-        private final Property<T> property;
-        private final T value;
-
-        Value(Property<T> property, T value) {
+    public record Value<T extends Comparable<T>>(Property<T> property, T value) {
+        public Value {
             if (!property.getPossibleValues().contains(value)) {
                 throw new IllegalArgumentException("Value " + value + " does not belong to property " + property);
             }
-
-            this.property = property;
-            this.value = value;
-        }
-
-        public Property<T> getProperty() {
-            return this.property;
-        }
-
-        public T value() {
-            return this.value;
         }
 
         @Override
         public String toString() {
             return this.property.getName() + "=" + this.property.getName(this.value);
-        }
-
-        @Override
-        public boolean equals(Object other) {
-            if (this == other) {
-                return true;
-            } else {
-                return !(other instanceof Property.Value<?> value) ? false : this.property == value.property && this.value.equals(value.value);
-            }
-        }
-
-        @Override
-        public int hashCode() {
-            int i = this.property.hashCode();
-            return 31 * i + this.value.hashCode();
         }
     }
 }

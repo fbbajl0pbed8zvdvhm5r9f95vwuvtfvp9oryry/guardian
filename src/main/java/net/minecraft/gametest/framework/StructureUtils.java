@@ -151,7 +151,7 @@ public class StructureUtils {
         forceLoadChunks(pos, serverLevel);
         clearSpaceForStructure(boundingBox, pos.getY(), serverLevel);
         StructureBlockEntity structureBlockEntity = createStructureBlock(structureName, blockPos, rotation, serverLevel, bl);
-        serverLevel.getBlockTicks().fetchTicksInArea(boundingBox, true, false);
+        serverLevel.getBlockTicks().clearArea(boundingBox);
         serverLevel.clearBlockEvents(boundingBox);
         return structureBlockEntity;
     }
@@ -173,7 +173,7 @@ public class StructureUtils {
             boundingBox.minX() - 2, boundingBox.minY() - 3, boundingBox.minZ() - 3, boundingBox.maxX() + 3, boundingBox.maxY() + 20, boundingBox.maxZ() + 3
         );
         BlockPos.betweenClosedStream(boundingBox2).forEach(pos -> clearBlock(i, pos, serverLevel));
-        serverLevel.getBlockTicks().fetchTicksInArea(boundingBox2, true, false);
+        serverLevel.getBlockTicks().clearArea(boundingBox2);
         serverLevel.clearBlockEvents(boundingBox2);
         AABB aABB = new AABB(boundingBox2.minX(), boundingBox2.minY(), boundingBox2.minZ(), boundingBox2.maxX(), boundingBox2.maxY(), boundingBox2.maxZ());
         List<Entity> list = serverLevel.getEntitiesOfClass(Entity.class, aABB, entity -> !(entity instanceof Player));
@@ -280,16 +280,10 @@ public class StructureUtils {
         FlatLevelGeneratorSettings flatLevelGeneratorSettings = FlatLevelGeneratorSettings.getDefault(
             serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY)
         );
-        if (flatLevelGeneratorSettings instanceof FlatLevelGeneratorSettings) {
-            List<BlockState> list = flatLevelGeneratorSettings.getLayers();
-            int j = pos.getY() - serverLevel.getMinBuildHeight();
-            if (pos.getY() < i && j > 0 && j <= list.size()) {
-                blockState = list.get(j - 1);
-            }
-        } else if (pos.getY() == i - 1) {
-            blockState = serverLevel.getBiome(pos).getGenerationSettings().getSurfaceBuilderConfig().getTopMaterial();
-        } else if (pos.getY() < i - 1) {
-            blockState = serverLevel.getBiome(pos).getGenerationSettings().getSurfaceBuilderConfig().getUnderMaterial();
+        List<BlockState> list = flatLevelGeneratorSettings.getLayers();
+        int j = pos.getY() - serverLevel.getMinBuildHeight();
+        if (pos.getY() < i && j > 0 && j <= list.size()) {
+            blockState = list.get(j - 1);
         }
 
         if (blockState == null) {

@@ -207,10 +207,7 @@ public class CrashReport {
             }
 
             this.trackingStackTrace = crashReportCategory.validateStackTrace(stackTraceElement, stackTraceElement2);
-            if (i > 0 && !this.details.isEmpty()) {
-                CrashReportCategory crashReportCategory2 = this.details.get(this.details.size() - 1);
-                crashReportCategory2.trimStacktrace(i);
-            } else if (stackTraceElements != null && stackTraceElements.length >= i && 0 <= j && j < stackTraceElements.length) {
+            if (stackTraceElements != null && stackTraceElements.length >= i && 0 <= j && j < stackTraceElements.length) {
                 this.uncategorizedStackTrace = new StackTraceElement[j];
                 System.arraycopy(stackTraceElements, 0, this.uncategorizedStackTrace, 0, this.uncategorizedStackTrace.length);
             } else {

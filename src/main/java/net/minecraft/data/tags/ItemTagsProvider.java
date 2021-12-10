@@ -73,6 +73,8 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.COAL_ORES, ItemTags.COAL_ORES);
         this.copy(BlockTags.EMERALD_ORES, ItemTags.EMERALD_ORES);
         this.copy(BlockTags.COPPER_ORES, ItemTags.COPPER_ORES);
+        this.copy(BlockTags.DIRT, ItemTags.DIRT);
+        this.copy(BlockTags.TERRACOTTA, ItemTags.TERRACOTTA);
         this.tag(ItemTags.BANNERS)
             .add(
                 Items.WHITE_BANNER,
@@ -110,7 +112,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
                 Items.MUSIC_DISC_11,
                 Items.MUSIC_DISC_WAIT
             );
-        this.tag(ItemTags.MUSIC_DISCS).addTag(ItemTags.CREEPER_DROP_MUSIC_DISCS).add(Items.MUSIC_DISC_PIGSTEP);
+        this.tag(ItemTags.MUSIC_DISCS).addTag(ItemTags.CREEPER_DROP_MUSIC_DISCS).add(Items.MUSIC_DISC_PIGSTEP).add(Items.MUSIC_DISC_OTHERSIDE);
         this.tag(ItemTags.COALS).add(Items.COAL, Items.CHARCOAL);
         this.tag(ItemTags.ARROWS).add(Items.ARROW, Items.TIPPED_ARROW, Items.SPECTRAL_ARROW);
         this.tag(ItemTags.LECTERN_BOOKS).add(Items.WRITTEN_BOOK, Items.WRITABLE_BOOK);

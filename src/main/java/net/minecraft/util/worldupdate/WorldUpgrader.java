@@ -12,6 +12,7 @@ import it.unimi.dsi.fastutil.objects.Object2FloatMaps;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenCustomHashMap;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.concurrent.ThreadFactory;
@@ -26,8 +27,10 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.storage.ChunkStorage;
 import net.minecraft.world.level.chunk.storage.RegionFile;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import org.apache.logging.log4j.LogManager;
@@ -36,7 +39,7 @@ import org.apache.logging.log4j.Logger;
 public class WorldUpgrader {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ThreadFactory THREAD_FACTORY = new ThreadFactoryBuilder().setDaemon(true).build();
-    private final ImmutableSet<ResourceKey<Level>> levels;
+    private final WorldGenSettings worldGenSettings;
     private final boolean eraseCache;
     private final LevelStorageSource.LevelStorageAccess levelStorage;
     private final Thread thread;
@@ -52,14 +55,12 @@ public class WorldUpgrader {
     private static final Pattern REGEX = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     private final DimensionDataStorage overworldDataStorage;
 
-    public WorldUpgrader(
-        LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, ImmutableSet<ResourceKey<Level>> immutableSet, boolean bl
-    ) {
-        this.levels = immutableSet;
+    public WorldUpgrader(LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, WorldGenSettings worldGenSettings, boolean bl) {
+        this.worldGenSettings = worldGenSettings;
         this.eraseCache = bl;
         this.dataFixer = dataFixer;
         this.levelStorage = levelStorageAccess;
-        this.overworldDataStorage = new DimensionDataStorage(new File(this.levelStorage.getDimensionPath(Level.OVERWORLD), "data"), dataFixer);
+        this.overworldDataStorage = new DimensionDataStorage(this.levelStorage.getDimensionPath(Level.OVERWORLD).resolve("data").toFile(), dataFixer);
         this.thread = THREAD_FACTORY.newThread(this::work);
         this.thread.setUncaughtExceptionHandler((thread, throwable) -> {
             LOGGER.error("Error upgrading world", throwable);
@@ -81,8 +82,9 @@ public class WorldUpgrader {
     private void work() {
         this.totalChunks = 0;
         Builder<ResourceKey<Level>, ListIterator<ChunkPos>> builder = ImmutableMap.builder();
+        ImmutableSet<ResourceKey<Level>> immutableSet = this.worldGenSettings.levels();
 
-        for (ResourceKey<Level> resourceKey : this.levels) {
+        for (ResourceKey<Level> resourceKey : immutableSet) {
             List<ChunkPos> list = this.getAllChunkPos(resourceKey);
             builder.put(resourceKey, list.listIterator());
             this.totalChunks = this.totalChunks + list.size();
@@ -95,9 +97,9 @@ public class WorldUpgrader {
             ImmutableMap<ResourceKey<Level>, ListIterator<ChunkPos>> immutableMap = builder.build();
             Builder<ResourceKey<Level>, ChunkStorage> builder2 = ImmutableMap.builder();
 
-            for (ResourceKey<Level> resourceKey2 : this.levels) {
-                File file = this.levelStorage.getDimensionPath(resourceKey2);
-                builder2.put(resourceKey2, new ChunkStorage(new File(file, "region"), this.dataFixer, true));
+            for (ResourceKey<Level> resourceKey2 : immutableSet) {
+                Path path = this.levelStorage.getDimensionPath(resourceKey2);
+                builder2.put(resourceKey2, new ChunkStorage(path.resolve("region"), this.dataFixer, true));
             }
 
             ImmutableMap<ResourceKey<Level>, ChunkStorage> immutableMap2 = builder2.build();
@@ -108,7 +110,7 @@ public class WorldUpgrader {
                 boolean bl = false;
                 float g = 0.0F;
 
-                for (ResourceKey<Level> resourceKey3 : this.levels) {
+                for (ResourceKey<Level> resourceKey3 : immutableSet) {
                     ListIterator<ChunkPos> listIterator = immutableMap.get(resourceKey3);
                     ChunkStorage chunkStorage = immutableMap2.get(resourceKey3);
                     if (listIterator.hasNext()) {
@@ -119,19 +121,24 @@ public class WorldUpgrader {
                             CompoundTag compoundTag = chunkStorage.read(chunkPos);
                             if (compoundTag != null) {
                                 int i = ChunkStorage.getVersion(compoundTag);
-                                CompoundTag compoundTag2 = chunkStorage.upgradeChunkTag(resourceKey3, () -> this.overworldDataStorage, compoundTag);
-                                CompoundTag compoundTag3 = compoundTag2.getCompound("Level");
-                                ChunkPos chunkPos2 = new ChunkPos(compoundTag3.getInt("xPos"), compoundTag3.getInt("zPos"));
+                                ChunkGenerator chunkGenerator = this.worldGenSettings
+                                    .dimensions()
+                                    .get(WorldGenSettings.levelToLevelStem(resourceKey3))
+                                    .generator();
+                                CompoundTag compoundTag2 = chunkStorage.upgradeChunkTag(
+                                    resourceKey3, () -> this.overworldDataStorage, compoundTag, chunkGenerator.getTypeNameForDataFixer()
+                                );
+                                ChunkPos chunkPos2 = new ChunkPos(compoundTag2.getInt("xPos"), compoundTag2.getInt("zPos"));
                                 if (!chunkPos2.equals(chunkPos)) {
                                     LOGGER.warn("Chunk {} has invalid position {}", chunkPos, chunkPos2);
                                 }
 
                                 boolean bl3 = i < SharedConstants.getCurrentVersion().getWorldVersion();
                                 if (this.eraseCache) {
-                                    bl3 = bl3 || compoundTag3.contains("Heightmaps");
-                                    compoundTag3.remove("Heightmaps");
-                                    bl3 = bl3 || compoundTag3.contains("isLightOn");
-                                    compoundTag3.remove("isLightOn");
+                                    bl3 = bl3 || compoundTag2.contains("Heightmaps");
+                                    compoundTag2.remove("Heightmaps");
+                                    bl3 = bl3 || compoundTag2.contains("isLightOn");
+                                    compoundTag2.remove("isLightOn");
                                 }
 
                                 if (bl3) {
@@ -188,7 +195,7 @@ public class WorldUpgrader {
     }
 
     private List<ChunkPos> getAllChunkPos(ResourceKey<Level> resourceKey) {
-        File file = this.levelStorage.getDimensionPath(resourceKey);
+        File file = this.levelStorage.getDimensionPath(resourceKey).toFile();
         File file2 = new File(file, "region");
         File[] files = file2.listFiles((filex, string) -> string.endsWith(".mca"));
         if (files == null) {
@@ -203,7 +210,7 @@ public class WorldUpgrader {
                 int i = Integer.parseInt(matcher.group(1)) << 5;
                 int j = Integer.parseInt(matcher.group(2)) << 5;
 
-                try (RegionFile regionFile = new RegionFile(file3, file2, true)) {
+                try (RegionFile regionFile = new RegionFile(file3.toPath(), file2.toPath(), true)) {
                     for (int k = 0; k < 32; k++) {
                         for (int l = 0; l < 32; l++) {
                             ChunkPos chunkPos = new ChunkPos(k + i, l + j);
@@ -225,7 +232,7 @@ public class WorldUpgrader {
     }
 
     public ImmutableSet<ResourceKey<Level>> levels() {
-        return this.levels;
+        return this.worldGenSettings.levels();
     }
 
     public float dimensionProgress(ResourceKey<Level> resourceKey) {

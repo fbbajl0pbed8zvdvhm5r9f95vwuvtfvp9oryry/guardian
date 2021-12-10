@@ -50,7 +50,7 @@ public class SoulSandBlock extends Block {
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (facing == Direction.UP && facingState.is(Blocks.WATER)) {
-            level.getBlockTicks().scheduleTick(currentPos, this, 20);
+            level.scheduleTick(currentPos, this, 20);
         }
 
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
@@ -58,7 +58,7 @@ public class SoulSandBlock extends Block {
 
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
-        level.getBlockTicks().scheduleTick(pos, this, 20);
+        level.scheduleTick(pos, this, 20);
     }
 
     @Override

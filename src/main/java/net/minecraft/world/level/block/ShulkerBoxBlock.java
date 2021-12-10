@@ -23,6 +23,7 @@ import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -127,14 +128,11 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
      */
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (level.getBlockEntity(pos) instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (blockEntity instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
             if (!level.isClientSide && player.isCreative() && !shulkerBoxBlockEntity.isEmpty()) {
                 ItemStack itemStack = getColoredItemStack(this.getColor());
-                CompoundTag compoundTag = shulkerBoxBlockEntity.saveToTag(new CompoundTag());
-                if (!compoundTag.isEmpty()) {
-                    itemStack.addTagElement("BlockEntityTag", compoundTag);
-                }
-
+                blockEntity.saveToItem(itemStack);
                 if (shulkerBoxBlockEntity.hasCustomName()) {
                     itemStack.setHoverName(shulkerBoxBlockEntity.getCustomName());
                 }
@@ -192,7 +190,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
+        CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
         if (compoundTag != null) {
             if (compoundTag.contains("LootTable", 8)) {
                 tooltip.add(new TextComponent("???????"));
@@ -256,12 +254,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     @Override
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
         ItemStack itemStack = super.getCloneItemStack(level, pos, state);
-        ShulkerBoxBlockEntity shulkerBoxBlockEntity = (ShulkerBoxBlockEntity)level.getBlockEntity(pos);
-        CompoundTag compoundTag = shulkerBoxBlockEntity.saveToTag(new CompoundTag());
-        if (!compoundTag.isEmpty()) {
-            itemStack.addTagElement("BlockEntityTag", compoundTag);
-        }
-
+        level.getBlockEntity(pos, BlockEntityType.SHULKER_BOX).ifPresent(shulkerBoxBlockEntity -> shulkerBoxBlockEntity.saveToItem(itemStack));
         return itemStack;
     }
 

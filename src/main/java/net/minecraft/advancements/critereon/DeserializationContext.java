@@ -22,14 +22,13 @@ public class DeserializationContext {
         this.predicateManager = predicateManager;
     }
 
-    public final LootItemCondition[] deserializeConditions(JsonArray json, String string, LootContextParamSet parameterSet) {
+    public final LootItemCondition[] deserializeConditions(JsonArray json, String id, LootContextParamSet parameterSet) {
         LootItemCondition[] lootItemConditions = this.predicateGson.fromJson(json, LootItemCondition[].class);
-        ValidationContext validationContext = new ValidationContext(parameterSet, this.predicateManager::get, resourceLocation -> null);
+        ValidationContext validationContext = new ValidationContext(parameterSet, this.predicateManager::get, tableId -> null);
 
         for (LootItemCondition lootItemCondition : lootItemConditions) {
             lootItemCondition.validate(validationContext);
-            validationContext.getProblems()
-                .forEach((string2, string3) -> LOGGER.warn("Found validation problem in advancement trigger {}/{}: {}", string, string2, string3));
+            validationContext.getProblems().forEach((err, msg) -> LOGGER.warn("Found validation problem in advancement trigger {}/{}: {}", id, err, msg));
         }
 
         return lootItemConditions;

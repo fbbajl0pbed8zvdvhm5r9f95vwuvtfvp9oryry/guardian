@@ -88,7 +88,7 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
     @Nullable
     public String getAllWarnings() {
         StringBuilder stringBuilder = new StringBuilder();
-        this.warnings.forEach((string, string2) -> stringBuilder.append(string).append(": ").append(string2));
+        this.warnings.forEach((warning, message) -> stringBuilder.append(warning).append(": ").append(message));
         return stringBuilder.length() == 0 ? null : stringBuilder.toString();
     }
 

@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.shaders;
 
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
@@ -47,36 +48,54 @@ public class AbstractUniform {
     public void set(Vector4f vector) {
     }
 
-    public void setMat2x2(float x, float y, float z, float w) {
+    public void setMat2x2(float m00, float m01, float m10, float m11) {
     }
 
-    public void setMat2x3(float x, float y, float z, float w, float f, float g) {
+    public void setMat2x3(float m00, float m01, float m02, float m10, float m11, float m12) {
     }
 
-    public void setMat2x4(float f, float g, float h, float i, float j, float k, float l, float m) {
+    public void setMat2x4(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13) {
     }
 
-    public void setMat3x2(float f, float g, float h, float i, float j, float k) {
+    public void setMat3x2(float m00, float m01, float m10, float m11, float m20, float m21) {
     }
 
-    public void setMat3x3(float f, float g, float h, float i, float j, float k, float l, float m, float n) {
+    public void setMat3x3(float m00, float m01, float m02, float m10, float m11, float m12, float m20, float m21, float m22) {
     }
 
-    public void setMat3x4(float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q) {
+    public void setMat3x4(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20, float m21, float m22, float m23) {
     }
 
-    public void setMat4x2(float f, float g, float h, float i, float j, float k, float l, float m) {
+    public void setMat4x2(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13) {
     }
 
-    public void setMat4x3(float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q) {
+    public void setMat4x3(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20, float m21, float m22, float m23) {
     }
 
     public void setMat4x4(
-        float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q, float r, float s, float t, float u
+        float m00,
+        float m01,
+        float m02,
+        float m03,
+        float m10,
+        float m11,
+        float m12,
+        float m13,
+        float m20,
+        float m21,
+        float m22,
+        float m23,
+        float m30,
+        float m31,
+        float m32,
+        float m33
     ) {
     }
 
     public void set(Matrix4f matrix) {
+    }
+
+    public void set(Matrix3f matrix) {
     }
 }
 

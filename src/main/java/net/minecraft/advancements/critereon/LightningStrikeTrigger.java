@@ -17,40 +17,38 @@ public class LightningStrikeTrigger extends SimpleCriterionTrigger<LightningStri
         return ID;
     }
 
-    public LightningStrikeTrigger.TriggerInstance createInstance(
-        JsonObject jsonObject, EntityPredicate.Composite composite, DeserializationContext deserializationContext
-    ) {
-        EntityPredicate.Composite composite2 = EntityPredicate.Composite.fromJson(jsonObject, "lightning", deserializationContext);
-        EntityPredicate.Composite composite3 = EntityPredicate.Composite.fromJson(jsonObject, "bystander", deserializationContext);
-        return new LightningStrikeTrigger.TriggerInstance(composite, composite2, composite3);
+    public LightningStrikeTrigger.TriggerInstance createInstance(JsonObject json, EntityPredicate.Composite player, DeserializationContext context) {
+        EntityPredicate.Composite composite = EntityPredicate.Composite.fromJson(json, "lightning", context);
+        EntityPredicate.Composite composite2 = EntityPredicate.Composite.fromJson(json, "bystander", context);
+        return new LightningStrikeTrigger.TriggerInstance(player, composite, composite2);
     }
 
-    public void trigger(ServerPlayer serverPlayer, LightningBolt lightningBolt, List<Entity> list) {
-        List<LootContext> list2 = list.stream().map(entity -> EntityPredicate.createContext(serverPlayer, entity)).collect(Collectors.toList());
-        LootContext lootContext = EntityPredicate.createContext(serverPlayer, lightningBolt);
-        this.trigger(serverPlayer, triggerInstance -> triggerInstance.matches(lootContext, list2));
+    public void trigger(ServerPlayer player, LightningBolt lightning, List<Entity> nearbyEntities) {
+        List<LootContext> list = nearbyEntities.stream().map(entity -> EntityPredicate.createContext(player, entity)).collect(Collectors.toList());
+        LootContext lootContext = EntityPredicate.createContext(player, lightning);
+        this.trigger(player, instance -> instance.matches(lootContext, list));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
         private final EntityPredicate.Composite lightning;
         private final EntityPredicate.Composite bystander;
 
-        public TriggerInstance(EntityPredicate.Composite composite, EntityPredicate.Composite composite2, EntityPredicate.Composite composite3) {
-            super(LightningStrikeTrigger.ID, composite);
-            this.lightning = composite2;
-            this.bystander = composite3;
+        public TriggerInstance(EntityPredicate.Composite player, EntityPredicate.Composite lightning, EntityPredicate.Composite bystander) {
+            super(LightningStrikeTrigger.ID, player);
+            this.lightning = lightning;
+            this.bystander = bystander;
         }
 
-        public static LightningStrikeTrigger.TriggerInstance lighthingStrike(EntityPredicate entityPredicate, EntityPredicate entityPredicate2) {
+        public static LightningStrikeTrigger.TriggerInstance lighthingStrike(EntityPredicate lightning, EntityPredicate bystander) {
             return new LightningStrikeTrigger.TriggerInstance(
-                EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(entityPredicate), EntityPredicate.Composite.wrap(entityPredicate2)
+                EntityPredicate.Composite.ANY, EntityPredicate.Composite.wrap(lightning), EntityPredicate.Composite.wrap(bystander)
             );
         }
 
-        public boolean matches(LootContext lootContext, List<LootContext> list) {
-            return !this.lightning.matches(lootContext)
+        public boolean matches(LootContext playerContext, List<LootContext> entityContexts) {
+            return !this.lightning.matches(playerContext)
                 ? false
-                : this.bystander == EntityPredicate.Composite.ANY || !list.stream().noneMatch(this.bystander::matches);
+                : this.bystander == EntityPredicate.Composite.ANY || !entityContexts.stream().noneMatch(this.bystander::matches);
         }
 
         @Override

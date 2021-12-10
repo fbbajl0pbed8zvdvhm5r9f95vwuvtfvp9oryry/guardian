@@ -16,12 +16,12 @@ public class Lighting {
     private static final Vector3f INVENTORY_DIFFUSE_LIGHT_0 = Util.make(new Vector3f(0.2F, -1.0F, -1.0F), Vector3f::normalize);
     private static final Vector3f INVENTORY_DIFFUSE_LIGHT_1 = Util.make(new Vector3f(-0.2F, -1.0F, 0.0F), Vector3f::normalize);
 
-    public static void setupNetherLevel(Matrix4f matrix) {
-        RenderSystem.setupLevelDiffuseLighting(NETHER_DIFFUSE_LIGHT_0, NETHER_DIFFUSE_LIGHT_1, matrix);
+    public static void setupNetherLevel(Matrix4f lighting) {
+        RenderSystem.setupLevelDiffuseLighting(NETHER_DIFFUSE_LIGHT_0, NETHER_DIFFUSE_LIGHT_1, lighting);
     }
 
-    public static void setupLevel(Matrix4f matrix) {
-        RenderSystem.setupLevelDiffuseLighting(DIFFUSE_LIGHT_0, DIFFUSE_LIGHT_1, matrix);
+    public static void setupLevel(Matrix4f lighting) {
+        RenderSystem.setupLevelDiffuseLighting(DIFFUSE_LIGHT_0, DIFFUSE_LIGHT_1, lighting);
     }
 
     public static void setupForFlatItems() {

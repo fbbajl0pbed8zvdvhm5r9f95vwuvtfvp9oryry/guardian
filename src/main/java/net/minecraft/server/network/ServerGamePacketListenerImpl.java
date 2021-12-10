@@ -200,6 +200,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         connection.setListener(this);
         this.player = serverPlayer;
         serverPlayer.connection = this;
+        this.keepAliveTime = Util.getMillis();
         serverPlayer.getTextFilter().join();
     }
 
@@ -775,7 +776,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.getLevel());
         if (this.player.hasPermissions(2)) {
             BlockEntity blockEntity = this.player.getLevel().getBlockEntity(packet.getPos());
-            CompoundTag compoundTag = blockEntity != null ? blockEntity.save(new CompoundTag()) : null;
+            CompoundTag compoundTag = blockEntity != null ? blockEntity.saveWithoutMetadata() : null;
             this.player.connection.send(new ClientboundTagQueryPacket(packet.getTransactionId(), compoundTag));
         }
     }
@@ -895,7 +896,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
                                 this.player.doCheckFallDamage(this.player.getY() - l, packet.isOnGround());
                                 this.player.setOnGround(packet.isOnGround());
                                 if (bl) {
-                                    this.player.fallDistance = 0.0F;
+                                    this.player.resetFallDistance();
                                 }
 
                                 this.player.checkMovementStatistics(this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k);
@@ -913,9 +914,16 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     }
 
     private boolean isPlayerCollidingWithAnythingNew(LevelReader levelReader, AABB aABB) {
-        Stream<VoxelShape> stream = levelReader.getCollisions(this.player, this.player.getBoundingBox().deflate(1.0E-5F), entity -> true);
+        Iterable<VoxelShape> iterable = levelReader.getCollisions(this.player, this.player.getBoundingBox().deflate(1.0E-5F));
         VoxelShape voxelShape = Shapes.create(aABB.deflate(1.0E-5F));
-        return stream.anyMatch(voxelShape2 -> !Shapes.joinIsNotEmpty(voxelShape2, voxelShape, BooleanOp.AND));
+
+        for (VoxelShape voxelShape2 : iterable) {
+            if (!Shapes.joinIsNotEmpty(voxelShape2, voxelShape, BooleanOp.AND)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void dismount(double d, double e, double f, float g, float h) {
@@ -1282,6 +1290,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         this.player.resetLastActionTime();
         this.player.setShiftKeyDown(packet.isUsingSecondaryAction());
         if (entity != null) {
+            if (!serverLevel.getWorldBorder().isWithinBounds(entity.blockPosition())) {
+                return;
+            }
+
             double d = 36.0;
             if (this.player.distanceToSqr(entity) < 36.0) {
                 packet.dispatch(
@@ -1434,16 +1446,12 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         if (this.player.gameMode.isCreative()) {
             boolean bl = packet.getSlotNum() < 0;
             ItemStack itemStack = packet.getItem();
-            CompoundTag compoundTag = itemStack.getTagElement("BlockEntityTag");
+            CompoundTag compoundTag = BlockItem.getBlockEntityData(itemStack);
             if (!itemStack.isEmpty() && compoundTag != null && compoundTag.contains("x") && compoundTag.contains("y") && compoundTag.contains("z")) {
-                BlockPos blockPos = new BlockPos(compoundTag.getInt("x"), compoundTag.getInt("y"), compoundTag.getInt("z"));
+                BlockPos blockPos = BlockEntity.getPosFromTag(compoundTag);
                 BlockEntity blockEntity = this.player.level.getBlockEntity(blockPos);
                 if (blockEntity != null) {
-                    CompoundTag compoundTag2 = blockEntity.save(new CompoundTag());
-                    compoundTag2.remove("x");
-                    compoundTag2.remove("y");
-                    compoundTag2.remove("z");
-                    itemStack.addTagElement("BlockEntityTag", compoundTag2);
+                    blockEntity.saveToItem(itemStack);
                 }
             }
 

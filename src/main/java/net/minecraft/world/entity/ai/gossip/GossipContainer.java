@@ -108,7 +108,7 @@ public class GossipContainer {
 
     public void add(UUID identifier, GossipType gossipType, int gossipValue) {
         GossipContainer.EntityGossips entityGossips = this.getOrCreate(identifier);
-        entityGossips.entries.mergeInt(gossipType, gossipValue, (value1, value2) -> this.mergeValuesForAddition(gossipType, value1, value2));
+        entityGossips.entries.mergeInt(gossipType, gossipValue, (i, j) -> this.mergeValuesForAddition(gossipType, i, j));
         entityGossips.makeSureValueIsntTooLowOrTooHigh(gossipType);
         if (entityGossips.isEmpty()) {
             this.gossips.remove(identifier);

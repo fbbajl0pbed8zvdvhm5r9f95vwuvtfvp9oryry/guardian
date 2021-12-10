@@ -17,8 +17,8 @@ public class NonNullList<E> extends AbstractList<E> {
         return new NonNullList<>(Lists.newArrayList(), null);
     }
 
-    public static <E> NonNullList<E> createWithCapacity(int i) {
-        return new NonNullList<>(Lists.newArrayListWithCapacity(i), null);
+    public static <E> NonNullList<E> createWithCapacity(int initialCapacity) {
+        return new NonNullList<>(Lists.newArrayListWithCapacity(initialCapacity), null);
     }
 
     /**

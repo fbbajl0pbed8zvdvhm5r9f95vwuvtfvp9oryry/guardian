@@ -10,7 +10,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.TickPriority;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,6 +17,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.ticks.TickPriority;
 
 public abstract class DiodeBlock extends HorizontalDirectionalBlock {
     protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
@@ -47,7 +47,7 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
             } else if (!bl) {
                 level.setBlock(pos, state.setValue(POWERED, true), 2);
                 if (!bl2) {
-                    level.getBlockTicks().scheduleTick(pos, this, this.getDelay(state), TickPriority.VERY_HIGH);
+                    level.scheduleTick(pos, this, this.getDelay(state), TickPriority.VERY_HIGH);
                 }
             }
         }
@@ -100,7 +100,7 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
                     tickPriority = TickPriority.VERY_HIGH;
                 }
 
-                level.getBlockTicks().scheduleTick(pos, this, this.getDelay(state), tickPriority);
+                level.scheduleTick(pos, this, this.getDelay(state), tickPriority);
             }
         }
     }
@@ -167,7 +167,7 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         if (this.shouldTurnOn(level, pos, state)) {
-            level.getBlockTicks().scheduleTick(pos, this, 1);
+            level.scheduleTick(pos, this, 1);
         }
     }
 

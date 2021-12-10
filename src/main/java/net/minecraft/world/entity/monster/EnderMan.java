@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
@@ -24,6 +25,7 @@ import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.IndirectEntityDamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -45,7 +47,11 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -74,6 +80,7 @@ public class EnderMan extends Monster implements NeutralMob {
     private int targetChangeTime;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     private int remainingPersistentAngerTime;
+    @Nullable
     private UUID persistentAngerTarget;
 
     public EnderMan(EntityType<? extends EnderMan> entityType, Level level) {
@@ -155,6 +162,7 @@ public class EnderMan extends Monster implements NeutralMob {
         this.persistentAngerTarget = target;
     }
 
+    @Nullable
     @Override
     public UUID getPersistentAngerTarget() {
         return this.persistentAngerTarget;
@@ -371,21 +379,37 @@ public class EnderMan extends Monster implements NeutralMob {
         }
 
         if (source instanceof IndirectEntityDamageSource) {
+            Entity entity = source.getDirectEntity();
+            boolean bl;
+            if (entity instanceof ThrownPotion) {
+                bl = this.hurtWithCleanWater(source, (ThrownPotion)entity, amount);
+            } else {
+                bl = false;
+            }
+
             for (int i = 0; i < 64; i++) {
                 if (this.teleport()) {
                     return true;
                 }
             }
 
-            return false;
+            return bl;
         } else {
-            boolean bl = super.hurt(source, amount);
+            boolean bl3 = super.hurt(source, amount);
             if (!this.level.isClientSide() && !(source.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
                 this.teleport();
             }
 
-            return bl;
+            return bl3;
         }
+    }
+
+    private boolean hurtWithCleanWater(DamageSource damageSource, ThrownPotion thrownPotion, float f) {
+        ItemStack itemStack = thrownPotion.getItem();
+        Potion potion = PotionUtils.getPotion(itemStack);
+        List<MobEffectInstance> list = PotionUtils.getMobEffects(itemStack);
+        boolean bl = potion == Potions.WATER && list.isEmpty();
+        return bl ? super.hurt(damageSource, f) : false;
     }
 
     public boolean isCreepy() {
@@ -407,6 +431,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
     static class EndermanFreezeWhenLookedAt extends Goal {
         private final EnderMan enderman;
+        @Nullable
         private LivingEntity target;
 
         public EndermanFreezeWhenLookedAt(EnderMan enderMan) {
@@ -460,7 +485,9 @@ public class EnderMan extends Monster implements NeutralMob {
             if (this.enderman.getCarriedBlock() == null) {
                 return false;
             } else {
-                return !this.enderman.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? false : this.enderman.getRandom().nextInt(2000) == 0;
+                return !this.enderman.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                    ? false
+                    : this.enderman.getRandom().nextInt(reducedTickDelay(2000)) == 0;
             }
         }
 
@@ -504,6 +531,7 @@ public class EnderMan extends Monster implements NeutralMob {
         /**
          * The player
          */
+        @Nullable
         private Player pendingTarget;
         private int aggroTime;
         private int teleportTime;
@@ -532,7 +560,7 @@ public class EnderMan extends Monster implements NeutralMob {
          */
         @Override
         public void start() {
-            this.aggroTime = 5;
+            this.aggroTime = this.adjustedTickDelay(5);
             this.teleportTime = 0;
             this.enderman.setBeingStaredAt();
         }
@@ -586,7 +614,9 @@ public class EnderMan extends Monster implements NeutralMob {
                         }
 
                         this.teleportTime = 0;
-                    } else if (this.target.distanceToSqr(this.enderman) > 256.0 && this.teleportTime++ >= 30 && this.enderman.teleportTowards(this.target)) {
+                    } else if (this.target.distanceToSqr(this.enderman) > 256.0
+                        && this.teleportTime++ >= this.adjustedTickDelay(30)
+                        && this.enderman.teleportTowards(this.target)) {
                         this.teleportTime = 0;
                     }
                 }
@@ -611,7 +641,9 @@ public class EnderMan extends Monster implements NeutralMob {
             if (this.enderman.getCarriedBlock() != null) {
                 return false;
             } else {
-                return !this.enderman.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) ? false : this.enderman.getRandom().nextInt(20) == 0;
+                return !this.enderman.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                    ? false
+                    : this.enderman.getRandom().nextInt(reducedTickDelay(20)) == 0;
             }
         }
 

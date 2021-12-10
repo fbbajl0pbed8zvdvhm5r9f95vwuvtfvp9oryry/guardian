@@ -49,7 +49,7 @@ public class CatSpawner implements CustomSpawner {
                     return this.spawnInVillage(level, blockPos);
                 }
 
-                if (level.structureFeatureManager().getStructureAt(blockPos, true, StructureFeature.SWAMP_HUT).isValid()) {
+                if (level.structureFeatureManager().getStructureWithPieceAt(blockPos, StructureFeature.SWAMP_HUT).isValid()) {
                     return this.spawnInHut(level, blockPos);
                 }
             }

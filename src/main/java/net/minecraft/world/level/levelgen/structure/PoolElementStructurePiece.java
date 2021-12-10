@@ -11,7 +11,6 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryReadOps;
 import net.minecraft.resources.RegistryWriteOps;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -20,6 +19,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.feature.structures.JigsawJunction;
 import net.minecraft.world.level.levelgen.feature.structures.StructurePoolElement;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -44,14 +44,12 @@ public class PoolElementStructurePiece extends StructurePiece {
         this.rotation = rotation;
     }
 
-    public PoolElementStructurePiece(ServerLevel level, CompoundTag tag) {
+    public PoolElementStructurePiece(StructurePieceSerializationContext context, CompoundTag tag) {
         super(StructurePieceType.JIGSAW, tag);
-        this.structureManager = level.getStructureManager();
+        this.structureManager = context.structureManager();
         this.position = new BlockPos(tag.getInt("PosX"), tag.getInt("PosY"), tag.getInt("PosZ"));
         this.groundLevelDelta = tag.getInt("ground_level_delta");
-        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(
-            NbtOps.INSTANCE, level.getServer().getResourceManager(), level.getServer().registryAccess()
-        );
+        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, context.resourceManager(), context.registryAccess());
         this.element = StructurePoolElement.CODEC
             .parse(registryReadOps, tag.getCompound("pool_element"))
             .resultOrPartial(LOGGER::error)
@@ -64,12 +62,12 @@ public class PoolElementStructurePiece extends StructurePiece {
     }
 
     @Override
-    protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         tag.putInt("PosX", this.position.getX());
         tag.putInt("PosY", this.position.getY());
         tag.putInt("PosZ", this.position.getZ());
         tag.putInt("ground_level_delta", this.groundLevelDelta);
-        RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, level.getServer().registryAccess());
+        RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, context.registryAccess());
         StructurePoolElement.CODEC
             .encodeStart(registryWriteOps, this.element)
             .resultOrPartial(LOGGER::error)
@@ -85,28 +83,28 @@ public class PoolElementStructurePiece extends StructurePiece {
     }
 
     @Override
-    public boolean postProcess(
+    public void postProcess(
         WorldGenLevel level,
-        StructureFeatureManager structureManager,
-        ChunkGenerator generator,
+        StructureFeatureManager structureFeatureManager,
+        ChunkGenerator chunkGenerator,
         Random random,
         BoundingBox box,
         ChunkPos chunkPos,
         BlockPos pos
     ) {
-        return this.place(level, structureManager, generator, random, box, pos, false);
+        this.place(level, structureFeatureManager, chunkGenerator, random, box, pos, false);
     }
 
-    public boolean place(
+    public void place(
         WorldGenLevel level,
-        StructureFeatureManager structureManager,
+        StructureFeatureManager structureFeatureManager,
         ChunkGenerator chunkGenerator,
         Random random,
         BoundingBox box,
         BlockPos pos,
         boolean keepJigsaws
     ) {
-        return this.element.place(this.structureManager, level, structureManager, chunkGenerator, this.position, pos, this.rotation, box, random, keepJigsaws);
+        this.element.place(this.structureManager, level, structureFeatureManager, chunkGenerator, this.position, pos, this.rotation, box, random, keepJigsaws);
     }
 
     @Override

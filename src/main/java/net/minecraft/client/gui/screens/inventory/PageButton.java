@@ -29,7 +29,7 @@ public class PageButton extends Button {
         RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_LOCATION);
         int i = 0;
         int j = 192;
-        if (this.isHovered()) {
+        if (this.isHoveredOrFocused()) {
             i += 23;
         }
 

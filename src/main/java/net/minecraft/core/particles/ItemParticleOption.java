@@ -29,8 +29,8 @@ public class ItemParticleOption implements ParticleOptions {
         return ItemStack.CODEC.xmap(itemStack -> new ItemParticleOption(particleType, itemStack), itemParticleOption -> itemParticleOption.itemStack);
     }
 
-    public ItemParticleOption(ParticleType<ItemParticleOption> particleType, ItemStack itemStack) {
-        this.type = particleType;
+    public ItemParticleOption(ParticleType<ItemParticleOption> type, ItemStack itemStack) {
+        this.type = type;
         this.itemStack = itemStack;
     }
 

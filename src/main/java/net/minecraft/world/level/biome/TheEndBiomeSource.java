@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.RegistryLookupCodec;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
@@ -50,7 +51,7 @@ public class TheEndBiomeSource extends BiomeSource {
         this.midlands = midlands;
         this.islands = islands;
         this.barrens = barrens;
-        WorldgenRandom worldgenRandom = new WorldgenRandom(seed);
+        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(seed));
         worldgenRandom.consumeCount(17292);
         this.islandNoise = new SimplexNoise(worldgenRandom);
     }
@@ -65,18 +66,14 @@ public class TheEndBiomeSource extends BiomeSource {
         return new TheEndBiomeSource(this.biomes, seed, this.end, this.highlands, this.midlands, this.islands, this.barrens);
     }
 
-    /**
-     * Gets the biome at the given quart positions.
-     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
-     */
     @Override
-    public Biome getNoiseBiome(int x, int y, int z) {
-        int i = x >> 2;
-        int j = z >> 2;
-        if ((long)i * i + (long)j * j <= 4096L) {
+    public Biome getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
+        int l = i >> 2;
+        int m = k >> 2;
+        if ((long)l * l + (long)m * m <= 4096L) {
             return this.end;
         } else {
-            float f = getHeightValue(this.islandNoise, i * 2 + 1, j * 2 + 1);
+            float f = getHeightValue(this.islandNoise, l * 2 + 1, m * 2 + 1);
             if (f > 40.0F) {
                 return this.highlands;
             } else if (f >= 0.0F) {

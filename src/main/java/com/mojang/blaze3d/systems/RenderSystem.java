@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import java.nio.ByteBuffer;
@@ -52,22 +53,23 @@ public class RenderSystem {
     private static boolean isInInit;
     private static double lastDrawTime = Double.MIN_VALUE;
     private static final RenderSystem.AutoStorageIndexBuffer sharedSequential = new RenderSystem.AutoStorageIndexBuffer(1, 1, IntConsumer::accept);
-    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialQuad = new RenderSystem.AutoStorageIndexBuffer(4, 6, (intConsumer, i) -> {
-        intConsumer.accept(i + 0);
-        intConsumer.accept(i + 1);
-        intConsumer.accept(i + 2);
-        intConsumer.accept(i + 2);
-        intConsumer.accept(i + 3);
-        intConsumer.accept(i + 0);
+    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialQuad = new RenderSystem.AutoStorageIndexBuffer(4, 6, (consumer, index) -> {
+        consumer.accept(index + 0);
+        consumer.accept(index + 1);
+        consumer.accept(index + 2);
+        consumer.accept(index + 2);
+        consumer.accept(index + 3);
+        consumer.accept(index + 0);
     });
-    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialLines = new RenderSystem.AutoStorageIndexBuffer(4, 6, (intConsumer, i) -> {
-        intConsumer.accept(i + 0);
-        intConsumer.accept(i + 1);
-        intConsumer.accept(i + 2);
-        intConsumer.accept(i + 3);
-        intConsumer.accept(i + 2);
-        intConsumer.accept(i + 1);
+    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialLines = new RenderSystem.AutoStorageIndexBuffer(4, 6, (consumer, index) -> {
+        consumer.accept(index + 0);
+        consumer.accept(index + 1);
+        consumer.accept(index + 2);
+        consumer.accept(index + 3);
+        consumer.accept(index + 2);
+        consumer.accept(index + 1);
     });
+    private static Matrix3f inverseViewRotationMatrix = new Matrix3f();
     private static Matrix4f projectionMatrix = new Matrix4f();
     private static Matrix4f savedProjectionMatrix = new Matrix4f();
     private static PoseStack modelViewStack = new PoseStack();
@@ -81,6 +83,7 @@ public class RenderSystem {
     private static final Vector3f[] shaderLightDirections = new Vector3f[2];
     private static float shaderGameTime;
     private static float shaderLineWidth = 1.0F;
+    private static String apiDescription = "Unknown";
     @Nullable
     private static ShaderInstance shader;
 
@@ -113,14 +116,38 @@ public class RenderSystem {
         return true;
     }
 
-    public static boolean isOnGameThreadOrInit() {
-        return isInInit || isOnGameThread();
+    public static void assertInInitPhase() {
+        if (!isInInitPhase()) {
+            throw constructThreadException();
+        }
     }
 
-    public static void assertThread(Supplier<Boolean> isOnRenderThread) {
-        if (!isOnRenderThread.get()) {
-            throw new IllegalStateException("Rendersystem called from wrong thread");
+    public static void assertOnGameThreadOrInit() {
+        if (!isInInit && !isOnGameThread()) {
+            throw constructThreadException();
         }
+    }
+
+    public static void assertOnRenderThreadOrInit() {
+        if (!isInInit && !isOnRenderThread()) {
+            throw constructThreadException();
+        }
+    }
+
+    public static void assertOnRenderThread() {
+        if (!isOnRenderThread()) {
+            throw constructThreadException();
+        }
+    }
+
+    public static void assertOnGameThread() {
+        if (!isOnGameThread()) {
+            throw constructThreadException();
+        }
+    }
+
+    private static IllegalStateException constructThreadException() {
+        return new IllegalStateException("Rendersystem called from wrong thread");
     }
 
     public static boolean isInInitPhase() {
@@ -162,53 +189,53 @@ public class RenderSystem {
     }
 
     public static void disableDepthTest() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._disableDepthTest();
     }
 
     public static void enableDepthTest() {
-        assertThread(RenderSystem::isOnGameThreadOrInit);
+        assertOnGameThreadOrInit();
         GlStateManager._enableDepthTest();
     }
 
     public static void enableScissor(int x, int y, int width, int height) {
-        assertThread(RenderSystem::isOnGameThreadOrInit);
+        assertOnGameThreadOrInit();
         GlStateManager._enableScissorTest();
         GlStateManager._scissorBox(x, y, width, height);
     }
 
     public static void disableScissor() {
-        assertThread(RenderSystem::isOnGameThreadOrInit);
+        assertOnGameThreadOrInit();
         GlStateManager._disableScissorTest();
     }
 
     public static void depthFunc(int depthFunc) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._depthFunc(depthFunc);
     }
 
     public static void depthMask(boolean flag) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._depthMask(flag);
     }
 
     public static void enableBlend() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._enableBlend();
     }
 
     public static void disableBlend() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._disableBlend();
     }
 
     public static void blendFunc(GlStateManager.SourceFactor sourceFactor, GlStateManager.DestFactor destFactor) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._blendFunc(sourceFactor.value, destFactor.value);
     }
 
     public static void blendFunc(int sourceFactor, int destFactor) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._blendFunc(sourceFactor, destFactor);
     }
 
@@ -218,77 +245,77 @@ public class RenderSystem {
         GlStateManager.SourceFactor sourceFactorAlpha,
         GlStateManager.DestFactor destFactorAlpha
     ) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._blendFuncSeparate(sourceFactor.value, destFactor.value, sourceFactorAlpha.value, destFactorAlpha.value);
     }
 
     public static void blendFuncSeparate(int sourceFactor, int destFactor, int sourceFactorAlpha, int destFactorAlpha) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._blendFuncSeparate(sourceFactor, destFactor, sourceFactorAlpha, destFactorAlpha);
     }
 
     public static void blendEquation(int mode) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._blendEquation(mode);
     }
 
     public static void enableCull() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._enableCull();
     }
 
     public static void disableCull() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._disableCull();
     }
 
     public static void polygonMode(int face, int mode) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._polygonMode(face, mode);
     }
 
     public static void enablePolygonOffset() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._enablePolygonOffset();
     }
 
     public static void disablePolygonOffset() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._disablePolygonOffset();
     }
 
     public static void polygonOffset(float factor, float units) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._polygonOffset(factor, units);
     }
 
     public static void enableColorLogicOp() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._enableColorLogicOp();
     }
 
     public static void disableColorLogicOp() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._disableColorLogicOp();
     }
 
     public static void logicOp(GlStateManager.LogicOp op) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._logicOp(op.value);
     }
 
     public static void activeTexture(int texture) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._activeTexture(texture);
     }
 
     public static void enableTexture() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._enableTexture();
     }
 
     public static void disableTexture() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._disableTexture();
     }
 
@@ -297,7 +324,7 @@ public class RenderSystem {
     }
 
     public static void deleteTexture(int texture) {
-        assertThread(RenderSystem::isOnGameThreadOrInit);
+        assertOnGameThreadOrInit();
         GlStateManager._deleteTexture(texture);
     }
 
@@ -310,52 +337,52 @@ public class RenderSystem {
     }
 
     public static void viewport(int x, int y, int width, int height) {
-        assertThread(RenderSystem::isOnGameThreadOrInit);
+        assertOnGameThreadOrInit();
         GlStateManager._viewport(x, y, width, height);
     }
 
     public static void colorMask(boolean red, boolean green, boolean blue, boolean alpha) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._colorMask(red, green, blue, alpha);
     }
 
     public static void stencilFunc(int func, int ref, int mask) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._stencilFunc(func, ref, mask);
     }
 
     public static void stencilMask(int mask) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._stencilMask(mask);
     }
 
     public static void stencilOp(int sFail, int dpFail, int dpPass) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._stencilOp(sFail, dpFail, dpPass);
     }
 
     public static void clearDepth(double depth) {
-        assertThread(RenderSystem::isOnGameThreadOrInit);
+        assertOnGameThreadOrInit();
         GlStateManager._clearDepth(depth);
     }
 
     public static void clearColor(float red, float green, float blue, float alpha) {
-        assertThread(RenderSystem::isOnGameThreadOrInit);
+        assertOnGameThreadOrInit();
         GlStateManager._clearColor(red, green, blue, alpha);
     }
 
     public static void clearStencil(int index) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._clearStencil(index);
     }
 
     public static void clear(int mask, boolean checkError) {
-        assertThread(RenderSystem::isOnGameThreadOrInit);
+        assertOnGameThreadOrInit();
         GlStateManager._clear(mask, checkError);
     }
 
     public static void setShaderFogStart(float shaderFogStart) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         _setShaderFogStart(shaderFogStart);
     }
 
@@ -364,12 +391,12 @@ public class RenderSystem {
     }
 
     public static float getShaderFogStart() {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return shaderFogStart;
     }
 
     public static void setShaderFogEnd(float shaderFogEnd) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         _setShaderFogEnd(shaderFogEnd);
     }
 
@@ -378,12 +405,12 @@ public class RenderSystem {
     }
 
     public static float getShaderFogEnd() {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return shaderFogEnd;
     }
 
     public static void setShaderFogColor(float red, float green, float blue, float alpha) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         _setShaderFogColor(red, green, blue, alpha);
     }
 
@@ -399,12 +426,12 @@ public class RenderSystem {
     }
 
     public static float[] getShaderFogColor() {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return shaderFogColor;
     }
 
     public static void setShaderLights(Vector3f lightingVector0, Vector3f lightingVector1) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         _setShaderLights(lightingVector0, lightingVector1);
     }
 
@@ -414,7 +441,7 @@ public class RenderSystem {
     }
 
     public static void setupShaderLights(ShaderInstance instance) {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         if (instance.LIGHT0_DIRECTION != null) {
             instance.LIGHT0_DIRECTION.set(shaderLightDirections[0]);
         }
@@ -440,12 +467,12 @@ public class RenderSystem {
     }
 
     public static float[] getShaderColor() {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return shaderColor;
     }
 
     public static void drawElements(int mode, int count, int type) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._drawElements(mode, count, type, 0L);
     }
 
@@ -458,62 +485,62 @@ public class RenderSystem {
     }
 
     public static float getShaderLineWidth() {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return shaderLineWidth;
     }
 
     public static void pixelStore(int parameterName, int parameter) {
-        assertThread(RenderSystem::isOnGameThreadOrInit);
+        assertOnGameThreadOrInit();
         GlStateManager._pixelStore(parameterName, parameter);
     }
 
     public static void readPixels(int x, int y, int width, int height, int format, int type, ByteBuffer pixels) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._readPixels(x, y, width, height, format, type, pixels);
     }
 
-    public static void getString(int i, Consumer<String> consumer) {
-        assertThread(RenderSystem::isOnGameThread);
-        consumer.accept(GlStateManager._getString(i));
+    public static void getString(int name, Consumer<String> consumer) {
+        assertOnRenderThread();
+        consumer.accept(GlStateManager._getString(name));
     }
 
     public static String getBackendDescription() {
-        assertThread(RenderSystem::isInInitPhase);
+        assertInInitPhase();
         return String.format("LWJGL version %s", GLX._getLWJGLVersion());
     }
 
     public static String getApiDescription() {
-        assertThread(RenderSystem::isInInitPhase);
-        return GLX.getOpenGLVersionString();
+        return apiDescription;
     }
 
     public static LongSupplier initBackendSystem() {
-        assertThread(RenderSystem::isInInitPhase);
+        assertInInitPhase();
         return GLX._initGlfw();
     }
 
     public static void initRenderer(int debugVerbosity, boolean synchronous) {
-        assertThread(RenderSystem::isInInitPhase);
+        assertInInitPhase();
         GLX._init(debugVerbosity, synchronous);
+        apiDescription = GLX.getOpenGLVersionString();
     }
 
     public static void setErrorCallback(GLFWErrorCallbackI callback) {
-        assertThread(RenderSystem::isInInitPhase);
+        assertInInitPhase();
         GLX._setGlfwErrorCallback(callback);
     }
 
-    public static void renderCrosshair(int i) {
-        assertThread(RenderSystem::isOnGameThread);
-        GLX._renderCrosshair(i, true, true, true);
+    public static void renderCrosshair(int lineLength) {
+        assertOnRenderThread();
+        GLX._renderCrosshair(lineLength, true, true, true);
     }
 
     public static String getCapsString() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         return "Using framebuffer using OpenGL 3.2";
     }
 
     public static void setupDefaultState(int x, int y, int width, int height) {
-        assertThread(RenderSystem::isInInitPhase);
+        assertInInitPhase();
         GlStateManager._enableTexture();
         GlStateManager._clearDepth(1.0);
         GlStateManager._enableDepthTest();
@@ -527,7 +554,7 @@ public class RenderSystem {
 
     public static int maxSupportedTextureSize() {
         if (MAX_SUPPORTED_TEXTURE_SIZE == -1) {
-            assertThread(RenderSystem::isOnRenderThreadOrInit);
+            assertOnRenderThreadOrInit();
             int i = GlStateManager._getInteger(3379);
 
             for (int j = Math.max(32768, i); j >= 1024; j >>= 1) {
@@ -555,103 +582,103 @@ public class RenderSystem {
     }
 
     public static void glBufferData(int target, ByteBuffer data, int usage) {
-        assertThread(RenderSystem::isOnRenderThreadOrInit);
+        assertOnRenderThreadOrInit();
         GlStateManager._glBufferData(target, data, usage);
     }
 
     public static void glDeleteBuffers(int buffer) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glDeleteBuffers(buffer);
     }
 
     public static void glDeleteVertexArrays(int array) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glDeleteVertexArrays(array);
     }
 
     public static void glUniform1i(int location, int value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniform1i(location, value);
     }
 
     public static void glUniform1(int location, IntBuffer value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniform1(location, value);
     }
 
     public static void glUniform2(int location, IntBuffer value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniform2(location, value);
     }
 
     public static void glUniform3(int location, IntBuffer value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniform3(location, value);
     }
 
     public static void glUniform4(int location, IntBuffer value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniform4(location, value);
     }
 
     public static void glUniform1(int location, FloatBuffer value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniform1(location, value);
     }
 
     public static void glUniform2(int location, FloatBuffer value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniform2(location, value);
     }
 
     public static void glUniform3(int location, FloatBuffer value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniform3(location, value);
     }
 
     public static void glUniform4(int loctaion, FloatBuffer value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniform4(loctaion, value);
     }
 
     public static void glUniformMatrix2(int location, boolean transpose, FloatBuffer value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniformMatrix2(location, transpose, value);
     }
 
     public static void glUniformMatrix3(int location, boolean transpose, FloatBuffer value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniformMatrix3(location, transpose, value);
     }
 
     public static void glUniformMatrix4(int location, boolean transpose, FloatBuffer value) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager._glUniformMatrix4(location, transpose, value);
     }
 
     public static void setupOverlayColor(IntSupplier textureId, int shaderTexture) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         int i = textureId.getAsInt();
         setShaderTexture(1, i);
     }
 
     public static void teardownOverlayColor() {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         setShaderTexture(1, 0);
     }
 
     public static void setupLevelDiffuseLighting(Vector3f lightingVector0, Vector3f lightingVector1, Matrix4f matrix) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager.setupLevelDiffuseLighting(lightingVector0, lightingVector1, matrix);
     }
 
     public static void setupGuiFlatDiffuseLighting(Vector3f lightingVector0, Vector3f lightingVector1) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager.setupGuiFlatDiffuseLighting(lightingVector0, lightingVector1);
     }
 
     public static void setupGui3DDiffuseLighting(Vector3f lightingVector0, Vector3f lightingVector1) {
-        assertThread(RenderSystem::isOnGameThread);
+        assertOnRenderThread();
         GlStateManager.setupGui3DDiffuseLighting(lightingVector0, lightingVector1);
     }
 
@@ -687,7 +714,7 @@ public class RenderSystem {
     }
 
     public static Tesselator renderThreadTesselator() {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return RENDER_THREAD_TESSELATOR;
     }
 
@@ -724,7 +751,7 @@ public class RenderSystem {
 
     @Nullable
     public static ShaderInstance getShader() {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return shader;
     }
 
@@ -763,7 +790,7 @@ public class RenderSystem {
     }
 
     public static int getShaderTexture(int shaderTexture) {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return shaderTexture >= 0 && shaderTexture < shaderTextures.length ? shaderTextures[shaderTexture] : 0;
     }
 
@@ -773,6 +800,15 @@ public class RenderSystem {
             recordRenderCall(() -> projectionMatrix = matrix4f);
         } else {
             RenderSystem.projectionMatrix = matrix4f;
+        }
+    }
+
+    public static void setInverseViewRotationMatrix(Matrix3f rotationMatrix) {
+        Matrix3f matrix3f = rotationMatrix.copy();
+        if (!isOnRenderThread()) {
+            recordRenderCall(() -> inverseViewRotationMatrix = matrix3f);
+        } else {
+            inverseViewRotationMatrix = matrix3f;
         }
     }
 
@@ -827,12 +863,17 @@ public class RenderSystem {
     }
 
     public static Matrix4f getProjectionMatrix() {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return projectionMatrix;
     }
 
+    public static Matrix3f getInverseViewRotationMatrix() {
+        assertOnRenderThread();
+        return inverseViewRotationMatrix;
+    }
+
     public static Matrix4f getModelViewMatrix() {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return modelViewMatrix;
     }
 
@@ -841,12 +882,12 @@ public class RenderSystem {
     }
 
     public static Matrix4f getTextureMatrix() {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return textureMatrix;
     }
 
     public static RenderSystem.AutoStorageIndexBuffer getSequentialBuffer(VertexFormat.Mode formatMode, int neededIndexCount) {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer;
         if (formatMode == VertexFormat.Mode.QUADS) {
             autoStorageIndexBuffer = sharedSequentialQuad;
@@ -870,7 +911,7 @@ public class RenderSystem {
     }
 
     public static float getShaderGameTime() {
-        assertThread(RenderSystem::isOnRenderThread);
+        assertOnRenderThread();
         return shaderGameTime;
     }
 
@@ -930,9 +971,9 @@ public class RenderSystem {
         private it.unimi.dsi.fastutil.ints.IntConsumer intConsumer(ByteBuffer buffer) {
             switch (this.type) {
                 case BYTE:
-                    return i -> buffer.put((byte)i);
+                    return bytez -> buffer.put((byte)bytez);
                 case SHORT:
-                    return i -> buffer.putShort((short)i);
+                    return shortz -> buffer.putShort((short)shortz);
                 case INT:
                 default:
                     return buffer::putInt;
@@ -949,7 +990,7 @@ public class RenderSystem {
 
         @Environment(EnvType.CLIENT)
         interface IndexGenerator {
-            void accept(it.unimi.dsi.fastutil.ints.IntConsumer intConsumer, int i);
+            void accept(it.unimi.dsi.fastutil.ints.IntConsumer consumer, int index);
         }
     }
 }

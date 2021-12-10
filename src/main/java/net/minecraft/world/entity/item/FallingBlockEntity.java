@@ -1,12 +1,12 @@
 package net.minecraft.world.entity.item;
 
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -42,6 +42,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class FallingBlockEntity extends Entity {
+    private static final int REMOVAL_DELAY_MILLIS = 50;
     private BlockState blockState = Blocks.SAND.defaultBlockState();
     public int time;
     public boolean dropItem = true;
@@ -49,6 +50,8 @@ public class FallingBlockEntity extends Entity {
     private boolean hurtEntities;
     private int fallDamageMax = 40;
     private float fallDamagePerDistance;
+    private long removeAtMillis;
+    @Nullable
     public CompoundTag blockData;
     protected static final EntityDataAccessor<BlockPos> DATA_START_POS = SynchedEntityData.defineId(FallingBlockEntity.class, EntityDataSerializers.BLOCK_POS);
 
@@ -109,6 +112,10 @@ public class FallingBlockEntity extends Entity {
     public void tick() {
         if (this.blockState.isAir()) {
             this.discard();
+        } else if (this.level.isClientSide && this.removeAtMillis > 0L) {
+            if (System.currentTimeMillis() >= this.removeAtMillis) {
+                super.setRemoved(Entity.RemovalReason.DISCARDED);
+            }
         } else {
             Block block = this.blockState.getBlock();
             if (this.time++ == 0) {
@@ -173,13 +180,10 @@ public class FallingBlockEntity extends Entity {
                                     if (this.blockData != null && this.blockState.hasBlockEntity()) {
                                         BlockEntity blockEntity = this.level.getBlockEntity(blockPos2);
                                         if (blockEntity != null) {
-                                            CompoundTag compoundTag = blockEntity.save(new CompoundTag());
+                                            CompoundTag compoundTag = blockEntity.saveWithoutMetadata();
 
                                             for (String string : this.blockData.getAllKeys()) {
-                                                Tag tag = this.blockData.get(string);
-                                                if (!"x".equals(string) && !"y".equals(string) && !"z".equals(string)) {
-                                                    compoundTag.put(string, tag.copy());
-                                                }
+                                                compoundTag.put(string, this.blockData.get(string).copy());
                                             }
 
                                             try {
@@ -222,6 +226,15 @@ public class FallingBlockEntity extends Entity {
             }
 
             this.setDeltaMovement(this.getDeltaMovement().scale(0.98));
+        }
+    }
+
+    @Override
+    public void setRemoved(Entity.RemovalReason removalReason) {
+        if (this.level.shouldDelayFallingBlockEntityRemoval(removalReason)) {
+            this.removeAtMillis = System.currentTimeMillis() + 50L;
+        } else {
+            super.setRemoved(removalReason);
         }
     }
 
@@ -307,10 +320,6 @@ public class FallingBlockEntity extends Entity {
         if (this.blockState.isAir()) {
             this.blockState = Blocks.SAND.defaultBlockState();
         }
-    }
-
-    public Level getLevel() {
-        return this.level;
     }
 
     public void setHurtsEntities(float f, int i) {

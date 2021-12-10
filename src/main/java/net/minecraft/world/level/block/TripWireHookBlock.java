@@ -141,7 +141,7 @@ public class TripWireHookBlock extends Block {
                 bl4 |= bl5 && bl6;
                 blockStates[j] = blockState;
                 if (j == searchRange) {
-                    level.getBlockTicks().scheduleTick(pos, this, 10);
+                    level.scheduleTick(pos, this, 10);
                     bl3 &= bl5;
                 }
             }

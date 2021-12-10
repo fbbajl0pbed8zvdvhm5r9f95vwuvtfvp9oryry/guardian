@@ -15,6 +15,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import java.io.IOException;
@@ -385,18 +386,18 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
         rendertypeTextShader = this.preloadShader(resourceProvider, "rendertype_text", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP);
     }
 
-    private ShaderInstance preloadShader(ResourceProvider resourceProvider, String string, VertexFormat vertexFormat) {
+    private ShaderInstance preloadShader(ResourceProvider resourceProvider, String name, VertexFormat format) {
         try {
-            ShaderInstance shaderInstance = new ShaderInstance(resourceProvider, string, vertexFormat);
-            this.shaders.put(string, shaderInstance);
+            ShaderInstance shaderInstance = new ShaderInstance(resourceProvider, name, format);
+            this.shaders.put(name, shaderInstance);
             return shaderInstance;
         } catch (Exception exception) {
-            throw new IllegalStateException("could not preload shader " + string, exception);
+            throw new IllegalStateException("could not preload shader " + name, exception);
         }
     }
 
     public void reloadShaders(ResourceManager resourceManager) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         List<Program> list = Lists.newArrayList();
         list.addAll(Program.Type.FRAGMENT.getPrograms().values());
         list.addAll(Program.Type.VERTEX.getPrograms().values());
@@ -404,333 +405,292 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
         List<Pair<ShaderInstance, Consumer<ShaderInstance>>> list2 = Lists.newArrayListWithCapacity(this.shaders.size());
 
         try {
-            list2.add(Pair.of(new ShaderInstance(resourceManager, "block", DefaultVertexFormat.BLOCK), shaderInstance -> blockShader = shaderInstance));
+            list2.add(Pair.of(new ShaderInstance(resourceManager, "block", DefaultVertexFormat.BLOCK), shader -> blockShader = shader));
+            list2.add(Pair.of(new ShaderInstance(resourceManager, "new_entity", DefaultVertexFormat.NEW_ENTITY), shader -> newEntityShader = shader));
+            list2.add(Pair.of(new ShaderInstance(resourceManager, "particle", DefaultVertexFormat.PARTICLE), shader -> particleShader = shader));
+            list2.add(Pair.of(new ShaderInstance(resourceManager, "position", DefaultVertexFormat.POSITION), shader -> positionShader = shader));
             list2.add(
-                Pair.of(new ShaderInstance(resourceManager, "new_entity", DefaultVertexFormat.NEW_ENTITY), shaderInstance -> newEntityShader = shaderInstance)
-            );
-            list2.add(Pair.of(new ShaderInstance(resourceManager, "particle", DefaultVertexFormat.PARTICLE), shaderInstance -> particleShader = shaderInstance));
-            list2.add(Pair.of(new ShaderInstance(resourceManager, "position", DefaultVertexFormat.POSITION), shaderInstance -> positionShader = shaderInstance));
-            list2.add(
-                Pair.of(
-                    new ShaderInstance(resourceManager, "position_color", DefaultVertexFormat.POSITION_COLOR),
-                    shaderInstance -> positionColorShader = shaderInstance
-                )
+                Pair.of(new ShaderInstance(resourceManager, "position_color", DefaultVertexFormat.POSITION_COLOR), shader -> positionColorShader = shader)
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "position_color_lightmap", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP),
-                    shaderInstance -> positionColorLightmapShader = shaderInstance
+                    shader -> positionColorLightmapShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "position_color_tex", DefaultVertexFormat.POSITION_COLOR_TEX),
-                    shaderInstance -> positionColorTexShader = shaderInstance
+                    shader -> positionColorTexShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "position_color_tex_lightmap", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
-                    shaderInstance -> positionColorTexLightmapShader = shaderInstance
+                    shader -> positionColorTexLightmapShader = shader
                 )
             );
-            list2.add(
-                Pair.of(
-                    new ShaderInstance(resourceManager, "position_tex", DefaultVertexFormat.POSITION_TEX), shaderInstance -> positionTexShader = shaderInstance
-                )
-            );
+            list2.add(Pair.of(new ShaderInstance(resourceManager, "position_tex", DefaultVertexFormat.POSITION_TEX), shader -> positionTexShader = shader));
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "position_tex_color", DefaultVertexFormat.POSITION_TEX_COLOR),
-                    shaderInstance -> positionTexColorShader = shaderInstance
+                    shader -> positionTexColorShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "position_tex_color_normal", DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL),
-                    shaderInstance -> positionTexColorNormalShader = shaderInstance
+                    shader -> positionTexColorNormalShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "position_tex_lightmap_color", DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR),
-                    shaderInstance -> positionTexLightmapColorShader = shaderInstance
+                    shader -> positionTexLightmapColorShader = shader
                 )
             );
+            list2.add(Pair.of(new ShaderInstance(resourceManager, "rendertype_solid", DefaultVertexFormat.BLOCK), shader -> rendertypeSolidShader = shader));
             list2.add(
                 Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_solid", DefaultVertexFormat.BLOCK),
-                    shaderInstance -> rendertypeSolidShader = shaderInstance
+                    new ShaderInstance(resourceManager, "rendertype_cutout_mipped", DefaultVertexFormat.BLOCK), shader -> rendertypeCutoutMippedShader = shader
                 )
             );
+            list2.add(Pair.of(new ShaderInstance(resourceManager, "rendertype_cutout", DefaultVertexFormat.BLOCK), shader -> rendertypeCutoutShader = shader));
             list2.add(
                 Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_cutout_mipped", DefaultVertexFormat.BLOCK),
-                    shaderInstance -> rendertypeCutoutMippedShader = shaderInstance
-                )
-            );
-            list2.add(
-                Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_cutout", DefaultVertexFormat.BLOCK),
-                    shaderInstance -> rendertypeCutoutShader = shaderInstance
-                )
-            );
-            list2.add(
-                Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_translucent", DefaultVertexFormat.BLOCK),
-                    shaderInstance -> rendertypeTranslucentShader = shaderInstance
+                    new ShaderInstance(resourceManager, "rendertype_translucent", DefaultVertexFormat.BLOCK), shader -> rendertypeTranslucentShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_translucent_moving_block", DefaultVertexFormat.BLOCK),
-                    shaderInstance -> rendertypeTranslucentMovingBlockShader = shaderInstance
+                    shader -> rendertypeTranslucentMovingBlockShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_translucent_no_crumbling", DefaultVertexFormat.BLOCK),
-                    shaderInstance -> rendertypeTranslucentNoCrumblingShader = shaderInstance
+                    shader -> rendertypeTranslucentNoCrumblingShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_armor_cutout_no_cull", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeArmorCutoutNoCullShader = shaderInstance
+                    shader -> rendertypeArmorCutoutNoCullShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_solid", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEntitySolidShader = shaderInstance
+                    shader -> rendertypeEntitySolidShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_cutout", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEntityCutoutShader = shaderInstance
+                    shader -> rendertypeEntityCutoutShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_cutout_no_cull", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEntityCutoutNoCullShader = shaderInstance
+                    shader -> rendertypeEntityCutoutNoCullShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_cutout_no_cull_z_offset", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEntityCutoutNoCullZOffsetShader = shaderInstance
+                    shader -> rendertypeEntityCutoutNoCullZOffsetShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_item_entity_translucent_cull", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeItemEntityTranslucentCullShader = shaderInstance
+                    shader -> rendertypeItemEntityTranslucentCullShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_translucent_cull", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEntityTranslucentCullShader = shaderInstance
+                    shader -> rendertypeEntityTranslucentCullShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_translucent", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEntityTranslucentShader = shaderInstance
+                    shader -> rendertypeEntityTranslucentShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_smooth_cutout", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEntitySmoothCutoutShader = shaderInstance
+                    shader -> rendertypeEntitySmoothCutoutShader = shader
                 )
             );
             list2.add(
-                Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_beacon_beam", DefaultVertexFormat.BLOCK),
-                    shaderInstance -> rendertypeBeaconBeamShader = shaderInstance
-                )
+                Pair.of(new ShaderInstance(resourceManager, "rendertype_beacon_beam", DefaultVertexFormat.BLOCK), shader -> rendertypeBeaconBeamShader = shader)
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_decal", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEntityDecalShader = shaderInstance
+                    shader -> rendertypeEntityDecalShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_no_outline", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEntityNoOutlineShader = shaderInstance
+                    shader -> rendertypeEntityNoOutlineShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_shadow", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEntityShadowShader = shaderInstance
+                    shader -> rendertypeEntityShadowShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_alpha", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEntityAlphaShader = shaderInstance
+                    shader -> rendertypeEntityAlphaShader = shader
                 )
             );
-            list2.add(
-                Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_eyes", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEyesShader = shaderInstance
-                )
-            );
+            list2.add(Pair.of(new ShaderInstance(resourceManager, "rendertype_eyes", DefaultVertexFormat.NEW_ENTITY), shader -> rendertypeEyesShader = shader));
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_energy_swirl", DefaultVertexFormat.NEW_ENTITY),
-                    shaderInstance -> rendertypeEnergySwirlShader = shaderInstance
+                    shader -> rendertypeEnergySwirlShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_leash", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP),
-                    shaderInstance -> rendertypeLeashShader = shaderInstance
+                    shader -> rendertypeLeashShader = shader
                 )
             );
             list2.add(
                 Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_water_mask", DefaultVertexFormat.POSITION),
-                    shaderInstance -> rendertypeWaterMaskShader = shaderInstance
+                    new ShaderInstance(resourceManager, "rendertype_water_mask", DefaultVertexFormat.POSITION), shader -> rendertypeWaterMaskShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_outline", DefaultVertexFormat.POSITION_COLOR_TEX),
-                    shaderInstance -> rendertypeOutlineShader = shaderInstance
+                    shader -> rendertypeOutlineShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_armor_glint", DefaultVertexFormat.POSITION_TEX),
-                    shaderInstance -> rendertypeArmorGlintShader = shaderInstance
+                    shader -> rendertypeArmorGlintShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_armor_entity_glint", DefaultVertexFormat.POSITION_TEX),
-                    shaderInstance -> rendertypeArmorEntityGlintShader = shaderInstance
+                    shader -> rendertypeArmorEntityGlintShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_glint_translucent", DefaultVertexFormat.POSITION_TEX),
-                    shaderInstance -> rendertypeGlintTranslucentShader = shaderInstance
+                    shader -> rendertypeGlintTranslucentShader = shader
                 )
             );
             list2.add(
-                Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_glint", DefaultVertexFormat.POSITION_TEX),
-                    shaderInstance -> rendertypeGlintShader = shaderInstance
-                )
+                Pair.of(new ShaderInstance(resourceManager, "rendertype_glint", DefaultVertexFormat.POSITION_TEX), shader -> rendertypeGlintShader = shader)
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_glint_direct", DefaultVertexFormat.POSITION_TEX),
-                    shaderInstance -> rendertypeGlintDirectShader = shaderInstance
+                    shader -> rendertypeGlintDirectShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_glint", DefaultVertexFormat.POSITION_TEX),
-                    shaderInstance -> rendertypeEntityGlintShader = shaderInstance
+                    shader -> rendertypeEntityGlintShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_entity_glint_direct", DefaultVertexFormat.POSITION_TEX),
-                    shaderInstance -> rendertypeEntityGlintDirectShader = shaderInstance
+                    shader -> rendertypeEntityGlintDirectShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_text", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
-                    shaderInstance -> rendertypeTextShader = shaderInstance
+                    shader -> rendertypeTextShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_text_intensity", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
-                    shaderInstance -> rendertypeTextIntensityShader = shaderInstance
+                    shader -> rendertypeTextIntensityShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_text_see_through", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
-                    shaderInstance -> rendertypeTextSeeThroughShader = shaderInstance
+                    shader -> rendertypeTextSeeThroughShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_text_intensity_see_through", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
-                    shaderInstance -> rendertypeTextIntensitySeeThroughShader = shaderInstance
+                    shader -> rendertypeTextIntensitySeeThroughShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_lightning", DefaultVertexFormat.POSITION_COLOR),
-                    shaderInstance -> rendertypeLightningShader = shaderInstance
+                    shader -> rendertypeLightningShader = shader
+                )
+            );
+            list2.add(
+                Pair.of(new ShaderInstance(resourceManager, "rendertype_tripwire", DefaultVertexFormat.BLOCK), shader -> rendertypeTripwireShader = shader)
+            );
+            list2.add(
+                Pair.of(
+                    new ShaderInstance(resourceManager, "rendertype_end_portal", DefaultVertexFormat.POSITION), shader -> rendertypeEndPortalShader = shader
                 )
             );
             list2.add(
                 Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_tripwire", DefaultVertexFormat.BLOCK),
-                    shaderInstance -> rendertypeTripwireShader = shaderInstance
-                )
-            );
-            list2.add(
-                Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_end_portal", DefaultVertexFormat.POSITION),
-                    shaderInstance -> rendertypeEndPortalShader = shaderInstance
-                )
-            );
-            list2.add(
-                Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_end_gateway", DefaultVertexFormat.POSITION),
-                    shaderInstance -> rendertypeEndGatewayShader = shaderInstance
+                    new ShaderInstance(resourceManager, "rendertype_end_gateway", DefaultVertexFormat.POSITION), shader -> rendertypeEndGatewayShader = shader
                 )
             );
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceManager, "rendertype_lines", DefaultVertexFormat.POSITION_COLOR_NORMAL),
-                    shaderInstance -> rendertypeLinesShader = shaderInstance
+                    shader -> rendertypeLinesShader = shader
                 )
             );
             list2.add(
-                Pair.of(
-                    new ShaderInstance(resourceManager, "rendertype_crumbling", DefaultVertexFormat.BLOCK),
-                    shaderInstance -> rendertypeCrumblingShader = shaderInstance
-                )
+                Pair.of(new ShaderInstance(resourceManager, "rendertype_crumbling", DefaultVertexFormat.BLOCK), shader -> rendertypeCrumblingShader = shader)
             );
         } catch (IOException iOException) {
-            list2.forEach(pair -> pair.getFirst().close());
+            list2.forEach(instance -> instance.getFirst().close());
             throw new RuntimeException("could not reload shaders", iOException);
         }
 
         this.shutdownShaders();
-        list2.forEach(pair -> {
-            ShaderInstance shaderInstance = pair.getFirst();
+        list2.forEach(instance -> {
+            ShaderInstance shaderInstance = instance.getFirst();
             this.shaders.put(shaderInstance.getName(), shaderInstance);
-            pair.getSecond().accept(shaderInstance);
+            instance.getSecond().accept(shaderInstance);
         });
     }
 
     private void shutdownShaders() {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         this.shaders.values().forEach(ShaderInstance::close);
         this.shaders.clear();
     }
 
     @Nullable
-    public ShaderInstance getShader(@Nullable String string) {
-        return string == null ? null : this.shaders.get(string);
+    public ShaderInstance getShader(@Nullable String name) {
+        return name == null ? null : this.shaders.get(name);
     }
 
     /**
@@ -814,7 +774,7 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                 float f = 1.0F;
                 AABB aABB = entity.getBoundingBox().expandTowards(vec32.scale(d)).inflate(1.0, 1.0, 1.0);
                 EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(
-                    entity, vec3, vec33, aABB, entityx -> !entityx.isSpectator() && entityx.isPickable(), e
+                    entity, vec3, vec33, aABB, checkingEntity -> !checkingEntity.isSpectator() && checkingEntity.isPickable(), e
                 );
                 if (entityHitResult != null) {
                     Entity entity2 = entityHitResult.getEntity();
@@ -914,10 +874,10 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
         }
     }
 
-    public void renderZoomed(float f, float g, float h) {
-        this.zoom = f;
-        this.zoomX = g;
-        this.zoomY = h;
+    public void renderZoomed(float zoom, float zoomX, float zoomY) {
+        this.zoom = zoom;
+        this.zoomX = zoomX;
+        this.zoomY = zoomY;
         this.setRenderBlockOutline(false);
         this.setRenderHand(false);
         this.renderLevel(1.0F, 0L, new PoseStack());
@@ -969,7 +929,7 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
         RenderSystem.setProjectionMatrix(matrix);
     }
 
-    public Matrix4f getProjectionMatrix(double d) {
+    public Matrix4f getProjectionMatrix(double fov) {
         PoseStack poseStack = new PoseStack();
         poseStack.last().pose().setIdentity();
         if (this.zoom != 1.0F) {
@@ -979,7 +939,9 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
 
         poseStack.last()
             .pose()
-            .multiply(Matrix4f.perspective(d, (float)this.minecraft.getWindow().getWidth() / this.minecraft.getWindow().getHeight(), 0.05F, this.getDepthFar()));
+            .multiply(
+                Matrix4f.perspective(fov, (float)this.minecraft.getWindow().getWidth() / this.minecraft.getWindow().getHeight(), 0.05F, this.getDepthFar())
+            );
         return poseStack.last().pose();
     }
 
@@ -1113,11 +1075,11 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                 this.lastScreenshotAttempt = l;
                 IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
                 if (integratedServer != null && !integratedServer.isStopped()) {
-                    integratedServer.getWorldScreenshotFile().ifPresent(path -> {
-                        if (Files.isRegularFile(path)) {
+                    integratedServer.getWorldScreenshotFile().ifPresent(worldScreenshotFile -> {
+                        if (Files.isRegularFile(worldScreenshotFile)) {
                             this.hasWorldScreenshot = true;
                         } else {
-                            this.takeAutoScreenshot(path);
+                            this.takeAutoScreenshot(worldScreenshotFile);
                         }
                     });
                 }
@@ -1193,7 +1155,7 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
         boolean bl = this.shouldRenderBlockOutline();
         this.minecraft.getProfiler().popPush("camera");
         Camera camera = this.mainCamera;
-        this.renderDistance = this.minecraft.options.renderDistance * 16;
+        this.renderDistance = this.minecraft.options.getEffectiveRenderDistance() * 16;
         PoseStack poseStack = new PoseStack();
         double d = this.getFov(camera, partialTicks, true);
         poseStack.last().pose().multiply(this.getProjectionMatrix(d));
@@ -1226,6 +1188,11 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
         );
         matrixStack.mulPose(Vector3f.XP.rotationDegrees(camera.getXRot()));
         matrixStack.mulPose(Vector3f.YP.rotationDegrees(camera.getYRot() + 180.0F));
+        Matrix3f matrix3f = matrixStack.last().normal().copy();
+        if (matrix3f.invert()) {
+            RenderSystem.setInverseViewRotationMatrix(matrix3f);
+        }
+
         this.minecraft.levelRenderer.prepareCullFrustum(matrixStack, camera.getPosition(), this.getProjectionMatrix(Math.max(d, this.minecraft.options.fov)));
         this.minecraft.levelRenderer.renderLevel(matrixStack, partialTicks, finishTimeNano, bl, camera, this, this.lightTexture, matrix4f);
         this.minecraft.getProfiler().popPush("hand");
@@ -1286,33 +1253,33 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
         }
     }
 
-    private void renderConfusionOverlay(float f) {
+    private void renderConfusionOverlay(float scalar) {
         int i = this.minecraft.getWindow().getGuiScaledWidth();
         int j = this.minecraft.getWindow().getGuiScaledHeight();
-        double d = Mth.lerp(f, 2.0, 1.0);
-        float g = 0.2F * f;
-        float h = 0.4F * f;
-        float k = 0.2F * f;
+        double d = Mth.lerp(scalar, 2.0, 1.0);
+        float f = 0.2F * scalar;
+        float g = 0.4F * scalar;
+        float h = 0.2F * scalar;
         double e = i * d;
-        double l = j * d;
-        double m = (i - e) / 2.0;
-        double n = (j - l) / 2.0;
+        double k = j * d;
+        double l = (i - e) / 2.0;
+        double m = (j - k) / 2.0;
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.blendFuncSeparate(
             GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE
         );
-        RenderSystem.setShaderColor(g, h, k, 1.0F);
+        RenderSystem.setShaderColor(f, g, h, 1.0F);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, NAUSEA_LOCATION);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferBuilder.vertex(m, n + l, -90.0).uv(0.0F, 1.0F).endVertex();
-        bufferBuilder.vertex(m + e, n + l, -90.0).uv(1.0F, 1.0F).endVertex();
-        bufferBuilder.vertex(m + e, n, -90.0).uv(1.0F, 0.0F).endVertex();
-        bufferBuilder.vertex(m, n, -90.0).uv(0.0F, 0.0F).endVertex();
+        bufferBuilder.vertex(l, m + k, -90.0).uv(0.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(l + e, m + k, -90.0).uv(1.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(l + e, m, -90.0).uv(1.0F, 0.0F).endVertex();
+        bufferBuilder.vertex(l, m, -90.0).uv(0.0F, 0.0F).endVertex();
         tesselator.end();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.defaultBlendFunc();

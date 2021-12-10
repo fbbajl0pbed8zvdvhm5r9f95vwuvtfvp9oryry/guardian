@@ -87,7 +87,7 @@ public class BoneMealItem extends Item {
 
             Random random = level.getRandom();
 
-            label80:
+            label76:
             for (int i = 0; i < 128; i++) {
                 BlockPos blockPos = pos;
                 BlockState blockState = Blocks.SEAGRASS.defaultBlockState();
@@ -95,12 +95,12 @@ public class BoneMealItem extends Item {
                 for (int j = 0; j < i / 16; j++) {
                     blockPos = blockPos.offset(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
                     if (level.getBlockState(blockPos).isCollisionShapeFullBlock(level, blockPos)) {
-                        continue label80;
+                        continue label76;
                     }
                 }
 
                 Optional<ResourceKey<Biome>> optional = level.getBiomeName(blockPos);
-                if (Objects.equals(optional, Optional.of(Biomes.WARM_OCEAN)) || Objects.equals(optional, Optional.of(Biomes.DEEP_WARM_OCEAN))) {
+                if (Objects.equals(optional, Optional.of(Biomes.WARM_OCEAN))) {
                     if (i == 0 && clickedSide != null && clickedSide.getAxis().isHorizontal()) {
                         blockState = BlockTags.WALL_CORALS
                             .getRandomElement(level.random)

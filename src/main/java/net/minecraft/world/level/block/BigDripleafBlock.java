@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -136,7 +137,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos blockPos = pos.below();
         BlockState blockState = level.getBlockState(blockPos);
-        return blockState.is(Blocks.BIG_DRIPLEAF_STEM) || blockState.is(this) || blockState.isFaceSturdy(level, blockPos, Direction.UP);
+        return blockState.is(this) || blockState.is(Blocks.BIG_DRIPLEAF_STEM) || blockState.is(BlockTags.BIG_DRIPLEAF_PLACEABLE);
     }
 
     /**
@@ -153,7 +154,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
         }
 
         if (state.getValue(WATERLOGGED)) {
-            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         return direction == Direction.UP && neighborState.is(this)
@@ -235,7 +236,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
 
         int i = DELAY_UNTIL_NEXT_TILT_STATE.getInt(tilt);
         if (i != -1) {
-            level.getBlockTicks().scheduleTick(pos, this, i);
+            level.scheduleTick(pos, this, i);
         }
     }
 

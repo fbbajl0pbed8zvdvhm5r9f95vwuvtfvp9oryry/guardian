@@ -56,7 +56,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     @Override
     default Biome getNoiseBiome(int x, int y, int z) {
         ChunkAccess chunkAccess = this.getChunk(QuartPos.toSection(x), QuartPos.toSection(z), ChunkStatus.BIOMES, false);
-        return chunkAccess != null && chunkAccess.getBiomes() != null ? chunkAccess.getBiomes().getNoiseBiome(x, y, z) : this.getUncachedNoiseBiome(x, y, z);
+        return chunkAccess != null ? chunkAccess.getNoiseBiome(x, y, z) : this.getUncachedNoiseBiome(x, y, z);
     }
 
     Biome getUncachedNoiseBiome(int x, int y, int z);

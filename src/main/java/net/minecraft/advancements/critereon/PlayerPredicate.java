@@ -52,9 +52,9 @@ public class PlayerPredicate {
         } else {
             Object2BooleanMap<String> object2BooleanMap = new Object2BooleanOpenHashMap<>();
             JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "criterion data");
-            jsonObject.entrySet().forEach(entry -> {
-                boolean bl = GsonHelper.convertToBoolean(entry.getValue(), "criterion test");
-                object2BooleanMap.put(entry.getKey(), bl);
+            jsonObject.entrySet().forEach(entry2 -> {
+                boolean bl = GsonHelper.convertToBoolean(entry2.getValue(), "criterion test");
+                object2BooleanMap.put(entry2.getKey(), bl);
             });
             return new PlayerPredicate.AdvancementCriterionsPredicate(object2BooleanMap);
         }
@@ -216,11 +216,11 @@ public class PlayerPredicate {
 
         if (!this.stats.isEmpty()) {
             JsonArray jsonArray = new JsonArray();
-            this.stats.forEach((stat, ints) -> {
+            this.stats.forEach((stat, value) -> {
                 JsonObject jsonObjectx = new JsonObject();
                 jsonObjectx.addProperty("type", Registry.STAT_TYPE.getKey(stat.getType()).toString());
                 jsonObjectx.addProperty("stat", getStatValueId((Stat<?>)stat).toString());
-                jsonObjectx.add("value", ints.serializeToJson());
+                jsonObjectx.add("value", value.serializeToJson());
                 jsonArray.add(jsonObjectx);
             });
             jsonObject.add("stats", jsonArray);
@@ -228,13 +228,13 @@ public class PlayerPredicate {
 
         if (!this.recipes.isEmpty()) {
             JsonObject jsonObject2 = new JsonObject();
-            this.recipes.forEach((resourceLocation, boolean_) -> jsonObject2.addProperty(resourceLocation.toString(), boolean_));
+            this.recipes.forEach((recipe, unlocked) -> jsonObject2.addProperty(recipe.toString(), unlocked));
             jsonObject.add("recipes", jsonObject2);
         }
 
         if (!this.advancements.isEmpty()) {
             JsonObject jsonObject3 = new JsonObject();
-            this.advancements.forEach((resourceLocation, advancementPredicate) -> jsonObject3.add(resourceLocation.toString(), advancementPredicate.toJson()));
+            this.advancements.forEach((advancement, advancementPredicate) -> jsonObject3.add(advancement.toString(), advancementPredicate.toJson()));
             jsonObject.add("advancements", jsonObject3);
         }
 
@@ -245,8 +245,8 @@ public class PlayerPredicate {
     static class AdvancementCriterionsPredicate implements PlayerPredicate.AdvancementPredicate {
         private final Object2BooleanMap<String> criterions;
 
-        public AdvancementCriterionsPredicate(Object2BooleanMap<String> object2BooleanMap) {
-            this.criterions = object2BooleanMap;
+        public AdvancementCriterionsPredicate(Object2BooleanMap<String> criterions) {
+            this.criterions = criterions;
         }
 
         @Override
@@ -271,8 +271,8 @@ public class PlayerPredicate {
     static class AdvancementDonePredicate implements PlayerPredicate.AdvancementPredicate {
         private final boolean state;
 
-        public AdvancementDonePredicate(boolean bl) {
-            this.state = bl;
+        public AdvancementDonePredicate(boolean state) {
+            this.state = state;
         }
 
         @Override
@@ -302,18 +302,18 @@ public class PlayerPredicate {
             return new PlayerPredicate.Builder();
         }
 
-        public PlayerPredicate.Builder setLevel(MinMaxBounds.Ints ints) {
-            this.level = ints;
+        public PlayerPredicate.Builder setLevel(MinMaxBounds.Ints level) {
+            this.level = level;
             return this;
         }
 
-        public PlayerPredicate.Builder addStat(Stat<?> stat, MinMaxBounds.Ints ints) {
-            this.stats.put(stat, ints);
+        public PlayerPredicate.Builder addStat(Stat<?> stat, MinMaxBounds.Ints value) {
+            this.stats.put(stat, value);
             return this;
         }
 
-        public PlayerPredicate.Builder addRecipe(ResourceLocation resourceLocation, boolean bl) {
-            this.recipes.put(resourceLocation, bl);
+        public PlayerPredicate.Builder addRecipe(ResourceLocation recipe, boolean unlocked) {
+            this.recipes.put(recipe, unlocked);
             return this;
         }
 
@@ -322,18 +322,18 @@ public class PlayerPredicate {
             return this;
         }
 
-        public PlayerPredicate.Builder setLookingAt(EntityPredicate entityPredicate) {
-            this.lookingAt = entityPredicate;
+        public PlayerPredicate.Builder setLookingAt(EntityPredicate lookingAt) {
+            this.lookingAt = lookingAt;
             return this;
         }
 
-        public PlayerPredicate.Builder checkAdvancementDone(ResourceLocation resourceLocation, boolean bl) {
-            this.advancements.put(resourceLocation, new PlayerPredicate.AdvancementDonePredicate(bl));
+        public PlayerPredicate.Builder checkAdvancementDone(ResourceLocation advancement, boolean done) {
+            this.advancements.put(advancement, new PlayerPredicate.AdvancementDonePredicate(done));
             return this;
         }
 
-        public PlayerPredicate.Builder checkAdvancementCriterions(ResourceLocation resourceLocation, Map<String, Boolean> map) {
-            this.advancements.put(resourceLocation, new PlayerPredicate.AdvancementCriterionsPredicate(new Object2BooleanOpenHashMap<>(map)));
+        public PlayerPredicate.Builder checkAdvancementCriterions(ResourceLocation advancement, Map<String, Boolean> criterions) {
+            this.advancements.put(advancement, new PlayerPredicate.AdvancementCriterionsPredicate(new Object2BooleanOpenHashMap<>(criterions)));
             return this;
         }
 

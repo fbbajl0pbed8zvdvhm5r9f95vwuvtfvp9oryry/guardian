@@ -32,24 +32,24 @@ public class FullscreenResolutionProgressOption extends ProgressOption {
                 Optional<VideoMode> optional = window.getPreferredFullscreenVideoMode();
                 return optional.<Double>map(videoMode -> (double)monitor.getVideoModeIndex(videoMode)).orElse(-1.0);
             },
-            (options, double_) -> {
+            (options, progress) -> {
                 if (monitor != null) {
-                    if (double_ == -1.0) {
+                    if (progress == -1.0) {
                         window.setPreferredFullscreenVideoMode(Optional.empty());
                     } else {
-                        window.setPreferredFullscreenVideoMode(Optional.of(monitor.getMode(double_.intValue())));
+                        window.setPreferredFullscreenVideoMode(Optional.of(monitor.getMode(progress.intValue())));
                     }
                 }
             },
-            (options, progressOption) -> {
+            (options, progress) -> {
                 if (monitor == null) {
                     return new TranslatableComponent("options.fullscreen.unavailable");
                 }
 
-                double d = progressOption.get(options);
+                double d = progress.get(options);
                 return d == -1.0
-                    ? progressOption.genericValueLabel(new TranslatableComponent("options.fullscreen.current"))
-                    : progressOption.genericValueLabel(new TextComponent(monitor.getMode((int)d).toString()));
+                    ? progress.genericValueLabel(new TranslatableComponent("options.fullscreen.current"))
+                    : progress.genericValueLabel(new TextComponent(monitor.getMode((int)d).toString()));
             }
         );
     }

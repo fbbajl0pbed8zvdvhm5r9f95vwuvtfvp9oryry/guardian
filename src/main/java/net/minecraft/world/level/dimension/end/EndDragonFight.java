@@ -15,7 +15,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.data.worldgen.Features;
+import net.minecraft.data.worldgen.features.EndFeatures;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
@@ -80,11 +80,15 @@ public class EndDragonFight {
     private int ticksSinceLastPlayerScan;
     private boolean dragonKilled;
     private boolean previouslyKilled;
+    @Nullable
     private UUID dragonUUID;
     private boolean needsStateScanning = true;
+    @Nullable
     private BlockPos portalLocation;
+    @Nullable
     private DragonRespawnAnimation respawnStage;
     private int respawnTime;
+    @Nullable
     private List<EndCrystal> respawnCrystals;
 
     public EndDragonFight(ServerLevel level, long seed, CompoundTag tag) {
@@ -390,7 +394,7 @@ public class EndDragonFight {
 
     private void spawnNewGateway(BlockPos pos) {
         this.level.levelEvent(3000, pos, 0);
-        Features.END_GATEWAY_DELAYED.place(this.level, this.level.getChunkSource().getGenerator(), new Random(), pos);
+        EndFeatures.END_GATEWAY_DELAYED.place(this.level, this.level.getChunkSource().getGenerator(), new Random(), pos);
     }
 
     private void spawnExitPortal(boolean active) {

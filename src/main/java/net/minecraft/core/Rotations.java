@@ -24,8 +24,8 @@ public class Rotations {
         this.z = !Float.isInfinite(z) && !Float.isNaN(z) ? z % 360.0F : 0.0F;
     }
 
-    public Rotations(ListTag listTag) {
-        this(listTag.getFloat(0), listTag.getFloat(1), listTag.getFloat(2));
+    public Rotations(ListTag tag) {
+        this(tag.getFloat(0), tag.getFloat(1), tag.getFloat(2));
     }
 
     public ListTag save() {

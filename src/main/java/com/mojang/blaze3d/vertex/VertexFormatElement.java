@@ -85,12 +85,12 @@ public class VertexFormatElement {
         return 31 * i + this.count;
     }
 
-    public void setupBufferState(int i, long l, int j) {
-        this.usage.setupBufferState(this.count, this.type.getGlType(), j, l, this.index, i);
+    public void setupBufferState(int offset, long vertexSize, int elementIndex) {
+        this.usage.setupBufferState(this.count, this.type.getGlType(), elementIndex, vertexSize, this.index, offset);
     }
 
-    public void clearBufferState(int i) {
-        this.usage.clearBufferState(this.index, i);
+    public void clearBufferState(int elementIndex) {
+        this.usage.clearBufferState(this.index, elementIndex);
     }
 
     @Environment(EnvType.CLIENT)
@@ -128,31 +128,31 @@ public class VertexFormatElement {
 
     @Environment(EnvType.CLIENT)
     public enum Usage {
-        POSITION("Position", (i, j, k, l, m, n) -> {
-            GlStateManager._enableVertexAttribArray(n);
-            GlStateManager._vertexAttribPointer(n, i, j, false, k, l);
-        }, (i, j) -> GlStateManager._disableVertexAttribArray(j)),
-        NORMAL("Normal", (i, j, k, l, m, n) -> {
-            GlStateManager._enableVertexAttribArray(n);
-            GlStateManager._vertexAttribPointer(n, i, j, true, k, l);
-        }, (i, j) -> GlStateManager._disableVertexAttribArray(j)),
-        COLOR("Vertex Color", (i, j, k, l, m, n) -> {
-            GlStateManager._enableVertexAttribArray(n);
-            GlStateManager._vertexAttribPointer(n, i, j, true, k, l);
-        }, (i, j) -> GlStateManager._disableVertexAttribArray(j)),
-        UV("UV", (i, j, k, l, m, n) -> {
-            GlStateManager._enableVertexAttribArray(n);
-            if (j == 5126) {
-                GlStateManager._vertexAttribPointer(n, i, j, false, k, l);
+        POSITION("Position", (count, glType, vertexSize, offset, index, stateIndex) -> {
+            GlStateManager._enableVertexAttribArray(stateIndex);
+            GlStateManager._vertexAttribPointer(stateIndex, count, glType, false, vertexSize, offset);
+        }, (index, elementIndex) -> GlStateManager._disableVertexAttribArray(elementIndex)),
+        NORMAL("Normal", (count, glType, vertexSize, offset, index, stateIndex) -> {
+            GlStateManager._enableVertexAttribArray(stateIndex);
+            GlStateManager._vertexAttribPointer(stateIndex, count, glType, true, vertexSize, offset);
+        }, (index, elementIndex) -> GlStateManager._disableVertexAttribArray(elementIndex)),
+        COLOR("Vertex Color", (count, glType, vertexSize, offset, index, stateIndex) -> {
+            GlStateManager._enableVertexAttribArray(stateIndex);
+            GlStateManager._vertexAttribPointer(stateIndex, count, glType, true, vertexSize, offset);
+        }, (index, elementIndex) -> GlStateManager._disableVertexAttribArray(elementIndex)),
+        UV("UV", (count, glType, vertexSize, offset, index, stateIndex) -> {
+            GlStateManager._enableVertexAttribArray(stateIndex);
+            if (glType == 5126) {
+                GlStateManager._vertexAttribPointer(stateIndex, count, glType, false, vertexSize, offset);
             } else {
-                GlStateManager._vertexAttribIPointer(n, i, j, k, l);
+                GlStateManager._vertexAttribIPointer(stateIndex, count, glType, vertexSize, offset);
             }
-        }, (i, j) -> GlStateManager._disableVertexAttribArray(j)),
-        PADDING("Padding", (i, j, k, l, m, n) -> {}, (i, j) -> {}),
-        GENERIC("Generic", (i, j, k, l, m, n) -> {
-            GlStateManager._enableVertexAttribArray(n);
-            GlStateManager._vertexAttribPointer(n, i, j, false, k, l);
-        }, (i, j) -> GlStateManager._disableVertexAttribArray(j));
+        }, (index, elementIndex) -> GlStateManager._disableVertexAttribArray(elementIndex)),
+        PADDING("Padding", (count, glType, vertexSize, offset, index, stateIndex) -> {}, (index, elementIndex) -> {}),
+        GENERIC("Generic", (count, glType, vertexSize, offset, index, stateIndex) -> {
+            GlStateManager._enableVertexAttribArray(stateIndex);
+            GlStateManager._vertexAttribPointer(stateIndex, count, glType, false, vertexSize, offset);
+        }, (index, elementIndex) -> GlStateManager._disableVertexAttribArray(elementIndex));
 
         private final String name;
         private final VertexFormatElement.Usage.SetupState setupState;
@@ -164,12 +164,12 @@ public class VertexFormatElement {
             this.clearState = clearState;
         }
 
-        void setupBufferState(int i, int j, int k, long l, int m, int n) {
-            this.setupState.setupBufferState(i, j, k, l, m, n);
+        void setupBufferState(int count, int glType, int vertexSize, long offset, int index, int stateIndex) {
+            this.setupState.setupBufferState(count, glType, vertexSize, offset, index, stateIndex);
         }
 
-        public void clearBufferState(int i, int j) {
-            this.clearState.clearBufferState(i, j);
+        public void clearBufferState(int index, int elementIndex) {
+            this.clearState.clearBufferState(index, elementIndex);
         }
 
         public String getName() {
@@ -179,13 +179,13 @@ public class VertexFormatElement {
         @FunctionalInterface
         @Environment(EnvType.CLIENT)
         interface ClearState {
-            void clearBufferState(int i, int j);
+            void clearBufferState(int index, int elementIndex);
         }
 
         @FunctionalInterface
         @Environment(EnvType.CLIENT)
         interface SetupState {
-            void setupBufferState(int i, int j, int k, long l, int m, int n);
+            void setupBufferState(int count, int glType, int vertexSize, long offset, int index, int stateIndex);
         }
     }
 }

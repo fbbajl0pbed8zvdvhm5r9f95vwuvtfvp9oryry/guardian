@@ -19,8 +19,6 @@ public interface CollisionContext {
 
     boolean isAbove(VoxelShape shape, BlockPos pos, boolean canAscend);
 
-    boolean hasItemOnFeet(Item item);
-
     boolean isHoldingItem(Item item);
 
     boolean canStandOnFluid(FluidState state, FlowingFluid flowing);

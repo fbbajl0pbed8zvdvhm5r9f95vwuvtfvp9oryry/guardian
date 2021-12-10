@@ -7,6 +7,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -21,12 +22,12 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
@@ -74,10 +75,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CaveVines;
@@ -309,13 +310,19 @@ public class Fox extends Animal {
         return fox;
     }
 
+    public static boolean checkFoxSpawnRules(
+        EntityType<Fox> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+    ) {
+        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.FOXES_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+    }
+
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
-        Optional<ResourceKey<Biome>> optional = level.getBiomeName(this.blockPosition());
-        Fox.Type type = Fox.Type.byBiome(optional);
+        Biome biome = level.getBiome(this.blockPosition());
+        Fox.Type type = Fox.Type.byBiome(biome);
         boolean bl = false;
         if (spawnData instanceof Fox.FoxGroupData) {
             type = ((Fox.FoxGroupData)spawnData).type;
@@ -742,6 +749,7 @@ public class Fox extends Animal {
     class DefendTrustedTargetGoal extends NearestAttackableTargetGoal<LivingEntity> {
         @Nullable
         private LivingEntity trustedLastHurtBy;
+        @Nullable
         private LivingEntity trustedLastHurt;
         private int timestamp;
 
@@ -818,7 +826,7 @@ public class Fox extends Animal {
          */
         @Override
         public void start() {
-            this.countdown = 40;
+            this.countdown = this.adjustedTickDelay(40);
         }
 
         /**
@@ -1254,10 +1262,13 @@ public class Fox extends Animal {
             Fox.this.setIsPouncing(true);
             Fox.this.setIsInterested(false);
             LivingEntity livingEntity = Fox.this.getTarget();
-            Fox.this.getLookControl().setLookAt(livingEntity, 60.0F, 30.0F);
-            Vec3 vec3 = new Vec3(livingEntity.getX() - Fox.this.getX(), livingEntity.getY() - Fox.this.getY(), livingEntity.getZ() - Fox.this.getZ())
-                .normalize();
-            Fox.this.setDeltaMovement(Fox.this.getDeltaMovement().add(vec3.x * 0.8, 0.9, vec3.z * 0.8));
+            if (livingEntity != null) {
+                Fox.this.getLookControl().setLookAt(livingEntity, 60.0F, 30.0F);
+                Vec3 vec3 = new Vec3(livingEntity.getX() - Fox.this.getX(), livingEntity.getY() - Fox.this.getY(), livingEntity.getZ() - Fox.this.getZ())
+                    .normalize();
+                Fox.this.setDeltaMovement(Fox.this.getDeltaMovement().add(vec3.x * 0.8, 0.9, vec3.z * 0.8));
+            }
+
             Fox.this.getNavigation().stop();
         }
 
@@ -1329,7 +1340,7 @@ public class Fox extends Animal {
                 return false;
             }
 
-            if (Fox.this.getRandom().nextInt(10) != 0) {
+            if (Fox.this.getRandom().nextInt(reducedTickDelay(10)) != 0) {
                 return false;
             }
 
@@ -1467,12 +1478,12 @@ public class Fox extends Animal {
             double d = (Math.PI * 2) * Fox.this.getRandom().nextDouble();
             this.relX = Math.cos(d);
             this.relZ = Math.sin(d);
-            this.lookTime = 80 + Fox.this.getRandom().nextInt(20);
+            this.lookTime = this.adjustedTickDelay(80 + Fox.this.getRandom().nextInt(20));
         }
     }
 
     class SeekShelterGoal extends FleeSunGoal {
-        private int interval = 100;
+        private int interval = reducedTickDelay(100);
 
         public SeekShelterGoal(double d) {
             super(Fox.this, d);
@@ -1511,8 +1522,8 @@ public class Fox extends Animal {
     }
 
     class SleepGoal extends Fox.FoxBehaviorGoal {
-        private static final int WAIT_TIME_BEFORE_SLEEP = 140;
-        private int countdown = Fox.this.random.nextInt(140);
+        private static final int WAIT_TIME_BEFORE_SLEEP = reducedTickDelay(140);
+        private int countdown = Fox.this.random.nextInt(WAIT_TIME_BEFORE_SLEEP);
 
         public SleepGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
@@ -1548,7 +1559,7 @@ public class Fox extends Animal {
          */
         @Override
         public void stop() {
-            this.countdown = Fox.this.random.nextInt(140);
+            this.countdown = Fox.this.random.nextInt(WAIT_TIME_BEFORE_SLEEP);
             Fox.this.clearStates();
         }
 
@@ -1623,41 +1634,31 @@ public class Fox extends Animal {
         @Override
         public void tick() {
             LivingEntity livingEntity = Fox.this.getTarget();
-            Fox.this.getLookControl().setLookAt(livingEntity, Fox.this.getMaxHeadYRot(), Fox.this.getMaxHeadXRot());
-            if (Fox.this.distanceToSqr(livingEntity) <= 36.0) {
-                Fox.this.setIsInterested(true);
-                Fox.this.setIsCrouching(true);
-                Fox.this.getNavigation().stop();
-            } else {
-                Fox.this.getNavigation().moveTo(livingEntity, 1.5);
+            if (livingEntity != null) {
+                Fox.this.getLookControl().setLookAt(livingEntity, Fox.this.getMaxHeadYRot(), Fox.this.getMaxHeadXRot());
+                if (Fox.this.distanceToSqr(livingEntity) <= 36.0) {
+                    Fox.this.setIsInterested(true);
+                    Fox.this.setIsCrouching(true);
+                    Fox.this.getNavigation().stop();
+                } else {
+                    Fox.this.getNavigation().moveTo(livingEntity, 1.5);
+                }
             }
         }
     }
 
     public enum Type {
-        RED(
-            0,
-            "red",
-            Biomes.TAIGA,
-            Biomes.TAIGA_HILLS,
-            Biomes.TAIGA_MOUNTAINS,
-            Biomes.GIANT_TREE_TAIGA,
-            Biomes.GIANT_SPRUCE_TAIGA,
-            Biomes.GIANT_TREE_TAIGA_HILLS,
-            Biomes.GIANT_SPRUCE_TAIGA_HILLS
-        ),
-        SNOW(1, "snow", Biomes.SNOWY_TAIGA, Biomes.SNOWY_TAIGA_HILLS, Biomes.SNOWY_TAIGA_MOUNTAINS);
+        RED(0, "red"),
+        SNOW(1, "snow");
 
         private static final Fox.Type[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Fox.Type::getId)).toArray(Fox.Type[]::new);
         private static final Map<String, Fox.Type> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap(Fox.Type::getName, type -> (Fox.Type)type));
         private final int id;
         private final String name;
-        private final List<ResourceKey<Biome>> biomes;
 
-        Type(int i, String string, ResourceKey<Biome>... resourceKeys) {
+        Type(int i, String string) {
             this.id = i;
             this.name = string;
-            this.biomes = Arrays.asList(resourceKeys);
         }
 
         public String getName() {
@@ -1680,8 +1681,8 @@ public class Fox extends Animal {
             return BY_ID[index];
         }
 
-        public static Fox.Type byBiome(Optional<ResourceKey<Biome>> optional) {
-            return optional.isPresent() && SNOW.biomes.contains(optional.get()) ? SNOW : RED;
+        public static Fox.Type byBiome(Biome biome) {
+            return biome.getPrecipitation() == Biome.Precipitation.SNOW ? SNOW : RED;
         }
     }
 }

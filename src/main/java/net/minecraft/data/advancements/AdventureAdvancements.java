@@ -1,19 +1,24 @@
 package net.minecraft.data.advancements;
 
-import com.google.common.collect.ImmutableList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.FrameType;
 import net.minecraft.advancements.RequirementsStrategy;
+import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.advancements.critereon.ChanneledLightningTrigger;
 import net.minecraft.advancements.critereon.DamagePredicate;
 import net.minecraft.advancements.critereon.DamageSourcePredicate;
 import net.minecraft.advancements.critereon.DistancePredicate;
+import net.minecraft.advancements.critereon.DistanceTrigger;
 import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.critereon.ItemUsedOnBlockTrigger;
 import net.minecraft.advancements.critereon.KilledByCrossbowTrigger;
 import net.minecraft.advancements.critereon.KilledTrigger;
 import net.minecraft.advancements.critereon.LighthingBoltPredicate;
@@ -31,63 +36,26 @@ import net.minecraft.advancements.critereon.TradeTrigger;
 import net.minecraft.advancements.critereon.UsedTotemTrigger;
 import net.minecraft.advancements.critereon.UsingItemTrigger;
 import net.minecraft.core.Registry;
+import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 
 public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
-    private static final List<ResourceKey<Biome>> EXPLORABLE_BIOMES = ImmutableList.of(
-        Biomes.BIRCH_FOREST_HILLS,
-        Biomes.RIVER,
-        Biomes.SWAMP,
-        Biomes.DESERT,
-        Biomes.WOODED_HILLS,
-        Biomes.GIANT_TREE_TAIGA_HILLS,
-        Biomes.SNOWY_TAIGA,
-        Biomes.BADLANDS,
-        Biomes.FOREST,
-        Biomes.STONE_SHORE,
-        Biomes.SNOWY_TUNDRA,
-        Biomes.TAIGA_HILLS,
-        Biomes.SNOWY_MOUNTAINS,
-        Biomes.WOODED_BADLANDS_PLATEAU,
-        Biomes.SAVANNA,
-        Biomes.PLAINS,
-        Biomes.FROZEN_RIVER,
-        Biomes.GIANT_TREE_TAIGA,
-        Biomes.SNOWY_BEACH,
-        Biomes.JUNGLE_HILLS,
-        Biomes.JUNGLE_EDGE,
-        Biomes.MUSHROOM_FIELD_SHORE,
-        Biomes.MOUNTAINS,
-        Biomes.DESERT_HILLS,
-        Biomes.JUNGLE,
-        Biomes.BEACH,
-        Biomes.SAVANNA_PLATEAU,
-        Biomes.SNOWY_TAIGA_HILLS,
-        Biomes.BADLANDS_PLATEAU,
-        Biomes.DARK_FOREST,
-        Biomes.TAIGA,
-        Biomes.BIRCH_FOREST,
-        Biomes.MUSHROOM_FIELDS,
-        Biomes.WOODED_MOUNTAINS,
-        Biomes.WARM_OCEAN,
-        Biomes.LUKEWARM_OCEAN,
-        Biomes.COLD_OCEAN,
-        Biomes.DEEP_LUKEWARM_OCEAN,
-        Biomes.DEEP_COLD_OCEAN,
-        Biomes.DEEP_FROZEN_OCEAN,
-        Biomes.BAMBOO_JUNGLE,
-        Biomes.BAMBOO_JUNGLE_HILLS
-    );
+    private static final int DISTANCE_FROM_BOTTOM_TO_TOP = 384;
+    private static final int Y_COORDINATE_AT_TOP = 320;
+    private static final int Y_COORDINATE_AT_BOTTOM = -64;
+    private static final int BEDROCK_THICKNESS = 5;
     private static final EntityType<?>[] MOBS_TO_KILL = new EntityType[]{
         EntityType.BLAZE,
         EntityType.CAVE_SPIDER,
@@ -173,7 +141,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .addCriterion("slept_in_bed", LocationTrigger.TriggerInstance.sleptInBed())
             .save(consumer, "adventure/sleep_in_bed");
-        addBiomes(Advancement.Builder.advancement(), EXPLORABLE_BIOMES)
+        addBiomes(Advancement.Builder.advancement(), this.getAllOverworldBiomes())
             .parent(advancement2)
             .display(
                 Items.DIAMOND_BOOTS,
@@ -201,6 +169,25 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .addCriterion("traded", TradeTrigger.TriggerInstance.tradedWithVillager())
             .save(consumer, "adventure/trade");
+        Advancement.Builder.advancement()
+            .parent(advancement3)
+            .display(
+                Items.EMERALD,
+                new TranslatableComponent("advancements.adventure.trade_at_world_height.title"),
+                new TranslatableComponent("advancements.adventure.trade_at_world_height.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .addCriterion(
+                "trade_at_world_height",
+                TradeTrigger.TriggerInstance.tradedWithVillager(
+                    EntityPredicate.Builder.entity().located(LocationPredicate.atYLocation(MinMaxBounds.Doubles.atLeast(319.0)))
+                )
+            )
+            .save(consumer, "adventure/trade_at_world_height");
         Advancement advancement4 = this.addMobsToKill(Advancement.Builder.advancement())
             .parent(advancement)
             .display(
@@ -470,7 +457,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .save(consumer, "adventure/bullseye");
         Advancement.Builder.advancement()
-            .parent(advancement)
+            .parent(advancement2)
             .display(
                 Items.LEATHER_BOOTS,
                 new TranslatableComponent("advancements.adventure.walk_on_powder_snow_with_leather_boots.title"),
@@ -531,6 +518,26 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
             .addCriterion("spyglass_at_ghast", lookAtThroughItem(EntityType.GHAST, Items.SPYGLASS))
             .save(consumer, "adventure/spyglass_at_ghast");
         Advancement.Builder.advancement()
+            .parent(advancement2)
+            .display(
+                Items.JUKEBOX,
+                new TranslatableComponent("advancements.adventure.play_jukebox_in_meadows.title"),
+                new TranslatableComponent("advancements.adventure.play_jukebox_in_meadows.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .addCriterion(
+                "play_jukebox_in_meadows",
+                ItemUsedOnBlockTrigger.TriggerInstance.itemUsedOnBlock(
+                    LocationPredicate.Builder.location().setBiome(Biomes.MEADOW).setBlock(BlockPredicate.Builder.block().of(Blocks.JUKEBOX).build()),
+                    ItemPredicate.Builder.item().of(ItemTags.MUSIC_DISCS)
+                )
+            )
+            .save(consumer, "adventure/play_jukebox_in_meadows");
+        Advancement.Builder.advancement()
             .parent(advancement10)
             .display(
                 Items.SPYGLASS,
@@ -544,6 +551,32 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .addCriterion("spyglass_at_dragon", lookAtThroughItem(EntityType.ENDER_DRAGON, Items.SPYGLASS))
             .save(consumer, "adventure/spyglass_at_dragon");
+        Advancement.Builder.advancement()
+            .parent(advancement)
+            .display(
+                Items.WATER_BUCKET,
+                new TranslatableComponent("advancements.adventure.fall_from_world_height.title"),
+                new TranslatableComponent("advancements.adventure.fall_from_world_height.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .addCriterion(
+                "fall_from_world_height",
+                DistanceTrigger.TriggerInstance.fallFromHeight(
+                    EntityPredicate.Builder.entity().located(LocationPredicate.atYLocation(MinMaxBounds.Doubles.atMost(-59.0))),
+                    DistancePredicate.vertical(MinMaxBounds.Doubles.atLeast(379.0)),
+                    LocationPredicate.atYLocation(MinMaxBounds.Doubles.atLeast(319.0))
+                )
+            )
+            .save(consumer, "adventure/fall_from_world_height");
+    }
+
+    private List<ResourceKey<Biome>> getAllOverworldBiomes() {
+        Set<Biome> set = MultiNoiseBiomeSource.Preset.OVERWORLD.biomeSource(BuiltinRegistries.BIOME).possibleBiomes();
+        return set.stream().map(BuiltinRegistries.BIOME::getResourceKey).flatMap(Optional::stream).collect(Collectors.toList());
     }
 
     /**

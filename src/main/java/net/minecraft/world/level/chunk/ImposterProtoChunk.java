@@ -1,35 +1,48 @@
 package net.minecraft.world.level.chunk;
 
 import it.unimi.dsi.fastutil.longs.LongSet;
-import java.util.BitSet;
 import java.util.Map;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.blending.BlendingData;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.ticks.BlackholeTickAccess;
+import net.minecraft.world.ticks.TickContainerAccess;
 
 /**
  * During world generation, adjacent chunks may be fully generated (and thus be level chunks), but are often needed in proto chunk form. This wraps a completely generated chunk as a proto chunk.
  */
 public class ImposterProtoChunk extends ProtoChunk {
     private final LevelChunk wrapped;
+    private final boolean allowWrites;
 
-    public ImposterProtoChunk(LevelChunk wrapped) {
-        super(wrapped.getPos(), UpgradeData.EMPTY, wrapped);
+    public ImposterProtoChunk(LevelChunk wrapped, boolean allowWrites) {
+        super(
+            wrapped.getPos(),
+            UpgradeData.EMPTY,
+            wrapped.levelHeightAccessor,
+            wrapped.getLevel().registryAccess().registryOrThrow(Registry.BIOME_REGISTRY),
+            wrapped.getBlendingData()
+        );
         this.wrapped = wrapped;
+        this.allowWrites = allowWrites;
     }
 
     @Nullable
@@ -38,7 +51,6 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getBlockEntity(pos);
     }
 
-    @Nullable
     @Override
     public BlockState getBlockState(BlockPos pos) {
         return this.wrapped.getBlockState(pos);
@@ -54,22 +66,36 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getMaxLightLevel();
     }
 
+    @Override
+    public LevelChunkSection getSection(int i) {
+        return this.allowWrites ? this.wrapped.getSection(i) : super.getSection(i);
+    }
+
     @Nullable
     @Override
     public BlockState setBlockState(BlockPos pos, BlockState state, boolean isMoving) {
-        return null;
+        return this.allowWrites ? this.wrapped.setBlockState(pos, state, isMoving) : null;
     }
 
     @Override
     public void setBlockEntity(BlockEntity blockEntity) {
+        if (this.allowWrites) {
+            this.wrapped.setBlockEntity(blockEntity);
+        }
     }
 
     @Override
     public void addEntity(Entity entity) {
+        if (this.allowWrites) {
+            this.wrapped.addEntity(entity);
+        }
     }
 
     @Override
     public void setStatus(ChunkStatus status) {
+        if (this.allowWrites) {
+            super.setStatus(status);
+        }
     }
 
     @Override
@@ -90,13 +116,22 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
+    public Heightmap getOrCreateHeightmapUnprimed(Heightmap.Types type) {
+        return this.wrapped.getOrCreateHeightmapUnprimed(type);
+    }
+
+    @Override
     public int getHeight(Heightmap.Types type, int x, int z) {
         return this.wrapped.getHeight(this.fixType(type), x, z);
     }
 
+    /**
+     * Gets the biome at the given quart positions.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+     */
     @Override
-    public BlockPos getHeighestPosition(Heightmap.Types type) {
-        return this.wrapped.getHeighestPosition(this.fixType(type));
+    public Biome getNoiseBiome(int x, int y, int z) {
+        return this.wrapped.getNoiseBiome(x, y, z);
     }
 
     @Override
@@ -142,11 +177,6 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public ChunkBiomeContainer getBiomes() {
-        return this.wrapped.getBiomes();
-    }
-
-    @Override
     public void setUnsaved(boolean unsaved) {
     }
 
@@ -185,32 +215,52 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void setBiomes(ChunkBiomeContainer biomes) {
-    }
-
-    @Override
     public Stream<BlockPos> getLights() {
         return this.wrapped.getLights();
     }
 
     @Override
-    public ProtoTickList<Block> getBlockTicks() {
-        return new ProtoTickList<>(block -> block.defaultBlockState().isAir(), this.getPos(), this);
+    public TickContainerAccess<Block> getBlockTicks() {
+        return this.allowWrites ? this.wrapped.getBlockTicks() : BlackholeTickAccess.emptyContainer();
     }
 
     @Override
-    public ProtoTickList<Fluid> getLiquidTicks() {
-        return new ProtoTickList<>(fluid -> fluid == Fluids.EMPTY, this.getPos(), this);
+    public TickContainerAccess<Fluid> getFluidTicks() {
+        return this.allowWrites ? this.wrapped.getFluidTicks() : BlackholeTickAccess.emptyContainer();
     }
 
     @Override
-    public BitSet getCarvingMask(GenerationStep.Carving step) {
-        throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
+    public ChunkAccess.TicksToSave getTicksForSerialization() {
+        return this.wrapped.getTicksForSerialization();
+    }
+
+    @Nullable
+    @Override
+    public BlendingData getBlendingData() {
+        return this.wrapped.getBlendingData();
     }
 
     @Override
-    public BitSet getOrCreateCarvingMask(GenerationStep.Carving step) {
-        throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
+    public void setBlendingData(BlendingData blendingData) {
+        this.wrapped.setBlendingData(blendingData);
+    }
+
+    @Override
+    public CarvingMask getCarvingMask(GenerationStep.Carving step) {
+        if (this.allowWrites) {
+            return super.getCarvingMask(step);
+        } else {
+            throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
+        }
+    }
+
+    @Override
+    public CarvingMask getOrCreateCarvingMask(GenerationStep.Carving step) {
+        if (this.allowWrites) {
+            return super.getOrCreateCarvingMask(step);
+        } else {
+            throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Meaningless in this context"));
+        }
     }
 
     public LevelChunk getWrapped() {
@@ -225,6 +275,13 @@ public class ImposterProtoChunk extends ProtoChunk {
     @Override
     public void setLightCorrect(boolean lightCorrect) {
         this.wrapped.setLightCorrect(lightCorrect);
+    }
+
+    @Override
+    public void fillBiomesFromNoise(BiomeResolver biomeResolver, Climate.Sampler sampler) {
+        if (this.allowWrites) {
+            this.wrapped.fillBiomesFromNoise(biomeResolver, sampler);
+        }
     }
 }
 

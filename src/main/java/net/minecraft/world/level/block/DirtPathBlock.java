@@ -38,7 +38,7 @@ public class DirtPathBlock extends Block {
         BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
     ) {
         if (direction == Direction.UP && !state.canSurvive(level, currentPos)) {
-            level.getBlockTicks().scheduleTick(currentPos, this, 1);
+            level.scheduleTick(currentPos, this, 1);
         }
 
         return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);

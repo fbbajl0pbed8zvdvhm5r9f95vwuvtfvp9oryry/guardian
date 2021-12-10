@@ -10,6 +10,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.Hash.Strategy;
+import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -23,6 +24,7 @@ import java.nio.file.Path;
 import java.nio.file.spi.FileSystemProvider;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Iterator;
@@ -35,7 +37,6 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ForkJoinPool;
@@ -61,8 +62,14 @@ import net.minecraft.world.level.block.state.properties.Property;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.core.config.Configuration;
+import org.apache.logging.log4j.core.lookup.StrSubstitutor;
 
 public class Util {
+    static final Logger LOGGER = LogManager.getLogger();
+    private static final int DEFAULT_MAX_THREADS = 255;
+    private static final String MAX_THREADS_SYSTEM_PROPERTY = "max.bg.threads";
     private static final AtomicInteger WORKER_COUNT = new AtomicInteger(1);
     private static final ExecutorService BOOTSTRAP_EXECUTOR = makeExecutor("Bootstrap");
     private static final ExecutorService BACKGROUND_EXECUTOR = makeExecutor("Main");
@@ -74,7 +81,10 @@ public class Util {
         .filter(systemProvider -> systemProvider.getScheme().equalsIgnoreCase("jar"))
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("No jar file system provider found"));
-    static final Logger LOGGER = LogManager.getLogger();
+    private static Consumer<String> thePauser = msg -> {};
+
+    public static void preInitLog4j() {
+    }
 
     public static <K, V> Collector<Entry<? extends K, ? extends V>, ?, Map<K, V>> toMap() {
         return Collectors.toMap(Entry::getKey, Entry::getValue);
@@ -101,13 +111,13 @@ public class Util {
     }
 
     private static ExecutorService makeExecutor(String serviceName) {
-        int i = Mth.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, 7);
+        int i = Mth.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, getMaxThreads());
         ExecutorService executorService;
         if (i <= 0) {
             executorService = MoreExecutors.newDirectExecutorService();
         } else {
-            executorService = new ForkJoinPool(i, forkJoin -> {
-                ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(forkJoin) {
+            executorService = new ForkJoinPool(i, pool -> {
+                ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(pool) {
                     @Override
                     protected void onTermination(Throwable throwOnTermination) {
                         if (throwOnTermination != null) {
@@ -127,15 +137,33 @@ public class Util {
         return executorService;
     }
 
-    public static Executor bootstrapExecutor() {
+    private static int getMaxThreads() {
+        String string = System.getProperty("max.bg.threads");
+        if (string != null) {
+            try {
+                int i = Integer.parseInt(string);
+                if (i >= 1 && i <= 255) {
+                    return i;
+                }
+
+                LOGGER.error("Wrong {} property value '{}'. Should be an integer value between 1 and {}.", "max.bg.threads", string, 255);
+            } catch (NumberFormatException numberFormatException) {
+                LOGGER.error("Could not parse {} property value '{}'. Should be an integer value between 1 and {}.", "max.bg.threads", string, 255);
+            }
+        }
+
+        return 255;
+    }
+
+    public static ExecutorService bootstrapExecutor() {
         return BOOTSTRAP_EXECUTOR;
     }
 
-    public static Executor backgroundExecutor() {
+    public static ExecutorService backgroundExecutor() {
         return BACKGROUND_EXECUTOR;
     }
 
-    public static Executor ioPool() {
+    public static ExecutorService ioPool() {
         return IO_POOL;
     }
 
@@ -160,17 +188,17 @@ public class Util {
     }
 
     private static ExecutorService makeIoExecutor() {
-        return Executors.newCachedThreadPool(executor -> {
-            Thread thread = new Thread(executor);
+        return Executors.newCachedThreadPool(terminationException -> {
+            Thread thread = new Thread(terminationException);
             thread.setName("IO-Worker-" + WORKER_COUNT.getAndIncrement());
             thread.setUncaughtExceptionHandler(Util::onThreadException);
             return thread;
         });
     }
 
-    public static <T> CompletableFuture<T> failedFuture(Throwable throwable) {
+    public static <T> CompletableFuture<T> failedFuture(Throwable terminationException) {
         CompletableFuture<T> completableFuture = new CompletableFuture<>();
-        completableFuture.completeExceptionally(throwable);
+        completableFuture.completeExceptionally(terminationException);
         return completableFuture;
     }
 
@@ -229,6 +257,20 @@ public class Util {
         } : task;
     }
 
+    public static <V> Supplier<V> wrapThreadWithTaskName(String name, Supplier<V> task) {
+        return SharedConstants.IS_RUNNING_IN_IDE ? () -> {
+            Thread thread = Thread.currentThread();
+            String string2 = thread.getName();
+            thread.setName(name);
+
+            try {
+                return task.get();
+            } finally {
+                thread.setName(string2);
+            }
+        } : task;
+    }
+
     public static Util.OS getPlatform() {
         String string = System.getProperty("os.name").toLowerCase(Locale.ROOT);
         if (string.contains("win")) {
@@ -248,7 +290,7 @@ public class Util {
 
     public static Stream<String> getVmArguments() {
         RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
-        return runtimeMXBean.getInputArguments().stream().filter(arguments -> arguments.startsWith("-X"));
+        return runtimeMXBean.getInputArguments().stream().filter(arg -> arg.startsWith("-X"));
     }
 
     public static <T> T lastOf(List<T> list) {
@@ -312,12 +354,12 @@ public class Util {
      */
     public static <V> CompletableFuture<List<V>> sequence(List<? extends CompletableFuture<? extends V>> futures) {
         return futures.stream()
-            .reduce(CompletableFuture.completedFuture(Lists.newArrayList()), (future, future1) -> future1.thenCombine(future, (object, list) -> {
+            .reduce(CompletableFuture.completedFuture(Lists.newArrayList()), (future2, future3) -> future3.thenCombine(future2, (object, list) -> {
                 List<V> list2 = Lists.newArrayListWithCapacity(list.size() + 1);
                 list2.addAll(list);
                 list2.add((V)object);
                 return list2;
-            }), (future2, future3) -> future2.thenCombine(future3, (list, list2) -> {
+            }), (completableFuture, completableFuture2) -> completableFuture.thenCombine(completableFuture2, (list, list2) -> {
                 List<V> list3 = Lists.newArrayListWithCapacity(list.size() + list2.size());
                 list3.addAll(list);
                 list3.addAll(list2);
@@ -329,18 +371,18 @@ public class Util {
         List<V> list = Lists.newArrayListWithCapacity(completableFutures.size());
         CompletableFuture<?>[] completableFutures2 = new CompletableFuture[completableFutures.size()];
         CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-        completableFutures.forEach(future -> {
+        completableFutures.forEach(completableFuture2 -> {
             int i = list.size();
             list.add(null);
-            completableFutures2[i] = future.whenComplete((completable, exception) -> {
-                if (exception != null) {
-                    completableFuture.completeExceptionally(exception);
+            completableFutures2[i] = completableFuture2.whenComplete((object, throwable) -> {
+                if (throwable != null) {
+                    completableFuture.completeExceptionally(throwable);
                 } else {
-                    list.set(i, (V)completable);
+                    list.set(i, (V)object);
                 }
             });
         });
-        return CompletableFuture.allOf(completableFutures2).applyToEither(completableFuture, undefined -> list);
+        return CompletableFuture.allOf(completableFutures2).applyToEither(completableFuture, void_ -> list);
     }
 
     public static <T> Stream<T> toStream(Optional<? extends T> optional) {
@@ -364,27 +406,36 @@ public class Util {
     public static void logAndPauseIfInIde(String error) {
         LOGGER.error(error);
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            doPause();
+            doPause(error);
+        }
+    }
+
+    public static void logAndPauseIfInIde(String msg, Throwable err) {
+        LOGGER.error(msg, err);
+        if (SharedConstants.IS_RUNNING_IN_IDE) {
+            doPause(msg);
         }
     }
 
     public static <T extends Throwable> T pauseInIde(T throwable) {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             LOGGER.error("Trying to throw a fatal exception, pausing in IDE", throwable);
-            doPause();
+            doPause(throwable.getMessage());
         }
 
         return throwable;
     }
 
-    private static void doPause() {
-        while (true) {
-            try {
-                Thread.sleep(1000L);
-                LOGGER.error("paused");
-            } catch (InterruptedException interruptedException) {
-                return;
-            }
+    public static void setPause(Consumer<String> thePauser) {
+        Util.thePauser = thePauser;
+    }
+
+    private static void doPause(String msg) {
+        Instant instant = Instant.now();
+        LOGGER.warn("Did you remember to set a breakpoint here?");
+        boolean bl = Duration.between(instant, Instant.now()).toMillis() > 500L;
+        if (!bl) {
+            thePauser.accept(msg);
         }
     }
 
@@ -538,7 +589,7 @@ public class Util {
     }
 
     public static Consumer<String> prefix(String prefix, Consumer<String> consumer) {
-        return text -> consumer.accept(prefix + text);
+        return msg -> consumer.accept(prefix + msg);
     }
 
     public static DataResult<int[]> fixedSize(IntStream stream, int size) {
@@ -588,7 +639,7 @@ public class Util {
     public static String sanitizeName(String fileName, CharPredicate characterValidator) {
         return fileName.toLowerCase(Locale.ROOT)
             .chars()
-            .mapToObj(charIndex -> characterValidator.test((char)charIndex) ? Character.toString((char)charIndex) : "_")
+            .mapToObj(strChar -> characterValidator.test((char)strChar) ? Character.toString((char)strChar) : "_")
             .collect(Collectors.joining());
     }
 
@@ -597,8 +648,8 @@ public class Util {
             private final Map<T, R> cache = Maps.newHashMap();
 
             @Override
-            public R apply(T object) {
-                return this.cache.computeIfAbsent(object, memoFunction);
+            public R apply(T key) {
+                return this.cache.computeIfAbsent(key, memoFunction);
             }
 
             @Override
@@ -613,8 +664,8 @@ public class Util {
             private final Map<Pair<T, U>, R> cache = Maps.newHashMap();
 
             @Override
-            public R apply(T object, U object2) {
-                return this.cache.computeIfAbsent(Pair.of(object, object2), pair -> memoBiFunction.apply(pair.getFirst(), pair.getSecond()));
+            public R apply(T key1, U key2) {
+                return this.cache.computeIfAbsent(Pair.of(key1, key2), pair -> memoBiFunction.apply(pair.getFirst(), pair.getSecond()));
             }
 
             @Override
@@ -622,6 +673,22 @@ public class Util {
                 return "memoize/2[function=" + memoBiFunction + ", size=" + this.cache.size() + "]";
             }
         };
+    }
+
+    static {
+        System.setProperty("log4j2.formatMsgNoLookups", "true");
+        LoggerContext loggerContext = LoggerContext.getContext(false);
+        PropertyChangeListener propertyChangeListener = propertyChangeEvent -> {
+            Configuration configuration = loggerContext.getConfiguration();
+            if (configuration != null) {
+                StrSubstitutor strSubstitutor = configuration.getStrSubstitutor();
+                if (strSubstitutor != null) {
+                    strSubstitutor.setVariableResolver(null);
+                }
+            }
+        };
+        propertyChangeListener.propertyChange(null);
+        loggerContext.addPropertyChangeListener(propertyChangeListener);
     }
 
     enum IdentityStrategy implements Strategy<Object> {
@@ -633,27 +700,33 @@ public class Util {
         }
 
         @Override
-        public boolean equals(Object object, Object object2) {
-            return object == object2;
+        public boolean equals(Object thiz, Object other) {
+            return thiz == other;
         }
     }
 
     public enum OS {
-        LINUX,
-        SOLARIS,
-        WINDOWS {
+        LINUX("linux"),
+        SOLARIS("solaris"),
+        WINDOWS("windows") {
             @Override
             protected String[] getOpenUrlArguments(URL url) {
                 return new String[]{"rundll32", "url.dll,FileProtocolHandler", url.toString()};
             }
         },
-        OSX {
+        OSX("mac") {
             @Override
             protected String[] getOpenUrlArguments(URL url) {
                 return new String[]{"open", url.toString()};
             }
         },
-        UNKNOWN;
+        UNKNOWN("unknown");
+
+        private final String telemetryName;
+
+        OS(String telemetryName) {
+            this.telemetryName = telemetryName;
+        }
 
         public void openUrl(URL url) {
             try {
@@ -702,6 +775,10 @@ public class Util {
             } catch (URISyntaxException | MalformedURLException | IllegalArgumentException exception) {
                 Util.LOGGER.error("Couldn't open uri '{}'", uri, exception);
             }
+        }
+
+        public String telemetryName() {
+            return this.telemetryName;
         }
     }
 }

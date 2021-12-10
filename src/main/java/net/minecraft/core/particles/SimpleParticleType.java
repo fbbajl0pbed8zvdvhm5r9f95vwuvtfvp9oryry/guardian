@@ -17,8 +17,8 @@ public class SimpleParticleType extends ParticleType<SimpleParticleType> impleme
     };
     private final Codec<SimpleParticleType> codec = Codec.unit(this::getType);
 
-    protected SimpleParticleType(boolean bl) {
-        super(bl, DESERIALIZER);
+    protected SimpleParticleType(boolean overrideLimiter) {
+        super(overrideLimiter, DESERIALIZER);
     }
 
     public SimpleParticleType getType() {

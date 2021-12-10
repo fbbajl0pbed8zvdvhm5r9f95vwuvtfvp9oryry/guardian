@@ -24,7 +24,7 @@ public class ClientboundSetObjectivePacket implements Packet<ClientGamePacketLis
     }
 
     public ClientboundSetObjectivePacket(FriendlyByteBuf buffer) {
-        this.objectiveName = buffer.readUtf(16);
+        this.objectiveName = buffer.readUtf();
         this.method = buffer.readByte();
         if (this.method != 0 && this.method != 2) {
             this.displayName = TextComponent.EMPTY;

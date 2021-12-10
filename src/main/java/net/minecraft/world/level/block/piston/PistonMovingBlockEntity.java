@@ -29,7 +29,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
     private static final int TICKS_TO_EXTEND = 2;
     private static final double PUSH_OFFSET = 0.01;
     public static final double TICK_MOVEMENT = 0.51;
-    private BlockState movedState;
+    private BlockState movedState = Blocks.AIR.defaultBlockState();
     private Direction direction;
     /**
      * Whether this piston is extending
@@ -61,7 +61,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
 
     @Override
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     /**
@@ -303,7 +303,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
             } else {
                 level.removeBlockEntity(pos);
                 blockEntity.setRemoved();
-                if (blockEntity.movedState != null && level.getBlockState(pos).is(Blocks.MOVING_PISTON)) {
+                if (level.getBlockState(pos).is(Blocks.MOVING_PISTON)) {
                     BlockState blockState = Block.updateFromNeighbourShapes(blockEntity.movedState, level, pos);
                     if (blockState.isAir()) {
                         level.setBlock(pos, blockEntity.movedState, 84);
@@ -341,19 +341,18 @@ public class PistonMovingBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
-        compound.put("blockState", NbtUtils.writeBlockState(this.movedState));
-        compound.putInt("facing", this.direction.get3DDataValue());
-        compound.putFloat("progress", this.progressO);
-        compound.putBoolean("extending", this.extending);
-        compound.putBoolean("source", this.isSourcePiston);
-        return compound;
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.put("blockState", NbtUtils.writeBlockState(this.movedState));
+        tag.putInt("facing", this.direction.get3DDataValue());
+        tag.putFloat("progress", this.progressO);
+        tag.putBoolean("extending", this.extending);
+        tag.putBoolean("source", this.isSourcePiston);
     }
 
     public VoxelShape getCollisionShape(BlockGetter level, BlockPos pos) {
         VoxelShape voxelShape;
-        if (!this.extending && this.isSourcePiston) {
+        if (!this.extending && this.isSourcePiston && this.movedState.getBlock() instanceof PistonBaseBlock) {
             voxelShape = this.movedState.setValue(PistonBaseBlock.EXTENDED, true).getCollisionShape(level, pos);
         } else {
             voxelShape = Shapes.empty();

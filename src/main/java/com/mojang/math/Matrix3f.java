@@ -81,31 +81,31 @@ public final class Matrix3f {
         this.m22 = other.m22;
     }
 
-    private static Pair<Float, Float> approxGivensQuat(float f, float g, float h) {
-        float i = 2.0F * (f - h);
-        float j = g;
-        if (G * j * j < i * i) {
-            float k = Mth.fastInvSqrt(j * j + i * i);
-            return Pair.of(k * j, k * i);
+    private static Pair<Float, Float> approxGivensQuat(float origin, float middle, float end) {
+        float f = 2.0F * (origin - end);
+        float g = middle;
+        if (G * g * g < f * f) {
+            float h = Mth.fastInvSqrt(g * g + f * f);
+            return Pair.of(h * g, h * f);
         } else {
             return Pair.of(SS, CS);
         }
     }
 
-    private static Pair<Float, Float> qrGivensQuat(float f, float g) {
-        float h = (float)Math.hypot(f, g);
-        float i = h > 1.0E-6F ? g : 0.0F;
-        float j = Math.abs(f) + Math.max(h, 1.0E-6F);
-        if (f < 0.0F) {
-            float k = i;
-            i = j;
-            j = k;
+    private static Pair<Float, Float> qrGivensQuat(float origin, float delta) {
+        float f = (float)Math.hypot(origin, delta);
+        float g = f > 1.0E-6F ? delta : 0.0F;
+        float h = Math.abs(origin) + Math.max(f, 1.0E-6F);
+        if (origin < 0.0F) {
+            float i = g;
+            g = h;
+            h = i;
         }
 
-        float l = Mth.fastInvSqrt(j * j + i * i);
-        j *= l;
-        i *= l;
-        return Pair.of(i, j);
+        float j = Mth.fastInvSqrt(h * h + g * g);
+        h *= j;
+        g *= j;
+        return Pair.of(g, h);
     }
 
     private static Quaternion stepJacobi(Matrix3f matrix) {

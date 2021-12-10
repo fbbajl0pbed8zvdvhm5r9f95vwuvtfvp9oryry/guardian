@@ -6,13 +6,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GrowingPlantHeadBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.TwistingVinesConfig;
 
-public class TwistingVinesFeature extends Feature<NoneFeatureConfiguration> {
-    public TwistingVinesFeature(Codec<NoneFeatureConfiguration> codec) {
+public class TwistingVinesFeature extends Feature<TwistingVinesConfig> {
+    public TwistingVinesFeature(Codec<TwistingVinesConfig> codec) {
         super(codec);
     }
 
@@ -23,44 +24,39 @@ public class TwistingVinesFeature extends Feature<NoneFeatureConfiguration> {
      * @param context A context object with a reference to the level and the position the feature is being placed at
      */
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        return place(context.level(), context.random(), context.origin(), 8, 4, 8);
-    }
-
-    public static boolean place(LevelAccessor level, Random random, BlockPos pos, int verticalOffset, int horizontalOffset, int height) {
-        if (isInvalidPlacementLocation(level, pos)) {
+    public boolean place(FeaturePlaceContext<TwistingVinesConfig> context) {
+        WorldGenLevel worldGenLevel = context.level();
+        BlockPos blockPos = context.origin();
+        if (isInvalidPlacementLocation(worldGenLevel, blockPos)) {
             return false;
         }
 
-        placeTwistingVines(level, random, pos, verticalOffset, horizontalOffset, height);
-        return true;
-    }
-
-    private static void placeTwistingVines(LevelAccessor level, Random random, BlockPos pos, int verticalOffset, int horizontalOffset, int height) {
+        Random random = context.random();
+        TwistingVinesConfig twistingVinesConfig = context.config();
+        int i = twistingVinesConfig.spreadWidth();
+        int j = twistingVinesConfig.spreadHeight();
+        int k = twistingVinesConfig.maxHeight();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (int i = 0; i < verticalOffset * verticalOffset; i++) {
-            mutableBlockPos.set(pos)
-                .move(
-                    Mth.nextInt(random, -verticalOffset, verticalOffset),
-                    Mth.nextInt(random, -horizontalOffset, horizontalOffset),
-                    Mth.nextInt(random, -verticalOffset, verticalOffset)
-                );
-            if (findFirstAirBlockAboveGround(level, mutableBlockPos) && !isInvalidPlacementLocation(level, mutableBlockPos)) {
-                int j = Mth.nextInt(random, 1, height);
+        for (int l = 0; l < i * i; l++) {
+            mutableBlockPos.set(blockPos).move(Mth.nextInt(random, -i, i), Mth.nextInt(random, -j, j), Mth.nextInt(random, -i, i));
+            if (findFirstAirBlockAboveGround(worldGenLevel, mutableBlockPos) && !isInvalidPlacementLocation(worldGenLevel, mutableBlockPos)) {
+                int m = Mth.nextInt(random, 1, k);
                 if (random.nextInt(6) == 0) {
-                    j *= 2;
+                    m *= 2;
                 }
 
                 if (random.nextInt(5) == 0) {
-                    j = 1;
+                    m = 1;
                 }
 
-                int k = 17;
-                int l = 25;
-                placeWeepingVinesColumn(level, random, mutableBlockPos, j, 17, 25);
+                int n = 17;
+                int o = 25;
+                placeWeepingVinesColumn(worldGenLevel, random, mutableBlockPos, m, 17, 25);
             }
         }
+
+        return true;
     }
 
     private static boolean findFirstAirBlockAboveGround(LevelAccessor level, BlockPos.MutableBlockPos pos) {

@@ -38,25 +38,25 @@ public class Camera {
     private float eyeHeightOld;
     public static final float FOG_DISTANCE_SCALE = 0.083333336F;
 
-    public void setup(BlockGetter level, Entity renderViewEntity, boolean thirdPerson, boolean thirdPersonReverse, float partialTick) {
+    public void setup(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse, float partialTick) {
         this.initialized = true;
         this.level = level;
-        this.entity = renderViewEntity;
-        this.detached = thirdPerson;
-        this.setRotation(renderViewEntity.getViewYRot(partialTick), renderViewEntity.getViewXRot(partialTick));
+        this.entity = entity;
+        this.detached = detached;
+        this.setRotation(entity.getViewYRot(partialTick), entity.getViewXRot(partialTick));
         this.setPosition(
-            Mth.lerp(partialTick, renderViewEntity.xo, renderViewEntity.getX()),
-            Mth.lerp(partialTick, renderViewEntity.yo, renderViewEntity.getY()) + Mth.lerp(partialTick, this.eyeHeightOld, this.eyeHeight),
-            Mth.lerp(partialTick, renderViewEntity.zo, renderViewEntity.getZ())
+            Mth.lerp(partialTick, entity.xo, entity.getX()),
+            Mth.lerp(partialTick, entity.yo, entity.getY()) + Mth.lerp(partialTick, this.eyeHeightOld, this.eyeHeight),
+            Mth.lerp(partialTick, entity.zo, entity.getZ())
         );
-        if (thirdPerson) {
+        if (detached) {
             if (thirdPersonReverse) {
                 this.setRotation(this.yRot + 180.0F, -this.xRot);
             }
 
             this.move(-this.getMaxZoom(4.0), 0.0, 0.0);
-        } else if (renderViewEntity instanceof LivingEntity && ((LivingEntity)renderViewEntity).isSleeping()) {
-            Direction direction = ((LivingEntity)renderViewEntity).getBedOrientation();
+        } else if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
+            Direction direction = ((LivingEntity)entity).getBedOrientation();
             this.setRotation(direction != null ? direction.toYRot() - 180.0F : 0.0F, 0.0F);
             this.move(0.0, 0.3, 0.0);
         }
@@ -108,12 +108,12 @@ public class Camera {
         this.setPosition(new Vec3(this.position.x + d, this.position.y + e, this.position.z + f));
     }
 
-    protected void setRotation(float pitch, float yaw) {
-        this.xRot = yaw;
-        this.yRot = pitch;
+    protected void setRotation(float yRot, float xRot) {
+        this.xRot = xRot;
+        this.yRot = yRot;
         this.rotation.set(0.0F, 0.0F, 0.0F, 1.0F);
-        this.rotation.mul(Vector3f.YP.rotationDegrees(-pitch));
-        this.rotation.mul(Vector3f.XP.rotationDegrees(yaw));
+        this.rotation.mul(Vector3f.YP.rotationDegrees(-yRot));
+        this.rotation.mul(Vector3f.XP.rotationDegrees(xRot));
         this.forwards.set(0.0F, 0.0F, 1.0F);
         this.forwards.transform(this.rotation);
         this.up.set(0.0F, 1.0F, 0.0F);
@@ -256,8 +256,8 @@ public class Camera {
             return this.forward.subtract(this.up).subtract(this.left);
         }
 
-        public Vec3 getPointOnPlane(float f, float g) {
-            return this.forward.add(this.up.scale(g)).subtract(this.left.scale(f));
+        public Vec3 getPointOnPlane(float leftScale, float upScale) {
+            return this.forward.add(this.up.scale(upScale)).subtract(this.left.scale(leftScale));
         }
     }
 }

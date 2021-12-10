@@ -2,7 +2,6 @@ package net.minecraft.world.level.chunk;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.data.worldgen.biome.Biomes;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.world.level.ChunkPos;
@@ -16,7 +15,7 @@ import net.minecraft.world.level.material.Fluids;
 
 public class EmptyLevelChunk extends LevelChunk {
     public EmptyLevelChunk(Level level, ChunkPos pos) {
-        super(level, pos, new EmptyLevelChunk.EmptyChunkBiomeContainer(level));
+        super(level, pos);
     }
 
     @Override
@@ -59,10 +58,6 @@ public class EmptyLevelChunk extends LevelChunk {
     }
 
     @Override
-    public void markUnsaved() {
-    }
-
-    @Override
     public boolean isEmpty() {
         return true;
     }
@@ -77,26 +72,13 @@ public class EmptyLevelChunk extends LevelChunk {
         return ChunkHolder.FullChunkStatus.BORDER;
     }
 
-    static class EmptyChunkBiomeContainer extends ChunkBiomeContainer {
-        private static final Biome[] EMPTY_BIOMES = new Biome[0];
-
-        public EmptyChunkBiomeContainer(Level level) {
-            super(level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), level, EMPTY_BIOMES);
-        }
-
-        @Override
-        public int[] writeBiomes() {
-            throw new UnsupportedOperationException("Can not write biomes of an empty chunk");
-        }
-
-        /**
-         * Gets the biome at the given quart positions.
-         * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
-         */
-        @Override
-        public Biome getNoiseBiome(int x, int y, int z) {
-            return Biomes.PLAINS;
-        }
+    /**
+     * Gets the biome at the given quart positions.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+     */
+    @Override
+    public Biome getNoiseBiome(int x, int y, int z) {
+        return Biomes.PLAINS;
     }
 }
 

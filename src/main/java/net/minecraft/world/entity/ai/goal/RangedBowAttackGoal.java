@@ -72,6 +72,11 @@ public class RangedBowAttackGoal<T extends Monster & RangedAttackMob> extends Go
         this.mob.stopUsingItem();
     }
 
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     /**
      * Keep ticking a continuous task that has already been started
      */

@@ -8,8 +8,8 @@ public class NetworkDataOutputStream {
     private final ByteArrayOutputStream outputStream;
     private final DataOutputStream dataOutputStream;
 
-    public NetworkDataOutputStream(int i) {
-        this.outputStream = new ByteArrayOutputStream(i);
+    public NetworkDataOutputStream(int capacity) {
+        this.outputStream = new ByteArrayOutputStream(capacity);
         this.dataOutputStream = new DataOutputStream(this.outputStream);
     }
 
@@ -42,12 +42,12 @@ public class NetworkDataOutputStream {
         this.dataOutputStream.writeShort(Short.reverseBytes(data));
     }
 
-    public void writeInt(int i) throws IOException {
-        this.dataOutputStream.writeInt(Integer.reverseBytes(i));
+    public void writeInt(int data) throws IOException {
+        this.dataOutputStream.writeInt(Integer.reverseBytes(data));
     }
 
-    public void writeFloat(float f) throws IOException {
-        this.dataOutputStream.writeInt(Integer.reverseBytes(Float.floatToIntBits(f)));
+    public void writeFloat(float data) throws IOException {
+        this.dataOutputStream.writeInt(Integer.reverseBytes(Float.floatToIntBits(data)));
     }
 
     /**

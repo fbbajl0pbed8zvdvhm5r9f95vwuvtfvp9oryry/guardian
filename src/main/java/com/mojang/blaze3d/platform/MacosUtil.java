@@ -11,21 +11,21 @@ import org.lwjgl.glfw.GLFWNativeCocoa;
 public class MacosUtil {
     private static final int NS_FULL_SCREEN_WINDOW_MASK = 16384;
 
-    public static void toggleFullscreen(long l) {
-        getNsWindow(l).filter(MacosUtil::isInKioskMode).ifPresent(MacosUtil::toggleFullscreen);
+    public static void toggleFullscreen(long windowId) {
+        getNsWindow(windowId).filter(MacosUtil::isInKioskMode).ifPresent(MacosUtil::toggleFullscreen);
     }
 
-    private static Optional<NSObject> getNsWindow(long l) {
-        long m = GLFWNativeCocoa.glfwGetCocoaWindow(l);
-        return m != 0L ? Optional.of(new NSObject(new Pointer(m))) : Optional.empty();
+    private static Optional<NSObject> getNsWindow(long windowId) {
+        long l = GLFWNativeCocoa.glfwGetCocoaWindow(windowId);
+        return l != 0L ? Optional.of(new NSObject(new Pointer(l))) : Optional.empty();
     }
 
-    private static boolean isInKioskMode(NSObject nSObject) {
-        return ((Long)nSObject.sendRaw("styleMask") & 16384L) == 16384L;
+    private static boolean isInKioskMode(NSObject window) {
+        return ((Long)window.sendRaw("styleMask") & 16384L) == 16384L;
     }
 
-    private static void toggleFullscreen(NSObject nSObject) {
-        nSObject.send("toggleFullScreen:");
+    private static void toggleFullscreen(NSObject window) {
+        window.send("toggleFullScreen:");
     }
 }
 

@@ -8,28 +8,28 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ClientboundBlockBreakAckPacket implements Packet<ClientGamePacketListener> {
+public record ClientboundBlockBreakAckPacket(BlockPos pos, BlockState state, ServerboundPlayerActionPacket.Action action, boolean allGood)
+    implements Packet<ClientGamePacketListener> {
     /**
      * Unused (probably related to the unused parameter in the constructor)
      */
     private static final Logger LOGGER = LogManager.getLogger();
-    private final BlockPos pos;
-    private final BlockState state;
-    private final ServerboundPlayerActionPacket.Action action;
-    private final boolean allGood;
 
     public ClientboundBlockBreakAckPacket(BlockPos pos, BlockState state, ServerboundPlayerActionPacket.Action action, boolean allGood, String reason) {
-        this.pos = pos.immutable();
-        this.state = state;
-        this.action = action;
-        this.allGood = allGood;
+        this(pos, state, action, allGood);
+    }
+
+    public ClientboundBlockBreakAckPacket {
+        pos = pos.immutable();
     }
 
     public ClientboundBlockBreakAckPacket(FriendlyByteBuf buffer) {
-        this.pos = buffer.readBlockPos();
-        this.state = Block.BLOCK_STATE_REGISTRY.byId(buffer.readVarInt());
-        this.action = buffer.readEnum(ServerboundPlayerActionPacket.Action.class);
-        this.allGood = buffer.readBoolean();
+        this(
+            buffer.readBlockPos(),
+            Block.BLOCK_STATE_REGISTRY.byId(buffer.readVarInt()),
+            buffer.readEnum(ServerboundPlayerActionPacket.Action.class),
+            buffer.readBoolean()
+        );
     }
 
     /**
@@ -48,22 +48,6 @@ public class ClientboundBlockBreakAckPacket implements Packet<ClientGamePacketLi
      */
     public void handle(ClientGamePacketListener handler) {
         handler.handleBlockBreakAck(this);
-    }
-
-    public BlockState getState() {
-        return this.state;
-    }
-
-    public BlockPos getPos() {
-        return this.pos;
-    }
-
-    public boolean allGood() {
-        return this.allGood;
-    }
-
-    public ServerboundPlayerActionPacket.Action action() {
-        return this.action;
     }
 }
 

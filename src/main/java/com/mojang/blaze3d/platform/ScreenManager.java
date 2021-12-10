@@ -16,7 +16,7 @@ public class ScreenManager {
     private final MonitorCreator monitorCreator;
 
     public ScreenManager(MonitorCreator monitorCreator) {
-        RenderSystem.assertThread(RenderSystem::isInInitPhase);
+        RenderSystem.assertInInitPhase();
         this.monitorCreator = monitorCreator;
         GLFW.glfwSetMonitorCallback(this::onMonitorChange);
         PointerBuffer pointerBuffer = GLFW.glfwGetMonitors();
@@ -29,7 +29,7 @@ public class ScreenManager {
     }
 
     private void onMonitorChange(long monitorID, int opCode) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         if (opCode == 262145) {
             this.monitors.put(monitorID, this.monitorCreator.createMonitor(monitorID));
         } else if (opCode == 262146) {
@@ -39,7 +39,7 @@ public class ScreenManager {
 
     @Nullable
     public Monitor getMonitor(long monitorID) {
-        RenderSystem.assertThread(RenderSystem::isInInitPhase);
+        RenderSystem.assertInInitPhase();
         return this.monitors.get(monitorID);
     }
 
@@ -87,7 +87,7 @@ public class ScreenManager {
     }
 
     public void shutdown() {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThread);
+        RenderSystem.assertOnRenderThread();
         GLFWMonitorCallback gLFWMonitorCallback = GLFW.glfwSetMonitorCallback(null);
         if (gLFWMonitorCallback != null) {
             gLFWMonitorCallback.free();

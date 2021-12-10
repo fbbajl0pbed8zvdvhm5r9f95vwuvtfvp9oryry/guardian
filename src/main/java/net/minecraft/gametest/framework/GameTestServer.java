@@ -6,7 +6,6 @@ import com.mojang.serialization.Lifecycle;
 import java.net.Proxy;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
@@ -98,9 +97,7 @@ public class GameTestServer extends MinecraftServer {
                     false,
                     WorldGenSettings.withOverworld(
                         dimensionTypeRegistry,
-                        DimensionType.defaultDimensions(
-                            dimensionTypeRegistry, biomeRegistry, registryHolder.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY), 0L
-                        ),
+                        DimensionType.defaultDimensions(registryHolder, 0L),
                         new FlatLevelSource(FlatLevelGeneratorSettings.getDefault(biomeRegistry))
                     )
                 ),
@@ -131,8 +128,8 @@ public class GameTestServer extends MinecraftServer {
         this.loadLevel();
         ServerLevel serverLevel = this.overworld();
         serverLevel.setDefaultSpawnPos(this.spawnPos, 0.0F);
-        serverLevel.getLevelData().setRaining(false);
-        serverLevel.getLevelData().setRaining(false);
+        int i = 20000000;
+        serverLevel.setWeatherParameters(20000000, 20000000, false, false);
         return true;
     }
 
@@ -197,7 +194,7 @@ public class GameTestServer extends MinecraftServer {
 
     private void startTests(ServerLevel serverLevel) {
         Collection<GameTestInfo> collection = GameTestRunner.runTestBatches(
-            this.testBatches, new BlockPos(0, 4, 0), Rotation.NONE, serverLevel, GameTestTicker.SINGLETON, 8
+            this.testBatches, new BlockPos(0, -60, 0), Rotation.NONE, serverLevel, GameTestTicker.SINGLETON, 8
         );
         this.testTracker = new MultipleTestTracker(collection);
         LOGGER.info("{} tests are now running!", this.testTracker.getTotalCount());
@@ -272,11 +269,6 @@ public class GameTestServer extends MinecraftServer {
     @Override
     public boolean isSingleplayerOwner(GameProfile profile) {
         return false;
-    }
-
-    @Override
-    public Optional<String> getModdedStatus() {
-        return Optional.empty();
     }
 }
 

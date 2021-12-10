@@ -89,11 +89,8 @@ public class AnimalMakeLove extends Behavior<Animal> {
         return animal.getBrain()
             .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .get()
-            .stream()
-            .filter(livingEntity -> livingEntity.getType() == this.partnerType)
-            .map(livingEntity -> (Animal)livingEntity)
-            .filter(animal::canMate)
-            .findFirst();
+            .findClosest(livingEntity -> livingEntity.getType() == this.partnerType && livingEntity instanceof Animal animal2 && animal.canMate(animal2))
+            .map(Animal.class::cast);
     }
 }
 

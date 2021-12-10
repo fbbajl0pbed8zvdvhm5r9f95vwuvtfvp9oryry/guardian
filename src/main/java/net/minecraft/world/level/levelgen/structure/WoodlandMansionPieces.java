@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -21,6 +20,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -1234,11 +1234,11 @@ public class WoodlandMansionPieces {
             super(StructurePieceType.WOODLAND_MANSION_PIECE, 0, structureManager, makeLocation(name), name, makeSettings(mirror, rotation), pos);
         }
 
-        public WoodlandMansionPiece(ServerLevel level, CompoundTag tag) {
+        public WoodlandMansionPiece(StructureManager structureManager, CompoundTag tag) {
             super(
                 StructurePieceType.WOODLAND_MANSION_PIECE,
                 tag,
-                level,
+                structureManager,
                 resourceLocation -> makeSettings(Mirror.valueOf(tag.getString("Mi")), Rotation.valueOf(tag.getString("Rot")))
             );
         }
@@ -1261,8 +1261,8 @@ public class WoodlandMansionPieces {
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putString("Rot", this.placeSettings.getRotation().name());
             tag.putString("Mi", this.placeSettings.getMirror().name());
         }

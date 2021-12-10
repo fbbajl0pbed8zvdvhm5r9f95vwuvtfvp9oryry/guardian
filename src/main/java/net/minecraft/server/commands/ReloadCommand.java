@@ -15,26 +15,29 @@ import org.apache.logging.log4j.Logger;
 public class ReloadCommand {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public static void reloadPacks(Collection<String> collection, CommandSourceStack commandSourceStack) {
-        commandSourceStack.getServer().reloadResources(collection).exceptionally(throwable -> {
+    public static void reloadPacks(Collection<String> selectedIds, CommandSourceStack commandSourceStack) {
+        commandSourceStack.getServer().reloadResources(selectedIds).exceptionally(throwable -> {
             LOGGER.warn("Failed to execute reload", throwable);
             commandSourceStack.sendFailure(new TranslatableComponent("commands.reload.failure"));
             return null;
         });
     }
 
-    private static Collection<String> discoverNewPacks(PackRepository packRepository, WorldData worldData, Collection<String> collection) {
+    /**
+     * Gets a list of IDs for the selected packs as well as all packs not disabled by the world config.
+     */
+    private static Collection<String> discoverNewPacks(PackRepository packRepository, WorldData worldData, Collection<String> selectedIds) {
         packRepository.reload();
-        Collection<String> collection2 = Lists.newArrayList(collection);
-        Collection<String> collection3 = worldData.getDataPackConfig().getDisabled();
+        Collection<String> collection = Lists.newArrayList(selectedIds);
+        Collection<String> collection2 = worldData.getDataPackConfig().getDisabled();
 
         for (String string : packRepository.getAvailableIds()) {
-            if (!collection3.contains(string) && !collection2.contains(string)) {
-                collection2.add(string);
+            if (!collection2.contains(string) && !collection.contains(string)) {
+                collection.add(string);
             }
         }
 
-        return collection2;
+        return collection;
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {

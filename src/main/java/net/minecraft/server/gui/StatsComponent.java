@@ -21,8 +21,8 @@ public class StatsComponent extends JComponent {
     private final MinecraftServer server;
     private final Timer timer;
 
-    public StatsComponent(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
+    public StatsComponent(MinecraftServer server) {
+        this.server = server;
         this.setPreferredSize(new Dimension(456, 246));
         this.setMinimumSize(new Dimension(456, 246));
         this.setMaximumSize(new Dimension(456, 246));

@@ -20,8 +20,7 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 /**
  * Modifies terrain noise to be flatter near structures such as villages.
  */
-public class Beardifier {
-    public static final Beardifier NO_BEARDS = new Beardifier();
+public class Beardifier implements NoiseChunk.NoiseFiller {
     public static final int BEARD_KERNEL_RADIUS = 12;
     private static final int BEARD_KERNEL_SIZE = 24;
     private static final float[] BEARD_KERNEL = Util.make(new float[13824], array -> {
@@ -74,31 +73,25 @@ public class Beardifier {
         this.junctionIterator = this.junctions.iterator();
     }
 
-    private Beardifier() {
-        this.junctions = new ObjectArrayList<>();
-        this.rigids = new ObjectArrayList<>();
-        this.pieceIterator = this.rigids.iterator();
-        this.junctionIterator = this.junctions.iterator();
-    }
-
-    protected double beardifyOrBury(int x, int y, int z) {
+    @Override
+    public double calculateNoise(int i, int j, int k) {
         double d = 0.0;
 
         while (this.pieceIterator.hasNext()) {
             StructurePiece structurePiece = this.pieceIterator.next();
             BoundingBox boundingBox = structurePiece.getBoundingBox();
-            int i = Math.max(0, Math.max(boundingBox.minX() - x, x - boundingBox.maxX()));
-            int j = y
+            int l = Math.max(0, Math.max(boundingBox.minX() - i, i - boundingBox.maxX()));
+            int m = j
                 - (
                     boundingBox.minY()
                         + (structurePiece instanceof PoolElementStructurePiece ? ((PoolElementStructurePiece)structurePiece).getGroundLevelDelta() : 0)
                 );
-            int k = Math.max(0, Math.max(boundingBox.minZ() - z, z - boundingBox.maxZ()));
+            int n = Math.max(0, Math.max(boundingBox.minZ() - k, k - boundingBox.maxZ()));
             NoiseEffect noiseEffect = structurePiece.getNoiseEffect();
             if (noiseEffect == NoiseEffect.BURY) {
-                d += getBuryContribution(i, j, k);
+                d += getBuryContribution(l, m, n);
             } else if (noiseEffect == NoiseEffect.BEARD) {
-                d += getBeardContribution(i, j, k) * 0.8;
+                d += getBeardContribution(l, m, n) * 0.8;
             }
         }
 
@@ -106,10 +99,10 @@ public class Beardifier {
 
         while (this.junctionIterator.hasNext()) {
             JigsawJunction jigsawJunction = this.junctionIterator.next();
-            int l = x - jigsawJunction.getSourceX();
-            int m = y - jigsawJunction.getSourceGroundY();
-            int n = z - jigsawJunction.getSourceZ();
-            d += getBeardContribution(l, m, n) * 0.4;
+            int o = i - jigsawJunction.getSourceX();
+            int p = j - jigsawJunction.getSourceGroundY();
+            int q = k - jigsawJunction.getSourceZ();
+            d += getBeardContribution(o, p, q) * 0.4;
         }
 
         this.junctionIterator.back(this.junctions.size());

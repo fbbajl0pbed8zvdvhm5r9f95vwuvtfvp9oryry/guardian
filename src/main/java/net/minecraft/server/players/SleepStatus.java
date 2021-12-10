@@ -9,17 +9,17 @@ public class SleepStatus {
     private int activePlayers;
     private int sleepingPlayers;
 
-    public boolean areEnoughSleeping(int i) {
-        return this.sleepingPlayers >= this.sleepersNeeded(i);
+    public boolean areEnoughSleeping(int requiredSleepPercentage) {
+        return this.sleepingPlayers >= this.sleepersNeeded(requiredSleepPercentage);
     }
 
-    public boolean areEnoughDeepSleeping(int i, List<ServerPlayer> list) {
-        int j = (int)list.stream().filter(Player::isSleepingLongEnough).count();
-        return j >= this.sleepersNeeded(i);
+    public boolean areEnoughDeepSleeping(int requiredSleepPercentage, List<ServerPlayer> sleepingPlayers) {
+        int i = (int)sleepingPlayers.stream().filter(Player::isSleepingLongEnough).count();
+        return i >= this.sleepersNeeded(requiredSleepPercentage);
     }
 
-    public int sleepersNeeded(int i) {
-        return Math.max(1, Mth.ceil(this.activePlayers * i / 100.0F));
+    public int sleepersNeeded(int requiredSleepPercentage) {
+        return Math.max(1, Mth.ceil(this.activePlayers * requiredSleepPercentage / 100.0F));
     }
 
     public void removeAllSleepers() {
@@ -30,13 +30,13 @@ public class SleepStatus {
         return this.sleepingPlayers;
     }
 
-    public boolean update(List<ServerPlayer> list) {
+    public boolean update(List<ServerPlayer> players) {
         int i = this.activePlayers;
         int j = this.sleepingPlayers;
         this.activePlayers = 0;
         this.sleepingPlayers = 0;
 
-        for (ServerPlayer serverPlayer : list) {
+        for (ServerPlayer serverPlayer : players) {
             if (!serverPlayer.isSpectator()) {
                 this.activePlayers++;
                 if (serverPlayer.isSleeping()) {

@@ -16,11 +16,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.User;
-import org.apache.http.Header;
 import org.apache.http.HttpResponse;
+import org.apache.http.NameValuePair;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.InputStreamEntity;
@@ -45,6 +46,7 @@ public class FileUpload {
     private final String clientVersion;
     private final UploadStatus uploadStatus;
     private final AtomicBoolean cancelled = new AtomicBoolean(false);
+    @Nullable
     private CompletableFuture<UploadResult> uploadTask;
     private final RequestConfig requestConfig = RequestConfig.custom()
         .setSocketTimeout((int)TimeUnit.MINUTES.toMillis(10L))
@@ -107,7 +109,7 @@ public class FileUpload {
         return builder.build();
     }
 
-    private void cleanup(HttpPost httpPost, CloseableHttpClient closeableHttpClient) {
+    private void cleanup(HttpPost httpPost, @Nullable CloseableHttpClient closeableHttpClient) {
         httpPost.releaseConnection();
         if (closeableHttpClient != null) {
             try {
@@ -160,7 +162,7 @@ public class FileUpload {
     }
 
     private long getRetryDelaySeconds(HttpResponse httpResponse) {
-        return Optional.ofNullable(httpResponse.getFirstHeader("Retry-After")).map(Header::getValue).map(Long::valueOf).orElse(0L);
+        return Optional.ofNullable(httpResponse.getFirstHeader("Retry-After")).map(NameValuePair::getValue).map(Long::valueOf).orElse(0L);
     }
 
     public boolean isFinished() {

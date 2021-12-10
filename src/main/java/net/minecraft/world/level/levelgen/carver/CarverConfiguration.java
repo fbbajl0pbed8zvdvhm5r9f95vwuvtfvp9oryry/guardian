@@ -15,7 +15,6 @@ public class CarverConfiguration extends ProbabilityFeatureConfiguration {
                 HeightProvider.CODEC.fieldOf("y").forGetter(carverConfiguration -> carverConfiguration.y),
                 FloatProvider.CODEC.fieldOf("yScale").forGetter(carverConfiguration -> carverConfiguration.yScale),
                 VerticalAnchor.CODEC.fieldOf("lava_level").forGetter(carverConfiguration -> carverConfiguration.lavaLevel),
-                Codec.BOOL.fieldOf("aquifers_enabled").forGetter(carverConfiguration -> carverConfiguration.aquifersEnabled),
                 CarverDebugSettings.CODEC
                     .optionalFieldOf("debug_settings", CarverDebugSettings.DEFAULT)
                     .forGetter(carverConfiguration -> carverConfiguration.debugSettings)
@@ -25,17 +24,13 @@ public class CarverConfiguration extends ProbabilityFeatureConfiguration {
     public final HeightProvider y;
     public final FloatProvider yScale;
     public final VerticalAnchor lavaLevel;
-    public final boolean aquifersEnabled;
     public final CarverDebugSettings debugSettings;
 
-    public CarverConfiguration(
-        float probability, HeightProvider y, FloatProvider yScale, VerticalAnchor lavaLevel, boolean aquifersEnabled, CarverDebugSettings debugSettings
-    ) {
+    public CarverConfiguration(float probability, HeightProvider y, FloatProvider yScale, VerticalAnchor lavaLevel, CarverDebugSettings debugSettings) {
         super(probability);
         this.y = y;
         this.yScale = yScale;
         this.lavaLevel = lavaLevel;
-        this.aquifersEnabled = aquifersEnabled;
         this.debugSettings = debugSettings;
     }
 }

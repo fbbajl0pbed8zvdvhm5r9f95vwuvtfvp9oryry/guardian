@@ -60,7 +60,7 @@ public class BlockPredicate {
 
         if (this.nbt != NbtPredicate.ANY) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity == null || !this.nbt.matches(blockEntity.save(new CompoundTag()))) {
+            if (blockEntity == null || !this.nbt.matches(blockEntity.saveWithFullMetadata())) {
                 return false;
             }
         }

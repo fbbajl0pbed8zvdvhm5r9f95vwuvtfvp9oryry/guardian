@@ -56,27 +56,26 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
-        compound.putString("name", this.getStructureName());
-        compound.putString("author", this.author);
-        compound.putString("metadata", this.metaData);
-        compound.putInt("posX", this.structurePos.getX());
-        compound.putInt("posY", this.structurePos.getY());
-        compound.putInt("posZ", this.structurePos.getZ());
-        compound.putInt("sizeX", this.structureSize.getX());
-        compound.putInt("sizeY", this.structureSize.getY());
-        compound.putInt("sizeZ", this.structureSize.getZ());
-        compound.putString("rotation", this.rotation.toString());
-        compound.putString("mirror", this.mirror.toString());
-        compound.putString("mode", this.mode.toString());
-        compound.putBoolean("ignoreEntities", this.ignoreEntities);
-        compound.putBoolean("powered", this.powered);
-        compound.putBoolean("showair", this.showAir);
-        compound.putBoolean("showboundingbox", this.showBoundingBox);
-        compound.putFloat("integrity", this.integrity);
-        compound.putLong("seed", this.seed);
-        return compound;
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putString("name", this.getStructureName());
+        tag.putString("author", this.author);
+        tag.putString("metadata", this.metaData);
+        tag.putInt("posX", this.structurePos.getX());
+        tag.putInt("posY", this.structurePos.getY());
+        tag.putInt("posZ", this.structurePos.getZ());
+        tag.putInt("sizeX", this.structureSize.getX());
+        tag.putInt("sizeY", this.structureSize.getY());
+        tag.putInt("sizeZ", this.structureSize.getZ());
+        tag.putString("rotation", this.rotation.toString());
+        tag.putString("mirror", this.mirror.toString());
+        tag.putString("mode", this.mode.toString());
+        tag.putBoolean("ignoreEntities", this.ignoreEntities);
+        tag.putBoolean("powered", this.powered);
+        tag.putBoolean("showair", this.showAir);
+        tag.putBoolean("showboundingbox", this.showBoundingBox);
+        tag.putFloat("integrity", this.integrity);
+        tag.putLong("seed", this.seed);
     }
 
     @Override
@@ -136,15 +135,13 @@ public class StructureBlockEntity extends BlockEntity {
         }
     }
 
-    @Nullable
-    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 7, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     public boolean usedBy(Player player) {

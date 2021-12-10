@@ -67,6 +67,16 @@ public class WrappedGoal extends Goal {
         }
     }
 
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return this.goal.requiresUpdateEveryTick();
+    }
+
+    @Override
+    protected int adjustedTickDelay(int i) {
+        return this.goal.adjustedTickDelay(i);
+    }
+
     /**
      * Called every tick to update a goal that is in progress.
      */

@@ -3,10 +3,10 @@ package net.minecraft.world.level.levelgen.structure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 public abstract class ScatteredFeaturePiece extends StructurePiece {
     protected final int width;
@@ -31,7 +31,7 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
     }
 
     @Override
-    protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         tag.putInt("Width", this.width);
         tag.putInt("Height", this.height);
         tag.putInt("Depth", this.depth);
@@ -63,6 +63,32 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
 
         this.heightPosition = i / j;
         this.boundingBox.move(0, this.heightPosition - this.boundingBox.minY() + height, 0);
+        return true;
+    }
+
+    protected boolean updateHeightPositionToLowestGroundHeight(LevelAccessor levelAccessor, int i) {
+        if (this.heightPosition >= 0) {
+            return true;
+        }
+
+        int j = levelAccessor.getMaxBuildHeight();
+        boolean bl = false;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+        for (int k = this.boundingBox.minZ(); k <= this.boundingBox.maxZ(); k++) {
+            for (int l = this.boundingBox.minX(); l <= this.boundingBox.maxX(); l++) {
+                mutableBlockPos.set(l, 0, k);
+                j = Math.min(j, levelAccessor.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY());
+                bl = true;
+            }
+        }
+
+        if (!bl) {
+            return false;
+        }
+
+        this.heightPosition = j;
+        this.boundingBox.move(0, this.heightPosition - this.boundingBox.minY() + i, 0);
         return true;
     }
 }

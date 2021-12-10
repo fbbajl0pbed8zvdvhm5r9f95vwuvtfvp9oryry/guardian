@@ -1,10 +1,11 @@
 package net.minecraft.world.level;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList.Builder;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
@@ -59,22 +60,24 @@ public interface EntityGetter {
         return this.getEntitiesOfClass(entityClass, area, EntitySelector.NO_SPECTATORS);
     }
 
-    default Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB area, Predicate<Entity> filter) {
-        if (area.getSize() < 1.0E-7) {
-            return Stream.empty();
+    default List<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB collisionBox) {
+        if (collisionBox.getSize() < 1.0E-7) {
+            return List.of();
         }
 
-        AABB aABB = area.inflate(1.0E-7);
-        return this.getEntities(
-                entity,
-                aABB,
-                filter.and(
-                    entity2 -> entity2.getBoundingBox().intersects(aABB) && (entity == null ? entity2.canBeCollidedWith() : entity.canCollideWith(entity2))
-                )
-            )
-            .stream()
-            .map(Entity::getBoundingBox)
-            .map(Shapes::create);
+        Predicate<Entity> predicate = entity == null ? EntitySelector.CAN_BE_COLLIDED_WITH : EntitySelector.NO_SPECTATORS.and(entity::canCollideWith);
+        List<Entity> list = this.getEntities(entity, collisionBox.inflate(1.0E-7), predicate);
+        if (list.isEmpty()) {
+            return List.of();
+        }
+
+        Builder<VoxelShape> builder = ImmutableList.builderWithExpectedSize(list.size());
+
+        for (Entity entity2 : list) {
+            builder.add(Shapes.create(entity2.getBoundingBox()));
+        }
+
+        return builder.build();
     }
 
     @Nullable

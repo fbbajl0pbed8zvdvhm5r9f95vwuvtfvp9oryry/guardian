@@ -41,6 +41,11 @@ public class RandomLookAroundGoal extends Goal {
         this.lookTime = 20 + this.mob.getRandom().nextInt(20);
     }
 
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     /**
      * Keep ticking a continuous task that has already been started
      */

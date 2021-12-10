@@ -58,6 +58,14 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         return state.cycle(AGE);
     }
 
+    public BlockState getMaxAgeState(BlockState blockState) {
+        return blockState.setValue(AGE, 25);
+    }
+
+    public boolean isMaxAge(BlockState blockState) {
+        return blockState.getValue(AGE) == 25;
+    }
+
     protected BlockState updateBodyAfterConvertedFromHead(BlockState blockState, BlockState blockState2) {
         return blockState2;
     }
@@ -70,12 +78,12 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (facing == this.growthDirection.getOpposite() && !state.canSurvive(level, currentPos)) {
-            level.getBlockTicks().scheduleTick(currentPos, this, 1);
+            level.scheduleTick(currentPos, this, 1);
         }
 
         if (facing != this.growthDirection || !facingState.is(this) && !facingState.is(this.getBodyBlock())) {
             if (this.scheduleFluidTicks) {
-                level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+                level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
             }
 
             return super.updateShape(state, facing, facingState, level, currentPos, facingPos);

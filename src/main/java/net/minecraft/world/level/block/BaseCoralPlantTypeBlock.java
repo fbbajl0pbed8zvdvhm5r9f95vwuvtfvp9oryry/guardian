@@ -29,7 +29,7 @@ public class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedB
 
     protected void tryScheduleDieTick(BlockState state, LevelAccessor level, BlockPos pos) {
         if (!scanForWater(state, level, pos)) {
-            level.getBlockTicks().scheduleTick(pos, this, 60 + level.getRandom().nextInt(40));
+            level.scheduleTick(pos, this, 60 + level.getRandom().nextInt(40));
         }
     }
 
@@ -67,7 +67,7 @@ public class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedB
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         if (state.getValue(WATERLOGGED)) {
-            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         return facing == Direction.DOWN && !this.canSurvive(state, level, currentPos)

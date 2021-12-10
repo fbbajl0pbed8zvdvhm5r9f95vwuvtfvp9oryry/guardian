@@ -164,7 +164,7 @@ public class TripWireBlock extends Block {
         }
 
         if (bl2) {
-            level.getBlockTicks().scheduleTick(new BlockPos(pos), this, 10);
+            level.scheduleTick(new BlockPos(pos), this, 10);
         }
     }
 

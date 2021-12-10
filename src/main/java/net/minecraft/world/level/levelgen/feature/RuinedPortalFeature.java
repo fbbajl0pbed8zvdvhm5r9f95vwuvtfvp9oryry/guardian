@@ -5,15 +5,15 @@ import com.mojang.serialization.Codec;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
@@ -22,15 +22,17 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.RuinedPortalConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.RuinedPortalPiece;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGenerator;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGeneratorSupplier;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfiguration> {
-    static final String[] STRUCTURE_LOCATION_PORTALS = new String[]{
+    private static final String[] STRUCTURE_LOCATION_PORTALS = new String[]{
         "ruined_portal/portal_1",
         "ruined_portal/portal_2",
         "ruined_portal/portal_3",
@@ -42,7 +44,7 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
         "ruined_portal/portal_9",
         "ruined_portal/portal_10"
     };
-    static final String[] STRUCTURE_LOCATION_GIANT_PORTALS = new String[]{
+    private static final String[] STRUCTURE_LOCATION_GIANT_PORTALS = new String[]{
         "ruined_portal/giant_portal_1", "ruined_portal/giant_portal_2", "ruined_portal/giant_portal_3"
     };
     private static final float PROBABILITY_OF_GIANT_PORTAL = 0.05F;
@@ -51,22 +53,113 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
     private static final float UNDERWATER_MOSSINESS = 0.8F;
     private static final float JUNGLE_MOSSINESS = 0.8F;
     private static final float SWAMP_MOSSINESS = 0.5F;
-    private static final int MIN_Y = 15;
+    private static final int MIN_Y_INDEX = 15;
 
     public RuinedPortalFeature(Codec<RuinedPortalConfiguration> codec) {
-        super(codec);
+        super(codec, RuinedPortalFeature::pieceGeneratorSupplier);
     }
 
-    @Override
-    public StructureFeature.StructureStartFactory<RuinedPortalConfiguration> getStartFactory() {
-        return RuinedPortalFeature.FeatureStart::new;
+    private static Optional<PieceGenerator<RuinedPortalConfiguration>> pieceGeneratorSupplier(PieceGeneratorSupplier.Context<RuinedPortalConfiguration> context) {
+        RuinedPortalPiece.Properties properties = new RuinedPortalPiece.Properties();
+        RuinedPortalConfiguration ruinedPortalConfiguration = context.config();
+        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
+        worldgenRandom.setLargeFeatureSeed(context.seed(), context.chunkPos().x, context.chunkPos().z);
+        RuinedPortalPiece.VerticalPlacement verticalPlacement;
+        if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.DESERT) {
+            verticalPlacement = RuinedPortalPiece.VerticalPlacement.PARTLY_BURIED;
+            properties.airPocket = false;
+            properties.mossiness = 0.0F;
+        } else if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.JUNGLE) {
+            verticalPlacement = RuinedPortalPiece.VerticalPlacement.ON_LAND_SURFACE;
+            properties.airPocket = worldgenRandom.nextFloat() < 0.5F;
+            properties.mossiness = 0.8F;
+            properties.overgrown = true;
+            properties.vines = true;
+        } else if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.SWAMP) {
+            verticalPlacement = RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR;
+            properties.airPocket = false;
+            properties.mossiness = 0.5F;
+            properties.vines = true;
+        } else if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.MOUNTAIN) {
+            boolean bl = worldgenRandom.nextFloat() < 0.5F;
+            verticalPlacement = bl ? RuinedPortalPiece.VerticalPlacement.IN_MOUNTAIN : RuinedPortalPiece.VerticalPlacement.ON_LAND_SURFACE;
+            properties.airPocket = bl || worldgenRandom.nextFloat() < 0.5F;
+        } else if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.OCEAN) {
+            verticalPlacement = RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR;
+            properties.airPocket = false;
+            properties.mossiness = 0.8F;
+        } else if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.NETHER) {
+            verticalPlacement = RuinedPortalPiece.VerticalPlacement.IN_NETHER;
+            properties.airPocket = worldgenRandom.nextFloat() < 0.5F;
+            properties.mossiness = 0.0F;
+            properties.replaceWithBlackstone = true;
+        } else {
+            boolean bl2 = worldgenRandom.nextFloat() < 0.5F;
+            verticalPlacement = bl2 ? RuinedPortalPiece.VerticalPlacement.UNDERGROUND : RuinedPortalPiece.VerticalPlacement.ON_LAND_SURFACE;
+            properties.airPocket = bl2 || worldgenRandom.nextFloat() < 0.5F;
+        }
+
+        ResourceLocation resourceLocation;
+        if (worldgenRandom.nextFloat() < 0.05F) {
+            resourceLocation = new ResourceLocation(STRUCTURE_LOCATION_GIANT_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_GIANT_PORTALS.length)]);
+        } else {
+            resourceLocation = new ResourceLocation(STRUCTURE_LOCATION_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_PORTALS.length)]);
+        }
+
+        StructureTemplate structureTemplate = context.structureManager().getOrCreate(resourceLocation);
+        Rotation rotation = Util.getRandom(Rotation.values(), worldgenRandom);
+        Mirror mirror = worldgenRandom.nextFloat() < 0.5F ? Mirror.NONE : Mirror.FRONT_BACK;
+        BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
+        BlockPos blockPos2 = context.chunkPos().getWorldPosition();
+        BoundingBox boundingBox = structureTemplate.getBoundingBox(blockPos2, rotation, blockPos, mirror);
+        BlockPos blockPos3 = boundingBox.getCenter();
+        int i = context.chunkGenerator()
+                .getBaseHeight(blockPos3.getX(), blockPos3.getZ(), RuinedPortalPiece.getHeightMapType(verticalPlacement), context.heightAccessor())
+            - 1;
+        int j = findSuitableY(
+            worldgenRandom, context.chunkGenerator(), verticalPlacement, properties.airPocket, i, boundingBox.getYSpan(), boundingBox, context.heightAccessor()
+        );
+        BlockPos blockPos4 = new BlockPos(blockPos2.getX(), j, blockPos2.getZ());
+        return !context.validBiome()
+                .test(
+                    context.chunkGenerator()
+                        .getNoiseBiome(QuartPos.fromBlock(blockPos4.getX()), QuartPos.fromBlock(blockPos4.getY()), QuartPos.fromBlock(blockPos4.getZ()))
+                )
+            ? Optional.empty()
+            : Optional.of(
+                (structurePiecesBuilder, context2) -> {
+                    if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.MOUNTAIN
+                        || ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.OCEAN
+                        || ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.STANDARD) {
+                        properties.cold = isCold(
+                            blockPos4,
+                            context.chunkGenerator()
+                                .getNoiseBiome(QuartPos.fromBlock(blockPos4.getX()), QuartPos.fromBlock(blockPos4.getY()), QuartPos.fromBlock(blockPos4.getZ()))
+                        );
+                    }
+
+                    structurePiecesBuilder.addPiece(
+                        new RuinedPortalPiece(
+                            context2.structureManager(),
+                            blockPos4,
+                            verticalPlacement,
+                            properties,
+                            resourceLocation,
+                            structureTemplate,
+                            rotation,
+                            mirror,
+                            blockPos
+                        )
+                    );
+                }
+            );
     }
 
-    static boolean isCold(BlockPos pos, Biome biome) {
-        return biome.getTemperature(pos) < 0.15F;
+    private static boolean isCold(BlockPos pos, Biome biome) {
+        return biome.coldEnoughToSnow(pos);
     }
 
-    static int findSuitableY(
+    private static int findSuitableY(
         Random random,
         ChunkGenerator chunkGenerator,
         RuinedPortalPiece.VerticalPlacement verticalPlacement,
@@ -76,25 +169,26 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
         BoundingBox boundingBox,
         LevelHeightAccessor level
     ) {
-        int i;
+        int i = level.getMinBuildHeight() + 15;
+        int j;
         if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER) {
             if (airPocket) {
-                i = Mth.randomBetweenInclusive(random, 32, 100);
+                j = Mth.randomBetweenInclusive(random, 32, 100);
             } else if (random.nextFloat() < 0.5F) {
-                i = Mth.randomBetweenInclusive(random, 27, 29);
+                j = Mth.randomBetweenInclusive(random, 27, 29);
             } else {
-                i = Mth.randomBetweenInclusive(random, 29, 100);
+                j = Mth.randomBetweenInclusive(random, 29, 100);
             }
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_MOUNTAIN) {
-            int l = baseHeight - ySpan;
-            i = getRandomWithinInterval(random, 70, l);
+            int m = baseHeight - ySpan;
+            j = getRandomWithinInterval(random, 70, m);
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.UNDERGROUND) {
-            int n = baseHeight - ySpan;
-            i = getRandomWithinInterval(random, 15, n);
+            int o = baseHeight - ySpan;
+            j = getRandomWithinInterval(random, i, o);
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.PARTLY_BURIED) {
-            i = baseHeight - ySpan + Mth.randomBetweenInclusive(random, 2, 8);
+            j = baseHeight - ySpan + Mth.randomBetweenInclusive(random, 2, 8);
         } else {
-            i = baseHeight;
+            j = baseHeight;
         }
 
         List<BlockPos> list = ImmutableList.of(
@@ -109,115 +203,24 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
         Heightmap.Types types = verticalPlacement == RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR
             ? Heightmap.Types.OCEAN_FLOOR_WG
             : Heightmap.Types.WORLD_SURFACE_WG;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        int r;
-        for (r = i; r > 15; r--) {
-            int s = 0;
-            mutableBlockPos.set(0, r, 0);
+        int s;
+        for (s = j; s > i; s--) {
+            int t = 0;
 
             for (NoiseColumn noiseColumn : list2) {
-                BlockState blockState = noiseColumn.getBlockState(mutableBlockPos);
-                if (types.isOpaque().test(blockState) && ++s == 3) {
-                    return r;
+                BlockState blockState = noiseColumn.getBlock(s);
+                if (types.isOpaque().test(blockState) && ++t == 3) {
+                    return s;
                 }
             }
         }
 
-        return r;
+        return s;
     }
 
     private static int getRandomWithinInterval(Random random, int min, int max) {
         return min < max ? Mth.randomBetweenInclusive(random, min, max) : max;
-    }
-
-    public static class FeatureStart extends StructureStart<RuinedPortalConfiguration> {
-        protected FeatureStart(StructureFeature<RuinedPortalConfiguration> structureFeature, ChunkPos chunkPos, int i, long l) {
-            super(structureFeature, chunkPos, i, l);
-        }
-
-        public void generatePieces(
-            RegistryAccess registryAccess,
-            ChunkGenerator chunkGenerator,
-            StructureManager structureManager,
-            ChunkPos chunkPos,
-            Biome biome,
-            RuinedPortalConfiguration ruinedPortalConfiguration,
-            LevelHeightAccessor levelHeightAccessor
-        ) {
-            RuinedPortalPiece.Properties properties = new RuinedPortalPiece.Properties();
-            RuinedPortalPiece.VerticalPlacement verticalPlacement;
-            if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.DESERT) {
-                verticalPlacement = RuinedPortalPiece.VerticalPlacement.PARTLY_BURIED;
-                properties.airPocket = false;
-                properties.mossiness = 0.0F;
-            } else if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.JUNGLE) {
-                verticalPlacement = RuinedPortalPiece.VerticalPlacement.ON_LAND_SURFACE;
-                properties.airPocket = this.random.nextFloat() < 0.5F;
-                properties.mossiness = 0.8F;
-                properties.overgrown = true;
-                properties.vines = true;
-            } else if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.SWAMP) {
-                verticalPlacement = RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR;
-                properties.airPocket = false;
-                properties.mossiness = 0.5F;
-                properties.vines = true;
-            } else if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.MOUNTAIN) {
-                boolean bl = this.random.nextFloat() < 0.5F;
-                verticalPlacement = bl ? RuinedPortalPiece.VerticalPlacement.IN_MOUNTAIN : RuinedPortalPiece.VerticalPlacement.ON_LAND_SURFACE;
-                properties.airPocket = bl || this.random.nextFloat() < 0.5F;
-            } else if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.OCEAN) {
-                verticalPlacement = RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR;
-                properties.airPocket = false;
-                properties.mossiness = 0.8F;
-            } else if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.NETHER) {
-                verticalPlacement = RuinedPortalPiece.VerticalPlacement.IN_NETHER;
-                properties.airPocket = this.random.nextFloat() < 0.5F;
-                properties.mossiness = 0.0F;
-                properties.replaceWithBlackstone = true;
-            } else {
-                boolean bl2 = this.random.nextFloat() < 0.5F;
-                verticalPlacement = bl2 ? RuinedPortalPiece.VerticalPlacement.UNDERGROUND : RuinedPortalPiece.VerticalPlacement.ON_LAND_SURFACE;
-                properties.airPocket = bl2 || this.random.nextFloat() < 0.5F;
-            }
-
-            ResourceLocation resourceLocation;
-            if (this.random.nextFloat() < 0.05F) {
-                resourceLocation = new ResourceLocation(
-                    RuinedPortalFeature.STRUCTURE_LOCATION_GIANT_PORTALS[this.random.nextInt(RuinedPortalFeature.STRUCTURE_LOCATION_GIANT_PORTALS.length)]
-                );
-            } else {
-                resourceLocation = new ResourceLocation(
-                    RuinedPortalFeature.STRUCTURE_LOCATION_PORTALS[this.random.nextInt(RuinedPortalFeature.STRUCTURE_LOCATION_PORTALS.length)]
-                );
-            }
-
-            StructureTemplate structureTemplate = structureManager.getOrCreate(resourceLocation);
-            Rotation rotation = Util.getRandom(Rotation.values(), this.random);
-            Mirror mirror = this.random.nextFloat() < 0.5F ? Mirror.NONE : Mirror.FRONT_BACK;
-            BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
-            BlockPos blockPos2 = chunkPos.getWorldPosition();
-            BoundingBox boundingBox = structureTemplate.getBoundingBox(blockPos2, rotation, blockPos, mirror);
-            BlockPos blockPos3 = boundingBox.getCenter();
-            int i = blockPos3.getX();
-            int j = blockPos3.getZ();
-            int k = chunkGenerator.getBaseHeight(i, j, RuinedPortalPiece.getHeightMapType(verticalPlacement), levelHeightAccessor) - 1;
-            int l = RuinedPortalFeature.findSuitableY(
-                this.random, chunkGenerator, verticalPlacement, properties.airPocket, k, boundingBox.getYSpan(), boundingBox, levelHeightAccessor
-            );
-            BlockPos blockPos4 = new BlockPos(blockPos2.getX(), l, blockPos2.getZ());
-            if (ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.MOUNTAIN
-                || ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.OCEAN
-                || ruinedPortalConfiguration.portalType == RuinedPortalFeature.Type.STANDARD) {
-                properties.cold = RuinedPortalFeature.isCold(blockPos4, biome);
-            }
-
-            this.addPiece(
-                new RuinedPortalPiece(
-                    structureManager, blockPos4, verticalPlacement, properties, resourceLocation, structureTemplate, rotation, mirror, blockPos
-                )
-            );
-        }
     }
 
     public enum Type implements StringRepresentable {

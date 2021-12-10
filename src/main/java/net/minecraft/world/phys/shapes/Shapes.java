@@ -6,17 +6,10 @@ import com.google.common.math.IntMath;
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.Arrays;
-import java.util.Iterator;
 import java.util.Objects;
-import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.AxisCycle;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 public final class Shapes {
@@ -223,103 +216,16 @@ public final class Shapes {
         );
     }
 
-    public static double collide(Direction.Axis movementAxis, AABB collisionBox, Stream<VoxelShape> possibleHits, double desiredOffset) {
-        Iterator<VoxelShape> iterator = possibleHits.iterator();
-
-        while (iterator.hasNext()) {
+    public static double collide(Direction.Axis movementAxis, AABB collissionBox, Iterable<VoxelShape> possibleHits, double desiredOffset) {
+        for (VoxelShape voxelShape : possibleHits) {
             if (Math.abs(desiredOffset) < 1.0E-7) {
                 return 0.0;
             }
 
-            desiredOffset = iterator.next().collide(movementAxis, collisionBox, desiredOffset);
+            desiredOffset = voxelShape.collide(movementAxis, collissionBox, desiredOffset);
         }
 
         return desiredOffset;
-    }
-
-    public static double collide(
-        Direction.Axis movementAxis,
-        AABB collisionBox,
-        LevelReader levelReader,
-        double desiredOffset,
-        CollisionContext selectionContext,
-        Stream<VoxelShape> possibleHits
-    ) {
-        return collide(collisionBox, levelReader, desiredOffset, selectionContext, AxisCycle.between(movementAxis, Direction.Axis.Z), possibleHits);
-    }
-
-    private static double collide(
-        AABB collisionBox,
-        LevelReader levelReader,
-        double desiredOffset,
-        CollisionContext selectionContext,
-        AxisCycle rotationAxis,
-        Stream<VoxelShape> possibleHits
-    ) {
-        if (collisionBox.getXsize() < 1.0E-6 || collisionBox.getYsize() < 1.0E-6 || collisionBox.getZsize() < 1.0E-6) {
-            return desiredOffset;
-        }
-
-        if (Math.abs(desiredOffset) < 1.0E-7) {
-            return 0.0;
-        }
-
-        AxisCycle axisCycle = rotationAxis.inverse();
-        Direction.Axis axis = axisCycle.cycle(Direction.Axis.X);
-        Direction.Axis axis2 = axisCycle.cycle(Direction.Axis.Y);
-        Direction.Axis axis3 = axisCycle.cycle(Direction.Axis.Z);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int i = Mth.floor(collisionBox.min(axis) - 1.0E-7) - 1;
-        int j = Mth.floor(collisionBox.max(axis) + 1.0E-7) + 1;
-        int k = Mth.floor(collisionBox.min(axis2) - 1.0E-7) - 1;
-        int l = Mth.floor(collisionBox.max(axis2) + 1.0E-7) + 1;
-        double d = collisionBox.min(axis3) - 1.0E-7;
-        double e = collisionBox.max(axis3) + 1.0E-7;
-        boolean bl = desiredOffset > 0.0;
-        int m = bl ? Mth.floor(collisionBox.max(axis3) - 1.0E-7) - 1 : Mth.floor(collisionBox.min(axis3) + 1.0E-7) + 1;
-        int n = lastC(desiredOffset, d, e);
-        int o = bl ? 1 : -1;
-
-        for (int p = m; bl ? p <= n : p >= n; p += o) {
-            for (int q = i; q <= j; q++) {
-                for (int r = k; r <= l; r++) {
-                    int s = 0;
-                    if (q == i || q == j) {
-                        s++;
-                    }
-
-                    if (r == k || r == l) {
-                        s++;
-                    }
-
-                    if (p == m || p == n) {
-                        s++;
-                    }
-
-                    if (s < 3) {
-                        mutableBlockPos.set(axisCycle, q, r, p);
-                        BlockState blockState = levelReader.getBlockState(mutableBlockPos);
-                        if ((s != 1 || blockState.hasLargeCollisionShape()) && (s != 2 || blockState.is(Blocks.MOVING_PISTON))) {
-                            desiredOffset = blockState.getCollisionShape(levelReader, mutableBlockPos, selectionContext)
-                                .collide(axis3, collisionBox.move(-mutableBlockPos.getX(), -mutableBlockPos.getY(), -mutableBlockPos.getZ()), desiredOffset);
-                            if (Math.abs(desiredOffset) < 1.0E-7) {
-                                return 0.0;
-                            }
-
-                            n = lastC(desiredOffset, d, e);
-                        }
-                    }
-                }
-            }
-        }
-
-        double[] ds = new double[]{desiredOffset};
-        possibleHits.forEach(shape -> ds[0] = shape.collide(axis3, collisionBox, ds[0]));
-        return ds[0];
-    }
-
-    private static int lastC(double desiredOffset, double min, double max) {
-        return desiredOffset > 0.0 ? Mth.floor(max + desiredOffset) + 1 : Mth.floor(min + desiredOffset) - 1;
     }
 
     public static boolean blockOccudes(VoxelShape shape, VoxelShape adjacentShape, Direction side) {

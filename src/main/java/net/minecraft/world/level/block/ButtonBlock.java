@@ -109,7 +109,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     public void press(BlockState state, Level level, BlockPos pos) {
         level.setBlock(pos, state.setValue(POWERED, true), 3);
         this.updateNeighbours(state, level, pos);
-        level.getBlockTicks().scheduleTick(pos, this, this.getPressDuration());
+        level.scheduleTick(pos, this, this.getPressDuration());
     }
 
     protected void playSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean hitByArrow) {
@@ -187,7 +187,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
         }
 
         if (bl) {
-            level.getBlockTicks().scheduleTick(new BlockPos(pos), this, this.getPressDuration());
+            level.scheduleTick(new BlockPos(pos), this, this.getPressDuration());
         }
     }
 

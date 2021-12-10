@@ -31,14 +31,14 @@ public class TrapezoidFloat extends FloatProvider {
     private final float max;
     private final float plateau;
 
-    public static TrapezoidFloat of(float f, float g, float h) {
-        return new TrapezoidFloat(f, g, h);
+    public static TrapezoidFloat of(float min, float max, float plateau) {
+        return new TrapezoidFloat(min, max, plateau);
     }
 
-    private TrapezoidFloat(float f, float g, float h) {
-        this.min = f;
-        this.max = g;
-        this.plateau = h;
+    private TrapezoidFloat(float min, float max, float plateau) {
+        this.min = min;
+        this.max = max;
+        this.plateau = plateau;
     }
 
     @Override

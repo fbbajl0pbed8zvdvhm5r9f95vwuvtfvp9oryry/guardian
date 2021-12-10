@@ -3,14 +3,15 @@ package net.minecraft.world.level.block;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.data.worldgen.placement.VegetationPlacements;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.AbstractFlowerFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableBlock {
     public GrassBlock(BlockBehaviour.Properties properties) {
@@ -35,14 +36,14 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
         BlockPos blockPos = pos.above();
         BlockState blockState = Blocks.GRASS.defaultBlockState();
 
-        label48:
+        label46:
         for (int i = 0; i < 128; i++) {
             BlockPos blockPos2 = blockPos;
 
             for (int j = 0; j < i / 16; j++) {
                 blockPos2 = blockPos2.offset(rand.nextInt(3) - 1, (rand.nextInt(3) - 1) * rand.nextInt(3) / 2, rand.nextInt(3) - 1);
                 if (!level.getBlockState(blockPos2.below()).is(this) || level.getBlockState(blockPos2).isCollisionShapeFullBlock(level, blockPos2)) {
-                    continue label48;
+                    continue label46;
                 }
             }
 
@@ -52,28 +53,21 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
             }
 
             if (blockState2.isAir()) {
-                BlockState blockState3;
+                PlacedFeature placedFeature;
                 if (rand.nextInt(8) == 0) {
                     List<ConfiguredFeature<?, ?>> list = level.getBiome(blockPos2).getGenerationSettings().getFlowerFeatures();
                     if (list.isEmpty()) {
                         continue;
                     }
 
-                    blockState3 = getBlockState(rand, blockPos2, list.get(0));
+                    placedFeature = ((RandomPatchConfiguration)list.get(0).config()).feature().get();
                 } else {
-                    blockState3 = blockState;
+                    placedFeature = VegetationPlacements.GRASS_BONEMEAL;
                 }
 
-                if (blockState3.canSurvive(level, blockPos2)) {
-                    level.setBlock(blockPos2, blockState3, 3);
-                }
+                placedFeature.place(level, level.getChunkSource().getGenerator(), rand, blockPos2);
             }
         }
-    }
-
-    private static <U extends FeatureConfiguration> BlockState getBlockState(Random random, BlockPos pos, ConfiguredFeature<U, ?> flowerFeature) {
-        AbstractFlowerFeature<U> abstractFlowerFeature = (AbstractFlowerFeature<U>)flowerFeature.feature;
-        return abstractFlowerFeature.getRandomFlower(random, pos, flowerFeature.config());
     }
 }
 

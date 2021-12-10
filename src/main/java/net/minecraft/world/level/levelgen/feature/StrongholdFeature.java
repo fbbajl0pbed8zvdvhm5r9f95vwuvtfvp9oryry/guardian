@@ -2,81 +2,44 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.List;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.level.levelgen.structure.NoiseAffectingStructureStart;
+import net.minecraft.world.level.levelgen.structure.NoiseAffectingStructureFeature;
 import net.minecraft.world.level.levelgen.structure.StrongholdPieces;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGenerator;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGeneratorSupplier;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
-public class StrongholdFeature extends StructureFeature<NoneFeatureConfiguration> {
+public class StrongholdFeature extends NoiseAffectingStructureFeature<NoneFeatureConfiguration> {
     public StrongholdFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
+        super(codec, PieceGeneratorSupplier.simple(StrongholdFeature::checkLocation, StrongholdFeature::generatePieces));
     }
 
-    @Override
-    public StructureFeature.StructureStartFactory<NoneFeatureConfiguration> getStartFactory() {
-        return StrongholdFeature.StrongholdStart::new;
+    private static boolean checkLocation(PieceGeneratorSupplier.Context<NoneFeatureConfiguration> context) {
+        return context.chunkGenerator().hasStronghold(context.chunkPos());
     }
 
-    protected boolean isFeatureChunk(
-        ChunkGenerator chunkGenerator,
-        BiomeSource biomeSource,
-        long l,
-        WorldgenRandom worldgenRandom,
-        ChunkPos chunkPos,
-        Biome biome,
-        ChunkPos chunkPos2,
-        NoneFeatureConfiguration noneFeatureConfiguration,
-        LevelHeightAccessor levelHeightAccessor
-    ) {
-        return chunkGenerator.hasStronghold(chunkPos);
-    }
+    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, PieceGenerator.Context<NoneFeatureConfiguration> context) {
+        int i = 0;
 
-    public static class StrongholdStart extends NoiseAffectingStructureStart<NoneFeatureConfiguration> {
-        private final long seed;
+        StrongholdPieces.StartPiece startPiece;
+        do {
+            structurePiecesBuilder.clear();
+            context.random().setLargeFeatureSeed(context.seed() + i++, context.chunkPos().x, context.chunkPos().z);
+            StrongholdPieces.resetPieces();
+            startPiece = new StrongholdPieces.StartPiece(context.random(), context.chunkPos().getBlockX(2), context.chunkPos().getBlockZ(2));
+            structurePiecesBuilder.addPiece(startPiece);
+            startPiece.addChildren(startPiece, structurePiecesBuilder, context.random());
+            List<StructurePiece> list = startPiece.pendingChildren;
 
-        public StrongholdStart(StructureFeature<NoneFeatureConfiguration> structureFeature, ChunkPos chunkPos, int i, long l) {
-            super(structureFeature, chunkPos, i, l);
-            this.seed = l;
-        }
+            while (!list.isEmpty()) {
+                int j = context.random().nextInt(list.size());
+                StructurePiece structurePiece = list.remove(j);
+                structurePiece.addChildren(startPiece, structurePiecesBuilder, context.random());
+            }
 
-        public void generatePieces(
-            RegistryAccess registryAccess,
-            ChunkGenerator chunkGenerator,
-            StructureManager structureManager,
-            ChunkPos chunkPos,
-            Biome biome,
-            NoneFeatureConfiguration noneFeatureConfiguration,
-            LevelHeightAccessor levelHeightAccessor
-        ) {
-            int i = 0;
-
-            StrongholdPieces.StartPiece startPiece;
-            do {
-                this.clearPieces();
-                this.random.setLargeFeatureSeed(this.seed + i++, chunkPos.x, chunkPos.z);
-                StrongholdPieces.resetPieces();
-                startPiece = new StrongholdPieces.StartPiece(this.random, chunkPos.getBlockX(2), chunkPos.getBlockZ(2));
-                this.addPiece(startPiece);
-                startPiece.addChildren(startPiece, this, this.random);
-                List<StructurePiece> list = startPiece.pendingChildren;
-
-                while (!list.isEmpty()) {
-                    int j = this.random.nextInt(list.size());
-                    StructurePiece structurePiece = list.remove(j);
-                    structurePiece.addChildren(startPiece, this, this.random);
-                }
-
-                this.moveBelowSeaLevel(chunkGenerator.getSeaLevel(), chunkGenerator.getMinY(), this.random, 10);
-            } while (this.hasNoPieces() || startPiece.portalRoomPiece == null);
-        }
+            structurePiecesBuilder.moveBelowSeaLevel(context.chunkGenerator().getSeaLevel(), context.chunkGenerator().getMinY(), context.random(), 10);
+        } while (structurePiecesBuilder.isEmpty() || startPiece.portalRoomPiece == null);
     }
 }
 

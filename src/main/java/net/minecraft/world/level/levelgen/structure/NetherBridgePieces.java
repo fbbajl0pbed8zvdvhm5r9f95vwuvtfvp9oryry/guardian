@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
@@ -20,12 +19,14 @@ import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class NetherBridgePieces {
     private static final int MAX_DEPTH = 30;
     private static final int LOWEST_Y_POSITION = 10;
+    public static final int MAGIC_START_Y = 64;
     static final NetherBridgePieces.PieceWeight[] BRIDGE_PIECE_WEIGHTS = new NetherBridgePieces.PieceWeight[]{
         new NetherBridgePieces.PieceWeight(NetherBridgePieces.BridgeStraight.class, 30, 0, true),
         new NetherBridgePieces.PieceWeight(NetherBridgePieces.BridgeCrossing.class, 10, 4),
@@ -99,7 +100,7 @@ public class NetherBridgePieces {
             super(structurePieceType, compoundTag);
         }
 
-        public BridgeCrossing(ServerLevel level, CompoundTag tag) {
+        public BridgeCrossing(CompoundTag tag) {
             this(StructurePieceType.NETHER_FORTRESS_BRIDGE_CROSSING, tag);
         }
 
@@ -118,10 +119,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -162,8 +163,6 @@ public class NetherBridgePieces {
                     this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), 18 - k, -1, l, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -179,7 +178,7 @@ public class NetherBridgePieces {
             this.selfSeed = random.nextInt();
         }
 
-        public BridgeEndFiller(ServerLevel level, CompoundTag tag) {
+        public BridgeEndFiller(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_BRIDGE_END_FILLER, tag);
             this.selfSeed = tag.getInt("Seed");
         }
@@ -194,16 +193,16 @@ public class NetherBridgePieces {
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putInt("Seed", this.selfSeed);
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -234,8 +233,6 @@ public class NetherBridgePieces {
                     this.generateBox(level, box, p, q, 0, p, q, r, Blocks.NETHER_BRICKS.defaultBlockState(), Blocks.NETHER_BRICKS.defaultBlockState(), false);
                 }
             }
-
-            return true;
         }
     }
 
@@ -249,7 +246,7 @@ public class NetherBridgePieces {
             this.setOrientation(orientation);
         }
 
-        public BridgeStraight(ServerLevel level, CompoundTag tag) {
+        public BridgeStraight(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_BRIDGE_STRAIGHT, tag);
         }
 
@@ -268,10 +265,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -304,7 +301,6 @@ public class NetherBridgePieces {
             this.generateBox(level, box, 4, 3, 4, 4, 4, 4, blockState3, blockState3, false);
             this.generateBox(level, box, 4, 3, 14, 4, 4, 14, blockState3, blockState3, false);
             this.generateBox(level, box, 4, 1, 17, 4, 4, 17, blockState3, blockState3, false);
-            return true;
         }
     }
 
@@ -318,7 +314,7 @@ public class NetherBridgePieces {
             this.setOrientation(orientation);
         }
 
-        public CastleCorridorStairsPiece(ServerLevel level, CompoundTag tag) {
+        public CastleCorridorStairsPiece(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_STAIRS, tag);
         }
 
@@ -337,10 +333,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -377,8 +373,6 @@ public class NetherBridgePieces {
                     this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), m, -1, l, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -392,7 +386,7 @@ public class NetherBridgePieces {
             this.setOrientation(orientation);
         }
 
-        public CastleCorridorTBalconyPiece(ServerLevel level, CompoundTag tag) {
+        public CastleCorridorTBalconyPiece(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_CASTLE_CORRIDOR_T_BALCONY, tag);
         }
 
@@ -418,10 +412,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -456,8 +450,6 @@ public class NetherBridgePieces {
                     this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), j, -1, i, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -471,7 +463,7 @@ public class NetherBridgePieces {
             this.setOrientation(orientation);
         }
 
-        public CastleEntrance(ServerLevel level, CompoundTag tag) {
+        public CastleEntrance(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_CASTLE_ENTRANCE, tag);
         }
 
@@ -490,10 +482,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -578,10 +570,8 @@ public class NetherBridgePieces {
             this.placeBlock(level, Blocks.LAVA.defaultBlockState(), 6, 5, 6, box);
             BlockPos blockPos = this.getWorldPos(6, 5, 6);
             if (box.isInside(blockPos)) {
-                level.getLiquidTicks().scheduleTick(blockPos, Fluids.LAVA, 0);
+                level.scheduleTick(blockPos, Fluids.LAVA, 0);
             }
-
-            return true;
         }
     }
 
@@ -595,7 +585,7 @@ public class NetherBridgePieces {
             this.setOrientation(orientation);
         }
 
-        public CastleSmallCorridorCrossingPiece(ServerLevel level, CompoundTag tag) {
+        public CastleSmallCorridorCrossingPiece(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_CROSSING, tag);
         }
 
@@ -616,10 +606,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -638,8 +628,6 @@ public class NetherBridgePieces {
                     this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -655,14 +643,14 @@ public class NetherBridgePieces {
             this.isNeedingChest = random.nextInt(3) == 0;
         }
 
-        public CastleSmallCorridorLeftTurnPiece(ServerLevel level, CompoundTag tag) {
+        public CastleSmallCorridorLeftTurnPiece(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_LEFT_TURN, tag);
             this.isNeedingChest = tag.getBoolean("Chest");
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Chest", this.isNeedingChest);
         }
 
@@ -681,10 +669,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -713,8 +701,6 @@ public class NetherBridgePieces {
                     this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -728,7 +714,7 @@ public class NetherBridgePieces {
             this.setOrientation(orientation);
         }
 
-        public CastleSmallCorridorPiece(ServerLevel level, CompoundTag tag) {
+        public CastleSmallCorridorPiece(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR, tag);
         }
 
@@ -747,10 +733,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -772,8 +758,6 @@ public class NetherBridgePieces {
                     this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -789,14 +773,14 @@ public class NetherBridgePieces {
             this.isNeedingChest = random.nextInt(3) == 0;
         }
 
-        public CastleSmallCorridorRightTurnPiece(ServerLevel level, CompoundTag tag) {
+        public CastleSmallCorridorRightTurnPiece(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_CASTLE_SMALL_CORRIDOR_RIGHT_TURN, tag);
             this.isNeedingChest = tag.getBoolean("Chest");
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Chest", this.isNeedingChest);
         }
 
@@ -815,10 +799,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -847,8 +831,6 @@ public class NetherBridgePieces {
                     this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -862,7 +844,7 @@ public class NetherBridgePieces {
             this.setOrientation(orientation);
         }
 
-        public CastleStalkRoom(ServerLevel level, CompoundTag tag) {
+        public CastleStalkRoom(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_CASTLE_STALK_ROOM, tag);
         }
 
@@ -880,10 +862,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1011,8 +993,6 @@ public class NetherBridgePieces {
                     this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), 12 - q, -1, r, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -1027,14 +1007,14 @@ public class NetherBridgePieces {
             this.setOrientation(orientation);
         }
 
-        public MonsterThrone(ServerLevel level, CompoundTag tag) {
+        public MonsterThrone(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_MONSTER_THRONE, tag);
             this.hasPlacedSpawner = tag.getBoolean("Mob");
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Mob", this.hasPlacedSpawner);
         }
 
@@ -1046,10 +1026,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1101,8 +1081,6 @@ public class NetherBridgePieces {
                     this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -1116,7 +1094,7 @@ public class NetherBridgePieces {
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
         }
 
         private int updatePieceWeight(List<NetherBridgePieces.PieceWeight> weights) {
@@ -1433,7 +1411,7 @@ public class NetherBridgePieces {
             this.setOrientation(orientation);
         }
 
-        public RoomCrossing(ServerLevel level, CompoundTag tag) {
+        public RoomCrossing(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_ROOM_CROSSING, tag);
         }
 
@@ -1452,10 +1430,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1487,8 +1465,6 @@ public class NetherBridgePieces {
                     this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -1502,7 +1478,7 @@ public class NetherBridgePieces {
             this.setOrientation(orientation);
         }
 
-        public StairsRoom(ServerLevel level, CompoundTag tag) {
+        public StairsRoom(CompoundTag tag) {
             super(StructurePieceType.NETHER_FORTRESS_STAIRS_ROOM, tag);
         }
 
@@ -1519,10 +1495,10 @@ public class NetherBridgePieces {
         }
 
         @Override
-        public boolean postProcess(
+        public void postProcess(
             WorldGenLevel level,
-            StructureFeatureManager structureManager,
-            ChunkGenerator generator,
+            StructureFeatureManager structureFeatureManager,
+            ChunkGenerator chunkGenerator,
             Random random,
             BoundingBox box,
             ChunkPos chunkPos,
@@ -1555,8 +1531,6 @@ public class NetherBridgePieces {
                     this.fillColumnDown(level, Blocks.NETHER_BRICKS.defaultBlockState(), i, -1, j, box);
                 }
             }
-
-            return true;
         }
     }
 
@@ -1583,7 +1557,7 @@ public class NetherBridgePieces {
             }
         }
 
-        public StartPiece(ServerLevel serverLevel, CompoundTag compoundTag) {
+        public StartPiece(CompoundTag compoundTag) {
             super(StructurePieceType.NETHER_FORTRESS_START, compoundTag);
         }
     }

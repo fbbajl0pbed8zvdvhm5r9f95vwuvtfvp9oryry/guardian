@@ -5,13 +5,18 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSyntaxException;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -24,10 +29,12 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  */
 public class SetContainerContents extends LootItemConditionalFunction {
     final List<LootPoolEntryContainer> entries;
+    final BlockEntityType<?> type;
 
-    SetContainerContents(LootItemCondition[] conditions, List<LootPoolEntryContainer> list) {
+    SetContainerContents(LootItemCondition[] conditions, BlockEntityType<?> type, List<LootPoolEntryContainer> entries) {
         super(conditions);
-        this.entries = ImmutableList.copyOf(list);
+        this.type = type;
+        this.entries = ImmutableList.copyOf(entries);
     }
 
     @Override
@@ -53,8 +60,14 @@ public class SetContainerContents extends LootItemConditionalFunction {
             );
         CompoundTag compoundTag = new CompoundTag();
         ContainerHelper.saveAllItems(compoundTag, nonNullList);
-        CompoundTag compoundTag2 = stack.getOrCreateTag();
-        compoundTag2.put("BlockEntityTag", compoundTag.merge(compoundTag2.getCompound("BlockEntityTag")));
+        CompoundTag compoundTag2 = BlockItem.getBlockEntityData(stack);
+        if (compoundTag2 == null) {
+            compoundTag2 = compoundTag;
+        } else {
+            compoundTag2.merge(compoundTag);
+        }
+
+        BlockItem.setBlockEntityData(stack, this.type, compoundTag2);
         return stack;
     }
 
@@ -70,12 +83,17 @@ public class SetContainerContents extends LootItemConditionalFunction {
         }
     }
 
-    public static SetContainerContents.Builder setContents() {
-        return new SetContainerContents.Builder();
+    public static SetContainerContents.Builder setContents(BlockEntityType<?> blockEntityType) {
+        return new SetContainerContents.Builder(blockEntityType);
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetContainerContents.Builder> {
         private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
+        private final BlockEntityType<?> type;
+
+        public Builder(BlockEntityType<?> blockEntityType) {
+            this.type = blockEntityType;
+        }
 
         protected SetContainerContents.Builder getThis() {
             return this;
@@ -88,7 +106,7 @@ public class SetContainerContents extends LootItemConditionalFunction {
 
         @Override
         public LootItemFunction build() {
-            return new SetContainerContents(this.getConditions(), this.entries);
+            return new SetContainerContents(this.getConditions(), this.type, this.entries);
         }
     }
 
@@ -98,12 +116,17 @@ public class SetContainerContents extends LootItemConditionalFunction {
          */
         public void serialize(JsonObject json, SetContainerContents value, JsonSerializationContext serializationContext) {
             super.serialize(json, value, serializationContext);
+            json.addProperty("type", Registry.BLOCK_ENTITY_TYPE.getKey(value.type).toString());
             json.add("entries", serializationContext.serialize(value.entries));
         }
 
         public SetContainerContents deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
             LootPoolEntryContainer[] lootPoolEntryContainers = GsonHelper.getAsObject(object, "entries", deserializationContext, LootPoolEntryContainer[].class);
-            return new SetContainerContents(conditions, Arrays.asList(lootPoolEntryContainers));
+            ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "type"));
+            BlockEntityType<?> blockEntityType = Registry.BLOCK_ENTITY_TYPE
+                .getOptional(resourceLocation)
+                .orElseThrow(() -> new JsonSyntaxException("Unknown block entity type id '" + resourceLocation + "'"));
+            return new SetContainerContents(conditions, blockEntityType, Arrays.asList(lootPoolEntryContainers));
         }
     }
 }

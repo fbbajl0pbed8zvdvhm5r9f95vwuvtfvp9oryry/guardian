@@ -47,7 +47,7 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
     }
 
     public ClientboundSetPlayerTeamPacket(FriendlyByteBuf buffer) {
-        this.name = buffer.readUtf(16);
+        this.name = buffer.readUtf();
         this.method = buffer.readByte();
         if (shouldHaveParameters(this.method)) {
             this.parameters = Optional.of(new ClientboundSetPlayerTeamPacket.Parameters(buffer));

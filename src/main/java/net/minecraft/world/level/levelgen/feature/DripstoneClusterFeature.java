@@ -108,34 +108,40 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
                 if (optionalInt3.isPresent() && bl3 && !this.isLava(level, pos.atY(optionalInt3.getAsInt()))) {
                     int o = config.dripstoneBlockLayerThickness.sample(random);
                     this.replaceBlocksWithDripstoneBlocks(level, pos.atY(optionalInt3.getAsInt()), o, Direction.DOWN);
-                    p = Math.max(0, m + Mth.randomBetweenInclusive(random, -config.maxStalagmiteStalactiteHeightDiff, config.maxStalagmiteStalactiteHeightDiff));
+                    if (optionalInt.isPresent()) {
+                        p = Math.max(
+                            0, m + Mth.randomBetweenInclusive(random, -config.maxStalagmiteStalactiteHeightDiff, config.maxStalagmiteStalactiteHeightDiff)
+                        );
+                    } else {
+                        p = this.getDripstoneHeight(random, x, z, density, height, config);
+                    }
                 } else {
                     p = 0;
                 }
 
+                int bb;
                 int ab;
-                int y;
                 if (optionalInt.isPresent() && optionalInt3.isPresent() && optionalInt.getAsInt() - m <= optionalInt3.getAsInt() + p) {
-                    int r = optionalInt3.getAsInt();
-                    int s = optionalInt.getAsInt();
-                    int t = Math.max(s - m, r + 1);
-                    int u = Math.min(r + p, s - 1);
-                    int v = Mth.randomBetweenInclusive(random, t, u + 1);
-                    int w = v - 1;
-                    y = s - v;
-                    ab = w - r;
+                    int s = optionalInt3.getAsInt();
+                    int t = optionalInt.getAsInt();
+                    int u = Math.max(t - m, s + 1);
+                    int v = Math.min(s + p, t - 1);
+                    int w = Mth.randomBetweenInclusive(random, u, v + 1);
+                    int y = w - 1;
+                    ab = t - w;
+                    bb = y - s;
                 } else {
-                    y = m;
-                    ab = p;
+                    ab = m;
+                    bb = p;
                 }
 
-                boolean bl4 = random.nextBoolean() && y > 0 && ab > 0 && column.getHeight().isPresent() && y + ab == column.getHeight().getAsInt();
+                boolean bl4 = random.nextBoolean() && ab > 0 && bb > 0 && column.getHeight().isPresent() && ab + bb == column.getHeight().getAsInt();
                 if (optionalInt.isPresent()) {
-                    DripstoneUtils.growPointedDripstone(level, pos.atY(optionalInt.getAsInt() - 1), Direction.DOWN, y, bl4);
+                    DripstoneUtils.growPointedDripstone(level, pos.atY(optionalInt.getAsInt() - 1), Direction.DOWN, ab, bl4);
                 }
 
                 if (optionalInt3.isPresent()) {
-                    DripstoneUtils.growPointedDripstone(level, pos.atY(optionalInt3.getAsInt() + 1), Direction.UP, ab, bl4);
+                    DripstoneUtils.growPointedDripstone(level, pos.atY(optionalInt3.getAsInt() + 1), Direction.UP, bb, bl4);
                 }
             }
         }
@@ -191,7 +197,7 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
         int i = xRadius - Math.abs(x);
         int j = zRadius - Math.abs(z);
         int k = Math.min(i, j);
-        return Mth.clampedMap(k, 0.0, config.maxDistanceFromEdgeAffectingChanceOfDripstoneColumn, config.chanceOfDripstoneColumnAtMaxDistanceFromCenter, 1.0);
+        return Mth.clampedMap(k, 0.0F, config.maxDistanceFromEdgeAffectingChanceOfDripstoneColumn, config.chanceOfDripstoneColumnAtMaxDistanceFromCenter, 1.0F);
     }
 
     private static float randomBetweenBiased(Random random, float min, float max, float mean, float deviation) {

@@ -334,7 +334,13 @@ public class BlockPos extends Vec3i {
     }
 
     public static Optional<BlockPos> findClosestMatch(BlockPos pos, int width, int height, Predicate<BlockPos> posFilter) {
-        return withinManhattanStream(pos, width, height, width).filter(posFilter).findFirst();
+        for (BlockPos blockPos : withinManhattan(pos, width, height, width)) {
+            if (posFilter.test(blockPos)) {
+                return Optional.of(blockPos);
+            }
+        }
+
+        return Optional.empty();
     }
 
     /**

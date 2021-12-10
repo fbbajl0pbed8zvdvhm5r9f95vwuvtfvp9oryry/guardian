@@ -42,8 +42,8 @@ public class StatePropertiesPredicate {
         return json.isJsonNull() ? null : json.getAsString();
     }
 
-    StatePropertiesPredicate(List<StatePropertiesPredicate.PropertyMatcher> list) {
-        this.properties = ImmutableList.copyOf(list);
+    StatePropertiesPredicate(List<StatePropertiesPredicate.PropertyMatcher> properties) {
+        this.properties = ImmutableList.copyOf(properties);
     }
 
     public <S extends StateHolder<?, S>> boolean matches(StateDefinition<?, S> properties, S targetProperty) {
@@ -90,7 +90,7 @@ public class StatePropertiesPredicate {
 
         JsonObject jsonObject = new JsonObject();
         if (!this.properties.isEmpty()) {
-            this.properties.forEach(propertyMatcher -> jsonObject.add(propertyMatcher.getName(), propertyMatcher.toJson()));
+            this.properties.forEach(property -> jsonObject.add(property.getName(), property.toJson()));
         }
 
         return jsonObject;

@@ -11,6 +11,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
 
 public class PanicGoal extends Goal {
+    public static final int WATER_CHECK_DISTANCE_VERTICAL = 1;
     protected final PathfinderMob mob;
     protected final double speedModifier;
     protected double posX;
@@ -34,7 +35,7 @@ public class PanicGoal extends Goal {
         }
 
         if (this.mob.isOnFire()) {
-            BlockPos blockPos = this.lookForWater(this.mob.level, this.mob, 5, 4);
+            BlockPos blockPos = this.lookForWater(this.mob.level, this.mob, 5);
             if (blockPos != null) {
                 this.posX = blockPos.getX();
                 this.posY = blockPos.getY();
@@ -88,31 +89,11 @@ public class PanicGoal extends Goal {
     }
 
     @Nullable
-    protected BlockPos lookForWater(BlockGetter level, Entity entity, int horizontalRange, int verticalRange) {
+    protected BlockPos lookForWater(BlockGetter level, Entity entity, int range) {
         BlockPos blockPos = entity.blockPosition();
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        float f = horizontalRange * horizontalRange * verticalRange * 2;
-        BlockPos blockPos2 = null;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-
-        for (int l = i - horizontalRange; l <= i + horizontalRange; l++) {
-            for (int m = j - verticalRange; m <= j + verticalRange; m++) {
-                for (int n = k - horizontalRange; n <= k + horizontalRange; n++) {
-                    mutableBlockPos.set(l, m, n);
-                    if (level.getFluidState(mutableBlockPos).is(FluidTags.WATER)) {
-                        float g = (l - i) * (l - i) + (m - j) * (m - j) + (n - k) * (n - k);
-                        if (g < f) {
-                            f = g;
-                            blockPos2 = new BlockPos(mutableBlockPos);
-                        }
-                    }
-                }
-            }
-        }
-
-        return blockPos2;
+        return !level.getBlockState(blockPos).getCollisionShape(level, blockPos).isEmpty()
+            ? null
+            : BlockPos.findClosestMatch(entity.blockPosition(), range, 1, blockPosx -> level.getFluidState(blockPosx).is(FluidTags.WATER)).orElse(null);
     }
 }
 

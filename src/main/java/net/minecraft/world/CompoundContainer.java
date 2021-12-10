@@ -8,14 +8,6 @@ public class CompoundContainer implements Container {
     private final Container container2;
 
     public CompoundContainer(Container container1, Container container2) {
-        if (container1 == null) {
-            container1 = container2;
-        }
-
-        if (container2 == null) {
-            container2 = container1;
-        }
-
         this.container1 = container1;
         this.container2 = container2;
     }

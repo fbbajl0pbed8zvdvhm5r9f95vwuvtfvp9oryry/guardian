@@ -29,13 +29,12 @@ public class CaveCarverConfiguration extends CarverConfiguration {
         HeightProvider y,
         FloatProvider yScale,
         VerticalAnchor lavaLevel,
-        boolean aquifersEnabled,
         CarverDebugSettings debugSettings,
         FloatProvider horizontalRadiusMultiplier,
         FloatProvider verticalRadiusMultiplier,
         FloatProvider floorLevel
     ) {
-        super(probability, y, yScale, lavaLevel, aquifersEnabled, debugSettings);
+        super(probability, y, yScale, lavaLevel, debugSettings);
         this.horizontalRadiusMultiplier = horizontalRadiusMultiplier;
         this.verticalRadiusMultiplier = verticalRadiusMultiplier;
         this.floorLevel = floorLevel;
@@ -51,7 +50,7 @@ public class CaveCarverConfiguration extends CarverConfiguration {
         FloatProvider verticalRadiusMultiplier,
         FloatProvider floorLevel
     ) {
-        this(probability, y, yScale, lavaLevel, aquifersEnabled, CarverDebugSettings.DEFAULT, horizontalRadiusMultiplier, verticalRadiusMultiplier, floorLevel);
+        this(probability, y, yScale, lavaLevel, CarverDebugSettings.DEFAULT, horizontalRadiusMultiplier, verticalRadiusMultiplier, floorLevel);
     }
 
     public CaveCarverConfiguration(
@@ -62,7 +61,6 @@ public class CaveCarverConfiguration extends CarverConfiguration {
             config.y,
             config.yScale,
             config.lavaLevel,
-            config.aquifersEnabled,
             config.debugSettings,
             horizontalRadiusMultiplier,
             verticalRadiusMultiplier,

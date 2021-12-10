@@ -1,40 +1,41 @@
 package net.minecraft.network.protocol.game;
 
+import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacketListener> {
-    public static final int TYPE_MOB_SPAWNER = 1;
-    public static final int TYPE_ADV_COMMAND = 2;
-    public static final int TYPE_BEACON = 3;
-    public static final int TYPE_SKULL = 4;
-    public static final int TYPE_CONDUIT = 5;
-    public static final int TYPE_BANNER = 6;
-    public static final int TYPE_STRUCT_COMMAND = 7;
-    public static final int TYPE_END_GATEWAY = 8;
-    public static final int TYPE_SIGN = 9;
-    public static final int TYPE_BED = 11;
-    public static final int TYPE_JIGSAW = 12;
-    public static final int TYPE_CAMPFIRE = 13;
-    public static final int TYPE_BEEHIVE = 14;
     private final BlockPos pos;
     /**
      * Used only for vanilla tile entities
      */
-    private final int type;
+    private final BlockEntityType<?> type;
+    @Nullable
     private final CompoundTag tag;
 
-    public ClientboundBlockEntityDataPacket(BlockPos pos, int type, CompoundTag tag) {
+    public static ClientboundBlockEntityDataPacket create(BlockEntity blockEntity, Function<BlockEntity, CompoundTag> function) {
+        return new ClientboundBlockEntityDataPacket(blockEntity.getBlockPos(), blockEntity.getType(), function.apply(blockEntity));
+    }
+
+    public static ClientboundBlockEntityDataPacket create(BlockEntity blockEntity) {
+        return create(blockEntity, BlockEntity::getUpdateTag);
+    }
+
+    private ClientboundBlockEntityDataPacket(BlockPos pos, BlockEntityType<?> type, CompoundTag tag) {
         this.pos = pos;
         this.type = type;
-        this.tag = tag;
+        this.tag = tag.isEmpty() ? null : tag;
     }
 
     public ClientboundBlockEntityDataPacket(FriendlyByteBuf buffer) {
         this.pos = buffer.readBlockPos();
-        this.type = buffer.readUnsignedByte();
+        this.type = Registry.BLOCK_ENTITY_TYPE.byId(buffer.readVarInt());
         this.tag = buffer.readNbt();
     }
 
@@ -44,7 +45,7 @@ public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacket
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
-        buffer.writeByte((byte)this.type);
+        buffer.writeVarInt(Registry.BLOCK_ENTITY_TYPE.getId(this.type));
         buffer.writeNbt(this.tag);
     }
 
@@ -59,10 +60,11 @@ public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacket
         return this.pos;
     }
 
-    public int getType() {
+    public BlockEntityType<?> getType() {
         return this.type;
     }
 
+    @Nullable
     public CompoundTag getTag() {
         return this.tag;
     }

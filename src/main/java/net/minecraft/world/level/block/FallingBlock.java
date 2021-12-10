@@ -22,7 +22,7 @@ public class FallingBlock extends Block implements Fallable {
 
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
-        level.getBlockTicks().scheduleTick(pos, this, this.getDelayAfterPlace());
+        level.scheduleTick(pos, this, this.getDelayAfterPlace());
     }
 
     /**
@@ -32,7 +32,7 @@ public class FallingBlock extends Block implements Fallable {
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        level.getBlockTicks().scheduleTick(currentPos, this, this.getDelayAfterPlace());
+        level.scheduleTick(currentPos, this, this.getDelayAfterPlace());
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 

@@ -10,6 +10,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -39,13 +40,15 @@ public class DragonEggBlock extends FallingBlock {
     }
 
     private void teleport(BlockState state, Level level, BlockPos pos) {
+        WorldBorder worldBorder = level.getWorldBorder();
+
         for (int i = 0; i < 1000; i++) {
             BlockPos blockPos = pos.offset(
                 level.random.nextInt(16) - level.random.nextInt(16),
                 level.random.nextInt(8) - level.random.nextInt(8),
                 level.random.nextInt(16) - level.random.nextInt(16)
             );
-            if (level.getBlockState(blockPos).isAir()) {
+            if (level.getBlockState(blockPos).isAir() && worldBorder.isWithinBounds(blockPos)) {
                 if (level.isClientSide) {
                     for (int j = 0; j < 128; j++) {
                         double d = level.random.nextDouble();

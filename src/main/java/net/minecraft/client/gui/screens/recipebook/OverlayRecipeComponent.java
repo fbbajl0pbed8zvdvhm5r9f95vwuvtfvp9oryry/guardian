@@ -237,7 +237,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Widget, GuiE
             }
 
             int j = OverlayRecipeComponent.this.isFurnaceMenu ? 130 : 78;
-            if (this.isHovered()) {
+            if (this.isHoveredOrFocused()) {
                 j += 26;
             }
 

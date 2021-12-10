@@ -69,7 +69,7 @@ public class GlowLichenFeature extends Feature<GlowLichenConfiguration> {
 
         for (Direction direction : directions) {
             BlockState blockState = level.getBlockState(mutableBlockPos.setWithOffset(pos, direction));
-            if (config.canBePlacedOn(blockState.getBlock())) {
+            if (config.canBePlacedOn.contains(blockState.getBlock())) {
                 GlowLichenBlock glowLichenBlock = (GlowLichenBlock)Blocks.GLOW_LICHEN;
                 BlockState blockState2 = glowLichenBlock.getStateForPlacement(state, level, pos, direction);
                 if (blockState2 == null) {

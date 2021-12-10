@@ -48,7 +48,7 @@ public class SeagrassBlock extends BushBlock implements BonemealableBlock, Liqui
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
         BlockState blockState = super.updateShape(state, facing, facingState, level, currentPos, facingPos);
         if (!blockState.isAir()) {
-            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         return blockState;

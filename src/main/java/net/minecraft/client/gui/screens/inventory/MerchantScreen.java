@@ -108,7 +108,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        blit(poseStack, i, j, this.getBlitOffset(), 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 512);
+        blit(poseStack, i, j, this.getBlitOffset(), 0.0F, 0.0F, this.imageWidth, this.imageHeight, 512, 256);
         MerchantOffers merchantOffers = this.menu.getOffers();
         if (!merchantOffers.isEmpty()) {
             int k = this.shopItem;
@@ -120,7 +120,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             if (merchantOffer.isOutOfStock()) {
                 RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                blit(poseStack, this.leftPos + 83 + 99, this.topPos + 35, this.getBlitOffset(), 311.0F, 0.0F, 28, 21, 256, 512);
+                blit(poseStack, this.leftPos + 83 + 99, this.topPos + 35, this.getBlitOffset(), 311.0F, 0.0F, 28, 21, 512, 256);
             }
         }
     }
@@ -131,17 +131,17 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         int i = this.menu.getTraderLevel();
         int j = this.menu.getTraderXp();
         if (i < 5) {
-            blit(poseStack, posX + 136, posY + 16, this.getBlitOffset(), 0.0F, 186.0F, 102, 5, 256, 512);
+            blit(poseStack, posX + 136, posY + 16, this.getBlitOffset(), 0.0F, 186.0F, 102, 5, 512, 256);
             int k = VillagerData.getMinXpPerLevel(i);
             if (j >= k && VillagerData.canLevelUp(i)) {
                 int l = 100;
                 float f = 100.0F / (VillagerData.getMaxXpPerLevel(i) - k);
                 int m = Math.min(Mth.floor(f * (j - k)), 100);
-                blit(poseStack, posX + 136, posY + 16, this.getBlitOffset(), 0.0F, 191.0F, m + 1, 5, 256, 512);
+                blit(poseStack, posX + 136, posY + 16, this.getBlitOffset(), 0.0F, 191.0F, m + 1, 5, 512, 256);
                 int n = this.menu.getFutureTraderXp();
                 if (n > 0) {
                     int o = Math.min(Mth.floor(n * f), 100 - m);
-                    blit(poseStack, posX + 136 + m + 1, posY + 16 + 1, this.getBlitOffset(), 2.0F, 182.0F, o, 3, 256, 512);
+                    blit(poseStack, posX + 136 + m + 1, posY + 16 + 1, this.getBlitOffset(), 2.0F, 182.0F, o, 3, 512, 256);
                 }
             }
         }
@@ -158,9 +158,9 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
                 m = 113;
             }
 
-            blit(poseStack, posX + 94, posY + 18 + m, this.getBlitOffset(), 0.0F, 199.0F, 6, 27, 256, 512);
+            blit(poseStack, posX + 94, posY + 18 + m, this.getBlitOffset(), 0.0F, 199.0F, 6, 27, 512, 256);
         } else {
-            blit(poseStack, posX + 94, posY + 18, this.getBlitOffset(), 6.0F, 199.0F, 6, 27, 256, 512);
+            blit(poseStack, posX + 94, posY + 18, this.getBlitOffset(), 6.0F, 199.0F, 6, 27, 512, 256);
         }
     }
 
@@ -215,7 +215,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             }
 
             for (MerchantScreen.TradeOfferButton tradeOfferButton : this.tradeOfferButtons) {
-                if (tradeOfferButton.isHovered()) {
+                if (tradeOfferButton.isHoveredOrFocused()) {
                     tradeOfferButton.renderToolTip(poseStack, mouseX, mouseY);
                 }
 
@@ -233,9 +233,9 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
         if (merchantOffer.isOutOfStock()) {
-            blit(poseStack, posX + 5 + 35 + 20, posY + 3, this.getBlitOffset(), 25.0F, 171.0F, 10, 9, 256, 512);
+            blit(poseStack, posX + 5 + 35 + 20, posY + 3, this.getBlitOffset(), 25.0F, 171.0F, 10, 9, 512, 256);
         } else {
-            blit(poseStack, posX + 5 + 35 + 20, posY + 3, this.getBlitOffset(), 15.0F, 171.0F, 10, 9, 256, 512);
+            blit(poseStack, posX + 5 + 35 + 20, posY + 3, this.getBlitOffset(), 15.0F, 171.0F, 10, 9, 512, 256);
         }
     }
 
@@ -249,7 +249,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
             this.setBlitOffset(this.getBlitOffset() + 300);
-            blit(poseStack, x + 7, y + 12, this.getBlitOffset(), 0.0F, 176.0F, 9, 2, 256, 512);
+            blit(poseStack, x + 7, y + 12, this.getBlitOffset(), 0.0F, 176.0F, 9, 2, 512, 256);
             this.setBlitOffset(this.getBlitOffset() - 300);
         }
     }

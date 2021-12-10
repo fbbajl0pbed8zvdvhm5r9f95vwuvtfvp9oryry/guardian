@@ -16,12 +16,12 @@ public class ConstantFloat extends FloatProvider {
         .xmap(either -> either.map(ConstantFloat::of, constantFloat -> (ConstantFloat)constantFloat), constantFloat -> Either.left(constantFloat.value));
     private final float value;
 
-    public static ConstantFloat of(float f) {
-        return f == 0.0F ? ZERO : new ConstantFloat(f);
+    public static ConstantFloat of(float value) {
+        return value == 0.0F ? ZERO : new ConstantFloat(value);
     }
 
-    private ConstantFloat(float f) {
-        this.value = f;
+    private ConstantFloat(float value) {
+        this.value = value;
     }
 
     public float getValue() {

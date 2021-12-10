@@ -8,7 +8,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.tooltip.BundleTooltip;
@@ -41,7 +40,7 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderImage(Font font, int mouseX, int mouseY, PoseStack poseStack, ItemRenderer itemRenderer, int blitOffset, TextureManager textureManager) {
+    public void renderImage(Font font, int mouseX, int mouseY, PoseStack poseStack, ItemRenderer itemRenderer, int blitOffset) {
         int i = this.gridSizeX();
         int j = this.gridSizeY();
         boolean bl = this.weight >= 64;
@@ -51,29 +50,19 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
             for (int m = 0; m < i; m++) {
                 int n = mouseX + m * 18 + 1;
                 int o = mouseY + l * 20 + 1;
-                this.renderSlot(n, o, k++, bl, font, poseStack, itemRenderer, blitOffset, textureManager);
+                this.renderSlot(n, o, k++, bl, font, poseStack, itemRenderer, blitOffset);
             }
         }
 
-        this.drawBorder(mouseX, mouseY, i, j, poseStack, blitOffset, textureManager);
+        this.drawBorder(mouseX, mouseY, i, j, poseStack, blitOffset);
     }
 
-    private void renderSlot(
-        int x,
-        int y,
-        int itemIndex,
-        boolean isBundleFull,
-        Font font,
-        PoseStack poseStack,
-        ItemRenderer itemRenderer,
-        int blitOffset,
-        TextureManager textureManager
-    ) {
+    private void renderSlot(int x, int y, int itemIndex, boolean isBundleFull, Font font, PoseStack poseStack, ItemRenderer itemRenderer, int blitOffset) {
         if (itemIndex >= this.items.size()) {
-            this.blit(poseStack, x, y, blitOffset, textureManager, isBundleFull ? ClientBundleTooltip.Texture.BLOCKED_SLOT : ClientBundleTooltip.Texture.SLOT);
+            this.blit(poseStack, x, y, blitOffset, isBundleFull ? ClientBundleTooltip.Texture.BLOCKED_SLOT : ClientBundleTooltip.Texture.SLOT);
         } else {
             ItemStack itemStack = this.items.get(itemIndex);
-            this.blit(poseStack, x, y, blitOffset, textureManager, ClientBundleTooltip.Texture.SLOT);
+            this.blit(poseStack, x, y, blitOffset, ClientBundleTooltip.Texture.SLOT);
             itemRenderer.renderAndDecorateItem(itemStack, x + 1, y + 1, itemIndex);
             itemRenderer.renderGuiItemDecorations(font, itemStack, x + 1, y + 1);
             if (itemIndex == 0) {
@@ -82,25 +71,25 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         }
     }
 
-    private void drawBorder(int x, int y, int slotWidth, int slotHeight, PoseStack poseStack, int blitOffset, TextureManager textureManager) {
-        this.blit(poseStack, x, y, blitOffset, textureManager, ClientBundleTooltip.Texture.BORDER_CORNER_TOP);
-        this.blit(poseStack, x + slotWidth * 18 + 1, y, blitOffset, textureManager, ClientBundleTooltip.Texture.BORDER_CORNER_TOP);
+    private void drawBorder(int x, int y, int slotWidth, int slotHeight, PoseStack poseStack, int blitOffset) {
+        this.blit(poseStack, x, y, blitOffset, ClientBundleTooltip.Texture.BORDER_CORNER_TOP);
+        this.blit(poseStack, x + slotWidth * 18 + 1, y, blitOffset, ClientBundleTooltip.Texture.BORDER_CORNER_TOP);
 
         for (int i = 0; i < slotWidth; i++) {
-            this.blit(poseStack, x + 1 + i * 18, y, blitOffset, textureManager, ClientBundleTooltip.Texture.BORDER_HORIZONTAL_TOP);
-            this.blit(poseStack, x + 1 + i * 18, y + slotHeight * 20, blitOffset, textureManager, ClientBundleTooltip.Texture.BORDER_HORIZONTAL_BOTTOM);
+            this.blit(poseStack, x + 1 + i * 18, y, blitOffset, ClientBundleTooltip.Texture.BORDER_HORIZONTAL_TOP);
+            this.blit(poseStack, x + 1 + i * 18, y + slotHeight * 20, blitOffset, ClientBundleTooltip.Texture.BORDER_HORIZONTAL_BOTTOM);
         }
 
         for (int j = 0; j < slotHeight; j++) {
-            this.blit(poseStack, x, y + j * 20 + 1, blitOffset, textureManager, ClientBundleTooltip.Texture.BORDER_VERTICAL);
-            this.blit(poseStack, x + slotWidth * 18 + 1, y + j * 20 + 1, blitOffset, textureManager, ClientBundleTooltip.Texture.BORDER_VERTICAL);
+            this.blit(poseStack, x, y + j * 20 + 1, blitOffset, ClientBundleTooltip.Texture.BORDER_VERTICAL);
+            this.blit(poseStack, x + slotWidth * 18 + 1, y + j * 20 + 1, blitOffset, ClientBundleTooltip.Texture.BORDER_VERTICAL);
         }
 
-        this.blit(poseStack, x, y + slotHeight * 20, blitOffset, textureManager, ClientBundleTooltip.Texture.BORDER_CORNER_BOTTOM);
-        this.blit(poseStack, x + slotWidth * 18 + 1, y + slotHeight * 20, blitOffset, textureManager, ClientBundleTooltip.Texture.BORDER_CORNER_BOTTOM);
+        this.blit(poseStack, x, y + slotHeight * 20, blitOffset, ClientBundleTooltip.Texture.BORDER_CORNER_BOTTOM);
+        this.blit(poseStack, x + slotWidth * 18 + 1, y + slotHeight * 20, blitOffset, ClientBundleTooltip.Texture.BORDER_CORNER_BOTTOM);
     }
 
-    private void blit(PoseStack poseStack, int x, int y, int blitOffset, TextureManager textureManager, ClientBundleTooltip.Texture texture) {
+    private void blit(PoseStack poseStack, int x, int y, int blitOffset, ClientBundleTooltip.Texture texture) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, TEXTURE_LOCATION);
         GuiComponent.blit(poseStack, x, y, blitOffset, texture.x, texture.y, texture.w, texture.h, 128, 128);

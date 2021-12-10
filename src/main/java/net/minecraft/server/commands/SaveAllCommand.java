@@ -23,8 +23,7 @@ public class SaveAllCommand {
     private static int saveAll(CommandSourceStack source, boolean flush) throws CommandSyntaxException {
         source.sendSuccess(new TranslatableComponent("commands.save.saving"), false);
         MinecraftServer minecraftServer = source.getServer();
-        minecraftServer.getPlayerList().saveAll();
-        boolean bl = minecraftServer.saveAllChunks(true, flush, true);
+        boolean bl = minecraftServer.saveEverything(true, flush, true);
         if (!bl) {
             throw ERROR_FAILED.create();
         }

@@ -21,7 +21,7 @@ public abstract class AbstractTexture implements AutoCloseable {
      * @param mipmap {@code true} if a mipmap is being used (mip level is greater than 0)
      */
     public void setFilter(boolean blur, boolean mipmap) {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         this.blur = blur;
         this.mipmap = mipmap;
         int i;
@@ -40,7 +40,7 @@ public abstract class AbstractTexture implements AutoCloseable {
     }
 
     public int getId() {
-        RenderSystem.assertThread(RenderSystem::isOnRenderThreadOrInit);
+        RenderSystem.assertOnRenderThreadOrInit();
         if (this.id == -1) {
             this.id = TextureUtil.generateTextureId();
         }

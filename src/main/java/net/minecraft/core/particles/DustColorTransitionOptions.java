@@ -41,9 +41,9 @@ public class DustColorTransitionOptions extends DustParticleOptionsBase {
     };
     private final Vector3f toColor;
 
-    public DustColorTransitionOptions(Vector3f vector3f, Vector3f vector3f2, float f) {
-        super(vector3f, f);
-        this.toColor = vector3f2;
+    public DustColorTransitionOptions(Vector3f fromColor, Vector3f toColor, float scale) {
+        super(fromColor, scale);
+        this.toColor = toColor;
     }
 
     public Vector3f getFromColor() {

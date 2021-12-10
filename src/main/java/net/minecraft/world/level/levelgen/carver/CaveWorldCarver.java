@@ -1,7 +1,6 @@
 package net.minecraft.world.level.levelgen.carver;
 
 import com.mojang.serialization.Codec;
-import java.util.BitSet;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
@@ -9,6 +8,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Aquifer;
 
@@ -41,7 +41,7 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         Random random,
         Aquifer aquifer,
         ChunkPos chunkPos,
-        BitSet carvingMask
+        CarvingMask carvingMask
     ) {
         int i = SectionPos.sectionToBlockCoord(this.getRange() * 2 - 1);
         int j = random.nextInt(random.nextInt(random.nextInt(this.getCaveBound()) + 1) + 1);
@@ -58,7 +58,7 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
             if (random.nextInt(4) == 0) {
                 double n = config.yScale.sample(random);
                 float o = 1.0F + random.nextFloat() * 6.0F;
-                this.createRoom(context, config, chunk, biomeAccessor, random.nextLong(), aquifer, d, e, f, o, n, carvingMask, carveSkipChecker);
+                this.createRoom(context, config, chunk, biomeAccessor, aquifer, d, e, f, o, n, carvingMask, carveSkipChecker);
                 m += random.nextInt(4);
             }
 
@@ -117,19 +117,18 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         CaveCarverConfiguration config,
         ChunkAccess chunk,
         Function<BlockPos, Biome> biomeAccessor,
-        long seed,
         Aquifer aquifer,
         double x,
         double y,
         double z,
         float radius,
         double horizontalVerticalRatio,
-        BitSet carvingMask,
+        CarvingMask carvingMask,
         WorldCarver.CarveSkipChecker skipChecker
     ) {
         double d = 1.5 + Mth.sin((float) (Math.PI / 2)) * radius;
         double e = d * horizontalVerticalRatio;
-        this.carveEllipsoid(context, config, chunk, biomeAccessor, seed, aquifer, x + 1.0, y, z, d, e, carvingMask, skipChecker);
+        this.carveEllipsoid(context, config, chunk, biomeAccessor, aquifer, x + 1.0, y, z, d, e, carvingMask, skipChecker);
     }
 
     protected void createTunnel(
@@ -150,7 +149,7 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         int branchIndex,
         int branchCount,
         double horizontalVerticalRatio,
-        BitSet carvingMask,
+        CarvingMask carvingMask,
         WorldCarver.CarveSkipChecker skipChecker
     ) {
         Random random = new Random(seed);
@@ -229,7 +228,6 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
                     config,
                     chunk,
                     biomeAccessor,
-                    seed,
                     aquifer,
                     x,
                     y,

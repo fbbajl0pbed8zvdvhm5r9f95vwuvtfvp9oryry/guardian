@@ -8,11 +8,19 @@ package net.minecraft.world.level.levelgen;
  * @see net.minecraft.world.level.levelgen.SimpleRandomSource
  */
 public interface RandomSource {
+    RandomSource fork();
+
+    PositionalRandomFactory forkPositional();
+
     void setSeed(long seed);
 
     int nextInt();
 
     int nextInt(int bound);
+
+    default int nextIntBetweenInclusive(int i, int j) {
+        return this.nextInt(j - i + 1) + i;
+    }
 
     long nextLong();
 

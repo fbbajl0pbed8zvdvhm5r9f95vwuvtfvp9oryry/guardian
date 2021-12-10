@@ -122,10 +122,10 @@ public class FontManager implements AutoCloseable {
                     intSet.addAll(glyphProvider2.getSupportedGlyphs());
                 }
 
-                intSet.forEach(ix -> {
-                    if (ix != 32) {
+                intSet.forEach(character -> {
+                    if (character != 32) {
                         for (GlyphProvider glyphProviderx : Lists.reverse(list)) {
-                            if (glyphProviderx.getGlyph(ix) != null) {
+                            if (glyphProviderx.getGlyph(character) != null) {
                                 break;
                             }
                         }

@@ -92,8 +92,8 @@ public class Mth {
         return value < l ? l - 1L : l;
     }
 
-    public static int absFloor(double d) {
-        return (int)(d >= 0.0 ? d : -d + 1.0);
+    public static int absFloor(double value) {
+        return (int)(value >= 0.0 ? value : -value + 1.0);
     }
 
     public static float abs(float value) {
@@ -334,28 +334,49 @@ public class Mth {
         return d;
     }
 
-    public static float degreesDifference(float f, float g) {
-        return wrapDegrees(g - f);
+    /**
+     * Gets the difference between two angles in degrees.
+     */
+    public static float degreesDifference(float start, float end) {
+        return wrapDegrees(end - start);
     }
 
-    public static float degreesDifferenceAbs(float f, float g) {
-        return abs(degreesDifference(f, g));
+    /**
+     * Gets the absolute of the difference between two angles in degrees.
+     */
+    public static float degreesDifferenceAbs(float start, float end) {
+        return abs(degreesDifference(start, end));
     }
 
-    public static float rotateIfNecessary(float f, float g, float h) {
-        float i = degreesDifference(f, g);
-        float j = clamp(i, -h, h);
-        return g - j;
+    /**
+     * Takes a rotation and compares it to another rotation.
+     * If the difference is greater than a given maximum, clamps the original rotation between to have at most the given difference to the actual rotation.
+     * This is used to match the body rotation of entities to their head rotation.
+     * @return The new value for the rotation that was adjusted
+     */
+    public static float rotateIfNecessary(float rotationToAdjust, float actualRotation, float maxDifference) {
+        float f = degreesDifference(rotationToAdjust, actualRotation);
+        float g = clamp(f, -maxDifference, maxDifference);
+        return actualRotation - g;
     }
 
-    public static float approach(float f, float g, float h) {
-        h = abs(h);
-        return f < g ? clamp(f + h, f, g) : clamp(f - h, g, f);
+    /**
+     * Changes value by stepSize towards the limit and returns the result.
+     * If value is smaller than limit, the result will never be bigger than limit.
+     * If value is bigger than limit, the result will never be smaller than limit.
+     */
+    public static float approach(float value, float limit, float stepSize) {
+        stepSize = abs(stepSize);
+        return value < limit ? clamp(value + stepSize, value, limit) : clamp(value - stepSize, limit, value);
     }
 
-    public static float approachDegrees(float f, float g, float h) {
-        float i = degreesDifference(f, g);
-        return approach(f, f + i, h);
+    /**
+     * Changes the angle by stepSize towards the limit in the direction where the distance is smaller.
+     * {@see #approach(float, float, float)}
+     */
+    public static float approachDegrees(float angle, float limit, float stepSize) {
+        float f = degreesDifference(angle, limit);
+        return approach(angle, angle + f, stepSize);
     }
 
     /**
@@ -435,27 +456,38 @@ public class Mth {
         return (i << 8) + b;
     }
 
-    public static int colorMultiply(int i, int j) {
-        int k = (i & 0xFF0000) >> 16;
-        int l = (j & 0xFF0000) >> 16;
-        int m = (i & 0xFF00) >> 8;
-        int n = (j & 0xFF00) >> 8;
-        int o = (i & 0xFF) >> 0;
-        int p = (j & 0xFF) >> 0;
-        int q = (int)((float)k * l / 255.0F);
-        int r = (int)((float)m * n / 255.0F);
-        int s = (int)((float)o * p / 255.0F);
-        return i & 0xFF000000 | q << 16 | r << 8 | s;
+    /**
+     * Multiplies two RGB colors by multiplying red, green and blue values separately.
+     */
+    public static int colorMultiply(int firstColor, int secondColor) {
+        int i = (firstColor & 0xFF0000) >> 16;
+        int j = (secondColor & 0xFF0000) >> 16;
+        int k = (firstColor & 0xFF00) >> 8;
+        int l = (secondColor & 0xFF00) >> 8;
+        int m = (firstColor & 0xFF) >> 0;
+        int n = (secondColor & 0xFF) >> 0;
+        int o = (int)((float)i * j / 255.0F);
+        int p = (int)((float)k * l / 255.0F);
+        int q = (int)((float)m * n / 255.0F);
+        return firstColor & 0xFF000000 | o << 16 | p << 8 | q;
     }
 
-    public static int colorMultiply(int i, float f, float g, float h) {
-        int j = (i & 0xFF0000) >> 16;
-        int k = (i & 0xFF00) >> 8;
-        int l = (i & 0xFF) >> 0;
-        int m = (int)(j * f);
-        int n = (int)(k * g);
-        int o = (int)(l * h);
-        return i & 0xFF000000 | m << 16 | n << 8 | o;
+    /**
+     * Multiplies an RGB color with a color given as three floats
+     * @return The result as an RGB color code.
+     * 
+     * @param red The red component of the color in range [0;1].
+     * @param green The green component of the color in range [0;1].
+     * @param blue The blue component of the color in range [0;1].
+     */
+    public static int colorMultiply(int color, float red, float green, float blue) {
+        int i = (color & 0xFF0000) >> 16;
+        int j = (color & 0xFF00) >> 8;
+        int k = (color & 0xFF) >> 0;
+        int l = (int)(i * red);
+        int m = (int)(j * green);
+        int n = (int)(k * blue);
+        return color & 0xFF000000 | l << 16 | m << 8 | n;
     }
 
     public static float frac(float number) {
@@ -508,92 +540,96 @@ public class Mth {
         return (d - e) / (f - e);
     }
 
-    public static boolean rayIntersectsAABB(Vec3 vec3, Vec3 vec32, AABB aABB) {
-        double d = (aABB.minX + aABB.maxX) * 0.5;
-        double e = (aABB.maxX - aABB.minX) * 0.5;
-        double f = vec3.x - d;
-        if (Math.abs(f) > e && f * vec32.x >= 0.0) {
+    public static float inverseLerp(float f, float g, float h) {
+        return (f - g) / (h - g);
+    }
+
+    public static boolean rayIntersectsAABB(Vec3 start, Vec3 end, AABB boundingBox) {
+        double d = (boundingBox.minX + boundingBox.maxX) * 0.5;
+        double e = (boundingBox.maxX - boundingBox.minX) * 0.5;
+        double f = start.x - d;
+        if (Math.abs(f) > e && f * end.x >= 0.0) {
             return false;
         }
 
-        double g = (aABB.minY + aABB.maxY) * 0.5;
-        double h = (aABB.maxY - aABB.minY) * 0.5;
-        double i = vec3.y - g;
-        if (Math.abs(i) > h && i * vec32.y >= 0.0) {
+        double g = (boundingBox.minY + boundingBox.maxY) * 0.5;
+        double h = (boundingBox.maxY - boundingBox.minY) * 0.5;
+        double i = start.y - g;
+        if (Math.abs(i) > h && i * end.y >= 0.0) {
             return false;
         }
 
-        double j = (aABB.minZ + aABB.maxZ) * 0.5;
-        double k = (aABB.maxZ - aABB.minZ) * 0.5;
-        double l = vec3.z - j;
-        if (Math.abs(l) > k && l * vec32.z >= 0.0) {
+        double j = (boundingBox.minZ + boundingBox.maxZ) * 0.5;
+        double k = (boundingBox.maxZ - boundingBox.minZ) * 0.5;
+        double l = start.z - j;
+        if (Math.abs(l) > k && l * end.z >= 0.0) {
             return false;
         }
 
-        double m = Math.abs(vec32.x);
-        double n = Math.abs(vec32.y);
-        double o = Math.abs(vec32.z);
-        double p = vec32.y * l - vec32.z * i;
+        double m = Math.abs(end.x);
+        double n = Math.abs(end.y);
+        double o = Math.abs(end.z);
+        double p = end.y * l - end.z * i;
         if (Math.abs(p) > h * o + k * n) {
             return false;
         }
 
-        p = vec32.z * f - vec32.x * l;
+        p = end.z * f - end.x * l;
         if (Math.abs(p) > e * o + k * m) {
             return false;
         }
 
-        p = vec32.x * i - vec32.y * f;
+        p = end.x * i - end.y * f;
         return Math.abs(p) < e * n + h * m;
     }
 
-    public static double atan2(double d, double e) {
-        double f = e * e + d * d;
-        if (Double.isNaN(f)) {
+    public static double atan2(double y, double x) {
+        double d = x * x + y * y;
+        if (Double.isNaN(d)) {
             return Double.NaN;
         }
 
-        boolean bl = d < 0.0;
+        boolean bl = y < 0.0;
         if (bl) {
-            d = -d;
+            y = -y;
         }
 
-        boolean bl2 = e < 0.0;
+        boolean bl2 = x < 0.0;
         if (bl2) {
-            e = -e;
+            x = -x;
         }
 
-        boolean bl3 = d > e;
+        boolean bl3 = y > x;
         if (bl3) {
-            double g = e;
-            e = d;
-            d = g;
+            double e = x;
+            x = y;
+            y = e;
         }
 
-        double h = fastInvSqrt(f);
-        e *= h;
-        d *= h;
-        double i = FRAC_BIAS + d;
-        int j = (int)Double.doubleToRawLongBits(i);
-        double k = ASIN_TAB[j];
-        double l = COS_TAB[j];
-        double m = i - FRAC_BIAS;
-        double n = d * l - e * m;
-        double o = (6.0 + n * n) * n * 0.16666666666666666;
-        double p = k + o;
+        double f = fastInvSqrt(d);
+        x *= f;
+        y *= f;
+        double g = FRAC_BIAS + y;
+        int i = (int)Double.doubleToRawLongBits(g);
+        double h = ASIN_TAB[i];
+        double j = COS_TAB[i];
+        double k = g - FRAC_BIAS;
+        double l = y * j - x * k;
+        double m = (6.0 + l * l) * l * 0.16666666666666666;
+        double n = h + m;
         if (bl3) {
-            p = (Math.PI / 2) - p;
+            n = (Math.PI / 2) - n;
         }
 
         if (bl2) {
-            p = Math.PI - p;
+            n = Math.PI - n;
         }
 
         if (bl) {
-            p = -p;
+            n = -n;
         }
 
-        return p;
+        return n;
     }
 
     public static float fastInvSqrt(float number) {
@@ -818,8 +854,13 @@ public class Mth {
         }
     }
 
-    public static float rotLerp(float f, float g, float h) {
-        return g + f * wrapDegrees(h - g);
+    /**
+     * Linearly interpolates an angle between the start between the start and end values given as degrees.
+     * 
+     * @param delta A value between 0 and 1 that indicates the percentage of the lerp. (0 will give the start value and 1 will give the end value)
+     */
+    public static float rotLerp(float delta, float start, float end) {
+        return start + delta * wrapDegrees(end - start);
     }
 
     public static float diffuseLight(float f, float g, float h) {
@@ -862,44 +903,82 @@ public class Mth {
         return value * value;
     }
 
-    public static double square(double d) {
-        return d * d;
+    public static double square(double value) {
+        return value * value;
     }
 
-    public static int square(int i) {
-        return i * i;
+    public static int square(int value) {
+        return value * value;
+    }
+
+    public static long square(long value) {
+        return value * value;
     }
 
     public static double clampedMap(double d, double e, double f, double g, double h) {
         return clampedLerp(g, h, inverseLerp(d, e, f));
     }
 
+    public static float clampedMap(float f, float g, float h, float i, float j) {
+        return clampedLerp(i, j, inverseLerp(f, g, h));
+    }
+
     public static double map(double d, double e, double f, double g, double h) {
         return lerp(inverseLerp(d, e, f), g, h);
+    }
+
+    public static float map(float f, float g, float h, float i, float j) {
+        return lerp(inverseLerp(f, g, h), i, j);
     }
 
     public static double wobble(double d) {
         return d + (2.0 * new Random(floor(d * 3000.0)).nextDouble() - 1.0) * 1.0E-7 / 2.0;
     }
 
-    public static int roundToward(int i, int j) {
-        return (i + j - 1) / j * j;
+    /**
+     * Rounds the given value up to a multiple of factor.
+     * @return The smallest integer multiple of factor that is greater than or equal to the value
+     */
+    public static int roundToward(int value, int factor) {
+        return positiveCeilDiv(value, factor) * factor;
     }
 
-    public static int randomBetweenInclusive(Random random, int i, int j) {
-        return random.nextInt(j - i + 1) + i;
+    /**
+     * Returns the smallest (closest to negative infinity) int value that is greater than or equal to the algebraic quotient.
+     * @see java.lang.Math#floorDiv(int, int)
+     */
+    public static int positiveCeilDiv(int x, int y) {
+        return -Math.floorDiv(-x, y);
     }
 
-    public static float randomBetween(Random random, float f, float g) {
-        return random.nextFloat() * (g - f) + f;
+    public static int randomBetweenInclusive(Random random, int minInclusive, int maxInclusive) {
+        return random.nextInt(maxInclusive - minInclusive + 1) + minInclusive;
     }
 
-    public static float normal(Random random, float f, float g) {
-        return f + (float)random.nextGaussian() * g;
+    public static float randomBetween(Random random, float minInclusive, float maxExclusive) {
+        return random.nextFloat() * (maxExclusive - minInclusive) + minInclusive;
     }
 
-    public static double length(int i, double d, int j) {
-        return Math.sqrt(i * i + d * d + j * j);
+    /**
+     * Generates a value from a normal distribution with the given mean and deviation.
+     */
+    public static float normal(Random random, float mean, float deviation) {
+        return mean + (float)random.nextGaussian() * deviation;
+    }
+
+    public static double length(double xDistance, double yDistance) {
+        return Math.sqrt(xDistance * xDistance + yDistance * yDistance);
+    }
+
+    public static double length(double xDistance, double yDistance, double zDistance) {
+        return Math.sqrt(xDistance * xDistance + yDistance * yDistance + zDistance * zDistance);
+    }
+
+    /**
+     * Gets the value closest to zero that is not closer to zero than the given value and is a multiple of the factor.
+     */
+    public static int quantize(double value, int factor) {
+        return floor(value / factor) * factor;
     }
 
     static {

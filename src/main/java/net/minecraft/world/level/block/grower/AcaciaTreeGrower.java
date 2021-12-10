@@ -1,19 +1,16 @@
 package net.minecraft.world.level.block.grower;
 
 import java.util.Random;
-import javax.annotation.Nullable;
-import net.minecraft.data.worldgen.Features;
+import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public class AcaciaTreeGrower extends AbstractTreeGrower {
     /**
      * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of this tree
      */
-    @Nullable
     @Override
-    protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredFeature(Random random, boolean largeHive) {
-        return Features.ACACIA;
+    protected ConfiguredFeature<?, ?> getConfiguredFeature(Random random, boolean largeHive) {
+        return TreeFeatures.ACACIA;
     }
 }
 

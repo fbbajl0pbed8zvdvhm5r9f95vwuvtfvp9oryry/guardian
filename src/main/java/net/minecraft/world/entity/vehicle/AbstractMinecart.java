@@ -427,7 +427,7 @@ public abstract class AbstractMinecart extends Entity {
     }
 
     protected void moveAlongTrack(BlockPos pos, BlockState state) {
-        this.fallDistance = 0.0F;
+        this.resetFallDistance();
         double d = this.getX();
         double e = this.getY();
         double f = this.getZ();

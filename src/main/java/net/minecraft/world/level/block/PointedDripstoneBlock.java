@@ -99,7 +99,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
     ) {
         if (state.getValue(WATERLOGGED)) {
-            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         if (direction != Direction.UP && direction != Direction.DOWN) {
@@ -115,7 +115,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
             if (direction2 == Direction.DOWN) {
                 this.scheduleStalactiteFallTicks(state, level, currentPos);
             } else {
-                level.getBlockTicks().scheduleTick(currentPos, this, 1);
+                level.scheduleTick(currentPos, this, 1);
             }
 
             return state;
@@ -206,7 +206,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
                             int j = blockPos.getY() - blockPos2.getY();
                             int k = 50 + j;
                             BlockState blockState = level.getBlockState(blockPos2);
-                            level.getBlockTicks().scheduleTick(blockPos2, blockState.getBlock(), k);
+                            level.scheduleTick(blockPos2, blockState.getBlock(), k);
                         }
                     }
                 }
@@ -316,9 +316,18 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         BlockPos blockPos = findTip(state, level, pos, Integer.MAX_VALUE, true);
         if (blockPos != null) {
             BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+            mutableBlockPos.move(Direction.DOWN);
+            BlockState blockState = level.getBlockState(mutableBlockPos);
+            if (blockState.getCollisionShape(level, mutableBlockPos, CollisionContext.empty()).max(Direction.Axis.Y) >= 1.0
+                || blockState.is(Blocks.POWDER_SNOW)) {
+                level.destroyBlock(blockPos, true);
+                mutableBlockPos.move(Direction.UP);
+            }
+
+            mutableBlockPos.move(Direction.UP);
 
             while (isStalactite(level.getBlockState(mutableBlockPos))) {
-                level.getBlockTicks().scheduleTick(mutableBlockPos, this, 2);
+                level.scheduleTick(mutableBlockPos, this, 2);
                 mutableBlockPos.move(Direction.UP);
             }
         }

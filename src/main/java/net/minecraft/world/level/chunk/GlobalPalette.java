@@ -1,17 +1,19 @@
 package net.minecraft.world.level.chunk;
 
+import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.core.IdMapper;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 
 public class GlobalPalette<T> implements Palette<T> {
-    private final IdMapper<T> registry;
-    private final T defaultValue;
+    private final IdMap<T> registry;
 
-    public GlobalPalette(IdMapper<T> registry, T defaultValue) {
+    public GlobalPalette(IdMap<T> registry) {
         this.registry = registry;
-        this.defaultValue = defaultValue;
+    }
+
+    public static <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list) {
+        return new GlobalPalette<>(idMap);
     }
 
     @Override
@@ -28,7 +30,11 @@ public class GlobalPalette<T> implements Palette<T> {
     @Override
     public T valueFor(int id) {
         T object = this.registry.byId(id);
-        return object == null ? this.defaultValue : object;
+        if (object == null) {
+            throw new MissingPaletteEntryException(id);
+        } else {
+            return object;
+        }
     }
 
     @Override
@@ -50,7 +56,8 @@ public class GlobalPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void read(ListTag tag) {
+    public Palette<T> copy() {
+        return this;
     }
 }
 

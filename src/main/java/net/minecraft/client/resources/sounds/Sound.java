@@ -1,5 +1,6 @@
 package net.minecraft.client.resources.sounds;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sounds.SoundEngine;
@@ -92,6 +93,7 @@ public class Sound implements Weighted<Sound> {
             this.name = name;
         }
 
+        @Nullable
         public static Sound.Type getByName(String name) {
             for (Sound.Type type : values()) {
                 if (type.name.equals(name)) {

@@ -14,23 +14,23 @@ public abstract class DustParticleOptionsBase implements ParticleOptions {
     protected final Vector3f color;
     protected final float scale;
 
-    public DustParticleOptionsBase(Vector3f vector3f, float f) {
-        this.color = vector3f;
-        this.scale = Mth.clamp(f, 0.01F, 4.0F);
+    public DustParticleOptionsBase(Vector3f color, float scale) {
+        this.color = color;
+        this.scale = Mth.clamp(scale, 0.01F, 4.0F);
     }
 
-    public static Vector3f readVector3f(StringReader stringReader) throws CommandSyntaxException {
-        stringReader.expect(' ');
-        float f = stringReader.readFloat();
-        stringReader.expect(' ');
-        float g = stringReader.readFloat();
-        stringReader.expect(' ');
-        float h = stringReader.readFloat();
+    public static Vector3f readVector3f(StringReader stringInput) throws CommandSyntaxException {
+        stringInput.expect(' ');
+        float f = stringInput.readFloat();
+        stringInput.expect(' ');
+        float g = stringInput.readFloat();
+        stringInput.expect(' ');
+        float h = stringInput.readFloat();
         return new Vector3f(f, g, h);
     }
 
-    public static Vector3f readVector3f(FriendlyByteBuf friendlyByteBuf) {
-        return new Vector3f(friendlyByteBuf.readFloat(), friendlyByteBuf.readFloat(), friendlyByteBuf.readFloat());
+    public static Vector3f readVector3f(FriendlyByteBuf buffer) {
+        return new Vector3f(buffer.readFloat(), buffer.readFloat(), buffer.readFloat());
     }
 
     @Override

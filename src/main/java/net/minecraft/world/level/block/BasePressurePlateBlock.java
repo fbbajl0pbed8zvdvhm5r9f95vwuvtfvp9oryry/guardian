@@ -100,7 +100,7 @@ public abstract class BasePressurePlateBlock extends Block {
         }
 
         if (bl2) {
-            level.getBlockTicks().scheduleTick(new BlockPos(pos), this, this.getPressedTime());
+            level.scheduleTick(new BlockPos(pos), this, this.getPressedTime());
         }
     }
 

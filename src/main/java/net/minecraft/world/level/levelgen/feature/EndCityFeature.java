@@ -3,28 +3,26 @@ package net.minecraft.world.level.levelgen.feature;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.EndCityPieces;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGenerator;
+import net.minecraft.world.level.levelgen.structure.pieces.PieceGeneratorSupplier;
 
 public class EndCityFeature extends StructureFeature<NoneFeatureConfiguration> {
     private static final int RANDOM_SALT = 10387313;
 
     public EndCityFeature(Codec<NoneFeatureConfiguration> codec) {
-        super(codec);
+        super(codec, EndCityFeature::pieceGeneratorSupplier);
     }
 
     @Override
@@ -32,26 +30,7 @@ public class EndCityFeature extends StructureFeature<NoneFeatureConfiguration> {
         return false;
     }
 
-    protected boolean isFeatureChunk(
-        ChunkGenerator generator,
-        BiomeSource biomeSource,
-        long seed,
-        WorldgenRandom random,
-        ChunkPos chunkPos,
-        Biome biome,
-        ChunkPos potentialPos,
-        NoneFeatureConfiguration config,
-        LevelHeightAccessor level
-    ) {
-        return getYPositionForFeature(chunkPos, generator, level) >= 60;
-    }
-
-    @Override
-    public StructureFeature.StructureStartFactory<NoneFeatureConfiguration> getStartFactory() {
-        return EndCityFeature.EndCityStart::new;
-    }
-
-    static int getYPositionForFeature(ChunkPos chunkPos, ChunkGenerator chunkGenerator, LevelHeightAccessor level) {
+    private static int getYPositionForFeature(ChunkPos chunkPos, ChunkGenerator chunkGenerator, LevelHeightAccessor level) {
         Random random = new Random(chunkPos.x + chunkPos.z * 10387313);
         Rotation rotation = Rotation.getRandom(random);
         int i = 5;
@@ -74,29 +53,25 @@ public class EndCityFeature extends StructureFeature<NoneFeatureConfiguration> {
         return Math.min(Math.min(m, n), Math.min(o, p));
     }
 
-    public static class EndCityStart extends StructureStart<NoneFeatureConfiguration> {
-        public EndCityStart(StructureFeature<NoneFeatureConfiguration> structureFeature, ChunkPos chunkPos, int i, long l) {
-            super(structureFeature, chunkPos, i, l);
+    private static Optional<PieceGenerator<NoneFeatureConfiguration>> pieceGeneratorSupplier(PieceGeneratorSupplier.Context<NoneFeatureConfiguration> context) {
+        int i = getYPositionForFeature(context.chunkPos(), context.chunkGenerator(), context.heightAccessor());
+        if (i < 60) {
+            return Optional.empty();
         }
 
-        public void generatePieces(
-            RegistryAccess registryAccess,
-            ChunkGenerator chunkGenerator,
-            StructureManager structureManager,
-            ChunkPos chunkPos,
-            Biome biome,
-            NoneFeatureConfiguration noneFeatureConfiguration,
-            LevelHeightAccessor levelHeightAccessor
-        ) {
-            Rotation rotation = Rotation.getRandom(this.random);
-            int i = EndCityFeature.getYPositionForFeature(chunkPos, chunkGenerator, levelHeightAccessor);
-            if (i >= 60) {
-                BlockPos blockPos = chunkPos.getMiddleBlockPosition(i);
+        BlockPos blockPos = context.chunkPos().getMiddleBlockPosition(i);
+        return !context.validBiome()
+                .test(
+                    context.chunkGenerator()
+                        .getNoiseBiome(QuartPos.fromBlock(blockPos.getX()), QuartPos.fromBlock(blockPos.getY()), QuartPos.fromBlock(blockPos.getZ()))
+                )
+            ? Optional.empty()
+            : Optional.of((structurePiecesBuilder, contextx) -> {
+                Rotation rotation = Rotation.getRandom(contextx.random());
                 List<StructurePiece> list = Lists.newArrayList();
-                EndCityPieces.startHouseTower(structureManager, blockPos, rotation, list, this.random);
-                list.forEach(this::addPiece);
-            }
-        }
+                EndCityPieces.startHouseTower(contextx.structureManager(), blockPos, rotation, list, contextx.random());
+                list.forEach(structurePiecesBuilder::addPiece);
+            });
     }
 }
 

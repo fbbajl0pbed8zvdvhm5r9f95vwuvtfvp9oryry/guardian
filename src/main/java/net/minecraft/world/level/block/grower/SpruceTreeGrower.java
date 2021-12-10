@@ -1,28 +1,24 @@
 package net.minecraft.world.level.block.grower;
 
 import java.util.Random;
-import javax.annotation.Nullable;
-import net.minecraft.data.worldgen.Features;
+import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public class SpruceTreeGrower extends AbstractMegaTreeGrower {
     /**
      * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of this tree
      */
-    @Nullable
     @Override
-    protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredFeature(Random random, boolean largeHive) {
-        return Features.SPRUCE;
+    protected ConfiguredFeature<?, ?> getConfiguredFeature(Random random, boolean largeHive) {
+        return TreeFeatures.SPRUCE;
     }
 
     /**
      * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of the huge variant of this tree
      */
-    @Nullable
     @Override
-    protected ConfiguredFeature<TreeConfiguration, ?> getConfiguredMegaFeature(Random random) {
-        return random.nextBoolean() ? Features.MEGA_SPRUCE : Features.MEGA_PINE;
+    protected ConfiguredFeature<?, ?> getConfiguredMegaFeature(Random random) {
+        return random.nextBoolean() ? TreeFeatures.MEGA_SPRUCE : TreeFeatures.MEGA_PINE;
     }
 }
 

@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunctio
 import net.minecraft.world.level.storage.loot.functions.ExplorationMapFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemDamageFunction;
+import net.minecraft.world.level.storage.loot.functions.SetPotionFunction;
 import net.minecraft.world.level.storage.loot.functions.SetStewEffectFunction;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
@@ -389,6 +391,12 @@ public class ChestLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                         .add(LootItem.lootTableItem(Items.COOKED_COD).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F))))
                         .add(LootItem.lootTableItem(Items.COOKED_SALMON).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F))))
                 )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(UniformGenerator.between(0.0F, 2.0F))
+                        .add(LootItem.lootTableItem(Items.POTION))
+                        .apply(SetPotionFunction.setPotion(Potions.WATER_BREATHING))
+                )
         );
         biConsumer.accept(
             BuiltInLootTables.DESERT_PYRAMID,
@@ -723,6 +731,7 @@ public class ChestLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                         .add(LootItem.lootTableItem(Items.SADDLE).setWeight(20))
                         .add(LootItem.lootTableItem(Items.GOLDEN_APPLE).setWeight(15))
                         .add(LootItem.lootTableItem(Items.ENCHANTED_GOLDEN_APPLE).setWeight(2))
+                        .add(LootItem.lootTableItem(Items.MUSIC_DISC_OTHERSIDE).setWeight(2))
                         .add(LootItem.lootTableItem(Items.MUSIC_DISC_13).setWeight(15))
                         .add(LootItem.lootTableItem(Items.MUSIC_DISC_CAT).setWeight(15))
                         .add(LootItem.lootTableItem(Items.NAME_TAG).setWeight(20))
@@ -827,6 +836,7 @@ public class ChestLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                         .add(LootItem.lootTableItem(Items.IRON_HORSE_ARMOR))
                         .add(LootItem.lootTableItem(Items.GOLDEN_HORSE_ARMOR))
                         .add(LootItem.lootTableItem(Items.DIAMOND_HORSE_ARMOR))
+                        .add(LootItem.lootTableItem(Items.MUSIC_DISC_OTHERSIDE))
                         .add(
                             LootItem.lootTableItem(Items.BOOK).apply(EnchantWithLevelsFunction.enchantWithLevels(ConstantValue.exactly(30.0F)).allowTreasure())
                         )

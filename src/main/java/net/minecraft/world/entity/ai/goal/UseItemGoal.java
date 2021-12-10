@@ -12,6 +12,7 @@ public class UseItemGoal<T extends Mob> extends Goal {
     private final T mob;
     private final ItemStack item;
     private final Predicate<? super T> canUseSelector;
+    @Nullable
     private final SoundEvent finishUsingSound;
 
     public UseItemGoal(T mob, ItemStack item, @Nullable SoundEvent finishUsingSound, Predicate<? super T> canUseSelector) {

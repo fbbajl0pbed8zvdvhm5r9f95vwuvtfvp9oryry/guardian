@@ -50,7 +50,7 @@ public class BlockInput implements Predicate<BlockInWorld> {
         }
 
         BlockEntity blockEntity = block.getEntity();
-        return blockEntity != null && NbtUtils.compareNbt(this.tag, blockEntity.save(new CompoundTag()), true);
+        return blockEntity != null && NbtUtils.compareNbt(this.tag, blockEntity.saveWithFullMetadata(), true);
     }
 
     public boolean test(ServerLevel level, BlockPos pos) {
@@ -70,11 +70,7 @@ public class BlockInput implements Predicate<BlockInWorld> {
         if (this.tag != null) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity != null) {
-                CompoundTag compoundTag = this.tag.copy();
-                compoundTag.putInt("x", pos.getX());
-                compoundTag.putInt("y", pos.getY());
-                compoundTag.putInt("z", pos.getZ());
-                blockEntity.load(compoundTag);
+                blockEntity.load(this.tag);
             }
         }
 

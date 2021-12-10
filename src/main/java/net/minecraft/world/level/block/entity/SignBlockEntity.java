@@ -42,22 +42,21 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
 
         for (int i = 0; i < 4; i++) {
             Component component = this.messages[i];
             String string = Component.Serializer.toJson(component);
-            compound.putString(RAW_TEXT_FIELD_NAMES[i], string);
+            tag.putString(RAW_TEXT_FIELD_NAMES[i], string);
             Component component2 = this.filteredMessages[i];
             if (!component2.equals(component)) {
-                compound.putString(FILTERED_TEXT_FIELD_NAMES[i], Component.Serializer.toJson(component2));
+                tag.putString(FILTERED_TEXT_FIELD_NAMES[i], Component.Serializer.toJson(component2));
             }
         }
 
-        compound.putString("Color", this.color.getName());
-        compound.putBoolean("GlowingText", this.hasGlowingText);
-        return compound;
+        tag.putString("Color", this.color.getName());
+        tag.putBoolean("GlowingText", this.hasGlowingText);
     }
 
     @Override
@@ -137,15 +136,13 @@ public class SignBlockEntity extends BlockEntity {
         return bl ? this.filteredMessages : this.messages;
     }
 
-    @Nullable
-    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 9, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     @Override

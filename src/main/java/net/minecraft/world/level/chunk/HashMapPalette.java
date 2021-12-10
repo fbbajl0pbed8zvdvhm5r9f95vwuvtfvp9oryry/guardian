@@ -1,29 +1,36 @@
 package net.minecraft.world.level.chunk;
 
-import java.util.function.Function;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.core.IdMapper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
 
 public class HashMapPalette<T> implements Palette<T> {
-    private final IdMapper<T> registry;
+    private final IdMap<T> registry;
     private final CrudeIncrementalIntIdentityHashBiMap<T> values;
     private final PaletteResize<T> resizeHandler;
-    private final Function<CompoundTag, T> reader;
-    private final Function<T, CompoundTag> writer;
     private final int bits;
 
-    public HashMapPalette(IdMapper<T> registry, int size, PaletteResize<T> resizeHandler, Function<CompoundTag, T> reader, Function<T, CompoundTag> writer) {
-        this.registry = registry;
-        this.bits = size;
-        this.resizeHandler = resizeHandler;
-        this.reader = reader;
-        this.writer = writer;
-        this.values = new CrudeIncrementalIntIdentityHashBiMap<>(1 << size);
+    public HashMapPalette(IdMap<T> idMap, int i, PaletteResize<T> paletteResize, List<T> list) {
+        this(idMap, i, paletteResize);
+        list.forEach(this.values::add);
+    }
+
+    public HashMapPalette(IdMap<T> idMap, int i, PaletteResize<T> paletteResize) {
+        this(idMap, i, paletteResize, CrudeIncrementalIntIdentityHashBiMap.create(1 << i));
+    }
+
+    private HashMapPalette(IdMap<T> idMap, int i, PaletteResize<T> paletteResize, CrudeIncrementalIntIdentityHashBiMap<T> crudeIncrementalIntIdentityHashBiMap) {
+        this.registry = idMap;
+        this.bits = i;
+        this.resizeHandler = paletteResize;
+        this.values = crudeIncrementalIntIdentityHashBiMap;
+    }
+
+    public static <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list) {
+        return new HashMapPalette<>(idMap, i, paletteResize, list);
     }
 
     @Override
@@ -50,10 +57,14 @@ public class HashMapPalette<T> implements Palette<T> {
         return false;
     }
 
-    @Nullable
     @Override
     public T valueFor(int id) {
-        return this.values.byId(id);
+        T object = this.values.byId(id);
+        if (object == null) {
+            throw new MissingPaletteEntryException(id);
+        } else {
+            return object;
+        }
     }
 
     @Override
@@ -62,7 +73,7 @@ public class HashMapPalette<T> implements Palette<T> {
         int i = buffer.readVarInt();
 
         for (int j = 0; j < i; j++) {
-            this.values.add(this.registry.byId(buffer.readVarInt()));
+            this.values.add(this.registry.byIdOrThrow(buffer.readVarInt()));
         }
     }
 
@@ -87,24 +98,20 @@ public class HashMapPalette<T> implements Palette<T> {
         return i;
     }
 
+    public List<T> getEntries() {
+        ArrayList<T> arrayList = new ArrayList<>();
+        this.values.iterator().forEachRemaining(arrayList::add);
+        return arrayList;
+    }
+
     @Override
     public int getSize() {
         return this.values.size();
     }
 
     @Override
-    public void read(ListTag tag) {
-        this.values.clear();
-
-        for (int i = 0; i < tag.size(); i++) {
-            this.values.add(this.reader.apply(tag.getCompound(i)));
-        }
-    }
-
-    public void write(ListTag tag) {
-        for (int i = 0; i < this.getSize(); i++) {
-            tag.add(this.writer.apply(this.values.byId(i)));
-        }
+    public Palette<T> copy() {
+        return new HashMapPalette<>(this.registry, this.bits, this.resizeHandler, this.values.copy());
     }
 }
 

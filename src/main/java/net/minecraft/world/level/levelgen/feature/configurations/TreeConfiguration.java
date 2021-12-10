@@ -8,7 +8,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.featuresize.FeatureSize;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
-import net.minecraft.world.level.levelgen.feature.stateproviders.SimpleStateProvider;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
 
@@ -18,7 +17,6 @@ public class TreeConfiguration implements FeatureConfiguration {
                 BlockStateProvider.CODEC.fieldOf("trunk_provider").forGetter(treeConfiguration -> treeConfiguration.trunkProvider),
                 TrunkPlacer.CODEC.fieldOf("trunk_placer").forGetter(treeConfiguration -> treeConfiguration.trunkPlacer),
                 BlockStateProvider.CODEC.fieldOf("foliage_provider").forGetter(treeConfiguration -> treeConfiguration.foliageProvider),
-                BlockStateProvider.CODEC.fieldOf("sapling_provider").forGetter(treeConfiguration -> treeConfiguration.saplingProvider),
                 FoliagePlacer.CODEC.fieldOf("foliage_placer").forGetter(treeConfiguration -> treeConfiguration.foliagePlacer),
                 BlockStateProvider.CODEC.fieldOf("dirt_provider").forGetter(treeConfiguration -> treeConfiguration.dirtProvider),
                 FeatureSize.CODEC.fieldOf("minimum_size").forGetter(treeConfiguration -> treeConfiguration.minimumSize),
@@ -32,7 +30,6 @@ public class TreeConfiguration implements FeatureConfiguration {
     public final BlockStateProvider dirtProvider;
     public final TrunkPlacer trunkPlacer;
     public final BlockStateProvider foliageProvider;
-    public final BlockStateProvider saplingProvider;
     public final FoliagePlacer foliagePlacer;
     public final FeatureSize minimumSize;
     public final List<TreeDecorator> decorators;
@@ -43,7 +40,6 @@ public class TreeConfiguration implements FeatureConfiguration {
         BlockStateProvider trunkProvider,
         TrunkPlacer trunkPlacer,
         BlockStateProvider foliageProvider,
-        BlockStateProvider saplingProvider,
         FoliagePlacer foliagePlacer,
         BlockStateProvider dirtProvider,
         FeatureSize minimumSize,
@@ -56,33 +52,16 @@ public class TreeConfiguration implements FeatureConfiguration {
         this.foliageProvider = foliageProvider;
         this.foliagePlacer = foliagePlacer;
         this.dirtProvider = dirtProvider;
-        this.saplingProvider = saplingProvider;
         this.minimumSize = minimumSize;
         this.decorators = decorators;
         this.ignoreVines = ignoreVines;
         this.forceDirt = forceDirt;
     }
 
-    public TreeConfiguration withDecorators(List<TreeDecorator> decorators) {
-        return new TreeConfiguration(
-            this.trunkProvider,
-            this.trunkPlacer,
-            this.foliageProvider,
-            this.saplingProvider,
-            this.foliagePlacer,
-            this.dirtProvider,
-            this.minimumSize,
-            decorators,
-            this.ignoreVines,
-            this.forceDirt
-        );
-    }
-
     public static class TreeConfigurationBuilder {
         public final BlockStateProvider trunkProvider;
         private final TrunkPlacer trunkPlacer;
         public final BlockStateProvider foliageProvider;
-        public final BlockStateProvider saplingProvider;
         private final FoliagePlacer foliagePlacer;
         private BlockStateProvider dirtProvider;
         private final FeatureSize minimumSize;
@@ -91,18 +70,12 @@ public class TreeConfiguration implements FeatureConfiguration {
         private boolean forceDirt;
 
         public TreeConfigurationBuilder(
-            BlockStateProvider trunkProvider,
-            TrunkPlacer trunkPlacer,
-            BlockStateProvider foliageProvider,
-            BlockStateProvider saplingProvider,
-            FoliagePlacer foliagePlacer,
-            FeatureSize minimumSize
+            BlockStateProvider trunkProvider, TrunkPlacer trunkPlacer, BlockStateProvider foliageProvider, FoliagePlacer foliagePlacer, FeatureSize minimumSize
         ) {
             this.trunkProvider = trunkProvider;
             this.trunkPlacer = trunkPlacer;
             this.foliageProvider = foliageProvider;
-            this.saplingProvider = saplingProvider;
-            this.dirtProvider = new SimpleStateProvider(Blocks.DIRT.defaultBlockState());
+            this.dirtProvider = BlockStateProvider.simple(Blocks.DIRT);
             this.foliagePlacer = foliagePlacer;
             this.minimumSize = minimumSize;
         }
@@ -132,7 +105,6 @@ public class TreeConfiguration implements FeatureConfiguration {
                 this.trunkProvider,
                 this.trunkPlacer,
                 this.foliageProvider,
-                this.saplingProvider,
                 this.foliagePlacer,
                 this.dirtProvider,
                 this.minimumSize,

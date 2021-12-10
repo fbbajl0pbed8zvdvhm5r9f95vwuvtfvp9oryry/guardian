@@ -10,16 +10,16 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 
 public class UserBanListEntry extends BanListEntry<GameProfile> {
-    public UserBanListEntry(GameProfile gameProfile) {
-        this(gameProfile, null, null, null, null);
+    public UserBanListEntry(GameProfile user) {
+        this(user, null, null, null, null);
     }
 
-    public UserBanListEntry(GameProfile gameProfile, @Nullable Date date, @Nullable String string, @Nullable Date date2, @Nullable String string2) {
-        super(gameProfile, date, string, date2, string2);
+    public UserBanListEntry(GameProfile profile, @Nullable Date created, @Nullable String source, @Nullable Date expires, @Nullable String reason) {
+        super(profile, created, source, expires, reason);
     }
 
-    public UserBanListEntry(JsonObject jsonObject) {
-        super(createGameProfile(jsonObject), jsonObject);
+    public UserBanListEntry(JsonObject entryData) {
+        super(createGameProfile(entryData), entryData);
     }
 
     @Override

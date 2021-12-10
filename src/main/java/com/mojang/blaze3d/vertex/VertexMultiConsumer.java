@@ -106,9 +106,9 @@ public class VertexMultiConsumer {
         }
 
         @Override
-        public void defaultColor(int red, int green, int blue, int alpha) {
-            this.first.defaultColor(red, green, blue, alpha);
-            this.second.defaultColor(red, green, blue, alpha);
+        public void defaultColor(int defaultR, int defaultG, int defaultB, int defaultA) {
+            this.first.defaultColor(defaultR, defaultG, defaultB, defaultA);
+            this.second.defaultColor(defaultR, defaultG, defaultB, defaultA);
         }
 
         @Override
@@ -202,8 +202,8 @@ public class VertexMultiConsumer {
         }
 
         @Override
-        public void defaultColor(int red, int green, int blue, int alpha) {
-            this.forEach(consumer -> consumer.defaultColor(red, green, blue, alpha));
+        public void defaultColor(int defaultR, int defaultG, int defaultB, int defaultA) {
+            this.forEach(consumer -> consumer.defaultColor(defaultR, defaultG, defaultB, defaultA));
         }
 
         @Override

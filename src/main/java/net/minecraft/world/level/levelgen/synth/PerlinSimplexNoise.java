@@ -1,10 +1,9 @@
 package net.minecraft.world.level.levelgen.synth;
 
-import com.google.common.collect.ImmutableList;
 import it.unimi.dsi.fastutil.ints.IntRBTreeSet;
 import it.unimi.dsi.fastutil.ints.IntSortedSet;
 import java.util.List;
-import java.util.stream.IntStream;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 
@@ -12,14 +11,10 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
  * This class generates multiple octaves of simplex noise. Each individual octave is an instance of {@link net.minecraft.world.level.levelgen.synth.SimplexNoise}.
  * Mojang uses the term 'Perlin' to describe octaves or fBm (Fractal Brownian Motion) noise and this class does not actually generate Perlin noise.
  */
-public class PerlinSimplexNoise implements SurfaceNoise {
+public class PerlinSimplexNoise {
     private final SimplexNoise[] noiseLevels;
     private final double highestFreqValueFactor;
     private final double highestFreqInputFactor;
-
-    public PerlinSimplexNoise(RandomSource randomSource, IntStream octaves) {
-        this(randomSource, octaves.boxed().collect(ImmutableList.toImmutableList()));
-    }
 
     public PerlinSimplexNoise(RandomSource randomSource, List<Integer> octaves) {
         this(randomSource, new IntRBTreeSet(octaves));
@@ -54,7 +49,7 @@ public class PerlinSimplexNoise implements SurfaceNoise {
 
         if (j > 0) {
             long n = (long)(simplexNoise.getValue(simplexNoise.xo, simplexNoise.yo, simplexNoise.zo) * 9.223372E18F);
-            RandomSource randomSource2 = new WorldgenRandom(n);
+            RandomSource randomSource2 = new WorldgenRandom(new LegacyRandomSource(n));
 
             for (int o = l - 1; o >= 0; o--) {
                 if (o < k && octaves.contains(l - o)) {
@@ -84,11 +79,6 @@ public class PerlinSimplexNoise implements SurfaceNoise {
         }
 
         return d;
-    }
-
-    @Override
-    public double getSurfaceNoiseValue(double x, double y, double z, double yMax) {
-        return this.getValue(x, y, true) * 0.55;
     }
 }
 

@@ -203,6 +203,11 @@ public class Blaze extends Monster {
             this.lastSeen = 0;
         }
 
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
         /**
          * Keep ticking a continuous task that has already been started
          */

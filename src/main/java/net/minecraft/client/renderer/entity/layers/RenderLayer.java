@@ -17,8 +17,8 @@ import net.minecraft.world.entity.LivingEntity;
 public abstract class RenderLayer<T extends Entity, M extends EntityModel<T>> {
     private final RenderLayerParent<T, M> renderer;
 
-    public RenderLayer(RenderLayerParent<T, M> renderLayerParent) {
-        this.renderer = renderLayerParent;
+    public RenderLayer(RenderLayerParent<T, M> renderer) {
+        this.renderer = renderer;
     }
 
     protected static <T extends LivingEntity> void coloredCutoutModelCopyLayerRender(

@@ -17,12 +17,12 @@ public class TickTrigger extends SimpleCriterionTrigger<TickTrigger.TriggerInsta
     }
 
     public void trigger(ServerPlayer player) {
-        this.trigger(player, triggerInstance -> true);
+        this.trigger(player, ignored -> true);
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {
-        public TriggerInstance(EntityPredicate.Composite composite) {
-            super(TickTrigger.ID, composite);
+        public TriggerInstance(EntityPredicate.Composite player) {
+            super(TickTrigger.ID, player);
         }
     }
 }

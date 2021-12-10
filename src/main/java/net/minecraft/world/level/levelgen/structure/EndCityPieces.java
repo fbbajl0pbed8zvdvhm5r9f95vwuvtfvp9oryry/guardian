@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -19,6 +18,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.levelgen.feature.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -295,7 +295,7 @@ public class EndCityPieces {
 
             for (StructurePiece structurePiece : list) {
                 structurePiece.genDepth = i;
-                StructurePiece structurePiece2 = StructureStart.findCollisionPiece(pieces, structurePiece.getBoundingBox());
+                StructurePiece structurePiece2 = StructurePiece.findCollisionPiece(pieces, structurePiece.getBoundingBox());
                 if (structurePiece2 != null && structurePiece2.genDepth != piece.genDepth) {
                     bl = true;
                     break;
@@ -316,8 +316,13 @@ public class EndCityPieces {
             super(StructurePieceType.END_CITY_PIECE, 0, structureManager, makeResourceLocation(name), name, makeSettings(bl, rotation), pos);
         }
 
-        public EndCityPiece(ServerLevel level, CompoundTag tag) {
-            super(StructurePieceType.END_CITY_PIECE, tag, level, resourceLocation -> makeSettings(tag.getBoolean("OW"), Rotation.valueOf(tag.getString("Rot"))));
+        public EndCityPiece(StructureManager structureManager, CompoundTag tag) {
+            super(
+                StructurePieceType.END_CITY_PIECE,
+                tag,
+                structureManager,
+                resourceLocation -> makeSettings(tag.getBoolean("OW"), Rotation.valueOf(tag.getString("Rot")))
+            );
         }
 
         private static StructurePlaceSettings makeSettings(boolean bl, Rotation rotation) {
@@ -335,8 +340,8 @@ public class EndCityPieces {
         }
 
         @Override
-        protected void addAdditionalSaveData(ServerLevel level, CompoundTag tag) {
-            super.addAdditionalSaveData(level, tag);
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
             tag.putString("Rot", this.placeSettings.getRotation().name());
             tag.putBoolean("OW", this.placeSettings.getProcessors().get(0) == BlockIgnoreProcessor.STRUCTURE_BLOCK);
         }

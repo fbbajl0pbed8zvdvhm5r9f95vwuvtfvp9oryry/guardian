@@ -1,27 +1,42 @@
 package net.minecraft.world.level.chunk;
 
-import java.util.function.Function;
+import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.core.IdMapper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
+import org.apache.commons.lang3.Validate;
 
 public class LinearPalette<T> implements Palette<T> {
-    private final IdMapper<T> registry;
+    private final IdMap<T> registry;
     private final T[] values;
     private final PaletteResize<T> resizeHandler;
-    private final Function<CompoundTag, T> reader;
     private final int bits;
     private int size;
 
-    public LinearPalette(IdMapper<T> registry, int bits, PaletteResize<T> resizeHandler, Function<CompoundTag, T> reader) {
+    private LinearPalette(IdMap<T> registry, int bits, PaletteResize<T> resizeHandler, List<T> list) {
         this.registry = registry;
         this.values = (T[])(new Object[1 << bits]);
         this.bits = bits;
         this.resizeHandler = resizeHandler;
-        this.reader = reader;
+        Validate.isTrue(list.size() <= this.values.length, "Can't initialize LinearPalette of size %d with %d entries", this.values.length, list.size());
+
+        for (int i = 0; i < list.size(); i++) {
+            this.values[i] = list.get(i);
+        }
+
+        this.size = list.size();
+    }
+
+    private LinearPalette(IdMap<T> idMap, T[] objects, PaletteResize<T> paletteResize, int i, int j) {
+        this.registry = idMap;
+        this.values = objects;
+        this.resizeHandler = paletteResize;
+        this.bits = i;
+        this.size = j;
+    }
+
+    public static <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list) {
+        return new LinearPalette<>(idMap, i, paletteResize, list);
     }
 
     @Override
@@ -53,10 +68,13 @@ public class LinearPalette<T> implements Palette<T> {
         return false;
     }
 
-    @Nullable
     @Override
     public T valueFor(int id) {
-        return id >= 0 && id < this.size ? this.values[id] : null;
+        if (id >= 0 && id < this.size) {
+            return this.values[id];
+        } else {
+            throw new MissingPaletteEntryException(id);
+        }
     }
 
     @Override
@@ -64,7 +82,7 @@ public class LinearPalette<T> implements Palette<T> {
         this.size = buffer.readVarInt();
 
         for (int i = 0; i < this.size; i++) {
-            this.values[i] = this.registry.byId(buffer.readVarInt());
+            this.values[i] = this.registry.byIdOrThrow(buffer.readVarInt());
         }
     }
 
@@ -94,12 +112,8 @@ public class LinearPalette<T> implements Palette<T> {
     }
 
     @Override
-    public void read(ListTag tag) {
-        for (int i = 0; i < tag.size(); i++) {
-            this.values[i] = this.reader.apply(tag.getCompound(i));
-        }
-
-        this.size = tag.size();
+    public Palette<T> copy() {
+        return new LinearPalette<>(this.registry, (T[])((Object[])this.values.clone()), this.resizeHandler, this.bits, this.size);
     }
 }
 

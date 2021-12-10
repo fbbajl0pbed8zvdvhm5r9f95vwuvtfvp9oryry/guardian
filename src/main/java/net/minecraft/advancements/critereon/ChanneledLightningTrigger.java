@@ -27,7 +27,7 @@ public class ChanneledLightningTrigger extends SimpleCriterionTrigger<ChanneledL
 
     public void trigger(ServerPlayer player, Collection<? extends Entity> entityTriggered) {
         List<LootContext> list = entityTriggered.stream().map(entity -> EntityPredicate.createContext(player, entity)).collect(Collectors.toList());
-        this.trigger(player, triggerInstance -> triggerInstance.matches(list));
+        this.trigger(player, instance -> instance.matches(list));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

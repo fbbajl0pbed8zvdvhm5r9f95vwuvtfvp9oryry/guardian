@@ -79,11 +79,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         int j = config.foliagePlacer.foliageHeight(random, i, config);
         int k = i - j;
         int l = config.foliagePlacer.foliageRadius(random, k);
-        if (pos.getY() < level.getMinBuildHeight() + 1 || pos.getY() + i + 1 > level.getMaxBuildHeight()) {
-            return false;
-        } else if (!config.saplingProvider.getState(random, pos).canSurvive(level, pos)) {
-            return false;
-        } else {
+        if (pos.getY() >= level.getMinBuildHeight() + 1 && pos.getY() + i + 1 <= level.getMaxBuildHeight()) {
             OptionalInt optionalInt = config.minimumSize.minClippedHeight();
             int m = this.getMaxFreeTreeHeight(level, i, pos, config);
             if (m >= i || optionalInt.isPresent() && m >= optionalInt.getAsInt()) {
@@ -93,6 +89,8 @@ public class TreeFeature extends Feature<TreeConfiguration> {
             } else {
                 return false;
             }
+        } else {
+            return false;
         }
     }
 

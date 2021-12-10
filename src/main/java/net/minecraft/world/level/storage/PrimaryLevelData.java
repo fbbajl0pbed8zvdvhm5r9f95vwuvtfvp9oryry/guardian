@@ -241,8 +241,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         nbt.putBoolean("WasModded", this.wasModded);
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("Name", SharedConstants.getCurrentVersion().getName());
-        compoundTag.putInt("Id", SharedConstants.getCurrentVersion().getWorldVersion());
+        compoundTag.putInt("Id", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
         compoundTag.putBoolean("Snapshot", !SharedConstants.getCurrentVersion().isStable());
+        compoundTag.putString("Series", SharedConstants.getCurrentVersion().getDataVersion().getSeries());
         nbt.put("Version", compoundTag);
         nbt.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
         RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, registry);

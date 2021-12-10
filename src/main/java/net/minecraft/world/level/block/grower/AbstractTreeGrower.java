@@ -10,17 +10,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 
 public abstract class AbstractTreeGrower {
     /**
      * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of this tree
      */
     @Nullable
-    protected abstract ConfiguredFeature<TreeConfiguration, ?> getConfiguredFeature(Random random, boolean largeHive);
+    protected abstract ConfiguredFeature<?, ?> getConfiguredFeature(Random random, boolean largeHive);
 
     public boolean growTree(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, Random random) {
-        ConfiguredFeature<TreeConfiguration, ?> configuredFeature = this.getConfiguredFeature(random, this.hasFlowers(level, pos));
+        ConfiguredFeature<?, ?> configuredFeature = this.getConfiguredFeature(random, this.hasFlowers(level, pos));
         if (configuredFeature == null) {
             return false;
         }

@@ -41,25 +41,23 @@ public class SocializeAtBell extends Behavior<LivingEntity> {
             && optional.get().pos().closerThan(owner.position(), 4.0)
             && brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
                 .get()
-                .stream()
-                .anyMatch(livingEntity -> EntityType.VILLAGER.equals(livingEntity.getType()));
+                .contains(livingEntity -> EntityType.VILLAGER.equals(livingEntity.getType()));
     }
 
     @Override
     protected void start(ServerLevel level, LivingEntity entity, long gameTime) {
         Brain<?> brain = entity.getBrain();
         brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
-            .ifPresent(
-                list -> list.stream()
-                    .filter(livingEntity -> EntityType.VILLAGER.equals(livingEntity.getType()))
-                    .filter(livingEntity2 -> livingEntity2.distanceToSqr(entity) <= 32.0)
-                    .findFirst()
-                    .ifPresent(livingEntity -> {
-                        brain.setMemory(MemoryModuleType.INTERACTION_TARGET, livingEntity);
-                        brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(livingEntity, true));
-                        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(livingEntity, false), 0.3F, 1));
-                    })
-            );
+            .flatMap(
+                nearestVisibleLivingEntities -> nearestVisibleLivingEntities.findClosest(
+                    livingEntity2 -> EntityType.VILLAGER.equals(livingEntity2.getType()) && livingEntity2.distanceToSqr(entity) <= 32.0
+                )
+            )
+            .ifPresent(livingEntity -> {
+                brain.setMemory(MemoryModuleType.INTERACTION_TARGET, livingEntity);
+                brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(livingEntity, true));
+                brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(livingEntity, false), 0.3F, 1));
+            });
     }
 }
 

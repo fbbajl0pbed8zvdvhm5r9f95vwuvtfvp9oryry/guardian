@@ -31,15 +31,15 @@ public class Pack implements AutoCloseable {
 
     @Nullable
     public static Pack create(
-        String name, boolean bl, Supplier<PackResources> supplier, Pack.PackConstructor factory, Pack.Position position, PackSource packSource
+        String id, boolean required, Supplier<PackResources> supplier, Pack.PackConstructor factory, Pack.Position defaultPosition, PackSource packSource
     ) {
         try (PackResources packResources = supplier.get()) {
             PackMetadataSection packMetadataSection = packResources.getMetadataSection(PackMetadataSection.SERIALIZER);
             if (packMetadataSection != null) {
-                return factory.create(name, new TextComponent(packResources.getName()), bl, supplier, packMetadataSection, position, packSource);
+                return factory.create(id, new TextComponent(packResources.getName()), required, supplier, packMetadataSection, defaultPosition, packSource);
             }
 
-            LOGGER.warn("Couldn't find pack meta for pack {}", name);
+            LOGGER.warn("Couldn't find pack meta for pack {}", id);
         } catch (IOException iOException) {
             LOGGER.warn("Couldn't get pack info for: {}", iOException.toString());
         }
@@ -48,48 +48,38 @@ public class Pack implements AutoCloseable {
     }
 
     public Pack(
-        String string,
-        boolean bl,
+        String id,
+        boolean required,
         Supplier<PackResources> supplier,
-        Component component,
-        Component component2,
-        PackCompatibility packCompatibility,
-        Pack.Position position,
-        boolean bl2,
+        Component title,
+        Component description,
+        PackCompatibility compatibility,
+        Pack.Position defaultPosition,
+        boolean fixedPosition,
         PackSource packSource
     ) {
-        this.id = string;
+        this.id = id;
         this.supplier = supplier;
-        this.title = component;
-        this.description = component2;
-        this.compatibility = packCompatibility;
-        this.required = bl;
-        this.defaultPosition = position;
-        this.fixedPosition = bl2;
+        this.title = title;
+        this.description = description;
+        this.compatibility = compatibility;
+        this.required = required;
+        this.defaultPosition = defaultPosition;
+        this.fixedPosition = fixedPosition;
         this.packSource = packSource;
     }
 
     public Pack(
-        String string,
-        Component component,
-        boolean bl,
+        String id,
+        Component title,
+        boolean required,
         Supplier<PackResources> supplier,
-        PackMetadataSection packMetadataSection,
-        PackType packType,
-        Pack.Position position,
+        PackMetadataSection metadata,
+        PackType type,
+        Pack.Position defaultPosition,
         PackSource packSource
     ) {
-        this(
-            string,
-            bl,
-            supplier,
-            component,
-            packMetadataSection.getDescription(),
-            PackCompatibility.forMetadata(packMetadataSection, packType),
-            position,
-            false,
-            packSource
-        );
+        this(id, required, supplier, title, metadata.getDescription(), PackCompatibility.forMetadata(metadata, type), defaultPosition, false, packSource);
     }
 
     public Component getTitle() {
@@ -100,10 +90,13 @@ public class Pack implements AutoCloseable {
         return this.description;
     }
 
-    public Component getChatLink(boolean bl) {
+    /**
+     * @param green used to indicate either a successful operation or datapack enabled status
+     */
+    public Component getChatLink(boolean green) {
         return ComponentUtils.wrapInSquareBrackets(this.packSource.decorate(new TextComponent(this.id)))
             .withStyle(
-                style -> style.withColor(bl ? ChatFormatting.GREEN : ChatFormatting.RED)
+                style -> style.withColor(green ? ChatFormatting.GREEN : ChatFormatting.RED)
                     .withInsertion(StringArgumentType.escapeIfRequired(this.id))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent("").append(this.title).append("\n").append(this.description)))
             );
@@ -159,12 +152,12 @@ public class Pack implements AutoCloseable {
     public interface PackConstructor {
         @Nullable
         Pack create(
-            String string,
-            Component component,
-            boolean bl,
+            String id,
+            Component title,
+            boolean required,
             Supplier<PackResources> supplier,
-            PackMetadataSection packMetadataSection,
-            Pack.Position position,
+            PackMetadataSection metadata,
+            Pack.Position defaultPosition,
             PackSource packSource
         );
     }

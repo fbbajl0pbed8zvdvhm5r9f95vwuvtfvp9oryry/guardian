@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.data.worldgen.Features;
+import net.minecraft.data.worldgen.features.EndFeatures;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -48,18 +48,16 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
-        compound.putLong("Age", this.age);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putLong("Age", this.age);
         if (this.exitPortal != null) {
-            compound.put("ExitPortal", NbtUtils.writeBlockPos(this.exitPortal));
+            tag.put("ExitPortal", NbtUtils.writeBlockPos(this.exitPortal));
         }
 
         if (this.exactTeleport) {
-            compound.putBoolean("ExactTeleport", this.exactTeleport);
+            tag.putBoolean("ExactTeleport", true);
         }
-
-        return compound;
     }
 
     @Override
@@ -128,10 +126,8 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     /**
      * Retrieves packet to send to the client whenever this Tile Entity is resynced via World.notifyBlockUpdate. For modded TE's, this packet comes back to you clientside in {@link #onDataPacket}
      */
-    @Nullable
-    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 8, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     /**
@@ -139,7 +135,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
      */
     @Override
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     private static void triggerCooldown(Level level, BlockPos pos, BlockState state, TheEndGatewayBlockEntity blockEntity) {
@@ -212,7 +208,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         if (blockPos == null) {
             blockPos = new BlockPos(vec3.x + 0.5, 75.0, vec3.z + 0.5);
             LOGGER.debug("Failed to find a suitable block to teleport to, spawning an island on {}", blockPos);
-            Features.END_ISLAND.place(level, level.getChunkSource().getGenerator(), new Random(blockPos.asLong()), blockPos);
+            EndFeatures.END_ISLAND.place(level, level.getChunkSource().getGenerator(), new Random(blockPos.asLong()), blockPos);
         } else {
             LOGGER.debug("Found suitable block to teleport to: {}", blockPos);
         }

@@ -9,8 +9,8 @@ import net.fabricmc.api.Environment;
 public class ToggleKeyMapping extends KeyMapping {
     private final BooleanSupplier needsToggle;
 
-    public ToggleKeyMapping(String name, int i, String category, BooleanSupplier needsToggle) {
-        super(name, InputConstants.Type.KEYSYM, i, category);
+    public ToggleKeyMapping(String name, int keyCode, String category, BooleanSupplier needsToggle) {
+        super(name, InputConstants.Type.KEYSYM, keyCode, category);
         this.needsToggle = needsToggle;
     }
 

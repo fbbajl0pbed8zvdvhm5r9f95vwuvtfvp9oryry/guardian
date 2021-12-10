@@ -5,12 +5,12 @@ import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 
 public class UserWhiteListEntry extends StoredUserEntry<GameProfile> {
-    public UserWhiteListEntry(GameProfile gameProfile) {
-        super(gameProfile);
+    public UserWhiteListEntry(GameProfile user) {
+        super(user);
     }
 
-    public UserWhiteListEntry(JsonObject jsonObject) {
-        super(createGameProfile(jsonObject));
+    public UserWhiteListEntry(JsonObject entryData) {
+        super(createGameProfile(entryData));
     }
 
     @Override

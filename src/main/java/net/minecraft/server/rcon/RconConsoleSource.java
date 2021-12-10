@@ -16,8 +16,8 @@ public class RconConsoleSource implements CommandSource {
     private final StringBuffer buffer = new StringBuffer();
     private final MinecraftServer server;
 
-    public RconConsoleSource(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
+    public RconConsoleSource(MinecraftServer server) {
+        this.server = server;
     }
 
     /**

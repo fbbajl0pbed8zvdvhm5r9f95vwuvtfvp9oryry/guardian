@@ -15,9 +15,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
+import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Options;
 import net.minecraft.client.resources.sounds.Sound;
@@ -48,7 +51,10 @@ public class SoundEngine {
     private static final float VOLUME_MAX = 1.0F;
     private static final int MIN_SOURCE_LIFETIME = 20;
     private static final Set<ResourceLocation> ONLY_WARN_ONCE = Sets.newHashSet();
+    private static final long DEFAULT_DEVICE_CHECK_INTERVAL_MS = 1000L;
     public static final String MISSING_SOUND = "FOR THE DEBUG!";
+    public static final String OPEN_AL_SOFT_PREFIX = "OpenAL Soft on ";
+    public static final int OPEN_AL_SOFT_PREFIX_LENGTH = "OpenAL Soft on ".length();
     /**
      * A reference to the sound handler.
      */
@@ -70,6 +76,8 @@ public class SoundEngine {
      * A counter for how long the sound manager has been running
      */
     private int tickCount;
+    private long lastDeviceCheckTime;
+    private final AtomicReference<SoundEngine.DeviceCheckState> devicePoolState = new AtomicReference<>(SoundEngine.DeviceCheckState.NO_CHANGE);
     private final Map<SoundInstance, ChannelAccess.ChannelHandle> instanceToChannel = Maps.newHashMap();
     private final Multimap<SoundSource, SoundInstance> instanceBySource = HashMultimap.create();
     /**
@@ -115,7 +123,7 @@ public class SoundEngine {
     private synchronized void loadLibrary() {
         if (!this.loaded) {
             try {
-                this.library.init();
+                this.library.init("".equals(this.options.soundDevice) ? null : this.options.soundDevice);
                 this.listener.reset();
                 this.listener.setGain(this.options.getSoundSourceVolume(SoundSource.MASTER));
                 this.soundBuffers.preload(this.preloadQueue).thenRun(this.preloadQueue::clear);
@@ -196,7 +204,42 @@ public class SoundEngine {
         this.listeners.remove(listener);
     }
 
+    private boolean shouldChangeDevice() {
+        if (this.library.isCurrentDeviceDisconnected()) {
+            LOGGER.info("Audio device was lost!");
+            return true;
+        }
+
+        long l = Util.getMillis();
+        boolean bl = l - this.lastDeviceCheckTime >= 1000L;
+        if (bl) {
+            this.lastDeviceCheckTime = l;
+            if (this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.NO_CHANGE, SoundEngine.DeviceCheckState.ONGOING)) {
+                String string = this.options.soundDevice;
+                Util.ioPool().execute(() -> {
+                    if ("".equals(string)) {
+                        if (this.library.hasDefaultDeviceChanged()) {
+                            LOGGER.info("System default audio device has changed!");
+                            this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.CHANGE_DETECTED);
+                        }
+                    } else if (!this.library.getCurrentDeviceName().equals(string) && this.library.getAvailableSoundDevices().contains(string)) {
+                        LOGGER.info("Preferred audio device has become available!");
+                        this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.CHANGE_DETECTED);
+                    }
+
+                    this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.ONGOING, SoundEngine.DeviceCheckState.NO_CHANGE);
+                });
+            }
+        }
+
+        return this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.CHANGE_DETECTED, SoundEngine.DeviceCheckState.NO_CHANGE);
+    }
+
     public void tick(boolean isGamePaused) {
+        if (this.shouldChangeDevice()) {
+            this.reload();
+        }
+
         if (!isGamePaused) {
             this.tickNonPaused();
         }
@@ -352,7 +395,9 @@ public class SoundEngine {
                                     .createHandle(sound2.shouldStream() ? Library.Pool.STREAMING : Library.Pool.STATIC);
                                 ChannelAccess.ChannelHandle channelHandle = completableFuture.join();
                                 if (channelHandle == null) {
-                                    LOGGER.warn("Failed to create new sound handle");
+                                    if (SharedConstants.IS_RUNNING_IN_IDE) {
+                                        LOGGER.warn("Failed to create new sound handle");
+                                    }
                                 } else {
                                     LOGGER.debug(MARKER, "Playing sound {} for event {}", sound2.getLocation(), resourceLocation);
                                     this.soundDeleteTime.put(sound, this.tickCount + 20);
@@ -468,6 +513,17 @@ public class SoundEngine {
 
     public String getDebugString() {
         return this.library.getDebugString();
+    }
+
+    public List<String> getAvailableSoundDevices() {
+        return this.library.getAvailableSoundDevices();
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum DeviceCheckState {
+        ONGOING,
+        CHANGE_DETECTED,
+        NO_CHANGE;
     }
 }
 

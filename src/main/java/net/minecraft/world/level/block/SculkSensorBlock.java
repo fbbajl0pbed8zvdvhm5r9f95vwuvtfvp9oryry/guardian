@@ -133,7 +133,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
                 level.setBlock(pos, state.setValue(POWER, 0), 18);
             }
 
-            level.getBlockTicks().scheduleTick(new BlockPos(pos), state.getBlock(), 1);
+            level.scheduleTick(new BlockPos(pos), state.getBlock(), 1);
         }
     }
 
@@ -158,7 +158,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
     ) {
         if (state.getValue(WATERLOGGED)) {
-            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
@@ -234,7 +234,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     public static void deactivate(Level level, BlockPos pos, BlockState state) {
         level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.COOLDOWN).setValue(POWER, 0), 3);
-        level.getBlockTicks().scheduleTick(new BlockPos(pos), state.getBlock(), 1);
+        level.scheduleTick(new BlockPos(pos), state.getBlock(), 1);
         if (!state.getValue(WATERLOGGED)) {
             level.playSound(null, pos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.2F + 0.8F);
         }
@@ -244,7 +244,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     public static void activate(Level level, BlockPos pos, BlockState state, int power) {
         level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.ACTIVE).setValue(POWER, power), 3);
-        level.getBlockTicks().scheduleTick(new BlockPos(pos), state.getBlock(), 40);
+        level.scheduleTick(new BlockPos(pos), state.getBlock(), 40);
         updateNeighbours(level, pos);
         if (!state.getValue(WATERLOGGED)) {
             level.playSound(

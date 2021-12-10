@@ -82,7 +82,6 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(poseStack);
-        this.doRenderEffects = !this.recipeBookComponent.isVisible();
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
             this.renderBg(poseStack, partialTick, mouseX, mouseY);
             this.recipeBookComponent.render(poseStack, mouseX, mouseY, partialTick);

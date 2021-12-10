@@ -2,6 +2,7 @@ package com.mojang.blaze3d.shaders;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
@@ -266,144 +267,170 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     }
 
     @Override
-    public final void setMat2x2(float x, float y, float z, float w) {
+    public final void setMat2x2(float m00, float m01, float m10, float m11) {
         this.floatValues.position(0);
-        this.floatValues.put(0, x);
-        this.floatValues.put(1, y);
-        this.floatValues.put(2, z);
-        this.floatValues.put(3, w);
+        this.floatValues.put(0, m00);
+        this.floatValues.put(1, m01);
+        this.floatValues.put(2, m10);
+        this.floatValues.put(3, m11);
         this.markDirty();
     }
 
     @Override
-    public final void setMat2x3(float x, float y, float z, float w, float f, float g) {
+    public final void setMat2x3(float m00, float m01, float m02, float m10, float m11, float m12) {
         this.floatValues.position(0);
-        this.floatValues.put(0, x);
-        this.floatValues.put(1, y);
-        this.floatValues.put(2, z);
-        this.floatValues.put(3, w);
-        this.floatValues.put(4, f);
-        this.floatValues.put(5, g);
+        this.floatValues.put(0, m00);
+        this.floatValues.put(1, m01);
+        this.floatValues.put(2, m02);
+        this.floatValues.put(3, m10);
+        this.floatValues.put(4, m11);
+        this.floatValues.put(5, m12);
         this.markDirty();
     }
 
     @Override
-    public final void setMat2x4(float f, float g, float h, float i, float j, float k, float l, float m) {
+    public final void setMat2x4(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13) {
         this.floatValues.position(0);
-        this.floatValues.put(0, f);
-        this.floatValues.put(1, g);
-        this.floatValues.put(2, h);
-        this.floatValues.put(3, i);
-        this.floatValues.put(4, j);
-        this.floatValues.put(5, k);
-        this.floatValues.put(6, l);
-        this.floatValues.put(7, m);
+        this.floatValues.put(0, m00);
+        this.floatValues.put(1, m01);
+        this.floatValues.put(2, m02);
+        this.floatValues.put(3, m03);
+        this.floatValues.put(4, m10);
+        this.floatValues.put(5, m11);
+        this.floatValues.put(6, m12);
+        this.floatValues.put(7, m13);
         this.markDirty();
     }
 
     @Override
-    public final void setMat3x2(float f, float g, float h, float i, float j, float k) {
+    public final void setMat3x2(float m00, float m01, float m10, float m11, float m20, float m21) {
         this.floatValues.position(0);
-        this.floatValues.put(0, f);
-        this.floatValues.put(1, g);
-        this.floatValues.put(2, h);
-        this.floatValues.put(3, i);
-        this.floatValues.put(4, j);
-        this.floatValues.put(5, k);
+        this.floatValues.put(0, m00);
+        this.floatValues.put(1, m01);
+        this.floatValues.put(2, m10);
+        this.floatValues.put(3, m11);
+        this.floatValues.put(4, m20);
+        this.floatValues.put(5, m21);
         this.markDirty();
     }
 
     @Override
-    public final void setMat3x3(float f, float g, float h, float i, float j, float k, float l, float m, float n) {
+    public final void setMat3x3(float m00, float m01, float m02, float m10, float m11, float m12, float m20, float m21, float m22) {
         this.floatValues.position(0);
-        this.floatValues.put(0, f);
-        this.floatValues.put(1, g);
-        this.floatValues.put(2, h);
-        this.floatValues.put(3, i);
-        this.floatValues.put(4, j);
-        this.floatValues.put(5, k);
-        this.floatValues.put(6, l);
-        this.floatValues.put(7, m);
-        this.floatValues.put(8, n);
+        this.floatValues.put(0, m00);
+        this.floatValues.put(1, m01);
+        this.floatValues.put(2, m02);
+        this.floatValues.put(3, m10);
+        this.floatValues.put(4, m11);
+        this.floatValues.put(5, m12);
+        this.floatValues.put(6, m20);
+        this.floatValues.put(7, m21);
+        this.floatValues.put(8, m22);
         this.markDirty();
     }
 
     @Override
-    public final void setMat3x4(float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q) {
+    public final void setMat3x4(
+        float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20, float m21, float m22, float m23
+    ) {
         this.floatValues.position(0);
-        this.floatValues.put(0, f);
-        this.floatValues.put(1, g);
-        this.floatValues.put(2, h);
-        this.floatValues.put(3, i);
-        this.floatValues.put(4, j);
-        this.floatValues.put(5, k);
-        this.floatValues.put(6, l);
-        this.floatValues.put(7, m);
-        this.floatValues.put(8, n);
-        this.floatValues.put(9, o);
-        this.floatValues.put(10, p);
-        this.floatValues.put(11, q);
+        this.floatValues.put(0, m00);
+        this.floatValues.put(1, m01);
+        this.floatValues.put(2, m02);
+        this.floatValues.put(3, m03);
+        this.floatValues.put(4, m10);
+        this.floatValues.put(5, m11);
+        this.floatValues.put(6, m12);
+        this.floatValues.put(7, m13);
+        this.floatValues.put(8, m20);
+        this.floatValues.put(9, m21);
+        this.floatValues.put(10, m22);
+        this.floatValues.put(11, m23);
         this.markDirty();
     }
 
     @Override
-    public final void setMat4x2(float f, float g, float h, float i, float j, float k, float l, float m) {
+    public final void setMat4x2(float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13) {
         this.floatValues.position(0);
-        this.floatValues.put(0, f);
-        this.floatValues.put(1, g);
-        this.floatValues.put(2, h);
-        this.floatValues.put(3, i);
-        this.floatValues.put(4, j);
-        this.floatValues.put(5, k);
-        this.floatValues.put(6, l);
-        this.floatValues.put(7, m);
+        this.floatValues.put(0, m00);
+        this.floatValues.put(1, m01);
+        this.floatValues.put(2, m02);
+        this.floatValues.put(3, m03);
+        this.floatValues.put(4, m10);
+        this.floatValues.put(5, m11);
+        this.floatValues.put(6, m12);
+        this.floatValues.put(7, m13);
         this.markDirty();
     }
 
     @Override
-    public final void setMat4x3(float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q) {
+    public final void setMat4x3(
+        float m00, float m01, float m02, float m03, float m10, float m11, float m12, float m13, float m20, float m21, float m22, float m23
+    ) {
         this.floatValues.position(0);
-        this.floatValues.put(0, f);
-        this.floatValues.put(1, g);
-        this.floatValues.put(2, h);
-        this.floatValues.put(3, i);
-        this.floatValues.put(4, j);
-        this.floatValues.put(5, k);
-        this.floatValues.put(6, l);
-        this.floatValues.put(7, m);
-        this.floatValues.put(8, n);
-        this.floatValues.put(9, o);
-        this.floatValues.put(10, p);
-        this.floatValues.put(11, q);
+        this.floatValues.put(0, m00);
+        this.floatValues.put(1, m01);
+        this.floatValues.put(2, m02);
+        this.floatValues.put(3, m03);
+        this.floatValues.put(4, m10);
+        this.floatValues.put(5, m11);
+        this.floatValues.put(6, m12);
+        this.floatValues.put(7, m13);
+        this.floatValues.put(8, m20);
+        this.floatValues.put(9, m21);
+        this.floatValues.put(10, m22);
+        this.floatValues.put(11, m23);
         this.markDirty();
     }
 
     @Override
     public final void setMat4x4(
-        float f, float g, float h, float i, float j, float k, float l, float m, float n, float o, float p, float q, float r, float s, float t, float u
+        float m00,
+        float m01,
+        float m02,
+        float m03,
+        float m10,
+        float m11,
+        float m12,
+        float m13,
+        float m20,
+        float m21,
+        float m22,
+        float m23,
+        float m30,
+        float m31,
+        float m32,
+        float m33
     ) {
         this.floatValues.position(0);
-        this.floatValues.put(0, f);
-        this.floatValues.put(1, g);
-        this.floatValues.put(2, h);
-        this.floatValues.put(3, i);
-        this.floatValues.put(4, j);
-        this.floatValues.put(5, k);
-        this.floatValues.put(6, l);
-        this.floatValues.put(7, m);
-        this.floatValues.put(8, n);
-        this.floatValues.put(9, o);
-        this.floatValues.put(10, p);
-        this.floatValues.put(11, q);
-        this.floatValues.put(12, r);
-        this.floatValues.put(13, s);
-        this.floatValues.put(14, t);
-        this.floatValues.put(15, u);
+        this.floatValues.put(0, m00);
+        this.floatValues.put(1, m01);
+        this.floatValues.put(2, m02);
+        this.floatValues.put(3, m03);
+        this.floatValues.put(4, m10);
+        this.floatValues.put(5, m11);
+        this.floatValues.put(6, m12);
+        this.floatValues.put(7, m13);
+        this.floatValues.put(8, m20);
+        this.floatValues.put(9, m21);
+        this.floatValues.put(10, m22);
+        this.floatValues.put(11, m23);
+        this.floatValues.put(12, m30);
+        this.floatValues.put(13, m31);
+        this.floatValues.put(14, m32);
+        this.floatValues.put(15, m33);
         this.markDirty();
     }
 
     @Override
     public final void set(Matrix4f matrix) {
+        this.floatValues.position(0);
+        matrix.store(this.floatValues);
+        this.markDirty();
+    }
+
+    @Override
+    public final void set(Matrix3f matrix) {
         this.floatValues.position(0);
         matrix.store(this.floatValues);
         this.markDirty();

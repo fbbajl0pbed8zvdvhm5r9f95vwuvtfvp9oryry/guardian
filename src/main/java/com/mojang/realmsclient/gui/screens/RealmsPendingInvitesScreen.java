@@ -327,9 +327,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             RealmsPendingInvitesScreen.this.updateButtonStates();
         }
 
-        public void setSelected(@Nullable RealmsPendingInvitesScreen.Entry selected) {
-            super.setSelected(selected);
-            RealmsPendingInvitesScreen.this.selectedInvite = this.children().indexOf(selected);
+        public void setSelected(@Nullable RealmsPendingInvitesScreen.Entry entry) {
+            super.setSelected(entry);
+            RealmsPendingInvitesScreen.this.selectedInvite = this.children().indexOf(entry);
             RealmsPendingInvitesScreen.this.updateButtonStates();
         }
     }

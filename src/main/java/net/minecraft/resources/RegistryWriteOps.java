@@ -6,7 +6,6 @@ import com.mojang.serialization.DynamicOps;
 import java.util.Optional;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.WritableRegistry;
 
 /**
  * A {@link DelegatingOps} which uses a backing {@link RegistryAccess} to write elements.
@@ -33,10 +32,10 @@ public class RegistryWriteOps<T> extends DelegatingOps<T> {
      * @param elementCodec A direct codec to serialize an element. If the registry key does not exist in the held {@link #registryAccess}, or the element does not exist in the registry, this will be used as the fallback encoder.
      */
     protected <E> DataResult<T> encode(E element, T prefix, ResourceKey<? extends Registry<E>> registryKey, Codec<E> elementCodec) {
-        Optional<WritableRegistry<E>> optional = this.registryAccess.ownedRegistry(registryKey);
+        Optional<? extends Registry<E>> optional = this.registryAccess.ownedRegistry(registryKey);
         if (optional.isPresent()) {
-            WritableRegistry<E> writableRegistry = optional.get();
-            Optional<ResourceKey<E>> optional2 = writableRegistry.getResourceKey(element);
+            Registry<E> registry = (Registry<E>)optional.get();
+            Optional<ResourceKey<E>> optional2 = registry.getResourceKey(element);
             if (optional2.isPresent()) {
                 ResourceKey<E> resourceKey = optional2.get();
                 return ResourceLocation.CODEC.encode(resourceKey.location(), this.delegate, prefix);

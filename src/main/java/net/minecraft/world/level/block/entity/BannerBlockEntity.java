@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Nameable;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.AbstractBannerBlock;
@@ -30,7 +31,6 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
      */
     @Nullable
     private ListTag itemPatterns;
-    private boolean receivedData;
     /**
      * A list of all patterns stored on this banner.
      */
@@ -50,7 +50,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     @Nullable
     public static ListTag getItemPatterns(ItemStack stack) {
         ListTag listTag = null;
-        CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
+        CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
         if (compoundTag != null && compoundTag.contains("Patterns", 9)) {
             listTag = compoundTag.getList("Patterns", 10).copy();
         }
@@ -59,11 +59,14 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     public void fromItem(ItemStack stack, DyeColor color) {
-        this.itemPatterns = getItemPatterns(stack);
         this.baseColor = color;
+        this.fromItem(stack);
+    }
+
+    public void fromItem(ItemStack itemStack) {
+        this.itemPatterns = getItemPatterns(itemStack);
         this.patterns = null;
-        this.receivedData = true;
-        this.name = stack.hasCustomHoverName() ? stack.getHoverName() : null;
+        this.name = itemStack.hasCustomHoverName() ? itemStack.getHoverName() : null;
     }
 
     @Override
@@ -82,17 +85,15 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         if (this.itemPatterns != null) {
-            compound.put("Patterns", this.itemPatterns);
+            tag.put("Patterns", this.itemPatterns);
         }
 
         if (this.name != null) {
-            compound.putString("CustomName", Component.Serializer.toJson(this.name));
+            tag.putString("CustomName", Component.Serializer.toJson(this.name));
         }
-
-        return compound;
     }
 
     @Override
@@ -104,25 +105,22 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
 
         this.itemPatterns = tag.getList("Patterns", 10);
         this.patterns = null;
-        this.receivedData = true;
     }
 
-    @Nullable
-    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 6, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     /**
      * @return the amount of patterns stored in the given ItemStack. Defaults to zero if none are stored.
      */
     public static int getPatternCount(ItemStack stack) {
-        CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
+        CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
         return compoundTag != null && compoundTag.contains("Patterns") ? compoundTag.getList("Patterns", 10).size() : 0;
     }
 
@@ -130,7 +128,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
      * @return the patterns for this banner.
      */
     public List<Pair<BannerPattern, DyeColor>> getPatterns() {
-        if (this.patterns == null && this.receivedData) {
+        if (this.patterns == null) {
             this.patterns = createPatterns(this.baseColor, this.itemPatterns);
         }
 
@@ -158,14 +156,16 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
      * Removes all banner data from the given ItemStack.
      */
     public static void removeLastPattern(ItemStack stack) {
-        CompoundTag compoundTag = stack.getTagElement("BlockEntityTag");
+        CompoundTag compoundTag = BlockItem.getBlockEntityData(stack);
         if (compoundTag != null && compoundTag.contains("Patterns", 9)) {
             ListTag listTag = compoundTag.getList("Patterns", 10);
             if (!listTag.isEmpty()) {
                 listTag.remove(listTag.size() - 1);
                 if (listTag.isEmpty()) {
-                    stack.removeTagKey("BlockEntityTag");
+                    compoundTag.remove("Patterns");
                 }
+
+                BlockItem.setBlockEntityData(stack, BlockEntityType.BANNER, compoundTag);
             }
         }
     }
@@ -173,7 +173,9 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     public ItemStack getItem() {
         ItemStack itemStack = new ItemStack(BannerBlock.byColor(this.baseColor));
         if (this.itemPatterns != null && !this.itemPatterns.isEmpty()) {
-            itemStack.getOrCreateTagElement("BlockEntityTag").put("Patterns", this.itemPatterns.copy());
+            CompoundTag compoundTag = new CompoundTag();
+            compoundTag.put("Patterns", this.itemPatterns.copy());
+            BlockItem.setBlockEntityData(itemStack, this.getType(), compoundTag);
         }
 
         if (this.name != null) {

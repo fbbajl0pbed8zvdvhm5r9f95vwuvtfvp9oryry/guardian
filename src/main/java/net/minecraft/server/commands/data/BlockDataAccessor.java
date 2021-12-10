@@ -56,9 +56,6 @@ public class BlockDataAccessor implements DataAccessor {
 
     @Override
     public void setData(CompoundTag other) {
-        other.putInt("x", this.pos.getX());
-        other.putInt("y", this.pos.getY());
-        other.putInt("z", this.pos.getZ());
         BlockState blockState = this.entity.getLevel().getBlockState(this.pos);
         this.entity.load(other);
         this.entity.setChanged();
@@ -67,7 +64,7 @@ public class BlockDataAccessor implements DataAccessor {
 
     @Override
     public CompoundTag getData() {
-        return this.entity.save(new CompoundTag());
+        return this.entity.saveWithFullMetadata();
     }
 
     @Override

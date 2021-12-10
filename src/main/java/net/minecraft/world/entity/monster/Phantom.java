@@ -256,7 +256,7 @@ public class Phantom extends FlyingMob implements Enemy {
 
     class PhantomAttackPlayerTargetGoal extends Goal {
         private final TargetingConditions attackTargeting = TargetingConditions.forCombat().range(64.0);
-        private int nextScanTick = 20;
+        private int nextScanTick = reducedTickDelay(20);
 
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
@@ -268,7 +268,7 @@ public class Phantom extends FlyingMob implements Enemy {
                 return false;
             }
 
-            this.nextScanTick = 60;
+            this.nextScanTick = reducedTickDelay(60);
             List<Player> list = Phantom.this.level
                 .getNearbyPlayers(this.attackTargeting, Phantom.this, Phantom.this.getBoundingBox().inflate(16.0, 64.0, 16.0));
             if (!list.isEmpty()) {
@@ -304,7 +304,7 @@ public class Phantom extends FlyingMob implements Enemy {
         @Override
         public boolean canUse() {
             LivingEntity livingEntity = Phantom.this.getTarget();
-            return livingEntity != null ? Phantom.this.canAttack(Phantom.this.getTarget(), TargetingConditions.DEFAULT) : false;
+            return livingEntity != null ? Phantom.this.canAttack(livingEntity, TargetingConditions.DEFAULT) : false;
         }
 
         /**
@@ -312,7 +312,7 @@ public class Phantom extends FlyingMob implements Enemy {
          */
         @Override
         public void start() {
-            this.nextSweepTick = 10;
+            this.nextSweepTick = this.adjustedTickDelay(10);
             Phantom.this.attackPhase = Phantom.AttackPhase.CIRCLE;
             this.setAnchorAboveTarget();
         }
@@ -337,7 +337,7 @@ public class Phantom extends FlyingMob implements Enemy {
                 if (this.nextSweepTick <= 0) {
                     Phantom.this.attackPhase = Phantom.AttackPhase.SWOOP;
                     this.setAnchorAboveTarget();
-                    this.nextSweepTick = (8 + Phantom.this.random.nextInt(4)) * 20;
+                    this.nextSweepTick = this.adjustedTickDelay((8 + Phantom.this.random.nextInt(4)) * 20);
                     Phantom.this.playSound(SoundEvents.PHANTOM_SWOOP, 10.0F, 0.95F + Phantom.this.random.nextFloat() * 0.1F);
                 }
             }
@@ -396,11 +396,11 @@ public class Phantom extends FlyingMob implements Enemy {
          */
         @Override
         public void tick() {
-            if (Phantom.this.random.nextInt(350) == 0) {
+            if (Phantom.this.random.nextInt(this.adjustedTickDelay(350)) == 0) {
                 this.height = -4.0F + Phantom.this.random.nextFloat() * 9.0F;
             }
 
-            if (Phantom.this.random.nextInt(250) == 0) {
+            if (Phantom.this.random.nextInt(this.adjustedTickDelay(250)) == 0) {
                 this.distance++;
                 if (this.distance > 15.0F) {
                     this.distance = 5.0F;
@@ -408,7 +408,7 @@ public class Phantom extends FlyingMob implements Enemy {
                 }
             }
 
-            if (Phantom.this.random.nextInt(450) == 0) {
+            if (Phantom.this.random.nextInt(this.adjustedTickDelay(450)) == 0) {
                 this.angle = Phantom.this.random.nextFloat() * 2.0F * (float) Math.PI;
                 this.selectNext();
             }
@@ -511,6 +511,10 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     class PhantomSweepAttackGoal extends Phantom.PhantomMoveTargetGoal {
+        private static final int CAT_SEARCH_TICK_DELAY = 20;
+        private boolean isScaredOfCat;
+        private int catSearchTick;
+
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
          */
@@ -527,32 +531,28 @@ public class Phantom extends FlyingMob implements Enemy {
             LivingEntity livingEntity = Phantom.this.getTarget();
             if (livingEntity == null) {
                 return false;
-            }
-
-            if (!livingEntity.isAlive()) {
+            } else if (!livingEntity.isAlive()) {
                 return false;
-            }
-
-            if (!(livingEntity instanceof Player) || !((Player)livingEntity).isSpectator() && !((Player)livingEntity).isCreative()) {
+            } else if (livingEntity instanceof Player player && (livingEntity.isSpectator() || player.isCreative())) {
+                return false;
+            } else {
                 if (!this.canUse()) {
                     return false;
                 }
 
-                if (Phantom.this.tickCount % 20 == 0) {
+                if (Phantom.this.tickCount > this.catSearchTick) {
+                    this.catSearchTick = Phantom.this.tickCount + 20;
                     List<Cat> list = Phantom.this.level
                         .getEntitiesOfClass(Cat.class, Phantom.this.getBoundingBox().inflate(16.0), EntitySelector.ENTITY_STILL_ALIVE);
-                    if (!list.isEmpty()) {
-                        for (Cat cat : list) {
-                            cat.hiss();
-                        }
 
-                        return false;
+                    for (Cat cat : list) {
+                        cat.hiss();
                     }
+
+                    this.isScaredOfCat = !list.isEmpty();
                 }
 
-                return true;
-            } else {
-                return false;
+                return !this.isScaredOfCat;
             }
         }
 
@@ -578,15 +578,17 @@ public class Phantom extends FlyingMob implements Enemy {
         @Override
         public void tick() {
             LivingEntity livingEntity = Phantom.this.getTarget();
-            Phantom.this.moveTargetPoint = new Vec3(livingEntity.getX(), livingEntity.getY(0.5), livingEntity.getZ());
-            if (Phantom.this.getBoundingBox().inflate(0.2F).intersects(livingEntity.getBoundingBox())) {
-                Phantom.this.doHurtTarget(livingEntity);
-                Phantom.this.attackPhase = Phantom.AttackPhase.CIRCLE;
-                if (!Phantom.this.isSilent()) {
-                    Phantom.this.level.levelEvent(1039, Phantom.this.blockPosition(), 0);
+            if (livingEntity != null) {
+                Phantom.this.moveTargetPoint = new Vec3(livingEntity.getX(), livingEntity.getY(0.5), livingEntity.getZ());
+                if (Phantom.this.getBoundingBox().inflate(0.2F).intersects(livingEntity.getBoundingBox())) {
+                    Phantom.this.doHurtTarget(livingEntity);
+                    Phantom.this.attackPhase = Phantom.AttackPhase.CIRCLE;
+                    if (!Phantom.this.isSilent()) {
+                        Phantom.this.level.levelEvent(1039, Phantom.this.blockPosition(), 0);
+                    }
+                } else if (Phantom.this.horizontalCollision || Phantom.this.hurtTime > 0) {
+                    Phantom.this.attackPhase = Phantom.AttackPhase.CIRCLE;
                 }
-            } else if (Phantom.this.horizontalCollision || Phantom.this.hurtTime > 0) {
-                Phantom.this.attackPhase = Phantom.AttackPhase.CIRCLE;
             }
         }
     }

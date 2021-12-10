@@ -7,21 +7,21 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 
 public class IpBanListEntry extends BanListEntry<String> {
-    public IpBanListEntry(String string) {
-        this(string, null, null, null, null);
+    public IpBanListEntry(String ip) {
+        this(ip, null, null, null, null);
     }
 
-    public IpBanListEntry(String string, @Nullable Date date, @Nullable String string2, @Nullable Date date2, @Nullable String string3) {
-        super(string, date, string2, date2, string3);
+    public IpBanListEntry(String ip, @Nullable Date created, @Nullable String source, @Nullable Date expires, @Nullable String reason) {
+        super(ip, created, source, expires, reason);
     }
 
     @Override
     public Component getDisplayName() {
-        return new TextComponent(this.getUser());
+        return new TextComponent(String.valueOf(this.getUser()));
     }
 
-    public IpBanListEntry(JsonObject jsonObject) {
-        super(createIpInfo(jsonObject), jsonObject);
+    public IpBanListEntry(JsonObject entryData) {
+        super(createIpInfo(entryData), entryData);
     }
 
     private static String createIpInfo(JsonObject json) {

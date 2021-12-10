@@ -69,6 +69,11 @@ public class RangedCrossbowAttackGoal<T extends Monster & RangedAttackMob & Cros
         }
     }
 
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     /**
      * Keep ticking a continuous task that has already been started
      */

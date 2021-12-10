@@ -101,7 +101,7 @@ public class DispenserBlock extends BaseEntityBlock {
         boolean bl = level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
         boolean bl2 = state.getValue(TRIGGERED);
         if (bl && !bl2) {
-            level.getBlockTicks().scheduleTick(pos, this, 4);
+            level.scheduleTick(pos, this, 4);
             level.setBlock(pos, state.setValue(TRIGGERED, true), 4);
         } else if (!bl && bl2) {
             level.setBlock(pos, state.setValue(TRIGGERED, false), 4);

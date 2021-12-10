@@ -25,11 +25,11 @@ public class BredAnimalsTrigger extends SimpleCriterionTrigger<BredAnimalsTrigge
         return new BredAnimalsTrigger.TriggerInstance(entityPredicate, composite, composite2, composite3);
     }
 
-    public void trigger(ServerPlayer player, Animal animal, Animal animal2, @Nullable AgeableMob ageableMob) {
-        LootContext lootContext = EntityPredicate.createContext(player, animal);
-        LootContext lootContext2 = EntityPredicate.createContext(player, animal2);
-        LootContext lootContext3 = ageableMob != null ? EntityPredicate.createContext(player, ageableMob) : null;
-        this.trigger(player, triggerInstance -> triggerInstance.matches(lootContext, lootContext2, lootContext3));
+    public void trigger(ServerPlayer player, Animal parent, Animal partner, @Nullable AgeableMob child) {
+        LootContext lootContext = EntityPredicate.createContext(player, parent);
+        LootContext lootContext2 = EntityPredicate.createContext(player, partner);
+        LootContext lootContext3 = child != null ? EntityPredicate.createContext(player, child) : null;
+        this.trigger(player, instance -> instance.matches(lootContext, lootContext2, lootContext3));
     }
 
     public static class TriggerInstance extends AbstractCriterionTriggerInstance {

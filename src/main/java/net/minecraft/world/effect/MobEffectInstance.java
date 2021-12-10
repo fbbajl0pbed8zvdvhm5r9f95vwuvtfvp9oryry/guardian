@@ -25,47 +25,49 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     @Nullable
     private MobEffectInstance hiddenEffect;
 
-    public MobEffectInstance(MobEffect mobEffect) {
-        this(mobEffect, 0, 0);
+    public MobEffectInstance(MobEffect effect) {
+        this(effect, 0, 0);
     }
 
-    public MobEffectInstance(MobEffect mobEffect, int i) {
-        this(mobEffect, i, 0);
+    public MobEffectInstance(MobEffect effect, int duration) {
+        this(effect, duration, 0);
     }
 
-    public MobEffectInstance(MobEffect mobEffect, int i, int j) {
-        this(mobEffect, i, j, false, true);
+    public MobEffectInstance(MobEffect effect, int duration, int amplifier) {
+        this(effect, duration, amplifier, false, true);
     }
 
-    public MobEffectInstance(MobEffect mobEffect, int i, int j, boolean bl, boolean bl2) {
-        this(mobEffect, i, j, bl, bl2, bl2);
+    public MobEffectInstance(MobEffect effect, int duration, int amplifier, boolean ambient, boolean visible) {
+        this(effect, duration, amplifier, ambient, visible, visible);
     }
 
-    public MobEffectInstance(MobEffect mobEffect, int i, int j, boolean bl, boolean bl2, boolean bl3) {
-        this(mobEffect, i, j, bl, bl2, bl3, null);
+    public MobEffectInstance(MobEffect effect, int duration, int amplifier, boolean ambient, boolean visible, boolean showIcon) {
+        this(effect, duration, amplifier, ambient, visible, showIcon, null);
     }
 
-    public MobEffectInstance(MobEffect mobEffect, int i, int j, boolean bl, boolean bl2, boolean bl3, @Nullable MobEffectInstance mobEffectInstance) {
-        this.effect = mobEffect;
-        this.duration = i;
-        this.amplifier = j;
-        this.ambient = bl;
-        this.visible = bl2;
-        this.showIcon = bl3;
-        this.hiddenEffect = mobEffectInstance;
+    public MobEffectInstance(
+        MobEffect effect, int duration, int amplifier, boolean ambient, boolean visible, boolean showIcon, @Nullable MobEffectInstance hiddenEffect
+    ) {
+        this.effect = effect;
+        this.duration = duration;
+        this.amplifier = amplifier;
+        this.ambient = ambient;
+        this.visible = visible;
+        this.showIcon = showIcon;
+        this.hiddenEffect = hiddenEffect;
     }
 
-    public MobEffectInstance(MobEffectInstance mobEffectInstance) {
-        this.effect = mobEffectInstance.effect;
-        this.setDetailsFrom(mobEffectInstance);
+    public MobEffectInstance(MobEffectInstance other) {
+        this.effect = other.effect;
+        this.setDetailsFrom(other);
     }
 
-    void setDetailsFrom(MobEffectInstance mobEffectInstance) {
-        this.duration = mobEffectInstance.duration;
-        this.amplifier = mobEffectInstance.amplifier;
-        this.ambient = mobEffectInstance.ambient;
-        this.visible = mobEffectInstance.visible;
-        this.showIcon = mobEffectInstance.showIcon;
+    void setDetailsFrom(MobEffectInstance effectInstance) {
+        this.duration = effectInstance.duration;
+        this.amplifier = effectInstance.amplifier;
+        this.ambient = effectInstance.ambient;
+        this.visible = effectInstance.visible;
+        this.showIcon = effectInstance.showIcon;
     }
 
     public boolean update(MobEffectInstance other) {
@@ -199,11 +201,11 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof MobEffectInstance mobEffectInstance)
+            return !(other instanceof MobEffectInstance mobEffectInstance)
                 ? false
                 : this.duration == mobEffectInstance.duration
                     && this.amplifier == mobEffectInstance.amplifier

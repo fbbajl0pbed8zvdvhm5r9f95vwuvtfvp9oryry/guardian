@@ -26,7 +26,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.OverworldBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -88,31 +88,51 @@ public class WorldGenSettings {
     }
 
     public static WorldGenSettings demoSettings(RegistryAccess registryAccess) {
-        Registry<Biome> registry = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
         int i = "North Carolina".hashCode();
-        Registry<DimensionType> registry2 = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
-        Registry<NoiseGeneratorSettings> registry3 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
         return new WorldGenSettings(
             i,
             true,
             true,
-            withOverworld(registry2, DimensionType.defaultDimensions(registry2, registry, registry3, i), makeDefaultOverworld(registry, registry3, i))
+            withOverworld(
+                registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY),
+                DimensionType.defaultDimensions(registryAccess, i),
+                makeDefaultOverworld(registryAccess, i)
+            )
         );
     }
 
-    public static WorldGenSettings makeDefault(Registry<DimensionType> dimensionTypes, Registry<Biome> biomes, Registry<NoiseGeneratorSettings> settings) {
+    public static WorldGenSettings makeDefault(RegistryAccess registryAccess) {
         long l = new Random().nextLong();
         return new WorldGenSettings(
             l,
             true,
             false,
-            withOverworld(dimensionTypes, DimensionType.defaultDimensions(dimensionTypes, biomes, settings, l), makeDefaultOverworld(biomes, settings, l))
+            withOverworld(
+                registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY),
+                DimensionType.defaultDimensions(registryAccess, l),
+                makeDefaultOverworld(registryAccess, l)
+            )
         );
     }
 
-    public static NoiseBasedChunkGenerator makeDefaultOverworld(Registry<Biome> biomes, Registry<NoiseGeneratorSettings> settings, long seed) {
+    public static NoiseBasedChunkGenerator makeDefaultOverworld(RegistryAccess registryAccess, long l) {
+        return makeDefaultOverworld(registryAccess, l, true);
+    }
+
+    public static NoiseBasedChunkGenerator makeDefaultOverworld(RegistryAccess registryAccess, long l, boolean bl) {
+        return makeOverworld(registryAccess, l, NoiseGeneratorSettings.OVERWORLD, bl);
+    }
+
+    public static NoiseBasedChunkGenerator makeOverworld(RegistryAccess registryAccess, long l, ResourceKey<NoiseGeneratorSettings> resourceKey) {
+        return makeOverworld(registryAccess, l, resourceKey, true);
+    }
+
+    public static NoiseBasedChunkGenerator makeOverworld(RegistryAccess registryAccess, long l, ResourceKey<NoiseGeneratorSettings> resourceKey, boolean bl) {
         return new NoiseBasedChunkGenerator(
-            new OverworldBiomeSource(seed, false, false, biomes), seed, () -> settings.getOrThrow(NoiseGeneratorSettings.OVERWORLD)
+            registryAccess.registryOrThrow(Registry.NOISE_REGISTRY),
+            MultiNoiseBiomeSource.Preset.OVERWORLD.biomeSource(registryAccess.registryOrThrow(Registry.BIOME_REGISTRY), bl),
+            l,
+            () -> registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY).getOrThrow(resourceKey)
         );
     }
 
@@ -166,11 +186,15 @@ public class WorldGenSettings {
     }
 
     public ImmutableSet<ResourceKey<Level>> levels() {
-        return this.dimensions()
-            .entrySet()
-            .stream()
-            .map(entry -> ResourceKey.create(Registry.DIMENSION_REGISTRY, entry.getKey().location()))
-            .collect(ImmutableSet.toImmutableSet());
+        return this.dimensions().entrySet().stream().map(Entry::getKey).map(WorldGenSettings::levelStemToLevel).collect(ImmutableSet.toImmutableSet());
+    }
+
+    public static ResourceKey<Level> levelStemToLevel(ResourceKey<LevelStem> resourceKey) {
+        return ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceKey.location());
+    }
+
+    public static ResourceKey<LevelStem> levelToLevelStem(ResourceKey<Level> resourceKey) {
+        return ResourceKey.create(Registry.LEVEL_STEM_REGISTRY, resourceKey.location());
     }
 
     public boolean isDebug() {
@@ -222,8 +246,7 @@ public class WorldGenSettings {
 
         Registry<DimensionType> registry = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
         Registry<Biome> registry2 = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
-        Registry<NoiseGeneratorSettings> registry3 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
-        MappedRegistry<LevelStem> mappedRegistry = DimensionType.defaultDimensions(registry, registry2, registry3, l);
+        MappedRegistry<LevelStem> mappedRegistry = DimensionType.defaultDimensions(registryAccess, l);
         switch (string5) {
             case "flat":
                 JsonObject jsonObject = !string.isEmpty() ? GsonHelper.parse(string) : new JsonObject();
@@ -247,32 +270,14 @@ public class WorldGenSettings {
                 return new WorldGenSettings(l, bl, false, withOverworld(registry, mappedRegistry, new DebugLevelSource(registry2)));
             case "amplified":
                 return new WorldGenSettings(
-                    l,
-                    bl,
-                    false,
-                    withOverworld(
-                        registry,
-                        mappedRegistry,
-                        new NoiseBasedChunkGenerator(
-                            new OverworldBiomeSource(l, false, false, registry2), l, () -> registry3.getOrThrow(NoiseGeneratorSettings.AMPLIFIED)
-                        )
-                    )
+                    l, bl, false, withOverworld(registry, mappedRegistry, makeOverworld(registryAccess, l, NoiseGeneratorSettings.AMPLIFIED))
                 );
             case "largebiomes":
                 return new WorldGenSettings(
-                    l,
-                    bl,
-                    false,
-                    withOverworld(
-                        registry,
-                        mappedRegistry,
-                        new NoiseBasedChunkGenerator(
-                            new OverworldBiomeSource(l, false, true, registry2), l, () -> registry3.getOrThrow(NoiseGeneratorSettings.OVERWORLD)
-                        )
-                    )
+                    l, bl, false, withOverworld(registry, mappedRegistry, makeOverworld(registryAccess, l, NoiseGeneratorSettings.LARGE_BIOMES))
                 );
             default:
-                return new WorldGenSettings(l, bl, false, withOverworld(registry, mappedRegistry, makeDefaultOverworld(registry2, registry3, l)));
+                return new WorldGenSettings(l, bl, false, withOverworld(registry, mappedRegistry, makeDefaultOverworld(registryAccess, l)));
         }
     }
 

@@ -34,28 +34,26 @@ public class SkullBlockEntity extends BlockEntity {
         super(BlockEntityType.SKULL, worldPosition, blockState);
     }
 
-    public static void setProfileCache(GameProfileCache profileCache) {
-        SkullBlockEntity.profileCache = profileCache;
-    }
-
-    public static void setSessionService(MinecraftSessionService sessionService) {
-        SkullBlockEntity.sessionService = sessionService;
-    }
-
-    public static void setMainThreadExecutor(Executor executor) {
+    public static void setup(GameProfileCache gameProfileCache, MinecraftSessionService minecraftSessionService, Executor executor) {
+        profileCache = gameProfileCache;
+        sessionService = minecraftSessionService;
         mainThreadExecutor = executor;
     }
 
+    public static void clear() {
+        profileCache = null;
+        sessionService = null;
+        mainThreadExecutor = null;
+    }
+
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         if (this.owner != null) {
             CompoundTag compoundTag = new CompoundTag();
             NbtUtils.writeGameProfile(compoundTag, this.owner);
-            compound.put("SkullOwner", compoundTag);
+            tag.put("SkullOwner", compoundTag);
         }
-
-        return compound;
     }
 
     @Override
@@ -89,15 +87,13 @@ public class SkullBlockEntity extends BlockEntity {
         return this.owner;
     }
 
-    @Nullable
-    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 4, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     public void setOwner(@Nullable GameProfile owner) {

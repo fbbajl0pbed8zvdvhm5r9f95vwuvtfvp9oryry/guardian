@@ -1,5 +1,6 @@
 package net.minecraft.world.level.pathfinder;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.Mth;
@@ -26,6 +27,7 @@ public class Node {
      * The total cost of the path containing this path point. Used as sort criteria in PathHeap. Corresponds to the A* f-score.
      */
     public float f;
+    @Nullable
     public Node cameFrom;
     public boolean closed;
     public float walkedDistance;

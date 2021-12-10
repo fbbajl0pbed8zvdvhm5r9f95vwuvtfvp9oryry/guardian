@@ -166,11 +166,11 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         if (!state.canSurvive(level, currentPos)
             || facing == Direction.DOWN
             || facing == Direction.UP && !facingState.is(Blocks.BUBBLE_COLUMN) && canExistIn(facingState)) {
-            level.getBlockTicks().scheduleTick(currentPos, this, 5);
+            level.scheduleTick(currentPos, this, 5);
         }
 
         return super.updateShape(state, facing, facingState, level, currentPos, facingPos);

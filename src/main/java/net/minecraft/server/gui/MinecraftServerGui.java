@@ -40,14 +40,14 @@ public class MinecraftServerGui extends JComponent {
     private final Collection<Runnable> finalizers = Lists.newArrayList();
     final AtomicBoolean isClosing = new AtomicBoolean();
 
-    public static MinecraftServerGui showFrameFor(final DedicatedServer dedicatedServer) {
+    public static MinecraftServerGui showFrameFor(final DedicatedServer server) {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception var3) {
         }
 
         final JFrame jFrame = new JFrame("Minecraft server");
-        final MinecraftServerGui minecraftServerGui = new MinecraftServerGui(dedicatedServer);
+        final MinecraftServerGui minecraftServerGui = new MinecraftServerGui(server);
         jFrame.setDefaultCloseOperation(2);
         jFrame.add(minecraftServerGui);
         jFrame.pack();
@@ -55,10 +55,10 @@ public class MinecraftServerGui extends JComponent {
         jFrame.setVisible(true);
         jFrame.addWindowListener(new WindowAdapter() {
             @Override
-            public void windowClosing(WindowEvent windowEvent) {
+            public void windowClosing(WindowEvent event) {
                 if (!minecraftServerGui.isClosing.getAndSet(true)) {
                     jFrame.setTitle("Minecraft server - shutting down!");
-                    dedicatedServer.halt(true);
+                    server.halt(true);
                     minecraftServerGui.runFinalizers();
                 }
             }
@@ -68,8 +68,8 @@ public class MinecraftServerGui extends JComponent {
         return minecraftServerGui;
     }
 
-    private MinecraftServerGui(DedicatedServer dedicatedServer) {
-        this.server = dedicatedServer;
+    private MinecraftServerGui(DedicatedServer server) {
+        this.server = server;
         this.setPreferredSize(new Dimension(854, 480));
         this.setLayout(new BorderLayout());
 
@@ -81,8 +81,8 @@ public class MinecraftServerGui extends JComponent {
         }
     }
 
-    public void addFinalizer(Runnable runnable) {
-        this.finalizers.add(runnable);
+    public void addFinalizer(Runnable finalizer) {
+        this.finalizers.add(finalizer);
     }
 
     /**
@@ -125,7 +125,7 @@ public class MinecraftServerGui extends JComponent {
         });
         jTextArea.addFocusListener(new FocusAdapter() {
             @Override
-            public void focusGained(FocusEvent focusEvent) {
+            public void focusGained(FocusEvent event) {
             }
         });
         jPanel.add(jScrollPane, "Center");

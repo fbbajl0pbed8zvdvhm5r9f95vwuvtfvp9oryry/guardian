@@ -11,8 +11,8 @@ public interface FloatProviderType<P extends FloatProvider> {
 
     Codec<P> codec();
 
-    static <P extends FloatProvider> FloatProviderType<P> register(String string, Codec<P> codec) {
-        return Registry.register(Registry.FLOAT_PROVIDER_TYPES, string, () -> codec);
+    static <P extends FloatProvider> FloatProviderType<P> register(String name, Codec<P> codec) {
+        return Registry.register(Registry.FLOAT_PROVIDER_TYPES, name, () -> codec);
     }
 }
 

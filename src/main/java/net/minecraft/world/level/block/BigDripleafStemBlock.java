@@ -6,6 +6,7 @@ import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -64,7 +65,7 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
         BlockPos blockPos = pos.below();
         BlockState blockState = level.getBlockState(blockPos);
         BlockState blockState2 = level.getBlockState(pos.above());
-        return (blockState.is(this) || blockState.isFaceSturdy(level, blockPos, Direction.UP)) && (blockState2.is(this) || blockState2.is(Blocks.BIG_DRIPLEAF));
+        return (blockState.is(this) || blockState.is(BlockTags.BIG_DRIPLEAF_PLACEABLE)) && (blockState2.is(this) || blockState2.is(Blocks.BIG_DRIPLEAF));
     }
 
     protected static boolean place(LevelAccessor level, BlockPos pos, FluidState fluidState, Direction direction) {
@@ -85,11 +86,11 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
         BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
     ) {
         if ((direction == Direction.DOWN || direction == Direction.UP) && !state.canSurvive(level, currentPos)) {
-            level.getBlockTicks().scheduleTick(currentPos, this, 1);
+            level.scheduleTick(currentPos, this, 1);
         }
 
         if (state.getValue(WATERLOGGED)) {
-            level.getLiquidTicks().scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);

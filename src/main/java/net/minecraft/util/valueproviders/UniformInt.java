@@ -24,13 +24,13 @@ public class UniformInt extends IntProvider {
     private final int minInclusive;
     private final int maxInclusive;
 
-    private UniformInt(int i, int j) {
-        this.minInclusive = i;
-        this.maxInclusive = j;
+    private UniformInt(int minInclusive, int maxInclusive) {
+        this.minInclusive = minInclusive;
+        this.maxInclusive = maxInclusive;
     }
 
-    public static UniformInt of(int i, int j) {
-        return new UniformInt(i, j);
+    public static UniformInt of(int minInclusive, int maxInclusive) {
+        return new UniformInt(minInclusive, maxInclusive);
     }
 
     @Override

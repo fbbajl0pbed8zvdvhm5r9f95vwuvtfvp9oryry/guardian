@@ -1,9 +1,13 @@
 package net.minecraft.world.level.chunk;
 
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.core.QuartPos;
+import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -13,25 +17,25 @@ public class LevelChunkSection {
     public static final int SECTION_WIDTH = 16;
     public static final int SECTION_HEIGHT = 16;
     public static final int SECTION_SIZE = 4096;
-    private static final Palette<BlockState> GLOBAL_BLOCKSTATE_PALETTE = new GlobalPalette<>(Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState());
+    public static final int BIOME_CONTAINER_BITS = 2;
     private final int bottomBlockY;
     private short nonEmptyBlockCount;
     private short tickingBlockCount;
     private short tickingFluidCount;
     private final PalettedContainer<BlockState> states;
+    private final PalettedContainer<Biome> biomes;
 
-    public LevelChunkSection(int sectionY) {
-        this(sectionY, (short)0, (short)0, (short)0);
+    public LevelChunkSection(int sectionY, PalettedContainer<BlockState> states, PalettedContainer<Biome> biomes) {
+        this.bottomBlockY = getBottomBlockY(sectionY);
+        this.states = states;
+        this.biomes = biomes;
+        this.recalcBlockCounts();
     }
 
-    public LevelChunkSection(int sectionY, short nonEmptyBlockCount, short tickingBlockCount, short tickingFluidCount) {
+    public LevelChunkSection(int sectionY, Registry<Biome> biomeRegistry) {
         this.bottomBlockY = getBottomBlockY(sectionY);
-        this.nonEmptyBlockCount = nonEmptyBlockCount;
-        this.tickingBlockCount = tickingBlockCount;
-        this.tickingFluidCount = tickingFluidCount;
-        this.states = new PalettedContainer<>(
-            GLOBAL_BLOCKSTATE_PALETTE, Block.BLOCK_STATE_REGISTRY, NbtUtils::readBlockState, NbtUtils::writeBlockState, Blocks.AIR.defaultBlockState()
-        );
+        this.states = new PalettedContainer<>(Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState(), PalettedContainer.Strategy.SECTION_STATES);
+        this.biomes = new PalettedContainer<>(biomeRegistry, biomeRegistry.getOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES);
     }
 
     public static int getBottomBlockY(int sectionY) {
@@ -94,14 +98,10 @@ public class LevelChunkSection {
     }
 
     /**
-     * @return {@code true} if this section is empty (consisting only of air-like blocks).
+     * @return {@code true} if this section consists only of air-like blocks.
      */
-    public boolean isEmpty() {
+    public boolean hasOnlyAir() {
         return this.nonEmptyBlockCount == 0;
-    }
-
-    public static boolean isEmpty(@Nullable LevelChunkSection section) {
-        return section == LevelChunk.EMPTY_SECTION || section.isEmpty();
     }
 
     public boolean isRandomlyTicking() {
@@ -155,18 +155,24 @@ public class LevelChunkSection {
         return this.states;
     }
 
+    public PalettedContainer<Biome> getBiomes() {
+        return this.biomes;
+    }
+
     public void read(FriendlyByteBuf buffer) {
         this.nonEmptyBlockCount = buffer.readShort();
         this.states.read(buffer);
+        this.biomes.read(buffer);
     }
 
     public void write(FriendlyByteBuf buffer) {
         buffer.writeShort(this.nonEmptyBlockCount);
         this.states.write(buffer);
+        this.biomes.write(buffer);
     }
 
     public int getSerializedSize() {
-        return 2 + this.states.getSerializedSize();
+        return 2 + this.states.getSerializedSize() + this.biomes.getSerializedSize();
     }
 
     /**
@@ -174,6 +180,30 @@ public class LevelChunkSection {
      */
     public boolean maybeHas(Predicate<BlockState> predicate) {
         return this.states.maybeHas(predicate);
+    }
+
+    public Biome getNoiseBiome(int i, int j, int k) {
+        return this.biomes.get(i, j, k);
+    }
+
+    public void fillBiomesFromNoise(BiomeResolver biomeResolver, Climate.Sampler sampler, int i, int j) {
+        PalettedContainer<Biome> palettedContainer = this.getBiomes();
+        palettedContainer.acquire();
+
+        try {
+            int k = QuartPos.fromBlock(this.bottomBlockY());
+            int l = 4;
+
+            for (int m = 0; m < 4; m++) {
+                for (int n = 0; n < 4; n++) {
+                    for (int o = 0; o < 4; o++) {
+                        palettedContainer.getAndSetUnchecked(m, n, o, biomeResolver.getNoiseBiome(i + m, k + n, j + o, sampler));
+                    }
+                }
+            }
+        } finally {
+            palettedContainer.release();
+        }
     }
 }
 

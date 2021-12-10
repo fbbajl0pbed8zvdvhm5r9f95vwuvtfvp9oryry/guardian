@@ -60,45 +60,43 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         BannerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         List<Pair<BannerPattern, DyeColor>> list = blockEntity.getPatterns();
-        if (list != null) {
-            float f = 0.6666667F;
-            boolean bl = blockEntity.getLevel() == null;
-            poseStack.pushPose();
-            long l;
-            if (bl) {
-                l = 0L;
+        float f = 0.6666667F;
+        boolean bl = blockEntity.getLevel() == null;
+        poseStack.pushPose();
+        long l;
+        if (bl) {
+            l = 0L;
+            poseStack.translate(0.5, 0.5, 0.5);
+            this.pole.visible = true;
+        } else {
+            l = blockEntity.getLevel().getGameTime();
+            BlockState blockState = blockEntity.getBlockState();
+            if (blockState.getBlock() instanceof BannerBlock) {
                 poseStack.translate(0.5, 0.5, 0.5);
+                float g = -blockState.getValue(BannerBlock.ROTATION) * 360 / 16.0F;
+                poseStack.mulPose(Vector3f.YP.rotationDegrees(g));
                 this.pole.visible = true;
             } else {
-                l = blockEntity.getLevel().getGameTime();
-                BlockState blockState = blockEntity.getBlockState();
-                if (blockState.getBlock() instanceof BannerBlock) {
-                    poseStack.translate(0.5, 0.5, 0.5);
-                    float g = -blockState.getValue(BannerBlock.ROTATION) * 360 / 16.0F;
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(g));
-                    this.pole.visible = true;
-                } else {
-                    poseStack.translate(0.5, -0.16666667F, 0.5);
-                    float h = -blockState.getValue(WallBannerBlock.FACING).toYRot();
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
-                    poseStack.translate(0.0, -0.3125, -0.4375);
-                    this.pole.visible = false;
-                }
+                poseStack.translate(0.5, -0.16666667F, 0.5);
+                float h = -blockState.getValue(WallBannerBlock.FACING).toYRot();
+                poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
+                poseStack.translate(0.0, -0.3125, -0.4375);
+                this.pole.visible = false;
             }
-
-            poseStack.pushPose();
-            poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-            VertexConsumer vertexConsumer = ModelBakery.BANNER_BASE.buffer(bufferSource, RenderType::entitySolid);
-            this.pole.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-            this.bar.render(poseStack, vertexConsumer, packedLight, packedOverlay);
-            BlockPos blockPos = blockEntity.getBlockPos();
-            float i = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + partialTick) / 100.0F;
-            this.flag.xRot = (-0.0125F + 0.01F * Mth.cos((float) (Math.PI * 2) * i)) * (float) Math.PI;
-            this.flag.y = -32.0F;
-            renderPatterns(poseStack, bufferSource, packedLight, packedOverlay, this.flag, ModelBakery.BANNER_BASE, true, list);
-            poseStack.popPose();
-            poseStack.popPose();
         }
+
+        poseStack.pushPose();
+        poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
+        VertexConsumer vertexConsumer = ModelBakery.BANNER_BASE.buffer(bufferSource, RenderType::entitySolid);
+        this.pole.render(poseStack, vertexConsumer, packedLight, packedOverlay);
+        this.bar.render(poseStack, vertexConsumer, packedLight, packedOverlay);
+        BlockPos blockPos = blockEntity.getBlockPos();
+        float i = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + partialTick) / 100.0F;
+        this.flag.xRot = (-0.0125F + 0.01F * Mth.cos((float) (Math.PI * 2) * i)) * (float) Math.PI;
+        this.flag.y = -32.0F;
+        renderPatterns(poseStack, bufferSource, packedLight, packedOverlay, this.flag, ModelBakery.BANNER_BASE, true, list);
+        poseStack.popPose();
+        poseStack.popPose();
     }
 
     /**

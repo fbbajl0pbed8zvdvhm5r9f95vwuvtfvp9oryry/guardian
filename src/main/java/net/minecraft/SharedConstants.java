@@ -1,12 +1,12 @@
 package net.minecraft;
 
-import com.mojang.bridge.game.GameVersion;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.netty.util.ResourceLeakDetector;
 import io.netty.util.ResourceLeakDetector.Level;
 import java.time.Duration;
 import javax.annotation.Nullable;
 import net.minecraft.commands.BrigadierExceptions;
+import net.minecraft.world.level.ChunkPos;
 
 /**
  * Shared global constants.
@@ -34,7 +34,9 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getWorldVersion()} instead.
      */
     @Deprecated
-    public static final int WORLD_VERSION = 2730;
+    public static final int WORLD_VERSION = 2865;
+    @Deprecated
+    public static final String SERIES = "main";
     /**
      * The human readable name of this game version.
      * 
@@ -42,7 +44,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getName()} instead.
      */
     @Deprecated
-    public static final String VERSION_STRING = "1.17.1";
+    public static final String VERSION_STRING = "1.18.1";
     /**
      * The human readable version target for this game version.
      * 
@@ -50,7 +52,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getReleaseTarget()} instead.
      */
     @Deprecated
-    public static final String RELEASE_TARGET = "1.17.1";
+    public static final String RELEASE_TARGET = "1.18.1";
     /**
      * The numeric format number for the networking protocol used by the release target of this game version.
      * 
@@ -60,7 +62,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 756;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 757;
     /**
      * The numeric format number for the networking protocol used by the snapshot of this game verison.
      * 
@@ -72,8 +74,8 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 40;
-    public static final int SNBT_NAG_VERSION = 2678;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 64;
+    public static final int SNBT_NAG_VERSION = 2830;
     /**
      * The bit in the networking protocol version for denoting {@linkplain #SNAPSHOT snapshot versions}.
      * 
@@ -87,7 +89,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#RESOURCE instead.
      */
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 7;
+    public static final int RESOURCE_PACK_FORMAT = 8;
     /**
      * The format of the data packs used by this game version. Data packs contain server-side data such as recipes, loot tables, and tags.
      * 
@@ -95,7 +97,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#DATA instead.
      */
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 7;
+    public static final int DATA_PACK_FORMAT = 8;
     /**
      * The key for the NBT tag which contains the data version of some data, for use in datafixing.
      * 
@@ -104,18 +106,14 @@ public class SharedConstants {
      * @see com.mojang.bridge.game.GameVersion#getWorldVersion()
      */
     public static final String DATA_VERSION_TAG = "DataVersion";
-    public static final boolean CNC_PART_2 = false;
     public static final boolean CNC_PART_2_ITEMS_AND_BLOCKS = false;
-    public static final boolean NEW_WORLD_GENERATION = false;
-    public static final boolean EXTENDED_WORLD_HEIGHT = false;
-    public static final boolean AQUIFER_ENABLED_CARVERS = false;
     public static final boolean USE_NEW_RENDERSYSTEM = false;
     public static final boolean MULTITHREADED_RENDERING = false;
     public static final boolean FIX_TNT_DUPE = false;
     public static final boolean FIX_SAND_DUPE = false;
-    public static final boolean ENABLE_SNOOPER = false;
     public static final boolean USE_DEBUG_FEATURES = false;
-    public static final boolean ALLOW_INCOMPATIBLE_WORLD_HEIGHT = false;
+    public static final boolean DEBUG_OPEN_INCOMPATIBLE_WORLDS = false;
+    public static final boolean DEBUG_ALLOW_LOW_SIM_DISTANCE = false;
     public static final boolean DEBUG_HOTKEYS = false;
     public static final boolean DEBUG_UI_NARRATION = false;
     public static final boolean DEBUG_RENDER = false;
@@ -152,8 +150,13 @@ public class SharedConstants {
     public static final boolean DEBUG_PACKET_SERIALIZATION = false;
     public static final boolean DEBUG_CARVERS = false;
     public static final boolean DEBUG_ORE_VEINS = false;
+    public static final boolean DEBUG_IGNORE_LOCAL_MOB_CAP = false;
     public static final boolean DEBUG_SMALL_SPAWN = false;
     public static final boolean DEBUG_DISABLE_LIQUID_SPREADING = false;
+    public static final boolean DEBUG_AQUIFERS = false;
+    public static final boolean DEBUG_JFR_PROFILING_ENABLE_LEVEL_LOADING = false;
+    public static boolean debugGenerateSquareTerrainWithoutNoise = false;
+    public static boolean debugGenerateStripedTerrainWithoutNoise = false;
     public static final boolean DEBUG_ONLY_GENERATE_HALF_THE_WORLD = false;
     public static final boolean DEBUG_DISABLE_FLUID_GENERATION = false;
     public static final boolean DEBUG_DISABLE_AQUIFERS = false;
@@ -164,6 +167,8 @@ public class SharedConstants {
     public static final boolean DEBUG_DISABLE_FEATURES = false;
     public static final boolean DEBUG_DISABLE_ORE_VEINS = false;
     public static final boolean DEBUG_DISABLE_NOODLE_CAVES = false;
+    public static final boolean DEBUG_DISABLE_BLENDING = false;
+    public static final boolean DEBUG_DISABLE_BELOW_ZERO_RETROGENERATION = false;
     /**
      * The default port used by Minecraft for communication between servers and clients.
      * 
@@ -181,7 +186,7 @@ public class SharedConstants {
     public static final boolean DEBUG_WORLD_RECREATE = false;
     public static final boolean DEBUG_SHOW_SERVER_DEBUG_VALUES = false;
     public static final boolean DEBUG_STORE_CHUNK_STACKTRACES = false;
-    public static final float RAIN_THRESHOLD = 0.15F;
+    public static final boolean DEBUG_FEATURE_COUNT = false;
     public static final long MAXIMUM_TICK_TIME_NANOS = Duration.ofMillis(300L).toNanos();
     public static boolean CHECK_DATA_FIXER_SCHEMA = true;
     public static boolean IS_RUNNING_IN_IDE;
@@ -222,7 +227,7 @@ public class SharedConstants {
     public static final float AVERAGE_RANDOM_TICKS_PER_BLOCK_PER_MINUTE = 0.87890625F;
     public static final float AVERAGE_RANDOM_TICKS_PER_BLOCK_PER_GAME_DAY = 17.578125F;
     @Nullable
-    private static GameVersion CURRENT_VERSION;
+    private static WorldVersion CURRENT_VERSION;
 
     /**
      * Checks if the given character is allowed to be put into chat.
@@ -253,13 +258,13 @@ public class SharedConstants {
     }
 
     /**
-     * Sets the game version, failing if a different game version is already present.
+     * Sets the world version, failing if a different world version is already present.
      * 
-     * @throws IllegalStateException if a different game version has already been set previously
+     * @throws IllegalStateException if a different world version has already been set previously
      * 
-     * @param version the game version to set
+     * @param version the world version to set
      */
-    public static void setVersion(GameVersion version) {
+    public static void setVersion(WorldVersion version) {
         if (CURRENT_VERSION == null) {
             CURRENT_VERSION = version;
         } else if (version != CURRENT_VERSION) {
@@ -274,11 +279,11 @@ public class SharedConstants {
     }
 
     /**
-     * {@return the {@link com.mojang.bridge.game.GameVersion game version}}
+     * {@return the {@link WorldVersion world version}}
      * 
-     * @throws IllegalStateException if a game version has not been set previously
+     * @throws IllegalStateException if a world version has not been set previously
      */
-    public static GameVersion getCurrentVersion() {
+    public static WorldVersion getCurrentVersion() {
         if (CURRENT_VERSION == null) {
             throw new IllegalStateException("Game version not set");
         } else {
@@ -292,7 +297,13 @@ public class SharedConstants {
      * <p>For releases, this will be equivalent to {@link #RELEASE_NETWORK_PROTOCOL_VERSION}. For snapshot verisons, this will be the combination (bitwise OR) of {@link #SNAPSHOT_NETWORK_PROTOCOL_VERSION} and the bit marked by {@link #SNAPSHOT_PROTOCOL_BIT}.</p>
      */
     public static int getProtocolVersion() {
-        return 756;
+        return 757;
+    }
+
+    public static boolean debugVoidTerrain(ChunkPos chunkPos) {
+        int i = chunkPos.getMinBlockX();
+        int j = chunkPos.getMinBlockZ();
+        return !debugGenerateSquareTerrainWithoutNoise ? false : i > 8192 || i < 0 || j > 1024 || j < 0;
     }
 
     static {

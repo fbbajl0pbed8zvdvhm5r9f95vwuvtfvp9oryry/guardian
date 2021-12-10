@@ -1,7 +1,6 @@
 package net.minecraft.world.level;
 
-import java.util.function.Predicate;
-import java.util.stream.Stream;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -78,6 +77,11 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
         return this.getChunk(chunkX, chunkZ);
     }
 
+    @Override
+    public List<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB collisionBox) {
+        return List.of();
+    }
+
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos pos) {
@@ -93,16 +97,6 @@ public class PathNavigationRegion implements BlockGetter, CollisionGetter {
 
         ChunkAccess chunkAccess = this.getChunk(pos);
         return chunkAccess.getBlockState(pos);
-    }
-
-    @Override
-    public Stream<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB collisionBox, Predicate<Entity> filter) {
-        return Stream.empty();
-    }
-
-    @Override
-    public Stream<VoxelShape> getCollisions(@Nullable Entity entity, AABB collisionBox, Predicate<Entity> filter) {
-        return this.getBlockCollisions(entity, collisionBox);
     }
 
     @Override

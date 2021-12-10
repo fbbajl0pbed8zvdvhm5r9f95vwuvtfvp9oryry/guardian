@@ -3,7 +3,6 @@ package net.minecraft.network.protocol.game;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
@@ -36,10 +35,6 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
 
     public ClientboundLevelParticlesPacket(FriendlyByteBuf buffer) {
         ParticleType<?> particleType = Registry.PARTICLE_TYPE.byId(buffer.readInt());
-        if (particleType == null) {
-            particleType = ParticleTypes.BARRIER;
-        }
-
         this.overrideLimiter = buffer.readBoolean();
         this.x = buffer.readDouble();
         this.y = buffer.readDouble();

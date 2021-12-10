@@ -10,6 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Vec3i;
+import net.minecraft.util.FastColor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.system.MemoryStack;
@@ -57,12 +58,18 @@ public interface VertexConsumer {
         this.endVertex();
     }
 
-    void defaultColor(int red, int green, int blue, int alpha);
+    void defaultColor(int defaultR, int defaultG, int defaultB, int defaultA);
 
     void unsetDefaultColor();
 
     default VertexConsumer color(float red, float green, float blue, float alpha) {
         return this.color((int)(red * 255.0F), (int)(green * 255.0F), (int)(blue * 255.0F), (int)(alpha * 255.0F));
+    }
+
+    default VertexConsumer color(int colorARGB) {
+        return this.color(
+            FastColor.ARGB32.red(colorARGB), FastColor.ARGB32.green(colorARGB), FastColor.ARGB32.blue(colorARGB), FastColor.ARGB32.alpha(colorARGB)
+        );
     }
 
     default VertexConsumer uv2(int lightmapUV) {

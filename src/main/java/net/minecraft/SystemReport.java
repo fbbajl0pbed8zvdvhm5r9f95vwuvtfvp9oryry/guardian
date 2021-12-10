@@ -136,11 +136,11 @@ public class SystemReport {
     public void appendToCrashReportString(StringBuilder reportAppender) {
         reportAppender.append("-- ").append("System Details").append(" --\n");
         reportAppender.append("Details:");
-        this.entries.forEach((string, string2) -> {
+        this.entries.forEach((id, msg) -> {
             reportAppender.append("\n\t");
-            reportAppender.append(string);
+            reportAppender.append(id);
             reportAppender.append(": ");
-            reportAppender.append(string2);
+            reportAppender.append(msg);
         });
     }
 

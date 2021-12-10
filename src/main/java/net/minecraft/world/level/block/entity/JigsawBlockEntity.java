@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
@@ -85,14 +84,13 @@ public class JigsawBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag save(CompoundTag compound) {
-        super.save(compound);
-        compound.putString("name", this.name.toString());
-        compound.putString("target", this.target.toString());
-        compound.putString("pool", this.pool.toString());
-        compound.putString("final_state", this.finalState);
-        compound.putString("joint", this.joint.getSerializedName());
-        return compound;
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putString("name", this.name.toString());
+        tag.putString("target", this.target.toString());
+        tag.putString("pool", this.pool.toString());
+        tag.putString("final_state", this.finalState);
+        tag.putString("joint", this.joint.getSerializedName());
     }
 
     @Override
@@ -110,15 +108,13 @@ public class JigsawBlockEntity extends BlockEntity {
             );
     }
 
-    @Nullable
-    @Override
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return new ClientboundBlockEntityDataPacket(this.worldPosition, 12, this.getUpdateTag());
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
     public CompoundTag getUpdateTag() {
-        return this.save(new CompoundTag());
+        return this.saveWithoutMetadata();
     }
 
     public void generate(ServerLevel level, int i, boolean bl) {

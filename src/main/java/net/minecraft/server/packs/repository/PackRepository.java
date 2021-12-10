@@ -22,17 +22,17 @@ public class PackRepository implements AutoCloseable {
     private List<Pack> selected = ImmutableList.of();
     private final Pack.PackConstructor constructor;
 
-    public PackRepository(Pack.PackConstructor packConstructor, RepositorySource... repositorySources) {
-        this.constructor = packConstructor;
-        this.sources = ImmutableSet.copyOf(repositorySources);
+    public PackRepository(Pack.PackConstructor constructor, RepositorySource... sources) {
+        this.constructor = constructor;
+        this.sources = ImmutableSet.copyOf(sources);
     }
 
-    public PackRepository(PackType packType, RepositorySource... repositorySources) {
+    public PackRepository(PackType type, RepositorySource... sources) {
         this(
-            (string, component, bl, supplier, packMetadataSection, position, packSource) -> new Pack(
-                string, component, bl, supplier, packMetadataSection, packType, position, packSource
+            (id, component, required, supplier, metadata, defaultPosition, packSource) -> new Pack(
+                id, component, required, supplier, metadata, type, defaultPosition, packSource
             ),
-            repositorySources
+            sources
         );
     }
 
@@ -53,12 +53,12 @@ public class PackRepository implements AutoCloseable {
         return ImmutableMap.copyOf(map);
     }
 
-    public void setSelected(Collection<String> collection) {
-        this.selected = this.rebuildSelected(collection);
+    public void setSelected(Collection<String> ids) {
+        this.selected = this.rebuildSelected(ids);
     }
 
-    private List<Pack> rebuildSelected(Collection<String> collection) {
-        List<Pack> list = this.getAvailablePacks(collection).collect(Collectors.toList());
+    private List<Pack> rebuildSelected(Collection<String> ids) {
+        List<Pack> list = this.getAvailablePacks(ids).collect(Collectors.toList());
 
         for (Pack pack : this.available.values()) {
             if (pack.isRequired() && !list.contains(pack)) {
@@ -69,8 +69,8 @@ public class PackRepository implements AutoCloseable {
         return ImmutableList.copyOf(list);
     }
 
-    private Stream<Pack> getAvailablePacks(Collection<String> collection) {
-        return collection.stream().map(this.available::get).filter(Objects::nonNull);
+    private Stream<Pack> getAvailablePacks(Collection<String> ids) {
+        return ids.stream().map(this.available::get).filter(Objects::nonNull);
     }
 
     public Collection<String> getAvailableIds() {
@@ -96,8 +96,8 @@ public class PackRepository implements AutoCloseable {
     }
 
     @Nullable
-    public Pack getPack(String name) {
-        return this.available.get(name);
+    public Pack getPack(String id) {
+        return this.available.get(id);
     }
 
     @Override
@@ -105,8 +105,8 @@ public class PackRepository implements AutoCloseable {
         this.available.values().forEach(Pack::close);
     }
 
-    public boolean isAvailable(String string) {
-        return this.available.containsKey(string);
+    public boolean isAvailable(String id) {
+        return this.available.containsKey(id);
     }
 
     public List<PackResources> openAllSelected() {

@@ -99,7 +99,29 @@ public class NbtIo {
         writeUnnamedTag(compoundTag, output);
     }
 
-    private static void writeUnnamedTag(Tag tag, DataOutput output) throws IOException {
+    public static void parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
+        TagType<?> tagType = TagTypes.getType(dataInput.readByte());
+        if (tagType == EndTag.TYPE) {
+            if (streamTagVisitor.visitRootEntry(EndTag.TYPE) == StreamTagVisitor.ValueResult.CONTINUE) {
+                streamTagVisitor.visitEnd();
+            }
+        } else {
+            switch (streamTagVisitor.visitRootEntry(tagType)) {
+                case HALT:
+                default:
+                    break;
+                case BREAK:
+                    StringTag.skipString(dataInput);
+                    tagType.skip(dataInput);
+                    break;
+                case CONTINUE:
+                    StringTag.skipString(dataInput);
+                    tagType.parse(dataInput, streamTagVisitor);
+            }
+        }
+    }
+
+    public static void writeUnnamedTag(Tag tag, DataOutput output) throws IOException {
         output.writeByte(tag.getId());
         if (tag.getId() != 0) {
             output.writeUTF("");
@@ -113,7 +135,7 @@ public class NbtIo {
             return EndTag.INSTANCE;
         }
 
-        input.readUTF();
+        StringTag.skipString(input);
 
         try {
             return TagTypes.getType(b).load(input, depth, accounter);

@@ -8,7 +8,6 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 
 public interface Merchant {
     void setTradingPlayer(@Nullable Player player);
@@ -26,8 +25,6 @@ public interface Merchant {
      * Notifies the merchant of a possible merchantrecipe being fulfilled or not. Usually, this is just a sound byte being played depending if the suggested itemstack is not null.
      */
     void notifyTradeUpdated(ItemStack stack);
-
-    Level getLevel();
 
     int getVillagerXp();
 
@@ -52,5 +49,7 @@ public interface Merchant {
             }
         }
     }
+
+    boolean isClientSide();
 }
 

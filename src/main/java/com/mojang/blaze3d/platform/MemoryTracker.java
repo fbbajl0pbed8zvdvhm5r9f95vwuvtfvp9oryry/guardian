@@ -10,21 +10,21 @@ import org.lwjgl.system.MemoryUtil.MemoryAllocator;
 public class MemoryTracker {
     private static final MemoryAllocator ALLOCATOR = MemoryUtil.getAllocator(false);
 
-    public static ByteBuffer create(int i) {
-        long l = ALLOCATOR.malloc(i);
+    public static ByteBuffer create(int size) {
+        long l = ALLOCATOR.malloc(size);
         if (l == 0L) {
-            throw new OutOfMemoryError("Failed to allocate " + i + " bytes");
+            throw new OutOfMemoryError("Failed to allocate " + size + " bytes");
         } else {
-            return MemoryUtil.memByteBuffer(l, i);
+            return MemoryUtil.memByteBuffer(l, size);
         }
     }
 
-    public static ByteBuffer resize(ByteBuffer byteBuffer, int i) {
-        long l = ALLOCATOR.realloc(MemoryUtil.memAddress0(byteBuffer), i);
+    public static ByteBuffer resize(ByteBuffer buffer, int byteSize) {
+        long l = ALLOCATOR.realloc(MemoryUtil.memAddress0(buffer), byteSize);
         if (l == 0L) {
-            throw new OutOfMemoryError("Failed to resize buffer from " + byteBuffer.capacity() + " bytes to " + i + " bytes");
+            throw new OutOfMemoryError("Failed to resize buffer from " + buffer.capacity() + " bytes to " + byteSize + " bytes");
         } else {
-            return MemoryUtil.memByteBuffer(l, i);
+            return MemoryUtil.memByteBuffer(l, byteSize);
         }
     }
 }

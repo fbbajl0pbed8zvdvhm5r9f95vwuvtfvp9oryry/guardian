@@ -17,18 +17,18 @@ public class Session implements GameSession {
     private final String gameMode;
     private final UUID id;
 
-    public Session(ClientLevel clientLevel, LocalPlayer localPlayer, ClientPacketListener clientPacketListener) {
-        this.players = clientPacketListener.getOnlinePlayers().size();
-        this.isRemoteServer = !clientPacketListener.getConnection().isMemoryConnection();
-        this.difficulty = clientLevel.getDifficulty().getKey();
-        PlayerInfo playerInfo = clientPacketListener.getPlayerInfo(localPlayer.getUUID());
+    public Session(ClientLevel level, LocalPlayer player, ClientPacketListener listener) {
+        this.players = listener.getOnlinePlayers().size();
+        this.isRemoteServer = !listener.getConnection().isMemoryConnection();
+        this.difficulty = level.getDifficulty().getKey();
+        PlayerInfo playerInfo = listener.getPlayerInfo(player.getUUID());
         if (playerInfo != null) {
             this.gameMode = playerInfo.getGameMode().getName();
         } else {
             this.gameMode = "unknown";
         }
 
-        this.id = clientPacketListener.getId();
+        this.id = listener.getId();
     }
 
     @Override

@@ -24,9 +24,6 @@ public class ObjectiveArgument implements ArgumentType<String> {
     private static final DynamicCommandExceptionType ERROR_OBJECTIVE_READ_ONLY = new DynamicCommandExceptionType(
         objective -> new TranslatableComponent("arguments.objective.readonly", objective)
     );
-    public static final DynamicCommandExceptionType ERROR_OBJECTIVE_NAME_TOO_LONG = new DynamicCommandExceptionType(
-        maxLength -> new TranslatableComponent("commands.scoreboard.objectives.add.longName", maxLength)
-    );
 
     public static ObjectiveArgument objective() {
         return new ObjectiveArgument();
@@ -52,13 +49,8 @@ public class ObjectiveArgument implements ArgumentType<String> {
         }
     }
 
-    public String parse(StringReader reader) throws CommandSyntaxException {
-        String string = reader.readUnquotedString();
-        if (string.length() > 16) {
-            throw ERROR_OBJECTIVE_NAME_TOO_LONG.create(16);
-        } else {
-            return string;
-        }
+    public String parse(StringReader stringReader) throws CommandSyntaxException {
+        return stringReader.readUnquotedString();
     }
 
     @Override

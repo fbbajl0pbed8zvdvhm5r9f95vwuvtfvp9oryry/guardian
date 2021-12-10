@@ -4,9 +4,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.BitSet;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,15 +14,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.chunk.ChunkBiomeContainer;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.EmptyLevelChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -94,32 +93,22 @@ public class ClientChunkCache extends ChunkSource {
 
     @Nullable
     public LevelChunk replaceWithPacketData(
-        int i, int j, ChunkBiomeContainer chunkBiomeContainer, FriendlyByteBuf friendlyByteBuf, CompoundTag compoundTag, BitSet bitSet
+        int x, int z, FriendlyByteBuf buffer, CompoundTag tag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> consumer
     ) {
-        if (!this.storage.inRange(i, j)) {
-            LOGGER.warn("Ignoring chunk since it's not in the view range: {}, {}", i, j);
+        if (!this.storage.inRange(x, z)) {
+            LOGGER.warn("Ignoring chunk since it's not in the view range: {}, {}", x, z);
             return null;
         }
 
-        int k = this.storage.getIndex(i, j);
-        LevelChunk levelChunk = this.storage.chunks.get(k);
-        ChunkPos chunkPos = new ChunkPos(i, j);
-        if (!isValidChunk(levelChunk, i, j)) {
-            levelChunk = new LevelChunk(this.level, chunkPos, chunkBiomeContainer);
-            levelChunk.replaceWithPacketData(chunkBiomeContainer, friendlyByteBuf, compoundTag, bitSet);
-            this.storage.replace(k, levelChunk);
+        int i = this.storage.getIndex(x, z);
+        LevelChunk levelChunk = this.storage.chunks.get(i);
+        ChunkPos chunkPos = new ChunkPos(x, z);
+        if (!isValidChunk(levelChunk, x, z)) {
+            levelChunk = new LevelChunk(this.level, chunkPos);
+            levelChunk.replaceWithPacketData(buffer, tag, consumer);
+            this.storage.replace(i, levelChunk);
         } else {
-            levelChunk.replaceWithPacketData(chunkBiomeContainer, friendlyByteBuf, compoundTag, bitSet);
-        }
-
-        LevelChunkSection[] levelChunkSections = levelChunk.getSections();
-        LevelLightEngine levelLightEngine = this.getLightEngine();
-        levelLightEngine.enableLightSources(chunkPos, true);
-
-        for (int l = 0; l < levelChunkSections.length; l++) {
-            LevelChunkSection levelChunkSection = levelChunkSections[l];
-            int m = this.level.getSectionYFromSectionIndex(l);
-            levelLightEngine.updateSectionStatus(SectionPos.of(i, m, j), LevelChunkSection.isEmpty(levelChunkSection));
+            levelChunk.replaceWithPacketData(buffer, tag, consumer);
         }
 
         this.level.onChunkLoaded(chunkPos);
@@ -228,8 +217,8 @@ public class ClientChunkCache extends ChunkSource {
             return this.chunks.get(chunkIndex);
         }
 
-        private void dumpChunks(String string) {
-            try (FileOutputStream fileOutputStream = new FileOutputStream(new File(string))) {
+        private void dumpChunks(String filePath) {
+            try (FileOutputStream fileOutputStream = new FileOutputStream(new File(filePath))) {
                 int i = ClientChunkCache.this.storage.chunkRadius;
 
                 for (int j = this.viewCenterZ - i; j <= this.viewCenterZ + i; j++) {

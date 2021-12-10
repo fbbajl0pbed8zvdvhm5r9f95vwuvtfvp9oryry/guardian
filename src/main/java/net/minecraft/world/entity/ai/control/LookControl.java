@@ -11,7 +11,7 @@ public class LookControl implements Control {
     protected final Mob mob;
     protected float yMaxRotSpeed;
     protected float xMaxRotAngle;
-    protected boolean hasWanted;
+    protected int lookAtCooldown;
     protected double wantedX;
     protected double wantedY;
     protected double wantedZ;
@@ -54,7 +54,7 @@ public class LookControl implements Control {
         this.wantedZ = z;
         this.yMaxRotSpeed = deltaYaw;
         this.xMaxRotAngle = deltaPitch;
-        this.hasWanted = true;
+        this.lookAtCooldown = 2;
     }
 
     /**
@@ -65,8 +65,8 @@ public class LookControl implements Control {
             this.mob.setXRot(0.0F);
         }
 
-        if (this.hasWanted) {
-            this.hasWanted = false;
+        if (this.lookAtCooldown > 0) {
+            this.lookAtCooldown--;
             this.getYRotD().ifPresent(rotationWanted -> this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, rotationWanted, this.yMaxRotSpeed));
             this.getXRotD().ifPresent(rotationWanted -> this.mob.setXRot(this.rotateTowards(this.mob.getXRot(), rotationWanted, this.xMaxRotAngle)));
         } else {
@@ -86,8 +86,8 @@ public class LookControl implements Control {
         return true;
     }
 
-    public boolean isHasWanted() {
-        return this.hasWanted;
+    public boolean isLookingAtTarget() {
+        return this.lookAtCooldown > 0;
     }
 
     public double getWantedX() {

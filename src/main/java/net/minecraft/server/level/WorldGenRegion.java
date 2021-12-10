@@ -3,9 +3,9 @@ package net.minecraft.server.level;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -23,8 +23,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureFeatureManager;
-import net.minecraft.world.level.TickList;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -48,21 +48,23 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.ticks.LevelTickAccess;
+import net.minecraft.world.ticks.WorldGenTickAccess;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class WorldGenRegion implements WorldGenLevel {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<ChunkAccess> cache;
-    private final ChunkPos center;
+    private final ChunkAccess center;
     private final int size;
     private final ServerLevel level;
     private final long seed;
     private final LevelData levelData;
     private final Random random;
     private final DimensionType dimensionType;
-    private final TickList<Block> blockTicks = new WorldGenTickList<>(blockPos -> this.getChunk(blockPos).getBlockTicks());
-    private final TickList<Fluid> liquidTicks = new WorldGenTickList<>(blockPos -> this.getChunk(blockPos).getLiquidTicks());
+    private final WorldGenTickAccess<Block> blockTicks = new WorldGenTickAccess<>(blockPos -> this.getChunk(blockPos).getBlockTicks());
+    private final WorldGenTickAccess<Fluid> fluidTicks = new WorldGenTickAccess<>(blockPos -> this.getChunk(blockPos).getFluidTicks());
     private final BiomeManager biomeManager;
     private final ChunkPos firstPos;
     private final ChunkPos lastPos;
@@ -71,6 +73,7 @@ public class WorldGenRegion implements WorldGenLevel {
     private final int writeRadiusCutoff;
     @Nullable
     private Supplier<String> currentlyGenerating;
+    private final AtomicLong subTickCount = new AtomicLong();
 
     public WorldGenRegion(ServerLevel serverLevel, List<ChunkAccess> list, ChunkStatus chunkStatus, int i) {
         this.generatingStatus = chunkStatus;
@@ -80,25 +83,25 @@ public class WorldGenRegion implements WorldGenLevel {
             throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Cache size is not a square."));
         }
 
-        ChunkPos chunkPos = list.get(list.size() / 2).getPos();
         this.cache = list;
-        this.center = chunkPos;
+        this.center = list.get(list.size() / 2);
         this.size = j;
         this.level = serverLevel;
         this.seed = serverLevel.getSeed();
         this.levelData = serverLevel.getLevelData();
         this.random = serverLevel.getRandom();
         this.dimensionType = serverLevel.dimensionType();
-        this.biomeManager = new BiomeManager(this, BiomeManager.obfuscateSeed(this.seed), serverLevel.dimensionType().getBiomeZoomer());
+        this.biomeManager = new BiomeManager(this, BiomeManager.obfuscateSeed(this.seed));
         this.firstPos = list.get(0).getPos();
         this.lastPos = list.get(list.size() - 1).getPos();
         this.structureFeatureManager = serverLevel.structureFeatureManager().forWorldGenRegion(this);
     }
 
     public ChunkPos getCenter() {
-        return this.center;
+        return this.center.getPos();
     }
 
+    @Override
     public void setCurrentlyGenerating(@Nullable Supplier<String> supplier) {
         this.currentlyGenerating = supplier;
     }
@@ -240,24 +243,32 @@ public class WorldGenRegion implements WorldGenLevel {
     public boolean ensureCanWrite(BlockPos pos) {
         int i = SectionPos.blockToSectionCoord(pos.getX());
         int j = SectionPos.blockToSectionCoord(pos.getZ());
-        int k = Math.abs(this.center.x - i);
-        int l = Math.abs(this.center.z - j);
+        ChunkPos chunkPos = this.getCenter();
+        int k = Math.abs(chunkPos.x - i);
+        int l = Math.abs(chunkPos.z - j);
         if (k <= this.writeRadiusCutoff && l <= this.writeRadiusCutoff) {
-            return true;
-        }
+            if (this.center.isUpgrading()) {
+                LevelHeightAccessor levelHeightAccessor = this.center.getHeightAccessorForGeneration();
+                if (pos.getY() < levelHeightAccessor.getMinBuildHeight() || pos.getY() >= levelHeightAccessor.getMaxBuildHeight()) {
+                    return false;
+                }
+            }
 
-        Util.logAndPauseIfInIde(
-            "Detected setBlock in a far chunk ["
-                + i
-                + ", "
-                + j
-                + "], pos: "
-                + pos
-                + ", status: "
-                + this.generatingStatus
-                + (this.currentlyGenerating == null ? "" : ", currently generating: " + this.currentlyGenerating.get())
-        );
-        return false;
+            return true;
+        } else {
+            Util.logAndPauseIfInIde(
+                "Detected setBlock in a far chunk ["
+                    + i
+                    + ", "
+                    + j
+                    + "], pos: "
+                    + pos
+                    + ", status: "
+                    + this.generatingStatus
+                    + (this.currentlyGenerating == null ? "" : ", currently generating: " + this.currentlyGenerating.get())
+            );
+            return false;
+        }
     }
 
     @Override
@@ -377,13 +388,13 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public TickList<Block> getBlockTicks() {
+    public LevelTickAccess<Block> getBlockTicks() {
         return this.blockTicks;
     }
 
     @Override
-    public TickList<Fluid> getLiquidTicks() {
-        return this.liquidTicks;
+    public LevelTickAccess<Fluid> getFluidTicks() {
+        return this.fluidTicks;
     }
 
     @Override
@@ -454,7 +465,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public Stream<? extends StructureStart<?>> startsForFeature(SectionPos pos, StructureFeature<?> structure) {
+    public List<? extends StructureStart<?>> startsForFeature(SectionPos pos, StructureFeature<?> structure) {
         return this.structureFeatureManager.startsForFeature(pos, structure);
     }
 
@@ -466,6 +477,11 @@ public class WorldGenRegion implements WorldGenLevel {
     @Override
     public int getHeight() {
         return this.level.getHeight();
+    }
+
+    @Override
+    public long nextSubTickCount() {
+        return this.subTickCount.getAndIncrement();
     }
 }
 

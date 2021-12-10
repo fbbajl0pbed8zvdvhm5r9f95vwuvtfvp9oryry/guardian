@@ -649,10 +649,6 @@ public class ScoreboardCommand {
             throw ERROR_OBJECTIVE_ALREADY_EXISTS.create();
         }
 
-        if (name.length() > 16) {
-            throw ObjectiveArgument.ERROR_OBJECTIVE_NAME_TOO_LONG.create(16);
-        }
-
         scoreboard.addObjective(name, criteria, displayName, criteria.getDefaultRenderType());
         Objective objective = scoreboard.getObjective(name);
         source.sendSuccess(new TranslatableComponent("commands.scoreboard.objectives.add.success", objective.getFormattedDisplayName()), true);

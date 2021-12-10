@@ -12,8 +12,8 @@ public class BlockHitResult extends HitResult {
     /**
      * Creates a new BlockRayTraceResult marked as a miss.
      */
-    public static BlockHitResult miss(Vec3 location, Direction face, BlockPos pos) {
-        return new BlockHitResult(true, location, face, pos, false);
+    public static BlockHitResult miss(Vec3 location, Direction direction, BlockPos pos) {
+        return new BlockHitResult(true, location, direction, pos, false);
     }
 
     public BlockHitResult(Vec3 location, Direction direction, BlockPos blockPos, boolean inside) {

@@ -59,13 +59,13 @@ public class FontSet implements AutoCloseable {
         }
 
         Set<GlyphProvider> set = Sets.newHashSet();
-        intSet.forEach(i -> {
+        intSet.forEach(character -> {
             for (GlyphProvider glyphProviderx : glyphProviders) {
-                GlyphInfo glyphInfo = i == 32 ? SPACE_INFO : glyphProviderx.getGlyph(i);
+                GlyphInfo glyphInfo = character == 32 ? SPACE_INFO : glyphProviderx.getGlyph(character);
                 if (glyphInfo != null) {
                     set.add(glyphProviderx);
                     if (glyphInfo != MissingGlyph.INSTANCE) {
-                        this.glyphsByWidth.computeIfAbsent(Mth.ceil(glyphInfo.getAdvance(false)), ix -> new IntArrayList()).add(i);
+                        this.glyphsByWidth.computeIfAbsent(Mth.ceil(glyphInfo.getAdvance(false)), entry -> new IntArrayList()).add(character);
                     }
                     break;
                 }
@@ -96,13 +96,13 @@ public class FontSet implements AutoCloseable {
         this.textures.clear();
     }
 
-    public GlyphInfo getGlyphInfo(int i) {
-        return this.glyphInfos.computeIfAbsent(i, ix -> ix == 32 ? SPACE_INFO : this.getRaw(ix));
+    public GlyphInfo getGlyphInfo(int character) {
+        return this.glyphInfos.computeIfAbsent(character, charz -> charz == 32 ? SPACE_INFO : this.getRaw(charz));
     }
 
-    private RawGlyph getRaw(int i) {
+    private RawGlyph getRaw(int character) {
         for (GlyphProvider glyphProvider : this.providers) {
-            RawGlyph rawGlyph = glyphProvider.getGlyph(i);
+            RawGlyph rawGlyph = glyphProvider.getGlyph(character);
             if (rawGlyph != null) {
                 return rawGlyph;
             }
@@ -111,8 +111,8 @@ public class FontSet implements AutoCloseable {
         return MissingGlyph.INSTANCE;
     }
 
-    public BakedGlyph getGlyph(int i) {
-        return this.glyphs.computeIfAbsent(i, ix -> ix == 32 ? SPACE_GLYPH : this.stitch(this.getRaw(ix)));
+    public BakedGlyph getGlyph(int character) {
+        return this.glyphs.computeIfAbsent(character, charz -> charz == 32 ? SPACE_GLYPH : this.stitch(this.getRaw(charz)));
     }
 
     private BakedGlyph stitch(RawGlyph glyphInfo) {

@@ -8,11 +8,13 @@ public interface IntProviderType<P extends IntProvider> {
     IntProviderType<UniformInt> UNIFORM = register("uniform", UniformInt.CODEC);
     IntProviderType<BiasedToBottomInt> BIASED_TO_BOTTOM = register("biased_to_bottom", BiasedToBottomInt.CODEC);
     IntProviderType<ClampedInt> CLAMPED = register("clamped", ClampedInt.CODEC);
+    IntProviderType<WeightedListInt> WEIGHTED_LIST = register("weighted_list", WeightedListInt.CODEC);
+    IntProviderType<ClampedNormalInt> CLAMPED_NORMAL = register("clamped_normal", ClampedNormalInt.CODEC);
 
     Codec<P> codec();
 
-    static <P extends IntProvider> IntProviderType<P> register(String string, Codec<P> codec) {
-        return Registry.register(Registry.INT_PROVIDER_TYPES, string, () -> codec);
+    static <P extends IntProvider> IntProviderType<P> register(String name, Codec<P> codec) {
+        return Registry.register(Registry.INT_PROVIDER_TYPES, name, () -> codec);
     }
 }
 

@@ -67,7 +67,7 @@ public class OutlineBufferSource implements MultiBufferSource {
         }
 
         @Override
-        public void defaultColor(int red, int green, int blue, int alpha) {
+        public void defaultColor(int defaultR, int defaultG, int defaultB, int defaultA) {
         }
 
         @Override
