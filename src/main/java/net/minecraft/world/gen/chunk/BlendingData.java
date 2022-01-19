@@ -14,6 +14,7 @@ import java.util.stream.DoubleStream;
 import javax.annotation.Nullable;
 import net.minecraft.class_6749$class_6750;
 import net.minecraft.class_6749$class_6751;
+import net.minecraft.class_6749$class_6853;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -27,6 +28,7 @@ import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.chunk.Chunk;
 
@@ -71,6 +73,7 @@ public class BlendingData {
     private final boolean oldNoise;
     private boolean field_35690;
     private final double[] heights;
+    private final Biome[] field_36345;
     private final transient double[][] field_35693;
     private final transient double[] field_35694;
     private static final Codec<double[]> field_35695 = Codec.DOUBLE.listOf().xmap(Doubles::toArray, Doubles::asList);
@@ -97,6 +100,7 @@ public class BlendingData {
         this.heights = optional.orElse(Util.make(new double[field_35518], ds -> Arrays.fill(ds, Double.MAX_VALUE)));
         this.field_35693 = new double[field_35518][];
         this.field_35694 = new double[field_35688 * field_35688];
+        this.field_36345 = new Biome[field_35518];
     }
 
     public boolean usesOldNoise() {
@@ -184,6 +188,9 @@ public class BlendingData {
         }
 
         this.field_35693[index] = method_39354(chunk, x, z, MathHelper.floor(this.heights[index]));
+        this.field_36345[index] = chunk.getBiomeForNoiseGen(
+            BiomeCoords.fromBlock(x), BiomeCoords.fromBlock(MathHelper.floor(this.heights[index])), BiomeCoords.fromBlock(z)
+        );
     }
 
     private static int getSurfaceHeight(Chunk chunk, int x, int z) {
@@ -288,8 +295,17 @@ public class BlendingData {
         }
     }
 
+    protected void method_40028(int i, int j, class_6749$class_6853 lvt3) {
+        for (int k = 0; k < this.field_36345.length; k++) {
+            Biome biome = this.field_36345[k];
+            if (biome != null) {
+                lvt3.consume(i + method_39343(k), j + method_39352(k), biome);
+            }
+        }
+    }
+
     protected void method_39351(int i, int j, class_6749$class_6751 lvt3) {
-        for (int k = 0; k < this.field_35693.length; k++) {
+        for (int k = 0; k < this.heights.length; k++) {
             double d = this.heights[k];
             if (d != Double.MAX_VALUE) {
                 lvt3.consume(i + method_39343(k), j + method_39352(k), d);
@@ -313,26 +329,10 @@ public class BlendingData {
                 }
             }
         }
-
-        if (m >= k && m <= l) {
-            for (int t = 0; t < this.field_35694.length; t++) {
-                int u = this.method_39568(t);
-                int v = this.method_39577(t);
-                lvt5.consume(u, m, v, this.field_35694[t] * 0.1);
-            }
-        }
     }
 
     private int method_39569(int i, int j) {
         return i * field_35688 + j;
-    }
-
-    private int method_39568(int i) {
-        return i / field_35688;
-    }
-
-    private int method_39577(int i) {
-        return i % field_35688;
     }
 
     private static int method_39576() {

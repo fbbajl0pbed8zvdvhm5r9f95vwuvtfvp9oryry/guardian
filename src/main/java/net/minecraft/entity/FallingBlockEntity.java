@@ -1,5 +1,6 @@
 package net.minecraft.entity;
 
+import com.mojang.logging.LogUtils;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.AnvilBlock;
@@ -38,8 +39,10 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
+import org.slf4j.Logger;
 
 public class FallingBlockEntity extends Entity {
+    private static final Logger field_36333 = LogUtils.getLogger();
     private static final int field_35672 = 50;
     private BlockState block = Blocks.SAND.getDefaultState();
     public int timeFalling;
@@ -57,16 +60,29 @@ public class FallingBlockEntity extends Entity {
         super(entityType, world);
     }
 
-    public FallingBlockEntity(World world, double x, double y, double z, BlockState block) {
+    private FallingBlockEntity(World world, double x, double y, double z, BlockState block) {
         this(EntityType.FALLING_BLOCK, world);
         this.block = block;
         this.intersectionChecked = true;
-        this.setPosition(x, y + (1.0F - this.getHeight()) / 2.0F, z);
+        this.setPosition(x, y, z);
         this.setVelocity(Vec3d.ZERO);
         this.prevX = x;
         this.prevY = y;
         this.prevZ = z;
         this.setFallingBlockPos(this.getBlockPos());
+    }
+
+    public static FallingBlockEntity method_40005(World world, BlockPos blockPos, BlockState blockState) {
+        FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(
+            world,
+            blockPos.getX() + 0.5,
+            blockPos.getY(),
+            blockPos.getZ() + 0.5,
+            blockState.contains(Properties.WATERLOGGED) ? blockState.with(Properties.WATERLOGGED, false) : blockState
+        );
+        world.setBlockState(blockPos, blockState.getFluidState().getBlockState(), Block.NOTIFY_ALL);
+        world.spawnEntity(fallingBlockEntity);
+        return fallingBlockEntity;
     }
 
     @Override
@@ -107,25 +123,16 @@ public class FallingBlockEntity extends Entity {
             }
         } else {
             Block block = this.block.getBlock();
-            if (this.timeFalling++ == 0) {
-                BlockPos blockPos = this.getBlockPos();
-                if (this.world.getBlockState(blockPos).isOf(block)) {
-                    this.world.removeBlock(blockPos, false);
-                } else if (!this.world.isClient) {
-                    this.discard();
-                    return;
-                }
-            }
-
+            this.timeFalling++;
             if (!this.hasNoGravity()) {
                 this.setVelocity(this.getVelocity().add(0.0, -0.04, 0.0));
             }
 
             this.move(MovementType.SELF, this.getVelocity());
             if (!this.world.isClient) {
-                BlockPos blockPos2 = this.getBlockPos();
+                BlockPos blockPos = this.getBlockPos();
                 boolean bl = this.block.getBlock() instanceof ConcretePowderBlock;
-                boolean bl2 = bl && this.world.getFluidState(blockPos2).isIn(FluidTags.WATER);
+                boolean bl2 = bl && this.world.getFluidState(blockPos).isIn(FluidTags.WATER);
                 double d = this.getVelocity().lengthSquared();
                 if (bl && d > 1.0) {
                     BlockHitResult blockHitResult = this.world
@@ -139,38 +146,38 @@ public class FallingBlockEntity extends Entity {
                             )
                         );
                     if (blockHitResult.getType() != HitResult.Type.MISS && this.world.getFluidState(blockHitResult.getBlockPos()).isIn(FluidTags.WATER)) {
-                        blockPos2 = blockHitResult.getBlockPos();
+                        blockPos = blockHitResult.getBlockPos();
                         bl2 = true;
                     }
                 }
 
                 if (this.onGround || bl2) {
-                    BlockState blockState = this.world.getBlockState(blockPos2);
+                    BlockState blockState = this.world.getBlockState(blockPos);
                     this.setVelocity(this.getVelocity().multiply(0.7, -0.5, 0.7));
                     if (!blockState.isOf(Blocks.MOVING_PISTON)) {
                         if (!this.destroyedOnLanding) {
                             boolean bl3 = blockState.canReplace(
-                                new AutomaticItemPlacementContext(this.world, blockPos2, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
+                                new AutomaticItemPlacementContext(this.world, blockPos, Direction.DOWN, ItemStack.EMPTY, Direction.UP)
                             );
-                            boolean bl4 = FallingBlock.canFallThrough(this.world.getBlockState(blockPos2.down())) && (!bl || !bl2);
-                            boolean bl5 = this.block.canPlaceAt(this.world, blockPos2) && !bl4;
+                            boolean bl4 = FallingBlock.canFallThrough(this.world.getBlockState(blockPos.down())) && (!bl || !bl2);
+                            boolean bl5 = this.block.canPlaceAt(this.world, blockPos) && !bl4;
                             if (bl3 && bl5) {
-                                if (this.block.contains(Properties.WATERLOGGED) && this.world.getFluidState(blockPos2).getFluid() == Fluids.WATER) {
+                                if (this.block.contains(Properties.WATERLOGGED) && this.world.getFluidState(blockPos).getFluid() == Fluids.WATER) {
                                     this.block = this.block.with(Properties.WATERLOGGED, true);
                                 }
 
-                                if (this.world.setBlockState(blockPos2, this.block, Block.NOTIFY_ALL)) {
+                                if (this.world.setBlockState(blockPos, this.block, Block.NOTIFY_ALL)) {
                                     ((ServerWorld)this.world)
                                         .getChunkManager()
                                         .threadedAnvilChunkStorage
-                                        .sendToOtherNearbyPlayers(this, new BlockUpdateS2CPacket(blockPos2, this.world.getBlockState(blockPos2)));
+                                        .sendToOtherNearbyPlayers(this, new BlockUpdateS2CPacket(blockPos, this.world.getBlockState(blockPos)));
                                     this.discard();
                                     if (block instanceof LandingBlock) {
-                                        ((LandingBlock)block).onLanding(this.world, blockPos2, this.block, blockState, this);
+                                        ((LandingBlock)block).onLanding(this.world, blockPos, this.block, blockState, this);
                                     }
 
                                     if (this.blockEntityData != null && this.block.hasBlockEntity()) {
-                                        BlockEntity blockEntity = this.world.getBlockEntity(blockPos2);
+                                        BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
                                         if (blockEntity != null) {
                                             NbtCompound nbtCompound = blockEntity.createNbt();
 
@@ -181,7 +188,7 @@ public class FallingBlockEntity extends Entity {
                                             try {
                                                 blockEntity.readNbt(nbtCompound);
                                             } catch (Exception exception) {
-                                                LOGGER.error("Failed to load block entity from falling block", exception);
+                                                field_36333.error("Failed to load block entity from falling block", exception);
                                             }
 
                                             blockEntity.markDirty();
@@ -189,24 +196,24 @@ public class FallingBlockEntity extends Entity {
                                     }
                                 } else if (this.dropItem && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
                                     this.discard();
-                                    this.onDestroyedOnLanding(block, blockPos2);
+                                    this.onDestroyedOnLanding(block, blockPos);
                                     this.dropItem(block);
                                 }
                             } else {
                                 this.discard();
                                 if (this.dropItem && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
-                                    this.onDestroyedOnLanding(block, blockPos2);
+                                    this.onDestroyedOnLanding(block, blockPos);
                                     this.dropItem(block);
                                 }
                             }
                         } else {
                             this.discard();
-                            this.onDestroyedOnLanding(block, blockPos2);
+                            this.onDestroyedOnLanding(block, blockPos);
                         }
                     }
                 } else if (!this.world.isClient
                     && (
-                        this.timeFalling > 100 && (blockPos2.getY() <= this.world.getBottomY() || blockPos2.getY() > this.world.getTopY())
+                        this.timeFalling > 100 && (blockPos.getY() <= this.world.getBottomY() || blockPos.getY() > this.world.getTopY())
                             || this.timeFalling > 600
                     )) {
                     if (this.dropItem && this.world.getGameRules().getBoolean(GameRules.DO_ENTITY_DROPS)) {
@@ -350,7 +357,7 @@ public class FallingBlockEntity extends Entity {
         double d = packet.getX();
         double e = packet.getY();
         double f = packet.getZ();
-        this.setPosition(d, e + (1.0F - this.getHeight()) / 2.0F, f);
+        this.setPosition(d, e, f);
         this.setFallingBlockPos(this.getBlockPos());
     }
 }

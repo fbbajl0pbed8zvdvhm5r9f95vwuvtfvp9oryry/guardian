@@ -34,7 +34,7 @@ public class LevelPrioritizedQueue<T> {
             Long2ObjectLinkedOpenHashMap<List<Optional<T>>> long2ObjectLinkedOpenHashMap = this.levelToPosToElements.get(fromLevel);
             List<Optional<T>> list = long2ObjectLinkedOpenHashMap.remove(pos.toLong());
             if (fromLevel == this.firstNonEmptyLevel) {
-                while (this.firstNonEmptyLevel < LEVEL_COUNT && this.levelToPosToElements.get(this.firstNonEmptyLevel).isEmpty()) {
+                while (this.method_39993() && this.levelToPosToElements.get(this.firstNonEmptyLevel).isEmpty()) {
                     this.firstNonEmptyLevel++;
                 }
             }
@@ -67,7 +67,7 @@ public class LevelPrioritizedQueue<T> {
             }
         }
 
-        while (this.firstNonEmptyLevel < LEVEL_COUNT && this.levelToPosToElements.get(this.firstNonEmptyLevel).isEmpty()) {
+        while (this.method_39993() && this.levelToPosToElements.get(this.firstNonEmptyLevel).isEmpty()) {
             this.firstNonEmptyLevel++;
         }
 
@@ -84,7 +84,7 @@ public class LevelPrioritizedQueue<T> {
             return null;
         }
 
-        if (this.firstNonEmptyLevel >= LEVEL_COUNT) {
+        if (!this.method_39993()) {
             return null;
         }
 
@@ -93,11 +93,15 @@ public class LevelPrioritizedQueue<T> {
         long l = long2ObjectLinkedOpenHashMap.firstLongKey();
         List<Optional<T>> list = long2ObjectLinkedOpenHashMap.removeFirst();
 
-        while (this.firstNonEmptyLevel < LEVEL_COUNT && this.levelToPosToElements.get(this.firstNonEmptyLevel).isEmpty()) {
+        while (this.method_39993() && this.levelToPosToElements.get(this.firstNonEmptyLevel).isEmpty()) {
             this.firstNonEmptyLevel++;
         }
 
         return list.stream().map(optional -> optional.map(Either::left).orElseGet(() -> Either.right(this.createBlockingAdder(l))));
+    }
+
+    public boolean method_39993() {
+        return this.firstNonEmptyLevel < LEVEL_COUNT;
     }
 
     @Override

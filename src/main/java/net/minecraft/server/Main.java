@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
 import java.awt.GraphicsEnvironment;
 import java.io.File;
@@ -53,11 +54,10 @@ import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.updater.WorldUpdater;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class Main {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     @DontObfuscate
     public static void main(String[] args) {
@@ -238,7 +238,7 @@ public class Main {
             thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
             Runtime.getRuntime().addShutdownHook(thread);
         } catch (Exception exception2) {
-            LOGGER.fatal("Failed to start the minecraft server", exception2);
+            LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", exception2);
         }
     }
 
@@ -271,10 +271,6 @@ public class Main {
                 }
             }
         }
-    }
-
-    static {
-        Util.method_39982();
     }
 }
 

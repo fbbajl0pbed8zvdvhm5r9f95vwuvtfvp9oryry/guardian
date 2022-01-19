@@ -1,5 +1,6 @@
 package net.minecraft.client.resource;
 
+import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,9 +14,11 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Identifier;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class DirectResourceIndex extends ResourceIndex {
+    private static final Logger field_36375 = LogUtils.getLogger();
     private final File assetDir;
 
     public DirectResourceIndex(File assetDir) {
@@ -44,7 +47,7 @@ public class DirectResourceIndex extends ResourceIndex {
                 .collect(Collectors.toList());
         } catch (NoSuchFileException var11) {
         } catch (IOException iOException) {
-            LOGGER.warn("Unable to getFiles on {}", prefix, iOException);
+            field_36375.warn("Unable to getFiles on {}", prefix, iOException);
         }
 
         return Collections.emptyList();

@@ -34,7 +34,7 @@ public final class NetworkIoStatistics {
     }
 
     public double getBytesPerSecond() {
-        return (double)this.combinedStatistics.totalCount / this.duration.getSeconds();
+        return (double)this.combinedStatistics.totalSize / this.duration.getSeconds();
     }
 
     public long getTotalCount() {

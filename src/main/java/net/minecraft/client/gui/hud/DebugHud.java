@@ -250,16 +250,27 @@ public class DebugHud extends DrawableHelper {
                 this.client.getCameraEntity().getZ()
             )
         );
-        list.add(String.format("Block: %d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ()));
         list.add(
             String.format(
-                "Chunk: %d %d %d in %d %d %d",
+                "Block: %d %d %d [%d %d %d]",
+                blockPos.getX(),
+                blockPos.getY(),
+                blockPos.getZ(),
                 blockPos.getX() & 15,
                 blockPos.getY() & 15,
-                blockPos.getZ() & 15,
-                ChunkSectionPos.getSectionCoord(blockPos.getX()),
+                blockPos.getZ() & 15
+            )
+        );
+        list.add(
+            String.format(
+                "Chunk: %d %d %d [%d %d in r.%d.%d.mca]",
+                chunkPos.x,
                 ChunkSectionPos.getSectionCoord(blockPos.getY()),
-                ChunkSectionPos.getSectionCoord(blockPos.getZ())
+                chunkPos.z,
+                chunkPos.getRegionRelativeX(),
+                chunkPos.getRegionRelativeZ(),
+                chunkPos.getRegionX(),
+                chunkPos.getRegionZ()
             )
         );
         list.add(

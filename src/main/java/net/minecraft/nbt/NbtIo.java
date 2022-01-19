@@ -1,6 +1,5 @@
 package net.minecraft.nbt;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
@@ -16,6 +15,7 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.scanner.NbtScanner;
+import net.minecraft.util.FixedBufferInputStream;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -27,9 +27,25 @@ public class NbtIo {
         }
     }
 
+    private static DataInputStream method_40059(InputStream inputStream) throws IOException {
+        return new DataInputStream(new FixedBufferInputStream(new GZIPInputStream(inputStream)));
+    }
+
     public static NbtCompound readCompressed(InputStream stream) throws IOException {
-        try (DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream)))) {
+        try (DataInputStream dataInputStream = method_40059(stream)) {
             return read(dataInputStream, NbtTagSizeTracker.EMPTY);
+        }
+    }
+
+    public static void method_40057(File file, NbtScanner nbtScanner) throws IOException {
+        try (InputStream inputStream = new FileInputStream(file)) {
+            method_40058(inputStream, nbtScanner);
+        }
+    }
+
+    public static void method_40058(InputStream inputStream, NbtScanner nbtScanner) throws IOException {
+        try (DataInputStream dataInputStream = method_40059(inputStream)) {
+            read(dataInputStream, nbtScanner);
         }
     }
 

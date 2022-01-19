@@ -162,6 +162,10 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterFeatureConf
     private boolean canWaterSpawn(StructureWorldAccess world, BlockPos pos) {
         BlockState blockState = world.getBlockState(pos);
         if (!blockState.isOf(Blocks.WATER) && !blockState.isOf(Blocks.DRIPSTONE_BLOCK) && !blockState.isOf(Blocks.POINTED_DRIPSTONE)) {
+            if (world.getBlockState(pos.up()).getFluidState().isIn(FluidTags.WATER)) {
+                return false;
+            }
+
             for (Direction direction : Direction.Type.HORIZONTAL) {
                 if (!this.isStoneOrWater(world, pos.offset(direction))) {
                     return false;

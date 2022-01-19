@@ -1,5 +1,6 @@
 package net.minecraft.client.realms.task;
 
+import com.mojang.logging.LogUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.RealmsClient;
@@ -9,9 +10,11 @@ import net.minecraft.client.realms.exception.RetryCallException;
 import net.minecraft.client.realms.gui.screen.RealmsConfigureWorldScreen;
 import net.minecraft.client.realms.gui.screen.RealmsGenericErrorScreen;
 import net.minecraft.text.TranslatableText;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RestoreTask extends LongRunningTask {
+    private static final Logger field_36359 = LogUtils.getLogger();
     private final Backup backup;
     private final long worldId;
     private final RealmsConfigureWorldScreen lastScreen;
@@ -54,7 +57,7 @@ public class RestoreTask extends LongRunningTask {
                     return;
                 }
 
-                LOGGER.error("Couldn't restore backup", realmsServiceException);
+                field_36359.error("Couldn't restore backup", realmsServiceException);
                 setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen));
                 return;
             } catch (Exception exception) {
@@ -62,7 +65,7 @@ public class RestoreTask extends LongRunningTask {
                     return;
                 }
 
-                LOGGER.error("Couldn't restore backup", exception);
+                field_36359.error("Couldn't restore backup", exception);
                 this.error(exception.getLocalizedMessage());
                 return;
             }

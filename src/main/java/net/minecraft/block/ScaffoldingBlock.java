@@ -98,7 +98,7 @@ public class ScaffoldingBlock extends Block implements Waterloggable {
         BlockState blockState = state.with(DISTANCE, i).with(BOTTOM, this.shouldBeBottom(world, pos, i));
         if (blockState.get(DISTANCE) == 7) {
             if (state.get(DISTANCE) == 7) {
-                world.spawnEntity(new FallingBlockEntity(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, blockState.with(WATERLOGGED, false)));
+                FallingBlockEntity.method_40005(world, pos, blockState);
             } else {
                 world.breakBlock(pos, true);
             }

@@ -592,6 +592,7 @@ public class BlockTagsProvider extends AbstractTagProvider<Block> {
                 Blocks.CAVE_VINES,
                 Blocks.CAVE_VINES_PLANT
             );
+        this.getOrCreateTagBuilder(BlockTags.FALL_DAMAGE_RESETTING).addTag(BlockTags.CLIMBABLE).add(Blocks.SWEET_BERRY_BUSH, Blocks.COBWEB);
         this.getOrCreateTagBuilder(BlockTags.PIGLIN_REPELLENTS)
             .add(Blocks.SOUL_FIRE)
             .add(Blocks.SOUL_TORCH)
@@ -728,7 +729,9 @@ public class BlockTagsProvider extends AbstractTagProvider<Block> {
         this.getOrCreateTagBuilder(BlockTags.AZALEA_ROOT_REPLACEABLE)
             .addTag(BlockTags.LUSH_GROUND_REPLACEABLE)
             .addTag(BlockTags.TERRACOTTA)
-            .add(Blocks.RED_SAND);
+            .add(Blocks.RED_SAND)
+            .add(Blocks.SNOW_BLOCK)
+            .add(Blocks.POWDER_SNOW);
         this.getOrCreateTagBuilder(BlockTags.SMALL_DRIPLEAF_PLACEABLE).add(Blocks.CLAY).add(Blocks.MOSS_BLOCK);
         this.getOrCreateTagBuilder(BlockTags.BIG_DRIPLEAF_PLACEABLE).addTag(BlockTags.SMALL_DRIPLEAF_PLACEABLE).addTag(BlockTags.DIRT).add(Blocks.FARMLAND);
         this.getOrCreateTagBuilder(BlockTags.OCCLUDES_VIBRATION_SIGNALS).addTag(BlockTags.WOOL);
@@ -1272,8 +1275,7 @@ public class BlockTagsProvider extends AbstractTagProvider<Block> {
             .add(Blocks.BEDROCK, Blocks.WATER, Blocks.LAVA, Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE);
         this.getOrCreateTagBuilder(BlockTags.ANIMALS_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK);
         this.getOrCreateTagBuilder(BlockTags.AXOLOTLS_SPAWNABLE_ON).add(Blocks.CLAY);
-        this.getOrCreateTagBuilder(BlockTags.GOATS_SPAWNABLE_ON)
-            .add(Blocks.STONE, Blocks.SNOW, Blocks.POWDER_SNOW, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE, Blocks.GRAVEL);
+        this.getOrCreateTagBuilder(BlockTags.GOATS_SPAWNABLE_ON).add(Blocks.STONE, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE, Blocks.GRAVEL);
         this.getOrCreateTagBuilder(BlockTags.MOOSHROOMS_SPAWNABLE_ON).add(Blocks.MYCELIUM);
         this.getOrCreateTagBuilder(BlockTags.PARROTS_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK, Blocks.AIR).addTag(BlockTags.LEAVES).addTag(BlockTags.LOGS);
         this.getOrCreateTagBuilder(BlockTags.POLAR_BEARS_SPAWNABLE_ON_IN_FROZEN_OCEAN).add(Blocks.ICE);
