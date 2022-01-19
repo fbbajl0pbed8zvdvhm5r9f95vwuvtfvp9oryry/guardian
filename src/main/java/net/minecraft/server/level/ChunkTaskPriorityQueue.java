@@ -34,7 +34,7 @@ public class ChunkTaskPriorityQueue<T> {
             Long2ObjectLinkedOpenHashMap<List<Optional<T>>> long2ObjectLinkedOpenHashMap = this.taskQueue.get(i);
             List<Optional<T>> list = long2ObjectLinkedOpenHashMap.remove(chunkPos.toLong());
             if (i == this.firstQueue) {
-                while (this.firstQueue < PRIORITY_LEVEL_COUNT && this.taskQueue.get(this.firstQueue).isEmpty()) {
+                while (this.hasWork() && this.taskQueue.get(this.firstQueue).isEmpty()) {
                     this.firstQueue++;
                 }
             }
@@ -67,7 +67,7 @@ public class ChunkTaskPriorityQueue<T> {
             }
         }
 
-        while (this.firstQueue < PRIORITY_LEVEL_COUNT && this.taskQueue.get(this.firstQueue).isEmpty()) {
+        while (this.hasWork() && this.taskQueue.get(this.firstQueue).isEmpty()) {
             this.firstQueue++;
         }
 
@@ -84,7 +84,7 @@ public class ChunkTaskPriorityQueue<T> {
             return null;
         }
 
-        if (this.firstQueue >= PRIORITY_LEVEL_COUNT) {
+        if (!this.hasWork()) {
             return null;
         }
 
@@ -93,11 +93,15 @@ public class ChunkTaskPriorityQueue<T> {
         long l = long2ObjectLinkedOpenHashMap.firstLongKey();
         List<Optional<T>> list = long2ObjectLinkedOpenHashMap.removeFirst();
 
-        while (this.firstQueue < PRIORITY_LEVEL_COUNT && this.taskQueue.get(this.firstQueue).isEmpty()) {
+        while (this.hasWork() && this.taskQueue.get(this.firstQueue).isEmpty()) {
             this.firstQueue++;
         }
 
         return list.stream().map(optional -> optional.map(Either::left).orElseGet(() -> Either.right(this.acquire(l))));
+    }
+
+    public boolean hasWork() {
+        return this.firstQueue < PRIORITY_LEVEL_COUNT;
     }
 
     @Override

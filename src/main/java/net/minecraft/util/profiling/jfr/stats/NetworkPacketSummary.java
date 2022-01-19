@@ -35,7 +35,7 @@ public final class NetworkPacketSummary {
     }
 
     public double getSizePerSecond() {
-        return (double)this.totalPacketCountAndSize.totalCount / this.recordingDuration.getSeconds();
+        return (double)this.totalPacketCountAndSize.totalSize / this.recordingDuration.getSeconds();
     }
 
     public long getTotalCount() {
