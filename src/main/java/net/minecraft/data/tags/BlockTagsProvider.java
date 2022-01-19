@@ -84,6 +84,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.SOUL_SPEED_BLOCKS).add((Object[])(Blocks.SOUL_SAND, Blocks.SOUL_SOIL));
         this.tag(BlockTags.WALL_POST_OVERRIDE).add((Object[])(Blocks.TORCH, Blocks.SOUL_TORCH, Blocks.REDSTONE_TORCH, Blocks.TRIPWIRE)).addTag(BlockTags.SIGNS).addTag(BlockTags.BANNERS).addTag(BlockTags.PRESSURE_PLATES);
         this.tag(BlockTags.CLIMBABLE).add((Object[])(Blocks.LADDER, Blocks.VINE, Blocks.SCAFFOLDING, Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT, Blocks.TWISTING_VINES, Blocks.TWISTING_VINES_PLANT, Blocks.CAVE_VINES, Blocks.CAVE_VINES_PLANT));
+        this.tag(BlockTags.FALL_DAMAGE_RESETTING).addTag(BlockTags.CLIMBABLE).add((Object[])(Blocks.SWEET_BERRY_BUSH, Blocks.COBWEB));
         this.tag(BlockTags.PIGLIN_REPELLENTS).add((Object)Blocks.SOUL_FIRE).add((Object)Blocks.SOUL_TORCH).add((Object)Blocks.SOUL_LANTERN).add((Object)Blocks.SOUL_WALL_TORCH).add((Object)Blocks.SOUL_CAMPFIRE);
         this.tag(BlockTags.HOGLIN_REPELLENTS).add((Object)Blocks.WARPED_FUNGUS).add((Object)Blocks.POTTED_WARPED_FUNGUS).add((Object)Blocks.NETHER_PORTAL).add((Object)Blocks.RESPAWN_ANCHOR);
         this.tag(BlockTags.GOLD_ORES).add((Object[])(Blocks.GOLD_ORE, Blocks.NETHER_GOLD_ORE, Blocks.DEEPSLATE_GOLD_ORE));
@@ -119,7 +120,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.CAVE_VINES).add((Object)Blocks.CAVE_VINES_PLANT).add((Object)Blocks.CAVE_VINES);
         this.tag(BlockTags.MOSS_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.CAVE_VINES).addTag(BlockTags.DIRT);
         this.tag(BlockTags.LUSH_GROUND_REPLACEABLE).addTag(BlockTags.MOSS_REPLACEABLE).add((Object)Blocks.CLAY).add((Object)Blocks.GRAVEL).add((Object)Blocks.SAND);
-        this.tag(BlockTags.AZALEA_ROOT_REPLACEABLE).addTag(BlockTags.LUSH_GROUND_REPLACEABLE).addTag(BlockTags.TERRACOTTA).add((Object)Blocks.RED_SAND);
+        this.tag(BlockTags.AZALEA_ROOT_REPLACEABLE).addTag(BlockTags.LUSH_GROUND_REPLACEABLE).addTag(BlockTags.TERRACOTTA).add((Object)Blocks.RED_SAND).add((Object)Blocks.SNOW_BLOCK).add((Object)Blocks.POWDER_SNOW);
         this.tag(BlockTags.SMALL_DRIPLEAF_PLACEABLE).add((Object)Blocks.CLAY).add((Object)Blocks.MOSS_BLOCK);
         this.tag(BlockTags.BIG_DRIPLEAF_PLACEABLE).addTag(BlockTags.SMALL_DRIPLEAF_PLACEABLE).addTag(BlockTags.DIRT).add((Object)Blocks.FARMLAND);
         this.tag(BlockTags.OCCLUDES_VIBRATION_SIGNALS).addTag(BlockTags.WOOL);
@@ -136,7 +137,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.GEODE_INVALID_BLOCKS).add((Object[])(Blocks.BEDROCK, Blocks.WATER, Blocks.LAVA, Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE));
         this.tag(BlockTags.ANIMALS_SPAWNABLE_ON).add((Object)Blocks.GRASS_BLOCK);
         this.tag(BlockTags.AXOLOTLS_SPAWNABLE_ON).add((Object)Blocks.CLAY);
-        this.tag(BlockTags.GOATS_SPAWNABLE_ON).add((Object[])(Blocks.STONE, Blocks.SNOW, Blocks.POWDER_SNOW, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE, Blocks.GRAVEL));
+        this.tag(BlockTags.GOATS_SPAWNABLE_ON).add((Object[])(Blocks.STONE, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE, Blocks.GRAVEL));
         this.tag(BlockTags.MOOSHROOMS_SPAWNABLE_ON).add((Object)Blocks.MYCELIUM);
         this.tag(BlockTags.PARROTS_SPAWNABLE_ON).add((Object[])(Blocks.GRASS_BLOCK, Blocks.AIR)).addTag(BlockTags.LEAVES).addTag(BlockTags.LOGS);
         this.tag(BlockTags.POLAR_BEARS_SPAWNABLE_ON_IN_FROZEN_OCEAN).add((Object)Blocks.ICE);

@@ -6,6 +6,7 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import java.net.UnknownHostException;
 import java.util.Collections;
 import java.util.Iterator;
@@ -40,12 +41,11 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import org.apache.commons.lang3.Validate;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerSelectionList extends ObjectSelectionList<Entry> {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     static final ThreadPoolExecutor THREAD_POOL;
     static final ResourceLocation ICON_MISSING;
     static final ResourceLocation ICON_OVERLAY_LOCATION;
@@ -386,7 +386,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
 
                     this.minecraft.getTextureManager().register((ResourceLocation)this.iconLocation, (AbstractTexture)this.icon);
                 } catch (Throwable var3) {
-                    ServerSelectionList.LOGGER.error((String)"Invalid icon for server {} ({})", (Object)this.serverData.name, this.serverData.ip, var3);
+                    ServerSelectionList.LOGGER.error("Invalid icon for server {} ({})", this.serverData.name, this.serverData.ip, var3);
                     return false;
                 }
             }

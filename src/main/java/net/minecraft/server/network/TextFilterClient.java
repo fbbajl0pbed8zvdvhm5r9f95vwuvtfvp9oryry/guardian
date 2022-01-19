@@ -7,6 +7,7 @@ import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.authlib.GameProfile;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -30,11 +31,10 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.thread.ProcessorMailbox;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class TextFilterClient implements AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final AtomicInteger WORKER_COUNT = new AtomicInteger(1);
     private static final ThreadFactory THREAD_FACTORY = (runnable) -> {
         Thread thread = new Thread(runnable);
@@ -100,7 +100,7 @@ public class TextFilterClient implements AutoCloseable {
             try {
                 this.processRequest(jsonObject, uRL);
             } catch (Exception var5) {
-                LOGGER.warn((String)"Failed to send join/leave packet to {} for player {}", (Object)uRL, gameProfile, var5);
+                LOGGER.warn("Failed to send join/leave packet to {} for player {}", uRL, gameProfile, var5);
             }
 
         });

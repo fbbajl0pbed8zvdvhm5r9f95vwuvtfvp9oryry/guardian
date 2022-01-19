@@ -1,5 +1,6 @@
 package com.mojang.realmsclient.client;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.dto.BackupList;
 import com.mojang.realmsclient.dto.GuardedSerializer;
 import com.mojang.realmsclient.dto.Ops;
@@ -32,8 +33,7 @@ import net.fabricmc.api.EnvType;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @net.fabricmc.api.Environment(EnvType.CLIENT)
 public class RealmsClient {
@@ -389,7 +389,7 @@ public class RealmsClient {
                 } else {
                     RealmsError realmsError = RealmsError.parse(string);
                     if (realmsError != null) {
-                        LOGGER.error((String)"Realms http code: {} -  error code: {} -  message: {} - raw body: {}", (Object)i, realmsError.getErrorCode(), realmsError.getErrorMessage(), string);
+                        LOGGER.error("Realms http code: {} -  error code: {} -  message: {} - raw body: {}", i, realmsError.getErrorCode(), realmsError.getErrorMessage(), string);
                         throw new RealmsServiceException(i, string, realmsError);
                     } else {
                         LOGGER.error((String)"Realms http code: {} - raw body (message failed to parse): {}", (Object)i, (Object)string);
@@ -421,7 +421,7 @@ public class RealmsClient {
 
     static {
         currentEnvironment = RealmsClient.Environment.PRODUCTION;
-        LOGGER = LogManager.getLogger();
+        LOGGER = LogUtils.getLogger();
         GSON = new GuardedSerializer();
     }
 

@@ -9,6 +9,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -43,6 +44,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -156,11 +158,10 @@ import net.minecraft.world.level.storage.loot.PredicateManager;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTask> implements CommandSource, AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String VANILLA_BRAND = "vanilla";
     private static final float AVERAGE_TICK_TIME_SMOOTHING = 0.8F;
     private static final int TICK_STATS_SPAN = 100;
@@ -256,7 +257,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             ((MinecraftServer)atomicReference.get()).runServer();
         }, "Server thread");
         thread.setUncaughtExceptionHandler((threadx, throwable) -> {
-            LOGGER.error((Object)throwable);
+            LOGGER.error("Uncaught exception in server thread", throwable);
         });
         if (Runtime.getRuntime().availableProcessors() > 4) {
             thread.setPriority(8);
@@ -617,22 +618,39 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         LOGGER.info("Saving worlds");
         Iterator var1 = this.getAllLevels().iterator();
 
-        ServerLevel serverLevel2;
+        ServerLevel serverLevel3;
         while(var1.hasNext()) {
-            serverLevel2 = (ServerLevel)var1.next();
-            if (serverLevel2 != null) {
-                serverLevel2.noSave = false;
+            serverLevel3 = (ServerLevel)var1.next();
+            if (serverLevel3 != null) {
+                serverLevel3.noSave = false;
             }
+        }
+
+        while(this.levels.values().stream().anyMatch((serverLevel) -> {
+            return serverLevel.getChunkSource().chunkMap.hasWork();
+        })) {
+            this.nextTickTime = Util.getMillis() + 1L;
+            var1 = this.getAllLevels().iterator();
+
+            while(var1.hasNext()) {
+                serverLevel3 = (ServerLevel)var1.next();
+                serverLevel3.getChunkSource().removeTicketsOnClosing();
+                serverLevel3.getChunkSource().tick(() -> {
+                    return true;
+                }, false);
+            }
+
+            this.waitUntilNextTick();
         }
 
         this.saveAllChunks(false, true, false);
         var1 = this.getAllLevels().iterator();
 
         while(var1.hasNext()) {
-            serverLevel2 = (ServerLevel)var1.next();
-            if (serverLevel2 != null) {
+            serverLevel3 = (ServerLevel)var1.next();
+            if (serverLevel3 != null) {
                 try {
-                    serverLevel2.close();
+                    serverLevel3.close();
                 } catch (IOException var5) {
                     LOGGER.error((String)"Exception closing the level", (Throwable)var5);
                 }
@@ -1272,6 +1290,14 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public boolean scheduleExecutables() {
         return super.scheduleExecutables() && !this.isStopped();
+    }
+
+    public void executeIfPossible(Runnable runnable) {
+        if (this.isStopped()) {
+            throw new RejectedExecutionException("Server already shutting down");
+        } else {
+            super.executeIfPossible(runnable);
+        }
     }
 
     public Thread getRunningThread() {

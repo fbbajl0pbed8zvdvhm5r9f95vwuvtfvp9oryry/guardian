@@ -1,5 +1,6 @@
 package net.minecraft.world.level.entity;
 
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Objects;
@@ -9,11 +10,10 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class TransientEntitySectionManager<T extends EntityAccess> {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     final LevelCallback<T> callbacks;
     final EntityLookup<T> entityStorage = new EntityLookup();
     final EntitySectionStorage<T> sectionStorage;
@@ -115,7 +115,7 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
             if (l != this.currentSectionKey) {
                 Visibility visibility = this.currentSection.getStatus();
                 if (!this.currentSection.remove(this.entity)) {
-                    TransientEntitySectionManager.LOGGER.warn((String)"Entity {} wasn't found in section {} (moving to {})", (Object)this.entity, SectionPos.of(this.currentSectionKey), l);
+                    TransientEntitySectionManager.LOGGER.warn("Entity {} wasn't found in section {} (moving to {})", this.entity, SectionPos.of(this.currentSectionKey), l);
                 }
 
                 TransientEntitySectionManager.this.removeSectionIfEmpty(this.currentSectionKey, this.currentSection);
@@ -138,7 +138,7 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
 
         public void onRemove(Entity.RemovalReason removalReason) {
             if (!this.currentSection.remove(this.entity)) {
-                TransientEntitySectionManager.LOGGER.warn((String)"Entity {} wasn't found in section {} (destroying due to {})", (Object)this.entity, SectionPos.of(this.currentSectionKey), removalReason);
+                TransientEntitySectionManager.LOGGER.warn("Entity {} wasn't found in section {} (destroying due to {})", this.entity, SectionPos.of(this.currentSectionKey), removalReason);
             }
 
             Visibility visibility = this.currentSection.getStatus();

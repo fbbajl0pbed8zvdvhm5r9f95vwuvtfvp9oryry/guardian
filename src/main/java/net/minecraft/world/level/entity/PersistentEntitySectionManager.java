@@ -3,6 +3,7 @@ package net.minecraft.world.level.entity;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -28,11 +29,10 @@ import net.minecraft.util.CsvOutput;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class PersistentEntitySectionManager<T extends EntityAccess> implements AutoCloseable {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     final Set<UUID> knownUuids = Sets.newHashSet();
     final LevelCallback<T> callbacks;
     private final EntityPersistentStorage<T> permanentStorage;
@@ -319,11 +319,11 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         return this.entityGetter;
     }
 
-    public boolean isPositionTicking(BlockPos blockPos) {
+    public boolean canPositionTick(BlockPos blockPos) {
         return ((Visibility)this.chunkVisibility.get(ChunkPos.asLong(blockPos))).isTicking();
     }
 
-    public boolean isPositionTicking(ChunkPos chunkPos) {
+    public boolean canPositionTick(ChunkPos chunkPos) {
         return ((Visibility)this.chunkVisibility.get(chunkPos.toLong())).isTicking();
     }
 
@@ -378,7 +378,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
             if (l != this.currentSectionKey) {
                 Visibility visibility = this.currentSection.getStatus();
                 if (!this.currentSection.remove(this.entity)) {
-                    PersistentEntitySectionManager.LOGGER.warn((String)"Entity {} wasn't found in section {} (moving to {})", (Object)this.entity, SectionPos.of(this.currentSectionKey), l);
+                    PersistentEntitySectionManager.LOGGER.warn("Entity {} wasn't found in section {} (moving to {})", this.entity, SectionPos.of(this.currentSectionKey), l);
                 }
 
                 PersistentEntitySectionManager.this.removeSectionIfEmpty(this.currentSectionKey, this.currentSection);
@@ -416,7 +416,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
 
         public void onRemove(Entity.RemovalReason removalReason) {
             if (!this.currentSection.remove(this.entity)) {
-                PersistentEntitySectionManager.LOGGER.warn((String)"Entity {} wasn't found in section {} (destroying due to {})", (Object)this.entity, SectionPos.of(this.currentSectionKey), removalReason);
+                PersistentEntitySectionManager.LOGGER.warn("Entity {} wasn't found in section {} (destroying due to {})", this.entity, SectionPos.of(this.currentSectionKey), removalReason);
             }
 
             Visibility visibility = PersistentEntitySectionManager.getEffectiveStatus(this.entity, this.currentSection.getStatus());

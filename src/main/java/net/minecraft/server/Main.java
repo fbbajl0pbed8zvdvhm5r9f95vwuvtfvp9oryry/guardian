@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
 import java.awt.GraphicsEnvironment;
 import java.io.File;
@@ -54,11 +55,11 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.Marker;
 
 public class Main {
-    private static final Logger LOGGER;
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     @DontObfuscate
     public static void main(String[] strings) {
@@ -198,7 +199,7 @@ public class Main {
             thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
             Runtime.getRuntime().addShutdownHook(thread);
         } catch (Exception var44) {
-            LOGGER.fatal((String)"Failed to start the minecraft server", (Throwable)var44);
+            LOGGER.error((Marker)LogUtils.FATAL_MARKER, (String)"Failed to start the minecraft server", (Throwable)var44);
         }
 
     }
@@ -218,7 +219,7 @@ public class Main {
             int i = worldUpgrader.getTotalChunks();
             if (i > 0) {
                 int j = worldUpgrader.getConverted() + worldUpgrader.getSkipped();
-                LOGGER.info((String)"{}% completed ({} / {} chunks)...", (Object)Mth.floor((float)j / (float)i * 100.0F), j, i);
+                LOGGER.info("{}% completed ({} / {} chunks)...", Mth.floor((float)j / (float)i * 100.0F), j, i);
             }
 
             if (!booleanSupplier.getAsBoolean()) {
@@ -231,11 +232,6 @@ public class Main {
             }
         }
 
-    }
-
-    static {
-        Util.preInitLog4j();
-        LOGGER = LogManager.getLogger();
     }
 }
 

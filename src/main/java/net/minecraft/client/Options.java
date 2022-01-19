@@ -12,6 +12,7 @@ import com.google.gson.reflect.TypeToken;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.VideoMode;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import java.io.BufferedReader;
@@ -50,12 +51,11 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import org.apache.commons.lang3.ArrayUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Options {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new Gson();
     private static final TypeToken<List<String>> RESOURCE_PACK_TYPE = new TypeToken<List<String>>() {
     };
@@ -481,7 +481,7 @@ public class Options {
                         try {
                             return Integer.parseInt(string2);
                         } catch (NumberFormatException var5) {
-                            Options.LOGGER.warn((String)"Invalid integer value for option {} = {}", (Object)string, string2, var5);
+                            Options.LOGGER.warn("Invalid integer value for option {} = {}", string, string2, var5);
                         }
                     }
 
@@ -511,7 +511,7 @@ public class Options {
                         try {
                             return Double.parseDouble(string2);
                         } catch (NumberFormatException var6) {
-                            Options.LOGGER.warn((String)"Invalid floating point value for option {} = {}", (Object)string, string2, var6);
+                            Options.LOGGER.warn("Invalid floating point value for option {} = {}", string, string2, var6);
                         }
                     }
 
@@ -532,7 +532,7 @@ public class Options {
                         try {
                             return Float.parseFloat(string2);
                         } catch (NumberFormatException var5) {
-                            Options.LOGGER.warn((String)"Invalid floating point value for option {} = {}", (Object)string, string2, var5);
+                            Options.LOGGER.warn("Invalid floating point value for option {} = {}", string, string2, var5);
                         }
                     }
 
@@ -550,7 +550,7 @@ public class Options {
                         try {
                             return intFunction.apply(Integer.parseInt(string2));
                         } catch (Exception var7) {
-                            Options.LOGGER.warn((String)"Invalid integer value for option {} = {}", (Object)string, string2, var7);
+                            Options.LOGGER.warn("Invalid integer value for option {} = {}", string, string2, var7);
                         }
                     }
 

@@ -1,5 +1,6 @@
 package net.minecraft.core.dispenser;
 
+import com.mojang.logging.LogUtils;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
@@ -74,11 +75,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public interface DispenseItemBehavior {
-    Logger LOGGER = LogManager.getLogger();
+    Logger LOGGER = LogUtils.getLogger();
     DispenseItemBehavior NOOP = (blockSource, itemStack) -> {
         return itemStack;
     };
@@ -535,7 +535,7 @@ public interface DispenseItemBehavior {
                 BlockPos blockPos = blockSource.getPos().relative((Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING));
                 BlockState blockState = serverLevel.getBlockState(blockPos);
                 if (blockState.is(BlockTags.BEEHIVES, (blockStateBase) -> {
-                    return blockStateBase.hasProperty(BeehiveBlock.HONEY_LEVEL);
+                    return blockStateBase.hasProperty(BeehiveBlock.HONEY_LEVEL) && blockStateBase.getBlock() instanceof BeehiveBlock;
                 }) && (Integer)blockState.getValue(BeehiveBlock.HONEY_LEVEL) >= 5) {
                     ((BeehiveBlock)blockState.getBlock()).releaseBeesAndResetHoneyLevel(serverLevel, blockState, blockPos, (Player)null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
                     this.setSuccess(true);

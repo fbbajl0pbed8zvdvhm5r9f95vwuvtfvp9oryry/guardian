@@ -1,6 +1,7 @@
 package net.minecraft.data.structures;
 
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -22,13 +23,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class SnbtToNbt implements DataProvider {
     @Nullable
     private static final Path DUMP_SNBT_TO = null;
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final DataGenerator generator;
     private final List<Filter> filters = Lists.newArrayList();
 
@@ -146,7 +146,7 @@ public class SnbtToNbt implements DataProvider {
             try {
                 NbtToSnbt.writeSnbt(path3, taskResult.snbtPayload);
             } catch (IOException var9) {
-                LOGGER.error((String)"Couldn't write structure SNBT {} at {}", (Object)taskResult.name, path3, var9);
+                LOGGER.error("Couldn't write structure SNBT {} at {}", taskResult.name, path3, var9);
             }
         }
 
@@ -178,7 +178,7 @@ public class SnbtToNbt implements DataProvider {
 
             hashCache.putNew(path3, taskResult.hash);
         } catch (IOException var11) {
-            LOGGER.error((String)"Couldn't write structure {} at {}", (Object)taskResult.name, path3, var11);
+            LOGGER.error("Couldn't write structure {} at {}", taskResult.name, path3, var11);
         }
 
     }

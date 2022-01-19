@@ -2,6 +2,7 @@ package net.minecraft.client.searchtree;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.Arrays;
 import it.unimi.dsi.fastutil.Swapper;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -14,14 +15,13 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SuffixArray<T> {
     private static final boolean DEBUG_COMPARISONS = Boolean.parseBoolean(System.getProperty("SuffixArray.printComparisons", "false"));
     private static final boolean DEBUG_ARRAY = Boolean.parseBoolean(System.getProperty("SuffixArray.printArray", "false"));
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int END_OF_TEXT_MARKER = -1;
     private static final int END_OF_DATA = -2;
     protected final List<T> list = Lists.newArrayList();
@@ -178,7 +178,7 @@ public class SuffixArray<T> {
             n = j + (k - j) / 2;
             o = this.compare(string, n);
             if (DEBUG_COMPARISONS) {
-                LOGGER.debug((String)"comparing lower \"{}\" with {} \"{}\": {}", (Object)string, n, this.getString(n), o);
+                LOGGER.debug("comparing lower \"{}\" with {} \"{}\": {}", string, n, this.getString(n), o);
             }
 
             if (o > 0) {
@@ -196,7 +196,7 @@ public class SuffixArray<T> {
                 o = j + (k - j) / 2;
                 int p = this.compare(string, o);
                 if (DEBUG_COMPARISONS) {
-                    LOGGER.debug((String)"comparing upper \"{}\" with {} \"{}\": {}", (Object)string, o, this.getString(o), p);
+                    LOGGER.debug("comparing upper \"{}\" with {} \"{}\": {}", string, o, this.getString(o), p);
                 }
 
                 if (p >= 0) {

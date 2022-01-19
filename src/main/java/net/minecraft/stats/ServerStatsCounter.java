@@ -9,6 +9,7 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
@@ -32,11 +33,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.player.Player;
 import org.apache.commons.io.FileUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ServerStatsCounter extends StatsCounter {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final MinecraftServer server;
     private final File file;
     private final Set<Stat<?>> dirty = Sets.newHashSet();
@@ -115,7 +115,7 @@ public class ServerStatsCounter extends StatsCounter {
                                                 LOGGER.warn((String)"Invalid statistic in {}: Don't know what {} is", (Object)this.file, (Object)string2x);
                                             });
                                         } else {
-                                            LOGGER.warn((String)"Invalid statistic value in {}: Don't know what {} is for key {}", (Object)this.file, compoundTag2x.get(string2x), string2x);
+                                            LOGGER.warn("Invalid statistic value in {}: Don't know what {} is for key {}", this.file, compoundTag2x.get(string2x), string2x);
                                         }
                                     }
 

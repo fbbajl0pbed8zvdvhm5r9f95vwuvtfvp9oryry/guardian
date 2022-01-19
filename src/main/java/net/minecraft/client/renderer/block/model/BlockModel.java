@@ -15,6 +15,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
 import java.io.Reader;
 import java.io.StringReader;
 import java.lang.reflect.Type;
@@ -43,12 +44,11 @@ import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BlockModel implements UnbakedModel {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final FaceBakery FACE_BAKERY = new FaceBakery();
     @VisibleForTesting
     static final Gson GSON = (new GsonBuilder()).registerTypeAdapter(BlockModel.class, new Deserializer()).registerTypeAdapter(BlockElement.class, new BlockElement.Deserializer()).registerTypeAdapter(BlockElementFace.class, new BlockElementFace.Deserializer()).registerTypeAdapter(BlockFaceUV.class, new BlockFaceUV.Deserializer()).registerTypeAdapter(ItemTransform.class, new ItemTransform.Deserializer()).registerTypeAdapter(ItemTransforms.class, new ItemTransforms.Deserializer()).registerTypeAdapter(ItemOverride.class, new ItemOverride.Deserializer()).create();
@@ -146,7 +146,7 @@ public class BlockModel implements UnbakedModel {
             }
 
             if (set2.contains(unbakedModel)) {
-                LOGGER.warn((String)"Found 'parent' loop while loading model '{}' in chain: {} -> {}", (Object)blockModel, set2.stream().map(Object::toString).collect(Collectors.joining(" -> ")), this.parentLocation);
+                LOGGER.warn("Found 'parent' loop while loading model '{}' in chain: {} -> {}", blockModel, set2.stream().map(Object::toString).collect(Collectors.joining(" -> ")), this.parentLocation);
                 unbakedModel = null;
             }
 
@@ -249,7 +249,7 @@ public class BlockModel implements UnbakedModel {
 
             string = (String)either.right().get();
             if (list.contains(string)) {
-                LOGGER.warn((String)"Unable to resolve texture due to reference chain {}->{} in {}", (Object)Joiner.on("->").join((Iterable)list), string, this.name);
+                LOGGER.warn("Unable to resolve texture due to reference chain {}->{} in {}", Joiner.on("->").join((Iterable)list), string, this.name);
                 return new Material(TextureAtlas.LOCATION_BLOCKS, MissingTextureAtlasSprite.getLocation());
             }
 

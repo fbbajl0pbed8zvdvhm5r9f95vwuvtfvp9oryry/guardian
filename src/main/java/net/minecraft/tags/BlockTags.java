@@ -86,6 +86,7 @@ public final class BlockTags {
     public static final Tag.Named<Block> SOUL_SPEED_BLOCKS;
     public static final Tag.Named<Block> WALL_POST_OVERRIDE;
     public static final Tag.Named<Block> CLIMBABLE;
+    public static final Tag.Named<Block> FALL_DAMAGE_RESETTING;
     public static final Tag.Named<Block> SHULKER_BOXES;
     public static final Tag.Named<Block> HOGLIN_REPELLENTS;
     public static final Tag.Named<Block> SOUL_FIRE_BASE_BLOCKS;
@@ -232,6 +233,7 @@ public final class BlockTags {
         SOUL_SPEED_BLOCKS = bind("soul_speed_blocks");
         WALL_POST_OVERRIDE = bind("wall_post_override");
         CLIMBABLE = bind("climbable");
+        FALL_DAMAGE_RESETTING = bind("fall_damage_resetting");
         SHULKER_BOXES = bind("shulker_boxes");
         HOGLIN_REPELLENTS = bind("hoglin_repellents");
         SOUL_FIRE_BASE_BLOCKS = bind("soul_fire_base_blocks");

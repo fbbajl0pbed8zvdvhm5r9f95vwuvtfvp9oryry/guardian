@@ -1,6 +1,7 @@
 package net.minecraft.world.level.chunk.storage;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.mojang.logging.LogUtils;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -19,11 +20,10 @@ import java.nio.file.StandardOpenOption;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.world.level.ChunkPos;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class RegionFile implements AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SECTOR_BYTES = 4096;
     @VisibleForTesting
     protected static final int SECTOR_INTS = 1024;
@@ -81,13 +81,13 @@ public class RegionFile implements AutoCloseable {
                         int m = getSectorNumber(k);
                         int n = getNumSectors(k);
                         if (m < 2) {
-                            LOGGER.warn((String)"Region file {} has invalid sector at index: {}; sector {} overlaps with header", (Object)path, j, m);
+                            LOGGER.warn("Region file {} has invalid sector at index: {}; sector {} overlaps with header", path, j, m);
                             this.offsets.put(j, 0);
                         } else if (n == 0) {
                             LOGGER.warn((String)"Region file {} has an invalid sector at index: {}; size has to be > 0", (Object)path, (Object)j);
                             this.offsets.put(j, 0);
                         } else if ((long)m * 4096L > l) {
-                            LOGGER.warn((String)"Region file {} has an invalid sector at index: {}; sector {} is out of bounds", (Object)path, j, m);
+                            LOGGER.warn("Region file {} has an invalid sector at index: {}; sector {} is out of bounds", path, j, m);
                             this.offsets.put(j, 0);
                         } else {
                             this.usedSectors.force(m, n);
@@ -117,7 +117,7 @@ public class RegionFile implements AutoCloseable {
             this.file.read(byteBuffer, (long)(j * 4096));
             byteBuffer.flip();
             if (byteBuffer.remaining() < 5) {
-                LOGGER.error((String)"Chunk {} header is truncated: expected {} but read {}", (Object)chunkPos, l, byteBuffer.remaining());
+                LOGGER.error("Chunk {} header is truncated: expected {} but read {}", chunkPos, l, byteBuffer.remaining());
                 return null;
             } else {
                 int m = byteBuffer.getInt();
@@ -134,7 +134,7 @@ public class RegionFile implements AutoCloseable {
 
                         return this.createExternalChunkInputStream(chunkPos, getExternalChunkVersion(b));
                     } else if (n > byteBuffer.remaining()) {
-                        LOGGER.error((String)"Chunk {} stream is truncated: expected {} but read {}", (Object)chunkPos, n, byteBuffer.remaining());
+                        LOGGER.error("Chunk {} stream is truncated: expected {} but read {}", chunkPos, n, byteBuffer.remaining());
                         return null;
                     } else if (n < 0) {
                         LOGGER.error((String)"Declared size {} of chunk {} is negative", (Object)m, (Object)chunkPos);
@@ -280,7 +280,7 @@ public class RegionFile implements AutoCloseable {
         CommitOp commitOp2;
         if (n >= 256) {
             Path path = this.getExternalChunkPath(chunkPos);
-            LOGGER.warn((String)"Saving oversized chunk {} ({} bytes} to external file {}", (Object)chunkPos, m, path);
+            LOGGER.warn("Saving oversized chunk {} ({} bytes} to external file {}", chunkPos, m, path);
             n = 1;
             p = this.usedSectors.allocate(n);
             commitOp2 = this.writeToExternalFile(path, byteBuffer);

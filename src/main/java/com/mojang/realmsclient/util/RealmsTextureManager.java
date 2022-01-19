@@ -7,6 +7,7 @@ import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.logging.LogUtils;
 import com.mojang.util.UUIDTypeAdapter;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -28,16 +29,15 @@ import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.lwjgl.BufferUtils;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsTextureManager {
     private static final Map<String, RealmsTexture> TEXTURES = Maps.newHashMap();
     static final Map<String, Boolean> SKIN_FETCH_STATUS = Maps.newHashMap();
     static final Map<String, String> FETCHED_SKINS = Maps.newHashMap();
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation TEMPLATE_ICON_LOCATION = new ResourceLocation("textures/gui/presets/isles.png");
 
     public static void bindWorldTemplate(String string, @Nullable String string2) {
@@ -87,16 +87,11 @@ public class RealmsTextureManager {
                         RealmsTextureManager.LOGGER.debug((String)"Downloading http texture from {}", (Object)stringx);
 
                         try {
-                            try {
-                                httpURLConnection = (HttpURLConnection)(new URL(stringx)).openConnection(Minecraft.getInstance().getProxy());
-                                httpURLConnection.setDoInput(true);
-                                httpURLConnection.setDoOutput(false);
-                                httpURLConnection.connect();
-                                if (httpURLConnection.getResponseCode() / 100 != 2) {
-                                    RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
-                                    return;
-                                }
-
+                            httpURLConnection = (HttpURLConnection)(new URL(stringx)).openConnection(Minecraft.getInstance().getProxy());
+                            httpURLConnection.setDoInput(true);
+                            httpURLConnection.setDoOutput(false);
+                            httpURLConnection.connect();
+                            if (httpURLConnection.getResponseCode() / 100 == 2) {
                                 BufferedImage bufferedImage2;
                                 try {
                                     bufferedImage2 = ImageIO.read(httpURLConnection.getInputStream());
@@ -112,17 +107,21 @@ public class RealmsTextureManager {
                                 ImageIO.write(bufferedImage2, "png", byteArrayOutputStream);
                                 RealmsTextureManager.FETCHED_SKINS.put(string, (new Base64()).encodeToString(byteArrayOutputStream.toByteArray()));
                                 RealmsTextureManager.SKIN_FETCH_STATUS.put(string, true);
-                            } catch (Exception var19) {
-                                RealmsTextureManager.LOGGER.error((String)"Couldn't download http texture", (Throwable)var19);
-                                RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
+                                return;
                             }
 
+                            RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
+                        } catch (Exception var19) {
+                            RealmsTextureManager.LOGGER.error((String)"Couldn't download http texture", (Throwable)var19);
+                            RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
+                            return;
                         } finally {
                             if (httpURLConnection != null) {
                                 httpURLConnection.disconnect();
                             }
 
                         }
+
                     } else {
                         RealmsTextureManager.SKIN_FETCH_STATUS.put(string, true);
                     }

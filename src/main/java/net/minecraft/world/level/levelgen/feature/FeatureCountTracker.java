@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.feature;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -14,18 +15,17 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.apache.commons.lang3.mutable.MutableInt;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class FeatureCountTracker {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final LoadingCache<ServerLevel, LevelData> data;
 
     public static void chunkDecorated(ServerLevel serverLevel) {
         try {
             ((LevelData)data.get(serverLevel)).chunksWithFeatures().increment();
         } catch (Exception var2) {
-            LOGGER.error((Object)var2);
+            LOGGER.error((String)"Failed to increment chunk count", (Throwable)var2);
         }
 
     }
@@ -36,7 +36,7 @@ public class FeatureCountTracker {
                 return integer == null ? 1 : integer + 1;
             });
         } catch (Exception var4) {
-            LOGGER.error((Object)var4);
+            LOGGER.error((String)"Failed to increment feature count", (Throwable)var4);
         }
 
     }

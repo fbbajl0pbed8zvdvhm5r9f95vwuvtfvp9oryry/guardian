@@ -9,6 +9,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.Dynamic4CommandExceptionType;
 import java.util.Collection;
 import java.util.Iterator;
@@ -41,28 +42,37 @@ public class SpreadPlayersCommand {
     private static final Dynamic4CommandExceptionType ERROR_FAILED_TO_SPREAD_ENTITIES = new Dynamic4CommandExceptionType((object, object2, object3, object4) -> {
         return new TranslatableComponent("commands.spreadplayers.failed.entities", new Object[]{object, object2, object3, object4});
     });
+    private static final Dynamic2CommandExceptionType ERROR_INVALID_MAX_HEIGHT = new Dynamic2CommandExceptionType((object, object2) -> {
+        return new TranslatableComponent("commands.spreadplayers.failed.invalid.height", new Object[]{object, object2});
+    });
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("spreadplayers").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).then(Commands.argument("center", Vec2Argument.vec2()).then(Commands.argument("spreadDistance", FloatArgumentType.floatArg(0.0F)).then(((RequiredArgumentBuilder)Commands.argument("maxRange", FloatArgumentType.floatArg(1.0F)).then(Commands.argument("respectTeams", BoolArgumentType.bool()).then(Commands.argument("targets", EntityArgument.entities()).executes((commandContext) -> {
             return spreadPlayers((CommandSourceStack)commandContext.getSource(), Vec2Argument.getVec2(commandContext, "center"), FloatArgumentType.getFloat(commandContext, "spreadDistance"), FloatArgumentType.getFloat(commandContext, "maxRange"), ((CommandSourceStack)commandContext.getSource()).getLevel().getMaxBuildHeight(), BoolArgumentType.getBool(commandContext, "respectTeams"), EntityArgument.getEntities(commandContext, "targets"));
-        })))).then(Commands.literal("under").then(Commands.argument("maxHeight", IntegerArgumentType.integer(0)).then(Commands.argument("respectTeams", BoolArgumentType.bool()).then(Commands.argument("targets", EntityArgument.entities()).executes((commandContext) -> {
+        })))).then(Commands.literal("under").then(Commands.argument("maxHeight", IntegerArgumentType.integer()).then(Commands.argument("respectTeams", BoolArgumentType.bool()).then(Commands.argument("targets", EntityArgument.entities()).executes((commandContext) -> {
             return spreadPlayers((CommandSourceStack)commandContext.getSource(), Vec2Argument.getVec2(commandContext, "center"), FloatArgumentType.getFloat(commandContext, "spreadDistance"), FloatArgumentType.getFloat(commandContext, "maxRange"), IntegerArgumentType.getInteger(commandContext, "maxHeight"), BoolArgumentType.getBool(commandContext, "respectTeams"), EntityArgument.getEntities(commandContext, "targets"));
         })))))))));
     }
 
     private static int spreadPlayers(CommandSourceStack commandSourceStack, Vec2 vec2, float f, float g, int i, boolean bl, Collection<? extends Entity> collection) throws CommandSyntaxException {
-        Random random = new Random();
-        double d = (double)(vec2.x - g);
-        double e = (double)(vec2.y - g);
-        double h = (double)(vec2.x + g);
-        double j = (double)(vec2.y + g);
-        Position[] positions = createInitialPositions(random, bl ? getNumberOfTeams(collection) : collection.size(), d, e, h, j);
-        spreadPositions(vec2, (double)f, commandSourceStack.getLevel(), random, d, e, h, j, i, positions, bl);
-        double k = setPlayerPositions(collection, commandSourceStack.getLevel(), positions, i, bl);
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.spreadplayers.success." + (bl ? "teams" : "entities"), new Object[]{positions.length, vec2.x, vec2.y, String.format(Locale.ROOT, "%.2f", k)}), true);
-        return positions.length;
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        int j = serverLevel.getMinBuildHeight();
+        if (i < j) {
+            throw ERROR_INVALID_MAX_HEIGHT.create(i, j);
+        } else {
+            Random random = new Random();
+            double d = (double)(vec2.x - g);
+            double e = (double)(vec2.y - g);
+            double h = (double)(vec2.x + g);
+            double k = (double)(vec2.y + g);
+            Position[] positions = createInitialPositions(random, bl ? getNumberOfTeams(collection) : collection.size(), d, e, h, k);
+            spreadPositions(vec2, (double)f, serverLevel, random, d, e, h, k, i, positions, bl);
+            double l = setPlayerPositions(collection, serverLevel, positions, i, bl);
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.spreadplayers.success." + (bl ? "teams" : "entities"), new Object[]{positions.length, vec2.x, vec2.y, String.format(Locale.ROOT, "%.2f", l)}), true);
+            return positions.length;
+        }
     }
 
     private static int getNumberOfTeams(Collection<? extends Entity> collection) {

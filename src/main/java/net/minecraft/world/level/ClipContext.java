@@ -2,6 +2,8 @@ package net.minecraft.world.level;
 
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,7 +47,10 @@ public class ClipContext {
     public static enum Block implements ShapeGetter {
         COLLIDER(BlockBehaviour.BlockStateBase::getCollisionShape),
         OUTLINE(BlockBehaviour.BlockStateBase::getShape),
-        VISUAL(BlockBehaviour.BlockStateBase::getVisualShape);
+        VISUAL(BlockBehaviour.BlockStateBase::getVisualShape),
+        FALLDAMAGE_RESETTING((blockState, blockGetter, blockPos, collisionContext) -> {
+            return BlockTags.FALL_DAMAGE_RESETTING.contains(blockState.getBlock()) ? Shapes.block() : Shapes.empty();
+        });
 
         private final ShapeGetter shapeGetter;
 
@@ -65,6 +70,9 @@ public class ClipContext {
         SOURCE_ONLY(FluidState::isSource),
         ANY((fluidState) -> {
             return !fluidState.isEmpty();
+        }),
+        WATER((fluidState) -> {
+            return FluidTags.WATER.contains(fluidState.getType());
         });
 
         private final Predicate<FluidState> canPick;

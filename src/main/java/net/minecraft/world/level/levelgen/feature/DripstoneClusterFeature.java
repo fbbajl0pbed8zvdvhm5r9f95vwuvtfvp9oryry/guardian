@@ -145,18 +145,22 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
     private boolean canPlacePool(WorldGenLevel worldGenLevel, BlockPos blockPos) {
         BlockState blockState = worldGenLevel.getBlockState(blockPos);
         if (!blockState.is(Blocks.WATER) && !blockState.is(Blocks.DRIPSTONE_BLOCK) && !blockState.is(Blocks.POINTED_DRIPSTONE)) {
-            Iterator var4 = Direction.Plane.HORIZONTAL.iterator();
+            if (worldGenLevel.getBlockState(blockPos.above()).getFluidState().is((Tag)FluidTags.WATER)) {
+                return false;
+            } else {
+                Iterator var4 = Direction.Plane.HORIZONTAL.iterator();
 
-            Direction direction;
-            do {
-                if (!var4.hasNext()) {
-                    return this.canBeAdjacentToWater(worldGenLevel, blockPos.below());
-                }
+                Direction direction;
+                do {
+                    if (!var4.hasNext()) {
+                        return this.canBeAdjacentToWater(worldGenLevel, blockPos.below());
+                    }
 
-                direction = (Direction)var4.next();
-            } while(this.canBeAdjacentToWater(worldGenLevel, blockPos.relative(direction)));
+                    direction = (Direction)var4.next();
+                } while(this.canBeAdjacentToWater(worldGenLevel, blockPos.relative(direction)));
 
-            return false;
+                return false;
+            }
         } else {
             return false;
         }

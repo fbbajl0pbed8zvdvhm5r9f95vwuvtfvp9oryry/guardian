@@ -1,5 +1,6 @@
 package net.minecraft.data.structures;
 
+import com.mojang.logging.LogUtils;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -11,11 +12,10 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class NbtToSnbt implements DataProvider {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final DataGenerator generator;
 
     public NbtToSnbt(DataGenerator dataGenerator) {
@@ -53,7 +53,7 @@ public class NbtToSnbt implements DataProvider {
             LOGGER.info((String)"Converted {} from NBT to SNBT", (Object)string);
             return path2.resolve(string + ".snbt");
         } catch (IOException var4) {
-            LOGGER.error((String)"Couldn't convert {} from NBT to SNBT at {}", (Object)string, path, var4);
+            LOGGER.error("Couldn't convert {} from NBT to SNBT at {}", string, path, var4);
             return null;
         }
     }

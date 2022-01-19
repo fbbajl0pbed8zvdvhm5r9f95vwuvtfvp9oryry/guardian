@@ -30,11 +30,17 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public class SurfaceRules {
     public static final ConditionSource ON_FLOOR;
     public static final ConditionSource UNDER_FLOOR;
+    public static final ConditionSource DEEP_UNDER_FLOOR;
+    public static final ConditionSource VERY_DEEP_UNDER_FLOOR;
     public static final ConditionSource ON_CEILING;
     public static final ConditionSource UNDER_CEILING;
 
-    public static ConditionSource stoneDepthCheck(int i, boolean bl, boolean bl2, CaveSurface caveSurface) {
-        return new StoneDepthCheck(i, bl, bl2, caveSurface);
+    public static ConditionSource stoneDepthCheck(int i, boolean bl, CaveSurface caveSurface) {
+        return new StoneDepthCheck(i, bl, 0, caveSurface);
+    }
+
+    public static ConditionSource stoneDepthCheck(int i, boolean bl, int j, CaveSurface caveSurface) {
+        return new StoneDepthCheck(i, bl, j, caveSurface);
     }
 
     public static ConditionSource not(ConditionSource conditionSource) {
@@ -115,21 +121,23 @@ public class SurfaceRules {
     }
 
     static {
-        ON_FLOOR = stoneDepthCheck(0, false, false, CaveSurface.FLOOR);
-        UNDER_FLOOR = stoneDepthCheck(0, true, false, CaveSurface.FLOOR);
-        ON_CEILING = stoneDepthCheck(0, false, false, CaveSurface.CEILING);
-        UNDER_CEILING = stoneDepthCheck(0, true, false, CaveSurface.CEILING);
+        ON_FLOOR = stoneDepthCheck(0, false, CaveSurface.FLOOR);
+        UNDER_FLOOR = stoneDepthCheck(0, true, CaveSurface.FLOOR);
+        DEEP_UNDER_FLOOR = stoneDepthCheck(0, true, 6, CaveSurface.FLOOR);
+        VERY_DEEP_UNDER_FLOOR = stoneDepthCheck(0, true, 30, CaveSurface.FLOOR);
+        ON_CEILING = stoneDepthCheck(0, false, CaveSurface.CEILING);
+        UNDER_CEILING = stoneDepthCheck(0, true, CaveSurface.CEILING);
     }
 
-    private static record StoneDepthCheck(int offset, boolean addSurfaceDepth, boolean addSurfaceSecondaryDepth, CaveSurface surfaceType) implements ConditionSource {
+    private static record StoneDepthCheck(int offset, boolean addSurfaceDepth, int secondaryDepthRange, CaveSurface surfaceType) implements ConditionSource {
         static final Codec<StoneDepthCheck> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Codec.INT.fieldOf("offset").forGetter(StoneDepthCheck::offset), Codec.BOOL.fieldOf("add_surface_depth").forGetter(StoneDepthCheck::addSurfaceDepth), Codec.BOOL.fieldOf("add_surface_secondary_depth").forGetter(StoneDepthCheck::addSurfaceSecondaryDepth), CaveSurface.CODEC.fieldOf("surface_type").forGetter(StoneDepthCheck::surfaceType)).apply(instance, (Function4)(StoneDepthCheck::new));
+            return instance.group(Codec.INT.fieldOf("offset").forGetter(StoneDepthCheck::offset), Codec.BOOL.fieldOf("add_surface_depth").forGetter(StoneDepthCheck::addSurfaceDepth), Codec.INT.fieldOf("secondary_depth_range").forGetter(StoneDepthCheck::secondaryDepthRange), CaveSurface.CODEC.fieldOf("surface_type").forGetter(StoneDepthCheck::surfaceType)).apply(instance, (Function4)(StoneDepthCheck::new));
         });
 
-        StoneDepthCheck(int i, boolean bl, boolean bl2, CaveSurface caveSurface) {
+        StoneDepthCheck(int i, boolean bl, int j, CaveSurface caveSurface) {
             this.offset = i;
             this.addSurfaceDepth = bl;
-            this.addSurfaceSecondaryDepth = bl2;
+            this.secondaryDepthRange = j;
             this.surfaceType = caveSurface;
         }
 
@@ -146,7 +154,10 @@ public class SurfaceRules {
                 }
 
                 protected boolean compute() {
-                    return (bl ? this.context.stoneDepthBelow : this.context.stoneDepthAbove) <= 1 + StoneDepthCheck.this.offset + (StoneDepthCheck.this.addSurfaceDepth ? this.context.surfaceDepth : 0) + (StoneDepthCheck.this.addSurfaceSecondaryDepth ? this.context.getSurfaceSecondaryDepth() : 0);
+                    int i = bl ? this.context.stoneDepthBelow : this.context.stoneDepthAbove;
+                    int j = StoneDepthCheck.this.addSurfaceDepth ? this.context.surfaceDepth : 0;
+                    int k = StoneDepthCheck.this.secondaryDepthRange == 0 ? 0 : (int)Mth.map(this.context.getSurfaceSecondary(), -1.0, 1.0, 0.0, (double)StoneDepthCheck.this.secondaryDepthRange);
+                    return i <= 1 + StoneDepthCheck.this.offset + j + k;
                 }
             }
 
@@ -161,8 +172,8 @@ public class SurfaceRules {
             return this.addSurfaceDepth;
         }
 
-        public boolean addSurfaceSecondaryDepth() {
-            return this.addSurfaceSecondaryDepth;
+        public int secondaryDepthRange() {
+            return this.secondaryDepthRange;
         }
 
         public CaveSurface surfaceType() {
@@ -774,7 +785,7 @@ public class SurfaceRules {
         int blockZ;
         int surfaceDepth;
         private long lastSurfaceDepth2Update;
-        private int surfaceSecondaryDepth;
+        private double surfaceSecondary;
         private long lastMinSurfaceLevelUpdate;
         private int minSurfaceLevel;
         long lastUpdateY;
@@ -823,13 +834,13 @@ public class SurfaceRules {
             this.stoneDepthAbove = i;
         }
 
-        protected int getSurfaceSecondaryDepth() {
+        protected double getSurfaceSecondary() {
             if (this.lastSurfaceDepth2Update != this.lastUpdateXZ) {
                 this.lastSurfaceDepth2Update = this.lastUpdateXZ;
-                this.surfaceSecondaryDepth = this.system.getSurfaceSecondaryDepth(this.blockX, this.blockZ);
+                this.surfaceSecondary = this.system.getSurfaceSecondary(this.blockX, this.blockZ);
             }
 
-            return this.surfaceSecondaryDepth;
+            return this.surfaceSecondary;
         }
 
         private static int blockCoordToSurfaceCell(int i) {

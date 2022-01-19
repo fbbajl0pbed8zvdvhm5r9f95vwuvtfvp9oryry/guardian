@@ -46,11 +46,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class ServerChunkCache extends ChunkSource {
-    private static final Logger LOGGER = LogManager.getLogger();
     private static final List<ChunkStatus> CHUNK_STATUSES = ChunkStatus.getStatusList();
     private final DistanceManager distanceManager;
     final ServerLevel level;
@@ -309,12 +306,15 @@ public class ServerChunkCache extends ChunkSource {
         this.chunkMap.close();
     }
 
-    public void tick(BooleanSupplier booleanSupplier) {
+    public void tick(BooleanSupplier booleanSupplier, boolean bl) {
         this.level.getProfiler().push("purge");
         this.distanceManager.purgeStaleTickets();
         this.runDistanceManagerUpdates();
         this.level.getProfiler().popPush("chunks");
-        this.tickChunks();
+        if (bl) {
+            this.tickChunks();
+        }
+
         this.level.getProfiler().popPush("unload");
         this.chunkMap.tick(booleanSupplier);
         this.level.getProfiler().pop();
@@ -379,7 +379,7 @@ public class ServerChunkCache extends ChunkSource {
                         ChunkAndHolder chunkAndHolder = (ChunkAndHolder)var19.next();
                         levelChunk2 = chunkAndHolder.chunk;
                         chunkPos = levelChunk2.getPos();
-                    } while(!this.level.isPositionEntityTicking(chunkPos));
+                    } while(!this.level.isNaturalSpawningAllowed(chunkPos));
                 } while(!this.chunkMap.anyPlayerCloseEnoughForSpawning(chunkPos));
 
                 levelChunk2.incrementInhabitedTime(m);
@@ -452,9 +452,7 @@ public class ServerChunkCache extends ChunkSource {
     }
 
     public void move(ServerPlayer serverPlayer) {
-        if (serverPlayer.isRemoved()) {
-            LOGGER.info((String)"Skipping update from removed player '{}'", (Object)serverPlayer);
-        } else {
+        if (!serverPlayer.isRemoved()) {
             this.chunkMap.move(serverPlayer);
         }
 
@@ -509,6 +507,10 @@ public class ServerChunkCache extends ChunkSource {
     @VisibleForDebug
     public NaturalSpawner.SpawnState getLastSpawnState() {
         return this.lastSpawnState;
+    }
+
+    public void removeTicketsOnClosing() {
+        this.distanceManager.removeTicketsOnClosing();
     }
 
     private final class MainThreadExecutor extends BlockableEventLoop<Runnable> {

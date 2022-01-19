@@ -2,6 +2,7 @@ package net.minecraft.world.level.chunk;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
@@ -32,11 +33,10 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class UpgradeData {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final UpgradeData EMPTY;
     private static final String TAG_INDICES = "Indices";
     private static final Direction8[] DIRECTIONS;
@@ -178,7 +178,7 @@ public class UpgradeData {
 
         for(n = 0; n < this.index.length; ++n) {
             if (this.index[n] != null) {
-                LOGGER.warn((String)"Discarding update data for section {} for chunk ({} {})", (Object)levelAccessor.getSectionYFromSectionIndex(n), chunkPos.x, chunkPos.z);
+                LOGGER.warn("Discarding update data for section {} for chunk ({} {})", levelAccessor.getSectionYFromSectionIndex(n), chunkPos.x, chunkPos.z);
             }
 
             this.index[n] = null;

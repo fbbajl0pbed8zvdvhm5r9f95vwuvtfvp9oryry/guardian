@@ -1,5 +1,6 @@
 package net.minecraft.server.network;
 
+import com.mojang.logging.LogUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelFutureListener;
@@ -8,11 +9,10 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.server.MinecraftServer;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int FAKE_PROTOCOL_VERSION = 127;
     private final ServerConnectionListener serverConnectionListener;
 
@@ -26,7 +26,11 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
         boolean bl = true;
 
         try {
-            if (byteBuf.readUnsignedByte() == 254) {
+            try {
+                if (byteBuf.readUnsignedByte() != 254) {
+                    return;
+                }
+
                 InetSocketAddress inetSocketAddress = (InetSocketAddress)channelHandlerContext.channel().remoteAddress();
                 MinecraftServer minecraftServer = this.serverConnectionListener.getServer();
                 int i = byteBuf.readableBytes();
@@ -72,10 +76,9 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
 
                 byteBuf.release();
                 bl = false;
-                return;
+            } catch (RuntimeException var21) {
             }
-        } catch (RuntimeException var21) {
-            return;
+
         } finally {
             if (bl) {
                 byteBuf.resetReaderIndex();
@@ -84,7 +87,6 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
             }
 
         }
-
     }
 
     private void sendFlushAndClose(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) {

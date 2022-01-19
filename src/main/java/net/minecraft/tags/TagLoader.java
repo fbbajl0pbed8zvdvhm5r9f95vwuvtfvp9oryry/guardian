@@ -6,6 +6,7 @@ import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.Closeable;
 import java.io.IOException;
@@ -27,11 +28,10 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class TagLoader<T> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new Gson();
     private static final String PATH_SUFFIX = ".json";
     private static final int PATH_SUFFIX_LENGTH = ".json".length();
@@ -69,7 +69,7 @@ public class TagLoader<T> {
                             try {
                                 JsonObject jsonObject = (JsonObject)GsonHelper.fromJson(GSON, (Reader)reader, (Class)JsonObject.class);
                                 if (jsonObject == null) {
-                                    LOGGER.error((String)"Couldn't load tag list {} from {} in data pack {} as it is empty or null", (Object)resourceLocation2, resourceLocation, resource.getSourceName());
+                                    LOGGER.error("Couldn't load tag list {} from {} in data pack {} as it is empty or null", resourceLocation2, resourceLocation, resource.getSourceName());
                                 } else {
                                     ((Tag.Builder)map.computeIfAbsent(resourceLocation2, (resourceLocationx) -> {
                                         return Tag.Builder.tag();
@@ -102,13 +102,13 @@ public class TagLoader<T> {
                             inputStream.close();
                         }
                     } catch (RuntimeException | IOException var25) {
-                        LOGGER.error((String)"Couldn't read tag list {} from {} in data pack {}", (Object)resourceLocation2, resourceLocation, resource.getSourceName(), var25);
+                        LOGGER.error("Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resource.getSourceName(), var25);
                     } finally {
                         IOUtils.closeQuietly((Closeable)resource);
                     }
                 }
             } catch (IOException var27) {
-                LOGGER.error((String)"Couldn't read tag list {} from {}", (Object)resourceLocation2, resourceLocation, var27);
+                LOGGER.error("Couldn't read tag list {} from {}", resourceLocation2, resourceLocation, var27);
             }
         }
 

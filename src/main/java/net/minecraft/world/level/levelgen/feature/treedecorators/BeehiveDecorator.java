@@ -1,10 +1,14 @@
 package net.minecraft.world.level.levelgen.feature.treedecorators;
 
 import com.mojang.serialization.Codec;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -21,6 +25,8 @@ public class BeehiveDecorator extends TreeDecorator {
     public static final Codec<BeehiveDecorator> CODEC = Codec.floatRange(0.0F, 1.0F).fieldOf("probability").xmap(BeehiveDecorator::new, (beehiveDecorator) -> {
         return beehiveDecorator.probability;
     }).codec();
+    private static final Direction WORLDGEN_FACING;
+    private static final Direction[] SPAWN_DIRECTIONS;
     private final float probability;
 
     public BeehiveDecorator(float f) {
@@ -33,17 +39,22 @@ public class BeehiveDecorator extends TreeDecorator {
 
     public void place(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, Random random, List<BlockPos> list, List<BlockPos> list2) {
         if (!(random.nextFloat() >= this.probability)) {
-            Direction direction = BeehiveBlock.getRandomOffset(random);
-            int i = !list2.isEmpty() ? Math.max(((BlockPos)list2.get(0)).getY() - 1, ((BlockPos)list.get(0)).getY()) : Math.min(((BlockPos)list.get(0)).getY() + 1 + random.nextInt(3), ((BlockPos)list.get(list.size() - 1)).getY());
-            List<BlockPos> list3 = (List)list.stream().filter((blockPosx) -> {
-                return blockPosx.getY() == i;
+            int i = !list2.isEmpty() ? Math.max(((BlockPos)list2.get(0)).getY() - 1, ((BlockPos)list.get(0)).getY() + 1) : Math.min(((BlockPos)list.get(0)).getY() + 1 + random.nextInt(3), ((BlockPos)list.get(list.size() - 1)).getY());
+            List<BlockPos> list3 = (List)list.stream().filter((blockPos) -> {
+                return blockPos.getY() == i;
+            }).flatMap((blockPos) -> {
+                Stream var10000 = Stream.of(SPAWN_DIRECTIONS);
+                Objects.requireNonNull(blockPos);
+                return var10000.map(blockPos::relative);
             }).collect(Collectors.toList());
             if (!list3.isEmpty()) {
-                BlockPos blockPos = (BlockPos)list3.get(random.nextInt(list3.size()));
-                BlockPos blockPos2 = blockPos.relative(direction);
-                if (Feature.isAir(levelSimulatedReader, blockPos2) && Feature.isAir(levelSimulatedReader, blockPos2.relative(Direction.SOUTH))) {
-                    biConsumer.accept(blockPos2, (BlockState)Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING, Direction.SOUTH));
-                    levelSimulatedReader.getBlockEntity(blockPos2, BlockEntityType.BEEHIVE).ifPresent((beehiveBlockEntity) -> {
+                Collections.shuffle(list3);
+                Optional<BlockPos> optional = list3.stream().filter((blockPos) -> {
+                    return Feature.isAir(levelSimulatedReader, blockPos) && Feature.isAir(levelSimulatedReader, blockPos.relative(WORLDGEN_FACING));
+                }).findFirst();
+                if (!optional.isEmpty()) {
+                    biConsumer.accept((BlockPos)optional.get(), (BlockState)Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING, WORLDGEN_FACING));
+                    levelSimulatedReader.getBlockEntity((BlockPos)optional.get(), BlockEntityType.BEEHIVE).ifPresent((beehiveBlockEntity) -> {
                         int i = 2 + random.nextInt(2);
 
                         for(int j = 0; j < i; ++j) {
@@ -56,6 +67,15 @@ public class BeehiveDecorator extends TreeDecorator {
                 }
             }
         }
+    }
+
+    static {
+        WORLDGEN_FACING = Direction.SOUTH;
+        SPAWN_DIRECTIONS = (Direction[])Direction.Plane.HORIZONTAL.stream().filter((direction) -> {
+            return direction != WORLDGEN_FACING.getOpposite();
+        }).toArray((i) -> {
+            return new Direction[i];
+        });
     }
 }
 

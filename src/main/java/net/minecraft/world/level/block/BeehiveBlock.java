@@ -4,7 +4,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -56,7 +55,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BeehiveBlock extends BaseEntityBlock {
-    private static final Direction[] SPAWN_DIRECTIONS;
     public static final DirectionProperty FACING;
     public static final IntegerProperty HONEY_LEVEL;
     public static final int MAX_HONEY_LEVELS = 5;
@@ -296,12 +294,7 @@ public class BeehiveBlock extends BaseEntityBlock {
         return super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
     }
 
-    public static Direction getRandomOffset(Random random) {
-        return (Direction)Util.getRandom((Object[])SPAWN_DIRECTIONS, random);
-    }
-
     static {
-        SPAWN_DIRECTIONS = new Direction[]{Direction.WEST, Direction.EAST, Direction.SOUTH};
         FACING = HorizontalDirectionalBlock.FACING;
         HONEY_LEVEL = BlockStateProperties.LEVEL_HONEY;
     }

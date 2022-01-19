@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.chat;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.text2speech.Narrator;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
@@ -13,8 +14,7 @@ import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class NarratorChatListener implements ChatListener {
@@ -105,7 +105,7 @@ public class NarratorChatListener implements ChatListener {
 
     static {
         NO_TITLE = TextComponent.EMPTY;
-        LOGGER = LogManager.getLogger();
+        LOGGER = LogUtils.getLogger();
         INSTANCE = new NarratorChatListener();
     }
 }

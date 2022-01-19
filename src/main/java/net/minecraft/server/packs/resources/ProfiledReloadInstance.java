@@ -1,6 +1,7 @@
 package net.minecraft.server.packs.resources;
 
 import com.google.common.base.Stopwatch;
+import com.mojang.logging.LogUtils;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -11,11 +12,10 @@ import net.minecraft.Util;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.ActiveProfiler;
 import net.minecraft.util.profiling.ProfileResults;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ProfiledReloadInstance extends SimpleReloadInstance<State> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Stopwatch total = Stopwatch.createUnstarted();
 
     public ProfiledReloadInstance(ResourceManager resourceManager, List<PreparableReloadListener> list, Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture) {
@@ -64,7 +64,7 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<State> {
             k = (int)((double)state.reloadNanos.get() / 1000000.0);
             int l = j + k;
             String string = state.name;
-            LOGGER.info((String)"{} took approximately {} ms ({} ms preparing, {} ms applying)", (Object)string, l, j, k);
+            LOGGER.info("{} took approximately {} ms ({} ms preparing, {} ms applying)", string, l, j, k);
         }
 
         LOGGER.info((String)"Total blocking time: {} ms", (Object)i);

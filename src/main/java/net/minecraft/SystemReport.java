@@ -1,14 +1,14 @@
 package net.minecraft;
 
 import com.google.common.collect.Maps;
+import com.mojang.logging.LogUtils;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;
 import oshi.hardware.GlobalMemory;
@@ -20,7 +20,7 @@ import oshi.hardware.VirtualMemory;
 public class SystemReport {
     public static final long BYTES_PER_MEBIBYTE = 1048576L;
     private static final long ONE_GIGA = 1000000000L;
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String OPERATING_SYSTEM;
     private static final String JAVA_VERSION;
     private static final String JAVA_VM_VERSION;

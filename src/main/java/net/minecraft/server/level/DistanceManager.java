@@ -2,8 +2,10 @@ package net.minecraft.server.level;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Either;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
@@ -33,11 +35,10 @@ import net.minecraft.util.thread.ProcessorHandle;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public abstract class DistanceManager {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final int ENTITY_TICKING_RANGE = 2;
     static final int PLAYER_TICKET_LEVEL;
     private static final int INITIAL_TICKET_LIST_CAPACITY = 4;
@@ -318,7 +319,7 @@ public abstract class DistanceManager {
 
             fileOutputStream.close();
         } catch (IOException var10) {
-            LOGGER.error((Object)var10);
+            LOGGER.error((String)"Failed to dump tickets to {}", (Object)string, (Object)var10);
         }
 
     }
@@ -326,6 +327,39 @@ public abstract class DistanceManager {
     @VisibleForTesting
     TickingTracker tickingTracker() {
         return this.tickingTicketsTracker;
+    }
+
+    public void removeTicketsOnClosing() {
+        ImmutableSet<TicketType<?>> immutableSet = ImmutableSet.of(TicketType.UNKNOWN, TicketType.POST_TELEPORT, TicketType.LIGHT);
+        ObjectIterator<Long2ObjectMap.Entry<SortedArraySet<Ticket<?>>>> objectIterator = this.tickets.long2ObjectEntrySet().fastIterator();
+
+        while(objectIterator.hasNext()) {
+            Long2ObjectMap.Entry<SortedArraySet<Ticket<?>>> entry = (Long2ObjectMap.Entry)objectIterator.next();
+            Iterator<Ticket<?>> iterator = ((SortedArraySet)entry.getValue()).iterator();
+            boolean bl = false;
+
+            while(iterator.hasNext()) {
+                Ticket<?> ticket = (Ticket)iterator.next();
+                if (!immutableSet.contains(ticket.getType())) {
+                    iterator.remove();
+                    bl = true;
+                    this.tickingTicketsTracker.removeTicket(entry.getLongKey(), ticket);
+                }
+            }
+
+            if (bl) {
+                this.ticketTracker.update(entry.getLongKey(), getTicketLevelAt((SortedArraySet)entry.getValue()), false);
+            }
+
+            if (((SortedArraySet)entry.getValue()).isEmpty()) {
+                objectIterator.remove();
+            }
+        }
+
+    }
+
+    public boolean hasTickets() {
+        return !this.tickets.isEmpty();
     }
 
     static {
@@ -440,7 +474,7 @@ public abstract class DistanceManager {
 
                 fileOutputStream.close();
             } catch (IOException var9) {
-                DistanceManager.LOGGER.error((Object)var9);
+                DistanceManager.LOGGER.error((String)"Failed to dump chunks to {}", (Object)string, (Object)var9);
             }
 
         }

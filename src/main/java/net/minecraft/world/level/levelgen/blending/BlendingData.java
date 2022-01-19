@@ -24,6 +24,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -57,6 +58,7 @@ public class BlendingData {
     private final boolean oldNoise;
     private boolean hasCalculatedData;
     private final double[] heights;
+    private final Biome[] biomes;
     private final transient double[][] densities;
     private final transient double[] floorDensities;
     private static final Codec<double[]> DOUBLE_ARRAY_CODEC;
@@ -73,6 +75,7 @@ public class BlendingData {
         }));
         this.densities = new double[CELL_COLUMN_COUNT][];
         this.floorDensities = new double[CELL_HORIZONTAL_FLOOR_COUNT * CELL_HORIZONTAL_FLOOR_COUNT];
+        this.biomes = new Biome[CELL_COLUMN_COUNT];
     }
 
     public boolean oldNoise() {
@@ -165,6 +168,7 @@ public class BlendingData {
         }
 
         this.densities[i] = getDensityColumn(chunkAccess, j, k, Mth.floor(this.heights[i]));
+        this.biomes[i] = chunkAccess.getNoiseBiome(QuartPos.fromBlock(j), QuartPos.fromBlock(Mth.floor(this.heights[i])), QuartPos.fromBlock(k));
     }
 
     private static int getHeightAtXZ(ChunkAccess chunkAccess, int i, int j) {
@@ -273,8 +277,18 @@ public class BlendingData {
         }
     }
 
+    protected void iterateBiomes(int i, int j, BiomeConsumer biomeConsumer) {
+        for(int k = 0; k < this.biomes.length; ++k) {
+            Biome biome = this.biomes[k];
+            if (biome != null) {
+                biomeConsumer.consume(i + getX(k), j + getZ(k), biome);
+            }
+        }
+
+    }
+
     protected void iterateHeights(int i, int j, HeightConsumer heightConsumer) {
-        for(int k = 0; k < this.densities.length; ++k) {
+        for(int k = 0; k < this.heights.length; ++k) {
             double d = this.heights[k];
             if (d != Double.MAX_VALUE) {
                 heightConsumer.consume(i + getX(k), j + getZ(k), d);
@@ -288,13 +302,11 @@ public class BlendingData {
         int n = Math.max(0, k - m);
         int o = Math.min(cellCountPerColumn(), l - m);
 
-        int t;
-        int q;
-        for(t = 0; t < this.densities.length; ++t) {
-            double[] ds = this.densities[t];
+        for(int p = 0; p < this.densities.length; ++p) {
+            double[] ds = this.densities[p];
             if (ds != null) {
-                q = i + getX(t);
-                int r = j + getZ(t);
+                int q = i + getX(p);
+                int r = j + getZ(p);
 
                 for(int s = n; s < o; ++s) {
                     densityConsumer.consume(q, s + m, r, ds[s] * 0.1);
@@ -302,26 +314,10 @@ public class BlendingData {
             }
         }
 
-        if (m >= k && m <= l) {
-            for(t = 0; t < this.floorDensities.length; ++t) {
-                int u = this.getFloorX(t);
-                q = this.getFloorZ(t);
-                densityConsumer.consume(u, m, q, this.floorDensities[t] * 0.1);
-            }
-        }
-
     }
 
     private int getFloorIndex(int i, int j) {
         return i * CELL_HORIZONTAL_FLOOR_COUNT + j;
-    }
-
-    private int getFloorX(int i) {
-        return i / CELL_HORIZONTAL_FLOOR_COUNT;
-    }
-
-    private int getFloorZ(int i) {
-        return i % CELL_HORIZONTAL_FLOOR_COUNT;
     }
 
     private static int cellCountPerColumn() {
@@ -382,6 +378,10 @@ public class BlendingData {
                 }) ? Optional.of(blendingData.heights) : Optional.empty();
             })).apply(instance, (BiFunction)(BlendingData::new));
         }).comapFlatMap(BlendingData::validateArraySize, Function.identity());
+    }
+
+    protected interface BiomeConsumer {
+        void consume(int var1, int var2, Biome var3);
     }
 
     protected interface HeightConsumer {

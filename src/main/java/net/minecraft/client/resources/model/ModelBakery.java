@@ -7,6 +7,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
 import com.mojang.math.Transformation;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -67,8 +68,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.tuple.Triple;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ModelBakery {
@@ -296,7 +296,7 @@ public class ModelBakery {
                     LOGGER.warn(var9.getMessage());
                     this.unbakedCache.put(resourceLocation2, unbakedModel);
                 } catch (Exception var10) {
-                    LOGGER.warn((String)"Unable to load model: '{}' referenced from: {}: {}", (Object)resourceLocation2, resourceLocation, var10);
+                    LOGGER.warn("Unable to load model: '{}' referenced from: {}: {}", resourceLocation2, resourceLocation, var10);
                     this.unbakedCache.put(resourceLocation2, unbakedModel);
                 } finally {
                     this.loadingStack.remove(resourceLocation2);
@@ -338,9 +338,9 @@ public class ModelBakery {
                 });
                 boolean var25 = false;
 
-                label97: {
+                label98: {
                     try {
-                        label112: {
+                        label107: {
                             List list3;
                             try {
                                 var25 = true;
@@ -375,7 +375,7 @@ public class ModelBakery {
                             } catch (IOException var26) {
                                 LOGGER.warn((String)"Exception loading blockstate definition: {}: {}", (Object)resourceLocation4, (Object)var26);
                                 var25 = false;
-                                break label112;
+                                break label107;
                             }
 
                             Iterator var14 = list3.iterator();
@@ -411,7 +411,7 @@ public class ModelBakery {
                                             }
                                         });
                                     } catch (Exception var12) {
-                                        LOGGER.warn((String)"Exception loading blockstate definition: '{}' in resourcepack: '{}' for variant: '{}': {}", (Object)resourceLocation4, pair2.getFirst(), string, var12.getMessage());
+                                        LOGGER.warn("Exception loading blockstate definition: '{}' in resourcepack: '{}' for variant: '{}': {}", resourceLocation4, pair2.getFirst(), string, var12.getMessage());
                                     }
 
                                 });
@@ -419,7 +419,7 @@ public class ModelBakery {
                             }
 
                             var25 = false;
-                            break label97;
+                            break label98;
                         }
                     } catch (BlockStateDefinitionException var27) {
                         throw var27;
@@ -598,41 +598,42 @@ public class ModelBakery {
         Reader reader = null;
         Resource resource = null;
 
-        BlockModel blockModel;
+        BlockModel var11;
         try {
             String string = resourceLocation.getPath();
+            BlockModel blockModel;
             if ("builtin/generated".equals(string)) {
                 blockModel = GENERATION_MARKER;
                 return blockModel;
             }
 
-            if (!"builtin/entity".equals(string)) {
-                if (string.startsWith("builtin/")) {
-                    String string2 = string.substring("builtin/".length());
-                    String string3 = (String)BUILTIN_MODELS.get(string2);
-                    if (string3 == null) {
-                        throw new FileNotFoundException(resourceLocation.toString());
-                    }
-
-                    reader = new StringReader(string3);
-                } else {
-                    resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
-                    reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-                }
-
-                blockModel = BlockModel.fromStream((Reader)reader);
-                blockModel.name = resourceLocation.toString();
-                BlockModel var11 = blockModel;
-                return var11;
+            if ("builtin/entity".equals(string)) {
+                blockModel = BLOCK_ENTITY_MARKER;
+                return blockModel;
             }
 
-            blockModel = BLOCK_ENTITY_MARKER;
+            if (string.startsWith("builtin/")) {
+                String string2 = string.substring("builtin/".length());
+                String string3 = (String)BUILTIN_MODELS.get(string2);
+                if (string3 == null) {
+                    throw new FileNotFoundException(resourceLocation.toString());
+                }
+
+                reader = new StringReader(string3);
+            } else {
+                resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
+                reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+            }
+
+            blockModel = BlockModel.fromStream((Reader)reader);
+            blockModel.name = resourceLocation.toString();
+            var11 = blockModel;
         } finally {
             IOUtils.closeQuietly((Reader)reader);
             IOUtils.closeQuietly((Closeable)resource);
         }
 
-        return blockModel;
+        return var11;
     }
 
     public Map<ResourceLocation, BakedModel> getBakedTopLevelModels() {
@@ -691,7 +692,7 @@ public class ModelBakery {
             Objects.requireNonNull(hashSet);
             Sheets.getAllMaterials(hashSet::add);
         });
-        LOGGER = LogManager.getLogger();
+        LOGGER = LogUtils.getLogger();
         MISSING_MODEL_LOCATION = new ModelResourceLocation("builtin/missing", "missing");
         MISSING_MODEL_LOCATION_STRING = MISSING_MODEL_LOCATION.toString();
         MISSING_MODEL_MESH = ("{    'textures': {       'particle': '" + MissingTextureAtlasSprite.getLocation().getPath() + "',       'missingno': '" + MissingTextureAtlasSprite.getLocation().getPath() + "'    },    'elements': [         {  'from': [ 0, 0, 0 ],            'to': [ 16, 16, 16 ],            'faces': {                'down':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'down',  'texture': '#missingno' },                'up':    { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'up',    'texture': '#missingno' },                'north': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'north', 'texture': '#missingno' },                'south': { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'south', 'texture': '#missingno' },                'west':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'west',  'texture': '#missingno' },                'east':  { 'uv': [ 0, 0, 16, 16 ], 'cullface': 'east',  'texture': '#missingno' }            }        }    ]}").replace('\'', '"');

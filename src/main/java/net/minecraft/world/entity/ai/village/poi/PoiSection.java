@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Function3;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
@@ -22,12 +23,10 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.VisibleForDebug;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.util.Supplier;
+import org.slf4j.Logger;
 
 public class PoiSection {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Short2ObjectMap<PoiRecord> records;
     private final Map<PoiType, Set<PoiRecord>> byType;
     private final Runnable setDirty;
@@ -70,11 +69,7 @@ public class PoiSection {
 
     public void add(BlockPos blockPos, PoiType poiType) {
         if (this.add(new PoiRecord(blockPos, poiType, this.setDirty))) {
-            LOGGER.debug("Added POI of type {} @ {}", () -> {
-                return poiType;
-            }, () -> {
-                return blockPos;
-            });
+            LOGGER.debug((String)"Added POI of type {} @ {}", (Object)poiType, (Object)blockPos);
             this.setDirty.run();
         }
 
@@ -107,12 +102,10 @@ public class PoiSection {
         } else {
             ((Set)this.byType.get(poiRecord.getPoiType())).remove(poiRecord);
             Logger var10000 = LOGGER;
-            Supplier[] var10002 = new Supplier[2];
             Objects.requireNonNull(poiRecord);
-            var10002[0] = poiRecord::getPoiType;
+            Object var10002 = LogUtils.defer(poiRecord::getPoiType);
             Objects.requireNonNull(poiRecord);
-            var10002[1] = poiRecord::getPos;
-            var10000.debug("Removed POI of type {} @ {}", var10002);
+            var10000.debug("Removed POI of type {} @ {}", var10002, LogUtils.defer(poiRecord::getPos));
             this.setDirty.run();
         }
     }

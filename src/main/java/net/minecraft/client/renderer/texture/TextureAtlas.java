@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.PngInfo;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.Iterator;
@@ -33,12 +34,11 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.inventory.InventoryMenu;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlas extends AbstractTexture implements Tickable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     /** @deprecated */
     @Deprecated
     public static final ResourceLocation LOCATION_BLOCKS;
@@ -63,7 +63,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
     public void reload(Preparations preparations) {
         this.sprites.clear();
         this.sprites.addAll(preparations.sprites);
-        LOGGER.info((String)"Created: {}x{}x{} {}-atlas", (Object)preparations.width, preparations.height, preparations.mipLevel, this.location);
+        LOGGER.info("Created: {}x{}x{} {}-atlas", preparations.width, preparations.height, preparations.mipLevel, this.location);
         TextureUtil.prepareImage(this.getId(), preparations.mipLevel, preparations.width, preparations.height);
         this.clearTextureData();
         Iterator var2 = preparations.regions.iterator();
@@ -110,7 +110,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
             k = Math.min(k, Math.min(info.width(), info.height()));
             q = Math.min(Integer.lowestOneBit(info.width()), Integer.lowestOneBit(info.height()));
             if (q < l) {
-                LOGGER.warn((String)"Texture {} with size {}x{} limits mip level from {} to {}", (Object)info.name(), info.width(), info.height(), Mth.log2(l), Mth.log2(q));
+                LOGGER.warn("Texture {} with size {}x{} limits mip level from {} to {}", info.name(), info.width(), info.height(), Mth.log2(l), Mth.log2(q));
                 l = q;
             }
         }
@@ -118,7 +118,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
         int n = Math.min(k, l);
         int o = Mth.log2(n);
         if (o < i) {
-            LOGGER.warn((String)"{}: dropping miplevel from {} to {}, because of minimum power of two: {}", (Object)this.location, i, o, n);
+            LOGGER.warn("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.location, i, o, n);
             q = o;
         } else {
             q = i;

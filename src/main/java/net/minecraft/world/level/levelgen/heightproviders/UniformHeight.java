@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen.heightproviders;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -9,8 +10,7 @@ import java.util.function.BiFunction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class UniformHeight extends HeightProvider {
     public static final Codec<UniformHeight> CODEC = RecordCodecBuilder.create((instance) -> {
@@ -20,7 +20,7 @@ public class UniformHeight extends HeightProvider {
             return uniformHeight.maxInclusive;
         })).apply(instance, (BiFunction)(UniformHeight::new));
     });
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final VerticalAnchor minInclusive;
     private final VerticalAnchor maxInclusive;
     private final LongSet warnedFor = new LongOpenHashSet();

@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Arrays;
@@ -22,12 +23,11 @@ import net.minecraft.ReportedException;
 import net.minecraft.client.renderer.SpriteCoordinateExpander;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.resources.ResourceLocation;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlasSprite implements AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final TextureAtlas atlas;
     private final ResourceLocation name;
     final int width;
@@ -118,12 +118,12 @@ public class TextureAtlasSprite implements AutoCloseable {
                 FrameInfo frameInfo = (FrameInfo)iterator.next();
                 boolean bl = true;
                 if (frameInfo.time <= 0) {
-                    LOGGER.warn((String)"Invalid frame duration on sprite {} frame {}: {}", (Object)this.name, p, frameInfo.time);
+                    LOGGER.warn("Invalid frame duration on sprite {} frame {}: {}", this.name, p, frameInfo.time);
                     bl = false;
                 }
 
                 if (frameInfo.index < 0 || frameInfo.index >= n) {
-                    LOGGER.warn((String)"Invalid frame index on sprite {} frame {}: {}", (Object)this.name, p, frameInfo.index);
+                    LOGGER.warn("Invalid frame index on sprite {} frame {}: {}", this.name, p, frameInfo.index);
                     bl = false;
                 }
 

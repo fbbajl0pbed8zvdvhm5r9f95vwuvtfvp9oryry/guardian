@@ -11,6 +11,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
+import com.mojang.logging.LogUtils;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -70,6 +71,7 @@ import net.minecraft.server.commands.PardonCommand;
 import net.minecraft.server.commands.PardonIpCommand;
 import net.minecraft.server.commands.ParticleCommand;
 import net.minecraft.server.commands.PerfCommand;
+import net.minecraft.server.commands.PlaceFeatureCommand;
 import net.minecraft.server.commands.PlaySoundCommand;
 import net.minecraft.server.commands.PublishCommand;
 import net.minecraft.server.commands.RecipeCommand;
@@ -104,11 +106,10 @@ import net.minecraft.server.commands.WorldBorderCommand;
 import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class Commands {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int LEVEL_ALL = 0;
     public static final int LEVEL_MODERATORS = 1;
     public static final int LEVEL_GAMEMASTERS = 2;
@@ -148,6 +149,7 @@ public class Commands {
         LootCommand.register(this.dispatcher);
         MsgCommand.register(this.dispatcher);
         ParticleCommand.register(this.dispatcher);
+        PlaceFeatureCommand.register(this.dispatcher);
         PlaySoundCommand.register(this.dispatcher);
         ReloadCommand.register(this.dispatcher);
         RecipeCommand.register(this.dispatcher);
@@ -202,7 +204,7 @@ public class Commands {
         }
 
         this.dispatcher.findAmbiguities((commandNode, commandNode2, commandNode3, collection) -> {
-            LOGGER.warn((String)"Ambiguity between arguments {} and {} with inputs: {}", (Object)this.dispatcher.getPath(commandNode2), this.dispatcher.getPath(commandNode3), collection);
+            LOGGER.warn("Ambiguity between arguments {} and {} with inputs: {}", this.dispatcher.getPath(commandNode2), this.dispatcher.getPath(commandNode3), collection);
         });
         this.dispatcher.setConsumer((commandContext, bl, i) -> {
             ((CommandSourceStack)commandContext.getSource()).onCommandComplete(commandContext, bl, i);
@@ -217,8 +219,8 @@ public class Commands {
 
         commandSourceStack.getServer().getProfiler().push(string);
 
-        byte var18;
         try {
+            byte var18;
             try {
                 int var4 = this.dispatcher.execute((StringReader)stringReader, commandSourceStack);
                 return var4;
@@ -272,11 +274,10 @@ public class Commands {
             }
 
             var18 = 0;
+            return var18;
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
         }
-
-        return var18;
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {

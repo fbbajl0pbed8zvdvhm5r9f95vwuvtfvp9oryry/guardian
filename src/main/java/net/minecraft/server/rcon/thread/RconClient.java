@@ -1,5 +1,6 @@
 package net.minecraft.server.rcon.thread;
 
+import com.mojang.logging.LogUtils;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -8,11 +9,10 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.server.ServerInterface;
 import net.minecraft.server.rcon.PktUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class RconClient extends GenericThread {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SERVERDATA_AUTH = 3;
     private static final int SERVERDATA_EXECCOMMAND = 2;
     private static final int SERVERDATA_RESPONSE_VALUE = 0;
@@ -44,13 +44,13 @@ public class RconClient extends GenericThread {
                 if (this.running) {
                     BufferedInputStream bufferedInputStream = new BufferedInputStream(this.client.getInputStream());
                     int i = bufferedInputStream.read(this.buf, 0, 1460);
-                    if (10 <= i) {
-                        int j = 0;
-                        int k = PktUtils.intFromByteArray(this.buf, 0, i);
-                        if (k != i - 4) {
-                            return;
-                        }
+                    if (10 > i) {
+                        return;
+                    }
 
+                    int j = 0;
+                    int k = PktUtils.intFromByteArray(this.buf, 0, i);
+                    if (k == i - 4) {
                         j += 4;
                         int l = PktUtils.intFromByteArray(this.buf, j, i);
                         j += 4;

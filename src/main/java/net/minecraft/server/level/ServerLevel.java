@@ -3,6 +3,7 @@ package net.minecraft.server.level;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -144,8 +145,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.LevelTicks;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ServerLevel extends Level implements WorldGenLevel {
     public static final BlockPos END_SPAWN_POINT = new BlockPos(100, 50, 0);
@@ -157,7 +157,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private static final int MAX_THUNDER_DELAY_TIME = 180000;
     private static final int MIN_THUNDER_TIME = 3600;
     private static final int MAX_THUNDER_TIME = 15600;
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int EMPTY_TIME_NO_TICK = 300;
     private static final int MAX_SCHEDULED_TICKS_PER_TICK = 65536;
     final List<ServerPlayer> players;
@@ -290,7 +290,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         profilerFiller.popPush("raid");
         this.raids.tick();
         profilerFiller.popPush("chunkSource");
-        this.getChunkSource().tick(booleanSupplier);
+        this.getChunkSource().tick(booleanSupplier, true);
         profilerFiller.popPush("blockEvents");
         this.runBlockEvents();
         this.handlingTick = false;
@@ -1234,8 +1234,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var16) {
-                    var22.addSuppressed(var16);
+                } catch (Throwable var13) {
+                    var22.addSuppressed(var13);
                 }
             }
 
@@ -1277,8 +1277,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var14) {
-                    var21.addSuppressed(var14);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
@@ -1315,16 +1315,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var17) {
+        } catch (Throwable var20) {
             if (writer5 != null) {
                 try {
                     writer5.close();
                 } catch (Throwable var15) {
-                    var17.addSuppressed(var15);
+                    var20.addSuppressed(var15);
                 }
             }
 
-            throw var17;
+            throw var20;
         }
 
         if (writer5 != null) {
@@ -1336,16 +1336,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var20) {
+        } catch (Throwable var17) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var13) {
-                    var20.addSuppressed(var13);
+                } catch (Throwable var14) {
+                    var17.addSuppressed(var14);
                 }
             }
 
-            throw var20;
+            throw var17;
         }
 
         if (writer6 != null) {
@@ -1507,11 +1507,15 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public boolean isPositionEntityTicking(BlockPos blockPos) {
-        return this.entityManager.isPositionTicking(blockPos);
+        return this.entityManager.canPositionTick(blockPos) && this.chunkSource.chunkMap.getDistanceManager().inEntityTickingRange(ChunkPos.asLong(blockPos));
     }
 
-    public boolean isPositionEntityTicking(ChunkPos chunkPos) {
-        return this.entityManager.isPositionTicking(chunkPos);
+    public boolean isNaturalSpawningAllowed(BlockPos blockPos) {
+        return this.entityManager.canPositionTick(blockPos);
+    }
+
+    public boolean isNaturalSpawningAllowed(ChunkPos chunkPos) {
+        return this.entityManager.canPositionTick(chunkPos);
     }
 
     final class EntityCallbacks implements LevelCallback<Entity> {

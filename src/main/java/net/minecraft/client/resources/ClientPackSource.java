@@ -3,6 +3,7 @@ package net.minecraft.client.resources;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.hash.Hashing;
+import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -46,8 +47,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.comparator.LastModifiedFileComparator;
 import org.apache.commons.io.filefilter.IOFileFilter;
 import org.apache.commons.io.filefilter.TrueFileFilter;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientPackSource implements RepositorySource {
@@ -216,7 +216,7 @@ public class ClientPackSource implements RepositorySource {
                 return true;
             }
 
-            LOGGER.warn((String)"File {} had wrong hash (expected {}, found {}).", (Object)file, string, string2);
+            LOGGER.warn("File {} had wrong hash (expected {}, found {}).", file, string, string2);
         } catch (IOException var4) {
             LOGGER.warn((String)"File {} couldn't be hashed.", (Object)file, (Object)var4);
         }
@@ -320,7 +320,7 @@ public class ClientPackSource implements RepositorySource {
 
     static {
         BUILT_IN = new PackMetadataSection(new TranslatableComponent("resourcePack.vanilla.description"), PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion()));
-        LOGGER = LogManager.getLogger();
+        LOGGER = LogUtils.getLogger();
         SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
         APPLYING_PACK_TEXT = new TranslatableComponent("multiplayer.applyingPack");
     }
