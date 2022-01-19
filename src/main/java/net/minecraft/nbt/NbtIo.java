@@ -1,6 +1,5 @@
 package net.minecraft.nbt;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
@@ -18,6 +17,7 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.util.FastBufferedInputStream;
 
 public class NbtIo {
     public static CompoundTag readCompressed(File file) throws IOException {
@@ -29,13 +29,29 @@ public class NbtIo {
         return var2;
     }
 
+    private static DataInputStream createDecompressorStream(InputStream inputStream) throws IOException {
+        return new DataInputStream(new FastBufferedInputStream(new GZIPInputStream(inputStream)));
+    }
+
     public static CompoundTag readCompressed(InputStream inputStream) throws IOException {
         CompoundTag var2;
-        try (DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(inputStream)))) {
+        try (DataInputStream dataInputStream = createDecompressorStream(inputStream)) {
             var2 = read(dataInputStream, NbtAccounter.UNLIMITED);
         }
 
         return var2;
+    }
+
+    public static void parseCompressed(File file, StreamTagVisitor streamTagVisitor) throws IOException {
+        try (InputStream inputStream = new FileInputStream(file)) {
+            parseCompressed(inputStream, streamTagVisitor);
+        }
+    }
+
+    public static void parseCompressed(InputStream inputStream, StreamTagVisitor streamTagVisitor) throws IOException {
+        try (DataInputStream dataInputStream = createDecompressorStream(inputStream)) {
+            parse(dataInputStream, streamTagVisitor);
+        }
     }
 
     public static void writeCompressed(CompoundTag compoundTag, File file) throws IOException {
