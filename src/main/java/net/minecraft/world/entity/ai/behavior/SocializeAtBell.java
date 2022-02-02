@@ -22,7 +22,7 @@ public class SocializeAtBell extends Behavior<LivingEntity> {
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, LivingEntity livingEntity) {
         Brain<?> brain = livingEntity.getBrain();
         Optional<GlobalPos> optional = brain.getMemory(MemoryModuleType.MEETING_POINT);
-        return serverLevel.getRandom().nextInt(100) == 0 && optional.isPresent() && serverLevel.dimension() == ((GlobalPos)optional.get()).dimension() && ((GlobalPos)optional.get()).pos().closerThan(livingEntity.position(), 4.0) && ((NearestVisibleLivingEntities)brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get()).contains((livingEntityx) -> {
+        return serverLevel.getRandom().nextInt(100) == 0 && optional.isPresent() && serverLevel.dimension() == ((GlobalPos)optional.get()).dimension() && ((GlobalPos)optional.get()).pos().closerToCenterThan(livingEntity.position(), 4.0) && ((NearestVisibleLivingEntities)brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get()).contains((livingEntityx) -> {
             return EntityType.VILLAGER.equals(livingEntityx.getType());
         });
     }

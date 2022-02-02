@@ -26,7 +26,6 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.VisibleForDebug;
@@ -66,9 +65,9 @@ public class Brain<E extends LivingEntity> {
         mutableObject.setValue((new MapCodec<Brain<E>>() {
             public <T> Stream<T> keys(DynamicOps<T> dynamicOps) {
                 return collection.stream().flatMap((memoryModuleType) -> {
-                    return Util.toStream(memoryModuleType.getCodec().map((codec) -> {
+                    return memoryModuleType.getCodec().map((codec) -> {
                         return Registry.MEMORY_MODULE_TYPE.getKey(memoryModuleType);
-                    }));
+                    }).stream();
                 }).map((resourceLocation) -> {
                     return dynamicOps.createString(resourceLocation.toString());
                 });

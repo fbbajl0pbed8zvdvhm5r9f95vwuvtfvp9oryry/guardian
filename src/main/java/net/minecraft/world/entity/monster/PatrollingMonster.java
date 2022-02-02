@@ -164,7 +164,7 @@ public abstract class PatrollingMonster extends Monster {
                 List<PatrollingMonster> list = this.findPatrolCompanions();
                 if (this.mob.isPatrolling() && list.isEmpty()) {
                     this.mob.setPatrolling(false);
-                } else if (bl && this.mob.getPatrolTarget().closerThan(this.mob.position(), 10.0)) {
+                } else if (bl && this.mob.getPatrolTarget().closerToCenterThan(this.mob.position(), 10.0)) {
                     this.mob.findPatrolTarget();
                 } else {
                     Vec3 vec3 = Vec3.atBottomCenterOf(this.mob.getPatrolTarget());

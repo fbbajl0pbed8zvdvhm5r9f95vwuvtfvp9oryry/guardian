@@ -113,7 +113,7 @@ public class BellBlockEntity extends BlockEntity {
 
             while(var4.hasNext()) {
                 LivingEntity livingEntity = (LivingEntity)var4.next();
-                if (livingEntity.isAlive() && !livingEntity.isRemoved() && blockPos.closerThan(livingEntity.position(), 32.0)) {
+                if (livingEntity.isAlive() && !livingEntity.isRemoved() && blockPos.closerToCenterThan(livingEntity.position(), 32.0)) {
                     livingEntity.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, (Object)this.level.getGameTime());
                 }
             }
@@ -131,7 +131,7 @@ public class BellBlockEntity extends BlockEntity {
             }
 
             livingEntity = (LivingEntity)var2.next();
-        } while(!livingEntity.isAlive() || livingEntity.isRemoved() || !blockPos.closerThan(livingEntity.position(), 32.0) || !livingEntity.getType().is(EntityTypeTags.RAIDERS));
+        } while(!livingEntity.isAlive() || livingEntity.isRemoved() || !blockPos.closerToCenterThan(livingEntity.position(), 32.0) || !livingEntity.getType().is(EntityTypeTags.RAIDERS));
 
         return true;
     }
@@ -145,7 +145,7 @@ public class BellBlockEntity extends BlockEntity {
     private static void showBellParticles(Level level, BlockPos blockPos, List<LivingEntity> list) {
         MutableInt mutableInt = new MutableInt(16700985);
         int i = (int)list.stream().filter((livingEntity) -> {
-            return blockPos.closerThan(livingEntity.position(), 48.0);
+            return blockPos.closerToCenterThan(livingEntity.position(), 48.0);
         }).count();
         list.stream().filter((livingEntity) -> {
             return isRaiderWithinRange(blockPos, livingEntity);
@@ -168,7 +168,7 @@ public class BellBlockEntity extends BlockEntity {
     }
 
     private static boolean isRaiderWithinRange(BlockPos blockPos, LivingEntity livingEntity) {
-        return livingEntity.isAlive() && !livingEntity.isRemoved() && blockPos.closerThan(livingEntity.position(), 48.0) && livingEntity.getType().is(EntityTypeTags.RAIDERS);
+        return livingEntity.isAlive() && !livingEntity.isRemoved() && blockPos.closerToCenterThan(livingEntity.position(), 48.0) && livingEntity.getType().is(EntityTypeTags.RAIDERS);
     }
 
     private static void glow(LivingEntity livingEntity) {

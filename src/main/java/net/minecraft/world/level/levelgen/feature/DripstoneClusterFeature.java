@@ -52,7 +52,7 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
     }
 
     private void placeColumn(WorldGenLevel worldGenLevel, Random random, BlockPos blockPos, int i, int j, float f, double d, int k, float g, DripstoneClusterConfiguration dripstoneClusterConfiguration) {
-        Optional<Column> optional = Column.scan(worldGenLevel, blockPos, dripstoneClusterConfiguration.floorToCeilingSearchRange, DripstoneUtils::isEmptyOrWater, DripstoneUtils::isDripstoneBaseOrLava);
+        Optional<Column> optional = Column.scan(worldGenLevel, blockPos, dripstoneClusterConfiguration.floorToCeilingSearchRange, DripstoneUtils::isEmptyOrWater, DripstoneUtils::isNeitherEmptyNorWater);
         if (optional.isPresent()) {
             OptionalInt optionalInt = ((Column)optional.get()).getCeiling();
             OptionalInt optionalInt2 = ((Column)optional.get()).getFloor();

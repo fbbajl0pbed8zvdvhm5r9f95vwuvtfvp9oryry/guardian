@@ -771,8 +771,8 @@ public class Fox extends Animal {
             super(Fox.this, d);
         }
 
-        public boolean canUse() {
-            return !Fox.this.isDefending() && super.canUse();
+        public boolean shouldPanic() {
+            return !Fox.this.isDefending() && super.shouldPanic();
         }
     }
 

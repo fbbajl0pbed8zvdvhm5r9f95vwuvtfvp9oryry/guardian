@@ -291,7 +291,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
                     } while(levelChunk.getBlockState(blockPos5).isCollisionShapeFullBlock(levelChunk, blockPos5));
                 } while(levelChunk.getBlockState(blockPos6).isCollisionShapeFullBlock(levelChunk, blockPos6));
 
-                e = blockPos4.distSqr(0.0, 0.0, 0.0, true);
+                e = blockPos4.distToCenterSqr(0.0, 0.0, 0.0);
             } while(blockPos3 != null && !(e < d));
 
             blockPos3 = blockPos4;

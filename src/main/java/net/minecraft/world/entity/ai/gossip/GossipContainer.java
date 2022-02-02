@@ -24,7 +24,6 @@ import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.SerializableUUID;
 import net.minecraft.util.VisibleForDebug;
 
@@ -163,7 +162,7 @@ public class GossipContainer {
 
     public void update(Dynamic<?> dynamic) {
         dynamic.asStream().map(GossipEntry::load).flatMap((dataResult) -> {
-            return Util.toStream(dataResult.result());
+            return dataResult.result().stream();
         }).forEach((gossipEntry) -> {
             this.getOrCreate(gossipEntry.target).entries.put(gossipEntry.type, gossipEntry.value);
         });

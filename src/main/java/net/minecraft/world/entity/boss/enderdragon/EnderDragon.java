@@ -783,7 +783,7 @@ public class EnderDragon extends Mob implements Enemy {
             }
         } else {
             BlockPos blockPos = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.END_PODIUM_LOCATION);
-            double d = Math.max(Math.sqrt(blockPos.distSqr(this.position(), true)) / 4.0, 1.0);
+            double d = Math.max(Math.sqrt(blockPos.distToCenterSqr(this.position())) / 4.0, 1.0);
             h = (double)i / d;
         }
 
@@ -807,7 +807,7 @@ public class EnderDragon extends Mob implements Enemy {
             }
         } else {
             BlockPos blockPos = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.END_PODIUM_LOCATION);
-            l = Math.max((float)Math.sqrt(blockPos.distSqr(this.position(), true)) / 4.0F, 1.0F);
+            l = Math.max((float)Math.sqrt(blockPos.distToCenterSqr(this.position())) / 4.0F, 1.0F);
             float h = 6.0F / l;
             float i = this.getXRot();
             float j = 1.5F;

@@ -116,7 +116,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.CRYSTAL_SOUND_BLOCKS).add((Object[])(Blocks.AMETHYST_BLOCK, Blocks.BUDDING_AMETHYST));
         this.tag(BlockTags.CAULDRONS).add((Object[])(Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON, Blocks.POWDER_SNOW_CAULDRON));
         this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add((Object[])(Blocks.SNOW, Blocks.POWDER_SNOW));
-        this.tag(BlockTags.DRIPSTONE_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).add((Object)Blocks.DIRT);
+        this.tag(BlockTags.DRIPSTONE_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD);
         this.tag(BlockTags.CAVE_VINES).add((Object)Blocks.CAVE_VINES_PLANT).add((Object)Blocks.CAVE_VINES);
         this.tag(BlockTags.MOSS_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.CAVE_VINES).addTag(BlockTags.DIRT);
         this.tag(BlockTags.LUSH_GROUND_REPLACEABLE).addTag(BlockTags.MOSS_REPLACEABLE).add((Object)Blocks.CLAY).add((Object)Blocks.GRAVEL).add((Object)Blocks.SAND);

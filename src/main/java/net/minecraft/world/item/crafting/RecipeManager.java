@@ -18,7 +18,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -76,7 +75,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
 
     public <C extends Container, T extends Recipe<C>> Optional<T> getRecipeFor(RecipeType<T> recipeType, C container, Level level) {
         return this.byType(recipeType).values().stream().flatMap((recipe) -> {
-            return Util.toStream(recipeType.tryMatch(recipe, level, container));
+            return recipeType.tryMatch(recipe, level, container).stream();
         }).findFirst();
     }
 
@@ -88,7 +87,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
 
     public <C extends Container, T extends Recipe<C>> List<T> getRecipesFor(RecipeType<T> recipeType, C container, Level level) {
         return (List)this.byType(recipeType).values().stream().flatMap((recipe) -> {
-            return Util.toStream(recipeType.tryMatch(recipe, level, container));
+            return recipeType.tryMatch(recipe, level, container).stream();
         }).sorted(Comparator.comparing((recipe) -> {
             return recipe.getResultItem().getDescriptionId();
         })).collect(Collectors.toList());

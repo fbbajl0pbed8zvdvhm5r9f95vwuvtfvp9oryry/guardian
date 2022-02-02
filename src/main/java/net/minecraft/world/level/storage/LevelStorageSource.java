@@ -369,6 +369,7 @@ public class LevelStorageSource {
         public void deleteLevel() throws IOException {
             this.checkLock();
             final Path path = this.levelPath.resolve("session.lock");
+            LevelStorageSource.LOGGER.info((String)"Deleting level {}", (Object)this.levelId);
             int i = 1;
 
             while(i <= 5) {

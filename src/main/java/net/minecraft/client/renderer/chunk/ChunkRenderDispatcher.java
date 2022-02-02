@@ -639,7 +639,8 @@ public class ChunkRenderDispatcher {
                             }
                         }
 
-                        FluidState fluidState = renderChunkRegion.getFluidState(blockPos3);
+                        BlockState blockState2 = renderChunkRegion.getBlockState(blockPos3);
+                        FluidState fluidState = blockState2.getFluidState();
                         RenderType renderType2;
                         BufferBuilder bufferBuilder2;
                         if (!fluidState.isEmpty()) {
@@ -649,7 +650,7 @@ public class ChunkRenderDispatcher {
                                 RenderChunk.this.beginLayer(bufferBuilder2);
                             }
 
-                            if (blockRenderDispatcher.renderLiquid(blockPos3, renderChunkRegion, bufferBuilder2, fluidState)) {
+                            if (blockRenderDispatcher.renderLiquid(blockPos3, renderChunkRegion, bufferBuilder2, blockState2, fluidState)) {
                                 compiledChunk.isCompletelyEmpty = false;
                                 compiledChunk.hasBlocks.add(renderType2);
                             }

@@ -15,7 +15,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
@@ -163,7 +162,7 @@ public class DebugPackets {
         if (livingEntity instanceof Villager) {
             var10000 = Stream.of(MemoryModuleType.JOB_SITE, MemoryModuleType.HOME, MemoryModuleType.MEETING_POINT);
             Objects.requireNonNull(brain);
-            set3 = (Set)var10000.map(brain::getMemory).flatMap(Util::toStream).map(GlobalPos::pos).collect(Collectors.toSet());
+            set3 = (Set)var10000.map(brain::getMemory).flatMap(Optional::stream).map(GlobalPos::pos).collect(Collectors.toSet());
             friendlyByteBuf.writeCollection(set3, FriendlyByteBuf::writeBlockPos);
         } else {
             friendlyByteBuf.writeVarInt(0);
@@ -172,7 +171,7 @@ public class DebugPackets {
         if (livingEntity instanceof Villager) {
             var10000 = Stream.of(MemoryModuleType.POTENTIAL_JOB_SITE);
             Objects.requireNonNull(brain);
-            set3 = (Set)var10000.map(brain::getMemory).flatMap(Util::toStream).map(GlobalPos::pos).collect(Collectors.toSet());
+            set3 = (Set)var10000.map(brain::getMemory).flatMap(Optional::stream).map(GlobalPos::pos).collect(Collectors.toSet());
             friendlyByteBuf.writeCollection(set3, FriendlyByteBuf::writeBlockPos);
         } else {
             friendlyByteBuf.writeVarInt(0);

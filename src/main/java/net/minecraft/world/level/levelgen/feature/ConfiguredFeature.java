@@ -1,6 +1,5 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import java.util.List;
@@ -19,16 +18,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import org.slf4j.Logger;
 
 public class ConfiguredFeature<FC extends FeatureConfiguration, F extends Feature<FC>> {
     public static final Codec<ConfiguredFeature<?, ?>> DIRECT_CODEC;
+    public static final Codec<ConfiguredFeature<?, ?>> NETWORK_CODEC;
     public static final Codec<Supplier<ConfiguredFeature<?, ?>>> CODEC;
     public static final Codec<List<Supplier<ConfiguredFeature<?, ?>>>> LIST_CODEC;
-    private static final Logger LOGGER;
     public final F feature;
     public final FC config;
 
@@ -85,9 +84,11 @@ public class ConfiguredFeature<FC extends FeatureConfiguration, F extends Featur
         DIRECT_CODEC = Registry.FEATURE.byNameCodec().dispatch((configuredFeature) -> {
             return configuredFeature.feature;
         }, Feature::configuredCodec);
+        NETWORK_CODEC = Codec.unit(() -> {
+            return new ConfiguredFeature(Feature.NO_OP, NoneFeatureConfiguration.INSTANCE);
+        });
         CODEC = RegistryFileCodec.create(Registry.CONFIGURED_FEATURE_REGISTRY, DIRECT_CODEC);
         LIST_CODEC = RegistryFileCodec.homogeneousList(Registry.CONFIGURED_FEATURE_REGISTRY, DIRECT_CODEC);
-        LOGGER = LogUtils.getLogger();
     }
 }
 

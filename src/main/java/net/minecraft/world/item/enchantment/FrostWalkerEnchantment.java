@@ -42,7 +42,7 @@ public class FrostWalkerEnchantment extends Enchantment {
 
             while(var7.hasNext()) {
                 BlockPos blockPos2 = (BlockPos)var7.next();
-                if (blockPos2.closerThan(livingEntity.position(), (double)f)) {
+                if (blockPos2.closerToCenterThan(livingEntity.position(), (double)f)) {
                     mutableBlockPos.set(blockPos2.getX(), blockPos2.getY() + 1, blockPos2.getZ());
                     BlockState blockState2 = level.getBlockState(mutableBlockPos);
                     if (blockState2.isAir()) {

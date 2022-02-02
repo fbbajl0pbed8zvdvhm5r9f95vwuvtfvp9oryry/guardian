@@ -131,7 +131,7 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
         return !brain.hasMemoryValue(MemoryModuleType.NEAREST_LIVING_ENTITIES) ? false : ((List)brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).get()).stream().filter((livingEntity2) -> {
             return livingEntity2.getType() == livingEntity.getType();
         }).filter((livingEntityx) -> {
-            return blockPos.closerThan(livingEntityx.position(), 2.0);
+            return blockPos.closerToCenterThan(livingEntityx.position(), 2.0);
         }).anyMatch((livingEntityx) -> {
             return isMobComingThroughDoor(serverLevel, livingEntityx, blockPos);
         });
@@ -157,7 +157,7 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
     }
 
     private static boolean isDoorTooFarAway(ServerLevel serverLevel, LivingEntity livingEntity, GlobalPos globalPos) {
-        return globalPos.dimension() != serverLevel.dimension() || !globalPos.pos().closerThan(livingEntity.position(), 2.0);
+        return globalPos.dimension() != serverLevel.dimension() || !globalPos.pos().closerToCenterThan(livingEntity.position(), 2.0);
     }
 
     private void rememberDoorToClose(ServerLevel serverLevel, LivingEntity livingEntity, BlockPos blockPos) {

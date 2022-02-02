@@ -72,7 +72,7 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         while(true) {
             while(var6.hasNext()) {
                 BlockPos blockPos = (BlockPos)var6.next();
-                if (blockPos.distSqr((double)endSpike.getCenterX(), (double)blockPos.getY(), (double)endSpike.getCenterZ(), false) <= (double)(i * i + 1) && blockPos.getY() < endSpike.getHeight()) {
+                if (blockPos.distToLowCornerSqr((double)endSpike.getCenterX(), (double)blockPos.getY(), (double)endSpike.getCenterZ()) <= (double)(i * i + 1) && blockPos.getY() < endSpike.getHeight()) {
                     this.setBlock(serverLevelAccessor, blockPos, Blocks.OBSIDIAN.defaultBlockState());
                 } else if (blockPos.getY() > 65) {
                     this.setBlock(serverLevelAccessor, blockPos, Blocks.AIR.defaultBlockState());

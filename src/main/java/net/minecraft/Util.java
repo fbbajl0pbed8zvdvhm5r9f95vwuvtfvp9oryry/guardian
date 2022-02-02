@@ -385,10 +385,6 @@ public class Util {
         });
     }
 
-    public static <T> Stream<T> toStream(Optional<? extends T> optional) {
-        return (Stream)DataFixUtils.orElseGet(optional.map(Stream::of), Stream::empty);
-    }
-
     public static <T> Optional<T> ifElse(Optional<T> optional, Consumer<T> consumer, Runnable runnable) {
         if (optional.isPresent()) {
             consumer.accept(optional.get());
