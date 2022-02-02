@@ -45,11 +45,11 @@ public class WallClimberNavigation extends GroundPathNavigation {
             super.tick();
         } else {
             if (this.pathToPosition != null) {
-                if (!this.pathToPosition.closerThan(this.mob.position(), this.mob.getBbWidth())
+                if (!this.pathToPosition.closerToCenterThan(this.mob.position(), this.mob.getBbWidth())
                     && (
                         !(this.mob.getY() > this.pathToPosition.getY())
                             || !new BlockPos(this.pathToPosition.getX(), this.mob.getY(), this.pathToPosition.getZ())
-                                .closerThan(this.mob.position(), this.mob.getBbWidth())
+                                .closerToCenterThan(this.mob.position(), this.mob.getBbWidth())
                     )) {
                     this.mob
                         .getMoveControl()

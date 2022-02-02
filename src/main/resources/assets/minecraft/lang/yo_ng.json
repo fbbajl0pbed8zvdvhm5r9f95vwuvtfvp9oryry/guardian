@@ -2236,7 +2236,6 @@
   "commands.kill.success.single": "Pa %s",
   "commands.list.nameAndId": "%s (%s)\n",
   "commands.list.players": "%s ti max ti awọn ẹrọ orin %s wa lori ayelujara: %s",
-  "commands.locate.failed": "Ko le rii eto yẹn nitosi",
   "commands.locate.success": "%s to sunmọ wa ni %s ( %s awọn bulọọki kuro)",
   "commands.locatebiome.invalid": "Ko si biome pẹlu iru \"%s\"",
   "commands.locatebiome.notFound": "Ko le ri iru-ara kan ti iru \"%s\" laarin ijinna to bojumu",

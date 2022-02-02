@@ -29,7 +29,7 @@ public class StrollToPoi extends Behavior<PathfinderMob> {
         Optional<GlobalPos> optional = pathfinderMob.getBrain().getMemory(this.memoryType);
         return optional.isPresent()
             && serverLevel.dimension() == optional.get().dimension()
-            && optional.get().pos().closerThan(pathfinderMob.position(), this.maxDistanceFromPoi);
+            && optional.get().pos().closerToCenterThan(pathfinderMob.position(), this.maxDistanceFromPoi);
     }
 
     protected void start(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {

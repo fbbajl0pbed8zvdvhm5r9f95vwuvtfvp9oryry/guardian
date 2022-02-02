@@ -67,7 +67,7 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
             blockPos,
             dripstoneClusterConfiguration.floorToCeilingSearchRange,
             DripstoneUtils::isEmptyOrWater,
-            DripstoneUtils::isDripstoneBaseOrLava
+            DripstoneUtils::isNeitherEmptyNorWater
         );
         if (optional.isPresent()) {
             OptionalInt optionalInt = optional.get().getCeiling();

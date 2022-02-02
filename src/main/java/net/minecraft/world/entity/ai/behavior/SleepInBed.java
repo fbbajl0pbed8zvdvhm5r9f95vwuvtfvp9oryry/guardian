@@ -43,7 +43,7 @@ public class SleepInBed extends Behavior<LivingEntity> {
         }
 
         BlockState blockState = serverLevel.getBlockState(globalPos.pos());
-        return globalPos.pos().closerThan(livingEntity.position(), 2.0) && blockState.is(BlockTags.BEDS) && !blockState.getValue(BedBlock.OCCUPIED);
+        return globalPos.pos().closerToCenterThan(livingEntity.position(), 2.0) && blockState.is(BlockTags.BEDS) && !blockState.getValue(BedBlock.OCCUPIED);
     }
 
     @Override
@@ -56,7 +56,7 @@ public class SleepInBed extends Behavior<LivingEntity> {
         BlockPos blockPos = optional.get().pos();
         return livingEntity.getBrain().isActive(Activity.REST)
             && livingEntity.getY() > blockPos.getY() + 0.4
-            && blockPos.closerThan(livingEntity.position(), 1.14);
+            && blockPos.closerToCenterThan(livingEntity.position(), 1.14);
     }
 
     @Override

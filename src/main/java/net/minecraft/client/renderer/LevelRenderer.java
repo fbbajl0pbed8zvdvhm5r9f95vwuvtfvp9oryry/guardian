@@ -1190,37 +1190,39 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
 
         for (Entity entity : this.level.entitiesForRendering()) {
-            if ((this.entityRenderDispatcher.shouldRender(entity, frustum, d, e, g) || entity.hasIndirectPassenger(this.minecraft.player))
-                && this.isChunkCompiled(entity.blockPosition())
-                && (
-                    entity != camera.getEntity()
-                        || camera.isDetached()
-                        || camera.getEntity() instanceof LivingEntity && ((LivingEntity)camera.getEntity()).isSleeping()
-                )
-                && (!(entity instanceof LocalPlayer) || camera.getEntity() == entity)) {
-                this.renderedEntities++;
-                if (entity.tickCount == 0) {
-                    entity.xOld = entity.getX();
-                    entity.yOld = entity.getY();
-                    entity.zOld = entity.getZ();
-                }
+            if (this.entityRenderDispatcher.shouldRender(entity, frustum, d, e, g) || entity.hasIndirectPassenger(this.minecraft.player)) {
+                BlockPos blockPos = entity.blockPosition();
+                if ((this.level.isOutsideBuildHeight(blockPos.getY()) || this.isChunkCompiled(blockPos))
+                    && (
+                        entity != camera.getEntity()
+                            || camera.isDetached()
+                            || camera.getEntity() instanceof LivingEntity && ((LivingEntity)camera.getEntity()).isSleeping()
+                    )
+                    && (!(entity instanceof LocalPlayer) || camera.getEntity() == entity)) {
+                    this.renderedEntities++;
+                    if (entity.tickCount == 0) {
+                        entity.xOld = entity.getX();
+                        entity.yOld = entity.getY();
+                        entity.zOld = entity.getZ();
+                    }
 
-                MultiBufferSource multiBufferSource;
-                if (this.shouldShowEntityOutlines() && this.minecraft.shouldEntityAppearGlowing(entity)) {
-                    bl5 = true;
-                    OutlineBufferSource outlineBufferSource = this.renderBuffers.outlineBufferSource();
-                    multiBufferSource = outlineBufferSource;
-                    int i = entity.getTeamColor();
-                    int j = 255;
-                    int k = i >> 16 & 0xFF;
-                    int m = i >> 8 & 0xFF;
-                    int n = i & 0xFF;
-                    outlineBufferSource.setColor(k, m, n, 255);
-                } else {
-                    multiBufferSource = bufferSource;
-                }
+                    MultiBufferSource multiBufferSource;
+                    if (this.shouldShowEntityOutlines() && this.minecraft.shouldEntityAppearGlowing(entity)) {
+                        bl5 = true;
+                        OutlineBufferSource outlineBufferSource = this.renderBuffers.outlineBufferSource();
+                        multiBufferSource = outlineBufferSource;
+                        int i = entity.getTeamColor();
+                        int j = 255;
+                        int k = i >> 16 & 0xFF;
+                        int m = i >> 8 & 0xFF;
+                        int n = i & 0xFF;
+                        outlineBufferSource.setColor(k, m, n, 255);
+                    } else {
+                        multiBufferSource = bufferSource;
+                    }
 
-                this.renderEntity(entity, d, e, g, f, poseStack, multiBufferSource);
+                    this.renderEntity(entity, d, e, g, f, poseStack, multiBufferSource);
+                }
             }
         }
 
@@ -1236,11 +1238,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             List<BlockEntity> list = renderChunkInfo.chunk.getCompiledChunk().getRenderableBlockEntities();
             if (!list.isEmpty()) {
                 for (BlockEntity blockEntity : list) {
-                    BlockPos blockPos = blockEntity.getBlockPos();
+                    BlockPos blockPos2 = blockEntity.getBlockPos();
                     MultiBufferSource multiBufferSource3 = bufferSource;
                     poseStack.pushPose();
-                    poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - g);
-                    SortedSet<BlockDestructionProgress> sortedSet = this.destructionProgress.get(blockPos.asLong());
+                    poseStack.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - g);
+                    SortedSet<BlockDestructionProgress> sortedSet = this.destructionProgress.get(blockPos2.asLong());
                     if (sortedSet != null && !sortedSet.isEmpty()) {
                         int o = sortedSet.last().getProgress();
                         if (o >= 0) {
@@ -1263,9 +1265,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         synchronized (this.globalBlockEntities) {
             for (BlockEntity blockEntity2 : this.globalBlockEntities) {
-                BlockPos blockPos2 = blockEntity2.getBlockPos();
+                BlockPos blockPos3 = blockEntity2.getBlockPos();
                 poseStack.pushPose();
-                poseStack.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - g);
+                poseStack.translate(blockPos3.getX() - d, blockPos3.getY() - e, blockPos3.getZ() - g);
                 this.blockEntityRenderDispatcher.render(blockEntity2, f, poseStack, bufferSource);
                 poseStack.popPose();
             }
@@ -1290,23 +1292,23 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         profilerFiller.popPush("destroyProgress");
 
         for (Entry<SortedSet<BlockDestructionProgress>> entry : this.destructionProgress.long2ObjectEntrySet()) {
-            BlockPos blockPos3 = BlockPos.of(entry.getLongKey());
-            double p = blockPos3.getX() - d;
-            double q = blockPos3.getY() - e;
-            double r = blockPos3.getZ() - g;
+            BlockPos blockPos4 = BlockPos.of(entry.getLongKey());
+            double p = blockPos4.getX() - d;
+            double q = blockPos4.getY() - e;
+            double r = blockPos4.getZ() - g;
             if (!(p * p + q * q + r * r > 1024.0)) {
                 SortedSet<BlockDestructionProgress> sortedSet2 = entry.getValue();
                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
                     int s = sortedSet2.last().getProgress();
                     poseStack.pushPose();
-                    poseStack.translate(blockPos3.getX() - d, blockPos3.getY() - e, blockPos3.getZ() - g);
+                    poseStack.translate(blockPos4.getX() - d, blockPos4.getY() - e, blockPos4.getZ() - g);
                     PoseStack.Pose pose2 = poseStack.last();
                     VertexConsumer vertexConsumer2 = new SheetedDecalTextureGenerator(
                         this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(s)), pose2.pose(), pose2.normal()
                     );
                     this.minecraft
                         .getBlockRenderer()
-                        .renderBreakingTexture(this.level.getBlockState(blockPos3), blockPos3, this.level, poseStack, vertexConsumer2);
+                        .renderBreakingTexture(this.level.getBlockState(blockPos4), blockPos4, this.level, poseStack, vertexConsumer2);
                     poseStack.popPose();
                 }
             }
@@ -1316,11 +1318,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         HitResult hitResult = this.minecraft.hitResult;
         if (bl && hitResult != null && hitResult.getType() == HitResult.Type.BLOCK) {
             profilerFiller.popPush("outline");
-            BlockPos blockPos4 = ((BlockHitResult)hitResult).getBlockPos();
-            BlockState blockState = this.level.getBlockState(blockPos4);
-            if (!blockState.isAir() && this.level.getWorldBorder().isWithinBounds(blockPos4)) {
+            BlockPos blockPos5 = ((BlockHitResult)hitResult).getBlockPos();
+            BlockState blockState = this.level.getBlockState(blockPos5);
+            if (!blockState.isAir() && this.level.getWorldBorder().isWithinBounds(blockPos5)) {
                 VertexConsumer vertexConsumer3 = bufferSource.getBuffer(RenderType.lines());
-                this.renderHitOutline(poseStack, vertexConsumer3, camera.getEntity(), d, e, g, blockPos4, blockState);
+                this.renderHitOutline(poseStack, vertexConsumer3, camera.getEntity(), d, e, g, blockPos5, blockState);
             }
         }
 

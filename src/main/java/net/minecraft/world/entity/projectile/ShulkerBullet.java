@@ -124,7 +124,7 @@ public class ShulkerBullet extends Projectile {
         double f = blockPos.getY() + d;
         double g = blockPos.getZ() + 0.5;
         Direction direction = null;
-        if (!blockPos.closerThan(this.position(), 2.0)) {
+        if (!blockPos.closerToCenterThan(this.position(), 2.0)) {
             BlockPos blockPos3 = this.blockPosition();
             List<Direction> list = Lists.newArrayList();
             if (axis != Direction.Axis.X) {
