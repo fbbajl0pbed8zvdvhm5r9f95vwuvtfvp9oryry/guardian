@@ -196,31 +196,33 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     public boolean closerThan(Vec3i vec3i, double d) {
-        return this.distSqr(vec3i.getX(), vec3i.getY(), vec3i.getZ(), false) < d * d;
+        return this.distSqr(vec3i) < Mth.square(d);
     }
 
-    public boolean closerThan(Position position, double d) {
-        return this.distSqr(position.x(), position.y(), position.z(), true) < d * d;
+    public boolean closerToCenterThan(Position position, double d) {
+        return this.distToCenterSqr(position) < Mth.square(d);
     }
 
     public double distSqr(Vec3i vec3i) {
-        return this.distSqr(vec3i.getX(), vec3i.getY(), vec3i.getZ(), true);
+        return this.distToLowCornerSqr(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
 
-    public double distSqr(Position position, boolean bl) {
-        return this.distSqr(position.x(), position.y(), position.z(), bl);
+    public double distToCenterSqr(Position position) {
+        return this.distToCenterSqr(position.x(), position.y(), position.z());
     }
 
-    public double distSqr(Vec3i vec3i, boolean bl) {
-        return this.distSqr(vec3i.x, vec3i.y, vec3i.z, bl);
+    public double distToCenterSqr(double d, double e, double f) {
+        double g = this.getX() + 0.5 - d;
+        double h = this.getY() + 0.5 - e;
+        double i = this.getZ() + 0.5 - f;
+        return g * g + h * h + i * i;
     }
 
-    public double distSqr(double d, double e, double f, boolean bl) {
-        double g = bl ? 0.5 : 0.0;
-        double h = this.getX() + g - d;
-        double i = this.getY() + g - e;
-        double j = this.getZ() + g - f;
-        return h * h + i * i + j * j;
+    public double distToLowCornerSqr(double d, double e, double f) {
+        double g = this.getX() - d;
+        double h = this.getY() - e;
+        double i = this.getZ() - f;
+        return g * g + h * h + i * i;
     }
 
     public int distManhattan(Vec3i vec3i) {

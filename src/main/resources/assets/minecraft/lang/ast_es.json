@@ -2074,7 +2074,6 @@
   "commands.kill.success.single": "Matóse a %s",
   "commands.list.nameAndId": "%s (%s)",
   "commands.list.players": "Hai %s d'un máximu de %s xugadores en llinia: %s",
-  "commands.locate.failed": "Nun pudo atopase esa estructura cierca",
   "commands.locate.success": "La estructura %s más cercana ta en %s (a %s bloques de distancia)",
   "commands.locatebiome.invalid": "Nun hai nengún bioma col tipu «%s»",
   "commands.locatebiome.notFound": "Nun pudo atopase'l bioma del tipu «%s» dientro d'una distancia razonable",

@@ -38,7 +38,7 @@ public class SocializeAtBell extends Behavior<LivingEntity> {
         return serverLevel.getRandom().nextInt(100) == 0
             && optional.isPresent()
             && serverLevel.dimension() == optional.get().dimension()
-            && optional.get().pos().closerThan(livingEntity.position(), 4.0)
+            && optional.get().pos().closerToCenterThan(livingEntity.position(), 4.0)
             && brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
                 .get()
                 .contains(livingEntityx -> EntityType.VILLAGER.equals(livingEntityx.getType()));

@@ -39,7 +39,7 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, LivingEntity livingEntity) {
         Optional<BlockPos> optional = serverLevel.getPoiManager()
             .find(poiType -> poiType == PoiType.HOME, blockPos -> true, livingEntity.blockPosition(), this.closeEnoughDist + 1, PoiManager.Occupancy.ANY);
-        if (optional.isPresent() && optional.get().closerThan(livingEntity.position(), this.closeEnoughDist)) {
+        if (optional.isPresent() && optional.get().closerToCenterThan(livingEntity.position(), this.closeEnoughDist)) {
             this.currentPos = optional;
         } else {
             this.currentPos = Optional.empty();
@@ -76,7 +76,7 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
             brain.eraseMemory(MemoryModuleType.BREED_TARGET);
             brain.eraseMemory(MemoryModuleType.INTERACTION_TARGET);
             brain.setMemory(MemoryModuleType.HIDING_PLACE, GlobalPos.of(serverLevel.dimension(), optional.get()));
-            if (!optional.get().closerThan(livingEntity.position(), this.closeEnoughDist)) {
+            if (!optional.get().closerToCenterThan(livingEntity.position(), this.closeEnoughDist)) {
                 brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(optional.get(), this.speedModifier, this.closeEnoughDist));
             }
         }
