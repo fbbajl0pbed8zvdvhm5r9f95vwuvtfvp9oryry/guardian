@@ -57,7 +57,7 @@ public final class RegionBasedStorage implements AutoCloseable {
 
         try (DataInputStream dataInputStream = regionFile.getChunkInputStream(chunkPos)) {
             if (dataInputStream != null) {
-                NbtIo.read(dataInputStream, nbtScanner);
+                NbtIo.scan(dataInputStream, nbtScanner);
             }
         }
     }

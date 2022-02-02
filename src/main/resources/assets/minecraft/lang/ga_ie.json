@@ -2217,7 +2217,6 @@
   "commands.kill.success.single": "Scriosadh %s",
   "commands.list.nameAndId": "%s (%s)",
   "commands.list.players": "Tá %s de uasmhéid imreoirí %s ar líne: %s",
-  "commands.locate.failed": "Ní féidir leis an struchtúr seo a aimsiú in aice láimhe",
   "commands.locate.success": "Tá in %s is gaire ag %s (%s bloc ar shiúl)",
   "commands.locatebiome.invalid": "Níl aon bhithóm ann le cineál \"%s\"",
   "commands.locatebiome.notFound": "Ní féidir biome de chineál %s gar a fháil",

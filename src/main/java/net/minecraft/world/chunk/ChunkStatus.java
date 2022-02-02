@@ -496,8 +496,8 @@ public class ChunkStatus {
         ) {
             if (bl || !chunk.getStatus().isAtLeast(targetStatus)) {
                 this.doWork(targetStatus, world, generator, chunks, chunk);
-                if (chunk instanceof ProtoChunk) {
-                    ((ProtoChunk)chunk).setStatus(targetStatus);
+                if (chunk instanceof ProtoChunk protoChunk) {
+                    protoChunk.setStatus(targetStatus);
                 }
             }
 

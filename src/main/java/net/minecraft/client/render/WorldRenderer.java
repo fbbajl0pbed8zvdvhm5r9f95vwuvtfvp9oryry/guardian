@@ -917,7 +917,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.chunkInfos.clear();
 
         for (WorldRenderer.ChunkInfo chunkInfo : this.field_34817.get().field_34819) {
-            if (frustum.isVisible(chunkInfo.chunk.method_40051())) {
+            if (frustum.isVisible(chunkInfo.chunk.getBoundingBox())) {
                 this.chunkInfos.add(chunkInfo);
             }
         }
@@ -1187,37 +1187,39 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
 
         for (Entity entity : this.world.getEntities()) {
-            if ((this.entityRenderDispatcher.shouldRender(entity, frustum, d, e, f) || entity.hasPassengerDeep(this.client.player))
-                && this.method_40050(entity.getBlockPos())
-                && (
-                    entity != camera.getFocusedEntity()
-                        || camera.isThirdPerson()
-                        || camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).isSleeping()
-                )
-                && (!(entity instanceof ClientPlayerEntity) || camera.getFocusedEntity() == entity)) {
-                this.regularEntityCount++;
-                if (entity.age == 0) {
-                    entity.lastRenderX = entity.getX();
-                    entity.lastRenderY = entity.getY();
-                    entity.lastRenderZ = entity.getZ();
-                }
+            if (this.entityRenderDispatcher.shouldRender(entity, frustum, d, e, f) || entity.hasPassengerDeep(this.client.player)) {
+                BlockPos blockPos = entity.getBlockPos();
+                if ((this.world.isOutOfHeightLimit(blockPos.getY()) || this.isRenderingReady(blockPos))
+                    && (
+                        entity != camera.getFocusedEntity()
+                            || camera.isThirdPerson()
+                            || camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).isSleeping()
+                    )
+                    && (!(entity instanceof ClientPlayerEntity) || camera.getFocusedEntity() == entity)) {
+                    this.regularEntityCount++;
+                    if (entity.age == 0) {
+                        entity.lastRenderX = entity.getX();
+                        entity.lastRenderY = entity.getY();
+                        entity.lastRenderZ = entity.getZ();
+                    }
 
-                VertexConsumerProvider vertexConsumerProvider;
-                if (this.canDrawEntityOutlines() && this.client.hasOutline(entity)) {
-                    bl4 = true;
-                    OutlineVertexConsumerProvider outlineVertexConsumerProvider = this.bufferBuilders.getOutlineVertexConsumers();
-                    vertexConsumerProvider = outlineVertexConsumerProvider;
-                    int i = entity.getTeamColorValue();
-                    int j = 255;
-                    int k = i >> 16 & 0xFF;
-                    int l = i >> 8 & 0xFF;
-                    int m = i & 0xFF;
-                    outlineVertexConsumerProvider.setColor(k, l, m, 255);
-                } else {
-                    vertexConsumerProvider = immediate;
-                }
+                    VertexConsumerProvider vertexConsumerProvider;
+                    if (this.canDrawEntityOutlines() && this.client.hasOutline(entity)) {
+                        bl4 = true;
+                        OutlineVertexConsumerProvider outlineVertexConsumerProvider = this.bufferBuilders.getOutlineVertexConsumers();
+                        vertexConsumerProvider = outlineVertexConsumerProvider;
+                        int i = entity.getTeamColorValue();
+                        int j = 255;
+                        int k = i >> 16 & 0xFF;
+                        int l = i >> 8 & 0xFF;
+                        int m = i & 0xFF;
+                        outlineVertexConsumerProvider.setColor(k, l, m, 255);
+                    } else {
+                        vertexConsumerProvider = immediate;
+                    }
 
-                this.renderEntity(entity, d, e, f, tickDelta, matrices, vertexConsumerProvider);
+                    this.renderEntity(entity, d, e, f, tickDelta, matrices, vertexConsumerProvider);
+                }
             }
         }
 
@@ -1233,11 +1235,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             List<BlockEntity> list = chunkInfo.chunk.getData().getBlockEntities();
             if (!list.isEmpty()) {
                 for (BlockEntity blockEntity : list) {
-                    BlockPos blockPos = blockEntity.getPos();
+                    BlockPos blockPos2 = blockEntity.getPos();
                     VertexConsumerProvider vertexConsumerProvider3 = immediate;
                     matrices.push();
-                    matrices.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - f);
-                    SortedSet<BlockBreakingInfo> sortedSet = this.blockBreakingProgressions.get(blockPos.asLong());
+                    matrices.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - f);
+                    SortedSet<BlockBreakingInfo> sortedSet = this.blockBreakingProgressions.get(blockPos2.asLong());
                     if (sortedSet != null && !sortedSet.isEmpty()) {
                         int n = sortedSet.last().getStage();
                         if (n >= 0) {
@@ -1262,9 +1264,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
         synchronized (this.noCullingBlockEntities) {
             for (BlockEntity blockEntity2 : this.noCullingBlockEntities) {
-                BlockPos blockPos2 = blockEntity2.getPos();
+                BlockPos blockPos3 = blockEntity2.getPos();
                 matrices.push();
-                matrices.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - f);
+                matrices.translate(blockPos3.getX() - d, blockPos3.getY() - e, blockPos3.getZ() - f);
                 this.blockEntityRenderDispatcher.render(blockEntity2, tickDelta, matrices, immediate);
                 matrices.pop();
             }
@@ -1289,23 +1291,23 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         profiler.swap("destroyProgress");
 
         for (Entry<SortedSet<BlockBreakingInfo>> entry2 : this.blockBreakingProgressions.long2ObjectEntrySet()) {
-            BlockPos blockPos3 = BlockPos.fromLong(entry2.getLongKey());
-            double h = blockPos3.getX() - d;
-            double o = blockPos3.getY() - e;
-            double p = blockPos3.getZ() - f;
+            BlockPos blockPos4 = BlockPos.fromLong(entry2.getLongKey());
+            double h = blockPos4.getX() - d;
+            double o = blockPos4.getY() - e;
+            double p = blockPos4.getZ() - f;
             if (!(h * h + o * o + p * p > 1024.0)) {
                 SortedSet<BlockBreakingInfo> sortedSet2 = entry2.getValue();
                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
                     int q = sortedSet2.last().getStage();
                     matrices.push();
-                    matrices.translate(blockPos3.getX() - d, blockPos3.getY() - e, blockPos3.getZ() - f);
+                    matrices.translate(blockPos4.getX() - d, blockPos4.getY() - e, blockPos4.getZ() - f);
                     MatrixStack.Entry entry3 = matrices.peek();
                     VertexConsumer vertexConsumer2 = new OverlayVertexConsumer(
                         this.bufferBuilders.getEffectVertexConsumers().getBuffer(ModelLoader.BLOCK_DESTRUCTION_RENDER_LAYERS.get(q)),
                         entry3.getPositionMatrix(),
                         entry3.getNormalMatrix()
                     );
-                    this.client.getBlockRenderManager().renderDamage(this.world.getBlockState(blockPos3), blockPos3, this.world, matrices, vertexConsumer2);
+                    this.client.getBlockRenderManager().renderDamage(this.world.getBlockState(blockPos4), blockPos4, this.world, matrices, vertexConsumer2);
                     matrices.pop();
                 }
             }
@@ -1315,11 +1317,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         HitResult hitResult = this.client.crosshairTarget;
         if (renderBlockOutline && hitResult != null && hitResult.getType() == HitResult.Type.BLOCK) {
             profiler.swap("outline");
-            BlockPos blockPos4 = ((BlockHitResult)hitResult).getBlockPos();
-            BlockState blockState = this.world.getBlockState(blockPos4);
-            if (!blockState.isAir() && this.world.getWorldBorder().contains(blockPos4)) {
+            BlockPos blockPos5 = ((BlockHitResult)hitResult).getBlockPos();
+            BlockState blockState = this.world.getBlockState(blockPos5);
+            if (!blockState.isAir() && this.world.getWorldBorder().contains(blockPos5)) {
                 VertexConsumer vertexConsumer3 = immediate.getBuffer(RenderLayer.getLines());
-                this.drawBlockOutline(matrices, vertexConsumer3, camera.getFocusedEntity(), d, e, f, blockPos4, blockState);
+                this.drawBlockOutline(matrices, vertexConsumer3, camera.getFocusedEntity(), d, e, f, blockPos5, blockState);
             }
         }
 
@@ -3315,8 +3317,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         return i << 20 | j << 4;
     }
 
-    public boolean method_40050(BlockPos blockPos) {
-        ChunkBuilder.BuiltChunk builtChunk = this.chunks.getRenderedChunk(blockPos);
+    public boolean isRenderingReady(BlockPos pos) {
+        ChunkBuilder.BuiltChunk builtChunk = this.chunks.getRenderedChunk(pos);
         return builtChunk != null && builtChunk.data.get() != ChunkBuilder.ChunkData.EMPTY;
     }
 

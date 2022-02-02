@@ -70,9 +70,7 @@ public class EndSpikeFeature extends Feature<EndSpikeFeatureConfig> {
             new BlockPos(spike.getCenterX() - i, world.getBottomY(), spike.getCenterZ() - i),
             new BlockPos(spike.getCenterX() + i, spike.getHeight() + 10, spike.getCenterZ() + i)
         )) {
-            if (blockPos.getSquaredDistance(spike.getCenterX(), blockPos.getY(), spike.getCenterZ(), false) <= i * i + 1 && blockPos.getY() < spike.getHeight()
-                )
-             {
+            if (blockPos.getSquaredDistance(spike.getCenterX(), blockPos.getY(), spike.getCenterZ()) <= i * i + 1 && blockPos.getY() < spike.getHeight()) {
                 this.setBlockState(world, blockPos, Blocks.OBSIDIAN.getDefaultState());
             } else if (blockPos.getY() > 65) {
                 this.setBlockState(world, blockPos, Blocks.AIR.getDefaultState());

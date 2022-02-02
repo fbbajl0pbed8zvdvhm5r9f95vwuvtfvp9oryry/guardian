@@ -571,7 +571,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         }
 
         if (this.client.options.inventoryKey.matchesKey(keyCode, scanCode)) {
-            this.onClose();
+            this.close();
             return true;
         }
 
@@ -636,9 +636,9 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     @Override
-    public void onClose() {
+    public void close() {
         this.client.player.closeHandledScreen();
-        super.onClose();
+        super.close();
     }
 }
 

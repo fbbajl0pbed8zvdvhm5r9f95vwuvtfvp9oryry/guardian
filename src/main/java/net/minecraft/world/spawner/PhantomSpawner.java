@@ -1,4 +1,4 @@
-package net.minecraft.world.gen;
+package net.minecraft.world.spawner;
 
 import java.util.Random;
 import net.minecraft.block.BlockState;
@@ -19,7 +19,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.SpawnHelper;
 
 public class PhantomSpawner implements Spawner {
-    private int ticksUntilNextSpawn;
+    private int cooldown;
 
     @Override
     public int spawn(ServerWorld world, boolean spawnMonsters, boolean spawnAnimals) {
@@ -32,12 +32,12 @@ public class PhantomSpawner implements Spawner {
         }
 
         Random random = world.random;
-        this.ticksUntilNextSpawn--;
-        if (this.ticksUntilNextSpawn > 0) {
+        this.cooldown--;
+        if (this.cooldown > 0) {
             return 0;
         }
 
-        this.ticksUntilNextSpawn = this.ticksUntilNextSpawn + (60 + random.nextInt(60)) * 20;
+        this.cooldown = this.cooldown + (60 + random.nextInt(60)) * 20;
         if (world.getAmbientDarkness() < 5 && world.getDimension().hasSkyLight()) {
             return 0;
         }

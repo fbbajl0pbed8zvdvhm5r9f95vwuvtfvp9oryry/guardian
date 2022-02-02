@@ -36,8 +36,8 @@ public class ChunkTaskPrioritySystem implements ChunkHolder.LevelUpdateListener,
         this.controlActor = new TaskExecutor<>(new TaskQueue.Prioritized(4), executor, "sorter");
     }
 
-    public boolean method_39994() {
-        return this.controlActor.method_40001() || this.queues.values().stream().anyMatch(LevelPrioritizedQueue::method_39993);
+    public boolean shouldDelayShutdown() {
+        return this.controlActor.hasQueuedTasks() || this.queues.values().stream().anyMatch(LevelPrioritizedQueue::hasQueuedElement);
     }
 
     public static <T> ChunkTaskPrioritySystem.Task<T> createTask(
@@ -92,7 +92,7 @@ public class ChunkTaskPrioritySystem implements ChunkHolder.LevelUpdateListener,
                     () -> yield.send(
                         MessageListener.create(
                             "chunk priority sorter around " + executor.getName(),
-                            unblockingMessage -> this.removeChunk(executor, unblockingMessage.pos, unblockingMessage.callback, unblockingMessage.removeTask)
+                            message -> this.removeChunk(executor, message.pos, message.callback, message.removeTask)
                         )
                     )
                 )
@@ -169,7 +169,7 @@ public class ChunkTaskPrioritySystem implements ChunkHolder.LevelUpdateListener,
                 .map(
                     entry -> entry.getKey().getName()
                         + "=["
-                        + entry.getValue().getBlockingChunks().stream().map(long_ -> long_ + ":" + new ChunkPos(long_)).collect(Collectors.joining(","))
+                        + entry.getValue().getBlockingChunks().stream().map(pos -> pos + ":" + new ChunkPos(pos)).collect(Collectors.joining(","))
                         + "]"
                 )
                 .collect(Collectors.joining(","))

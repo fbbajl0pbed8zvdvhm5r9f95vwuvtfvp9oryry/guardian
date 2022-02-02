@@ -48,7 +48,7 @@ public class DecoderHandler extends ByteToMessageDecoder {
             objects.add(packet);
             if (LOGGER.isDebugEnabled()) {
                 LOGGER.debug(
-                    ClientConnection.field_36379,
+                    ClientConnection.PACKET_RECEIVED_MARKER,
                     " IN: [{}:{}] {}",
                     ctx.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get(),
                     j,

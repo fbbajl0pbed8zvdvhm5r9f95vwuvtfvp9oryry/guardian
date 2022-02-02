@@ -2238,7 +2238,6 @@
   "commands.kill.success.single": "%s е убиен",
   "commands.list.nameAndId": "%s (%s)",
   "commands.list.players": "Има %s од максимум %s луѓе на линија: %s",
-  "commands.locate.failed": "Не е откриена таква структура во близина",
   "commands.locate.success": "Најблискиот %s е на %s (%s блока оддалечен)",
   "commands.locatebiome.invalid": "Нема биом со тип \"%s\"",
   "commands.locatebiome.notFound": "Не може да се најде биом од тип \"%s\" на разумно растојание",

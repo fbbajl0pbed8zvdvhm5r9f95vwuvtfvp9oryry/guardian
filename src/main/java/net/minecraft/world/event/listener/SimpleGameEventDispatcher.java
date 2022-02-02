@@ -61,7 +61,7 @@ public class SimpleGameEventDispatcher implements GameEventDispatcher {
             return false;
         }
 
-        double d = optional.get().getSquaredDistance(pos, false);
+        double d = optional.get().getSquaredDistance(pos);
         int i = listener.getRange() * listener.getRange();
         return d <= i && listener.listen(world, event, entity, pos);
     }

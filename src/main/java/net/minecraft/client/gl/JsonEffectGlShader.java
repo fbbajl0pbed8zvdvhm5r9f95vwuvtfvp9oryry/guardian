@@ -324,7 +324,7 @@ public class JsonEffectGlShader implements EffectGlShader, AutoCloseable {
                 LOGGER.warn("Shader {} could not find uniform named {} in the specified shader program.", this.name, string2);
             } else {
                 this.uniformLocs.add(l);
-                glUniform.setLoc(l);
+                glUniform.setLocation(l);
                 this.uniformByName.put(string2, glUniform);
             }
         }

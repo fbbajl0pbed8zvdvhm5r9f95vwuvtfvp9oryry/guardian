@@ -2238,7 +2238,6 @@
   "commands.kill.success.single": "%s איז געווארן געטייטעט",
   "commands.list.nameAndId": "%s (%s)",
   "commands.list.players": "עס זענען %s פון מאַקסימום %s פּלייַערס אָנליין: %s",
-  "commands.locate.failed": "עס איז ניט מעגלעך צו געפֿינען דעם סטרוקטור אין די נירביי סוויווע",
   "commands.locate.success": "די נענסטע געבייד פונעם טיפ %s איז ביי %s (%s בלאקן אוועק)",
   "commands.locatebiome.invalid": "עס איז קיין ביאום מיט טיפּ \"%s\"",
   "commands.locatebiome.notFound": "קען נישט געפֿינען א ביאאם פון טיפּ \"%s\" אין א גלייַך ווייַטקייט",

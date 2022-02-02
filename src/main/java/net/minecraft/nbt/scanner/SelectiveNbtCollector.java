@@ -11,23 +11,25 @@ import net.minecraft.nbt.NbtType;
 /**
  * A selective NBT collector builds an NBT object including only the
  * prescribed queries.
+ * 
+ * @see ExclusiveNbtCollector
  */
 public class SelectiveNbtCollector extends NbtCollector {
     private int queriesLeft;
     private final Set<NbtType<?>> allPossibleTypes;
-    private final Deque<Tree> selectionStack = new ArrayDeque<>();
+    private final Deque<NbtTreeNode> selectionStack = new ArrayDeque<>();
 
-    public SelectiveNbtCollector(Query... queries) {
+    public SelectiveNbtCollector(NbtScanQuery... queries) {
         this.queriesLeft = queries.length;
         Builder<NbtType<?>> builder = ImmutableSet.builder();
-        Tree tree = Tree.method_40060();
+        NbtTreeNode nbtTreeNode = NbtTreeNode.createRoot();
 
-        for (Query query : queries) {
-            tree.add(query);
-            builder.add(query.type());
+        for (NbtScanQuery nbtScanQuery : queries) {
+            nbtTreeNode.add(nbtScanQuery);
+            builder.add(nbtScanQuery.type());
         }
 
-        this.selectionStack.push(tree);
+        this.selectionStack.push(nbtTreeNode);
         builder.add(NbtCompound.TYPE);
         this.allPossibleTypes = builder.build();
     }
@@ -39,8 +41,8 @@ public class SelectiveNbtCollector extends NbtCollector {
 
     @Override
     public NbtScanner.NestedResult visitSubNbtType(NbtType<?> type) {
-        Tree tree = this.selectionStack.element();
-        if (this.getDepth() > tree.depth()) {
+        NbtTreeNode nbtTreeNode = this.selectionStack.element();
+        if (this.getDepth() > nbtTreeNode.depth()) {
             return super.visitSubNbtType(type);
         } else if (this.queriesLeft <= 0) {
             return NbtScanner.NestedResult.HALT;
@@ -51,20 +53,20 @@ public class SelectiveNbtCollector extends NbtCollector {
 
     @Override
     public NbtScanner.NestedResult startSubNbt(NbtType<?> type, String key) {
-        Tree tree = this.selectionStack.element();
-        if (this.getDepth() > tree.depth()) {
+        NbtTreeNode nbtTreeNode = this.selectionStack.element();
+        if (this.getDepth() > nbtTreeNode.depth()) {
             return super.startSubNbt(type, key);
         }
 
-        if (tree.selectedFields().remove(key, type)) {
+        if (nbtTreeNode.selectedFields().remove(key, type)) {
             this.queriesLeft--;
             return super.startSubNbt(type, key);
         }
 
         if (type == NbtCompound.TYPE) {
-            Tree tree2 = tree.fieldsToRecurse().get(key);
-            if (tree2 != null) {
-                this.selectionStack.push(tree2);
+            NbtTreeNode nbtTreeNode2 = nbtTreeNode.fieldsToRecurse().get(key);
+            if (nbtTreeNode2 != null) {
+                this.selectionStack.push(nbtTreeNode2);
                 return super.startSubNbt(type, key);
             }
         }

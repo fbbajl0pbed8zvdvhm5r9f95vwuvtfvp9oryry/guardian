@@ -241,7 +241,7 @@ public class GeneratorOptions {
         String string4 = (String)properties.get("level-type");
         String string5 = Optional.ofNullable(string4).map(stringx -> stringx.toLowerCase(Locale.ROOT)).orElse("default");
         properties.put("level-type", string5);
-        long l = method_40024(string2).orElse(new Random().nextLong());
+        long l = parseSeed(string2).orElse(new Random().nextLong());
         Registry<DimensionType> registry = registryManager.get(Registry.DIMENSION_TYPE_KEY);
         Registry<Biome> registry2 = registryManager.get(Registry.BIOME_KEY);
         SimpleRegistry<DimensionOptions> simpleRegistry = DimensionType.createDefaultDimensionOptions(registryManager, l);
@@ -320,16 +320,16 @@ public class GeneratorOptions {
         return generatorOptions;
     }
 
-    public static OptionalLong method_40024(String string) {
-        string = string.trim();
-        if (StringUtils.isEmpty(string)) {
+    public static OptionalLong parseSeed(String seed) {
+        seed = seed.trim();
+        if (StringUtils.isEmpty(seed)) {
             return OptionalLong.empty();
         }
 
         try {
-            return OptionalLong.of(Long.parseLong(string));
+            return OptionalLong.of(Long.parseLong(seed));
         } catch (NumberFormatException numberFormatException) {
-            return OptionalLong.of(string.hashCode());
+            return OptionalLong.of(seed.hashCode());
         }
     }
 }
