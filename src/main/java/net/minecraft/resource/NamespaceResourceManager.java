@@ -18,6 +18,14 @@ import java.util.stream.Stream;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
+/**
+ * A resource manager that only loads resources for a specific namespace.
+ * This is an implementation detail for {@link LifecycledResourceManagerImpl}, based
+ * on the heuristic that most namespaces are only defined in few resource
+ * packs, making loading in those namespaces faster.
+ * 
+ * @see LifecycledResourceManagerImpl
+ */
 public class NamespaceResourceManager implements ResourceManager {
     static final Logger LOGGER = LogUtils.getLogger();
     protected final List<ResourcePack> packList = Lists.newArrayList();

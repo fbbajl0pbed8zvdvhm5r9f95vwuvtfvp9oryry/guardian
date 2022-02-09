@@ -299,7 +299,7 @@ public class FishingBobberEntity extends ProjectileEntity {
         } else if (this.fishTravelCountdown > 0) {
             this.fishTravelCountdown -= i;
             if (this.fishTravelCountdown > 0) {
-                this.fishAngle = (float)(this.fishAngle + this.random.nextGaussian() * 4.0);
+                this.fishAngle = this.fishAngle + (float)(this.random.nextGaussian() * 4.0);
                 float f = this.fishAngle * (float) (Math.PI / 180.0);
                 float g = MathHelper.sin(f);
                 float h = MathHelper.cos(f);
@@ -333,19 +333,19 @@ public class FishingBobberEntity extends ProjectileEntity {
             this.waitCountdown -= i;
             float n = 0.15F;
             if (this.waitCountdown < 20) {
-                n = (float)(n + (20 - this.waitCountdown) * 0.05);
+                n += (20 - this.waitCountdown) * 0.05F;
             } else if (this.waitCountdown < 40) {
-                n = (float)(n + (40 - this.waitCountdown) * 0.02);
+                n += (40 - this.waitCountdown) * 0.02F;
             } else if (this.waitCountdown < 60) {
-                n = (float)(n + (60 - this.waitCountdown) * 0.01);
+                n += (60 - this.waitCountdown) * 0.01F;
             }
 
             if (this.random.nextFloat() < n) {
                 float o = MathHelper.nextFloat(this.random, 0.0F, 360.0F) * (float) (Math.PI / 180.0);
                 float p = MathHelper.nextFloat(this.random, 25.0F, 60.0F);
-                double q = this.getX() + MathHelper.sin(o) * p * 0.1F;
+                double q = this.getX() + MathHelper.sin(o) * p * 0.1;
                 double r = MathHelper.floor(this.getY()) + 1.0F;
-                double s = this.getZ() + MathHelper.cos(o) * p * 0.1F;
+                double s = this.getZ() + MathHelper.cos(o) * p * 0.1;
                 BlockState blockState2 = serverWorld.getBlockState(new BlockPos(q, r - 1.0, s));
                 if (blockState2.isOf(Blocks.WATER)) {
                     serverWorld.spawnParticles(ParticleTypes.SPLASH, q, r, s, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);

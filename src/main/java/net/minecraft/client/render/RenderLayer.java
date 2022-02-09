@@ -940,7 +940,7 @@ public abstract class RenderLayer extends RenderPhase {
     public void draw(BufferBuilder buffer, int cameraX, int cameraY, int cameraZ) {
         if (buffer.isBuilding()) {
             if (this.translucent) {
-                buffer.setCameraPosition(cameraX, cameraY, cameraZ);
+                buffer.sortFrom(cameraX, cameraY, cameraZ);
             }
 
             buffer.end();

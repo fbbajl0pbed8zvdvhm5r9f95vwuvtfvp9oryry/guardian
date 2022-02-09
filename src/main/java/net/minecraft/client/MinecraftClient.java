@@ -16,9 +16,10 @@ import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.platform.GlDebugInfo;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.DataFixer;
-import com.mojang.datafixers.util.Function4;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import java.io.File;
@@ -52,6 +53,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_6904;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -137,6 +139,7 @@ import net.minecraft.client.resource.FoliageColormapResourceSupplier;
 import net.minecraft.client.resource.Format3ResourcePack;
 import net.minecraft.client.resource.Format4ResourcePack;
 import net.minecraft.client.resource.GrassColormapResourceSupplier;
+import net.minecraft.client.resource.PeriodicNotificationManager;
 import net.minecraft.client.resource.ResourceReloadLogger;
 import net.minecraft.client.resource.SplashTextResourceSupplier;
 import net.minecraft.client.resource.VideoWarningManager;
@@ -178,18 +181,14 @@ import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SkullItem;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkState;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
-import net.minecraft.resource.DataPackSettings;
 import net.minecraft.resource.FileResourcePackProvider;
-import net.minecraft.resource.ReloadableResourceManager;
 import net.minecraft.resource.ReloadableResourceManagerImpl;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourcePack;
@@ -197,7 +196,6 @@ import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.resource.ResourcePackProfile;
 import net.minecraft.resource.ResourcePackSource;
 import net.minecraft.resource.ResourceType;
-import net.minecraft.resource.ServerResourceManager;
 import net.minecraft.resource.VanillaDataPackProvider;
 import net.minecraft.resource.metadata.PackResourceMetadata;
 import net.minecraft.server.MinecraftServer;
@@ -205,7 +203,7 @@ import net.minecraft.server.QueueingWorldGenerationProgressListener;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.sound.MusicSound;
-import net.minecraft.tag.ItemTags;
+import net.minecraft.tag.TagKey;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.KeybindText;
 import net.minecraft.text.LiteralText;
@@ -232,7 +230,6 @@ import net.minecraft.util.crash.CrashMemoryReserve;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.dynamic.RegistryOps;
-import net.minecraft.util.dynamic.RegistryReadingOps;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -251,6 +248,7 @@ import net.minecraft.util.profiler.Recorder;
 import net.minecraft.util.profiler.TickTimeTracker;
 import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.util.registry.RegistryEntry;
 import net.minecraft.util.thread.ReentrantThreadExecutor;
 import net.minecraft.world.SaveProperties;
 import net.minecraft.world.World;
@@ -314,6 +312,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     public static final Identifier DEFAULT_FONT_ID = new Identifier("default");
     public static final Identifier UNICODE_FONT_ID = new Identifier("uniform");
     public static final Identifier ALT_TEXT_RENDERER_ID = new Identifier("alt");
+    private static final Identifier REGIONAL_COMPLIANCIES_ID = new Identifier("regional_compliancies.json");
     private static final CompletableFuture<Unit> COMPLETED_UNIT_FUTURE = CompletableFuture.completedFuture(Unit.INSTANCE);
     private static final Text SOCIAL_INTERACTIONS_NOT_AVAILABLE = new TranslatableText("multiplayer.socialInteractions.not_available");
     /**
@@ -359,7 +358,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final boolean isDemo;
     private final boolean multiplayerEnabled;
     private final boolean onlineChatEnabled;
-    private final ReloadableResourceManager resourceManager;
+    private final ReloadableResourceManagerImpl resourceManager;
     private final ClientBuiltinResourcePackProvider builtinPackProvider;
     private final ResourcePackManager resourcePackManager;
     private final LanguageManager languageManager;
@@ -371,6 +370,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final FontManager fontManager;
     private final SplashTextResourceSupplier splashTextLoader;
     private final VideoWarningManager videoWarningManager;
+    private final PeriodicNotificationManager regionalComplianciesManager = new PeriodicNotificationManager(
+        REGIONAL_COMPLIANCIES_ID, country -> Locale.getDefault().getISO3Country().equals(country)
+    );
     private final MinecraftSessionService sessionService;
     private final UserApiService userApiService;
     private final PlayerSkinProvider skinProvider;
@@ -607,6 +609,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.statusEffectSpriteManager);
         this.videoWarningManager = new VideoWarningManager();
         this.resourceManager.registerReloader(this.videoWarningManager);
+        this.resourceManager.registerReloader(this.regionalComplianciesManager);
         this.inGameHud = new InGameHud(this);
         this.debugRenderer = new DebugRenderer(this);
         RenderSystem.setErrorCallback(this::handleGlErrorByDisableVsync);
@@ -700,18 +703,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return ModStatus.check("vanilla", ClientBrandRetriever::getClientModName, "Client", MinecraftClient.class);
     }
 
-    private void handleResourceReloadException(Throwable exception) {
+    private void handleResourceReloadException(Throwable throwable) {
         if (this.resourcePackManager.getEnabledNames().size() > 1) {
-            Text text;
-            if (exception instanceof ReloadableResourceManagerImpl.PackAdditionFailedException) {
-                text = new LiteralText(((ReloadableResourceManagerImpl.PackAdditionFailedException)exception).getPack().getName());
-            } else {
-                text = null;
-            }
-
-            this.onResourceReloadFailure(exception, text);
+            this.onResourceReloadFailure(throwable, null);
         } else {
-            Util.throwUnchecked(exception);
+            Util.throwUnchecked(throwable);
         }
     }
 
@@ -791,7 +787,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             stack -> Stream.of(Registry.ITEM.getId(stack.getItem()))
         );
         IdentifierSearchableContainer<ItemStack> identifierSearchableContainer = new IdentifierSearchableContainer<>(
-            stack -> ItemTags.getTagGroup().getTagsFor(stack.getItem()).stream()
+            stack -> stack.streamTags().map(TagKey::id)
         );
         DefaultedList<ItemStack> defaultedList = DefaultedList.of();
 
@@ -1056,6 +1052,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     @Override
     public void close() {
         try {
+            this.regionalComplianciesManager.close();
             this.bakedModelManager.close();
             this.fontManager.close();
             this.gameRenderer.close();
@@ -1907,59 +1904,33 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.handleBlockBreaking(this.currentScreen == null && !bl3 && this.options.attackKey.isPressed() && this.mouse.isCursorLocked());
     }
 
-    public static DataPackSettings loadDataPackSettings(LevelStorage.Session storageSession) {
-        DataPackSettings dataPackSettings = storageSession.getDataPackSettings();
-        if (dataPackSettings == null) {
-            throw new IllegalStateException("Failed to load data pack config");
-        } else {
-            return dataPackSettings;
-        }
-    }
-
-    public static SaveProperties createSaveProperties(
-        LevelStorage.Session session, DynamicRegistryManager.Impl registryTracker, ResourceManager resourceManager, DataPackSettings dataPackSettings
-    ) {
-        RegistryOps<NbtElement> registryOps = RegistryOps.ofLoaded(NbtOps.INSTANCE, resourceManager, registryTracker);
-        SaveProperties saveProperties = session.readLevelProperties(registryOps, dataPackSettings);
-        if (saveProperties == null) {
-            throw new IllegalStateException("Failed to load world");
-        } else {
-            return saveProperties;
-        }
-    }
-
     public TelemetrySender createTelemetrySender() {
         return new TelemetrySender(this, this.userApiService, this.session.getXuid(), this.session.getClientId(), this.deviceSessionId);
     }
 
     public void startIntegratedServer(String worldName) {
         this.startIntegratedServer(
-            worldName,
-            DynamicRegistryManager.create(),
-            MinecraftClient::loadDataPackSettings,
-            MinecraftClient::createSaveProperties,
-            false,
-            MinecraftClient.WorldLoadAction.BACKUP
+            worldName, class_6904.class_6905::loadFromWorld, class_6904.class_6907::loadFromWorld, false, MinecraftClient.WorldLoadAction.BACKUP
         );
     }
 
-    public void createWorld(String worldName, LevelInfo levelInfo, DynamicRegistryManager.Impl registryTracker, GeneratorOptions generatorOptions) {
+    public void createWorld(String worldName, LevelInfo levelInfo, DynamicRegistryManager registryTracker, GeneratorOptions generatorOptions) {
         this.startIntegratedServer(
             worldName,
-            registryTracker,
-            session -> levelInfo.getDataPackSettings(),
-            (session, registryManager, resourceManager, dataPackSettings) -> {
-                RegistryReadingOps<JsonElement> registryReadingOps = RegistryReadingOps.of(JsonOps.INSTANCE, registryTracker);
-                RegistryOps<JsonElement> registryOps = RegistryOps.ofLoaded(JsonOps.INSTANCE, resourceManager, registryTracker);
+            session -> levelInfo::getDataPackSettings,
+            session -> (resourceManager, dataPackSettings) -> {
+                DynamicRegistryManager.Mutable mutable = DynamicRegistryManager.createAndLoad();
+                DynamicOps<JsonElement> dynamicOps = RegistryOps.of(JsonOps.INSTANCE, registryTracker);
+                DynamicOps<JsonElement> dynamicOps2 = RegistryOps.ofLoaded(JsonOps.INSTANCE, mutable, resourceManager);
                 DataResult<GeneratorOptions> dataResult = GeneratorOptions.CODEC
-                    .encodeStart(registryReadingOps, generatorOptions)
+                    .encodeStart(dynamicOps, generatorOptions)
                     .setLifecycle(Lifecycle.stable())
-                    .flatMap(json -> GeneratorOptions.CODEC.parse(registryOps, json));
+                    .flatMap(jsonElement -> GeneratorOptions.CODEC.parse(dynamicOps2, jsonElement));
                 GeneratorOptions generatorOptions2 = dataResult.resultOrPartial(
                         Util.addPrefix("Error reading worldgen settings after loading data packs: ", LOGGER::error)
                     )
                     .orElse(generatorOptions);
-                return new LevelProperties(levelInfo, generatorOptions2, dataResult.lifecycle());
+                return Pair.of(new LevelProperties(levelInfo, generatorOptions2, dataResult.lifecycle()), mutable.toImmutable());
             },
             false,
             MinecraftClient.WorldLoadAction.CREATE
@@ -1968,10 +1939,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     private void startIntegratedServer(
         String worldName,
-        DynamicRegistryManager.Impl registryTracker,
-        Function<LevelStorage.Session, DataPackSettings> dataPackSettingsGetter,
-        Function4<LevelStorage.Session, DynamicRegistryManager.Impl, ResourceManager, DataPackSettings, SaveProperties> savePropertiesGetter,
-        boolean safeMode,
+        Function<LevelStorage.Session, class_6904.class_6905> function,
+        Function<LevelStorage.Session, class_6904.class_6907> function2,
+        boolean bl,
         MinecraftClient.WorldLoadAction worldLoadAction
     ) {
         LevelStorage.Session session;
@@ -1984,18 +1954,17 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             return;
         }
 
-        MinecraftClient.IntegratedResourceManager integratedResourceManager;
+        ResourcePackManager resourcePackManager = createServerDataManager(session);
+
+        class_6904 record;
         try {
-            integratedResourceManager = this.createIntegratedResourceManager(registryTracker, dataPackSettingsGetter, savePropertiesGetter, safeMode, session);
+            record = this.method_40183(resourcePackManager, bl, function.apply(session), function2.apply(session));
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't proceed with server load", exception);
-            this.setScreen(
-                new DatapackFailureScreen(
-                    () -> this.startIntegratedServer(worldName, registryTracker, dataPackSettingsGetter, savePropertiesGetter, true, worldLoadAction)
-                )
-            );
+            this.setScreen(new DatapackFailureScreen(() -> this.startIntegratedServer(worldName, function, function2, true, worldLoadAction)));
 
             try {
+                resourcePackManager.close();
                 session.close();
             } catch (IOException iOException2) {
                 LOGGER.warn("Failed to unlock access to level {}", worldName, iOException2);
@@ -2004,16 +1973,17 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             return;
         }
 
-        SaveProperties saveProperties = integratedResourceManager.getSaveProperties();
-        boolean bl = saveProperties.getGeneratorOptions().isLegacyCustomizedType();
-        boolean bl2 = saveProperties.getLifecycle() != Lifecycle.stable();
-        if (worldLoadAction == MinecraftClient.WorldLoadAction.NONE || !bl && !bl2) {
+        SaveProperties saveProperties = record.worldData();
+        boolean bl2 = saveProperties.getGeneratorOptions().isLegacyCustomizedType();
+        boolean bl3 = saveProperties.getLifecycle() != Lifecycle.stable();
+        if (worldLoadAction == MinecraftClient.WorldLoadAction.NONE || !bl2 && !bl3) {
             this.disconnect();
             this.worldGenProgressTracker.set(null);
 
             try {
-                session.backupLevelDataFile(registryTracker, saveProperties);
-                integratedResourceManager.getServerResourceManager().loadRegistryTags();
+                DynamicRegistryManager.Immutable immutable = record.registryAccess();
+                session.backupLevelDataFile(immutable, saveProperties);
+                record.method_40428();
                 YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.networkProxy);
                 MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
                 GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
@@ -2022,18 +1992,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 SkullBlockEntity.setServices(userCache, minecraftSessionService, this);
                 UserCache.setUseRemote(false);
                 this.server = MinecraftServer.startServer(
-                    serverThread -> new IntegratedServer(
-                        serverThread,
-                        this,
-                        registryTracker,
-                        session,
-                        integratedResourceManager.getResourcePackManager(),
-                        integratedResourceManager.getServerResourceManager(),
-                        saveProperties,
-                        minecraftSessionService,
-                        gameProfileRepository,
-                        userCache,
-                        spawnChunkRadius -> {
+                    thread -> new IntegratedServer(
+                        thread, this, session, resourcePackManager, record, minecraftSessionService, gameProfileRepository, userCache, spawnChunkRadius -> {
                             WorldGenerationProgressTracker worldGenerationProgressTracker = new WorldGenerationProgressTracker(spawnChunkRadius + 0);
                             this.worldGenProgressTracker.set(worldGenerationProgressTracker);
                             return QueueingWorldGenerationProgressListener.create(worldGenerationProgressTracker, this.renderTaskQueue::add);
@@ -2063,7 +2023,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
                 try {
                     Thread.sleep(16L);
-                } catch (InterruptedException var18) {
+                } catch (InterruptedException var19) {
                 }
 
                 if (this.crashReportSupplier != null) {
@@ -2081,16 +2041,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.integratedServerConnection = clientConnection;
         } else {
             this.showExperimentalWarning(
-                worldLoadAction,
-                worldName,
-                bl,
-                () -> this.startIntegratedServer(
-                    worldName, registryTracker, dataPackSettingsGetter, savePropertiesGetter, safeMode, MinecraftClient.WorldLoadAction.NONE
-                )
+                worldLoadAction, worldName, bl2, () -> this.startIntegratedServer(worldName, function, function2, bl, MinecraftClient.WorldLoadAction.NONE)
             );
-            integratedResourceManager.close();
+            record.close();
 
             try {
+                resourcePackManager.close();
                 session.close();
             } catch (IOException iOException3) {
                 LOGGER.warn("Failed to unlock access to level {}", worldName, iOException3);
@@ -2143,40 +2099,29 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
     }
 
-    public MinecraftClient.IntegratedResourceManager createIntegratedResourceManager(
-        DynamicRegistryManager.Impl registryManager,
-        Function<LevelStorage.Session, DataPackSettings> dataPackSettingsGetter,
-        Function4<LevelStorage.Session, DynamicRegistryManager.Impl, ResourceManager, DataPackSettings, SaveProperties> savePropertiesGetter,
-        boolean safeMode,
-        LevelStorage.Session storageSession
-    ) throws InterruptedException, ExecutionException {
-        DataPackSettings dataPackSettings = dataPackSettingsGetter.apply(storageSession);
-        ResourcePackManager resourcePackManager = new ResourcePackManager(
-            ResourceType.SERVER_DATA,
-            new VanillaDataPackProvider(),
-            new FileResourcePackProvider(storageSession.getDirectory(WorldSavePath.DATAPACKS).toFile(), ResourcePackSource.PACK_SOURCE_WORLD)
-        );
+    public class_6904 method_40186(LevelStorage.Session session, boolean bl) throws ExecutionException, InterruptedException {
+        ResourcePackManager resourcePackManager = createServerDataManager(session);
+        return this.method_40183(resourcePackManager, bl, class_6904.class_6905.loadFromWorld(session), class_6904.class_6907.loadFromWorld(session));
+    }
 
+    public class_6904 method_40183(ResourcePackManager resourcePackManager, boolean bl, class_6904.class_6905 supplier, class_6904.class_6907 lvt4) throws InterruptedException, ExecutionException {
         try {
-            DataPackSettings dataPackSettings2 = MinecraftServer.loadDataPacks(resourcePackManager, dataPackSettings, safeMode);
-            CompletableFuture<ServerResourceManager> completableFuture = ServerResourceManager.reload(
-                resourcePackManager.createResourcePacks(),
-                registryManager,
-                CommandManager.RegistrationEnvironment.INTEGRATED,
-                2,
-                Util.getMainWorkerExecutor(),
-                this
-            );
+            class_6904.class_6906 record = new class_6904.class_6906(resourcePackManager, CommandManager.RegistrationEnvironment.INTEGRATED, 2, bl);
+            CompletableFuture<class_6904> completableFuture = class_6904.method_40431(record, supplier, lvt4, Util.getMainWorkerExecutor(), this);
             this.runTasks(completableFuture::isDone);
-            ServerResourceManager serverResourceManager = completableFuture.get();
-            SaveProperties saveProperties = savePropertiesGetter.apply(
-                storageSession, registryManager, serverResourceManager.getResourceManager(), dataPackSettings2
-            );
-            return new MinecraftClient.IntegratedResourceManager(resourcePackManager, serverResourceManager, saveProperties);
+            return completableFuture.get();
         } catch (InterruptedException | ExecutionException exception) {
             resourcePackManager.close();
             throw exception;
         }
+    }
+
+    private static ResourcePackManager createServerDataManager(LevelStorage.Session session) {
+        return new ResourcePackManager(
+            ResourceType.SERVER_DATA,
+            new VanillaDataPackProvider(),
+            new FileResourcePackProvider(session.getDirectory(WorldSavePath.DATAPACKS).toFile(), ResourcePackSource.PACK_SOURCE_WORLD)
+        );
     }
 
     public void joinWorld(ClientWorld world) {
@@ -2576,14 +2521,15 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             if (this.player.world.getRegistryKey() == World.END) {
                 return this.inGameHud.getBossBarHud().shouldPlayDragonMusic() ? MusicType.DRAGON : MusicType.END;
             } else {
-                Biome.Category category = this.player.world.getBiome(this.player.getBlockPos()).getCategory();
+                RegistryEntry<Biome> registryEntry = this.player.world.getBiome(this.player.getBlockPos());
+                Biome.Category category = Biome.getCategory(registryEntry);
                 if (!this.musicTracker.isPlayingType(MusicType.UNDERWATER)
                     && (!this.player.isSubmergedInWater() || category != Biome.Category.OCEAN && category != Biome.Category.RIVER)) {
                     return this.player.world.getRegistryKey() != World.NETHER
                             && this.player.getAbilities().creativeMode
                             && this.player.getAbilities().allowFlying
                         ? MusicType.CREATIVE
-                        : this.world.getBiomeAccess().getBiomeForNoiseGen(this.player.getBlockPos()).getMusic().orElse(MusicType.GAME);
+                        : registryEntry.value().getMusic().orElse(MusicType.GAME);
                 } else {
                     return MusicType.UNDERWATER;
                 }
@@ -2982,37 +2928,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         public abstract boolean allowsChat(boolean singlePlayer);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static final class IntegratedResourceManager implements AutoCloseable {
-        private final ResourcePackManager resourcePackManager;
-        private final ServerResourceManager serverResourceManager;
-        private final SaveProperties saveProperties;
-
-        IntegratedResourceManager(ResourcePackManager resourcePackManager, ServerResourceManager serverResourceManager, SaveProperties saveProperties) {
-            this.resourcePackManager = resourcePackManager;
-            this.serverResourceManager = serverResourceManager;
-            this.saveProperties = saveProperties;
-        }
-
-        public ResourcePackManager getResourcePackManager() {
-            return this.resourcePackManager;
-        }
-
-        public ServerResourceManager getServerResourceManager() {
-            return this.serverResourceManager;
-        }
-
-        public SaveProperties getSaveProperties() {
-            return this.saveProperties;
-        }
-
-        @Override
-        public void close() {
-            this.resourcePackManager.close();
-            this.serverResourceManager.close();
-        }
     }
 
     @Environment(EnvType.CLIENT)

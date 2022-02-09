@@ -221,14 +221,26 @@ public class TitleScreen extends Screen {
 
     private void initWidgetsDemo(int y, int spacingY) {
         boolean bl = this.canReadDemoWorldData();
-        this.addDrawableChild(new ButtonWidget(this.width / 2 - 100, y, 200, 20, new TranslatableText("menu.playdemo"), button -> {
-            if (bl) {
-                this.client.startIntegratedServer("Demo_World");
-            } else {
-                DynamicRegistryManager.Impl impl = DynamicRegistryManager.create();
-                this.client.createWorld("Demo_World", MinecraftServer.DEMO_LEVEL_INFO, impl, GeneratorOptions.createDemo(impl));
-            }
-        }));
+        this.addDrawableChild(
+            new ButtonWidget(
+                this.width / 2 - 100,
+                y,
+                200,
+                20,
+                new TranslatableText("menu.playdemo"),
+                button -> {
+                    if (bl) {
+                        this.client.startIntegratedServer("Demo_World");
+                    } else {
+                        DynamicRegistryManager dynamicRegistryManager = DynamicRegistryManager.BUILTIN.get();
+                        this.client
+                            .createWorld(
+                                "Demo_World", MinecraftServer.DEMO_LEVEL_INFO, dynamicRegistryManager, GeneratorOptions.createDemo(dynamicRegistryManager)
+                            );
+                    }
+                }
+            )
+        );
         this.buttonResetDemo = this.addDrawableChild(
             new ButtonWidget(
                 this.width / 2 - 100,

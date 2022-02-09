@@ -406,9 +406,9 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
                 this.neck.pivotY = i;
                 this.neck.pivotZ = j;
                 this.neck.pivotX = h;
-                i = (float)(i + Math.sin(this.neck.pitch) * 10.0);
-                j = (float)(j - Math.cos(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
-                h = (float)(h - Math.sin(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
+                i += MathHelper.sin(this.neck.pitch) * 10.0F;
+                j -= MathHelper.cos(this.neck.yaw) * MathHelper.cos(this.neck.pitch) * 10.0F;
+                h -= MathHelper.sin(this.neck.yaw) * MathHelper.cos(this.neck.pitch) * 10.0F;
                 this.neck.render(matrices, vertices, light, overlay, 1.0F, 1.0F, 1.0F, alpha);
             }
 
@@ -466,7 +466,7 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
                 alpha
             );
             matrices.pop();
-            float r = -((float)Math.sin(f * (float) (Math.PI * 2))) * 0.0F;
+            float r = -MathHelper.sin(f * (float) (Math.PI * 2)) * 0.0F;
             n = f * (float) (Math.PI * 2);
             i = 10.0F;
             j = 60.0F;
@@ -475,16 +475,16 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity>
 
             for (int s = 0; s < 12; s++) {
                 fs = this.dragon.getSegmentProperties(12 + s, this.tickDelta);
-                r = (float)(r + Math.sin(s * 0.45F + n) * 0.05F);
+                r += MathHelper.sin(s * 0.45F + n) * 0.05F;
                 this.neck.yaw = (MathHelper.fwrapDegrees(fs[0] - ds[0]) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
                 this.neck.pitch = r + (float)(fs[1] - ds[1]) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
                 this.neck.roll = MathHelper.fwrapDegrees(fs[0] - m) * (float) (Math.PI / 180.0) * 1.5F;
                 this.neck.pivotY = i;
                 this.neck.pivotZ = j;
                 this.neck.pivotX = h;
-                i = (float)(i + Math.sin(this.neck.pitch) * 10.0);
-                j = (float)(j - Math.cos(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
-                h = (float)(h - Math.sin(this.neck.yaw) * Math.cos(this.neck.pitch) * 10.0);
+                i += MathHelper.sin(this.neck.pitch) * 10.0F;
+                j -= MathHelper.cos(this.neck.yaw) * MathHelper.cos(this.neck.pitch) * 10.0F;
+                h -= MathHelper.sin(this.neck.yaw) * MathHelper.cos(this.neck.pitch) * 10.0F;
                 this.neck.render(matrices, vertices, light, overlay, 1.0F, 1.0F, 1.0F, alpha);
             }
 

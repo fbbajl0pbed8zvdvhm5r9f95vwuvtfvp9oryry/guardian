@@ -57,7 +57,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
         }
 
         if (this.headTrackingIncrements > 0) {
-            this.headYaw = (float)(this.headYaw + MathHelper.wrapDegrees(this.serverHeadYaw - this.headYaw) / this.headTrackingIncrements);
+            this.headYaw = this.headYaw + (float)(MathHelper.wrapDegrees(this.serverHeadYaw - this.headYaw) / this.headTrackingIncrements);
             this.headTrackingIncrements--;
         }
 

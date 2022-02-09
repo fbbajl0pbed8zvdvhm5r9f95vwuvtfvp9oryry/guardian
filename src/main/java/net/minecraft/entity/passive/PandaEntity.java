@@ -1073,25 +1073,19 @@ public class PandaEntity extends AnimalEntity {
             if ((this.panda.isBaby() || this.panda.isPlayful()) && this.panda.onGround) {
                 if (!this.panda.isIdle()) {
                     return false;
-                }
-
-                float f = this.panda.getYaw() * (float) (Math.PI / 180.0);
-                int i = 0;
-                int j = 0;
-                float g = -MathHelper.sin(f);
-                float h = MathHelper.cos(f);
-                if (Math.abs(g) > 0.5) {
-                    i = (int)(i + g / Math.abs(g));
-                }
-
-                if (Math.abs(h) > 0.5) {
-                    j = (int)(j + h / Math.abs(h));
-                }
-
-                if (this.panda.world.getBlockState(this.panda.getBlockPos().add(i, -1, j)).isAir()) {
-                    return true;
                 } else {
-                    return this.panda.isPlayful() && this.panda.random.nextInt(toGoalTicks(60)) == 1 ? true : this.panda.random.nextInt(toGoalTicks(500)) == 1;
+                    float f = this.panda.getYaw() * (float) (Math.PI / 180.0);
+                    float g = -MathHelper.sin(f);
+                    float h = MathHelper.cos(f);
+                    int i = Math.abs(g) > 0.5 ? MathHelper.sign(g) : 0;
+                    int j = Math.abs(h) > 0.5 ? MathHelper.sign(h) : 0;
+                    if (this.panda.world.getBlockState(this.panda.getBlockPos().add(i, -1, j)).isAir()) {
+                        return true;
+                    } else {
+                        return this.panda.isPlayful() && this.panda.random.nextInt(toGoalTicks(60)) == 1
+                            ? true
+                            : this.panda.random.nextInt(toGoalTicks(500)) == 1;
+                    }
                 }
             } else {
                 return false;

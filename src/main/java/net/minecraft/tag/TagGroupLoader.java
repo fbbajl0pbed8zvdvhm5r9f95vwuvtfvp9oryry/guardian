@@ -108,7 +108,7 @@ public class TagGroupLoader<T> {
         }
     }
 
-    public TagGroup<T> buildGroup(Map<Identifier, Tag.Builder> tags) {
+    public Map<Identifier, Tag<T>> buildGroup(Map<Identifier, Tag.Builder> tags) {
         Map<Identifier, Tag<T>> map = Maps.newHashMap();
         Function<Identifier, Tag<T>> function = map::get;
         Function<Identifier, T> function2 = id -> this.registryGetter.apply(id).orElse(null);
@@ -134,10 +134,10 @@ public class TagGroupLoader<T> {
                         .ifRight(tag -> map.put(identifierx, (Tag<T>)tag))
                 )
             );
-        return TagGroup.create(map);
+        return map;
     }
 
-    public TagGroup<T> load(ResourceManager manager) {
+    public Map<Identifier, Tag<T>> load(ResourceManager manager) {
         return this.buildGroup(this.loadTags(manager));
     }
 }

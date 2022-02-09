@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_6904;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ScreenTexts;
@@ -16,7 +17,6 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.registry.RegistryKey;
 import net.minecraft.world.SaveProperties;
 import net.minecraft.world.World;
@@ -44,13 +44,9 @@ public class OptimizeWorldScreen extends Screen {
     public static OptimizeWorldScreen create(
         MinecraftClient client, BooleanConsumer callback, DataFixer dataFixer, LevelStorage.Session storageSession, boolean eraseCache
     ) {
-        DynamicRegistryManager.Impl impl = DynamicRegistryManager.create();
-
-        try (MinecraftClient.IntegratedResourceManager integratedResourceManager = client.createIntegratedResourceManager(
-                impl, MinecraftClient::loadDataPackSettings, MinecraftClient::createSaveProperties, false, storageSession
-            )) {
-            SaveProperties saveProperties = integratedResourceManager.getSaveProperties();
-            storageSession.backupLevelDataFile(impl, saveProperties);
+        try (class_6904 record = client.method_40186(storageSession, false)) {
+            SaveProperties saveProperties = record.worldData();
+            storageSession.backupLevelDataFile(record.registryAccess(), saveProperties);
             return new OptimizeWorldScreen(callback, dataFixer, storageSession, saveProperties.getLevelInfo(), eraseCache, saveProperties.getGeneratorOptions());
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);

@@ -4,7 +4,9 @@ import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import java.awt.GraphicsEnvironment;
 import java.io.File;
@@ -12,13 +14,13 @@ import java.net.Proxy;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_6904;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
@@ -28,7 +30,6 @@ import net.minecraft.resource.FileResourcePackProvider;
 import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.resource.ResourcePackSource;
 import net.minecraft.resource.ResourceType;
-import net.minecraft.resource.ServerResourceManager;
 import net.minecraft.resource.VanillaDataPackProvider;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.dedicated.EulaReader;
@@ -94,7 +95,6 @@ public class Main {
             Bootstrap.initialize();
             Bootstrap.logMissing();
             Util.startTimerHack();
-            DynamicRegistryManager.Impl impl = DynamicRegistryManager.create();
             Path path = Paths.get("server.properties");
             ServerPropertiesLoader serverPropertiesLoader = new ServerPropertiesLoader(path);
             serverPropertiesLoader.store();
@@ -131,7 +131,6 @@ public class Main {
                 }
             }
 
-            DataPackSettings dataPackSettings = session.getDataPackSettings();
             boolean bl = optionSet.has(optionSpec7);
             if (bl) {
                 LOGGER.warn("Safe mode active, only vanilla datapack will be loaded");
@@ -142,21 +141,57 @@ public class Main {
                 new VanillaDataPackProvider(),
                 new FileResourcePackProvider(session.getDirectory(WorldSavePath.DATAPACKS).toFile(), ResourcePackSource.PACK_SOURCE_WORLD)
             );
-            DataPackSettings dataPackSettings2 = MinecraftServer.loadDataPacks(
-                resourcePackManager, dataPackSettings == null ? DataPackSettings.SAFE_MODE : dataPackSettings, bl
-            );
-            CompletableFuture<ServerResourceManager> completableFuture = ServerResourceManager.reload(
-                resourcePackManager.createResourcePacks(),
-                impl,
-                CommandManager.RegistrationEnvironment.DEDICATED,
-                serverPropertiesLoader.getPropertiesHandler().functionPermissionLevel,
-                Util.getMainWorkerExecutor(),
-                Runnable::run
-            );
 
-            ServerResourceManager serverResourceManager;
+            class_6904 record2;
             try {
-                serverResourceManager = completableFuture.get();
+                class_6904.class_6906 record = new class_6904.class_6906(
+                    resourcePackManager,
+                    CommandManager.RegistrationEnvironment.DEDICATED,
+                    serverPropertiesLoader.getPropertiesHandler().functionPermissionLevel,
+                    bl
+                );
+                record2 = class_6904.method_40431(
+                        record,
+                        () -> {
+                            DataPackSettings dataPackSettings = session.getDataPackSettings();
+                            return dataPackSettings == null ? DataPackSettings.SAFE_MODE : dataPackSettings;
+                        },
+                        (resourceManager, dataPackSettings) -> {
+                            DynamicRegistryManager.Mutable mutable = DynamicRegistryManager.createAndLoad();
+                            DynamicOps<NbtElement> dynamicOps = RegistryOps.ofLoaded(NbtOps.INSTANCE, mutable, resourceManager);
+                            SaveProperties savePropertiesx = session.readLevelProperties(dynamicOps, dataPackSettings);
+                            if (savePropertiesx != null) {
+                                return Pair.of(savePropertiesx, mutable.toImmutable());
+                            }
+
+                            LevelInfo levelInfo;
+                            GeneratorOptions generatorOptions;
+                            if (optionSet.has(optionSpec3)) {
+                                levelInfo = MinecraftServer.DEMO_LEVEL_INFO;
+                                generatorOptions = GeneratorOptions.createDemo(mutable);
+                            } else {
+                                ServerPropertiesHandler serverPropertiesHandler = serverPropertiesLoader.getPropertiesHandler();
+                                levelInfo = new LevelInfo(
+                                    serverPropertiesHandler.levelName,
+                                    serverPropertiesHandler.gameMode,
+                                    serverPropertiesHandler.hardcore,
+                                    serverPropertiesHandler.difficulty,
+                                    false,
+                                    new GameRules(),
+                                    dataPackSettings
+                                );
+                                generatorOptions = optionSet.has(optionSpec4)
+                                    ? serverPropertiesHandler.getGeneratorOptions(mutable).withBonusChest()
+                                    : serverPropertiesHandler.getGeneratorOptions(mutable);
+                            }
+
+                            LevelProperties levelProperties = new LevelProperties(levelInfo, generatorOptions, Lifecycle.stable());
+                            return Pair.of(levelProperties, mutable.toImmutable());
+                        },
+                        Util.getMainWorkerExecutor(),
+                        Runnable::run
+                    )
+                    .get();
             } catch (Exception exception) {
                 LOGGER.warn(
                     "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
@@ -166,50 +201,22 @@ public class Main {
                 return;
             }
 
-            serverResourceManager.loadRegistryTags();
-            RegistryOps<NbtElement> registryOps = RegistryOps.ofLoaded(NbtOps.INSTANCE, serverResourceManager.getResourceManager(), impl);
-            serverPropertiesLoader.getPropertiesHandler().getGeneratorOptions(impl);
-            SaveProperties saveProperties = session.readLevelProperties(registryOps, dataPackSettings2);
-            if (saveProperties == null) {
-                LevelInfo levelInfo;
-                GeneratorOptions generatorOptions;
-                if (optionSet.has(optionSpec3)) {
-                    levelInfo = MinecraftServer.DEMO_LEVEL_INFO;
-                    generatorOptions = GeneratorOptions.createDemo(impl);
-                } else {
-                    ServerPropertiesHandler serverPropertiesHandler = serverPropertiesLoader.getPropertiesHandler();
-                    levelInfo = new LevelInfo(
-                        serverPropertiesHandler.levelName,
-                        serverPropertiesHandler.gameMode,
-                        serverPropertiesHandler.hardcore,
-                        serverPropertiesHandler.difficulty,
-                        false,
-                        new GameRules(),
-                        dataPackSettings2
-                    );
-                    generatorOptions = optionSet.has(optionSpec4)
-                        ? serverPropertiesHandler.getGeneratorOptions(impl).withBonusChest()
-                        : serverPropertiesHandler.getGeneratorOptions(impl);
-                }
-
-                saveProperties = new LevelProperties(levelInfo, generatorOptions, Lifecycle.stable());
-            }
-
+            record2.method_40428();
+            DynamicRegistryManager.Immutable immutable = record2.registryAccess();
+            serverPropertiesLoader.getPropertiesHandler().getGeneratorOptions(immutable);
+            SaveProperties saveProperties = record2.worldData();
             if (optionSet.has(optionSpec5)) {
                 forceUpgradeWorld(session, Schemas.getFixer(), optionSet.has(optionSpec6), () -> true, saveProperties.getGeneratorOptions());
             }
 
-            session.backupLevelDataFile(impl, saveProperties);
-            SaveProperties saveProperties2 = saveProperties;
+            session.backupLevelDataFile(immutable, saveProperties);
             final MinecraftDedicatedServer minecraftDedicatedServer = MinecraftServer.startServer(
-                serverThread -> {
+                threadx -> {
                     MinecraftDedicatedServer minecraftDedicatedServerx = new MinecraftDedicatedServer(
-                        serverThread,
-                        impl,
+                        threadx,
                         session,
                         resourcePackManager,
-                        serverResourceManager,
-                        saveProperties2,
+                        record2,
                         serverPropertiesLoader,
                         Schemas.getFixer(),
                         minecraftSessionService,

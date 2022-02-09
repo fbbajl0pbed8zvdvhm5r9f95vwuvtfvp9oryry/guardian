@@ -72,7 +72,7 @@ public class FeatureDebugLogger {
                                     + String.format("%10f ", (double)count.intValue() / integer.intValue())
                                     + featureData.topFeature().flatMap(registry::getKey).<Identifier>map(RegistryKey::getValue)
                                     + " "
-                                    + featureData.feature().getFeature()
+                                    + featureData.feature().feature()
                                     + " "
                                     + featureData.feature()
                             )

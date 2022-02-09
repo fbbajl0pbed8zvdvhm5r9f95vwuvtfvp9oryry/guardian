@@ -80,12 +80,12 @@ public class SculkSensorListener implements GameEventListener {
             return false;
         }
 
-        if (!GameEventTags.VIBRATIONS.contains(event)) {
+        if (!event.isIn(GameEventTags.VIBRATIONS)) {
             return false;
         }
 
         if (entity != null) {
-            if (GameEventTags.IGNORE_VIBRATIONS_SNEAKING.contains(event) && entity.bypassesSteppingEffects()) {
+            if (event.isIn(GameEventTags.IGNORE_VIBRATIONS_SNEAKING) && entity.bypassesSteppingEffects()) {
                 return false;
             }
 

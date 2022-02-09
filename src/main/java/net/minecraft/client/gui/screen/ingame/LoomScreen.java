@@ -236,9 +236,9 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
         if (this.canApplyDyePattern) {
             int i = PATTERN_BUTTON_ROW_COUNT - 4;
-            this.scrollPosition = (float)(this.scrollPosition - amount / i);
-            this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
-            this.firstPatternButtonId = 1 + (int)(this.scrollPosition * i + 0.5) * 4;
+            float f = (float)amount / i;
+            this.scrollPosition = MathHelper.clamp(this.scrollPosition - f, 0.0F, 1.0F);
+            this.firstPatternButtonId = 1 + (int)(this.scrollPosition * i + 0.5F) * 4;
         }
 
         return true;

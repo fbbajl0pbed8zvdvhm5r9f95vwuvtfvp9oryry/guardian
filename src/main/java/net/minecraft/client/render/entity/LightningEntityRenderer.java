@@ -69,12 +69,12 @@ public class LightningEntityRenderer extends EntityRenderer<LightningEntity> {
                     float x = 0.5F;
                     float y = 0.1F + l * 0.2F;
                     if (m == 0) {
-                        y = (float)(y * (r * 0.1 + 1.0));
+                        y *= r * 0.1F + 1.0F;
                     }
 
                     float z = 0.1F + l * 0.2F;
                     if (m == 0) {
-                        z *= (r - 1) * 0.1F + 1.0F;
+                        z *= (r - 1.0F) * 0.1F + 1.0F;
                     }
 
                     drawBranch(matrix4f, vertexConsumer, p, q, r, s, t, 0.45F, 0.45F, 0.5F, y, z, false, false, true, false);

@@ -87,7 +87,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     private final EnderDragonFight fight;
     private final PhaseManager phaseManager;
     private int ticksUntilNextGrowl = 100;
-    private int damageDuringSitting;
+    private float damageDuringSitting;
     /**
      * The first 12 path nodes are used for end crystals; the others are not tied to them.
      */
@@ -277,11 +277,11 @@ public class EnderDragonEntity extends MobEntity implements Monster {
                             .normalize();
                         float s = Math.max(((float)vec3d4.dotProduct(vec3d3) + 0.5F) / 1.5F, 0.0F);
                         if (Math.abs(m) > 1.0E-5F || Math.abs(o) > 1.0E-5F) {
-                            double t = MathHelper.clamp(
-                                MathHelper.wrapDegrees(180.0 - MathHelper.atan2(m, o) * 180.0F / (float)Math.PI - this.getYaw()), -50.0, 50.0
+                            float t = MathHelper.clamp(
+                                MathHelper.wrapDegrees(180.0F - (float)MathHelper.atan2(m, o) * (180.0F / (float)Math.PI) - this.getYaw()), -50.0F, 50.0F
                             );
                             this.yawAcceleration *= 0.8F;
-                            this.yawAcceleration = (float)(this.yawAcceleration + t * phase.getYawAcceleration());
+                            this.yawAcceleration = this.yawAcceleration + t * phase.getYawAcceleration();
                             this.setYaw(this.getYaw() + this.yawAcceleration * 0.1F);
                         }
 
@@ -527,9 +527,9 @@ public class EnderDragonEntity extends MobEntity implements Monster {
             }
 
             if (this.phaseManager.getCurrent().isSittingOrHovering()) {
-                this.damageDuringSitting = (int)(this.damageDuringSitting + (f - this.getHealth()));
+                this.damageDuringSitting = this.damageDuringSitting + f - this.getHealth();
                 if (this.damageDuringSitting > 0.25F * this.getMaxHealth()) {
-                    this.damageDuringSitting = 0;
+                    this.damageDuringSitting = 0.0F;
                     this.phaseManager.setPhase(PhaseType.TAKEOFF);
                 }
             }

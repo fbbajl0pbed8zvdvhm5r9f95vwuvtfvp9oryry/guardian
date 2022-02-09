@@ -8,6 +8,7 @@ import net.minecraft.entity.mob.PatrolEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.registry.RegistryEntry;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.SpawnHelper;
@@ -70,8 +71,8 @@ public class PatrolSpawner implements Spawner {
             return 0;
         }
 
-        Biome biome = world.getBiome(mutable);
-        Biome.Category category = biome.getCategory();
+        RegistryEntry<Biome> registryEntry = world.getBiome(mutable);
+        Biome.Category category = Biome.getCategory(registryEntry);
         if (category == Biome.Category.MUSHROOM) {
             return 0;
         }

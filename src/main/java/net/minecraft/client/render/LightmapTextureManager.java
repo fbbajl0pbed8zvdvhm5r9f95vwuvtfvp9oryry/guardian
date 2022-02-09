@@ -65,8 +65,8 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     public void tick() {
-        this.flickerIntensity = (float)(this.flickerIntensity + (Math.random() - Math.random()) * Math.random() * Math.random() * 0.1);
-        this.flickerIntensity = (float)(this.flickerIntensity * 0.9);
+        this.flickerIntensity = this.flickerIntensity + (float)((Math.random() - Math.random()) * Math.random() * Math.random() * 0.1);
+        this.flickerIntensity *= 0.9F;
         this.dirty = true;
     }
 

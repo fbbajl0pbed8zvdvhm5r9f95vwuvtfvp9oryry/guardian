@@ -3651,7 +3651,7 @@
   "item.modifiers.legs": "Аяҡта:",
   "item.modifiers.mainhand": "Төп ҡулда:",
   "item.modifiers.offhand": "Икенсе ҡулда:",
-  "item.nbt_tags": "NBT: %s тег(тар)",
+  "item.nbt_tags": "NBT: %s тег",
   "item.unbreakable": "Емерһеҙ",
   "itemGroup.brewing": "Эсемлектәр",
   "itemGroup.buildingBlocks": "Төҙөү ҡорамалары",

@@ -14,6 +14,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3f;
+import net.minecraft.util.registry.RegistryEntry;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 
@@ -33,7 +34,7 @@ public class BackgroundRenderer {
         Entity entity = camera.getFocusedEntity();
         if (cameraSubmersionType == CameraSubmersionType.WATER) {
             long l = Util.getMeasuringTimeMs();
-            int j = world.getBiome(new BlockPos(camera.getPos())).getWaterFogColor();
+            int j = world.getBiome(new BlockPos(camera.getPos())).value().getWaterFogColor();
             if (lastWaterFogColorUpdateTime < 0L) {
                 waterFogColor = j;
                 nextWaterFogColor = j;
@@ -80,7 +81,8 @@ public class BackgroundRenderer {
             BiomeAccess biomeAccess = world.getBiomeAccess();
             Vec3d vec3d2 = camera.getPos().subtract(2.0, 2.0, 2.0).multiply(0.25);
             Vec3d vec3d3 = CubicSampler.sampleColor(
-                vec3d2, (ix, j, k) -> world.getDimensionEffects().adjustFogColor(Vec3d.unpackRgb(biomeAccess.getBiomeForNoiseGen(ix, j, k).getFogColor()), x)
+                vec3d2,
+                (ix, j, k) -> world.getDimensionEffects().adjustFogColor(Vec3d.unpackRgb(biomeAccess.getBiomeForNoiseGen(ix, j, k).value().getFogColor()), x)
             );
             red = (float)vec3d3.getX();
             green = (float)vec3d3.getY();
@@ -127,25 +129,25 @@ public class BackgroundRenderer {
             lastWaterFogColorUpdateTime = -1L;
         }
 
-        double d = (camera.getPos().y - world.getBottomY()) * world.getLevelProperties().getHorizonShadingRatio();
+        float fb = ((float)camera.getPos().y - world.getBottomY()) * world.getLevelProperties().getHorizonShadingRatio();
         if (camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).hasStatusEffect(StatusEffects.BLINDNESS)) {
-            int fb = ((LivingEntity)camera.getFocusedEntity()).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
-            if (fb < 20) {
-                d = 1.0F - fb / 20.0F;
+            int gb = ((LivingEntity)camera.getFocusedEntity()).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
+            if (gb < 20) {
+                fb = 1.0F - gb / 20.0F;
             } else {
-                d = 0.0;
+                fb = 0.0F;
             }
         }
 
-        if (d < 1.0 && cameraSubmersionType != CameraSubmersionType.LAVA && cameraSubmersionType != CameraSubmersionType.POWDER_SNOW) {
-            if (d < 0.0) {
-                d = 0.0;
+        if (fb < 1.0F && cameraSubmersionType != CameraSubmersionType.LAVA && cameraSubmersionType != CameraSubmersionType.POWDER_SNOW) {
+            if (fb < 0.0F) {
+                fb = 0.0F;
             }
 
-            d *= d;
-            red = (float)(red * d);
-            green = (float)(green * d);
-            blue = (float)(blue * d);
+            fb *= fb;
+            red *= fb;
+            green *= fb;
+            blue *= fb;
         }
 
         if (f > 0.0F) {
@@ -154,24 +156,24 @@ public class BackgroundRenderer {
             blue = blue * (1.0F - f) + blue * 0.6F * f;
         }
 
-        float gb;
+        float hb;
         if (cameraSubmersionType == CameraSubmersionType.WATER) {
             if (entity instanceof ClientPlayerEntity) {
-                gb = ((ClientPlayerEntity)entity).getUnderwaterVisibility();
+                hb = ((ClientPlayerEntity)entity).getUnderwaterVisibility();
             } else {
-                gb = 1.0F;
+                hb = 1.0F;
             }
         } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-            gb = GameRenderer.getNightVisionStrength((LivingEntity)entity, tickDelta);
+            hb = GameRenderer.getNightVisionStrength((LivingEntity)entity, tickDelta);
         } else {
-            gb = 0.0F;
+            hb = 0.0F;
         }
 
         if (red != 0.0F && green != 0.0F && blue != 0.0F) {
-            float kb = Math.min(1.0F / red, Math.min(1.0F / green, 1.0F / blue));
-            red = red * (1.0F - gb) + red * kb * gb;
-            green = green * (1.0F - gb) + green * kb * gb;
-            blue = blue * (1.0F - gb) + blue * kb * gb;
+            float lb = Math.min(1.0F / red, Math.min(1.0F / green, 1.0F / blue));
+            red = red * (1.0F - hb) + red * lb * hb;
+            green = green * (1.0F - hb) + green * lb * hb;
+            blue = blue * (1.0F - hb) + blue * lb * hb;
         }
 
         RenderSystem.clearColor(red, green, blue, 0.0F);
@@ -221,8 +223,8 @@ public class BackgroundRenderer {
             g = 96.0F;
             if (entity instanceof ClientPlayerEntity clientPlayerEntity) {
                 g *= Math.max(0.25F, clientPlayerEntity.getUnderwaterVisibility());
-                Biome biome = clientPlayerEntity.world.getBiome(clientPlayerEntity.getBlockPos());
-                if (biome.getCategory() == Biome.Category.SWAMP) {
+                RegistryEntry<Biome> registryEntry = clientPlayerEntity.world.getBiome(clientPlayerEntity.getBlockPos());
+                if (Biome.getCategory(registryEntry) == Biome.Category.SWAMP) {
                     g *= 0.85F;
                 }
             }

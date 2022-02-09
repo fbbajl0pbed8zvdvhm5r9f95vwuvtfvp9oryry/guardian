@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_6904;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.BackupPromptScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -31,9 +32,8 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Util;
 import net.minecraft.util.WorldSavePath;
-import net.minecraft.util.dynamic.RegistryReadingOps;
+import net.minecraft.util.dynamic.RegistryOps;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.level.storage.LevelStorage;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -124,16 +124,10 @@ public class EditWorldScreen extends Screen {
                 20,
                 new TranslatableText("selectWorld.edit.export_worldgen_settings"),
                 button -> {
-                    DynamicRegistryManager.Impl impl = DynamicRegistryManager.create();
-
                     DataResult<String> dataResult2;
-                    try (MinecraftClient.IntegratedResourceManager integratedResourceManager = this.client
-                            .createIntegratedResourceManager(
-                                impl, MinecraftClient::loadDataPackSettings, MinecraftClient::createSaveProperties, false, this.storageSession
-                            )) {
-                        DynamicOps<JsonElement> dynamicOps = RegistryReadingOps.of(JsonOps.INSTANCE, impl);
-                        DataResult<JsonElement> dataResult = GeneratorOptions.CODEC
-                            .encodeStart(dynamicOps, integratedResourceManager.getSaveProperties().getGeneratorOptions());
+                    try (class_6904 record = this.client.method_40186(this.storageSession, false)) {
+                        DynamicOps<JsonElement> dynamicOps = RegistryOps.of(JsonOps.INSTANCE, record.registryAccess());
+                        DataResult<JsonElement> dataResult = GeneratorOptions.CODEC.encodeStart(dynamicOps, record.worldData().getGeneratorOptions());
                         dataResult2 = dataResult.flatMap(json -> {
                             Path path = this.storageSession.getDirectory(WorldSavePath.ROOT).resolve("worldgen_settings_export.json");
 

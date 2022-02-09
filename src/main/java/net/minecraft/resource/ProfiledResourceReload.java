@@ -46,7 +46,7 @@ public class ProfiledResourceReload extends SimpleResourceReload<ProfiledResourc
                     })
                 );
                 return completableFuture.thenApplyAsync(
-                    void_ -> {
+                    dummy -> {
                         LOGGER.debug("Finished reloading " + reloader.getName());
                         return new ProfiledResourceReload.Summary(
                             reloader.getName(), profilerSystem.getResult(), profilerSystem2.getResult(), atomicLong, atomicLong2

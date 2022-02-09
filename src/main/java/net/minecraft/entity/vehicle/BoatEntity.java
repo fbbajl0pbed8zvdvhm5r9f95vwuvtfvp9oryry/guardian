@@ -61,7 +61,7 @@ public class BoatEntity extends Entity {
     public static final int field_30697 = 0;
     public static final int field_30698 = 1;
     private static final int field_30695 = 60;
-    private static final double field_30696 = (float) (Math.PI / 8);
+    private static final float field_30696 = (float) (Math.PI / 8);
     public static final double field_30699 = (float) (Math.PI / 4);
     public static final int field_30700 = 60;
     private final float[] paddlePhases = new float[2];
@@ -324,7 +324,7 @@ public class BoatEntity extends Entity {
                     }
                 }
 
-                this.paddlePhases[i] = (float)(this.paddlePhases[i] + (float) (Math.PI / 8));
+                this.paddlePhases[i] = this.paddlePhases[i] + (float) (Math.PI / 8);
             } else {
                 this.paddlePhases[i] = 0.0F;
             }
@@ -432,7 +432,7 @@ public class BoatEntity extends Entity {
 
     public float interpolatePaddlePhase(int paddle, float tickDelta) {
         return this.isPaddleMoving(paddle)
-            ? (float)MathHelper.clampedLerp(this.paddlePhases[paddle] - (float) (Math.PI / 8), this.paddlePhases[paddle], tickDelta)
+            ? MathHelper.clampedLerp(this.paddlePhases[paddle] - (float) (Math.PI / 8), this.paddlePhases[paddle], tickDelta)
             : 0.0F;
     }
 
@@ -677,7 +677,7 @@ public class BoatEntity extends Entity {
                 }
 
                 if (passenger instanceof AnimalEntity) {
-                    f = (float)(f + 0.2);
+                    f += 0.2F;
                 }
             }
 
@@ -797,7 +797,7 @@ public class BoatEntity extends Entity {
 
                 this.onLanding();
             } else if (!this.world.getFluidState(this.getBlockPos().down()).isIn(FluidTags.WATER) && heightDifference < 0.0) {
-                this.fallDistance = (float)(this.fallDistance - heightDifference);
+                this.fallDistance -= (float)heightDifference;
             }
         }
     }

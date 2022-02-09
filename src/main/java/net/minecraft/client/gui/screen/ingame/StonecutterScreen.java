@@ -159,8 +159,8 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
         if (this.shouldScroll()) {
             int i = this.getMaxScroll();
-            this.scrollAmount = (float)(this.scrollAmount - amount / i);
-            this.scrollAmount = MathHelper.clamp(this.scrollAmount, 0.0F, 1.0F);
+            float f = (float)amount / i;
+            this.scrollAmount = MathHelper.clamp(this.scrollAmount - f, 0.0F, 1.0F);
             this.scrollOffset = (int)(this.scrollAmount * i + 0.5) * 4;
         }
 

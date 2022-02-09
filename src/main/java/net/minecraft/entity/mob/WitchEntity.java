@@ -212,7 +212,7 @@ public class WitchEntity extends RaiderEntity implements RangedAttackMob {
         }
 
         if (source.isMagic()) {
-            amount = (float)(amount * 0.15);
+            amount *= 0.15F;
         }
 
         return amount;
