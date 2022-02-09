@@ -5,7 +5,6 @@ import java.util.Iterator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -28,7 +27,7 @@ public class TryFindWater extends Behavior<PathfinderMob> {
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, PathfinderMob pathfinderMob) {
-        return !pathfinderMob.level.getFluidState(pathfinderMob.blockPosition()).is((Tag)FluidTags.WATER);
+        return !pathfinderMob.level.getFluidState(pathfinderMob.blockPosition()).is(FluidTags.WATER);
     }
 
     protected void start(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {

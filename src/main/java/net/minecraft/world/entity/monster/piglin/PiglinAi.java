@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
@@ -348,9 +347,9 @@ public class PiglinAi {
     }
 
     protected static boolean wantsToPickup(Piglin piglin, ItemStack itemStack) {
-        if (piglin.isBaby() && itemStack.is((Tag)ItemTags.IGNORED_BY_PIGLIN_BABIES)) {
+        if (piglin.isBaby() && itemStack.is(ItemTags.IGNORED_BY_PIGLIN_BABIES)) {
             return false;
-        } else if (itemStack.is((Tag)ItemTags.PIGLIN_REPELLENTS)) {
+        } else if (itemStack.is(ItemTags.PIGLIN_REPELLENTS)) {
             return false;
         } else if (isAdmiringDisabled(piglin) && piglin.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) {
             return false;
@@ -371,7 +370,7 @@ public class PiglinAi {
     }
 
     protected static boolean isLovedItem(ItemStack itemStack) {
-        return itemStack.is((Tag)ItemTags.PIGLIN_LOVED);
+        return itemStack.is(ItemTags.PIGLIN_LOVED);
     }
 
     private static boolean wantsToStopRiding(Piglin piglin, Entity entity) {
@@ -735,7 +734,7 @@ public class PiglinAi {
     }
 
     private static boolean isFood(ItemStack itemStack) {
-        return itemStack.is((Tag)ItemTags.PIGLIN_FOOD);
+        return itemStack.is(ItemTags.PIGLIN_FOOD);
     }
 
     private static boolean isNearRepellent(Piglin piglin) {

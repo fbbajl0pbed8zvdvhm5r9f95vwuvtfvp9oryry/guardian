@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure.pieces;
 
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.ChunkPos;
@@ -30,8 +31,8 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
         };
     }
 
-    public static record Context<C extends FeatureConfiguration>(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long seed, ChunkPos chunkPos, C config, LevelHeightAccessor heightAccessor, Predicate<Biome> validBiome, StructureManager structureManager, RegistryAccess registryAccess) {
-        public Context(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, ChunkPos chunkPos, C featureConfiguration, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate, StructureManager structureManager, RegistryAccess registryAccess) {
+    public static record Context<C extends FeatureConfiguration>(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long seed, ChunkPos chunkPos, C config, LevelHeightAccessor heightAccessor, Predicate<Holder<Biome>> validBiome, StructureManager structureManager, RegistryAccess registryAccess) {
+        public Context(ChunkGenerator chunkGenerator, BiomeSource biomeSource, long l, ChunkPos chunkPos, C featureConfiguration, LevelHeightAccessor levelHeightAccessor, Predicate<Holder<Biome>> predicate, StructureManager structureManager, RegistryAccess registryAccess) {
             this.chunkGenerator = chunkGenerator;
             this.biomeSource = biomeSource;
             this.seed = l;
@@ -47,8 +48,8 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
             int i = this.chunkPos.getMiddleBlockX();
             int j = this.chunkPos.getMiddleBlockZ();
             int k = this.chunkGenerator.getFirstOccupiedHeight(i, j, types, this.heightAccessor);
-            Biome biome = this.chunkGenerator.getNoiseBiome(QuartPos.fromBlock(i), QuartPos.fromBlock(k), QuartPos.fromBlock(j));
-            return this.validBiome.test(biome);
+            Holder<Biome> holder = this.chunkGenerator.getNoiseBiome(QuartPos.fromBlock(i), QuartPos.fromBlock(k), QuartPos.fromBlock(j));
+            return this.validBiome.test(holder);
         }
 
         public int[] getCornerHeights(int i, int j, int k, int l) {
@@ -86,7 +87,7 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
             return this.heightAccessor;
         }
 
-        public Predicate<Biome> validBiome() {
+        public Predicate<Holder<Biome>> validBiome() {
             return this.validBiome;
         }
 

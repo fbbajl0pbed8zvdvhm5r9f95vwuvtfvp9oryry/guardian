@@ -12,10 +12,10 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.SerializationTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -24,14 +24,14 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BlockPredicate {
     public static final BlockPredicate ANY;
     @Nullable
-    private final Tag<Block> tag;
+    private final TagKey<Block> tag;
     @Nullable
     private final Set<Block> blocks;
     private final StatePropertiesPredicate properties;
     private final NbtPredicate nbt;
 
-    public BlockPredicate(@Nullable Tag<Block> tag, @Nullable Set<Block> set, StatePropertiesPredicate statePropertiesPredicate, NbtPredicate nbtPredicate) {
-        this.tag = tag;
+    public BlockPredicate(@Nullable TagKey<Block> tagKey, @Nullable Set<Block> set, StatePropertiesPredicate statePropertiesPredicate, NbtPredicate nbtPredicate) {
+        this.tag = tagKey;
         this.blocks = set;
         this.properties = statePropertiesPredicate;
         this.nbt = nbtPredicate;
@@ -53,7 +53,7 @@ public class BlockPredicate {
             } else {
                 if (this.nbt != NbtPredicate.ANY) {
                     BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
-                    if (blockEntity == null || !this.nbt.matches((net.minecraft.nbt.Tag)blockEntity.saveWithFullMetadata())) {
+                    if (blockEntity == null || !this.nbt.matches((Tag)blockEntity.saveWithFullMetadata())) {
                         return false;
                     }
                 }
@@ -84,16 +84,14 @@ public class BlockPredicate {
                 set = builder.build();
             }
 
-            Tag<Block> tag = null;
+            TagKey<Block> tagKey = null;
             if (jsonObject.has("tag")) {
                 ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-                tag = SerializationTags.getInstance().getTagOrThrow(Registry.BLOCK_REGISTRY, resourceLocation2, (resourceLocationx) -> {
-                    return new JsonSyntaxException("Unknown block tag '" + resourceLocationx + "'");
-                });
+                tagKey = TagKey.create(Registry.BLOCK_REGISTRY, resourceLocation2);
             }
 
             StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("state"));
-            return new BlockPredicate(tag, set, statePropertiesPredicate, nbtPredicate);
+            return new BlockPredicate(tagKey, set, statePropertiesPredicate, nbtPredicate);
         } else {
             return ANY;
         }
@@ -117,9 +115,7 @@ public class BlockPredicate {
             }
 
             if (this.tag != null) {
-                jsonObject.addProperty("tag", SerializationTags.getInstance().getIdOrThrow(Registry.BLOCK_REGISTRY, this.tag, () -> {
-                    return new IllegalStateException("Unknown block tag");
-                }).toString());
+                jsonObject.addProperty("tag", this.tag.location().toString());
             }
 
             jsonObject.add("nbt", this.nbt.serializeToJson());
@@ -129,14 +125,14 @@ public class BlockPredicate {
     }
 
     static {
-        ANY = new BlockPredicate((Tag)null, (Set)null, StatePropertiesPredicate.ANY, NbtPredicate.ANY);
+        ANY = new BlockPredicate((TagKey)null, (Set)null, StatePropertiesPredicate.ANY, NbtPredicate.ANY);
     }
 
     public static class Builder {
         @Nullable
         private Set<Block> blocks;
         @Nullable
-        private Tag<Block> tag;
+        private TagKey<Block> tag;
         private StatePropertiesPredicate properties;
         private NbtPredicate nbt;
 
@@ -159,8 +155,8 @@ public class BlockPredicate {
             return this;
         }
 
-        public Builder of(Tag<Block> tag) {
-            this.tag = tag;
+        public Builder of(TagKey<Block> tagKey) {
+            this.tag = tagKey;
             return this;
         }
 

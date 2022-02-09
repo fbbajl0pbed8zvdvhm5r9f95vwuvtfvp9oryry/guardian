@@ -12,6 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.locale.Language;
@@ -26,17 +27,17 @@ import net.minecraft.world.level.biome.Biome;
 public class CreateBuffetWorldScreen extends Screen {
     private static final Component BIOME_SELECT_INFO = new TranslatableComponent("createWorld.customize.buffet.biome");
     private final Screen parent;
-    private final Consumer<Biome> applySettings;
+    private final Consumer<Holder<Biome>> applySettings;
     final Registry<Biome> biomes;
     private BiomeList list;
-    Biome biome;
+    Holder<Biome> biome;
     private Button doneButton;
 
-    public CreateBuffetWorldScreen(Screen screen, RegistryAccess registryAccess, Consumer<Biome> consumer, Biome biome) {
+    public CreateBuffetWorldScreen(Screen screen, RegistryAccess registryAccess, Consumer<Holder<Biome>> consumer, Holder<Biome> holder) {
         super(new TranslatableComponent("createWorld.customize.buffet.title"));
         this.parent = screen;
         this.applySettings = consumer;
-        this.biome = biome;
+        this.biome = holder;
         this.biomes = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
     }
 
@@ -77,8 +78,8 @@ public class CreateBuffetWorldScreen extends Screen {
         BiomeList() {
             super(CreateBuffetWorldScreen.this.minecraft, CreateBuffetWorldScreen.this.width, CreateBuffetWorldScreen.this.height, 40, CreateBuffetWorldScreen.this.height - 37, 16);
             Collator collator = Collator.getInstance(Locale.getDefault());
-            CreateBuffetWorldScreen.this.biomes.entrySet().stream().map((entry) -> {
-                return new Entry((Biome)entry.getValue());
+            CreateBuffetWorldScreen.this.biomes.holders().map((reference) -> {
+                return new Entry(reference);
             }).sorted(Comparator.comparing((entry) -> {
                 return entry.name.getString();
             }, collator)).forEach((entry) -> {
@@ -101,12 +102,12 @@ public class CreateBuffetWorldScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         private class Entry extends ObjectSelectionList.Entry<Entry> {
-            final Biome biome;
+            final Holder.Reference<Biome> biome;
             final Component name;
 
-            public Entry(Biome biome) {
-                this.biome = biome;
-                ResourceLocation resourceLocation = CreateBuffetWorldScreen.this.biomes.getKey(biome);
+            public Entry(Holder.Reference<Biome> reference) {
+                this.biome = reference;
+                ResourceLocation resourceLocation = reference.key().location();
                 String var10000 = resourceLocation.getNamespace();
                 String string = "biome." + var10000 + "." + resourceLocation.getPath();
                 if (Language.getInstance().has(string)) {

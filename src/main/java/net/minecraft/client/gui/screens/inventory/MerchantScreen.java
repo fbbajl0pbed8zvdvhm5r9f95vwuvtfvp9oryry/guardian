@@ -272,8 +272,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         int i = ((MerchantMenu)this.menu).getOffers().size();
         if (this.canScroll(i)) {
             int j = i - 7;
-            this.scrollOff = (int)((double)this.scrollOff - f);
-            this.scrollOff = Mth.clamp((int)this.scrollOff, (int)0, (int)j);
+            this.scrollOff = Mth.clamp((int)((int)((double)this.scrollOff - f)), (int)0, (int)j);
         }
 
         return true;

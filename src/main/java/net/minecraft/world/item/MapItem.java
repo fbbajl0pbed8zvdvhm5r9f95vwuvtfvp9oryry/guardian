@@ -229,7 +229,7 @@ public class MapItem extends ComplexItem {
                 int o;
                 for(n = 0; n < 128 * i; ++n) {
                     for(o = 0; o < 128 * i; ++o) {
-                        Biome.BiomeCategory biomeCategory = serverLevel.getBiome(new BlockPos((j / i - 64) * i + o, 0, (k / i - 64) * i + n)).getBiomeCategory();
+                        Biome.BiomeCategory biomeCategory = Biome.getBiomeCategory(serverLevel.getBiome(new BlockPos((j / i - 64) * i + o, 0, (k / i - 64) * i + n)));
                         bls[n * 128 * i + o] = biomeCategory == Biome.BiomeCategory.OCEAN || biomeCategory == Biome.BiomeCategory.RIVER || biomeCategory == Biome.BiomeCategory.SWAMP;
                     }
                 }

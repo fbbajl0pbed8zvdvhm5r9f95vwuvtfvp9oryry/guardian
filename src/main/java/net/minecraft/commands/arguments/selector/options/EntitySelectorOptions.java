@@ -31,7 +31,7 @@ import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -296,11 +296,11 @@ public class EntitySelectorOptions {
             }, new TranslatableComponent("argument.entity.options.team.description"));
             register("type", (entitySelectorParser) -> {
                 entitySelectorParser.setSuggestions((suggestionsBuilder, consumer) -> {
-                    SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.keySet(), suggestionsBuilder, String.valueOf('!'));
-                    SharedSuggestionProvider.suggestResource(EntityTypeTags.getAllTags().getAvailableTags(), suggestionsBuilder, "!#");
+                    SharedSuggestionProvider.suggestResource((Iterable)Registry.ENTITY_TYPE.keySet(), suggestionsBuilder, String.valueOf('!'));
+                    SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.getTagNames().map(TagKey::location), suggestionsBuilder, "!#");
                     if (!entitySelectorParser.isTypeLimitedInversely()) {
                         SharedSuggestionProvider.suggestResource((Iterable)Registry.ENTITY_TYPE.keySet(), suggestionsBuilder);
-                        SharedSuggestionProvider.suggestResource(EntityTypeTags.getAllTags().getAvailableTags(), suggestionsBuilder, String.valueOf('#'));
+                        SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.getTagNames().map(TagKey::location), suggestionsBuilder, String.valueOf('#'));
                     }
 
                     return suggestionsBuilder.buildFuture();
@@ -315,14 +315,13 @@ public class EntitySelectorOptions {
                         entitySelectorParser.setTypeLimitedInversely();
                     }
 
-                    ResourceLocation resourceLocation;
                     if (entitySelectorParser.isTag()) {
-                        resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());
+                        TagKey<EntityType<?>> tagKey = TagKey.create(Registry.ENTITY_TYPE_REGISTRY, ResourceLocation.read(entitySelectorParser.getReader()));
                         entitySelectorParser.addPredicate((entity) -> {
-                            return entity.getType().is(entity.getServer().getTags().getOrEmpty(Registry.ENTITY_TYPE_REGISTRY).getTagOrEmpty(resourceLocation)) != bl;
+                            return entity.getType().is(tagKey) != bl;
                         });
                     } else {
-                        resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());
+                        ResourceLocation resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());
                         EntityType<?> entityType = (EntityType)Registry.ENTITY_TYPE.getOptional(resourceLocation).orElseThrow(() -> {
                             entitySelectorParser.getReader().setCursor(i);
                             return ERROR_ENTITY_TYPE_INVALID.createWithContext(entitySelectorParser.getReader(), resourceLocation.toString());

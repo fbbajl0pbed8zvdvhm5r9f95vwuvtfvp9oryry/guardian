@@ -20,10 +20,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
-import net.minecraft.tags.TagContainer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,7 +42,7 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
         if (blockStateParser.getState() != null) {
             final BlockPredicate blockPredicate = new BlockPredicate(blockStateParser.getState(), blockStateParser.getProperties().keySet(), blockStateParser.getNbt());
             return new Result() {
-                public Predicate<BlockInWorld> create(TagContainer tagContainer) {
+                public Predicate<BlockInWorld> create(Registry<Block> registry) {
                     return blockPredicate;
                 }
 
@@ -54,13 +51,14 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
                 }
             };
         } else {
-            final ResourceLocation resourceLocation = blockStateParser.getTag();
+            final TagKey<Block> tagKey = blockStateParser.getTag();
             return new Result() {
-                public Predicate<BlockInWorld> create(TagContainer tagContainer) throws CommandSyntaxException {
-                    Tag<Block> tag = tagContainer.getTagOrThrow(Registry.BLOCK_REGISTRY, resourceLocation, (resourceLocationx) -> {
-                        return BlockPredicateArgument.ERROR_UNKNOWN_TAG.create(resourceLocationx.toString());
-                    });
-                    return new TagPredicate(tag, blockStateParser.getVagueProperties(), blockStateParser.getNbt());
+                public Predicate<BlockInWorld> create(Registry<Block> registry) throws CommandSyntaxException {
+                    if (!registry.isKnownTagName(tagKey)) {
+                        throw BlockPredicateArgument.ERROR_UNKNOWN_TAG.create(tagKey);
+                    } else {
+                        return new TagPredicate(tagKey, blockStateParser.getVagueProperties(), blockStateParser.getNbt());
+                    }
                 }
 
                 public boolean requiresNbt() {
@@ -71,7 +69,7 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
     }
 
     public static Predicate<BlockInWorld> getBlockPredicate(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return ((Result)commandContext.getArgument(string, Result.class)).create(((CommandSourceStack)commandContext.getSource()).getServer().getTags());
+        return ((Result)commandContext.getArgument(string, Result.class)).create(((CommandSourceStack)commandContext.getSource()).getServer().registryAccess().registryOrThrow(Registry.BLOCK_REGISTRY));
     }
 
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
@@ -84,7 +82,7 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
         } catch (CommandSyntaxException var6) {
         }
 
-        return blockStateParser.fillSuggestions(suggestionsBuilder, BlockTags.getAllTags());
+        return blockStateParser.fillSuggestions(suggestionsBuilder, Registry.BLOCK);
     }
 
     public Collection<String> getExamples() {
@@ -132,19 +130,19 @@ public class BlockPredicateArgument implements ArgumentType<Result> {
     }
 
     public interface Result {
-        Predicate<BlockInWorld> create(TagContainer var1) throws CommandSyntaxException;
+        Predicate<BlockInWorld> create(Registry<Block> var1) throws CommandSyntaxException;
 
         boolean requiresNbt();
     }
 
     private static class TagPredicate implements Predicate<BlockInWorld> {
-        private final Tag<Block> tag;
+        private final TagKey<Block> tag;
         @Nullable
         private final CompoundTag nbt;
         private final Map<String, String> vagueProperties;
 
-        TagPredicate(Tag<Block> tag, Map<String, String> map, @Nullable CompoundTag compoundTag) {
-            this.tag = tag;
+        TagPredicate(TagKey<Block> tagKey, Map<String, String> map, @Nullable CompoundTag compoundTag) {
+            this.tag = tagKey;
             this.vagueProperties = map;
             this.nbt = compoundTag;
         }

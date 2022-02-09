@@ -23,6 +23,7 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import org.slf4j.Logger;
 
 public abstract class TagsProvider<T> implements DataProvider {
@@ -43,15 +44,15 @@ public abstract class TagsProvider<T> implements DataProvider {
         this.builders.clear();
         this.addTags();
         this.builders.forEach((resourceLocation, builder) -> {
-            List<Tag.BuilderEntry> list = (List)builder.getEntries().filter((builderEntry) -> {
-                Tag.Entry var10000 = builderEntry.getEntry();
+            List<Tag.BuilderEntry> list = builder.getEntries().filter((builderEntry) -> {
+                Tag.Entry var10000 = builderEntry.entry();
                 Registry var10001 = this.registry;
                 Objects.requireNonNull(var10001);
                 Predicate var2 = var10001::containsKey;
                 Map var10002 = this.builders;
                 Objects.requireNonNull(var10002);
                 return !var10000.verifyIfPresent(var2, var10002::containsKey);
-            }).collect(Collectors.toList());
+            }).toList();
             if (!list.isEmpty()) {
                 throw new IllegalArgumentException(String.format("Couldn't define tag %s as it is missing following references: %s", resourceLocation, list.stream().map(Objects::toString).collect(Collectors.joining(","))));
             } else {
@@ -95,13 +96,13 @@ public abstract class TagsProvider<T> implements DataProvider {
 
     protected abstract Path getPath(ResourceLocation var1);
 
-    protected TagAppender<T> tag(Tag.Named<T> named) {
-        Tag.Builder builder = this.getOrCreateRawBuilder(named);
+    protected TagAppender<T> tag(TagKey<T> tagKey) {
+        Tag.Builder builder = this.getOrCreateRawBuilder(tagKey);
         return new TagAppender(builder, this.registry, "vanilla");
     }
 
-    protected Tag.Builder getOrCreateRawBuilder(Tag.Named<T> named) {
-        return (Tag.Builder)this.builders.computeIfAbsent(named.getName(), (resourceLocation) -> {
+    protected Tag.Builder getOrCreateRawBuilder(TagKey<T> tagKey) {
+        return (Tag.Builder)this.builders.computeIfAbsent(tagKey.location(), (resourceLocation) -> {
             return new Tag.Builder();
         });
     }
@@ -127,8 +128,8 @@ public abstract class TagsProvider<T> implements DataProvider {
             return this;
         }
 
-        public TagAppender<T> addTag(Tag.Named<T> named) {
-            this.builder.addTag(named.getName(), this.source);
+        public TagAppender<T> addTag(TagKey<T> tagKey) {
+            this.builder.addTag(tagKey.location(), this.source);
             return this;
         }
 

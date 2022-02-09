@@ -5,11 +5,8 @@ import java.util.Random;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.RootSystemConfiguration;
@@ -57,7 +54,7 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
             return true;
         } else {
             int k = i + 1;
-            return k <= j && blockState.getFluidState().is((Tag)FluidTags.WATER);
+            return k <= j && blockState.getFluidState().is(FluidTags.WATER);
         }
     }
 
@@ -66,11 +63,11 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
             mutableBlockPos.move(Direction.UP);
             if (rootSystemConfiguration.allowedTreePosition.test(worldGenLevel, mutableBlockPos) && spaceForTree(worldGenLevel, rootSystemConfiguration, mutableBlockPos)) {
                 BlockPos blockPos2 = mutableBlockPos.below();
-                if (worldGenLevel.getFluidState(blockPos2).is((Tag)FluidTags.LAVA) || !worldGenLevel.getBlockState(blockPos2).getMaterial().isSolid()) {
+                if (worldGenLevel.getFluidState(blockPos2).is(FluidTags.LAVA) || !worldGenLevel.getBlockState(blockPos2).getMaterial().isSolid()) {
                     return false;
                 }
 
-                if (((PlacedFeature)rootSystemConfiguration.treeFeature.get()).place(worldGenLevel, chunkGenerator, random, mutableBlockPos)) {
+                if (((PlacedFeature)rootSystemConfiguration.treeFeature.value()).place(worldGenLevel, chunkGenerator, random, mutableBlockPos)) {
                     placeDirt(blockPos, blockPos.getY() + i, worldGenLevel, rootSystemConfiguration, random);
                     return true;
                 }
@@ -93,11 +90,8 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
 
     private static void placeRootedDirt(WorldGenLevel worldGenLevel, RootSystemConfiguration rootSystemConfiguration, Random random, int i, int j, BlockPos.MutableBlockPos mutableBlockPos) {
         int k = rootSystemConfiguration.rootRadius;
-        Tag<Block> tag = BlockTags.getAllTags().getTag(rootSystemConfiguration.rootReplaceable);
-        Predicate<BlockState> predicate = tag == null ? (blockState) -> {
-            return true;
-        } : (blockState) -> {
-            return blockState.is(tag);
+        Predicate<BlockState> predicate = (blockState) -> {
+            return blockState.is(rootSystemConfiguration.rootReplaceable);
         };
 
         for(int l = 0; l < rootSystemConfiguration.rootPlacementAttempts; ++l) {

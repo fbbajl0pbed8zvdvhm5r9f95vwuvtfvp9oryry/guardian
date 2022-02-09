@@ -2,8 +2,8 @@ package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Sets;
 import java.util.Set;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
@@ -13,21 +13,21 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 
-public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType gameType, @Nullable GameType previousGameType, Set<ResourceKey<Level>> levels, RegistryAccess.RegistryHolder registryHolder, DimensionType dimensionType, ResourceKey<Level> dimension, long seed, int maxPlayers, int chunkRadius, int simulationDistance, boolean reducedDebugInfo, boolean showDeathScreen, boolean isDebug, boolean isFlat) implements Packet<ClientGamePacketListener> {
+public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType gameType, @Nullable GameType previousGameType, Set<ResourceKey<Level>> levels, RegistryAccess.Frozen registryHolder, Holder<DimensionType> dimensionType, ResourceKey<Level> dimension, long seed, int maxPlayers, int chunkRadius, int simulationDistance, boolean reducedDebugInfo, boolean showDeathScreen, boolean isDebug, boolean isFlat) implements Packet<ClientGamePacketListener> {
     public ClientboundLoginPacket(FriendlyByteBuf friendlyByteBuf) {
         this(friendlyByteBuf.readInt(), friendlyByteBuf.readBoolean(), GameType.byId(friendlyByteBuf.readByte()), GameType.byNullableId(friendlyByteBuf.readByte()), (Set)friendlyByteBuf.readCollection(Sets::newHashSetWithExpectedSize, (friendlyByteBufx) -> {
             return ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBufx.readResourceLocation());
-        }), (RegistryAccess.RegistryHolder)friendlyByteBuf.readWithCodec(RegistryAccess.RegistryHolder.NETWORK_CODEC), (DimensionType)((Supplier)friendlyByteBuf.readWithCodec(DimensionType.CODEC)).get(), ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBuf.readResourceLocation()), friendlyByteBuf.readLong(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean());
+        }), ((RegistryAccess)friendlyByteBuf.readWithCodec(RegistryAccess.NETWORK_CODEC)).freeze(), (Holder)friendlyByteBuf.readWithCodec(DimensionType.CODEC), ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBuf.readResourceLocation()), friendlyByteBuf.readLong(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean());
     }
 
-    public ClientboundLoginPacket(int i, boolean bl, GameType gameType, @Nullable GameType gameType2, Set<ResourceKey<Level>> set, RegistryAccess.RegistryHolder registryHolder, DimensionType dimensionType, ResourceKey<Level> resourceKey, long l, int j, int k, int m, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
+    public ClientboundLoginPacket(int i, boolean bl, GameType gameType, @Nullable GameType gameType2, Set<ResourceKey<Level>> set, RegistryAccess.Frozen frozen, Holder<DimensionType> holder, ResourceKey<Level> resourceKey, long l, int j, int k, int m, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
         this.playerId = i;
         this.hardcore = bl;
         this.gameType = gameType;
         this.previousGameType = gameType2;
         this.levels = set;
-        this.registryHolder = registryHolder;
-        this.dimensionType = dimensionType;
+        this.registryHolder = frozen;
+        this.dimensionType = holder;
         this.dimension = resourceKey;
         this.seed = l;
         this.maxPlayers = j;
@@ -47,10 +47,8 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType ga
         friendlyByteBuf.writeCollection(this.levels, (friendlyByteBufx, resourceKey) -> {
             friendlyByteBufx.writeResourceLocation(resourceKey.location());
         });
-        friendlyByteBuf.writeWithCodec(RegistryAccess.RegistryHolder.NETWORK_CODEC, this.registryHolder);
-        friendlyByteBuf.writeWithCodec(DimensionType.CODEC, () -> {
-            return this.dimensionType;
-        });
+        friendlyByteBuf.writeWithCodec(RegistryAccess.NETWORK_CODEC, this.registryHolder);
+        friendlyByteBuf.writeWithCodec(DimensionType.CODEC, this.dimensionType);
         friendlyByteBuf.writeResourceLocation(this.dimension.location());
         friendlyByteBuf.writeLong(this.seed);
         friendlyByteBuf.writeVarInt(this.maxPlayers);
@@ -87,11 +85,11 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType ga
         return this.levels;
     }
 
-    public RegistryAccess.RegistryHolder registryHolder() {
+    public RegistryAccess.Frozen registryHolder() {
         return this.registryHolder;
     }
 
-    public DimensionType dimensionType() {
+    public Holder<DimensionType> dimensionType() {
         return this.dimensionType;
     }
 

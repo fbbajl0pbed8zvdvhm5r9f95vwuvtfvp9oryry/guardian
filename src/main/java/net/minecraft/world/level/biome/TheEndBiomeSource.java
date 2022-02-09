@@ -5,8 +5,9 @@ import com.mojang.datafixers.kinds.App;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.RegistryLookupCodec;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -14,8 +15,8 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 
 public class TheEndBiomeSource extends BiomeSource {
     public static final Codec<TheEndBiomeSource> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(RegistryLookupCodec.create(Registry.BIOME_REGISTRY).forGetter((theEndBiomeSource) -> {
-            return theEndBiomeSource.biomes;
+        return instance.group(RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY).forGetter((theEndBiomeSource) -> {
+            return null;
         }), Codec.LONG.fieldOf("seed").stable().forGetter((theEndBiomeSource) -> {
             return theEndBiomeSource.seed;
         })).apply(instance, (App)instance.stable(TheEndBiomeSource::new));
@@ -24,27 +25,25 @@ public class TheEndBiomeSource extends BiomeSource {
     public static final int ISLAND_CHUNK_DISTANCE = 64;
     private static final long ISLAND_CHUNK_DISTANCE_SQR = 4096L;
     private final SimplexNoise islandNoise;
-    private final Registry<Biome> biomes;
     private final long seed;
-    private final Biome end;
-    private final Biome highlands;
-    private final Biome midlands;
-    private final Biome islands;
-    private final Biome barrens;
+    private final Holder<Biome> end;
+    private final Holder<Biome> highlands;
+    private final Holder<Biome> midlands;
+    private final Holder<Biome> islands;
+    private final Holder<Biome> barrens;
 
     public TheEndBiomeSource(Registry<Biome> registry, long l) {
-        this(registry, l, (Biome)registry.getOrThrow(Biomes.THE_END), (Biome)registry.getOrThrow(Biomes.END_HIGHLANDS), (Biome)registry.getOrThrow(Biomes.END_MIDLANDS), (Biome)registry.getOrThrow(Biomes.SMALL_END_ISLANDS), (Biome)registry.getOrThrow(Biomes.END_BARRENS));
+        this(l, registry.getOrCreateHolder(Biomes.THE_END), registry.getOrCreateHolder(Biomes.END_HIGHLANDS), registry.getOrCreateHolder(Biomes.END_MIDLANDS), registry.getOrCreateHolder(Biomes.SMALL_END_ISLANDS), registry.getOrCreateHolder(Biomes.END_BARRENS));
     }
 
-    private TheEndBiomeSource(Registry<Biome> registry, long l, Biome biome, Biome biome2, Biome biome3, Biome biome4, Biome biome5) {
-        super((List)ImmutableList.of(biome, biome2, biome3, biome4, biome5));
-        this.biomes = registry;
+    private TheEndBiomeSource(long l, Holder<Biome> holder, Holder<Biome> holder2, Holder<Biome> holder3, Holder<Biome> holder4, Holder<Biome> holder5) {
+        super((List)ImmutableList.of(holder, holder2, holder3, holder4, holder5));
         this.seed = l;
-        this.end = biome;
-        this.highlands = biome2;
-        this.midlands = biome3;
-        this.islands = biome4;
-        this.barrens = biome5;
+        this.end = holder;
+        this.highlands = holder2;
+        this.midlands = holder3;
+        this.islands = holder4;
+        this.barrens = holder5;
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(l));
         worldgenRandom.consumeCount(17292);
         this.islandNoise = new SimplexNoise(worldgenRandom);
@@ -55,10 +54,10 @@ public class TheEndBiomeSource extends BiomeSource {
     }
 
     public BiomeSource withSeed(long l) {
-        return new TheEndBiomeSource(this.biomes, l, this.end, this.highlands, this.midlands, this.islands, this.barrens);
+        return new TheEndBiomeSource(l, this.end, this.highlands, this.midlands, this.islands, this.barrens);
     }
 
-    public Biome getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
+    public Holder<Biome> getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
         int l = i >> 2;
         int m = k >> 2;
         if ((long)l * (long)l + (long)m * (long)m <= 4096L) {

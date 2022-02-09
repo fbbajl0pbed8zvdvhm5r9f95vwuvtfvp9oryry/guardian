@@ -19,6 +19,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
@@ -89,7 +90,7 @@ public class ChunkSerializer {
         }
 
         Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
-        Codec<PalettedContainer<Biome>> codec = makeBiomeCodec(registry);
+        Codec<PalettedContainer<Holder<Biome>>> codec = makeBiomeCodec(registry);
 
         DataResult var10000;
         for(int j = 0; j < listTag.size(); ++j) {
@@ -119,7 +120,7 @@ public class ChunkSerializer {
                     Objects.requireNonNull(var10002);
                     palettedContainer4 = (PalettedContainer)var10000.getOrThrow(false, var10002::error);
                 } else {
-                    palettedContainer4 = new PalettedContainer(registry, (Biome)registry.getOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES);
+                    palettedContainer4 = new PalettedContainer(registry.asHolderIdMap(), registry.getHolderOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES);
                 }
 
                 LevelChunkSection levelChunkSection = new LevelChunkSection(k, palettedContainer2, palettedContainer4);
@@ -279,8 +280,8 @@ public class ChunkSerializer {
         LOGGER.error("Recoverable errors when loading section [" + chunkPos.x + ", " + i + ", " + chunkPos.z + "]: " + string);
     }
 
-    private static Codec<PalettedContainer<Biome>> makeBiomeCodec(Registry<Biome> registry) {
-        return PalettedContainer.codec(registry, registry.byNameCodec(), PalettedContainer.Strategy.SECTION_BIOMES, (Biome)registry.getOrThrow(Biomes.PLAINS));
+    private static Codec<PalettedContainer<Holder<Biome>>> makeBiomeCodec(Registry<Biome> registry) {
+        return PalettedContainer.codec(registry.asHolderIdMap(), registry.holderByNameCodec(), PalettedContainer.Strategy.SECTION_BIOMES, registry.getHolderOrThrow(Biomes.PLAINS));
     }
 
     public static CompoundTag write(ServerLevel serverLevel, ChunkAccess chunkAccess) {
@@ -324,7 +325,7 @@ public class ChunkSerializer {
         ListTag listTag = new ListTag();
         LevelLightEngine levelLightEngine = serverLevel.getChunkSource().getLightEngine();
         Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
-        Codec<PalettedContainer<Biome>> codec = makeBiomeCodec(registry);
+        Codec<PalettedContainer<Holder<Biome>>> codec = makeBiomeCodec(registry);
         boolean bl = chunkAccess.isLightCorrect();
 
         for(int i = levelLightEngine.getMinLightSection(); i < levelLightEngine.getMaxLightSection(); ++i) {

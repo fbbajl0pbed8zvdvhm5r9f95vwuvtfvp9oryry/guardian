@@ -26,7 +26,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.VisibleForDebug;
@@ -164,7 +164,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         this.goalSelector.addGoal(0, new BeeAttackGoal(this, 1.399999976158142, true));
         this.goalSelector.addGoal(1, new BeeEnterHiveGoal());
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, Ingredient.of((Tag)ItemTags.FLOWERS), false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, Ingredient.of(ItemTags.FLOWERS), false));
         this.beePollinateGoal = new BeePollinateGoal();
         this.goalSelector.addGoal(4, this.beePollinateGoal);
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.25));
@@ -546,7 +546,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     }
 
     public boolean isFood(ItemStack itemStack) {
-        return itemStack.is((Tag)ItemTags.FLOWERS);
+        return itemStack.is(ItemTags.FLOWERS);
     }
 
     boolean isFlowerValid(BlockPos blockPos) {
@@ -616,7 +616,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         return MobType.ARTHROPOD;
     }
 
-    protected void jumpInLiquid(Tag<Fluid> tag) {
+    protected void jumpInLiquid(TagKey<Fluid> tagKey) {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.01, 0.0));
     }
 

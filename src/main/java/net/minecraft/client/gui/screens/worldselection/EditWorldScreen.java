@@ -26,12 +26,12 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.WorldStem;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelResource;
@@ -97,15 +97,13 @@ public class EditWorldScreen extends Screen {
             }, new TranslatableComponent("optimizeWorld.confirm.title"), new TranslatableComponent("optimizeWorld.confirm.description"), true));
         }));
         this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.export_worldgen_settings"), (buttonx) -> {
-            RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
-
             DataResult dataResult2;
             try {
-                Minecraft.ServerStem serverStem = this.minecraft.makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, this.levelAccess);
+                WorldStem worldStem = this.minecraft.makeWorldStem(this.levelAccess, false);
 
                 try {
-                    DynamicOps<JsonElement> dynamicOps = RegistryWriteOps.create(JsonOps.INSTANCE, registryHolder);
-                    DataResult<JsonElement> dataResult = WorldGenSettings.CODEC.encodeStart(dynamicOps, serverStem.worldData().worldGenSettings());
+                    DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, worldStem.registryAccess());
+                    DataResult<JsonElement> dataResult = WorldGenSettings.CODEC.encodeStart(dynamicOps, worldStem.worldData().worldGenSettings());
                     dataResult2 = dataResult.flatMap((jsonElement) -> {
                         Path path = this.levelAccess.getLevelPath(LevelResource.ROOT).resolve("worldgen_settings_export.json");
 
@@ -135,24 +133,24 @@ public class EditWorldScreen extends Screen {
 
                         return DataResult.success(path.toString());
                     });
-                } catch (Throwable var8) {
-                    if (serverStem != null) {
+                } catch (Throwable var7) {
+                    if (worldStem != null) {
                         try {
-                            serverStem.close();
-                        } catch (Throwable var7) {
-                            var8.addSuppressed(var7);
+                            worldStem.close();
+                        } catch (Throwable var6) {
+                            var7.addSuppressed(var6);
                         }
                     }
 
-                    throw var8;
+                    throw var7;
                 }
 
-                if (serverStem != null) {
-                    serverStem.close();
+                if (worldStem != null) {
+                    worldStem.close();
                 }
-            } catch (Exception var9) {
-                LOGGER.warn((String)"Could not parse level data", (Throwable)var9);
-                dataResult2 = DataResult.error("Could not parse level data: " + var9.getMessage());
+            } catch (Exception var8) {
+                LOGGER.warn((String)"Could not parse level data", (Throwable)var8);
+                dataResult2 = DataResult.error("Could not parse level data: " + var8.getMessage());
             }
 
             Component component = new TextComponent((String)dataResult2.get().map(Function.identity(), DataResult.PartialResult::message));

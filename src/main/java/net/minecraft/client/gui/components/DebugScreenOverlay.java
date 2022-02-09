@@ -18,7 +18,6 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.EnumMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -42,6 +41,7 @@ import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.Connection;
@@ -291,9 +291,8 @@ public class DebugScreenOverlay extends GuiComponent {
 
                 list.add(stringBuilder.toString());
                 if (blockPos.getY() >= this.minecraft.level.getMinBuildHeight() && blockPos.getY() < this.minecraft.level.getMaxBuildHeight()) {
-                    Registry var27 = this.minecraft.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
-                    Biome var10002 = this.minecraft.level.getBiome(blockPos);
-                    list.add("Biome: " + var27.getKey(var10002));
+                    Holder var27 = this.minecraft.level.getBiome(blockPos);
+                    list.add("Biome: " + printBiome(var27));
                     long l = 0L;
                     float h = 0.0F;
                     if (levelChunk2 != null) {
@@ -335,6 +334,14 @@ public class DebugScreenOverlay extends GuiComponent {
             list.add(var29 + String.format(" (Mood %d%%)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F)));
             return list;
         }
+    }
+
+    private static String printBiome(Holder<Biome> holder) {
+        return (String)holder.unwrap().map((resourceKey) -> {
+            return resourceKey.location().toString();
+        }, (biome) -> {
+            return "[unregistered " + biome + "]";
+        });
     }
 
     @Nullable
@@ -397,9 +404,8 @@ public class DebugScreenOverlay extends GuiComponent {
             BlockPos blockPos2;
             UnmodifiableIterator var12;
             Map.Entry entry2;
-            Iterator var16;
+            Stream var10000;
             ChatFormatting var10001;
-            ResourceLocation resourceLocation2;
             if (this.block.getType() == HitResult.Type.BLOCK) {
                 blockPos2 = ((BlockHitResult)this.block).getBlockPos();
                 BlockState blockState = this.minecraft.level.getBlockState(blockPos2);
@@ -414,12 +420,11 @@ public class DebugScreenOverlay extends GuiComponent {
                     list.add(this.getPropertyValueString(entry2));
                 }
 
-                var16 = this.minecraft.getConnection().getTags().getOrEmpty(Registry.BLOCK_REGISTRY).getMatchingTags(blockState.getBlock()).iterator();
-
-                while(var16.hasNext()) {
-                    resourceLocation2 = (ResourceLocation)var16.next();
-                    list.add("#" + resourceLocation2);
-                }
+                var10000 = blockState.getTags().map((tagKey) -> {
+                    return "#" + tagKey.location();
+                });
+                Objects.requireNonNull(list);
+                var10000.forEach(list::add);
             }
 
             if (this.liquid.getType() == HitResult.Type.BLOCK) {
@@ -436,12 +441,11 @@ public class DebugScreenOverlay extends GuiComponent {
                     list.add(this.getPropertyValueString(entry2));
                 }
 
-                var16 = this.minecraft.getConnection().getTags().getOrEmpty(Registry.FLUID_REGISTRY).getMatchingTags(fluidState.getType()).iterator();
-
-                while(var16.hasNext()) {
-                    resourceLocation2 = (ResourceLocation)var16.next();
-                    list.add("#" + resourceLocation2);
-                }
+                var10000 = fluidState.getTags().map((tagKey) -> {
+                    return "#" + tagKey.location();
+                });
+                Objects.requireNonNull(list);
+                var10000.forEach(list::add);
             }
 
             Entity entity = this.minecraft.crosshairPickEntity;

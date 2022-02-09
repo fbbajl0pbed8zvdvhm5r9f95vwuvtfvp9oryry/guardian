@@ -11,7 +11,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -167,7 +166,7 @@ public abstract class LavaFluid extends FlowingFluid {
     protected void spreadTo(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, Direction direction, FluidState fluidState) {
         if (direction == Direction.DOWN) {
             FluidState fluidState2 = levelAccessor.getFluidState(blockPos);
-            if (this.is(FluidTags.LAVA) && fluidState2.is((Tag)FluidTags.WATER)) {
+            if (this.is(FluidTags.LAVA) && fluidState2.is(FluidTags.WATER)) {
                 if (blockState.getBlock() instanceof LiquidBlock) {
                     levelAccessor.setBlock(blockPos, Blocks.STONE.defaultBlockState(), 3);
                 }

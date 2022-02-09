@@ -22,7 +22,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -153,7 +152,7 @@ public class FishingHook extends Projectile {
             float f = 0.0F;
             BlockPos blockPos = this.blockPosition();
             FluidState fluidState = this.level.getFluidState(blockPos);
-            if (fluidState.is((Tag)FluidTags.WATER)) {
+            if (fluidState.is(FluidTags.WATER)) {
                 f = fluidState.getHeight(this.level, blockPos);
             }
 
@@ -215,7 +214,7 @@ public class FishingHook extends Projectile {
                 }
             }
 
-            if (!fluidState.is((Tag)FluidTags.WATER)) {
+            if (!fluidState.is(FluidTags.WATER)) {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.03, 0.0));
             }
 
@@ -301,7 +300,7 @@ public class FishingHook extends Projectile {
             if (this.timeUntilHooked > 0) {
                 this.timeUntilHooked -= i;
                 if (this.timeUntilHooked > 0) {
-                    this.fishAngle = (float)((double)this.fishAngle + this.random.nextGaussian() * 4.0);
+                    this.fishAngle += (float)(this.random.nextGaussian() * 4.0);
                     n = this.fishAngle * 0.017453292F;
                     o = Mth.sin(n);
                     p = Mth.cos(n);
@@ -331,19 +330,19 @@ public class FishingHook extends Projectile {
                 this.timeUntilLured -= i;
                 n = 0.15F;
                 if (this.timeUntilLured < 20) {
-                    n = (float)((double)n + (double)(20 - this.timeUntilLured) * 0.05);
+                    n += (float)(20 - this.timeUntilLured) * 0.05F;
                 } else if (this.timeUntilLured < 40) {
-                    n = (float)((double)n + (double)(40 - this.timeUntilLured) * 0.02);
+                    n += (float)(40 - this.timeUntilLured) * 0.02F;
                 } else if (this.timeUntilLured < 60) {
-                    n = (float)((double)n + (double)(60 - this.timeUntilLured) * 0.01);
+                    n += (float)(60 - this.timeUntilLured) * 0.01F;
                 }
 
                 if (this.random.nextFloat() < n) {
                     o = Mth.nextFloat(this.random, 0.0F, 360.0F) * 0.017453292F;
                     p = Mth.nextFloat(this.random, 25.0F, 60.0F);
-                    q = this.getX() + (double)(Mth.sin(o) * p * 0.1F);
+                    q = this.getX() + (double)(Mth.sin(o) * p) * 0.1;
                     r = (double)((float)Mth.floor(this.getY()) + 1.0F);
-                    s = this.getZ() + (double)(Mth.cos(o) * p * 0.1F);
+                    s = this.getZ() + (double)(Mth.cos(o) * p) * 0.1;
                     blockState2 = serverLevel.getBlockState(new BlockPos(q, r - 1.0, s));
                     if (blockState2.is(Blocks.WATER)) {
                         serverLevel.sendParticles(ParticleTypes.SPLASH, q, r, s, 2 + this.random.nextInt(2), 0.10000000149011612, 0.0, 0.10000000149011612, 0.0);
@@ -397,7 +396,7 @@ public class FishingHook extends Projectile {
         BlockState blockState = this.level.getBlockState(blockPos);
         if (!blockState.isAir() && !blockState.is(Blocks.LILY_PAD)) {
             FluidState fluidState = blockState.getFluidState();
-            return fluidState.is((Tag)FluidTags.WATER) && fluidState.isSource() && blockState.getCollisionShape(this.level, blockPos).isEmpty() ? FishingHook.OpenWaterType.INSIDE_WATER : FishingHook.OpenWaterType.INVALID;
+            return fluidState.is(FluidTags.WATER) && fluidState.isSource() && blockState.getCollisionShape(this.level, blockPos).isEmpty() ? FishingHook.OpenWaterType.INSIDE_WATER : FishingHook.OpenWaterType.INVALID;
         } else {
             return FishingHook.OpenWaterType.ABOVE_WATER;
         }
@@ -439,7 +438,7 @@ public class FishingHook extends Projectile {
                     itemEntity.setDeltaMovement(d * 0.1, e * 0.1 + Math.sqrt(Math.sqrt(d * d + e * e + f * f)) * 0.08, f * 0.1);
                     this.level.addFreshEntity(itemEntity);
                     player.level.addFreshEntity(new ExperienceOrb(player.level, player.getX(), player.getY() + 0.5, player.getZ() + 0.5, this.random.nextInt(6) + 1));
-                    if (itemStack2.is((Tag)ItemTags.FISHES)) {
+                    if (itemStack2.is(ItemTags.FISHES)) {
                         player.awardStat((ResourceLocation)Stats.FISH_CAUGHT, 1);
                     }
                 }

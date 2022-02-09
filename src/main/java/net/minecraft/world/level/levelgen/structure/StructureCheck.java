@@ -49,6 +49,7 @@ public class StructureCheck {
     private final ChunkScanAccess storageAccess;
     private final RegistryAccess registryAccess;
     private final Registry<Biome> biomes;
+    private final Registry<ConfiguredStructureFeature<?, ?>> structureConfigs;
     private final StructureManager structureManager;
     private final ResourceKey<Level> dimension;
     private final ChunkGenerator chunkGenerator;
@@ -70,6 +71,7 @@ public class StructureCheck {
         this.seed = l;
         this.fixerUpper = dataFixer;
         this.biomes = registryAccess.ownedRegistryOrThrow(Registry.BIOME_REGISTRY);
+        this.structureConfigs = registryAccess.ownedRegistryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
     }
 
     public <F extends StructureFeature<?>> StructureCheckResult checkStart(ChunkPos chunkPos, F structureFeature, boolean bl) {
@@ -85,17 +87,19 @@ public class StructureCheck {
                 boolean bl2 = ((Long2BooleanMap)this.featureChecks.computeIfAbsent(structureFeature, (structureFeaturex) -> {
                     return new Long2BooleanOpenHashMap();
                 })).computeIfAbsent(l, (lx) -> {
-                    Multimap<ConfiguredStructureFeature<?, ?>, ResourceKey<Biome>> multimap = this.chunkGenerator.getSettings().structures(structureFeature);
+                    Multimap<ResourceKey<ConfiguredStructureFeature<?, ?>>, ResourceKey<Biome>> multimap = this.chunkGenerator.getSettings().structures(structureFeature);
                     Iterator var6 = multimap.asMap().entrySet().iterator();
 
                     Map.Entry entry;
+                    Optional optional;
                     do {
                         if (!var6.hasNext()) {
                             return false;
                         }
 
                         entry = (Map.Entry)var6.next();
-                    } while(!this.canCreateStructure(chunkPos, (ConfiguredStructureFeature)entry.getKey(), (Collection)entry.getValue()));
+                        optional = this.structureConfigs.getOptional((ResourceKey)entry.getKey());
+                    } while(!optional.isPresent() || !this.canCreateStructure(chunkPos, (ConfiguredStructureFeature)optional.get(), (Collection)entry.getValue()));
 
                     return true;
                 });
@@ -105,12 +109,11 @@ public class StructureCheck {
     }
 
     private <FC extends FeatureConfiguration, F extends StructureFeature<FC>> boolean canCreateStructure(ChunkPos chunkPos, ConfiguredStructureFeature<FC, F> configuredStructureFeature, Collection<ResourceKey<Biome>> collection) {
-        Predicate<Biome> predicate = (biome) -> {
-            Optional var10000 = this.biomes.getResourceKey(biome);
-            Objects.requireNonNull(collection);
-            return var10000.filter(collection::contains).isPresent();
-        };
-        return configuredStructureFeature.feature.canGenerate(this.registryAccess, this.chunkGenerator, this.biomeSource, this.structureManager, this.seed, chunkPos, configuredStructureFeature.config, this.heightAccessor, predicate);
+        Objects.requireNonNull(collection);
+        Predicate<ResourceKey<Biome>> predicate = collection::contains;
+        return configuredStructureFeature.feature.canGenerate(this.registryAccess, this.chunkGenerator, this.biomeSource, this.structureManager, this.seed, chunkPos, configuredStructureFeature.config, this.heightAccessor, (holder) -> {
+            return holder.is(predicate);
+        });
     }
 
     @Nullable

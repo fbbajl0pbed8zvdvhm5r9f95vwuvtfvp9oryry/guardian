@@ -5,7 +5,6 @@ import java.util.Queue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -59,7 +58,7 @@ public class SpongeBlock extends Block {
                 BlockState blockState = level.getBlockState(blockPos3);
                 FluidState fluidState = level.getFluidState(blockPos3);
                 Material material = blockState.getMaterial();
-                if (fluidState.is((Tag)FluidTags.WATER)) {
+                if (fluidState.is(FluidTags.WATER)) {
                     if (blockState.getBlock() instanceof BucketPickup && !((BucketPickup)blockState.getBlock()).pickupBlock(level, blockPos3, blockState).isEmpty()) {
                         ++i;
                         if (j < 6) {

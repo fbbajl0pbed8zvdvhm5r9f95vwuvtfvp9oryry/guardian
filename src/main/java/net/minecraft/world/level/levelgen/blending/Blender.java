@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction8;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.server.level.WorldGenRegion;
@@ -212,23 +213,23 @@ public class Blender {
 
     public BiomeResolver getBiomeResolver(BiomeResolver biomeResolver) {
         return (i, j, k, sampler) -> {
-            Biome biome = this.blendBiome(i, k);
-            return biome == null ? biomeResolver.getNoiseBiome(i, j, k, sampler) : biome;
+            Holder<Biome> holder = this.blendBiome(i, k);
+            return holder == null ? biomeResolver.getNoiseBiome(i, j, k, sampler) : holder;
         };
     }
 
     @Nullable
-    private Biome blendBiome(int i, int j) {
+    private Holder<Biome> blendBiome(int i, int j) {
         double d = (double)i + SHIFT_NOISE.getValue((double)i, 0.0, (double)j) * 12.0;
         double e = (double)j + SHIFT_NOISE.getValue((double)j, (double)i, 0.0) * 12.0;
         MutableDouble mutableDouble = new MutableDouble(Double.POSITIVE_INFINITY);
-        MutableObject<Biome> mutableObject = new MutableObject();
+        MutableObject<Holder<Biome>> mutableObject = new MutableObject();
         this.blendingData.forEach((long_, blendingData) -> {
-            blendingData.iterateBiomes(QuartPos.fromSection(ChunkPos.getX(long_)), QuartPos.fromSection(ChunkPos.getZ(long_)), (i, j, biome) -> {
+            blendingData.iterateBiomes(QuartPos.fromSection(ChunkPos.getX(long_)), QuartPos.fromSection(ChunkPos.getZ(long_)), (i, j, holder) -> {
                 double f = Mth.length(d - (double)i, e - (double)j);
                 if (!(f > (double)HEIGHT_BLENDING_RANGE_CELLS)) {
                     if (f < mutableDouble.doubleValue()) {
-                        mutableObject.setValue(biome);
+                        mutableObject.setValue(holder);
                         mutableDouble.setValue(f);
                     }
 
@@ -239,7 +240,7 @@ public class Blender {
             return null;
         } else {
             double f = Mth.clamp(mutableDouble.doubleValue() / (double)(HEIGHT_BLENDING_RANGE_CELLS + 1), 0.0, 1.0);
-            return f > 0.5 ? null : (Biome)mutableObject.getValue();
+            return f > 0.5 ? null : (Holder)mutableObject.getValue();
         }
     }
 

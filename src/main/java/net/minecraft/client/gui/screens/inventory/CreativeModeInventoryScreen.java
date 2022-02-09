@@ -2,18 +2,20 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -33,9 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
-import net.minecraft.tags.TagCollection;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -78,7 +78,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     private CreativeInventoryListener listener;
     private boolean ignoreTextInput;
     private boolean hasClickedOutside;
-    private final Map<ResourceLocation, Tag<Item>> visibleTags = Maps.newTreeMap();
+    private final Set<TagKey<Item>> visibleTags = new HashSet();
 
     public CreativeModeInventoryScreen(Player player) {
         super(new ItemPickerMenu(player), player.getInventory(), TextComponent.EMPTY);
@@ -381,10 +381,12 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             };
         }
 
-        TagCollection<Item> tagCollection = ItemTags.getAllTags();
-        tagCollection.getAvailableTags().stream().filter(predicate2).forEach((resourceLocation) -> {
-            this.visibleTags.put(resourceLocation, tagCollection.getTag(resourceLocation));
+        Stream var10000 = Registry.ITEM.getTagNames().filter((tagKey) -> {
+            return predicate2.test(tagKey.location());
         });
+        Set var10001 = this.visibleTags;
+        Objects.requireNonNull(var10001);
+        var10000.forEach(var10001::add);
     }
 
     protected void renderLabels(PoseStack poseStack, int i, int j) {
@@ -552,8 +554,8 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             return false;
         } else {
             int i = (((ItemPickerMenu)this.menu).items.size() + 9 - 1) / 9 - 5;
-            this.scrollOffs = (float)((double)this.scrollOffs - f / (double)i);
-            this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
+            float g = (float)(f / (double)i);
+            this.scrollOffs = Mth.clamp(this.scrollOffs - g, 0.0F, 1.0F);
             ((ItemPickerMenu)this.menu).scrollTo(this.scrollOffs);
             return true;
         }
@@ -632,9 +634,9 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 }
             }
 
-            this.visibleTags.forEach((resourceLocation, tag) -> {
-                if (itemStack.is(tag)) {
-                    list2.add(1, (new TextComponent("#" + resourceLocation)).withStyle(ChatFormatting.DARK_PURPLE));
+            this.visibleTags.forEach((tagKey) -> {
+                if (itemStack.is(tagKey)) {
+                    list2.add(1, (new TextComponent("#" + tagKey.location())).withStyle(ChatFormatting.DARK_PURPLE));
                 }
 
             });

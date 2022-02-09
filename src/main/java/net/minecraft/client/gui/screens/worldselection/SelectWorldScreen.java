@@ -57,7 +57,7 @@ public class SelectWorldScreen extends Screen {
             this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::joinWorld);
         }));
         this.addRenderableWidget(new Button(this.width / 2 + 4, this.height - 52, 150, 20, new TranslatableComponent("selectWorld.create"), (button) -> {
-            this.minecraft.setScreen(CreateWorldScreen.create(this));
+            this.minecraft.setScreen(CreateWorldScreen.createFresh(this));
         }));
         this.renameButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 154, this.height - 28, 72, 20, new TranslatableComponent("selectWorld.edit"), (button) -> {
             this.list.getSelectedOpt().ifPresent(WorldSelectionList.WorldListEntry::editWorld);

@@ -48,10 +48,10 @@ public interface DyeableLeatherItem {
                 float f = (float)(o >> 16 & 255) / 255.0F;
                 float g = (float)(o >> 8 & 255) / 255.0F;
                 r = (float)(o & 255) / 255.0F;
-                i = (int)((float)i + Math.max(f, Math.max(g, r)) * 255.0F);
-                is[0] = (int)((float)is[0] + f * 255.0F);
-                is[1] = (int)((float)is[1] + g * 255.0F);
-                is[2] = (int)((float)is[2] + r * 255.0F);
+                i += (int)(Math.max(f, Math.max(g, r)) * 255.0F);
+                is[0] += (int)(f * 255.0F);
+                is[1] += (int)(g * 255.0F);
+                is[2] += (int)(r * 255.0F);
                 ++j;
             }
 

@@ -47,13 +47,13 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
         var10000 = this.leftLeg;
         var10000.xRot -= 0.0F;
         var10000 = this.rightArm;
-        var10000.xRot = (float)((double)var10000.xRot * 0.5);
+        var10000.xRot *= 0.5F;
         var10000 = this.leftArm;
-        var10000.xRot = (float)((double)var10000.xRot * 0.5);
+        var10000.xRot *= 0.5F;
         var10000 = this.rightLeg;
-        var10000.xRot = (float)((double)var10000.xRot * 0.5);
+        var10000.xRot *= 0.5F;
         var10000 = this.leftLeg;
-        var10000.xRot = (float)((double)var10000.xRot * 0.5);
+        var10000.xRot *= 0.5F;
         float l = 0.4F;
         if (this.rightArm.xRot > 0.4F) {
             this.rightArm.xRot = 0.4F;

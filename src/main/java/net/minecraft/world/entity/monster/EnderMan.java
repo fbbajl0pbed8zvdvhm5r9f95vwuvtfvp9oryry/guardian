@@ -20,7 +20,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -272,7 +271,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
         BlockState blockState = this.level.getBlockState(mutableBlockPos);
         boolean bl = blockState.getMaterial().blocksMotion();
-        boolean bl2 = blockState.getFluidState().is((Tag)FluidTags.WATER);
+        boolean bl2 = blockState.getFluidState().is(FluidTags.WATER);
         if (bl && !bl2) {
             boolean bl3 = this.randomTeleport(d, e, f, true);
             if (bl3 && !this.isSilent()) {

@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -114,7 +113,7 @@ public class SlabBlock extends Block implements SimpleWaterloggedBlock {
             case LAND:
                 return false;
             case WATER:
-                return blockGetter.getFluidState(blockPos).is((Tag)FluidTags.WATER);
+                return blockGetter.getFluidState(blockPos).is(FluidTags.WATER);
             case AIR:
                 return false;
             default:

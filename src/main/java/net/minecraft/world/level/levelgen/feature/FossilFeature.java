@@ -1,6 +1,8 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -54,14 +56,14 @@ public class FossilFeature extends Feature<FossilFeatureConfiguration> {
             return false;
         } else {
             structurePlaceSettings.clearProcessors();
-            ((StructureProcessorList)fossilFeatureConfiguration.fossilProcessors.get()).list().forEach((structureProcessor) -> {
-                structurePlaceSettings.addProcessor(structureProcessor);
-            });
+            List var10000 = ((StructureProcessorList)fossilFeatureConfiguration.fossilProcessors.value()).list();
+            Objects.requireNonNull(structurePlaceSettings);
+            var10000.forEach(structurePlaceSettings::addProcessor);
             structureTemplate.placeInWorld(worldGenLevel, blockPos3, blockPos3, structurePlaceSettings, random, 4);
             structurePlaceSettings.clearProcessors();
-            ((StructureProcessorList)fossilFeatureConfiguration.overlayProcessors.get()).list().forEach((structureProcessor) -> {
-                structurePlaceSettings.addProcessor(structureProcessor);
-            });
+            var10000 = ((StructureProcessorList)fossilFeatureConfiguration.overlayProcessors.value()).list();
+            Objects.requireNonNull(structurePlaceSettings);
+            var10000.forEach(structurePlaceSettings::addProcessor);
             structureTemplate2.placeInWorld(worldGenLevel, blockPos3, blockPos3, structurePlaceSettings, random, 4);
             return true;
         }

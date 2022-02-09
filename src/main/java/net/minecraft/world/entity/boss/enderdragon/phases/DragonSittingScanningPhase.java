@@ -46,7 +46,7 @@ public class DragonSittingScanningPhase extends AbstractDragonSittingPhase {
                     }
 
                     var10000 = this.dragon;
-                    var10000.yRotA = (float)((double)var10000.yRotA + h * (double)(0.7F / i / j));
+                    var10000.yRotA += (float)h * (0.7F / i / j);
                     this.dragon.setYRot(this.dragon.getYRot() + this.dragon.yRotA);
                 }
             }

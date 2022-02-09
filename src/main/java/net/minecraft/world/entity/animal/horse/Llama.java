@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
@@ -293,7 +292,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     public boolean isArmor(ItemStack itemStack) {
-        return itemStack.is((Tag)ItemTags.CARPETS);
+        return itemStack.is(ItemTags.CARPETS);
     }
 
     public boolean isSaddleable() {

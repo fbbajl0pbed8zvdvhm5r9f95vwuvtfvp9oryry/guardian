@@ -5,10 +5,12 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.IdMapper;
+import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -22,8 +24,10 @@ public abstract class Fluid {
     public static final IdMapper<FluidState> FLUID_STATE_REGISTRY = new IdMapper();
     protected final StateDefinition<Fluid, FluidState> stateDefinition;
     private FluidState defaultFluidState;
+    private final Holder.Reference<Fluid> builtInRegistryHolder;
 
     protected Fluid() {
+        this.builtInRegistryHolder = Registry.FLUID.createIntrusiveHolder(this);
         StateDefinition.Builder<Fluid, FluidState> builder = new StateDefinition.Builder(this);
         this.createFluidStateDefinition(builder);
         this.stateDefinition = builder.create(Fluid::defaultFluidState, FluidState::new);
@@ -91,14 +95,22 @@ public abstract class Fluid {
         return fluid == this;
     }
 
-    public boolean is(Tag<Fluid> tag) {
-        return tag.contains(this);
+    /** @deprecated */
+    @Deprecated
+    public boolean is(TagKey<Fluid> tagKey) {
+        return this.builtInRegistryHolder.is(tagKey);
     }
 
     public abstract VoxelShape getShape(FluidState var1, BlockGetter var2, BlockPos var3);
 
     public Optional<SoundEvent> getPickupSound() {
         return Optional.empty();
+    }
+
+    /** @deprecated */
+    @Deprecated
+    public Holder.Reference<Fluid> builtInRegistryHolder() {
+        return this.builtInRegistryHolder;
     }
 }
 

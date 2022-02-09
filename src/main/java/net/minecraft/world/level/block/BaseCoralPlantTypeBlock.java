@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -45,7 +44,7 @@ public class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedB
 
             for(int var5 = 0; var5 < var4; ++var5) {
                 Direction direction = var3[var5];
-                if (blockGetter.getFluidState(blockPos.relative(direction)).is((Tag)FluidTags.WATER)) {
+                if (blockGetter.getFluidState(blockPos.relative(direction)).is(FluidTags.WATER)) {
                     return true;
                 }
             }
@@ -57,7 +56,7 @@ public class BaseCoralPlantTypeBlock extends Block implements SimpleWaterloggedB
     @Nullable
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
         FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        return (BlockState)this.defaultBlockState().setValue(WATERLOGGED, fluidState.is((Tag)FluidTags.WATER) && fluidState.getAmount() == 8);
+        return (BlockState)this.defaultBlockState().setValue(WATERLOGGED, fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8);
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {

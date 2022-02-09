@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.valueproviders.ClampedNormalFloat;
 import net.minecraft.world.level.LevelAccessor;
@@ -145,7 +144,7 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
     private boolean canPlacePool(WorldGenLevel worldGenLevel, BlockPos blockPos) {
         BlockState blockState = worldGenLevel.getBlockState(blockPos);
         if (!blockState.is(Blocks.WATER) && !blockState.is(Blocks.DRIPSTONE_BLOCK) && !blockState.is(Blocks.POINTED_DRIPSTONE)) {
-            if (worldGenLevel.getBlockState(blockPos.above()).getFluidState().is((Tag)FluidTags.WATER)) {
+            if (worldGenLevel.getBlockState(blockPos.above()).getFluidState().is(FluidTags.WATER)) {
                 return false;
             } else {
                 Iterator var4 = Direction.Plane.HORIZONTAL.iterator();
@@ -168,7 +167,7 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
 
     private boolean canBeAdjacentToWater(LevelAccessor levelAccessor, BlockPos blockPos) {
         BlockState blockState = levelAccessor.getBlockState(blockPos);
-        return blockState.is(BlockTags.BASE_STONE_OVERWORLD) || blockState.getFluidState().is((Tag)FluidTags.WATER);
+        return blockState.is(BlockTags.BASE_STONE_OVERWORLD) || blockState.getFluidState().is(FluidTags.WATER);
     }
 
     private void replaceBlocksWithDripstoneBlocks(WorldGenLevel worldGenLevel, BlockPos blockPos, int i, Direction direction) {

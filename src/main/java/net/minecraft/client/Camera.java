@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -179,7 +178,7 @@ public class Camera {
             return FogType.NONE;
         } else {
             FluidState fluidState = this.level.getFluidState(this.blockPosition);
-            if (fluidState.is((Tag)FluidTags.WATER) && this.position.y < (double)((float)this.blockPosition.getY() + fluidState.getHeight(this.level, this.blockPosition))) {
+            if (fluidState.is(FluidTags.WATER) && this.position.y < (double)((float)this.blockPosition.getY() + fluidState.getHeight(this.level, this.blockPosition))) {
                 return FogType.WATER;
             } else {
                 NearPlane nearPlane = this.getNearPlane();
@@ -191,7 +190,7 @@ public class Camera {
                     Vec3 vec32 = this.position.add(vec3);
                     BlockPos blockPos = new BlockPos(vec32);
                     FluidState fluidState2 = this.level.getFluidState(blockPos);
-                    if (fluidState2.is((Tag)FluidTags.LAVA)) {
+                    if (fluidState2.is(FluidTags.LAVA)) {
                         if (vec32.y <= (double)(fluidState2.getHeight(this.level, blockPos) + (float)blockPos.getY())) {
                             return FogType.LAVA;
                         }

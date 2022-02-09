@@ -18,11 +18,11 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.SerializationTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.Item;
@@ -149,8 +149,8 @@ public final class Ingredient implements Predicate<ItemStack> {
         }).map(ItemValue::new));
     }
 
-    public static Ingredient of(Tag<Item> tag) {
-        return fromValues(Stream.of(new TagValue(tag)));
+    public static Ingredient of(TagKey<Item> tagKey) {
+        return fromValues(Stream.of(new TagValue(tagKey)));
     }
 
     public static Ingredient fromNetwork(FriendlyByteBuf friendlyByteBuf) {
@@ -186,10 +186,8 @@ public final class Ingredient implements Predicate<ItemStack> {
             return new ItemValue(new ItemStack(item));
         } else if (jsonObject.has("tag")) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-            Tag<Item> tag = SerializationTags.getInstance().getTagOrThrow(Registry.ITEM_REGISTRY, resourceLocation, (resourceLocationx) -> {
-                return new JsonSyntaxException("Unknown item tag '" + resourceLocationx + "'");
-            });
-            return new TagValue(tag);
+            TagKey<Item> tagKey = TagKey.create(Registry.ITEM_REGISTRY, resourceLocation);
+            return new TagValue(tagKey);
         } else {
             throw new JsonParseException("An ingredient entry needs either a tag or an item");
         }
@@ -202,19 +200,19 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     static class TagValue implements Value {
-        private final Tag<Item> tag;
+        private final TagKey<Item> tag;
 
-        TagValue(Tag<Item> tag) {
-            this.tag = tag;
+        TagValue(TagKey<Item> tagKey) {
+            this.tag = tagKey;
         }
 
         public Collection<ItemStack> getItems() {
             List<ItemStack> list = Lists.newArrayList();
-            Iterator var2 = this.tag.getValues().iterator();
+            Iterator var2 = Registry.ITEM.getTagOrEmpty(this.tag).iterator();
 
             while(var2.hasNext()) {
-                Item item = (Item)var2.next();
-                list.add(new ItemStack(item));
+                Holder<Item> holder = (Holder)var2.next();
+                list.add(new ItemStack(holder));
             }
 
             return list;
@@ -222,9 +220,7 @@ public final class Ingredient implements Predicate<ItemStack> {
 
         public JsonObject serialize() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("tag", SerializationTags.getInstance().getIdOrThrow(Registry.ITEM_REGISTRY, this.tag, () -> {
-                return new IllegalStateException("Unknown item tag");
-            }).toString());
+            jsonObject.addProperty("tag", this.tag.location().toString());
             return jsonObject;
         }
     }

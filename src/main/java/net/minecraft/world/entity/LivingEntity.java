@@ -53,6 +53,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -1967,7 +1968,7 @@ public abstract class LivingEntity extends Entity {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.03999999910593033, 0.0));
     }
 
-    protected void jumpInLiquid(net.minecraft.tags.Tag<Fluid> tag) {
+    protected void jumpInLiquid(TagKey<Fluid> tagKey) {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.03999999910593033, 0.0));
     }
 
@@ -1975,7 +1976,7 @@ public abstract class LivingEntity extends Entity {
         return 0.8F;
     }
 
-    public boolean canStandOnFluid(Fluid fluid) {
+    public boolean canStandOnFluid(FluidState fluidState) {
         return false;
     }
 
@@ -1991,7 +1992,7 @@ public abstract class LivingEntity extends Entity {
             FluidState fluidState = this.level.getFluidState(this.blockPosition());
             float j;
             double e;
-            if (this.isInWater() && this.isAffectedByFluids() && !this.canStandOnFluid(fluidState.getType())) {
+            if (this.isInWater() && this.isAffectedByFluids() && !this.canStandOnFluid(fluidState)) {
                 e = this.getY();
                 j = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
                 float g = 0.02F;
@@ -2026,7 +2027,7 @@ public abstract class LivingEntity extends Entity {
                 if (this.horizontalCollision && this.isFree(vec33.x, vec33.y + 0.6000000238418579 - this.getY() + e, vec33.z)) {
                     this.setDeltaMovement(vec33.x, 0.30000001192092896, vec33.z);
                 }
-            } else if (this.isInLava() && this.isAffectedByFluids() && !this.canStandOnFluid(fluidState.getType())) {
+            } else if (this.isInLava() && this.isAffectedByFluids() && !this.canStandOnFluid(fluidState)) {
                 e = this.getY();
                 this.moveRelative(0.02F, vec3);
                 this.move(MoverType.SELF, this.getDeltaMovement());
@@ -2058,12 +2059,12 @@ public abstract class LivingEntity extends Entity {
                 double k = Math.sqrt(vec37.x * vec37.x + vec37.z * vec37.z);
                 double l = vec36.horizontalDistance();
                 double m = vec37.length();
-                float n = Mth.cos(j);
-                n = (float)((double)n * (double)n * Math.min(1.0, m / 0.4));
-                vec36 = this.getDeltaMovement().add(0.0, d * (-1.0 + (double)n * 0.75), 0.0);
+                double n = Math.cos((double)j);
+                n = n * n * Math.min(1.0, m / 0.4);
+                vec36 = this.getDeltaMovement().add(0.0, d * (-1.0 + n * 0.75), 0.0);
                 double q;
                 if (vec36.y < 0.0 && k > 0.0) {
-                    q = vec36.y * -0.1 * (double)n;
+                    q = vec36.y * -0.1 * n;
                     vec36 = vec36.add(vec37.x * q / k, q, vec37.z * q / k);
                 }
 
@@ -2462,7 +2463,7 @@ public abstract class LivingEntity extends Entity {
         }
 
         if (this.lerpHeadSteps > 0) {
-            this.yHeadRot = (float)((double)this.yHeadRot + Mth.wrapDegrees(this.lyHeadRot - (double)this.yHeadRot) / (double)this.lerpHeadSteps);
+            this.yHeadRot += (float)Mth.wrapDegrees(this.lyHeadRot - (double)this.yHeadRot) / (float)this.lerpHeadSteps;
             --this.lerpHeadSteps;
         }
 
@@ -2654,14 +2655,6 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void doAutoAttackOnTouch(LivingEntity livingEntity) {
-    }
-
-    public void startAutoSpinAttack(int i) {
-        this.autoSpinAttackTicks = i;
-        if (!this.level.isClientSide) {
-            this.setLivingEntityFlag(4, true);
-        }
-
     }
 
     public boolean isAutoSpinAttack() {
@@ -3294,7 +3287,7 @@ public abstract class LivingEntity extends Entity {
         if (this.isSpectator()) {
             return false;
         } else {
-            boolean bl = !this.getItemBySlot(EquipmentSlot.HEAD).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.CHEST).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.LEGS).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.FEET).is((net.minecraft.tags.Tag)ItemTags.FREEZE_IMMUNE_WEARABLES);
+            boolean bl = !this.getItemBySlot(EquipmentSlot.HEAD).is(ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.CHEST).is(ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.LEGS).is(ItemTags.FREEZE_IMMUNE_WEARABLES) && !this.getItemBySlot(EquipmentSlot.FEET).is(ItemTags.FREEZE_IMMUNE_WEARABLES);
             return bl && super.canFreeze();
         }
     }

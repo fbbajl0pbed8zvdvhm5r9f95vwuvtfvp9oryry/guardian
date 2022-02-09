@@ -45,16 +45,14 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.WorldStem;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.DataPackConfig;
-import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageException;
@@ -106,7 +104,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         }
 
         if (this.cachedList.isEmpty()) {
-            this.minecraft.setScreen(CreateWorldScreen.create((Screen)null));
+            this.minecraft.setScreen(CreateWorldScreen.createFresh((Screen)null));
         } else {
             String string = ((String)supplier.get()).toLowerCase(Locale.ROOT);
             Iterator var5 = this.cachedList.iterator();
@@ -441,58 +439,55 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
 
         public void recreateWorld() {
             this.queueLoadScreen();
-            RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
 
             try {
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.summary.getLevelId());
 
                 try {
-                    Minecraft.ServerStem serverStem = this.minecraft.makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, levelStorageAccess);
+                    WorldStem worldStem = this.minecraft.makeWorldStem(levelStorageAccess, false);
 
                     try {
-                        LevelSettings levelSettings = serverStem.worldData().getLevelSettings();
-                        DataPackConfig dataPackConfig = levelSettings.getDataPackConfig();
-                        WorldGenSettings worldGenSettings = serverStem.worldData().worldGenSettings();
+                        WorldGenSettings worldGenSettings = worldStem.worldData().worldGenSettings();
                         Path path = CreateWorldScreen.createTempDataPackDirFromExistingWorld(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR), this.minecraft);
                         if (worldGenSettings.isOldCustomizedWorld()) {
                             this.minecraft.setScreen(new ConfirmScreen((bl) -> {
-                                this.minecraft.setScreen((Screen)(bl ? new CreateWorldScreen(this.screen, levelSettings, worldGenSettings, path, dataPackConfig, registryHolder) : this.screen));
+                                this.minecraft.setScreen((Screen)(bl ? CreateWorldScreen.createFromExisting(this.screen, worldStem, path) : this.screen));
                             }, new TranslatableComponent("selectWorld.recreate.customized.title"), new TranslatableComponent("selectWorld.recreate.customized.text"), CommonComponents.GUI_PROCEED, CommonComponents.GUI_CANCEL));
                         } else {
-                            this.minecraft.setScreen(new CreateWorldScreen(this.screen, levelSettings, worldGenSettings, path, dataPackConfig, registryHolder));
+                            this.minecraft.setScreen(CreateWorldScreen.createFromExisting(this.screen, worldStem, path));
                         }
-                    } catch (Throwable var10) {
-                        if (serverStem != null) {
+                    } catch (Throwable var7) {
+                        if (worldStem != null) {
                             try {
-                                serverStem.close();
-                            } catch (Throwable var9) {
-                                var10.addSuppressed(var9);
+                                worldStem.close();
+                            } catch (Throwable var6) {
+                                var7.addSuppressed(var6);
                             }
                         }
 
-                        throw var10;
+                        throw var7;
                     }
 
-                    if (serverStem != null) {
-                        serverStem.close();
+                    if (worldStem != null) {
+                        worldStem.close();
                     }
-                } catch (Throwable var11) {
+                } catch (Throwable var8) {
                     if (levelStorageAccess != null) {
                         try {
                             levelStorageAccess.close();
-                        } catch (Throwable var8) {
-                            var11.addSuppressed(var8);
+                        } catch (Throwable var5) {
+                            var8.addSuppressed(var5);
                         }
                     }
 
-                    throw var11;
+                    throw var8;
                 }
 
                 if (levelStorageAccess != null) {
                     levelStorageAccess.close();
                 }
-            } catch (Exception var12) {
-                WorldSelectionList.LOGGER.error((String)"Unable to recreate world", (Throwable)var12);
+            } catch (Exception var9) {
+                WorldSelectionList.LOGGER.error((String)"Unable to recreate world", (Throwable)var9);
                 this.minecraft.setScreen(new AlertScreen(() -> {
                     this.minecraft.setScreen(this.screen);
                 }, new TranslatableComponent("selectWorld.recreate.error.title"), new TranslatableComponent("selectWorld.recreate.error.text")));

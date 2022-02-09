@@ -30,10 +30,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.DataFixer;
-import com.mojang.datafixers.util.Function4;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Matrix4f;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import java.io.File;
@@ -161,14 +162,13 @@ import net.minecraft.client.tutorial.Tutorial;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.ClickEvent;
@@ -181,12 +181,11 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
-import net.minecraft.resources.RegistryReadOps;
-import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.ServerResources;
+import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.progress.ProcessorChunkProgressListener;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
 import net.minecraft.server.packs.PackResources;
@@ -200,11 +199,10 @@ import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleReloadableResourceManager;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.FileZipper;
 import net.minecraft.util.FrameTimer;
 import net.minecraft.util.MemoryReserve;
@@ -237,7 +235,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.biome.Biome;
@@ -268,6 +265,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public static final ResourceLocation DEFAULT_FONT;
     public static final ResourceLocation UNIFORM_FONT;
     public static final ResourceLocation ALT_FONT;
+    private static final ResourceLocation REGIONAL_COMPLIANCIES;
     private static final CompletableFuture<Unit> RESOURCE_RELOAD_INITIAL_TASK;
     private static final Component SOCIAL_INTERACTIONS_NOT_AVAILABLE;
     public static final String UPDATE_DRIVERS_ADVICE = "Please make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).";
@@ -317,6 +315,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final FontManager fontManager;
     private final SplashManager splashManager;
     private final GpuWarnlistManager gpuWarnlistManager;
+    private final PeriodicNotificationManager regionalCompliancies;
     private final MinecraftSessionService minecraftSessionService;
     private final UserApiService userApiService;
     private final SkinManager skinManager;
@@ -325,12 +324,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final PaintingTextureManager paintingTextures;
     private final MobEffectTextureManager mobEffectTextures;
     private final ToastComponent toast;
-    private final Game game = new Game(this);
+    private final Game game;
     private final Tutorial tutorial;
     private final PlayerSocialManager playerSocialManager;
     private final EntityModelSet entityModels;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
-    private final UUID deviceSessionId = UUID.randomUUID();
+    private final UUID deviceSessionId;
     @Nullable
     public MultiPlayerGameMode gameMode;
     @Nullable
@@ -354,7 +353,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     protected int missTime;
     private volatile boolean pause;
     private float pausePartialTick;
-    private long lastNanoTime = Util.getNanos();
+    private long lastNanoTime;
     private long lastTime;
     private int frames;
     public boolean noRender;
@@ -364,17 +363,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private Overlay overlay;
     private boolean connectedToRealms;
     private Thread gameThread;
-    private volatile boolean running = true;
+    private volatile boolean running;
     @Nullable
     private Supplier<CrashReport> delayedCrash;
     private static int fps;
-    public String fpsString = "";
+    public String fpsString;
     public boolean wireframe;
     public boolean chunkPath;
     public boolean chunkVisibility;
-    public boolean smartCull = true;
+    public boolean smartCull;
     private boolean windowActive;
-    private final Queue<Runnable> progressTasks = Queues.newConcurrentLinkedQueue();
+    private final Queue<Runnable> progressTasks;
     @Nullable
     private CompletableFuture<Void> pendingReload;
     @Nullable
@@ -390,6 +389,16 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public Minecraft(GameConfig gameConfig) {
         super("Client");
+        this.regionalCompliancies = new PeriodicNotificationManager(REGIONAL_COMPLIANCIES, (object) -> {
+            return Locale.getDefault().getISO3Country().equals(object);
+        });
+        this.game = new Game(this);
+        this.deviceSessionId = UUID.randomUUID();
+        this.lastNanoTime = Util.getNanos();
+        this.running = true;
+        this.fpsString = "";
+        this.smartCull = true;
+        this.progressTasks = Queues.newConcurrentLinkedQueue();
         this.profiler = InactiveProfiler.INSTANCE;
         this.fpsPieProfiler = new ContinuousProfiler(Util.timeSource, () -> {
             return this.fpsPieRenderTicks;
@@ -466,7 +475,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.mainRenderTarget = new MainTarget(this.window.getWidth(), this.window.getHeight());
         this.mainRenderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.mainRenderTarget.clear(ON_OSX);
-        this.resourceManager = new SimpleReloadableResourceManager(PackType.CLIENT_RESOURCES);
+        this.resourceManager = new ReloadableResourceManager(PackType.CLIENT_RESOURCES);
         this.resourcePackRepository.reload();
         this.options.loadSelectedResourcePacks(this.resourcePackRepository);
         this.languageManager = new LanguageManager(this.options.languageCode);
@@ -522,6 +531,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.mobEffectTextures);
         this.gpuWarnlistManager = new GpuWarnlistManager();
         this.resourceManager.registerReloadListener(this.gpuWarnlistManager);
+        this.resourceManager.registerReloadListener(this.regionalCompliancies);
         this.gui = new Gui(this);
         this.debugRenderer = new DebugRenderer(this);
         RenderSystem.setErrorCallback(this::onFullscreenError);
@@ -610,14 +620,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     private void rollbackResourcePacks(Throwable throwable) {
         if (this.resourcePackRepository.getSelectedIds().size() > 1) {
-            TextComponent component2;
-            if (throwable instanceof SimpleReloadableResourceManager.ResourcePackLoadingFailure) {
-                component2 = new TextComponent(((SimpleReloadableResourceManager.ResourcePackLoadingFailure)throwable).getPack().getName());
-            } else {
-                component2 = null;
-            }
-
-            this.clearResourcePacksOnError(throwable, component2);
+            this.clearResourcePacksOnError(throwable, (Component)null);
         } else {
             Util.throwAsRuntime(throwable);
         }
@@ -703,7 +706,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             return Stream.of(Registry.ITEM.getKey(itemStack.getItem()));
         });
         ReloadableIdSearchTree<ItemStack> reloadableIdSearchTree = new ReloadableIdSearchTree((itemStack) -> {
-            return ItemTags.getAllTags().getMatchingTags(itemStack.getItem()).stream();
+            return itemStack.getTags().map(TagKey::location);
         });
         NonNullList<ItemStack> nonNullList = NonNullList.create();
         Iterator var4 = Registry.ITEM.iterator();
@@ -978,6 +981,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public void close() {
         try {
+            this.regionalCompliancies.close();
             this.modelManager.close();
             this.fontManager.close();
             this.gameRenderer.close();
@@ -1292,8 +1296,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var20) {
-                    var22.addSuppressed(var20);
+                } catch (Throwable var19) {
+                    var22.addSuppressed(var19);
                 }
 
                 throw var22;
@@ -1310,8 +1314,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var19) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
+                    } catch (IOException var20) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
                     }
                 }
 
@@ -1887,79 +1891,67 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.continueAttack(this.screen == null && !bl3 && this.options.keyAttack.isDown() && this.mouseHandler.isMouseGrabbed());
     }
 
-    public static DataPackConfig loadDataPacks(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
-        DataPackConfig dataPackConfig = levelStorageAccess.getDataPacks();
-        if (dataPackConfig == null) {
-            throw new IllegalStateException("Failed to load data pack config");
-        } else {
-            return dataPackConfig;
-        }
-    }
-
-    public static WorldData loadWorldData(LevelStorageSource.LevelStorageAccess levelStorageAccess, RegistryAccess.RegistryHolder registryHolder, ResourceManager resourceManager, DataPackConfig dataPackConfig) {
-        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.createAndLoad(NbtOps.INSTANCE, (ResourceManager)resourceManager, registryHolder);
-        WorldData worldData = levelStorageAccess.getDataTag(registryReadOps, dataPackConfig);
-        if (worldData == null) {
-            throw new IllegalStateException("Failed to load world");
-        } else {
-            return worldData;
-        }
-    }
-
     public ClientTelemetryManager createTelemetryManager() {
         return new ClientTelemetryManager(this, this.userApiService, this.user.getXuid(), this.user.getClientId(), this.deviceSessionId);
     }
 
     public void loadLevel(String string) {
-        this.doLoadLevel(string, RegistryAccess.builtin(), Minecraft::loadDataPacks, Minecraft::loadWorldData, false, Minecraft.ExperimentalDialogType.BACKUP);
+        this.doLoadLevel(string, WorldStem.DataPackConfigSupplier::loadFromWorld, WorldStem.WorldDataSupplier::loadFromWorld, false, Minecraft.ExperimentalDialogType.BACKUP);
     }
 
-    public void createLevel(String string, LevelSettings levelSettings, RegistryAccess.RegistryHolder registryHolder, WorldGenSettings worldGenSettings) {
-        this.doLoadLevel(string, registryHolder, (levelStorageAccess) -> {
-            return levelSettings.getDataPackConfig();
-        }, (levelStorageAccess, registryHolder2, resourceManager, dataPackConfig) -> {
-            RegistryWriteOps<JsonElement> registryWriteOps = RegistryWriteOps.create(JsonOps.INSTANCE, registryHolder);
-            RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.createAndLoad(JsonOps.INSTANCE, (ResourceManager)resourceManager, registryHolder);
-            DataResult<WorldGenSettings> dataResult = WorldGenSettings.CODEC.encodeStart(registryWriteOps, worldGenSettings).setLifecycle(Lifecycle.stable()).flatMap((jsonElement) -> {
-                return WorldGenSettings.CODEC.parse(registryReadOps, jsonElement);
-            });
-            Logger var10002 = LOGGER;
-            Objects.requireNonNull(var10002);
-            WorldGenSettings worldGenSettings2 = (WorldGenSettings)dataResult.resultOrPartial(Util.prefix("Error reading worldgen settings after loading data packs: ", var10002::error)).orElse(worldGenSettings);
-            return new PrimaryLevelData(levelSettings, worldGenSettings2, dataResult.lifecycle());
+    public void createLevel(String string, LevelSettings levelSettings, RegistryAccess registryAccess, WorldGenSettings worldGenSettings) {
+        this.doLoadLevel(string, (levelStorageAccess) -> {
+            Objects.requireNonNull(levelSettings);
+            return levelSettings::getDataPackConfig;
+        }, (levelStorageAccess) -> {
+            return (resourceManager, dataPackConfig) -> {
+                RegistryAccess.Writable writable = RegistryAccess.builtinCopy();
+                DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
+                DynamicOps<JsonElement> dynamicOps2 = RegistryOps.createAndLoad(JsonOps.INSTANCE, writable, (ResourceManager)resourceManager);
+                DataResult<WorldGenSettings> dataResult = WorldGenSettings.CODEC.encodeStart(dynamicOps, worldGenSettings).setLifecycle(Lifecycle.stable()).flatMap((jsonElement) -> {
+                    return WorldGenSettings.CODEC.parse(dynamicOps2, jsonElement);
+                });
+                Logger var10002 = LOGGER;
+                Objects.requireNonNull(var10002);
+                WorldGenSettings worldGenSettings2 = (WorldGenSettings)dataResult.resultOrPartial(Util.prefix("Error reading worldgen settings after loading data packs: ", var10002::error)).orElse(worldGenSettings);
+                return Pair.of(new PrimaryLevelData(levelSettings, worldGenSettings2, dataResult.lifecycle()), writable.freeze());
+            };
         }, false, Minecraft.ExperimentalDialogType.CREATE);
     }
 
-    private void doLoadLevel(String string, RegistryAccess.RegistryHolder registryHolder, Function<LevelStorageSource.LevelStorageAccess, DataPackConfig> function, Function4<LevelStorageSource.LevelStorageAccess, RegistryAccess.RegistryHolder, ResourceManager, DataPackConfig, WorldData> function4, boolean bl, ExperimentalDialogType experimentalDialogType) {
+    private void doLoadLevel(String string, Function<LevelStorageSource.LevelStorageAccess, WorldStem.DataPackConfigSupplier> function, Function<LevelStorageSource.LevelStorageAccess, WorldStem.WorldDataSupplier> function2, boolean bl, ExperimentalDialogType experimentalDialogType) {
         LevelStorageSource.LevelStorageAccess levelStorageAccess2;
         try {
             levelStorageAccess2 = this.levelSource.createAccess(string);
-        } catch (IOException var21) {
-            LOGGER.warn((String)"Failed to read level {} data", (Object)string, (Object)var21);
+        } catch (IOException var22) {
+            LOGGER.warn((String)"Failed to read level {} data", (Object)string, (Object)var22);
             SystemToast.onWorldAccessFailure(this, string);
             this.setScreen((Screen)null);
             return;
         }
 
-        ServerStem serverStem2;
+        PackRepository packRepository = createPackRepository(levelStorageAccess2);
+
+        WorldStem worldStem2;
         try {
-            serverStem2 = this.makeServerStem(registryHolder, function, function4, bl, levelStorageAccess2);
-        } catch (Exception var20) {
-            LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load", (Throwable)var20);
+            worldStem2 = this.makeWorldStem(packRepository, bl, (WorldStem.DataPackConfigSupplier)function.apply(levelStorageAccess2), (WorldStem.WorldDataSupplier)function2.apply(levelStorageAccess2));
+        } catch (Exception var21) {
+            LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load", (Throwable)var21);
             this.setScreen(new DatapackLoadFailureScreen(() -> {
-                this.doLoadLevel(string, registryHolder, function, function4, true, experimentalDialogType);
+                this.doLoadLevel(string, function, function2, true, experimentalDialogType);
             }));
 
             try {
+                packRepository.close();
                 levelStorageAccess2.close();
-            } catch (IOException var16) {
-                LOGGER.warn((String)"Failed to unlock access to level {}", (Object)string, (Object)var16);
+            } catch (IOException var17) {
+                LOGGER.warn((String)"Failed to unlock access to level {}", (Object)string, (Object)var17);
             }
 
             return;
         }
 
-        WorldData worldData = serverStem2.worldData();
+        WorldData worldData = worldStem2.worldData();
         boolean bl2 = worldData.worldGenSettings().isOldCustomizedWorld();
         boolean bl3 = worldData.worldGenSettingsLifecycle() != Lifecycle.stable();
         if (experimentalDialogType == Minecraft.ExperimentalDialogType.NONE || !bl2 && !bl3) {
@@ -1967,8 +1959,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.progressListener.set((Object)null);
 
             try {
-                levelStorageAccess2.saveDataTag(registryHolder, worldData);
-                serverStem2.serverResources().updateGlobals();
+                RegistryAccess.Frozen frozen = worldStem2.registryAccess();
+                levelStorageAccess2.saveDataTag(frozen, worldData);
+                worldStem2.updateGlobals();
                 YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.proxy);
                 MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
                 GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
@@ -1977,7 +1970,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 SkullBlockEntity.setup(gameProfileCache, minecraftSessionService, this);
                 GameProfileCache.setUsesAuthentication(false);
                 this.singleplayerServer = (IntegratedServer)MinecraftServer.spin((thread) -> {
-                    return new IntegratedServer(thread, this, registryHolder, levelStorageAccess2, serverStem2.packRepository(), serverStem2.serverResources(), worldData, minecraftSessionService, gameProfileRepository, gameProfileCache, (i) -> {
+                    return new IntegratedServer(thread, this, levelStorageAccess2, packRepository, worldStem2, minecraftSessionService, gameProfileRepository, gameProfileCache, (i) -> {
                         StoringChunkProgressListener storingChunkProgressListener = new StoringChunkProgressListener(i + 0);
                         this.progressListener.set(storingChunkProgressListener);
                         Queue var10001 = this.progressTasks;
@@ -1986,8 +1979,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                     });
                 });
                 this.isLocalServer = true;
-            } catch (Throwable var19) {
-                CrashReport crashReport = CrashReport.forThrowable(var19, "Starting integrated server");
+            } catch (Throwable var20) {
+                CrashReport crashReport = CrashReport.forThrowable(var20, "Starting integrated server");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Starting integrated server");
                 crashReportCategory.setDetail("Level ID", (Object)string);
                 crashReportCategory.setDetail("Level Name", (Object)worldData.getLevelName());
@@ -2008,7 +2001,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                 try {
                     Thread.sleep(16L);
-                } catch (InterruptedException var18) {
+                } catch (InterruptedException var19) {
                 }
 
                 if (this.delayedCrash != null) {
@@ -2027,14 +2020,15 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.pendingConnection = connection;
         } else {
             this.displayExperimentalConfirmationDialog(experimentalDialogType, string, bl2, () -> {
-                this.doLoadLevel(string, registryHolder, function, function4, bl, Minecraft.ExperimentalDialogType.NONE);
+                this.doLoadLevel(string, function, function2, bl, Minecraft.ExperimentalDialogType.NONE);
             });
-            serverStem2.close();
+            worldStem2.close();
 
             try {
+                packRepository.close();
                 levelStorageAccess2.close();
-            } catch (IOException var17) {
-                LOGGER.warn((String)"Failed to unlock access to level {}", (Object)string, (Object)var17);
+            } catch (IOException var18) {
+                LOGGER.warn((String)"Failed to unlock access to level {}", (Object)string, (Object)var18);
             }
 
         }
@@ -2097,22 +2091,26 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     }
 
-    public ServerStem makeServerStem(RegistryAccess.RegistryHolder registryHolder, Function<LevelStorageSource.LevelStorageAccess, DataPackConfig> function, Function4<LevelStorageSource.LevelStorageAccess, RegistryAccess.RegistryHolder, ResourceManager, DataPackConfig, WorldData> function4, boolean bl, LevelStorageSource.LevelStorageAccess levelStorageAccess) throws InterruptedException, ExecutionException {
-        DataPackConfig dataPackConfig = (DataPackConfig)function.apply(levelStorageAccess);
-        PackRepository packRepository = new PackRepository(PackType.SERVER_DATA, new RepositorySource[]{new ServerPacksSource(), new FolderRepositorySource(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR).toFile(), PackSource.WORLD)});
+    public WorldStem makeWorldStem(LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl) throws ExecutionException, InterruptedException {
+        PackRepository packRepository = createPackRepository(levelStorageAccess);
+        return this.makeWorldStem(packRepository, bl, WorldStem.DataPackConfigSupplier.loadFromWorld(levelStorageAccess), WorldStem.WorldDataSupplier.loadFromWorld(levelStorageAccess));
+    }
 
+    public WorldStem makeWorldStem(PackRepository packRepository, boolean bl, WorldStem.DataPackConfigSupplier dataPackConfigSupplier, WorldStem.WorldDataSupplier worldDataSupplier) throws InterruptedException, ExecutionException {
         try {
-            DataPackConfig dataPackConfig2 = MinecraftServer.configurePackRepository(packRepository, dataPackConfig, bl);
-            CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(packRepository.openAllSelected(), registryHolder, Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), this);
+            WorldStem.InitConfig initConfig = new WorldStem.InitConfig(packRepository, Commands.CommandSelection.INTEGRATED, 2, bl);
+            CompletableFuture<WorldStem> completableFuture = WorldStem.load(initConfig, dataPackConfigSupplier, worldDataSupplier, Util.backgroundExecutor(), this);
             Objects.requireNonNull(completableFuture);
             this.managedBlock(completableFuture::isDone);
-            ServerResources serverResources = (ServerResources)completableFuture.get();
-            WorldData worldData = (WorldData)function4.apply(levelStorageAccess, registryHolder, serverResources.getResourceManager(), dataPackConfig2);
-            return new ServerStem(packRepository, serverResources, worldData);
-        } catch (ExecutionException | InterruptedException var12) {
+            return (WorldStem)completableFuture.get();
+        } catch (ExecutionException | InterruptedException var7) {
             packRepository.close();
-            throw var12;
+            throw var7;
         }
+    }
+
+    private static PackRepository createPackRepository(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
+        return new PackRepository(PackType.SERVER_DATA, new RepositorySource[]{new ServerPacksSource(), new FolderRepositorySource(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR).toFile(), PackSource.WORLD)});
     }
 
     public void setLevel(ClientLevel clientLevel) {
@@ -2514,11 +2512,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             if (this.player.level.dimension() == Level.END) {
                 return this.gui.getBossOverlay().shouldPlayMusic() ? Musics.END_BOSS : Musics.END;
             } else {
-                Biome.BiomeCategory biomeCategory = this.player.level.getBiome(this.player.blockPosition()).getBiomeCategory();
+                Holder<Biome> holder = this.player.level.getBiome(this.player.blockPosition());
+                Biome.BiomeCategory biomeCategory = Biome.getBiomeCategory(holder);
                 if (this.musicManager.isPlayingMusic(Musics.UNDER_WATER) || this.player.isUnderWater() && (biomeCategory == Biome.BiomeCategory.OCEAN || biomeCategory == Biome.BiomeCategory.RIVER)) {
                     return Musics.UNDER_WATER;
                 } else {
-                    return this.player.level.dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly ? Musics.CREATIVE : (Music)this.level.getBiomeManager().getNoiseBiomeAtPosition(this.player.blockPosition()).getBackgroundMusic().orElse(Musics.GAME);
+                    return this.player.level.dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly ? Musics.CREATIVE : (Music)((Biome)holder.value()).getBackgroundMusic().orElse(Musics.GAME);
                 }
             }
         } else {
@@ -2855,6 +2854,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         DEFAULT_FONT = new ResourceLocation("default");
         UNIFORM_FONT = new ResourceLocation("uniform");
         ALT_FONT = new ResourceLocation("alt");
+        REGIONAL_COMPLIANCIES = new ResourceLocation("regional_compliancies.json");
         RESOURCE_RELOAD_INITIAL_TASK = CompletableFuture.completedFuture(Unit.INSTANCE);
         SOCIAL_INTERACTIONS_NOT_AVAILABLE = new TranslatableComponent("multiplayer.socialInteractions.not_available");
     }
@@ -2900,36 +2900,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         NONE,
         CREATE,
         BACKUP;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static final class ServerStem implements AutoCloseable {
-        private final PackRepository packRepository;
-        private final ServerResources serverResources;
-        private final WorldData worldData;
-
-        ServerStem(PackRepository packRepository, ServerResources serverResources, WorldData worldData) {
-            this.packRepository = packRepository;
-            this.serverResources = serverResources;
-            this.worldData = worldData;
-        }
-
-        public PackRepository packRepository() {
-            return this.packRepository;
-        }
-
-        public ServerResources serverResources() {
-            return this.serverResources;
-        }
-
-        public WorldData worldData() {
-            return this.worldData;
-        }
-
-        public void close() {
-            this.packRepository.close();
-            this.serverResources.close();
-        }
     }
 }
 

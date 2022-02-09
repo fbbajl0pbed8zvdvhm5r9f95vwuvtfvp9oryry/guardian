@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -94,7 +93,7 @@ public class CactusBlock extends Block {
             direction = (Direction)var4.next();
             BlockState blockState2 = levelReader.getBlockState(blockPos.relative(direction));
             material = blockState2.getMaterial();
-        } while(!material.isSolid() && !levelReader.getFluidState(blockPos.relative(direction)).is((Tag)FluidTags.LAVA));
+        } while(!material.isSolid() && !levelReader.getFluidState(blockPos.relative(direction)).is(FluidTags.LAVA));
 
         return false;
     }

@@ -13,13 +13,15 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -117,12 +119,12 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         add(map, (ItemLike)Items.BLAZE_ROD, 2400);
         add(map, (ItemLike)Items.COAL, 1600);
         add(map, (ItemLike)Items.CHARCOAL, 1600);
-        add(map, (Tag)ItemTags.LOGS, 300);
-        add(map, (Tag)ItemTags.PLANKS, 300);
-        add(map, (Tag)ItemTags.WOODEN_STAIRS, 300);
-        add(map, (Tag)ItemTags.WOODEN_SLABS, 150);
-        add(map, (Tag)ItemTags.WOODEN_TRAPDOORS, 300);
-        add(map, (Tag)ItemTags.WOODEN_PRESSURE_PLATES, 300);
+        add(map, (TagKey)ItemTags.LOGS, 300);
+        add(map, (TagKey)ItemTags.PLANKS, 300);
+        add(map, (TagKey)ItemTags.WOODEN_STAIRS, 300);
+        add(map, (TagKey)ItemTags.WOODEN_SLABS, 150);
+        add(map, (TagKey)ItemTags.WOODEN_TRAPDOORS, 300);
+        add(map, (TagKey)ItemTags.WOODEN_PRESSURE_PLATES, 300);
         add(map, (ItemLike)Blocks.OAK_FENCE, 300);
         add(map, (ItemLike)Blocks.BIRCH_FENCE, 300);
         add(map, (ItemLike)Blocks.SPRUCE_FENCE, 300);
@@ -143,24 +145,24 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         add(map, (ItemLike)Blocks.TRAPPED_CHEST, 300);
         add(map, (ItemLike)Blocks.CRAFTING_TABLE, 300);
         add(map, (ItemLike)Blocks.DAYLIGHT_DETECTOR, 300);
-        add(map, (Tag)ItemTags.BANNERS, 300);
+        add(map, (TagKey)ItemTags.BANNERS, 300);
         add(map, (ItemLike)Items.BOW, 300);
         add(map, (ItemLike)Items.FISHING_ROD, 300);
         add(map, (ItemLike)Blocks.LADDER, 300);
-        add(map, (Tag)ItemTags.SIGNS, 200);
+        add(map, (TagKey)ItemTags.SIGNS, 200);
         add(map, (ItemLike)Items.WOODEN_SHOVEL, 200);
         add(map, (ItemLike)Items.WOODEN_SWORD, 200);
         add(map, (ItemLike)Items.WOODEN_HOE, 200);
         add(map, (ItemLike)Items.WOODEN_AXE, 200);
         add(map, (ItemLike)Items.WOODEN_PICKAXE, 200);
-        add(map, (Tag)ItemTags.WOODEN_DOORS, 200);
-        add(map, (Tag)ItemTags.BOATS, 1200);
-        add(map, (Tag)ItemTags.WOOL, 100);
-        add(map, (Tag)ItemTags.WOODEN_BUTTONS, 100);
+        add(map, (TagKey)ItemTags.WOODEN_DOORS, 200);
+        add(map, (TagKey)ItemTags.BOATS, 1200);
+        add(map, (TagKey)ItemTags.WOOL, 100);
+        add(map, (TagKey)ItemTags.WOODEN_BUTTONS, 100);
         add(map, (ItemLike)Items.STICK, 100);
-        add(map, (Tag)ItemTags.SAPLINGS, 100);
+        add(map, (TagKey)ItemTags.SAPLINGS, 100);
         add(map, (ItemLike)Items.BOWL, 100);
-        add(map, (Tag)ItemTags.CARPETS, 67);
+        add(map, (TagKey)ItemTags.CARPETS, 67);
         add(map, (ItemLike)Blocks.DRIED_KELP_BLOCK, 4001);
         add(map, (ItemLike)Items.CROSSBOW, 300);
         add(map, (ItemLike)Blocks.BAMBOO, 50);
@@ -178,16 +180,16 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     private static boolean isNeverAFurnaceFuel(Item item) {
-        return ItemTags.NON_FLAMMABLE_WOOD.contains(item);
+        return item.builtInRegistryHolder().is(ItemTags.NON_FLAMMABLE_WOOD);
     }
 
-    private static void add(Map<Item, Integer> map, Tag<Item> tag, int i) {
-        Iterator var3 = tag.getValues().iterator();
+    private static void add(Map<Item, Integer> map, TagKey<Item> tagKey, int i) {
+        Iterator var3 = Registry.ITEM.getTagOrEmpty(tagKey).iterator();
 
         while(var3.hasNext()) {
-            Item item = (Item)var3.next();
-            if (!isNeverAFurnaceFuel(item)) {
-                map.put(item, i);
+            Holder<Item> holder = (Holder)var3.next();
+            if (!isNeverAFurnaceFuel((Item)holder.value())) {
+                map.put((Item)holder.value(), i);
             }
         }
 
@@ -247,11 +249,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         }
 
         ItemStack itemStack = (ItemStack)abstractFurnaceBlockEntity.items.get(1);
-        if (!abstractFurnaceBlockEntity.isLit() && (itemStack.isEmpty() || ((ItemStack)abstractFurnaceBlockEntity.items.get(0)).isEmpty())) {
-            if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingProgress > 0) {
-                abstractFurnaceBlockEntity.cookingProgress = Mth.clamp((int)(abstractFurnaceBlockEntity.cookingProgress - 2), (int)0, (int)abstractFurnaceBlockEntity.cookingTotalTime);
-            }
-        } else {
+        if (abstractFurnaceBlockEntity.isLit() || !itemStack.isEmpty() && !((ItemStack)abstractFurnaceBlockEntity.items.get(0)).isEmpty()) {
             Recipe<?> recipe = (Recipe)level.getRecipeManager().getRecipeFor(abstractFurnaceBlockEntity.recipeType, abstractFurnaceBlockEntity, level).orElse((Object)null);
             int i = abstractFurnaceBlockEntity.getMaxStackSize();
             if (!abstractFurnaceBlockEntity.isLit() && canBurn(recipe, abstractFurnaceBlockEntity.items, i)) {
@@ -284,6 +282,8 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
             } else {
                 abstractFurnaceBlockEntity.cookingProgress = 0;
             }
+        } else if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingProgress > 0) {
+            abstractFurnaceBlockEntity.cookingProgress = Mth.clamp((int)(abstractFurnaceBlockEntity.cookingProgress - 2), (int)0, (int)abstractFurnaceBlockEntity.cookingTotalTime);
         }
 
         if (bl != abstractFurnaceBlockEntity.isLit()) {

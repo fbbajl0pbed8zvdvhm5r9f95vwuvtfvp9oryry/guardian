@@ -82,7 +82,7 @@ public class EnderDragon extends Mob implements Enemy {
     private final EndDragonFight dragonFight;
     private final EnderDragonPhaseManager phaseManager;
     private int growlTime = 100;
-    private int sittingDamageReceived;
+    private float sittingDamageReceived;
     private final Node[] nodes = new Node[24];
     private final int[] nodeAdjacency = new int[24];
     private final BinaryHeap openSet = new BinaryHeap();
@@ -194,8 +194,8 @@ public class EnderDragon extends Mob implements Enemy {
                 double n;
                 double o;
                 float jb;
-                float lb;
                 float kb;
+                float lb;
                 if (this.level.isClientSide) {
                     if (this.lerpSteps > 0) {
                         double d = this.getX() + (this.lerpX - this.getX()) / (double)this.lerpSteps;
@@ -236,9 +236,9 @@ public class EnderDragon extends Mob implements Enemy {
                         Vec3 vec34 = (new Vec3((double)Mth.sin(this.getYRot() * 0.017453292F), this.getDeltaMovement().y, (double)(-Mth.cos(this.getYRot() * 0.017453292F)))).normalize();
                         jb = Math.max(((float)vec34.dot(vec33) + 0.5F) / 1.5F, 0.0F);
                         if (Math.abs(m) > 9.999999747378752E-6 || Math.abs(o) > 9.999999747378752E-6) {
-                            double t = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(m, o) * 57.2957763671875 - (double)this.getYRot()), -50.0, 50.0);
+                            kb = Mth.clamp(Mth.wrapDegrees(180.0F - (float)Mth.atan2(m, o) * 57.295776F - this.getYRot()), -50.0F, 50.0F);
                             this.yRotA *= 0.8F;
-                            this.yRotA = (float)((double)this.yRotA + t * (double)dragonPhaseInstance.getTurnSpeed());
+                            this.yRotA += kb * dragonPhaseInstance.getTurnSpeed();
                             this.setYRot(this.getYRot() + this.yRotA * 0.1F);
                         }
 
@@ -467,9 +467,9 @@ public class EnderDragon extends Mob implements Enemy {
                     }
 
                     if (this.phaseManager.getCurrentPhase().isSitting()) {
-                        this.sittingDamageReceived = (int)((float)this.sittingDamageReceived + (g - this.getHealth()));
-                        if ((float)this.sittingDamageReceived > 0.25F * this.getMaxHealth()) {
-                            this.sittingDamageReceived = 0;
+                        this.sittingDamageReceived = this.sittingDamageReceived + g - this.getHealth();
+                        if (this.sittingDamageReceived > 0.25F * this.getMaxHealth()) {
+                            this.sittingDamageReceived = 0.0F;
                             this.phaseManager.setPhase(EnderDragonPhase.TAKEOFF);
                         }
                     }

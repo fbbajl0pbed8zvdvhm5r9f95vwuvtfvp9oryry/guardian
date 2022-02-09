@@ -6,6 +6,7 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import java.util.Collection;
 import java.util.Objects;
@@ -26,7 +27,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.Difficulty;
@@ -151,8 +152,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag3.putString("Series", SharedConstants.getCurrentVersion().getDataVersion().getSeries());
         compoundTag.put("Version", compoundTag3);
         compoundTag.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
-        RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, registryAccess);
-        DataResult var7 = WorldGenSettings.CODEC.encodeStart(registryWriteOps, this.worldGenSettings);
+        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, registryAccess);
+        DataResult var7 = WorldGenSettings.CODEC.encodeStart(dynamicOps, this.worldGenSettings);
         Logger var10002 = LOGGER;
         Objects.requireNonNull(var10002);
         var7.resultOrPartial(Util.prefix("WorldGenSettings: ", var10002::error)).ifPresent((tag) -> {

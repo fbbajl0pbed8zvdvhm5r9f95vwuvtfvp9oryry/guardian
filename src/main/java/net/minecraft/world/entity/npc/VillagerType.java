@@ -2,8 +2,10 @@ package net.minecraft.world.entity.npc;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.Util;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -62,10 +64,11 @@ public final class VillagerType {
         return (VillagerType)Registry.register(Registry.VILLAGER_TYPE, (ResourceLocation)(new ResourceLocation(string)), new VillagerType(string));
     }
 
-    public static VillagerType byBiome(Optional<ResourceKey<Biome>> optional) {
-        return (VillagerType)optional.flatMap((resourceKey) -> {
-            return Optional.ofNullable((VillagerType)BY_BIOME.get(resourceKey));
-        }).orElse(PLAINS);
+    public static VillagerType byBiome(Holder<Biome> holder) {
+        Optional var10000 = holder.unwrapKey();
+        Map var10001 = BY_BIOME;
+        Objects.requireNonNull(var10001);
+        return (VillagerType)var10000.map(var10001::get).orElse(PLAINS);
     }
 }
 

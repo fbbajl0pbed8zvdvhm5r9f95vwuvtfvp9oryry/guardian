@@ -9,8 +9,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 
 public class EntityCollisionContext implements CollisionContext {
@@ -18,11 +16,11 @@ public class EntityCollisionContext implements CollisionContext {
     private final boolean descending;
     private final double entityBottom;
     private final ItemStack heldItem;
-    private final Predicate<Fluid> canStandOnFluid;
+    private final Predicate<FluidState> canStandOnFluid;
     @Nullable
     private final Entity entity;
 
-    protected EntityCollisionContext(boolean bl, double d, ItemStack itemStack, Predicate<Fluid> predicate, @Nullable Entity entity) {
+    protected EntityCollisionContext(boolean bl, double d, ItemStack itemStack, Predicate<FluidState> predicate, @Nullable Entity entity) {
         this.descending = bl;
         this.entityBottom = d;
         this.heldItem = itemStack;
@@ -41,7 +39,7 @@ public class EntityCollisionContext implements CollisionContext {
             Objects.requireNonNull((LivingEntity)entity);
             var2 = var10004::canStandOnFluid;
         } else {
-            var2 = (fluid) -> {
+            var2 = (fluidState) -> {
                 return false;
             };
         }
@@ -53,8 +51,8 @@ public class EntityCollisionContext implements CollisionContext {
         return this.heldItem.is(item);
     }
 
-    public boolean canStandOnFluid(FluidState fluidState, FlowingFluid flowingFluid) {
-        return this.canStandOnFluid.test(flowingFluid) && !fluidState.getType().isSame(flowingFluid);
+    public boolean canStandOnFluid(FluidState fluidState, FluidState fluidState2) {
+        return this.canStandOnFluid.test(fluidState2) && !fluidState.getType().isSame(fluidState2.getType());
     }
 
     public boolean isDescending() {
@@ -71,7 +69,7 @@ public class EntityCollisionContext implements CollisionContext {
     }
 
     static {
-        EMPTY = new EntityCollisionContext(false, -1.7976931348623157E308, ItemStack.EMPTY, (fluid) -> {
+        EMPTY = new EntityCollisionContext(false, -1.7976931348623157E308, ItemStack.EMPTY, (fluidState) -> {
             return false;
         }, (Entity)null) {
             public boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl) {

@@ -17,8 +17,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.SerializationTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
@@ -31,7 +30,7 @@ import net.minecraft.world.level.ItemLike;
 public class ItemPredicate {
     public static final ItemPredicate ANY = new ItemPredicate();
     @Nullable
-    private final Tag<Item> tag;
+    private final TagKey<Item> tag;
     @Nullable
     private final Set<Item> items;
     private final MinMaxBounds.Ints count;
@@ -53,8 +52,8 @@ public class ItemPredicate {
         this.nbt = NbtPredicate.ANY;
     }
 
-    public ItemPredicate(@Nullable Tag<Item> tag, @Nullable Set<Item> set, MinMaxBounds.Ints ints, MinMaxBounds.Ints ints2, EnchantmentPredicate[] enchantmentPredicates, EnchantmentPredicate[] enchantmentPredicates2, @Nullable Potion potion, NbtPredicate nbtPredicate) {
-        this.tag = tag;
+    public ItemPredicate(@Nullable TagKey<Item> tagKey, @Nullable Set<Item> set, MinMaxBounds.Ints ints, MinMaxBounds.Ints ints2, EnchantmentPredicate[] enchantmentPredicates, EnchantmentPredicate[] enchantmentPredicates2, @Nullable Potion potion, NbtPredicate nbtPredicate) {
+        this.tag = tagKey;
         this.items = set;
         this.count = ints;
         this.durability = ints2;
@@ -142,12 +141,10 @@ public class ItemPredicate {
                     set = builder.build();
                 }
 
-                Tag<Item> tag = null;
+                TagKey<Item> tagKey = null;
                 if (jsonObject.has("tag")) {
                     ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-                    tag = SerializationTags.getInstance().getTagOrThrow(Registry.ITEM_REGISTRY, resourceLocation2, (resourceLocationx) -> {
-                        return new JsonSyntaxException("Unknown item tag '" + resourceLocationx + "'");
-                    });
+                    tagKey = TagKey.create(Registry.ITEM_REGISTRY, resourceLocation2);
                 }
 
                 Potion potion = null;
@@ -160,7 +157,7 @@ public class ItemPredicate {
 
                 EnchantmentPredicate[] enchantmentPredicates = EnchantmentPredicate.fromJsonArray(jsonObject.get("enchantments"));
                 EnchantmentPredicate[] enchantmentPredicates2 = EnchantmentPredicate.fromJsonArray(jsonObject.get("stored_enchantments"));
-                return new ItemPredicate(tag, set, ints, ints2, enchantmentPredicates, enchantmentPredicates2, potion, nbtPredicate);
+                return new ItemPredicate(tagKey, set, ints, ints2, enchantmentPredicates, enchantmentPredicates2, potion, nbtPredicate);
             }
         } else {
             return ANY;
@@ -186,9 +183,7 @@ public class ItemPredicate {
             }
 
             if (this.tag != null) {
-                jsonObject.addProperty("tag", SerializationTags.getInstance().getIdOrThrow(Registry.ITEM_REGISTRY, this.tag, () -> {
-                    return new IllegalStateException("Unknown item tag");
-                }).toString());
+                jsonObject.addProperty("tag", this.tag.location().toString());
             }
 
             jsonObject.add("count", this.count.serializeToJson());
@@ -253,7 +248,7 @@ public class ItemPredicate {
         @Nullable
         private Set<Item> items;
         @Nullable
-        private Tag<Item> tag;
+        private TagKey<Item> tag;
         private MinMaxBounds.Ints count;
         private MinMaxBounds.Ints durability;
         @Nullable
@@ -275,8 +270,8 @@ public class ItemPredicate {
             return this;
         }
 
-        public Builder of(Tag<Item> tag) {
-            this.tag = tag;
+        public Builder of(TagKey<Item> tagKey) {
+            this.tag = tagKey;
             return this;
         }
 

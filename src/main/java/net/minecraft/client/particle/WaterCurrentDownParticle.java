@@ -6,7 +6,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -42,11 +41,11 @@ public class WaterCurrentDownParticle extends TextureSheetParticle {
             this.xd *= 0.07;
             this.zd *= 0.07;
             this.move(this.xd, this.yd, this.zd);
-            if (!this.level.getFluidState(new BlockPos(this.x, this.y, this.z)).is((Tag)FluidTags.WATER) || this.onGround) {
+            if (!this.level.getFluidState(new BlockPos(this.x, this.y, this.z)).is(FluidTags.WATER) || this.onGround) {
                 this.remove();
             }
 
-            this.angle = (float)((double)this.angle + 0.08);
+            this.angle += 0.08F;
         }
     }
 

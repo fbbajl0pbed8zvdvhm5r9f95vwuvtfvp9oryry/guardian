@@ -3,7 +3,6 @@ package net.minecraft.world.entity.ai.goal;
 import java.util.Iterator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.PathfinderMob;
 
@@ -15,7 +14,7 @@ public class TryFindWaterGoal extends Goal {
     }
 
     public boolean canUse() {
-        return this.mob.isOnGround() && !this.mob.level.getFluidState(this.mob.blockPosition()).is((Tag)FluidTags.WATER);
+        return this.mob.isOnGround() && !this.mob.level.getFluidState(this.mob.blockPosition()).is(FluidTags.WATER);
     }
 
     public void start() {
@@ -25,7 +24,7 @@ public class TryFindWaterGoal extends Goal {
 
         while(var3.hasNext()) {
             BlockPos blockPos2 = (BlockPos)var3.next();
-            if (this.mob.level.getFluidState(blockPos2).is((Tag)FluidTags.WATER)) {
+            if (this.mob.level.getFluidState(blockPos2).is(FluidTags.WATER)) {
                 blockPos = blockPos2;
                 break;
             }

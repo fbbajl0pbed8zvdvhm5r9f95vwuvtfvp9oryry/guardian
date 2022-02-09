@@ -4,7 +4,6 @@ import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
@@ -81,7 +80,7 @@ public class PanicGoal extends Goal {
     protected BlockPos lookForWater(BlockGetter blockGetter, Entity entity, int i) {
         BlockPos blockPos = entity.blockPosition();
         return !blockGetter.getBlockState(blockPos).getCollisionShape(blockGetter, blockPos).isEmpty() ? null : (BlockPos)BlockPos.findClosestMatch(entity.blockPosition(), i, 1, (blockPosx) -> {
-            return blockGetter.getFluidState(blockPosx).is((Tag)FluidTags.WATER);
+            return blockGetter.getFluidState(blockPosx).is(FluidTags.WATER);
         }).orElse((Object)null);
     }
 }

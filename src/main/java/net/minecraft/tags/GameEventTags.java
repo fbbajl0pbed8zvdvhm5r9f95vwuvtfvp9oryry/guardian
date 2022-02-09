@@ -1,25 +1,15 @@
 package net.minecraft.tags;
 
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class GameEventTags {
-    protected static final StaticTagHelper<GameEvent> HELPER;
-    public static final Tag.Named<GameEvent> VIBRATIONS;
-    public static final Tag.Named<GameEvent> IGNORE_VIBRATIONS_SNEAKING;
+    public static final TagKey<GameEvent> VIBRATIONS = create("vibrations");
+    public static final TagKey<GameEvent> IGNORE_VIBRATIONS_SNEAKING = create("ignore_vibrations_sneaking");
 
-    private static Tag.Named<GameEvent> bind(String string) {
-        return HELPER.bind(string);
-    }
-
-    public static TagCollection<GameEvent> getAllTags() {
-        return HELPER.getAllTags();
-    }
-
-    static {
-        HELPER = StaticTags.create(Registry.GAME_EVENT_REGISTRY, "tags/game_events");
-        VIBRATIONS = bind("vibrations");
-        IGNORE_VIBRATIONS_SNEAKING = bind("ignore_vibrations_sneaking");
+    private static TagKey<GameEvent> create(String string) {
+        return TagKey.create(Registry.GAME_EVENT_REGISTRY, new ResourceLocation(string));
     }
 }
 

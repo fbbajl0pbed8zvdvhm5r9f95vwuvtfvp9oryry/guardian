@@ -19,7 +19,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -62,7 +61,7 @@ public class Boat extends Entity {
     public static final int PADDLE_LEFT = 0;
     public static final int PADDLE_RIGHT = 1;
     private static final int TIME_TO_EJECT = 60;
-    private static final double PADDLE_SPEED = 0.39269909262657166;
+    private static final float PADDLE_SPEED = 0.3926991F;
     public static final double PADDLE_SOUND_TIME = 0.7853981852531433;
     public static final int BUBBLE_TIME = 60;
     private final float[] paddlePositions;
@@ -282,7 +281,7 @@ public class Boat extends Entity {
 
         for(int i = 0; i <= 1; ++i) {
             if (this.getPaddleState(i)) {
-                if (!this.isSilent() && (double)(this.paddlePositions[i] % 6.2831855F) <= 0.7853981852531433 && ((double)this.paddlePositions[i] + 0.39269909262657166) % 6.2831854820251465 >= 0.7853981852531433) {
+                if (!this.isSilent() && (double)(this.paddlePositions[i] % 6.2831855F) <= 0.7853981852531433 && (double)((this.paddlePositions[i] + 0.3926991F) % 6.2831855F) >= 0.7853981852531433) {
                     SoundEvent soundEvent = this.getPaddleSound();
                     if (soundEvent != null) {
                         Vec3 vec3 = this.getViewVector(1.0F);
@@ -294,7 +293,7 @@ public class Boat extends Entity {
                 }
 
                 float[] var10000 = this.paddlePositions;
-                var10000[i] = (float)((double)var10000[i] + 0.39269909262657166);
+                var10000[i] += 0.3926991F;
             } else {
                 this.paddlePositions[i] = 0.0F;
             }
@@ -401,7 +400,7 @@ public class Boat extends Entity {
     }
 
     public float getRowingTime(int i, float f) {
-        return this.getPaddleState(i) ? (float)Mth.clampedLerp((double)this.paddlePositions[i] - 0.39269909262657166, (double)this.paddlePositions[i], (double)f) : 0.0F;
+        return this.getPaddleState(i) ? Mth.clampedLerp(this.paddlePositions[i] - 0.3926991F, this.paddlePositions[i], f) : 0.0F;
     }
 
     private Status getStatus() {
@@ -440,7 +439,7 @@ public class Boat extends Entity {
                 for(int q = m; q < n; ++q) {
                     mutableBlockPos.set(p, o, q);
                     FluidState fluidState = this.level.getFluidState(mutableBlockPos);
-                    if (fluidState.is((Tag)FluidTags.WATER)) {
+                    if (fluidState.is(FluidTags.WATER)) {
                         f = Math.max(f, fluidState.getHeight(this.level, mutableBlockPos));
                     }
 
@@ -510,7 +509,7 @@ public class Boat extends Entity {
                 for(int q = m; q < n; ++q) {
                     mutableBlockPos.set(o, p, q);
                     FluidState fluidState = this.level.getFluidState(mutableBlockPos);
-                    if (fluidState.is((Tag)FluidTags.WATER)) {
+                    if (fluidState.is(FluidTags.WATER)) {
                         float f = (float)p + fluidState.getHeight(this.level, mutableBlockPos);
                         this.waterLevel = Math.max((double)f, this.waterLevel);
                         bl |= aABB.minY < (double)f;
@@ -540,7 +539,7 @@ public class Boat extends Entity {
                 for(int q = m; q < n; ++q) {
                     mutableBlockPos.set(o, p, q);
                     FluidState fluidState = this.level.getFluidState(mutableBlockPos);
-                    if (fluidState.is((Tag)FluidTags.WATER) && d < (double)((float)mutableBlockPos.getY() + fluidState.getHeight(this.level, mutableBlockPos))) {
+                    if (fluidState.is(FluidTags.WATER) && d < (double)((float)mutableBlockPos.getY() + fluidState.getHeight(this.level, mutableBlockPos))) {
                         if (!fluidState.isSource()) {
                             return Boat.Status.UNDER_FLOWING_WATER;
                         }
@@ -637,7 +636,7 @@ public class Boat extends Entity {
                 }
 
                 if (entity instanceof Animal) {
-                    f = (float)((double)f + 0.2);
+                    f += 0.2F;
                 }
             }
 
@@ -757,8 +756,8 @@ public class Boat extends Entity {
                 }
 
                 this.resetFallDistance();
-            } else if (!this.level.getFluidState(this.blockPosition().below()).is((Tag)FluidTags.WATER) && d < 0.0) {
-                this.fallDistance = (float)((double)this.fallDistance - d);
+            } else if (!this.level.getFluidState(this.blockPosition().below()).is(FluidTags.WATER) && d < 0.0) {
+                this.fallDistance -= (float)d;
             }
 
         }

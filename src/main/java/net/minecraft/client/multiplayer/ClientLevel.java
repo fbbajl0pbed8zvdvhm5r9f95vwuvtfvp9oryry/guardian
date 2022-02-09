@@ -33,6 +33,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -46,7 +47,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.TagContainer;
 import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -120,13 +120,13 @@ public class ClientLevel extends Level {
     private int serverSimulationDistance;
     private static final Set<Item> MARKER_PARTICLE_ITEMS;
 
-    public ClientLevel(ClientPacketListener clientPacketListener, ClientLevelData clientLevelData, ResourceKey<Level> resourceKey, DimensionType dimensionType, int i, int j, Supplier<ProfilerFiller> supplier, LevelRenderer levelRenderer, boolean bl, long l) {
-        super(clientLevelData, resourceKey, dimensionType, supplier, true, bl, l);
+    public ClientLevel(ClientPacketListener clientPacketListener, ClientLevelData clientLevelData, ResourceKey<Level> resourceKey, Holder<DimensionType> holder, int i, int j, Supplier<ProfilerFiller> supplier, LevelRenderer levelRenderer, boolean bl, long l) {
+        super(clientLevelData, resourceKey, holder, supplier, true, bl, l);
         this.connection = clientPacketListener;
         this.chunkSource = new ClientChunkCache(this, i);
         this.clientLevelData = clientLevelData;
         this.levelRenderer = levelRenderer;
-        this.effects = DimensionSpecialEffects.forType(dimensionType);
+        this.effects = DimensionSpecialEffects.forType((DimensionType)holder.value());
         this.setDefaultSpawnPos(new BlockPos(8, 64, 8), 0.0F);
         this.serverSimulationDistance = j;
         this.updateSkyBrightness();
@@ -359,7 +359,7 @@ public class ClientLevel extends Level {
         }
 
         if (!blockState.isCollisionShapeFullBlock(this, mutableBlockPos)) {
-            this.getBiome(mutableBlockPos).getAmbientParticle().ifPresent((ambientParticleSettings) -> {
+            ((Biome)this.getBiome(mutableBlockPos).value()).getAmbientParticle().ifPresent((ambientParticleSettings) -> {
                 if (ambientParticleSettings.canSpawn(this.random)) {
                     this.addParticle(ambientParticleSettings.getOptions(), (double)mutableBlockPos.getX() + this.random.nextDouble(), (double)mutableBlockPos.getY() + this.random.nextDouble(), (double)mutableBlockPos.getZ() + this.random.nextDouble(), 0.0, 0.0, 0.0);
                 }
@@ -489,10 +489,6 @@ public class ClientLevel extends Level {
         return this.scoreboard;
     }
 
-    public TagContainer getTagManager() {
-        return this.connection.getTags();
-    }
-
     public RegistryAccess registryAccess() {
         return this.connection.registryAccess();
     }
@@ -559,8 +555,8 @@ public class ClientLevel extends Level {
         return this.players;
     }
 
-    public Biome getUncachedNoiseBiome(int i, int j, int k) {
-        return (Biome)this.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getOrThrow(Biomes.PLAINS);
+    public Holder<Biome> getUncachedNoiseBiome(int i, int j, int k) {
+        return this.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getHolderOrThrow(Biomes.PLAINS);
     }
 
     public float getSkyDarken(float f) {
@@ -568,8 +564,8 @@ public class ClientLevel extends Level {
         float h = 1.0F - (Mth.cos(g * 6.2831855F) * 2.0F + 0.2F);
         h = Mth.clamp(h, 0.0F, 1.0F);
         h = 1.0F - h;
-        h = (float)((double)h * (1.0 - (double)(this.getRainLevel(f) * 5.0F) / 16.0));
-        h = (float)((double)h * (1.0 - (double)(this.getThunderLevel(f) * 5.0F) / 16.0));
+        h *= 1.0F - this.getRainLevel(f) * 5.0F / 16.0F;
+        h *= 1.0F - this.getThunderLevel(f) * 5.0F / 16.0F;
         return h * 0.8F + 0.2F;
     }
 
@@ -578,7 +574,7 @@ public class ClientLevel extends Level {
         Vec3 vec32 = vec3.subtract(2.0, 2.0, 2.0).scale(0.25);
         BiomeManager biomeManager = this.getBiomeManager();
         Vec3 vec33 = CubicSampler.gaussianSampleVec3(vec32, (ix, jx, kx) -> {
-            return Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(ix, jx, kx).getSkyColor());
+            return Vec3.fromRGB24(((Biome)biomeManager.getNoiseBiomeAtQuart(ix, jx, kx).value()).getSkyColor());
         });
         float h = Mth.cos(g * 6.2831855F) * 2.0F + 0.5F;
         h = Mth.clamp(h, 0.0F, 1.0F);
@@ -698,7 +694,7 @@ public class ClientLevel extends Level {
     public int calculateBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
         int i = Minecraft.getInstance().options.biomeBlendRadius;
         if (i == 0) {
-            return colorResolver.getColor(this.getBiome(blockPos), (double)blockPos.getX(), (double)blockPos.getZ());
+            return colorResolver.getColor((Biome)this.getBiome(blockPos).value(), (double)blockPos.getX(), (double)blockPos.getZ());
         } else {
             int j = (i * 2 + 1) * (i * 2 + 1);
             int k = 0;
@@ -709,7 +705,7 @@ public class ClientLevel extends Level {
             int n;
             for(BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(); cursor3D.advance(); m += n & 255) {
                 mutableBlockPos.set(cursor3D.nextX(), cursor3D.nextY(), cursor3D.nextZ());
-                n = colorResolver.getColor(this.getBiome(mutableBlockPos), (double)mutableBlockPos.getX(), (double)mutableBlockPos.getZ());
+                n = colorResolver.getColor((Biome)this.getBiome(mutableBlockPos).value(), (double)mutableBlockPos.getX(), (double)mutableBlockPos.getZ());
                 k += (n & 16711680) >> 16;
                 l += (n & '\uff00') >> 8;
             }
@@ -936,8 +932,8 @@ public class ClientLevel extends Level {
             return this.isFlat ? (double)levelHeightAccessor.getMinBuildHeight() : 63.0;
         }
 
-        public double getClearColorScale() {
-            return this.isFlat ? 1.0 : 0.03125;
+        public float getClearColorScale() {
+            return this.isFlat ? 1.0F : 0.03125F;
         }
     }
 }

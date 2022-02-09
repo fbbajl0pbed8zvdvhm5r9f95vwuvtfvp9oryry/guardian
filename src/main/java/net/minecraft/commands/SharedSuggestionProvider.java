@@ -97,6 +97,11 @@ public interface SharedSuggestionProvider {
         return suggestionsBuilder.buildFuture();
     }
 
+    static CompletableFuture<Suggestions> suggestResource(Stream<ResourceLocation> stream, SuggestionsBuilder suggestionsBuilder, String string) {
+        Objects.requireNonNull(stream);
+        return suggestResource(stream::iterator, suggestionsBuilder, string);
+    }
+
     static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> iterable, SuggestionsBuilder suggestionsBuilder) {
         String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
         filterResources(iterable, string, (resourceLocation) -> {

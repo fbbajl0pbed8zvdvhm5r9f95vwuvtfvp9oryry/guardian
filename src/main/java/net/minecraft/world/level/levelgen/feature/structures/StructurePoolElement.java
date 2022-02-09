@@ -9,6 +9,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.worldgen.ProcessorLists;
@@ -76,41 +77,31 @@ public abstract class StructurePoolElement {
 
     public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string) {
         return (projection) -> {
-            return new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), () -> {
-                return ProcessorLists.EMPTY;
-            }, projection);
+            return new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), ProcessorLists.EMPTY, projection);
         };
     }
 
-    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string, StructureProcessorList structureProcessorList) {
+    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string, Holder<StructureProcessorList> holder) {
         return (projection) -> {
-            return new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), () -> {
-                return structureProcessorList;
-            }, projection);
+            return new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), holder, projection);
         };
     }
 
     public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string) {
         return (projection) -> {
-            return new SinglePoolElement(Either.left(new ResourceLocation(string)), () -> {
-                return ProcessorLists.EMPTY;
-            }, projection);
+            return new SinglePoolElement(Either.left(new ResourceLocation(string)), ProcessorLists.EMPTY, projection);
         };
     }
 
-    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string, StructureProcessorList structureProcessorList) {
+    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string, Holder<StructureProcessorList> holder) {
         return (projection) -> {
-            return new SinglePoolElement(Either.left(new ResourceLocation(string)), () -> {
-                return structureProcessorList;
-            }, projection);
+            return new SinglePoolElement(Either.left(new ResourceLocation(string)), holder, projection);
         };
     }
 
-    public static Function<StructureTemplatePool.Projection, FeaturePoolElement> feature(PlacedFeature placedFeature) {
+    public static Function<StructureTemplatePool.Projection, FeaturePoolElement> feature(Holder<PlacedFeature> holder) {
         return (projection) -> {
-            return new FeaturePoolElement(() -> {
-                return placedFeature;
-            }, projection);
+            return new FeaturePoolElement(holder, projection);
         };
     }
 

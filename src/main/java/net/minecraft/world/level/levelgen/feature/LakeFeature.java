@@ -8,8 +8,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
@@ -125,12 +125,12 @@ public class LakeFeature extends Feature<Configuration> {
                     }
                 }
 
-                if (blockState.getFluidState().is((Tag)FluidTags.WATER)) {
+                if (blockState.getFluidState().is(FluidTags.WATER)) {
                     for(y = 0; y < 16; ++y) {
                         for(z = 0; z < 16; ++z) {
                             db = true;
                             BlockPos blockPos4 = blockPos.offset(y, 4, z);
-                            if (worldGenLevel.getBiome(blockPos4).shouldFreeze(worldGenLevel, blockPos4, false) && this.canReplaceBlock(worldGenLevel.getBlockState(blockPos4))) {
+                            if (((Biome)worldGenLevel.getBiome(blockPos4).value()).shouldFreeze(worldGenLevel, blockPos4, false) && this.canReplaceBlock(worldGenLevel.getBlockState(blockPos4))) {
                                 worldGenLevel.setBlock(blockPos4, Blocks.ICE.defaultBlockState(), 2);
                             }
                         }

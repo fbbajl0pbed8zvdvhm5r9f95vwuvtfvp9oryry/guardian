@@ -304,26 +304,27 @@ public class Climate {
             return this.values;
         }
 
-        public T findValue(TargetPoint targetPoint, T object) {
+        public T findValue(TargetPoint targetPoint) {
             return this.findValueIndex(targetPoint);
         }
 
         @VisibleForTesting
-        public T findValueBruteForce(TargetPoint targetPoint, T object) {
-            long l = Long.MAX_VALUE;
-            T object2 = object;
-            Iterator var6 = this.values().iterator();
+        public T findValueBruteForce(TargetPoint targetPoint) {
+            Iterator<Pair<ParameterPoint, T>> iterator = this.values().iterator();
+            Pair<ParameterPoint, T> pair = (Pair)iterator.next();
+            long l = ((ParameterPoint)pair.getFirst()).fitness(targetPoint);
+            T object = pair.getSecond();
 
-            while(var6.hasNext()) {
-                Pair<ParameterPoint, T> pair = (Pair)var6.next();
-                long m = ((ParameterPoint)pair.getFirst()).fitness(targetPoint);
+            while(iterator.hasNext()) {
+                Pair<ParameterPoint, T> pair2 = (Pair)iterator.next();
+                long m = ((ParameterPoint)pair2.getFirst()).fitness(targetPoint);
                 if (m < l) {
                     l = m;
-                    object2 = pair.getSecond();
+                    object = pair2.getSecond();
                 }
             }
 
-            return object2;
+            return object;
         }
 
         public T findValueIndex(TargetPoint targetPoint) {

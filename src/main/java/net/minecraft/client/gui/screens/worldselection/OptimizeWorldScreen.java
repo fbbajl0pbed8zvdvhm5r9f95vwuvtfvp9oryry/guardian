@@ -16,11 +16,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.WorldStem;
 import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
@@ -44,35 +44,33 @@ public class OptimizeWorldScreen extends Screen {
 
     @Nullable
     public static OptimizeWorldScreen create(Minecraft minecraft, BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl) {
-        RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
-
         try {
-            Minecraft.ServerStem serverStem = minecraft.makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, levelStorageAccess);
+            WorldStem worldStem = minecraft.makeWorldStem(levelStorageAccess, false);
 
-            OptimizeWorldScreen var8;
+            OptimizeWorldScreen var7;
             try {
-                WorldData worldData = serverStem.worldData();
-                levelStorageAccess.saveDataTag(registryHolder, worldData);
-                var8 = new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, worldData.worldGenSettings());
-            } catch (Throwable var10) {
-                if (serverStem != null) {
+                WorldData worldData = worldStem.worldData();
+                levelStorageAccess.saveDataTag(worldStem.registryAccess(), worldData);
+                var7 = new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, worldData.worldGenSettings());
+            } catch (Throwable var9) {
+                if (worldStem != null) {
                     try {
-                        serverStem.close();
-                    } catch (Throwable var9) {
-                        var10.addSuppressed(var9);
+                        worldStem.close();
+                    } catch (Throwable var8) {
+                        var9.addSuppressed(var8);
                     }
                 }
 
-                throw var10;
+                throw var9;
             }
 
-            if (serverStem != null) {
-                serverStem.close();
+            if (worldStem != null) {
+                worldStem.close();
             }
 
-            return var8;
-        } catch (Exception var11) {
-            LOGGER.warn((String)"Failed to load datapacks, can't optimize world", (Throwable)var11);
+            return var7;
+        } catch (Exception var10) {
+            LOGGER.warn((String)"Failed to load datapacks, can't optimize world", (Throwable)var10);
             return null;
         }
     }

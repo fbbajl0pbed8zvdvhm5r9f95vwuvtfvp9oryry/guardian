@@ -2,7 +2,6 @@ package net.minecraft.client.multiplayer;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
@@ -18,6 +17,7 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +78,7 @@ import net.minecraft.client.searchtree.MutableSearchTree;
 import net.minecraft.client.searchtree.SearchRegistry;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.PositionImpl;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -214,8 +215,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.StatsCounter;
-import net.minecraft.tags.StaticTags;
-import net.minecraft.tags.TagContainer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.tags.TagNetworkSerialization;
 import net.minecraft.util.Mth;
 import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.Difficulty;
@@ -256,6 +257,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -295,28 +297,19 @@ public class ClientPacketListener implements ClientGamePacketListener {
     private final Map<UUID, PlayerInfo> playerInfoMap = Maps.newHashMap();
     private final ClientAdvancements advancements;
     private final ClientSuggestionProvider suggestionsProvider;
-    private TagContainer tags;
-    private final DebugQueryHandler debugQueryHandler;
-    private int serverChunkRadius;
-    private int serverSimulationDistance;
-    private final Random random;
-    private CommandDispatcher<SharedSuggestionProvider> commands;
-    private final RecipeManager recipeManager;
-    private final UUID id;
+    private final DebugQueryHandler debugQueryHandler = new DebugQueryHandler(this);
+    private int serverChunkRadius = 3;
+    private int serverSimulationDistance = 3;
+    private final Random random = new Random();
+    private CommandDispatcher<SharedSuggestionProvider> commands = new CommandDispatcher();
+    private final RecipeManager recipeManager = new RecipeManager();
+    private final UUID id = UUID.randomUUID();
     private Set<ResourceKey<Level>> levels;
-    private RegistryAccess registryAccess;
+    private RegistryAccess.Frozen registryAccess;
     private final ClientTelemetryManager telemetryManager;
 
     public ClientPacketListener(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile, ClientTelemetryManager clientTelemetryManager) {
-        this.tags = TagContainer.EMPTY;
-        this.debugQueryHandler = new DebugQueryHandler(this);
-        this.serverChunkRadius = 3;
-        this.serverSimulationDistance = 3;
-        this.random = new Random();
-        this.commands = new CommandDispatcher();
-        this.recipeManager = new RecipeManager();
-        this.id = UUID.randomUUID();
-        this.registryAccess = RegistryAccess.builtin();
+        this.registryAccess = (RegistryAccess.Frozen)RegistryAccess.BUILTIN.get();
         this.minecraft = minecraft;
         this.callbackScreen = screen;
         this.connection = connection;
@@ -341,16 +334,18 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleLogin(ClientboundLoginPacket clientboundLoginPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundLoginPacket, this, (BlockableEventLoop)this.minecraft);
         this.minecraft.gameMode = new MultiPlayerGameMode(this.minecraft, this);
+        this.registryAccess = clientboundLoginPacket.registryHolder();
         if (!this.connection.isMemoryConnection()) {
-            StaticTags.resetAllToEmpty();
+            this.registryAccess.registries().forEach((registryEntry) -> {
+                registryEntry.value().resetTags();
+            });
         }
 
         List<ResourceKey<Level>> list = Lists.newArrayList((Iterable)clientboundLoginPacket.levels());
         Collections.shuffle(list);
         this.levels = Sets.newLinkedHashSet(list);
-        this.registryAccess = clientboundLoginPacket.registryHolder();
         ResourceKey<Level> resourceKey = clientboundLoginPacket.dimension();
-        DimensionType dimensionType = clientboundLoginPacket.dimensionType();
+        Holder<DimensionType> holder = clientboundLoginPacket.dimensionType();
         this.serverChunkRadius = clientboundLoginPacket.chunkRadius();
         this.serverSimulationDistance = clientboundLoginPacket.simulationDistance();
         boolean bl = clientboundLoginPacket.isDebug();
@@ -361,7 +356,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
         int var10008 = this.serverSimulationDistance;
         Minecraft var10009 = this.minecraft;
         Objects.requireNonNull(var10009);
-        this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, var10007, var10008, var10009::getProfiler, this.minecraft.levelRenderer, bl, clientboundLoginPacket.seed());
+        this.level = new ClientLevel(this, clientLevelData, resourceKey, holder, var10007, var10008, var10009::getProfiler, this.minecraft.levelRenderer, bl, clientboundLoginPacket.seed());
         this.minecraft.setLevel(this.level);
         if (this.minecraft.player == null) {
             this.minecraft.player = this.minecraft.gameMode.createPlayer(this.level, new StatsCounter(), new ClientRecipeBook());
@@ -883,7 +878,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleRespawn(ClientboundRespawnPacket clientboundRespawnPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundRespawnPacket, this, (BlockableEventLoop)this.minecraft);
         ResourceKey<Level> resourceKey = clientboundRespawnPacket.getDimension();
-        DimensionType dimensionType = clientboundRespawnPacket.getDimensionType();
+        Holder<DimensionType> holder = clientboundRespawnPacket.getDimensionType();
         LocalPlayer localPlayer = this.minecraft.player;
         int i = localPlayer.getId();
         if (resourceKey != localPlayer.level.dimension()) {
@@ -897,7 +892,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
             int var10008 = this.serverSimulationDistance;
             Minecraft var10009 = this.minecraft;
             Objects.requireNonNull(var10009);
-            this.level = new ClientLevel(this, clientLevelData, resourceKey, dimensionType, var10007, var10008, var10009::getProfiler, this.minecraft.levelRenderer, bl, clientboundRespawnPacket.getSeed());
+            this.level = new ClientLevel(this, clientLevelData, resourceKey, holder, var10007, var10008, var10009::getProfiler, this.minecraft.levelRenderer, bl, clientboundRespawnPacket.getSeed());
             this.level.setScoreboard(scoreboard);
             this.level.addMapData(map);
             this.minecraft.setLevel(this.level);
@@ -1314,18 +1309,23 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public void handleUpdateTags(ClientboundUpdateTagsPacket clientboundUpdateTagsPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundUpdateTagsPacket, this, (BlockableEventLoop)this.minecraft);
-        TagContainer tagContainer = TagContainer.deserializeFromNetwork(this.registryAccess, clientboundUpdateTagsPacket.getTags());
-        Multimap<ResourceKey<? extends Registry<?>>, ResourceLocation> multimap = StaticTags.getAllMissingTags(tagContainer);
-        if (!multimap.isEmpty()) {
-            LOGGER.warn((String)"Incomplete server tags, disconnecting. Missing: {}", (Object)multimap);
-            this.connection.disconnect(new TranslatableComponent("multiplayer.disconnect.missing_tags"));
-        } else {
-            this.tags = tagContainer;
-            if (!this.connection.isMemoryConnection()) {
-                tagContainer.bindToGlobal();
-            }
+        clientboundUpdateTagsPacket.getTags().forEach(this::updateTagsForRegistry);
+        if (!this.connection.isMemoryConnection()) {
+            Blocks.rebuildCache();
+        }
 
-            this.minecraft.getSearchTree(SearchRegistry.CREATIVE_TAGS).refresh();
+        this.minecraft.getSearchTree(SearchRegistry.CREATIVE_TAGS).refresh();
+    }
+
+    private <T> void updateTagsForRegistry(ResourceKey<? extends Registry<? extends T>> resourceKey, TagNetworkSerialization.NetworkPayload networkPayload) {
+        if (!networkPayload.isEmpty()) {
+            Registry<T> registry = (Registry)this.registryAccess.registry(resourceKey).orElseThrow(() -> {
+                return new IllegalStateException("Unknown registry " + resourceKey);
+            });
+            Map<TagKey<T>, List<Holder<T>>> map = new HashMap();
+            Objects.requireNonNull(map);
+            TagNetworkSerialization.deserializeTagsFromNetwork(resourceKey, registry, networkPayload, map::put);
+            registry.bindTags(map);
         }
     }
 
@@ -2219,10 +2219,6 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public ClientLevel getLevel() {
         return this.level;
-    }
-
-    public TagContainer getTags() {
-        return this.tags;
     }
 
     public DebugQueryHandler getDebugQueryHandler() {

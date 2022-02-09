@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -109,7 +108,7 @@ public class FarmBlock extends Block {
             }
 
             blockPos2 = (BlockPos)var2.next();
-        } while(!levelReader.getFluidState(blockPos2).is((Tag)FluidTags.WATER));
+        } while(!levelReader.getFluidState(blockPos2).is(FluidTags.WATER));
 
         return true;
     }

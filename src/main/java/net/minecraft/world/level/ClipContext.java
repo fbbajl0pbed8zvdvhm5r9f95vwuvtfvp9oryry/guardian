@@ -49,7 +49,7 @@ public class ClipContext {
         OUTLINE(BlockBehaviour.BlockStateBase::getShape),
         VISUAL(BlockBehaviour.BlockStateBase::getVisualShape),
         FALLDAMAGE_RESETTING((blockState, blockGetter, blockPos, collisionContext) -> {
-            return BlockTags.FALL_DAMAGE_RESETTING.contains(blockState.getBlock()) ? Shapes.block() : Shapes.empty();
+            return blockState.is(BlockTags.FALL_DAMAGE_RESETTING) ? Shapes.block() : Shapes.empty();
         });
 
         private final ShapeGetter shapeGetter;
@@ -72,7 +72,7 @@ public class ClipContext {
             return !fluidState.isEmpty();
         }),
         WATER((fluidState) -> {
-            return FluidTags.WATER.contains(fluidState.getType());
+            return fluidState.is(FluidTags.WATER);
         });
 
         private final Predicate<FluidState> canPick;

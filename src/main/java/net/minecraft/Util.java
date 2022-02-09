@@ -346,22 +346,17 @@ public class Util {
         return Util.IdentityStrategy.INSTANCE;
     }
 
-    public static <V> CompletableFuture<List<V>> sequence(List<? extends CompletableFuture<? extends V>> list) {
-        return (CompletableFuture)list.stream().reduce(CompletableFuture.completedFuture(Lists.newArrayList()), (completableFuture, completableFuture2) -> {
-            return completableFuture2.thenCombine(completableFuture, (object, list) -> {
-                List<V> list2 = Lists.newArrayListWithCapacity(list.size() + 1);
-                list2.addAll(list);
-                list2.add(object);
-                return list2;
+    public static <V> CompletableFuture<List<V>> sequence(List<? extends CompletableFuture<V>> list) {
+        if (list.isEmpty()) {
+            return CompletableFuture.completedFuture(List.of());
+        } else if (list.size() == 1) {
+            return ((CompletableFuture)list.get(0)).thenApply(List::of);
+        } else {
+            CompletableFuture<Void> completableFuture = CompletableFuture.allOf((CompletableFuture[])list.toArray(new CompletableFuture[0]));
+            return completableFuture.thenApply((void_) -> {
+                return list.stream().map(CompletableFuture::join).toList();
             });
-        }, (completableFuture, completableFuture2) -> {
-            return completableFuture.thenCombine(completableFuture2, (list, list2) -> {
-                List<V> list3 = Lists.newArrayListWithCapacity(list.size() + list2.size());
-                list3.addAll(list);
-                list3.addAll(list2);
-                return list3;
-            });
-        });
+        }
     }
 
     public static <V> CompletableFuture<List<V>> sequenceFailFast(List<? extends CompletableFuture<? extends V>> list) {
@@ -456,6 +451,10 @@ public class Util {
 
     public static <T> T getRandom(List<T> list, Random random) {
         return list.get(random.nextInt(list.size()));
+    }
+
+    public static <T> Optional<T> getRandomSafe(List<T> list, Random random) {
+        return list.isEmpty() ? Optional.empty() : Optional.of(getRandom(list, random));
     }
 
     private static BooleanSupplier createRenamer(final Path path, final Path path2) {

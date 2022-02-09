@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -81,7 +80,7 @@ public class SugarCaneBlock extends Block {
                     Direction direction = (Direction)var6.next();
                     BlockState blockState3 = levelReader.getBlockState(blockPos2.relative(direction));
                     FluidState fluidState = levelReader.getFluidState(blockPos2.relative(direction));
-                    if (fluidState.is((Tag)FluidTags.WATER) || blockState3.is(Blocks.FROSTED_ICE)) {
+                    if (fluidState.is(FluidTags.WATER) || blockState3.is(Blocks.FROSTED_ICE)) {
                         return true;
                     }
                 }

@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -101,7 +100,7 @@ public class Squid extends WaterAnimal {
             if (this.level.isClientSide) {
                 this.tentacleMovement = 6.2831855F;
             } else {
-                this.tentacleMovement = (float)((double)this.tentacleMovement - 6.283185307179586);
+                this.tentacleMovement -= 6.2831855F;
                 if (this.random.nextInt(10) == 0) {
                     this.tentacleSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
                 }
@@ -134,7 +133,7 @@ public class Squid extends WaterAnimal {
             double d = vec3.horizontalDistance();
             this.yBodyRot += (-((float)Mth.atan2(vec3.x, vec3.z)) * 57.295776F - this.yBodyRot) * 0.1F;
             this.setYRot(this.yBodyRot);
-            this.zBodyRot = (float)((double)this.zBodyRot + Math.PI * (double)this.rotateSpeed * 1.5);
+            this.zBodyRot += 3.1415927F * this.rotateSpeed * 1.5F;
             this.xBodyRot += (-((float)Mth.atan2(d, vec3.y)) * 57.295776F - this.xBodyRot) * 0.1F;
         } else {
             this.tentacleAngle = Mth.abs(Mth.sin(this.tentacleMovement)) * 3.1415927F * 0.25F;
@@ -149,7 +148,7 @@ public class Squid extends WaterAnimal {
                 this.setDeltaMovement(0.0, e * 0.9800000190734863, 0.0);
             }
 
-            this.xBodyRot = (float)((double)this.xBodyRot + (double)(-90.0F - this.xBodyRot) * 0.02);
+            this.xBodyRot += (-90.0F - this.xBodyRot) * 0.02F;
         }
 
     }
@@ -267,17 +266,17 @@ public class Squid extends WaterAnimal {
                 Vec3 vec3 = new Vec3(Squid.this.getX() - livingEntity.getX(), Squid.this.getY() - livingEntity.getY(), Squid.this.getZ() - livingEntity.getZ());
                 BlockState blockState = Squid.this.level.getBlockState(new BlockPos(Squid.this.getX() + vec3.x, Squid.this.getY() + vec3.y, Squid.this.getZ() + vec3.z));
                 FluidState fluidState = Squid.this.level.getFluidState(new BlockPos(Squid.this.getX() + vec3.x, Squid.this.getY() + vec3.y, Squid.this.getZ() + vec3.z));
-                if (fluidState.is((Tag)FluidTags.WATER) || blockState.isAir()) {
+                if (fluidState.is(FluidTags.WATER) || blockState.isAir()) {
                     double d = vec3.length();
                     if (d > 0.0) {
                         vec3.normalize();
-                        float f = 3.0F;
+                        double e = 3.0;
                         if (d > 5.0) {
-                            f = (float)((double)f - (d - 5.0) / 5.0);
+                            e -= (d - 5.0) / 5.0;
                         }
 
-                        if (f > 0.0F) {
-                            vec3 = vec3.scale((double)f);
+                        if (e > 0.0) {
+                            vec3 = vec3.scale(e);
                         }
                     }
 

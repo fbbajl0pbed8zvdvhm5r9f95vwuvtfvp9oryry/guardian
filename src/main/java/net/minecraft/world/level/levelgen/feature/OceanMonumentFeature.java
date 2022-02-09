@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.Objects;
 import java.util.Set;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.EntityType;
@@ -31,24 +32,20 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
         super(codec, PieceGeneratorSupplier.simple(OceanMonumentFeature::checkLocation, OceanMonumentFeature::generatePieces));
     }
 
-    protected boolean linearSeparation() {
-        return false;
-    }
-
     private static boolean checkLocation(PieceGeneratorSupplier.Context<NoneFeatureConfiguration> context) {
         int i = context.chunkPos().getBlockX(9);
         int j = context.chunkPos().getBlockZ(9);
-        Set<Biome> set = context.biomeSource().getBiomesWithin(i, context.chunkGenerator().getSeaLevel(), j, 29, context.chunkGenerator().climateSampler());
+        Set<Holder<Biome>> set = context.biomeSource().getBiomesWithin(i, context.chunkGenerator().getSeaLevel(), j, 29, context.chunkGenerator().climateSampler());
         Iterator var4 = set.iterator();
 
-        Biome biome;
+        Holder holder;
         do {
             if (!var4.hasNext()) {
                 return context.validBiomeOnTop(Heightmap.Types.OCEAN_FLOOR_WG);
             }
 
-            biome = (Biome)var4.next();
-        } while(biome.getBiomeCategory() == Biome.BiomeCategory.OCEAN || biome.getBiomeCategory() == Biome.BiomeCategory.RIVER);
+            holder = (Holder)var4.next();
+        } while(Biome.getBiomeCategory(holder) == Biome.BiomeCategory.OCEAN || Biome.getBiomeCategory(holder) == Biome.BiomeCategory.RIVER);
 
         return false;
     }

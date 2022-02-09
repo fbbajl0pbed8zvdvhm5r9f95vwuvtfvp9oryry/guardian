@@ -4,6 +4,7 @@ import com.google.common.primitives.Doubles;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Iterator;
@@ -18,6 +19,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction8;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
@@ -58,7 +60,7 @@ public class BlendingData {
     private final boolean oldNoise;
     private boolean hasCalculatedData;
     private final double[] heights;
-    private final Biome[] biomes;
+    private final List<Holder<Biome>> biomes;
     private final transient double[][] densities;
     private final transient double[] floorDensities;
     private static final Codec<double[]> DOUBLE_ARRAY_CODEC;
@@ -75,7 +77,9 @@ public class BlendingData {
         }));
         this.densities = new double[CELL_COLUMN_COUNT][];
         this.floorDensities = new double[CELL_HORIZONTAL_FLOOR_COUNT * CELL_HORIZONTAL_FLOOR_COUNT];
-        this.biomes = new Biome[CELL_COLUMN_COUNT];
+        ObjectArrayList<Holder<Biome>> objectArrayList = new ObjectArrayList(CELL_COLUMN_COUNT);
+        objectArrayList.size(CELL_COLUMN_COUNT);
+        this.biomes = objectArrayList;
     }
 
     public boolean oldNoise() {
@@ -168,7 +172,7 @@ public class BlendingData {
         }
 
         this.densities[i] = getDensityColumn(chunkAccess, j, k, Mth.floor(this.heights[i]));
-        this.biomes[i] = chunkAccess.getNoiseBiome(QuartPos.fromBlock(j), QuartPos.fromBlock(Mth.floor(this.heights[i])), QuartPos.fromBlock(k));
+        this.biomes.set(i, chunkAccess.getNoiseBiome(QuartPos.fromBlock(j), QuartPos.fromBlock(Mth.floor(this.heights[i])), QuartPos.fromBlock(k)));
     }
 
     private static int getHeightAtXZ(ChunkAccess chunkAccess, int i, int j) {
@@ -278,10 +282,10 @@ public class BlendingData {
     }
 
     protected void iterateBiomes(int i, int j, BiomeConsumer biomeConsumer) {
-        for(int k = 0; k < this.biomes.length; ++k) {
-            Biome biome = this.biomes[k];
-            if (biome != null) {
-                biomeConsumer.consume(i + getX(k), j + getZ(k), biome);
+        for(int k = 0; k < this.biomes.size(); ++k) {
+            Holder<Biome> holder = (Holder)this.biomes.get(k);
+            if (holder != null) {
+                biomeConsumer.consume(i + getX(k), j + getZ(k), holder);
             }
         }
 
@@ -381,7 +385,7 @@ public class BlendingData {
     }
 
     protected interface BiomeConsumer {
-        void consume(int var1, int var2, Biome var3);
+        void consume(int var1, int var2, Holder<Biome> var3);
     }
 
     protected interface HeightConsumer {

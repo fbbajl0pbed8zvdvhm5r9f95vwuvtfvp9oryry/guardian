@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
 import java.net.Proxy;
@@ -14,12 +15,12 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.SystemReport;
 import net.minecraft.Util;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.ServerResources;
+import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.LoggerChunkProgressListener;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -39,6 +40,7 @@ import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PrimaryLevelData;
+import net.minecraft.world.level.storage.WorldData;
 import org.slf4j.Logger;
 
 public class GameTestServer extends MinecraftServer {
@@ -54,21 +56,40 @@ public class GameTestServer extends MinecraftServer {
     @Nullable
     private MultipleTestTracker testTracker;
 
-    public GameTestServer(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, ServerResources serverResources, Collection<GameTestBatch> collection, BlockPos blockPos, RegistryAccess.RegistryHolder registryHolder) {
-        this(thread, levelStorageAccess, packRepository, serverResources, collection, blockPos, registryHolder, registryHolder.registryOrThrow(Registry.BIOME_REGISTRY), registryHolder.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY));
-    }
-
-    private GameTestServer(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, ServerResources serverResources, Collection<GameTestBatch> collection, BlockPos blockPos, RegistryAccess.RegistryHolder registryHolder, Registry<Biome> registry, Registry<DimensionType> registry2) {
-        super(thread, registryHolder, levelStorageAccess, new PrimaryLevelData(TEST_SETTINGS, new WorldGenSettings(0L, false, false, WorldGenSettings.withOverworld((Registry)registry2, (MappedRegistry)DimensionType.defaultDimensions(registryHolder, 0L), new FlatLevelSource(FlatLevelGeneratorSettings.getDefault(registry)))), Lifecycle.stable()), packRepository, Proxy.NO_PROXY, DataFixers.getDataFixer(), serverResources, (MinecraftSessionService)null, (GameProfileRepository)null, (GameProfileCache)null, LoggerChunkProgressListener::new);
-        this.testBatches = Lists.newArrayList((Iterable)collection);
-        this.spawnPos = blockPos;
+    public static GameTestServer create(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, Collection<GameTestBatch> collection, BlockPos blockPos) {
         if (collection.isEmpty()) {
             throw new IllegalArgumentException("No test batches were given!");
+        } else {
+            WorldStem.InitConfig initConfig = new WorldStem.InitConfig(packRepository, Commands.CommandSelection.DEDICATED, 4, false);
+
+            try {
+                WorldStem worldStem = (WorldStem)WorldStem.load(initConfig, () -> {
+                    return DataPackConfig.DEFAULT;
+                }, (resourceManager, dataPackConfig) -> {
+                    RegistryAccess.Frozen frozen = (RegistryAccess.Frozen)RegistryAccess.BUILTIN.get();
+                    Registry<Biome> registry = frozen.registryOrThrow(Registry.BIOME_REGISTRY);
+                    Registry<DimensionType> registry2 = frozen.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
+                    WorldData worldData = new PrimaryLevelData(TEST_SETTINGS, new WorldGenSettings(0L, false, false, WorldGenSettings.withOverworld(registry2, (Registry)DimensionType.defaultDimensions(frozen, 0L), new FlatLevelSource(FlatLevelGeneratorSettings.getDefault(registry)))), Lifecycle.stable());
+                    return Pair.of(worldData, frozen);
+                }, Util.backgroundExecutor(), Runnable::run).get();
+                worldStem.updateGlobals();
+                return new GameTestServer(thread, levelStorageAccess, packRepository, worldStem, collection, blockPos);
+            } catch (Exception var7) {
+                LOGGER.warn((String)"Failed to load vanilla datapack, bit oops", (Throwable)var7);
+                System.exit(-1);
+                throw new IllegalStateException();
+            }
         }
     }
 
+    private GameTestServer(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, WorldStem worldStem, Collection<GameTestBatch> collection, BlockPos blockPos) {
+        super(thread, levelStorageAccess, packRepository, worldStem, Proxy.NO_PROXY, DataFixers.getDataFixer(), (MinecraftSessionService)null, (GameProfileRepository)null, (GameProfileCache)null, LoggerChunkProgressListener::new);
+        this.testBatches = Lists.newArrayList((Iterable)collection);
+        this.spawnPos = blockPos;
+    }
+
     public boolean initServer() {
-        this.setPlayerList(new PlayerList(this, this.registryHolder, this.playerDataStorage, 1) {
+        this.setPlayerList(new PlayerList(this, this.registryAccess(), this.playerDataStorage, 1) {
         });
         this.loadLevel();
         ServerLevel serverLevel = this.overworld();

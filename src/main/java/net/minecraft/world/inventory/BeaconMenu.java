@@ -2,7 +2,6 @@ package net.minecraft.world.inventory;
 
 import javax.annotation.Nullable;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.effect.MobEffect;
@@ -32,7 +31,7 @@ public class BeaconMenu extends AbstractContainerMenu {
         super(MenuType.BEACON, i);
         this.beacon = new SimpleContainer(1) {
             public boolean canPlaceItem(int i, ItemStack itemStack) {
-                return itemStack.is((Tag)ItemTags.BEACON_PAYMENT_ITEMS);
+                return itemStack.is(ItemTags.BEACON_PAYMENT_ITEMS);
             }
 
             public int getMaxStackSize() {
@@ -159,7 +158,7 @@ public class BeaconMenu extends AbstractContainerMenu {
         }
 
         public boolean mayPlace(ItemStack itemStack) {
-            return itemStack.is((Tag)ItemTags.BEACON_PAYMENT_ITEMS);
+            return itemStack.is(ItemTags.BEACON_PAYMENT_ITEMS);
         }
 
         public int getMaxStackSize() {

@@ -11,9 +11,11 @@ import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
@@ -62,7 +64,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -71,6 +73,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ProtectionEnchantment;
@@ -181,10 +184,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public int tickCount;
     private int remainingFireTicks;
     protected boolean wasTouchingWater;
-    protected Object2DoubleMap<Tag<Fluid>> fluidHeight;
+    protected Object2DoubleMap<TagKey<Fluid>> fluidHeight;
     protected boolean wasEyeInWater;
-    @Nullable
-    protected Tag<Fluid> fluidOnEyes;
+    private final Set<TagKey<Fluid>> fluidOnEyes;
     public int invulnerableTime;
     protected boolean firstTick;
     protected final SynchedEntityData entityData;
@@ -239,6 +241,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.random = new Random();
         this.remainingFireTicks = -this.getFireImmuneTicks();
         this.fluidHeight = new Object2DoubleArrayMap(2);
+        this.fluidOnEyes = new HashSet();
         this.firstTick = true;
         this.levelCallback = EntityInLevelCallback.NULL;
         this.uuid = Mth.createInsecureUUID(this.random);
@@ -640,7 +643,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                     double e = vec32.x;
                     double f = vec32.y;
                     double g = vec32.z;
-                    this.flyDist = (float)((double)this.flyDist + vec32.length() * 0.6);
+                    this.flyDist += (float)(vec32.length() * 0.6);
                     if (!blockState.is(BlockTags.CLIMBABLE) && !blockState.is(Blocks.POWDER_SNOW)) {
                         f = 0.0;
                     }
@@ -956,7 +959,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     private void playAmethystStepSound(BlockState blockState) {
         if (blockState.is(BlockTags.CRYSTAL_SOUND_BLOCKS) && this.tickCount >= this.lastCrystalSoundPlayTick + 20) {
-            this.crystalSoundIntensity = (float)((double)this.crystalSoundIntensity * Math.pow(0.996999979019165, (double)(this.tickCount - this.lastCrystalSoundPlayTick)));
+            this.crystalSoundIntensity *= (float)Math.pow(0.997, (double)(this.tickCount - this.lastCrystalSoundPlayTick));
             this.crystalSoundIntensity = Math.min(1.0F, this.crystalSoundIntensity + 0.07F);
             float f = 0.5F + this.crystalSoundIntensity * this.random.nextFloat() * 1.2F;
             float g = 0.1F + this.crystalSoundIntensity * 1.2F;
@@ -1019,7 +1022,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
             this.resetFallDistance();
         } else if (d < 0.0) {
-            this.fallDistance = (float)((double)this.fallDistance - d);
+            this.fallDistance -= (float)d;
         }
 
     }
@@ -1074,7 +1077,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         if (this.isSwimming()) {
             this.setSwimming(this.isSprinting() && this.isInWater() && !this.isPassenger());
         } else {
-            this.setSwimming(this.isSprinting() && this.isUnderWater() && !this.isPassenger() && this.level.getFluidState(this.blockPosition).is((Tag)FluidTags.WATER));
+            this.setSwimming(this.isSprinting() && this.isUnderWater() && !this.isPassenger() && this.level.getFluidState(this.blockPosition).is(FluidTags.WATER));
         }
 
     }
@@ -1106,7 +1109,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     private void updateFluidOnEyes() {
         this.wasEyeInWater = this.isEyeInFluid(FluidTags.WATER);
-        this.fluidOnEyes = null;
+        this.fluidOnEyes.clear();
         double d = this.getEyeY() - 0.1111111119389534;
         Entity entity = this.getVehicle();
         if (entity instanceof Boat boat) {
@@ -1117,20 +1120,12 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
         BlockPos blockPos = new BlockPos(this.getX(), d, this.getZ());
         FluidState fluidState = this.level.getFluidState(blockPos);
-        Iterator var6 = FluidTags.getStaticTags().iterator();
-
-        Tag tag;
-        do {
-            if (!var6.hasNext()) {
-                return;
-            }
-
-            tag = (Tag)var6.next();
-        } while(!fluidState.is(tag));
-
         double e = (double)((float)blockPos.getY() + fluidState.getHeight(this.level, blockPos));
         if (e > d) {
-            this.fluidOnEyes = tag;
+            Stream var10000 = fluidState.getTags();
+            Set var10001 = this.fluidOnEyes;
+            Objects.requireNonNull(var10001);
+            var10000.forEach(var10001::add);
         }
 
     }
@@ -1187,8 +1182,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     }
 
-    public boolean isEyeInFluid(Tag<Fluid> tag) {
-        return this.fluidOnEyes == tag;
+    public boolean isEyeInFluid(TagKey<Fluid> tagKey) {
+        return this.fluidOnEyes.contains(tagKey);
     }
 
     public boolean isInLava() {
@@ -1873,6 +1868,16 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     public Vec3 getLookAngle() {
         return this.calculateViewVector(this.getXRot(), this.getYRot());
+    }
+
+    public Vec3 getHandHoldingItemAngle(Item item) {
+        if (this instanceof Player player) {
+            boolean bl = player.getOffhandItem().is(item);
+            HumanoidArm humanoidArm = bl ? player.getMainArm().getOpposite() : player.getMainArm();
+            return this.calculateViewVector(0.0F, this.getYRot() + (float)(humanoidArm == HumanoidArm.RIGHT ? 80 : -80)).scale(0.5);
+        } else {
+            return Vec3.ZERO;
+        }
     }
 
     public Vec2 getRotationVector() {
@@ -2632,9 +2637,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public float mirror(Mirror mirror) {
         float f = Mth.wrapDegrees(this.getYRot());
         switch (mirror) {
-            case LEFT_RIGHT:
-                return -f;
             case FRONT_BACK:
+                return -f;
+            case LEFT_RIGHT:
                 return 180.0F - f;
             default:
                 return f;
@@ -2795,7 +2800,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.yRotO = this.getYRot();
     }
 
-    public boolean updateFluidHeightAndDoFluidPushing(Tag<Fluid> tag, double d) {
+    public boolean updateFluidHeightAndDoFluidPushing(TagKey<Fluid> tagKey, double d) {
         if (this.touchingUnloadedChunk()) {
             return false;
         } else {
@@ -2818,7 +2823,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                     for(int r = m; r < n; ++r) {
                         mutableBlockPos.set(p, q, r);
                         FluidState fluidState = this.level.getFluidState(mutableBlockPos);
-                        if (fluidState.is(tag)) {
+                        if (fluidState.is(tagKey)) {
                             double f = (double)((float)q + fluidState.getHeight(this.level, mutableBlockPos));
                             if (f >= aABB.minY) {
                                 bl2 = true;
@@ -2857,7 +2862,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                 this.setDeltaMovement(this.getDeltaMovement().add(vec3));
             }
 
-            this.fluidHeight.put(tag, e);
+            this.fluidHeight.put(tagKey, e);
             return bl2;
         }
     }
@@ -2871,8 +2876,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return !this.level.hasChunksAt(i, k, j, l);
     }
 
-    public double getFluidHeight(Tag<Fluid> tag) {
-        return this.fluidHeight.getDouble(tag);
+    public double getFluidHeight(TagKey<Fluid> tagKey) {
+        return this.fluidHeight.getDouble(tagKey);
     }
 
     public double getFluidJumpThreshold() {
@@ -3034,7 +3039,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public boolean canFreeze() {
-        return !EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES.contains(this.getType());
+        return !this.getType().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES);
     }
 
     public boolean isFreezing() {

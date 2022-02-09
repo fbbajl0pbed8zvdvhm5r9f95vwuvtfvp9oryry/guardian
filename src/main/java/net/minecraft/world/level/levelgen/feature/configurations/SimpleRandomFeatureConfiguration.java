@@ -1,29 +1,28 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
 import com.mojang.serialization.Codec;
-import java.util.List;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.minecraft.core.HolderSet;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class SimpleRandomFeatureConfiguration implements FeatureConfiguration {
     public static final Codec<SimpleRandomFeatureConfiguration> CODEC;
-    public final List<Supplier<PlacedFeature>> features;
+    public final HolderSet<PlacedFeature> features;
 
-    public SimpleRandomFeatureConfiguration(List<Supplier<PlacedFeature>> list) {
-        this.features = list;
+    public SimpleRandomFeatureConfiguration(HolderSet<PlacedFeature> holderSet) {
+        this.features = holderSet;
     }
 
     public Stream<ConfiguredFeature<?, ?>> getFeatures() {
-        return this.features.stream().flatMap((supplier) -> {
-            return ((PlacedFeature)supplier.get()).getFeatures();
+        return this.features.stream().flatMap((holder) -> {
+            return ((PlacedFeature)holder.value()).getFeatures();
         });
     }
 
     static {
-        CODEC = ExtraCodecs.nonEmptyList(PlacedFeature.LIST_CODEC).fieldOf("features").xmap(SimpleRandomFeatureConfiguration::new, (simpleRandomFeatureConfiguration) -> {
+        CODEC = ExtraCodecs.nonEmptyHolderSet(PlacedFeature.LIST_CODEC).fieldOf("features").xmap(SimpleRandomFeatureConfiguration::new, (simpleRandomFeatureConfiguration) -> {
             return simpleRandomFeatureConfiguration.features;
         }).codec();
     }

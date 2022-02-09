@@ -227,18 +227,18 @@ public class Phantom extends FlyingMob implements Enemy {
                 this.speed = 0.1F;
             }
 
-            float f = (float)(Phantom.this.moveTargetPoint.x - Phantom.this.getX());
-            float g = (float)(Phantom.this.moveTargetPoint.y - Phantom.this.getY());
-            float h = (float)(Phantom.this.moveTargetPoint.z - Phantom.this.getZ());
-            double d = (double)Mth.sqrt(f * f + h * h);
-            if (Math.abs(d) > 9.999999747378752E-6) {
-                double e = 1.0 - (double)Mth.abs(g * 0.7F) / d;
-                f = (float)((double)f * e);
-                h = (float)((double)h * e);
-                d = (double)Mth.sqrt(f * f + h * h);
-                double i = (double)Mth.sqrt(f * f + h * h + g * g);
+            double d = Phantom.this.moveTargetPoint.x - Phantom.this.getX();
+            double e = Phantom.this.moveTargetPoint.y - Phantom.this.getY();
+            double f = Phantom.this.moveTargetPoint.z - Phantom.this.getZ();
+            double g = Math.sqrt(d * d + f * f);
+            if (Math.abs(g) > 9.999999747378752E-6) {
+                double h = 1.0 - Math.abs(e * 0.699999988079071) / g;
+                d *= h;
+                f *= h;
+                g = Math.sqrt(d * d + f * f);
+                double i = Math.sqrt(d * d + f * f + e * e);
                 float j = Phantom.this.getYRot();
-                float k = (float)Mth.atan2((double)h, (double)f);
+                float k = (float)Mth.atan2(f, d);
                 float l = Mth.wrapDegrees(Phantom.this.getYRot() + 90.0F);
                 float m = Mth.wrapDegrees(k * 57.295776F);
                 Phantom.this.setYRot(Mth.approachDegrees(l, m, 4.0F) - 90.0F);
@@ -249,12 +249,12 @@ public class Phantom extends FlyingMob implements Enemy {
                     this.speed = Mth.approach(this.speed, 0.2F, 0.025F);
                 }
 
-                float n = (float)(-(Mth.atan2((double)(-g), d) * 57.2957763671875));
+                float n = (float)(-(Mth.atan2(-e, g) * 57.2957763671875));
                 Phantom.this.setXRot(n);
                 float o = Phantom.this.getYRot() + 90.0F;
-                double p = (double)(this.speed * Mth.cos(o * 0.017453292F)) * Math.abs((double)f / i);
-                double q = (double)(this.speed * Mth.sin(o * 0.017453292F)) * Math.abs((double)h / i);
-                double r = (double)(this.speed * Mth.sin(n * 0.017453292F)) * Math.abs((double)g / i);
+                double p = (double)(this.speed * Mth.cos(o * 0.017453292F)) * Math.abs(d / i);
+                double q = (double)(this.speed * Mth.sin(o * 0.017453292F)) * Math.abs(f / i);
+                double r = (double)(this.speed * Mth.sin(n * 0.017453292F)) * Math.abs(e / i);
                 Vec3 vec3 = Phantom.this.getDeltaMovement();
                 Phantom.this.setDeltaMovement(vec3.add((new Vec3(p, r, q)).subtract(vec3).scale(0.2)));
             }

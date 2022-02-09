@@ -1,11 +1,12 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.List;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -13,14 +14,13 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 
 public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F extends StructureFeature<FC>> {
     public static final Codec<ConfiguredStructureFeature<?, ?>> DIRECT_CODEC;
-    public static final Codec<Supplier<ConfiguredStructureFeature<?, ?>>> CODEC;
-    public static final Codec<List<Supplier<ConfiguredStructureFeature<?, ?>>>> LIST_CODEC;
+    public static final Codec<Holder<ConfiguredStructureFeature<?, ?>>> CODEC;
+    public static final Codec<HolderSet<ConfiguredStructureFeature<?, ?>>> LIST_CODEC;
     public final F feature;
     public final FC config;
 
@@ -29,8 +29,8 @@ public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F exten
         this.config = featureConfiguration;
     }
 
-    public StructureStart<?> generate(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, BiomeSource biomeSource, StructureManager structureManager, long l, ChunkPos chunkPos, int i, StructureFeatureConfiguration structureFeatureConfiguration, LevelHeightAccessor levelHeightAccessor, Predicate<Biome> predicate) {
-        return this.feature.generate(registryAccess, chunkGenerator, biomeSource, structureManager, l, chunkPos, i, structureFeatureConfiguration, this.config, levelHeightAccessor, predicate);
+    public StructureStart<?> generate(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, BiomeSource biomeSource, StructureManager structureManager, long l, ChunkPos chunkPos, int i, LevelHeightAccessor levelHeightAccessor, Predicate<Holder<Biome>> predicate) {
+        return this.feature.generate(registryAccess, chunkGenerator, biomeSource, structureManager, l, chunkPos, i, this.config, levelHeightAccessor, predicate);
     }
 
     static {
@@ -38,7 +38,7 @@ public class ConfiguredStructureFeature<FC extends FeatureConfiguration, F exten
             return configuredStructureFeature.feature;
         }, StructureFeature::configuredStructureCodec);
         CODEC = RegistryFileCodec.create(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, DIRECT_CODEC);
-        LIST_CODEC = RegistryFileCodec.homogeneousList(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, DIRECT_CODEC);
+        LIST_CODEC = RegistryCodecs.homogeneousList(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, DIRECT_CODEC);
     }
 }
 

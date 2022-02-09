@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
@@ -20,7 +21,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         return random.nextFloat() <= canyonCarverConfiguration.probability;
     }
 
-    public boolean carve(CarvingContext carvingContext, CanyonCarverConfiguration canyonCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, Random random, Aquifer aquifer, ChunkPos chunkPos, CarvingMask carvingMask) {
+    public boolean carve(CarvingContext carvingContext, CanyonCarverConfiguration canyonCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Holder<Biome>> function, Random random, Aquifer aquifer, ChunkPos chunkPos, CarvingMask carvingMask) {
         int i = (this.getRange() * 2 - 1) * 16;
         double d = (double)chunkPos.getBlockX(random.nextInt(16));
         int j = canyonCarverConfiguration.y.sample(random, carvingContext);
@@ -35,7 +36,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         return true;
     }
 
-    private void doCarve(CarvingContext carvingContext, CanyonCarverConfiguration canyonCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Biome> function, long l, Aquifer aquifer, double d, double e, double f, float g, float h, float i, int j, int k, double m, CarvingMask carvingMask) {
+    private void doCarve(CarvingContext carvingContext, CanyonCarverConfiguration canyonCarverConfiguration, ChunkAccess chunkAccess, Function<BlockPos, Holder<Biome>> function, long l, Aquifer aquifer, double d, double e, double f, float g, float h, float i, int j, int k, double m, CarvingMask carvingMask) {
         Random random = new Random(l);
         float[] fs = this.initWidthFactors(carvingContext, canyonCarverConfiguration, random);
         float n = 0.0F;

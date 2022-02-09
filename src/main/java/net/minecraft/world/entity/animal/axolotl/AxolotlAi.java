@@ -7,7 +7,6 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -120,7 +119,7 @@ public class AxolotlAi {
     }
 
     public static Ingredient getTemptations() {
-        return Ingredient.of((Tag)ItemTags.AXOLOTL_TEMPT_ITEMS);
+        return Ingredient.of(ItemTags.AXOLOTL_TEMPT_ITEMS);
     }
 }
 

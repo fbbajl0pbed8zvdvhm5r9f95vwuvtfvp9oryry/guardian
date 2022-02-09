@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -31,7 +32,6 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -55,6 +55,7 @@ import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.ClimbOnTopOfPowderSnowGoal;
 import net.minecraft.world.entity.ai.goal.FleeSunGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
@@ -141,6 +142,7 @@ public class Fox extends Animal {
             return livingEntity instanceof AbstractSchoolingFish;
         });
         this.goalSelector.addGoal(0, new FoxFloatGoal());
+        this.goalSelector.addGoal(0, new ClimbOnTopOfPowderSnowGoal(this, this.level));
         this.goalSelector.addGoal(1, new FaceplantGoal());
         this.goalSelector.addGoal(2, new FoxPanicGoal(2.2));
         this.goalSelector.addGoal(3, new FoxBreedGoal(1.0));
@@ -275,8 +277,8 @@ public class Fox extends Animal {
 
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
-        Biome biome = serverLevelAccessor.getBiome(this.blockPosition());
-        Type type = Fox.Type.byBiome(biome);
+        Holder<Biome> holder = serverLevelAccessor.getBiome(this.blockPosition());
+        Type type = Fox.Type.byBiome(holder);
         boolean bl = false;
         if (spawnGroupData instanceof FoxGroupData) {
             type = ((FoxGroupData)spawnGroupData).type;
@@ -520,7 +522,7 @@ public class Fox extends Animal {
     }
 
     public boolean isFood(ItemStack itemStack) {
-        return itemStack.is((Tag)ItemTags.FOX_FOOD);
+        return itemStack.is(ItemTags.FOX_FOOD);
     }
 
     protected void onOffspringSpawnedFromEgg(Player player, Mob mob) {
@@ -1379,8 +1381,8 @@ public class Fox extends Animal {
             return BY_ID[i];
         }
 
-        public static Type byBiome(Biome biome) {
-            return biome.getPrecipitation() == Biome.Precipitation.SNOW ? SNOW : RED;
+        public static Type byBiome(Holder<Biome> holder) {
+            return ((Biome)holder.value()).getPrecipitation() == Biome.Precipitation.SNOW ? SNOW : RED;
         }
     }
 

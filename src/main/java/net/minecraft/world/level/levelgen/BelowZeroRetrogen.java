@@ -9,11 +9,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.function.Predicate;
 import java.util.stream.LongStream;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
@@ -86,16 +86,16 @@ public final class BelowZeroRetrogen {
         return this.missingBedrock.get((j & 15) * 16 + (i & 15));
     }
 
-    public static BiomeResolver getBiomeResolver(BiomeResolver biomeResolver, Registry<Biome> registry, ChunkAccess chunkAccess) {
+    public static BiomeResolver getBiomeResolver(BiomeResolver biomeResolver, ChunkAccess chunkAccess) {
         if (!chunkAccess.isUpgrading()) {
             return biomeResolver;
         } else {
-            Stream var10000 = RETAINED_RETROGEN_BIOMES.stream();
-            Objects.requireNonNull(registry);
-            Set<Biome> set = (Set)var10000.map(registry::get).collect(Collectors.toSet());
+            Set var10000 = RETAINED_RETROGEN_BIOMES;
+            Objects.requireNonNull(var10000);
+            Predicate<ResourceKey<Biome>> predicate = var10000::contains;
             return (i, j, k, sampler) -> {
-                Biome biome = biomeResolver.getNoiseBiome(i, j, k, sampler);
-                return set.contains(biome) ? biome : chunkAccess.getNoiseBiome(i, 0, k);
+                Holder<Biome> holder = biomeResolver.getNoiseBiome(i, j, k, sampler);
+                return holder.is(predicate) ? holder : chunkAccess.getNoiseBiome(i, 0, k);
             };
         }
     }

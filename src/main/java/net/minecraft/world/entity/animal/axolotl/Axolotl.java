@@ -241,7 +241,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
     }
 
     public boolean isFood(ItemStack itemStack) {
-        return ItemTags.AXOLOTL_TEMPT_ITEMS.contains(itemStack.getItem());
+        return itemStack.is(ItemTags.AXOLOTL_TEMPT_ITEMS);
     }
 
     public boolean canBeLeashed(Player player) {

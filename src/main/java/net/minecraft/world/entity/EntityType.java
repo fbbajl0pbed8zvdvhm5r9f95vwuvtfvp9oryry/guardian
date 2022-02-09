@@ -14,6 +14,7 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -23,6 +24,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.entity.ambient.Bat;
@@ -149,6 +151,7 @@ import org.slf4j.Logger;
 public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ENTITY_TAG = "EntityTag";
+    private final Holder.Reference<EntityType<?>> builtInRegistryHolder;
     private static final float MAGIC_HORSE_WIDTH = 1.3964844F;
     public static final EntityType<AreaEffectCloud> AREA_EFFECT_CLOUD;
     public static final EntityType<ArmorStand> ARMOR_STAND;
@@ -293,6 +296,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     }
 
     public EntityType(EntityFactory<T> entityFactory, MobCategory mobCategory, boolean bl, boolean bl2, boolean bl3, boolean bl4, ImmutableSet<Block> immutableSet, EntityDimensions entityDimensions, int i, int j) {
+        this.builtInRegistryHolder = Registry.ENTITY_TYPE.createIntrusiveHolder(this);
         this.factory = entityFactory;
         this.category = mobCategory;
         this.canSpawnFarFromPlayer = bl4;
@@ -552,8 +556,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         return this != PLAYER && this != LLAMA_SPIT && this != WITHER && this != BAT && this != ITEM_FRAME && this != GLOW_ITEM_FRAME && this != LEASH_KNOT && this != PAINTING && this != END_CRYSTAL && this != EVOKER_FANGS;
     }
 
-    public boolean is(net.minecraft.tags.Tag<EntityType<?>> tag) {
-        return tag.contains(this);
+    public boolean is(TagKey<EntityType<?>> tagKey) {
+        return this.builtInRegistryHolder.is(tagKey);
     }
 
     @Nullable
@@ -563,6 +567,12 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
 
     public Class<? extends Entity> getBaseClass() {
         return Entity.class;
+    }
+
+    /** @deprecated */
+    @Deprecated
+    public Holder.Reference<EntityType<?>> builtInRegistryHolder() {
+        return this.builtInRegistryHolder;
     }
 
     static {

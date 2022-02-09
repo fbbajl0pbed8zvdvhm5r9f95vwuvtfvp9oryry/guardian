@@ -142,7 +142,7 @@ public class TagLoader<T> {
 
     }
 
-    public TagCollection<T> build(Map<ResourceLocation, Tag.Builder> map) {
+    public Map<ResourceLocation, Tag<T>> build(Map<ResourceLocation, Tag.Builder> map) {
         Map<ResourceLocation, Tag<T>> map2 = Maps.newHashMap();
         Objects.requireNonNull(map2);
         Function<ResourceLocation, Tag<T>> function = map2::get;
@@ -170,10 +170,10 @@ public class TagLoader<T> {
                 });
             });
         });
-        return TagCollection.of(map2);
+        return map2;
     }
 
-    public TagCollection<T> loadAndBuild(ResourceManager resourceManager) {
+    public Map<ResourceLocation, Tag<T>> loadAndBuild(ResourceManager resourceManager) {
         return this.build(this.load(resourceManager));
     }
 }

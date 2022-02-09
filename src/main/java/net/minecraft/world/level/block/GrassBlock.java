@@ -3,10 +3,12 @@ package net.minecraft.world.level.block;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.data.worldgen.placement.VegetationPlacements;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -47,19 +49,19 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
             }
 
             if (blockState3.isAir()) {
-                PlacedFeature placedFeature2;
+                Holder holder2;
                 if (random.nextInt(8) == 0) {
-                    List<ConfiguredFeature<?, ?>> list = serverLevel.getBiome(blockPos3).getGenerationSettings().getFlowerFeatures();
+                    List<ConfiguredFeature<?, ?>> list = ((Biome)serverLevel.getBiome(blockPos3).value()).getGenerationSettings().getFlowerFeatures();
                     if (list.isEmpty()) {
                         continue;
                     }
 
-                    placedFeature2 = (PlacedFeature)((RandomPatchConfiguration)((ConfiguredFeature)list.get(0)).config()).feature().get();
+                    holder2 = ((RandomPatchConfiguration)((ConfiguredFeature)list.get(0)).config()).feature();
                 } else {
-                    placedFeature2 = VegetationPlacements.GRASS_BONEMEAL;
+                    holder2 = VegetationPlacements.GRASS_BONEMEAL;
                 }
 
-                placedFeature2.place(serverLevel, serverLevel.getChunkSource().getGenerator(), random, blockPos3);
+                ((PlacedFeature)holder2.value()).place(serverLevel, serverLevel.getChunkSource().getGenerator(), random, blockPos3);
             }
         }
 

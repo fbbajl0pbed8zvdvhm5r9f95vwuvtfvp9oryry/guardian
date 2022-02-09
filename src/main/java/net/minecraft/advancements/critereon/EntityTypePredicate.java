@@ -7,11 +7,8 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
 import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.SerializationTags;
-import net.minecraft.tags.Tag;
-import net.minecraft.tags.TagContainer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.EntityType;
 
@@ -37,9 +34,7 @@ public abstract class EntityTypePredicate {
             ResourceLocation resourceLocation2;
             if (string.startsWith("#")) {
                 resourceLocation2 = new ResourceLocation(string.substring(1));
-                return new TagPredicate(SerializationTags.getInstance().getTagOrThrow(Registry.ENTITY_TYPE_REGISTRY, resourceLocation2, (resourceLocation) -> {
-                    return new JsonSyntaxException("Unknown entity tag '" + resourceLocation + "'");
-                }));
+                return new TagPredicate(TagKey.create(Registry.ENTITY_TYPE_REGISTRY, resourceLocation2));
             } else {
                 resourceLocation2 = new ResourceLocation(string);
                 EntityType<?> entityType = (EntityType)Registry.ENTITY_TYPE.getOptional(resourceLocation2).orElseThrow(() -> {
@@ -56,15 +51,15 @@ public abstract class EntityTypePredicate {
         return new TypePredicate(entityType);
     }
 
-    public static EntityTypePredicate of(Tag<EntityType<?>> tag) {
-        return new TagPredicate(tag);
+    public static EntityTypePredicate of(TagKey<EntityType<?>> tagKey) {
+        return new TagPredicate(tagKey);
     }
 
     private static class TagPredicate extends EntityTypePredicate {
-        private final Tag<EntityType<?>> tag;
+        private final TagKey<EntityType<?>> tag;
 
-        public TagPredicate(Tag<EntityType<?>> tag) {
-            this.tag = tag;
+        public TagPredicate(TagKey<EntityType<?>> tagKey) {
+            this.tag = tagKey;
         }
 
         public boolean matches(EntityType<?> entityType) {
@@ -72,12 +67,7 @@ public abstract class EntityTypePredicate {
         }
 
         public JsonElement serializeToJson() {
-            TagContainer var10002 = SerializationTags.getInstance();
-            ResourceKey var10003 = Registry.ENTITY_TYPE_REGISTRY;
-            Tag var10004 = this.tag;
-            return new JsonPrimitive("#" + var10002.getIdOrThrow(var10003, var10004, () -> {
-                return new IllegalStateException("Unknown entity type tag");
-            }));
+            return new JsonPrimitive("#" + this.tag.location());
         }
     }
 

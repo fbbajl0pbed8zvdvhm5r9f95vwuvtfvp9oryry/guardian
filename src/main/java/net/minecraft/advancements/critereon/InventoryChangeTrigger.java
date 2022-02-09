@@ -7,7 +7,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -78,7 +78,7 @@ public class InventoryChangeTrigger extends SimpleCriterionTrigger<TriggerInstan
             ItemPredicate[] itemPredicates = new ItemPredicate[itemLikes.length];
 
             for(int i = 0; i < itemLikes.length; ++i) {
-                itemPredicates[i] = new ItemPredicate((Tag)null, ImmutableSet.of(itemLikes[i].asItem()), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, EnchantmentPredicate.NONE, EnchantmentPredicate.NONE, (Potion)null, NbtPredicate.ANY);
+                itemPredicates[i] = new ItemPredicate((TagKey)null, ImmutableSet.of(itemLikes[i].asItem()), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, EnchantmentPredicate.NONE, EnchantmentPredicate.NONE, (Potion)null, NbtPredicate.ANY);
             }
 
             return hasItems(itemPredicates);

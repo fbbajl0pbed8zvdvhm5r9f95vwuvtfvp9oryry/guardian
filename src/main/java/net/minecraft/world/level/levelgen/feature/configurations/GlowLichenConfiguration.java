@@ -8,7 +8,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.world.level.block.Block;
 
 public class GlowLichenConfiguration implements FeatureConfiguration {
@@ -23,7 +25,7 @@ public class GlowLichenConfiguration implements FeatureConfiguration {
             return glowLichenConfiguration.canPlaceOnWall;
         }), Codec.floatRange(0.0F, 1.0F).fieldOf("chance_of_spreading").orElse(0.5F).forGetter((glowLichenConfiguration) -> {
             return glowLichenConfiguration.chanceOfSpreading;
-        }), Registry.BLOCK.byNameCodec().listOf().fieldOf("can_be_placed_on").forGetter((glowLichenConfiguration) -> {
+        }), RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY).fieldOf("can_be_placed_on").forGetter((glowLichenConfiguration) -> {
             return glowLichenConfiguration.canBePlacedOn;
         })).apply(instance, (Function6)(GlowLichenConfiguration::new));
     });
@@ -32,32 +34,32 @@ public class GlowLichenConfiguration implements FeatureConfiguration {
     public final boolean canPlaceOnCeiling;
     public final boolean canPlaceOnWall;
     public final float chanceOfSpreading;
-    public final List<Block> canBePlacedOn;
+    public final HolderSet<Block> canBePlacedOn;
     public final List<Direction> validDirections;
 
-    public GlowLichenConfiguration(int i, boolean bl, boolean bl2, boolean bl3, float f, List<Block> list) {
+    public GlowLichenConfiguration(int i, boolean bl, boolean bl2, boolean bl3, float f, HolderSet<Block> holderSet) {
         this.searchRange = i;
         this.canPlaceOnFloor = bl;
         this.canPlaceOnCeiling = bl2;
         this.canPlaceOnWall = bl3;
         this.chanceOfSpreading = f;
-        this.canBePlacedOn = list;
-        List<Direction> list2 = Lists.newArrayList();
+        this.canBePlacedOn = holderSet;
+        List<Direction> list = Lists.newArrayList();
         if (bl2) {
-            list2.add(Direction.UP);
+            list.add(Direction.UP);
         }
 
         if (bl) {
-            list2.add(Direction.DOWN);
+            list.add(Direction.DOWN);
         }
 
         if (bl3) {
             Direction.Plane var10000 = Direction.Plane.HORIZONTAL;
-            Objects.requireNonNull(list2);
-            var10000.forEach(list2::add);
+            Objects.requireNonNull(list);
+            var10000.forEach(list::add);
         }
 
-        this.validDirections = Collections.unmodifiableList(list2);
+        this.validDirections = Collections.unmodifiableList(list);
     }
 }
 

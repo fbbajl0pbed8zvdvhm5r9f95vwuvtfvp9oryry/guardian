@@ -1,7 +1,6 @@
 package net.minecraft.world.level;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.io.IOException;
 import java.util.Iterator;
@@ -17,6 +16,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -28,7 +28,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.TagContainer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.DifficultyInstance;
@@ -65,10 +64,8 @@ import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.scores.Scoreboard;
-import org.slf4j.Logger;
 
 public abstract class Level implements LevelAccessor, AutoCloseable {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC;
     public static final ResourceKey<Level> OVERWORLD;
     public static final ResourceKey<Level> NETHER;
@@ -94,7 +91,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     protected float oThunderLevel;
     protected float thunderLevel;
     public final Random random = new Random();
-    private final DimensionType dimensionType;
+    final DimensionType dimensionType;
+    private final Holder<DimensionType> dimensionTypeRegistration;
     protected final WritableLevelData levelData;
     private final Supplier<ProfilerFiller> profiler;
     public final boolean isClientSide;
@@ -103,20 +101,21 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     private final ResourceKey<Level> dimension;
     private long subTickCount;
 
-    protected Level(WritableLevelData writableLevelData, ResourceKey<Level> resourceKey, final DimensionType dimensionType, Supplier<ProfilerFiller> supplier, boolean bl, boolean bl2, long l) {
+    protected Level(WritableLevelData writableLevelData, ResourceKey<Level> resourceKey, Holder<DimensionType> holder, Supplier<ProfilerFiller> supplier, boolean bl, boolean bl2, long l) {
         this.profiler = supplier;
         this.levelData = writableLevelData;
-        this.dimensionType = dimensionType;
+        this.dimensionTypeRegistration = holder;
+        this.dimensionType = (DimensionType)holder.value();
         this.dimension = resourceKey;
         this.isClientSide = bl;
-        if (dimensionType.coordinateScale() != 1.0) {
+        if (this.dimensionType.coordinateScale() != 1.0) {
             this.worldBorder = new WorldBorder() {
                 public double getCenterX() {
-                    return super.getCenterX() / dimensionType.coordinateScale();
+                    return super.getCenterX() / Level.this.dimensionType.coordinateScale();
                 }
 
                 public double getCenterZ() {
-                    return super.getCenterZ() / dimensionType.coordinateScale();
+                    return super.getCenterZ() / Level.this.dimensionType.coordinateScale();
                 }
             };
         } else {
@@ -743,13 +742,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         } else if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos).getY() > blockPos.getY()) {
             return false;
         } else {
-            Biome biome = this.getBiome(blockPos);
+            Biome biome = (Biome)this.getBiome(blockPos).value();
             return biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.warmEnoughToRain(blockPos);
         }
     }
 
     public boolean isHumidAt(BlockPos blockPos) {
-        Biome biome = this.getBiome(blockPos);
+        Biome biome = (Biome)this.getBiome(blockPos).value();
         return biome.isHumid();
     }
 
@@ -844,6 +843,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.dimensionType;
     }
 
+    public Holder<DimensionType> dimensionTypeRegistration() {
+        return this.dimensionTypeRegistration;
+    }
+
     public ResourceKey<Level> dimension() {
         return this.dimension;
     }
@@ -861,8 +864,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public abstract RecipeManager getRecipeManager();
-
-    public abstract TagContainer getTagManager();
 
     public BlockPos getBlockRandomPos(int i, int j, int k, int l) {
         this.randValue = this.randValue * 3 + 1013904223;

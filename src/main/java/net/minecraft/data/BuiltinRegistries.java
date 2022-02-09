@@ -4,9 +4,12 @@ import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.data.worldgen.Carvers;
 import net.minecraft.data.worldgen.NoiseData;
@@ -31,8 +34,8 @@ import org.slf4j.Logger;
 
 public class BuiltinRegistries {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Map<ResourceLocation, Supplier<?>> LOADERS = Maps.newLinkedHashMap();
-    private static final WritableRegistry<WritableRegistry<?>> WRITABLE_REGISTRY = new MappedRegistry(ResourceKey.createRegistryKey(new ResourceLocation("root")), Lifecycle.experimental());
+    private static final Map<ResourceLocation, Supplier<? extends Holder<?>>> LOADERS = Maps.newLinkedHashMap();
+    private static final WritableRegistry<WritableRegistry<?>> WRITABLE_REGISTRY = new MappedRegistry(ResourceKey.createRegistryKey(new ResourceLocation("root")), Lifecycle.experimental(), (Function)null);
     public static final Registry<? extends Registry<?>> REGISTRY;
     public static final Registry<ConfiguredWorldCarver<?>> CONFIGURED_CARVER;
     public static final Registry<ConfiguredFeature<?, ?>> CONFIGURED_FEATURE;
@@ -43,35 +46,37 @@ public class BuiltinRegistries {
     public static final Registry<Biome> BIOME;
     public static final Registry<NoiseGeneratorSettings> NOISE_GENERATOR_SETTINGS;
     public static final Registry<NormalNoise.NoiseParameters> NOISE;
+    public static final RegistryAccess ACCESS;
 
-    private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, Supplier<T> supplier) {
+    private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, Supplier<? extends Holder<? extends T>> supplier) {
         return registerSimple(resourceKey, Lifecycle.stable(), supplier);
     }
 
-    private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, Supplier<T> supplier) {
-        return internalRegister(resourceKey, new MappedRegistry(resourceKey, lifecycle), supplier, lifecycle);
+    private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, Supplier<? extends Holder<? extends T>> supplier) {
+        return internalRegister(resourceKey, new MappedRegistry(resourceKey, lifecycle, (Function)null), supplier, lifecycle);
     }
 
-    private static <T, R extends WritableRegistry<T>> R internalRegister(ResourceKey<? extends Registry<T>> resourceKey, R writableRegistry, Supplier<T> supplier, Lifecycle lifecycle) {
+    private static <T, R extends WritableRegistry<T>> R internalRegister(ResourceKey<? extends Registry<T>> resourceKey, R writableRegistry, Supplier<? extends Holder<? extends T>> supplier, Lifecycle lifecycle) {
         ResourceLocation resourceLocation = resourceKey.location();
         LOADERS.put(resourceLocation, supplier);
-        WritableRegistry<R> writableRegistry2 = WRITABLE_REGISTRY;
-        return (WritableRegistry)writableRegistry2.register(resourceKey, writableRegistry, lifecycle);
+        WRITABLE_REGISTRY.register(resourceKey, writableRegistry, lifecycle);
+        return writableRegistry;
     }
 
-    public static <T> T register(Registry<? super T> registry, String string, T object) {
+    public static <V extends T, T> Holder<V> registerExact(Registry<T> registry, String string, V object) {
+        Holder<T> holder = register(registry, new ResourceLocation(string), object);
+        return holder;
+    }
+
+    public static <T> Holder<T> register(Registry<T> registry, String string, T object) {
         return register(registry, new ResourceLocation(string), object);
     }
 
-    public static <V, T extends V> T register(Registry<V> registry, ResourceLocation resourceLocation, T object) {
+    public static <T> Holder<T> register(Registry<T> registry, ResourceLocation resourceLocation, T object) {
         return register(registry, ResourceKey.create(registry.key(), resourceLocation), object);
     }
 
-    public static <V, T extends V> T register(Registry<V> registry, ResourceKey<V> resourceKey, T object) {
-        return ((WritableRegistry)registry).register(resourceKey, object, Lifecycle.stable());
-    }
-
-    public static <V, T extends V> T registerMapping(Registry<V> registry, ResourceKey<V> resourceKey, T object) {
+    public static <T> Holder<T> register(Registry<T> registry, ResourceKey<T> resourceKey, T object) {
         return ((WritableRegistry)registry).register(resourceKey, object, Lifecycle.stable());
     }
 
@@ -90,18 +95,17 @@ public class BuiltinRegistries {
             return ProcessorLists.ZOMBIE_PLAINS;
         });
         TEMPLATE_POOL = registerSimple(Registry.TEMPLATE_POOL_REGISTRY, Pools::bootstrap);
-        BIOME = registerSimple(Registry.BIOME_REGISTRY, () -> {
-            return Biomes.PLAINS;
-        });
+        BIOME = registerSimple(Registry.BIOME_REGISTRY, Biomes::bootstrap);
         NOISE_GENERATOR_SETTINGS = registerSimple(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, NoiseGeneratorSettings::bootstrap);
         NOISE = registerSimple(Registry.NOISE_REGISTRY, NoiseData::bootstrap);
         LOADERS.forEach((resourceLocation, supplier) -> {
-            if (supplier.get() == null) {
+            if (!((Holder)supplier.get()).isBound()) {
                 LOGGER.error((String)"Unable to bootstrap registry '{}'", (Object)resourceLocation);
             }
 
         });
         Registry.checkRegistry(WRITABLE_REGISTRY);
+        ACCESS = RegistryAccess.fromRegistryOfRegistries(REGISTRY);
     }
 }
 

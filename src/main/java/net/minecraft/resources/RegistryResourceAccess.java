@@ -120,8 +120,8 @@ public interface RegistryResourceAccess {
         private static final Logger LOGGER = LogUtils.getLogger();
         private final Map<ResourceKey<?>, Entry> entries = Maps.newIdentityHashMap();
 
-        public <E> void add(RegistryAccess.RegistryHolder registryHolder, ResourceKey<E> resourceKey, Encoder<E> encoder, int i, E object, Lifecycle lifecycle) {
-            DataResult<JsonElement> dataResult = encoder.encodeStart(RegistryWriteOps.create(JsonOps.INSTANCE, registryHolder), object);
+        public <E> void add(RegistryAccess registryAccess, ResourceKey<E> resourceKey, Encoder<E> encoder, int i, E object, Lifecycle lifecycle) {
+            DataResult<JsonElement> dataResult = encoder.encodeStart(RegistryOps.create(JsonOps.INSTANCE, registryAccess), object);
             Optional<DataResult.PartialResult<JsonElement>> optional = dataResult.error();
             if (optional.isPresent()) {
                 LOGGER.error((String)"Error adding element: {}", (Object)((DataResult.PartialResult)optional.get()).message());

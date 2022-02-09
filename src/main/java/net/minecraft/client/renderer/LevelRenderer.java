@@ -92,7 +92,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -300,7 +299,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     double r = (double)this.rainSizeX[q] * 0.5;
                     double s = (double)this.rainSizeZ[q] * 0.5;
                     mutableBlockPos.set((double)p, e, (double)o);
-                    Biome biome = level.getBiome(mutableBlockPos);
+                    Biome biome = (Biome)level.getBiome(mutableBlockPos).value();
                     if (biome.getPrecipitation() != Biome.Precipitation.NONE) {
                         int t = level.getHeight(Heightmap.Types.MOTION_BLOCKING, p, o);
                         int u = j - l;
@@ -403,7 +402,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 int k = random.nextInt(21) - 10;
                 int l = random.nextInt(21) - 10;
                 BlockPos blockPos3 = levelReader.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos.offset(k, 0, l));
-                Biome biome = levelReader.getBiome(blockPos3);
+                Biome biome = (Biome)levelReader.getBiome(blockPos3).value();
                 if (blockPos3.getY() > levelReader.getMinBuildHeight() && blockPos3.getY() <= blockPos.getY() + 10 && blockPos3.getY() >= blockPos.getY() - 10 && biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.warmEnoughToRain(blockPos3)) {
                     blockPos2 = blockPos3.below();
                     if (this.minecraft.options.particles == ParticleStatus.MINIMAL) {
@@ -418,7 +417,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     double g = voxelShape.max(Direction.Axis.Y, d, e);
                     double h = (double)fluidState.getHeight(levelReader, blockPos2);
                     double m = Math.max(g, h);
-                    ParticleOptions particleOptions = !fluidState.is((Tag)FluidTags.LAVA) && !blockState.is(Blocks.MAGMA_BLOCK) && !CampfireBlock.isLitCampfire(blockState) ? ParticleTypes.RAIN : ParticleTypes.SMOKE;
+                    ParticleOptions particleOptions = !fluidState.is(FluidTags.LAVA) && !blockState.is(Blocks.MAGMA_BLOCK) && !CampfireBlock.isLitCampfire(blockState) ? ParticleTypes.RAIN : ParticleTypes.SMOKE;
                     this.minecraft.level.addParticle(particleOptions, (double)blockPos2.getX() + d, (double)blockPos2.getY() + m, (double)blockPos2.getZ() + e, 0.0, 0.0, 0.0);
                 }
             }

@@ -9,18 +9,17 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
-import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.resources.RegistryFileCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -63,8 +62,8 @@ public final class Biome {
             return new Biome(climateSettings, biomeCategory, biomeSpecialEffects, BiomeGenerationSettings.EMPTY, MobSpawnSettings.EMPTY);
         }));
     });
-    public static final Codec<Supplier<Biome>> CODEC;
-    public static final Codec<List<Supplier<Biome>>> LIST_CODEC;
+    public static final Codec<Holder<Biome>> CODEC;
+    public static final Codec<HolderSet<Biome>> LIST_CODEC;
     private static final PerlinSimplexNoise TEMPERATURE_NOISE;
     static final PerlinSimplexNoise FROZEN_TEMPERATURE_NOISE;
     /** @deprecated */
@@ -269,18 +268,19 @@ public final class Biome {
         return this.specialEffects.getBackgroundMusic();
     }
 
-    public final BiomeCategory getBiomeCategory() {
+    BiomeCategory getBiomeCategory() {
         return this.biomeCategory;
     }
 
-    public String toString() {
-        ResourceLocation resourceLocation = BuiltinRegistries.BIOME.getKey(this);
-        return resourceLocation == null ? super.toString() : resourceLocation.toString();
+    /** @deprecated */
+    @Deprecated
+    public static BiomeCategory getBiomeCategory(Holder<Biome> holder) {
+        return ((Biome)holder.value()).getBiomeCategory();
     }
 
     static {
         CODEC = RegistryFileCodec.create(Registry.BIOME_REGISTRY, DIRECT_CODEC);
-        LIST_CODEC = RegistryFileCodec.homogeneousList(Registry.BIOME_REGISTRY, DIRECT_CODEC);
+        LIST_CODEC = RegistryCodecs.homogeneousList(Registry.BIOME_REGISTRY, DIRECT_CODEC);
         TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(1234L)), ImmutableList.of(0));
         FROZEN_TEMPERATURE_NOISE = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(3456L)), ImmutableList.of(-2, -1, 0));
         BIOME_INFO_NOISE = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(2345L)), ImmutableList.of(0));
@@ -449,6 +449,10 @@ public final class Biome {
 
         public BiomeBuilder() {
             this.temperatureModifier = Biome.TemperatureModifier.NONE;
+        }
+
+        public static BiomeBuilder from(Biome biome) {
+            return (new BiomeBuilder()).precipitation(biome.getPrecipitation()).biomeCategory(biome.getBiomeCategory()).temperature(biome.getBaseTemperature()).downfall(biome.getDownfall()).specialEffects(biome.getSpecialEffects()).generationSettings(biome.getGenerationSettings()).mobSpawnSettings(biome.getMobSettings());
         }
 
         public BiomeBuilder precipitation(Precipitation precipitation) {

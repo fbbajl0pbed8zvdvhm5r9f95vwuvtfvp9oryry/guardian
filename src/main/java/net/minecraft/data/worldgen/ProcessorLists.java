@@ -2,6 +2,7 @@ package net.minecraft.data.worldgen;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -25,44 +26,44 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 public class ProcessorLists {
     private static final ProcessorRule ADD_GILDED_BLACKSTONE;
     private static final ProcessorRule REMOVE_GILDED_BLACKSTONE;
-    public static final StructureProcessorList EMPTY;
-    public static final StructureProcessorList ZOMBIE_PLAINS;
-    public static final StructureProcessorList ZOMBIE_SAVANNA;
-    public static final StructureProcessorList ZOMBIE_SNOWY;
-    public static final StructureProcessorList ZOMBIE_TAIGA;
-    public static final StructureProcessorList ZOMBIE_DESERT;
-    public static final StructureProcessorList MOSSIFY_10_PERCENT;
-    public static final StructureProcessorList MOSSIFY_20_PERCENT;
-    public static final StructureProcessorList MOSSIFY_70_PERCENT;
-    public static final StructureProcessorList STREET_PLAINS;
-    public static final StructureProcessorList STREET_SAVANNA;
-    public static final StructureProcessorList STREET_SNOWY_OR_TAIGA;
-    public static final StructureProcessorList FARM_PLAINS;
-    public static final StructureProcessorList FARM_SAVANNA;
-    public static final StructureProcessorList FARM_SNOWY;
-    public static final StructureProcessorList FARM_TAIGA;
-    public static final StructureProcessorList FARM_DESERT;
-    public static final StructureProcessorList OUTPOST_ROT;
-    public static final StructureProcessorList BOTTOM_RAMPART;
-    public static final StructureProcessorList TREASURE_ROOMS;
-    public static final StructureProcessorList HOUSING;
-    public static final StructureProcessorList SIDE_WALL_DEGRADATION;
-    public static final StructureProcessorList STABLE_DEGRADATION;
-    public static final StructureProcessorList BASTION_GENERIC_DEGRADATION;
-    public static final StructureProcessorList RAMPART_DEGRADATION;
-    public static final StructureProcessorList ENTRANCE_REPLACEMENT;
-    public static final StructureProcessorList BRIDGE;
-    public static final StructureProcessorList ROOF;
-    public static final StructureProcessorList HIGH_WALL;
-    public static final StructureProcessorList HIGH_RAMPART;
-    public static final StructureProcessorList FOSSIL_ROT;
-    public static final StructureProcessorList FOSSIL_COAL;
-    public static final StructureProcessorList FOSSIL_DIAMONDS;
+    public static final Holder<StructureProcessorList> EMPTY;
+    public static final Holder<StructureProcessorList> ZOMBIE_PLAINS;
+    public static final Holder<StructureProcessorList> ZOMBIE_SAVANNA;
+    public static final Holder<StructureProcessorList> ZOMBIE_SNOWY;
+    public static final Holder<StructureProcessorList> ZOMBIE_TAIGA;
+    public static final Holder<StructureProcessorList> ZOMBIE_DESERT;
+    public static final Holder<StructureProcessorList> MOSSIFY_10_PERCENT;
+    public static final Holder<StructureProcessorList> MOSSIFY_20_PERCENT;
+    public static final Holder<StructureProcessorList> MOSSIFY_70_PERCENT;
+    public static final Holder<StructureProcessorList> STREET_PLAINS;
+    public static final Holder<StructureProcessorList> STREET_SAVANNA;
+    public static final Holder<StructureProcessorList> STREET_SNOWY_OR_TAIGA;
+    public static final Holder<StructureProcessorList> FARM_PLAINS;
+    public static final Holder<StructureProcessorList> FARM_SAVANNA;
+    public static final Holder<StructureProcessorList> FARM_SNOWY;
+    public static final Holder<StructureProcessorList> FARM_TAIGA;
+    public static final Holder<StructureProcessorList> FARM_DESERT;
+    public static final Holder<StructureProcessorList> OUTPOST_ROT;
+    public static final Holder<StructureProcessorList> BOTTOM_RAMPART;
+    public static final Holder<StructureProcessorList> TREASURE_ROOMS;
+    public static final Holder<StructureProcessorList> HOUSING;
+    public static final Holder<StructureProcessorList> SIDE_WALL_DEGRADATION;
+    public static final Holder<StructureProcessorList> STABLE_DEGRADATION;
+    public static final Holder<StructureProcessorList> BASTION_GENERIC_DEGRADATION;
+    public static final Holder<StructureProcessorList> RAMPART_DEGRADATION;
+    public static final Holder<StructureProcessorList> ENTRANCE_REPLACEMENT;
+    public static final Holder<StructureProcessorList> BRIDGE;
+    public static final Holder<StructureProcessorList> ROOF;
+    public static final Holder<StructureProcessorList> HIGH_WALL;
+    public static final Holder<StructureProcessorList> HIGH_RAMPART;
+    public static final Holder<StructureProcessorList> FOSSIL_ROT;
+    public static final Holder<StructureProcessorList> FOSSIL_COAL;
+    public static final Holder<StructureProcessorList> FOSSIL_DIAMONDS;
 
-    private static StructureProcessorList register(String string, ImmutableList<StructureProcessor> immutableList) {
+    private static Holder<StructureProcessorList> register(String string, ImmutableList<StructureProcessor> immutableList) {
         ResourceLocation resourceLocation = new ResourceLocation(string);
         StructureProcessorList structureProcessorList = new StructureProcessorList(immutableList);
-        return (StructureProcessorList)BuiltinRegistries.register(BuiltinRegistries.PROCESSOR_LIST, (ResourceLocation)resourceLocation, structureProcessorList);
+        return BuiltinRegistries.register(BuiltinRegistries.PROCESSOR_LIST, (ResourceLocation)resourceLocation, structureProcessorList);
     }
 
     static {
@@ -98,9 +99,9 @@ public class ProcessorLists {
         ROOF = register("roof", ImmutableList.of(new RuleProcessor(ImmutableList.of(new ProcessorRule(new RandomBlockMatchTest(Blocks.POLISHED_BLACKSTONE_BRICKS, 0.3F), AlwaysTrueTest.INSTANCE, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState()), new ProcessorRule(new RandomBlockMatchTest(Blocks.POLISHED_BLACKSTONE_BRICKS, 0.15F), AlwaysTrueTest.INSTANCE, Blocks.AIR.defaultBlockState()), new ProcessorRule(new RandomBlockMatchTest(Blocks.POLISHED_BLACKSTONE_BRICKS, 0.3F), AlwaysTrueTest.INSTANCE, Blocks.BLACKSTONE.defaultBlockState())))));
         HIGH_WALL = register("high_wall", ImmutableList.of(new RuleProcessor(ImmutableList.of(new ProcessorRule(new RandomBlockMatchTest(Blocks.POLISHED_BLACKSTONE_BRICKS, 0.01F), AlwaysTrueTest.INSTANCE, Blocks.AIR.defaultBlockState()), new ProcessorRule(new RandomBlockMatchTest(Blocks.POLISHED_BLACKSTONE_BRICKS, 0.5F), AlwaysTrueTest.INSTANCE, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState()), new ProcessorRule(new RandomBlockMatchTest(Blocks.POLISHED_BLACKSTONE_BRICKS, 0.3F), AlwaysTrueTest.INSTANCE, Blocks.BLACKSTONE.defaultBlockState()), REMOVE_GILDED_BLACKSTONE))));
         HIGH_RAMPART = register("high_rampart", ImmutableList.of(new RuleProcessor(ImmutableList.of(new ProcessorRule(new RandomBlockMatchTest(Blocks.GOLD_BLOCK, 0.3F), AlwaysTrueTest.INSTANCE, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState()), new ProcessorRule(AlwaysTrueTest.INSTANCE, AlwaysTrueTest.INSTANCE, new AxisAlignedLinearPosTest(0.0F, 0.05F, 0, 100, Direction.Axis.Y), Blocks.AIR.defaultBlockState()), REMOVE_GILDED_BLACKSTONE))));
-        FOSSIL_ROT = register("fossil_rot", ImmutableList.of(new BlockRotProcessor(0.9F), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE.getName())));
-        FOSSIL_COAL = register("fossil_coal", ImmutableList.of(new BlockRotProcessor(0.1F), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE.getName())));
-        FOSSIL_DIAMONDS = register("fossil_diamonds", ImmutableList.of(new BlockRotProcessor(0.1F), new RuleProcessor(ImmutableList.of(new ProcessorRule(new BlockMatchTest(Blocks.COAL_ORE), AlwaysTrueTest.INSTANCE, Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState()))), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE.getName())));
+        FOSSIL_ROT = register("fossil_rot", ImmutableList.of(new BlockRotProcessor(0.9F), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)));
+        FOSSIL_COAL = register("fossil_coal", ImmutableList.of(new BlockRotProcessor(0.1F), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)));
+        FOSSIL_DIAMONDS = register("fossil_diamonds", ImmutableList.of(new BlockRotProcessor(0.1F), new RuleProcessor(ImmutableList.of(new ProcessorRule(new BlockMatchTest(Blocks.COAL_ORE), AlwaysTrueTest.INSTANCE, Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState()))), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)));
     }
 }
 

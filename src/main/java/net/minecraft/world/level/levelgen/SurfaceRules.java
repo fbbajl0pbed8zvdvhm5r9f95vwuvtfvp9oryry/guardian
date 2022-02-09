@@ -13,9 +13,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -208,19 +210,18 @@ public class SurfaceRules {
     public interface ConditionSource extends Function<Context, Condition> {
         Codec<ConditionSource> CODEC = Registry.CONDITION.byNameCodec().dispatch(ConditionSource::codec, Function.identity());
 
-        static Codec<? extends ConditionSource> bootstrap() {
-            Registry.register(Registry.CONDITION, (String)"biome", SurfaceRules.BiomeConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, (String)"noise_threshold", SurfaceRules.NoiseThresholdConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, (String)"vertical_gradient", SurfaceRules.VerticalGradientConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, (String)"y_above", SurfaceRules.YConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, (String)"water", SurfaceRules.WaterConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, (String)"temperature", SurfaceRules.Temperature.CODEC);
-            Registry.register(Registry.CONDITION, (String)"steep", SurfaceRules.Steep.CODEC);
-            Registry.register(Registry.CONDITION, (String)"not", SurfaceRules.NotConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, (String)"hole", SurfaceRules.Hole.CODEC);
-            Registry.register(Registry.CONDITION, (String)"above_preliminary_surface", SurfaceRules.AbovePreliminarySurface.CODEC);
-            Registry.register(Registry.CONDITION, (String)"stone_depth", SurfaceRules.StoneDepthCheck.CODEC);
-            return (Codec)Registry.CONDITION.iterator().next();
+        static Codec<? extends ConditionSource> bootstrap(Registry<Codec<? extends ConditionSource>> registry) {
+            Registry.register(registry, (String)"biome", SurfaceRules.BiomeConditionSource.CODEC);
+            Registry.register(registry, (String)"noise_threshold", SurfaceRules.NoiseThresholdConditionSource.CODEC);
+            Registry.register(registry, (String)"vertical_gradient", SurfaceRules.VerticalGradientConditionSource.CODEC);
+            Registry.register(registry, (String)"y_above", SurfaceRules.YConditionSource.CODEC);
+            Registry.register(registry, (String)"water", SurfaceRules.WaterConditionSource.CODEC);
+            Registry.register(registry, (String)"temperature", SurfaceRules.Temperature.CODEC);
+            Registry.register(registry, (String)"steep", SurfaceRules.Steep.CODEC);
+            Registry.register(registry, (String)"not", SurfaceRules.NotConditionSource.CODEC);
+            Registry.register(registry, (String)"hole", SurfaceRules.Hole.CODEC);
+            Registry.register(registry, (String)"above_preliminary_surface", SurfaceRules.AbovePreliminarySurface.CODEC);
+            return (Codec)Registry.register(registry, (String)"stone_depth", SurfaceRules.StoneDepthCheck.CODEC);
         }
 
         Codec<? extends ConditionSource> codec();
@@ -310,11 +311,16 @@ public class SurfaceRules {
         }
     }
 
-    private static record BiomeConditionSource(List<ResourceKey<Biome>> biomes) implements ConditionSource {
+    private static final class BiomeConditionSource implements ConditionSource {
         static final Codec<BiomeConditionSource> CODEC;
+        private final List<ResourceKey<Biome>> biomes;
+        final Predicate<ResourceKey<Biome>> biomeNameTest;
 
         BiomeConditionSource(List<ResourceKey<Biome>> list) {
             this.biomes = list;
+            Set var10001 = Set.copyOf(list);
+            Objects.requireNonNull(var10001);
+            this.biomeNameTest = var10001::contains;
         }
 
         public Codec<? extends ConditionSource> codec() {
@@ -322,27 +328,23 @@ public class SurfaceRules {
         }
 
         public Condition apply(final Context context) {
-            final Set<ResourceKey<Biome>> set = Set.copyOf(this.biomes);
-
             class BiomeCondition extends LazyYCondition {
                 BiomeCondition() {
                     super(context);
                 }
 
                 protected boolean compute() {
-                    return set.contains(this.context.biomeKey.get());
+                    return ((Holder)this.context.biome.get()).is(BiomeConditionSource.this.biomeNameTest);
                 }
             }
 
             return new BiomeCondition();
         }
 
-        public List<ResourceKey<Biome>> biomes() {
-            return this.biomes;
-        }
-
         static {
-            CODEC = ResourceKey.codec(Registry.BIOME_REGISTRY).listOf().fieldOf("biome_is").xmap(SurfaceRules::isBiome, BiomeConditionSource::biomes).codec();
+            CODEC = ResourceKey.codec(Registry.BIOME_REGISTRY).listOf().fieldOf("biome_is").xmap(SurfaceRules::isBiome, (biomeConditionSource) -> {
+                return biomeConditionSource.biomes;
+            }).codec();
         }
     }
 
@@ -532,12 +534,11 @@ public class SurfaceRules {
     public interface RuleSource extends Function<Context, SurfaceRule> {
         Codec<RuleSource> CODEC = Registry.RULE.byNameCodec().dispatch(RuleSource::codec, Function.identity());
 
-        static Codec<? extends RuleSource> bootstrap() {
-            Registry.register(Registry.RULE, (String)"bandlands", SurfaceRules.Bandlands.CODEC);
-            Registry.register(Registry.RULE, (String)"block", SurfaceRules.BlockRuleSource.CODEC);
-            Registry.register(Registry.RULE, (String)"sequence", SurfaceRules.SequenceRuleSource.CODEC);
-            Registry.register(Registry.RULE, (String)"condition", SurfaceRules.TestRuleSource.CODEC);
-            return (Codec)Registry.RULE.iterator().next();
+        static Codec<? extends RuleSource> bootstrap(Registry<Codec<? extends RuleSource>> registry) {
+            Registry.register(registry, (String)"bandlands", SurfaceRules.Bandlands.CODEC);
+            Registry.register(registry, (String)"block", SurfaceRules.BlockRuleSource.CODEC);
+            Registry.register(registry, (String)"sequence", SurfaceRules.SequenceRuleSource.CODEC);
+            return (Codec)Registry.register(registry, (String)"condition", SurfaceRules.TestRuleSource.CODEC);
         }
 
         Codec<? extends RuleSource> codec();
@@ -775,8 +776,7 @@ public class SurfaceRules {
         final Condition abovePreliminarySurface = new AbovePreliminarySurfaceCondition();
         final ChunkAccess chunk;
         private final NoiseChunk noiseChunk;
-        private final Function<BlockPos, Biome> biomeGetter;
-        private final Registry<Biome> biomes;
+        private final Function<BlockPos, Holder<Biome>> biomeGetter;
         final WorldGenerationContext context;
         private long lastPreliminarySurfaceCellOrigin = Long.MAX_VALUE;
         private final int[] preliminarySurfaceCache = new int[4];
@@ -790,14 +790,13 @@ public class SurfaceRules {
         private int minSurfaceLevel;
         long lastUpdateY;
         final BlockPos.MutableBlockPos pos;
-        Supplier<Biome> biome;
-        Supplier<ResourceKey<Biome>> biomeKey;
+        Supplier<Holder<Biome>> biome;
         int blockY;
         int waterHeight;
         int stoneDepthBelow;
         int stoneDepthAbove;
 
-        protected Context(SurfaceSystem surfaceSystem, ChunkAccess chunkAccess, NoiseChunk noiseChunk, Function<BlockPos, Biome> function, Registry<Biome> registry, WorldGenerationContext worldGenerationContext) {
+        protected Context(SurfaceSystem surfaceSystem, ChunkAccess chunkAccess, NoiseChunk noiseChunk, Function<BlockPos, Holder<Biome>> function, Registry<Biome> registry, WorldGenerationContext worldGenerationContext) {
             this.lastSurfaceDepth2Update = this.lastUpdateXZ - 1L;
             this.lastMinSurfaceLevelUpdate = this.lastUpdateXZ - 1L;
             this.lastUpdateY = -9223372036854775807L;
@@ -806,7 +805,6 @@ public class SurfaceRules {
             this.chunk = chunkAccess;
             this.noiseChunk = noiseChunk;
             this.biomeGetter = function;
-            this.biomes = registry;
             this.context = worldGenerationContext;
         }
 
@@ -821,12 +819,7 @@ public class SurfaceRules {
         protected void updateY(int i, int j, int k, int l, int m, int n) {
             ++this.lastUpdateY;
             this.biome = Suppliers.memoize(() -> {
-                return (Biome)this.biomeGetter.apply(this.pos.set(l, m, n));
-            });
-            this.biomeKey = Suppliers.memoize(() -> {
-                return (ResourceKey)this.biomes.getResourceKey((Biome)this.biome.get()).orElseThrow(() -> {
-                    return new IllegalStateException("Unregistered biome: " + this.biome);
-                });
+                return (Holder)this.biomeGetter.apply(this.pos.set(l, m, n));
             });
             this.blockY = m;
             this.waterHeight = k;
@@ -878,7 +871,7 @@ public class SurfaceRules {
             }
 
             protected boolean compute() {
-                return ((Biome)this.context.biome.get()).coldEnoughToSnow(this.context.pos.set(this.context.blockX, this.context.blockY, this.context.blockZ));
+                return ((Biome)((Holder)this.context.biome.get()).value()).coldEnoughToSnow(this.context.pos.set(this.context.blockX, this.context.blockY, this.context.blockZ));
             }
         }
 

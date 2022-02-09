@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -13,9 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.RegistryReadOps;
-import net.minecraft.resources.RegistryWriteOps;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -51,8 +50,8 @@ public class PoolElementStructurePiece extends StructurePiece {
         this.structureManager = structurePieceSerializationContext.structureManager();
         this.position = new BlockPos(compoundTag.getInt("PosX"), compoundTag.getInt("PosY"), compoundTag.getInt("PosZ"));
         this.groundLevelDelta = compoundTag.getInt("ground_level_delta");
-        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, (ResourceManager)structurePieceSerializationContext.resourceManager(), structurePieceSerializationContext.registryAccess());
-        DataResult var10001 = StructurePoolElement.CODEC.parse(registryReadOps, compoundTag.getCompound("pool_element"));
+        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, structurePieceSerializationContext.registryAccess());
+        DataResult var10001 = StructurePoolElement.CODEC.parse(dynamicOps, compoundTag.getCompound("pool_element"));
         Logger var10002 = LOGGER;
         Objects.requireNonNull(var10002);
         this.element = (StructurePoolElement)var10001.resultOrPartial(var10002::error).orElseThrow(() -> {
@@ -63,7 +62,7 @@ public class PoolElementStructurePiece extends StructurePiece {
         ListTag listTag = compoundTag.getList("junctions", 10);
         this.junctions.clear();
         listTag.forEach((tag) -> {
-            this.junctions.add(JigsawJunction.deserialize(new Dynamic(registryReadOps, tag)));
+            this.junctions.add(JigsawJunction.deserialize(new Dynamic(dynamicOps, tag)));
         });
     }
 
@@ -72,8 +71,8 @@ public class PoolElementStructurePiece extends StructurePiece {
         compoundTag.putInt("PosY", this.position.getY());
         compoundTag.putInt("PosZ", this.position.getZ());
         compoundTag.putInt("ground_level_delta", this.groundLevelDelta);
-        RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, structurePieceSerializationContext.registryAccess());
-        DataResult var10000 = StructurePoolElement.CODEC.encodeStart(registryWriteOps, this.element);
+        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, structurePieceSerializationContext.registryAccess());
+        DataResult var10000 = StructurePoolElement.CODEC.encodeStart(dynamicOps, this.element);
         Logger var10001 = LOGGER;
         Objects.requireNonNull(var10001);
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
@@ -85,7 +84,7 @@ public class PoolElementStructurePiece extends StructurePiece {
 
         while(var5.hasNext()) {
             JigsawJunction jigsawJunction = (JigsawJunction)var5.next();
-            listTag.add((Tag)jigsawJunction.serialize(registryWriteOps).getValue());
+            listTag.add((Tag)jigsawJunction.serialize(dynamicOps).getValue());
         }
 
         compoundTag.put("junctions", listTag);

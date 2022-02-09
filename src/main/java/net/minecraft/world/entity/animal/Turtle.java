@@ -16,7 +16,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -262,7 +261,7 @@ public class Turtle extends Animal {
     }
 
     public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
-        if (!this.isGoingHome() && levelReader.getFluidState(blockPos).is((Tag)FluidTags.WATER)) {
+        if (!this.isGoingHome() && levelReader.getFluidState(blockPos).is(FluidTags.WATER)) {
             return 10.0F;
         } else {
             return TurtleEggBlock.onSand(levelReader, blockPos) ? 10.0F : levelReader.getBrightness(blockPos) - 0.5F;

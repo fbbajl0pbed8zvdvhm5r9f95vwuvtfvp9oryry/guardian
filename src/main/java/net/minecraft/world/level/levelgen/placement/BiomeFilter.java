@@ -22,7 +22,7 @@ public class BiomeFilter extends PlacementFilter {
         PlacedFeature placedFeature = (PlacedFeature)placementContext.topFeature().orElseThrow(() -> {
             return new IllegalStateException("Tried to biome check an unregistered feature");
         });
-        Biome biome = placementContext.getLevel().getBiome(blockPos);
+        Biome biome = (Biome)placementContext.getLevel().getBiome(blockPos).value();
         return biome.getGenerationSettings().hasFeature(placedFeature);
     }
 

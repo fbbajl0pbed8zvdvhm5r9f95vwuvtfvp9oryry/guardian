@@ -7,18 +7,19 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.BiFunction;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.resources.RegistryFileCodec;
-import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
-public class PlacedFeature {
+public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<PlacementModifier> placement) {
     public static final Codec<PlacedFeature> DIRECT_CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(ConfiguredFeature.CODEC.fieldOf("feature").forGetter((placedFeature) -> {
             return placedFeature.feature;
@@ -26,13 +27,12 @@ public class PlacedFeature {
             return placedFeature.placement;
         })).apply(instance, (BiFunction)(PlacedFeature::new));
     });
-    public static final Codec<Supplier<PlacedFeature>> CODEC;
-    public static final Codec<List<Supplier<PlacedFeature>>> LIST_CODEC;
-    private final Supplier<ConfiguredFeature<?, ?>> feature;
-    private final List<PlacementModifier> placement;
+    public static final Codec<Holder<PlacedFeature>> CODEC;
+    public static final Codec<HolderSet<PlacedFeature>> LIST_CODEC;
+    public static final Codec<List<HolderSet<PlacedFeature>>> LIST_OF_LISTS_CODEC;
 
-    public PlacedFeature(Supplier<ConfiguredFeature<?, ?>> supplier, List<PlacementModifier> list) {
-        this.feature = supplier;
+    public PlacedFeature(Holder<ConfiguredFeature<?, ?>> holder, List<PlacementModifier> list) {
+        this.feature = holder;
         this.placement = list;
     }
 
@@ -54,7 +54,7 @@ public class PlacedFeature {
             placementModifier = (PlacementModifier)var5.next();
         }
 
-        ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)this.feature.get();
+        ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)this.feature.value();
         MutableBoolean mutableBoolean = new MutableBoolean();
         stream.forEach((blockPosx) -> {
             if (configuredFeature.place(placementContext.getLevel(), placementContext.generator(), random, blockPosx)) {
@@ -66,22 +66,35 @@ public class PlacedFeature {
     }
 
     public Stream<ConfiguredFeature<?, ?>> getFeatures() {
-        return ((ConfiguredFeature)this.feature.get()).getFeatures();
-    }
-
-    @VisibleForDebug
-    public List<PlacementModifier> getPlacement() {
-        return this.placement;
+        return ((ConfiguredFeature)this.feature.value()).getFeatures();
     }
 
     public String toString() {
-        Registry var10000 = Registry.FEATURE;
-        return "Placed " + var10000.getKey(((ConfiguredFeature)this.feature.get()).feature());
+        return "Placed " + this.feature;
+    }
+
+    public Holder<ConfiguredFeature<?, ?>> feature() {
+        return this.feature;
+    }
+
+    public List<PlacementModifier> placement() {
+        return this.placement;
     }
 
     static {
         CODEC = RegistryFileCodec.create(Registry.PLACED_FEATURE_REGISTRY, DIRECT_CODEC);
-        LIST_CODEC = RegistryFileCodec.homogeneousList(Registry.PLACED_FEATURE_REGISTRY, DIRECT_CODEC);
+        LIST_CODEC = RegistryCodecs.homogeneousList(Registry.PLACED_FEATURE_REGISTRY, DIRECT_CODEC);
+        LIST_OF_LISTS_CODEC = RegistryCodecs.homogeneousList(Registry.PLACED_FEATURE_REGISTRY, DIRECT_CODEC, true).listOf();
+    }
+
+    static record test(int a) {
+        private test(int i) {
+            this.a = i;
+        }
+
+        public int a() {
+            return this.a;
+        }
     }
 }
 

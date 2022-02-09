@@ -2,7 +2,6 @@ package net.minecraft.world.entity.ai.util;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
@@ -31,7 +30,7 @@ public class GoalUtils {
     }
 
     public static boolean isWater(PathfinderMob pathfinderMob, BlockPos blockPos) {
-        return pathfinderMob.level.getFluidState(blockPos).is((Tag)FluidTags.WATER);
+        return pathfinderMob.level.getFluidState(blockPos).is(FluidTags.WATER);
     }
 
     public static boolean hasMalus(PathfinderMob pathfinderMob, BlockPos blockPos) {

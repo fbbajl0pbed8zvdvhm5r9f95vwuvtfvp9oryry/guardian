@@ -9,7 +9,7 @@ import java.util.stream.StreamSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
-import net.minecraft.resources.RegistryLookupCodec;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -41,8 +41,9 @@ public class DebugLevelSource extends ChunkGenerator {
     private final Registry<Biome> biomes;
 
     public DebugLevelSource(Registry<Biome> registry) {
-        super(new FixedBiomeSource((Biome)registry.getOrThrow(Biomes.PLAINS)), new StructureSettings(false));
+        super(new FixedBiomeSource(registry.getOrCreateHolder(Biomes.PLAINS)), new StructureSettings(false));
         this.biomes = registry;
+        this.postInit();
     }
 
     public Registry<Biome> biomes() {
@@ -131,7 +132,7 @@ public class DebugLevelSource extends ChunkGenerator {
     }
 
     static {
-        CODEC = RegistryLookupCodec.create(Registry.BIOME_REGISTRY).xmap(DebugLevelSource::new, DebugLevelSource::biomes).stable().codec();
+        CODEC = RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY).xmap(DebugLevelSource::new, DebugLevelSource::biomes).stable().codec();
         ALL_BLOCKS = (List)StreamSupport.stream(Registry.BLOCK.spliterator(), false).flatMap((block) -> {
             return block.getStateDefinition().getPossibleStates().stream();
         }).collect(Collectors.toList());

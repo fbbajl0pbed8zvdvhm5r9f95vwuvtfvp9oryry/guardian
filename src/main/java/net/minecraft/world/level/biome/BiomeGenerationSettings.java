@@ -1,5 +1,6 @@
 package net.minecraft.world.level.biome;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
@@ -8,7 +9,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -17,10 +17,10 @@ import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.Util;
-import net.minecraft.util.ExtraCodecs;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.carver.CarverConfiguration;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -35,68 +35,68 @@ public class BiomeGenerationSettings {
         Codec var10002 = ConfiguredWorldCarver.LIST_CODEC;
         Logger var10004 = LOGGER;
         Objects.requireNonNull(var10004);
-        RecordCodecBuilder var1 = Codec.simpleMap(var10001, var10002.promotePartial(Util.prefix("Carver: ", var10004::error)).flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck()), StringRepresentable.keys(GenerationStep.Carving.values())).fieldOf("carvers").forGetter((biomeGenerationSettings) -> {
+        RecordCodecBuilder var1 = Codec.simpleMap(var10001, var10002.promotePartial(Util.prefix("Carver: ", var10004::error)), StringRepresentable.keys(GenerationStep.Carving.values())).fieldOf("carvers").forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.carvers;
         });
-        var10002 = PlacedFeature.LIST_CODEC;
+        var10002 = PlacedFeature.LIST_OF_LISTS_CODEC;
         var10004 = LOGGER;
         Objects.requireNonNull(var10004);
-        return instance.group(var1, var10002.promotePartial(Util.prefix("Feature: ", var10004::error)).flatXmap(ExtraCodecs.nonNullSupplierListCheck(), ExtraCodecs.nonNullSupplierListCheck()).listOf().fieldOf("features").forGetter((biomeGenerationSettings) -> {
+        return instance.group(var1, var10002.promotePartial(Util.prefix("Features: ", var10004::error)).fieldOf("features").forGetter((biomeGenerationSettings) -> {
             return biomeGenerationSettings.features;
         })).apply(instance, (BiFunction)(BiomeGenerationSettings::new));
     });
-    private final Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> carvers;
-    private final List<List<Supplier<PlacedFeature>>> features;
-    private final List<ConfiguredFeature<?, ?>> flowerFeatures;
-    private final Set<PlacedFeature> featureSet;
+    private final Map<GenerationStep.Carving, HolderSet<ConfiguredWorldCarver<?>>> carvers;
+    private final List<HolderSet<PlacedFeature>> features;
+    private final Supplier<List<ConfiguredFeature<?, ?>>> flowerFeatures;
+    private final Supplier<Set<PlacedFeature>> featureSet;
 
-    BiomeGenerationSettings(Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> map, List<List<Supplier<PlacedFeature>>> list) {
+    BiomeGenerationSettings(Map<GenerationStep.Carving, HolderSet<ConfiguredWorldCarver<?>>> map, List<HolderSet<PlacedFeature>> list) {
         this.carvers = map;
         this.features = list;
-        this.flowerFeatures = (List)list.stream().flatMap(Collection::stream).map(Supplier::get).flatMap(PlacedFeature::getFeatures).filter((configuredFeature) -> {
-            return configuredFeature.feature == Feature.FLOWER;
-        }).collect(ImmutableList.toImmutableList());
-        this.featureSet = (Set)list.stream().flatMap(Collection::stream).map(Supplier::get).collect(Collectors.toSet());
+        this.flowerFeatures = Suppliers.memoize(() -> {
+            return (List)list.stream().flatMap(HolderSet::stream).map(Holder::value).flatMap(PlacedFeature::getFeatures).filter((configuredFeature) -> {
+                return configuredFeature.feature() == Feature.FLOWER;
+            }).collect(ImmutableList.toImmutableList());
+        });
+        this.featureSet = Suppliers.memoize(() -> {
+            return (Set)list.stream().flatMap(HolderSet::stream).map(Holder::value).collect(Collectors.toSet());
+        });
     }
 
-    public List<Supplier<ConfiguredWorldCarver<?>>> getCarvers(GenerationStep.Carving carving) {
-        return (List)this.carvers.getOrDefault(carving, ImmutableList.of());
+    public Iterable<Holder<ConfiguredWorldCarver<?>>> getCarvers(GenerationStep.Carving carving) {
+        return (Iterable)Objects.requireNonNullElseGet((Iterable)this.carvers.get(carving), List::of);
     }
 
     public List<ConfiguredFeature<?, ?>> getFlowerFeatures() {
-        return this.flowerFeatures;
+        return (List)this.flowerFeatures.get();
     }
 
-    public List<List<Supplier<PlacedFeature>>> features() {
+    public List<HolderSet<PlacedFeature>> features() {
         return this.features;
     }
 
     public boolean hasFeature(PlacedFeature placedFeature) {
-        return this.featureSet.contains(placedFeature);
+        return ((Set)this.featureSet.get()).contains(placedFeature);
     }
 
     public static class Builder {
-        private final Map<GenerationStep.Carving, List<Supplier<ConfiguredWorldCarver<?>>>> carvers = Maps.newLinkedHashMap();
-        private final List<List<Supplier<PlacedFeature>>> features = Lists.newArrayList();
+        private final Map<GenerationStep.Carving, List<Holder<ConfiguredWorldCarver<?>>>> carvers = Maps.newLinkedHashMap();
+        private final List<List<Holder<PlacedFeature>>> features = Lists.newArrayList();
 
-        public Builder addFeature(GenerationStep.Decoration decoration, PlacedFeature placedFeature) {
-            return this.addFeature(decoration.ordinal(), () -> {
-                return placedFeature;
-            });
+        public Builder addFeature(GenerationStep.Decoration decoration, Holder<PlacedFeature> holder) {
+            return this.addFeature(decoration.ordinal(), holder);
         }
 
-        public Builder addFeature(int i, Supplier<PlacedFeature> supplier) {
+        public Builder addFeature(int i, Holder<PlacedFeature> holder) {
             this.addFeatureStepsUpTo(i);
-            ((List)this.features.get(i)).add(supplier);
+            ((List)this.features.get(i)).add(holder);
             return this;
         }
 
-        public <C extends CarverConfiguration> Builder addCarver(GenerationStep.Carving carving, ConfiguredWorldCarver<C> configuredWorldCarver) {
+        public Builder addCarver(GenerationStep.Carving carving, Holder<? extends ConfiguredWorldCarver<?>> holder) {
             ((List)this.carvers.computeIfAbsent(carving, (carvingx) -> {
                 return Lists.newArrayList();
-            })).add(() -> {
-                return configuredWorldCarver;
-            });
+            })).add(Holder.hackyErase(holder));
             return this;
         }
 
@@ -109,8 +109,8 @@ public class BiomeGenerationSettings {
 
         public BiomeGenerationSettings build() {
             return new BiomeGenerationSettings((Map)this.carvers.entrySet().stream().collect(ImmutableMap.toImmutableMap(Map.Entry::getKey, (entry) -> {
-                return ImmutableList.copyOf((Collection)entry.getValue());
-            })), (List)this.features.stream().map(ImmutableList::copyOf).collect(ImmutableList.toImmutableList()));
+                return HolderSet.direct((List)entry.getValue());
+            })), (List)this.features.stream().map(HolderSet::direct).collect(ImmutableList.toImmutableList()));
         }
     }
 }

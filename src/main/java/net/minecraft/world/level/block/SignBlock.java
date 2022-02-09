@@ -78,9 +78,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
             } else {
                 SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
                 boolean bl5 = signBlockEntity.hasGlowingText();
-                if (bl2 && bl5 || bl3 && !bl5) {
-                    return InteractionResult.PASS;
-                } else {
+                if ((!bl2 || !bl5) && (!bl3 || bl5)) {
                     if (bl4) {
                         boolean bl8;
                         if (bl2) {
@@ -107,6 +105,8 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
                     }
 
                     return signBlockEntity.executeClickCommands((ServerPlayer)player) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+                } else {
+                    return InteractionResult.PASS;
                 }
             }
         }

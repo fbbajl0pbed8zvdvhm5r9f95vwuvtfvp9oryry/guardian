@@ -11,7 +11,6 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -38,9 +37,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.StructureSettings;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration;
 import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -148,15 +147,13 @@ public class PresetFlatWorldScreen extends Screen {
                     }
                 }
 
-                flatLevelGeneratorSettings2.setBiome(() -> {
-                    return (Biome)registry.getOrThrow(resourceKey);
-                });
+                flatLevelGeneratorSettings2.setBiome(registry.getOrCreateHolder(resourceKey));
                 return flatLevelGeneratorSettings2;
             }
         }
     }
 
-    static String save(Registry<Biome> registry, FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
+    static String save(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
         StringBuilder stringBuilder = new StringBuilder();
 
         for(int i = 0; i < flatLevelGeneratorSettings.getLayersInfo().size(); ++i) {
@@ -168,7 +165,9 @@ public class PresetFlatWorldScreen extends Screen {
         }
 
         stringBuilder.append(";");
-        stringBuilder.append(registry.getKey(flatLevelGeneratorSettings.getBiome()));
+        stringBuilder.append(flatLevelGeneratorSettings.getBiome().unwrapKey().map(ResourceKey::location).orElseThrow(() -> {
+            return new IllegalStateException("Biome not registered");
+        }));
         return stringBuilder.toString();
     }
 
@@ -179,7 +178,7 @@ public class PresetFlatWorldScreen extends Screen {
         this.export = new EditBox(this.font, 50, 40, this.width - 100, 20, this.shareText);
         this.export.setMaxLength(1230);
         Registry<Biome> registry = this.parent.parent.worldGenSettingsComponent.registryHolder().registryOrThrow(Registry.BIOME_REGISTRY);
-        this.export.setValue(save(registry, this.parent.settings()));
+        this.export.setValue(save(this.parent.settings()));
         this.settings = this.parent.settings();
         this.addWidget(this.export);
         this.list = new PresetsList();
@@ -237,15 +236,19 @@ public class PresetFlatWorldScreen extends Screen {
 
     private static void preset(Component component, ItemLike itemLike, ResourceKey<Biome> resourceKey, List<StructureFeature<?>> list, boolean bl, boolean bl2, boolean bl3, FlatLayerInfo... flatLayerInfos) {
         PRESETS.add(new PresetInfo(itemLike.asItem(), component, (registry) -> {
-            Map<StructureFeature<?>, StructureFeatureConfiguration> map = Maps.newHashMap();
+            Map<StructureFeature<?>, StructurePlacement> map = Maps.newHashMap();
             Iterator var8 = list.iterator();
 
             while(var8.hasNext()) {
                 StructureFeature<?> structureFeature = (StructureFeature)var8.next();
-                map.put(structureFeature, (StructureFeatureConfiguration)StructureSettings.DEFAULTS.get(structureFeature));
+                map.put(structureFeature, (StructurePlacement)StructureSettings.DEFAULTS.get(structureFeature));
             }
 
-            StructureSettings structureSettings = new StructureSettings(bl ? Optional.of(StructureSettings.DEFAULT_STRONGHOLD) : Optional.empty(), map);
+            if (bl) {
+                map.put(StructureFeature.STRONGHOLD, StructureSettings.DEFAULT_STRONGHOLD);
+            }
+
+            StructureSettings structureSettings = new StructureSettings(map);
             FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(structureSettings, registry);
             if (bl2) {
                 flatLevelGeneratorSettings.setDecoration();
@@ -259,9 +262,7 @@ public class PresetFlatWorldScreen extends Screen {
                 flatLevelGeneratorSettings.getLayersInfo().add(flatLayerInfos[i]);
             }
 
-            flatLevelGeneratorSettings.setBiome(() -> {
-                return (Biome)registry.getOrThrow(resourceKey);
-            });
+            flatLevelGeneratorSettings.setBiome(registry.getOrCreateHolder(resourceKey));
             flatLevelGeneratorSettings.updateLayers();
             return flatLevelGeneratorSettings.withStructureSettings(structureSettings);
         }));
@@ -271,7 +272,7 @@ public class PresetFlatWorldScreen extends Screen {
         DEFAULT_BIOME = Biomes.PLAINS;
         preset(new TranslatableComponent("createWorld.customize.preset.classic_flat"), Blocks.GRASS_BLOCK, Biomes.PLAINS, Arrays.asList(StructureFeature.VILLAGE), false, false, false, new FlatLayerInfo(1, Blocks.GRASS_BLOCK), new FlatLayerInfo(2, Blocks.DIRT), new FlatLayerInfo(1, Blocks.BEDROCK));
         preset(new TranslatableComponent("createWorld.customize.preset.tunnelers_dream"), Blocks.STONE, Biomes.WINDSWEPT_HILLS, Arrays.asList(StructureFeature.MINESHAFT), true, true, false, new FlatLayerInfo(1, Blocks.GRASS_BLOCK), new FlatLayerInfo(5, Blocks.DIRT), new FlatLayerInfo(230, Blocks.STONE), new FlatLayerInfo(1, Blocks.BEDROCK));
-        preset(new TranslatableComponent("createWorld.customize.preset.water_world"), Items.WATER_BUCKET, Biomes.DEEP_OCEAN, Arrays.asList(StructureFeature.OCEAN_RUIN, StructureFeature.SHIPWRECK, StructureFeature.OCEAN_MONUMENT), false, false, false, new FlatLayerInfo(90, Blocks.WATER), new FlatLayerInfo(5, Blocks.SAND), new FlatLayerInfo(5, Blocks.DIRT), new FlatLayerInfo(5, Blocks.STONE), new FlatLayerInfo(1, Blocks.BEDROCK));
+        preset(new TranslatableComponent("createWorld.customize.preset.water_world"), Items.WATER_BUCKET, Biomes.DEEP_OCEAN, Arrays.asList(StructureFeature.OCEAN_RUIN, StructureFeature.SHIPWRECK, StructureFeature.OCEAN_MONUMENT), false, false, false, new FlatLayerInfo(90, Blocks.WATER), new FlatLayerInfo(5, Blocks.GRAVEL), new FlatLayerInfo(5, Blocks.DIRT), new FlatLayerInfo(5, Blocks.STONE), new FlatLayerInfo(64, Blocks.DEEPSLATE), new FlatLayerInfo(1, Blocks.BEDROCK));
         preset(new TranslatableComponent("createWorld.customize.preset.overworld"), Blocks.GRASS, Biomes.PLAINS, Arrays.asList(StructureFeature.VILLAGE, StructureFeature.MINESHAFT, StructureFeature.PILLAGER_OUTPOST, StructureFeature.RUINED_PORTAL), true, true, true, new FlatLayerInfo(1, Blocks.GRASS_BLOCK), new FlatLayerInfo(3, Blocks.DIRT), new FlatLayerInfo(59, Blocks.STONE), new FlatLayerInfo(1, Blocks.BEDROCK));
         preset(new TranslatableComponent("createWorld.customize.preset.snowy_kingdom"), Blocks.SNOW, Biomes.SNOWY_PLAINS, Arrays.asList(StructureFeature.VILLAGE, StructureFeature.IGLOO), false, false, false, new FlatLayerInfo(1, Blocks.SNOW), new FlatLayerInfo(1, Blocks.GRASS_BLOCK), new FlatLayerInfo(3, Blocks.DIRT), new FlatLayerInfo(59, Blocks.STONE), new FlatLayerInfo(1, Blocks.BEDROCK));
         preset(new TranslatableComponent("createWorld.customize.preset.bottomless_pit"), Items.FEATHER, Biomes.PLAINS, Arrays.asList(StructureFeature.VILLAGE), false, false, false, new FlatLayerInfo(1, Blocks.GRASS_BLOCK), new FlatLayerInfo(3, Blocks.DIRT), new FlatLayerInfo(2, Blocks.COBBLESTONE));
@@ -339,7 +340,7 @@ public class PresetFlatWorldScreen extends Screen {
                 PresetsList.this.setSelected(this);
                 Registry<Biome> registry = PresetFlatWorldScreen.this.parent.parent.worldGenSettingsComponent.registryHolder().registryOrThrow(Registry.BIOME_REGISTRY);
                 PresetFlatWorldScreen.this.settings = (FlatLevelGeneratorSettings)this.preset.settings.apply(registry);
-                PresetFlatWorldScreen.this.export.setValue(PresetFlatWorldScreen.save(registry, PresetFlatWorldScreen.this.settings));
+                PresetFlatWorldScreen.this.export.setValue(PresetFlatWorldScreen.save(PresetFlatWorldScreen.this.settings));
                 PresetFlatWorldScreen.this.export.moveCursorToStart();
             }
 

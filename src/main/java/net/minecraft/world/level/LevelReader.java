@@ -4,10 +4,10 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -32,7 +32,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
     BiomeManager getBiomeManager();
 
-    default Biome getBiome(BlockPos blockPos) {
+    default Holder<Biome> getBiome(BlockPos blockPos) {
         return this.getBiomeManager().getBiome(blockPos);
     }
 
@@ -47,15 +47,15 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     }
 
     default int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
-        return colorResolver.getColor(this.getBiome(blockPos), (double)blockPos.getX(), (double)blockPos.getZ());
+        return colorResolver.getColor((Biome)this.getBiome(blockPos).value(), (double)blockPos.getX(), (double)blockPos.getZ());
     }
 
-    default Biome getNoiseBiome(int i, int j, int k) {
+    default Holder<Biome> getNoiseBiome(int i, int j, int k) {
         ChunkAccess chunkAccess = this.getChunk(QuartPos.toSection(i), QuartPos.toSection(k), ChunkStatus.BIOMES, false);
         return chunkAccess != null ? chunkAccess.getNoiseBiome(i, j, k) : this.getUncachedNoiseBiome(i, j, k);
     }
 
-    Biome getUncachedNoiseBiome(int var1, int var2, int var3);
+    Holder<Biome> getUncachedNoiseBiome(int var1, int var2, int var3);
 
     boolean isClientSide();
 
@@ -129,7 +129,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
     }
 
     default boolean isWaterAt(BlockPos blockPos) {
-        return this.getFluidState(blockPos).is((Tag)FluidTags.WATER);
+        return this.getFluidState(blockPos).is(FluidTags.WATER);
     }
 
     default boolean containsAnyLiquid(AABB aABB) {

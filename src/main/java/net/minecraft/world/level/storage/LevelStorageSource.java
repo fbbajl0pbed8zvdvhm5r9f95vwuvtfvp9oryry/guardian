@@ -104,7 +104,7 @@ public class LevelStorageSource {
         Logger var10002 = LOGGER;
         Objects.requireNonNull(var10002);
         return Pair.of((WorldGenSettings)dataResult.resultOrPartial(Util.prefix("WorldGenSettings: ", var10002::error)).orElseGet(() -> {
-            RegistryAccess registryAccess = RegistryAccess.RegistryHolder.readFromDisk(dynamic3);
+            RegistryAccess registryAccess = RegistryAccess.readFromDisk(dynamic3);
             return WorldGenSettings.makeDefault(registryAccess);
         }), dataResult.lifecycle());
     }

@@ -5,11 +5,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -34,7 +36,7 @@ public class CraftPlanksTutorialStep implements TutorialStepInstance {
             if (this.timeWaiting == 1) {
                 LocalPlayer localPlayer = this.tutorial.getMinecraft().player;
                 if (localPlayer != null) {
-                    if (localPlayer.getInventory().contains((Tag)ItemTags.PLANKS)) {
+                    if (localPlayer.getInventory().contains(ItemTags.PLANKS)) {
                         this.tutorial.setStep(TutorialSteps.NONE);
                         return;
                     }
@@ -63,23 +65,23 @@ public class CraftPlanksTutorialStep implements TutorialStepInstance {
     }
 
     public void onGetItem(ItemStack itemStack) {
-        if (itemStack.is((Tag)ItemTags.PLANKS)) {
+        if (itemStack.is(ItemTags.PLANKS)) {
             this.tutorial.setStep(TutorialSteps.NONE);
         }
 
     }
 
-    public static boolean hasCraftedPlanksPreviously(LocalPlayer localPlayer, Tag<Item> tag) {
-        Iterator var2 = tag.getValues().iterator();
+    public static boolean hasCraftedPlanksPreviously(LocalPlayer localPlayer, TagKey<Item> tagKey) {
+        Iterator var2 = Registry.ITEM.getTagOrEmpty(tagKey).iterator();
 
-        Item item;
+        Holder holder;
         do {
             if (!var2.hasNext()) {
                 return false;
             }
 
-            item = (Item)var2.next();
-        } while(localPlayer.getStats().getValue(Stats.ITEM_CRAFTED.get(item)) <= 0);
+            holder = (Holder)var2.next();
+        } while(localPlayer.getStats().getValue(Stats.ITEM_CRAFTED.get((Item)holder.value())) <= 0);
 
         return true;
     }

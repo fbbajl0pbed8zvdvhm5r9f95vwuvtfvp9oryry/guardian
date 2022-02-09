@@ -335,7 +335,7 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
             g = 1.0F - g;
             float h = Mth.sin(g * 3.1415927F);
             float i = Mth.sin(this.attackTime * 3.1415927F) * -(this.head.xRot - 0.7F) * 0.75F;
-            modelPart.xRot = (float)((double)modelPart.xRot - ((double)h * 1.2 + (double)i));
+            modelPart.xRot -= h * 1.2F + i;
             modelPart.yRot += this.body.yRot * 2.0F;
             modelPart.zRot += Mth.sin(this.attackTime * 3.1415927F) * -0.4F;
         }

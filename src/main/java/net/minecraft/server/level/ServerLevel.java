@@ -38,6 +38,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
@@ -64,7 +65,6 @@ import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.server.players.SleepStatus;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.TagContainer;
 import net.minecraft.util.CsvOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProgressListener;
@@ -186,9 +186,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final StructureCheck structureCheck;
     private final boolean tickTime;
 
-    public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, DimensionType dimensionType, ChunkProgressListener chunkProgressListener, ChunkGenerator chunkGenerator, boolean bl, long l, List<CustomSpawner> list, boolean bl2) {
+    public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, Holder<DimensionType> holder, ChunkProgressListener chunkProgressListener, ChunkGenerator chunkGenerator, boolean bl, long l, List<CustomSpawner> list, boolean bl2) {
         Objects.requireNonNull(minecraftServer);
-        super(serverLevelData, resourceKey, dimensionType, minecraftServer::getProfiler, false, bl, l);
+        super(serverLevelData, resourceKey, holder, minecraftServer::getProfiler, false, bl, l);
         this.players = Lists.newArrayList();
         this.entityTickList = new EntityTickList();
         this.blockTicks = new LevelTicks(this::isPositionTickingWithEntitiesLoaded, this.getProfilerSupplier());
@@ -246,7 +246,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.serverLevelData.setThundering(bl2);
     }
 
-    public Biome getUncachedNoiseBiome(int i, int j, int k) {
+    public Holder<Biome> getUncachedNoiseBiome(int i, int j, int k) {
         return this.getChunkSource().getGenerator().getNoiseBiome(i, j, k);
     }
 
@@ -419,7 +419,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         if (this.random.nextInt(16) == 0) {
             blockPos2 = this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, this.getBlockRandomPos(j, 0, k, 15));
             BlockPos blockPos3 = blockPos2.below();
-            Biome biome = this.getBiome(blockPos2);
+            Biome biome = (Biome)this.getBiome(blockPos2).value();
             if (biome.shouldFreeze(this, blockPos3)) {
                 this.setBlockAndUpdate(blockPos3, Blocks.ICE.defaultBlockState());
             }
@@ -430,7 +430,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 }
 
                 BlockState blockState = this.getBlockState(blockPos3);
-                Biome.Precipitation precipitation = this.getBiome(blockPos2).getPrecipitation();
+                Biome.Precipitation precipitation = biome.getPrecipitation();
                 if (precipitation == Biome.Precipitation.RAIN && biome.coldEnoughToSnow(blockPos3)) {
                     precipitation = Biome.Precipitation.SNOW;
                 }
@@ -593,17 +593,17 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
             this.oThunderLevel = this.thunderLevel;
             if (this.levelData.isThundering()) {
-                this.thunderLevel = (float)((double)this.thunderLevel + 0.01);
+                this.thunderLevel += 0.01F;
             } else {
-                this.thunderLevel = (float)((double)this.thunderLevel - 0.01);
+                this.thunderLevel -= 0.01F;
             }
 
             this.thunderLevel = Mth.clamp(this.thunderLevel, 0.0F, 1.0F);
             this.oRainLevel = this.rainLevel;
             if (this.levelData.isRaining()) {
-                this.rainLevel = (float)((double)this.rainLevel + 0.01);
+                this.rainLevel += 0.01F;
             } else {
-                this.rainLevel = (float)((double)this.rainLevel - 0.01);
+                this.rainLevel -= 0.01F;
             }
 
             this.rainLevel = Mth.clamp(this.rainLevel, 0.0F, 1.0F);
@@ -1056,18 +1056,14 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     @Nullable
-    public BlockPos findNearestBiome(Biome biome, BlockPos blockPos, int i, int j) {
-        return this.getChunkSource().getGenerator().getBiomeSource().findBiomeHorizontal(blockPos.getX(), blockPos.getY(), blockPos.getZ(), i, j, (biome2) -> {
-            return biome2 == biome;
+    public BlockPos findNearestBiome(ResourceKey<Biome> resourceKey, BlockPos blockPos, int i, int j) {
+        return this.getChunkSource().getGenerator().getBiomeSource().findBiomeHorizontal(blockPos.getX(), blockPos.getY(), blockPos.getZ(), i, j, (holder) -> {
+            return holder.is(resourceKey);
         }, this.random, true, this.getChunkSource().getGenerator().climateSampler());
     }
 
     public RecipeManager getRecipeManager() {
         return this.server.getRecipeManager();
-    }
-
-    public TagContainer getTagManager() {
-        return this.server.getTags();
     }
 
     public boolean noSave() {
@@ -1252,16 +1248,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var20) {
+        } catch (Throwable var17) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var14) {
-                    var20.addSuppressed(var14);
+                } catch (Throwable var11) {
+                    var17.addSuppressed(var11);
                 }
             }
 
-            throw var20;
+            throw var17;
         }
 
         if (writer2 != null) {
@@ -1277,8 +1273,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                } catch (Throwable var15) {
+                    var21.addSuppressed(var15);
                 }
             }
 
@@ -1294,16 +1290,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var18) {
+        } catch (Throwable var20) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var15) {
-                    var18.addSuppressed(var15);
+                } catch (Throwable var16) {
+                    var20.addSuppressed(var16);
                 }
             }
 
-            throw var18;
+            throw var20;
         }
 
         if (writer4 != null) {
@@ -1315,16 +1311,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var19) {
+        } catch (Throwable var18) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var13) {
-                    var19.addSuppressed(var13);
+                } catch (Throwable var14) {
+                    var18.addSuppressed(var14);
                 }
             }
 
-            throw var19;
+            throw var18;
         }
 
         if (writer5 != null) {
@@ -1336,16 +1332,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var17) {
+        } catch (Throwable var19) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var11) {
-                    var17.addSuppressed(var11);
+                } catch (Throwable var13) {
+                    var19.addSuppressed(var13);
                 }
             }
 
-            throw var17;
+            throw var19;
         }
 
         if (writer6 != null) {

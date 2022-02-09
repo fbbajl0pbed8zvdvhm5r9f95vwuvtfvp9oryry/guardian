@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -61,7 +60,7 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
     private Optional<BlockPos> lookForWater(BlockGetter blockGetter, Entity entity) {
         BlockPos blockPos = entity.blockPosition();
         return !blockGetter.getBlockState(blockPos).getCollisionShape(blockGetter, blockPos).isEmpty() ? Optional.empty() : BlockPos.findClosestMatch(blockPos, 5, 1, (blockPosx) -> {
-            return blockGetter.getFluidState(blockPosx).is((Tag)FluidTags.WATER);
+            return blockGetter.getFluidState(blockPosx).is(FluidTags.WATER);
         });
     }
 }

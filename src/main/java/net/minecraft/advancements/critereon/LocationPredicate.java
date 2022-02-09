@@ -7,7 +7,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.util.Objects;
-import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -80,15 +79,12 @@ public class LocationPredicate {
         } else {
             BlockPos blockPos = new BlockPos(d, e, f);
             boolean bl = serverLevel.isLoaded(blockPos);
-            Optional<ResourceKey<Biome>> optional = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getResourceKey(serverLevel.getBiome(blockPos));
-            if (!optional.isPresent()) {
+            if (this.biome != null && (!bl || !serverLevel.getBiome(blockPos).is(this.biome))) {
                 return false;
-            } else if (this.biome != null && (!bl || this.biome != optional.get())) {
+            } else if (this.feature != null && (!bl || !serverLevel.structureFeatureManager().getStructureWithPieceAt(blockPos, this.feature).isValid())) {
                 return false;
-            } else if (this.feature == null || bl && serverLevel.structureFeatureManager().getStructureWithPieceAt(blockPos, this.feature).isValid()) {
-                if (this.smokey != null && (!bl || this.smokey != CampfireBlock.isSmokeyPos(serverLevel, blockPos))) {
-                    return false;
-                } else if (!this.light.matches(serverLevel, blockPos)) {
+            } else if (this.smokey == null || bl && this.smokey == CampfireBlock.isSmokeyPos(serverLevel, blockPos)) {
+                if (!this.light.matches(serverLevel, blockPos)) {
                     return false;
                 } else if (!this.block.matches(serverLevel, blockPos)) {
                     return false;

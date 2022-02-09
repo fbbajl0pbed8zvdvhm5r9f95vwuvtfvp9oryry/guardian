@@ -1,13 +1,13 @@
 package net.minecraft.world.level.levelgen;
 
+import com.mojang.datafixers.kinds.App;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
@@ -24,7 +24,9 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 
 public class FlatLevelSource extends ChunkGenerator {
-    public static final Codec<FlatLevelSource> CODEC;
+    public static final Codec<FlatLevelSource> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(FlatLevelSource::settings)).apply(instance, (App)instance.stable(FlatLevelSource::new));
+    });
     private final FlatLevelGeneratorSettings settings;
 
     public FlatLevelSource(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
@@ -51,8 +53,8 @@ public class FlatLevelSource extends ChunkGenerator {
         return levelHeightAccessor.getMinBuildHeight() + Math.min(levelHeightAccessor.getHeight(), this.settings.getLayers().size());
     }
 
-    protected boolean validBiome(Registry<Biome> registry, Predicate<ResourceKey<Biome>> predicate, Biome biome) {
-        return registry.getResourceKey(this.settings.getBiome()).filter(predicate).isPresent();
+    protected Holder<Biome> adjustBiome(Holder<Biome> holder) {
+        return this.settings.getBiome();
     }
 
     public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, Blender blender, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
@@ -122,10 +124,6 @@ public class FlatLevelSource extends ChunkGenerator {
 
     public int getSeaLevel() {
         return -63;
-    }
-
-    static {
-        CODEC = FlatLevelGeneratorSettings.CODEC.fieldOf("settings").xmap(FlatLevelSource::new, FlatLevelSource::settings).codec();
     }
 }
 

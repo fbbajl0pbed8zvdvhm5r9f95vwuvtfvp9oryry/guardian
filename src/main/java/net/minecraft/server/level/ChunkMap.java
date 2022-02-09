@@ -296,7 +296,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             for(Iterator var7 = listx.iterator(); var7.hasNext(); ++l) {
                 final Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either = (Either)var7.next();
                 if (either == null) {
-                    this.debugFuturesAndThrow(new IllegalStateException("At least one of the chunk futures were null"));
+                    throw this.debugFuturesAndCreateReportedException(new IllegalStateException("At least one of the chunk futures were null"), "n/a");
                 }
 
                 Optional<ChunkAccess> optional = either.left();
@@ -324,7 +324,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         return completableFuture3;
     }
 
-    public void debugFuturesAndThrow(IllegalStateException illegalStateException) {
+    public ReportedException debugFuturesAndCreateReportedException(IllegalStateException illegalStateException, String string) {
         StringBuilder stringBuilder = new StringBuilder();
         Consumer<ChunkHolder> consumer = (chunkHolder) -> {
             chunkHolder.getAllFutures().forEach((pair) -> {
@@ -342,8 +342,9 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         this.visibleChunkMap.values().forEach(consumer);
         CrashReport crashReport = CrashReport.forThrowable(illegalStateException, "Chunk loading");
         CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk loading");
+        crashReportCategory.setDetail("Details", (Object)string);
         crashReportCategory.setDetail("Futures", (Object)stringBuilder);
-        throw new ReportedException(crashReport);
+        return new ReportedException(crashReport);
     }
 
     public CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> prepareEntityTickingChunk(ChunkPos chunkPos) {

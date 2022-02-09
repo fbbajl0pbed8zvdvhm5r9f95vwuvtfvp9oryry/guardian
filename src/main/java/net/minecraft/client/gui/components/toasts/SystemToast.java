@@ -12,6 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
@@ -28,7 +29,7 @@ public class SystemToast implements Toast {
     private final int width;
 
     public SystemToast(SystemToastIds systemToastIds, Component component, @Nullable Component component2) {
-        this(systemToastIds, component, nullToEmpty(component2), 160);
+        this(systemToastIds, component, nullToEmpty(component2), Math.max(160, 30 + Math.max(Minecraft.getInstance().font.width((FormattedText)component), component2 == null ? 0 : Minecraft.getInstance().font.width((FormattedText)component2))));
     }
 
     public static SystemToast multiline(Minecraft minecraft, SystemToastIds systemToastIds, Component component, Component component2) {
@@ -150,7 +151,8 @@ public class SystemToast implements Toast {
         WORLD_GEN_SETTINGS_TRANSFER,
         PACK_LOAD_FAILURE,
         WORLD_ACCESS_FAILURE,
-        PACK_COPY_FAILURE;
+        PACK_COPY_FAILURE,
+        PERIODIC_NOTIFICATION;
     }
 }
 

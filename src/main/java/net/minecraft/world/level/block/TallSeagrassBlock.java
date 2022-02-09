@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -46,7 +45,7 @@ public class TallSeagrassBlock extends DoublePlantBlock implements LiquidBlockCo
         BlockState blockState = super.getStateForPlacement(blockPlaceContext);
         if (blockState != null) {
             FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos().above());
-            if (fluidState.is((Tag)FluidTags.WATER) && fluidState.getAmount() == 8) {
+            if (fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8) {
                 return blockState;
             }
         }
@@ -60,7 +59,7 @@ public class TallSeagrassBlock extends DoublePlantBlock implements LiquidBlockCo
             return blockState2.is(this) && blockState2.getValue(HALF) == DoubleBlockHalf.LOWER;
         } else {
             FluidState fluidState = levelReader.getFluidState(blockPos);
-            return super.canSurvive(blockState, levelReader, blockPos) && fluidState.is((Tag)FluidTags.WATER) && fluidState.getAmount() == 8;
+            return super.canSurvive(blockState, levelReader, blockPos) && fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8;
         }
     }
 

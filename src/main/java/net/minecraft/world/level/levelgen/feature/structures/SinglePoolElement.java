@@ -15,8 +15,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.worldgen.ProcessorLists;
 import net.minecraft.resources.ResourceLocation;
@@ -39,14 +39,14 @@ public class SinglePoolElement extends StructurePoolElement {
     private static final Codec<Either<ResourceLocation, StructureTemplate>> TEMPLATE_CODEC;
     public static final Codec<SinglePoolElement> CODEC;
     protected final Either<ResourceLocation, StructureTemplate> template;
-    protected final Supplier<StructureProcessorList> processors;
+    protected final Holder<StructureProcessorList> processors;
 
     private static <T> DataResult<T> encodeTemplate(Either<ResourceLocation, StructureTemplate> either, DynamicOps<T> dynamicOps, T object) {
         Optional<ResourceLocation> optional = either.left();
         return !optional.isPresent() ? DataResult.error("Can not serialize a runtime pool element") : ResourceLocation.CODEC.encode((ResourceLocation)optional.get(), dynamicOps, object);
     }
 
-    protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Supplier<StructureProcessorList>> processorsCodec() {
+    protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Holder<StructureProcessorList>> processorsCodec() {
         return StructureProcessorType.LIST_CODEC.fieldOf("processors").forGetter((singlePoolElement) -> {
             return singlePoolElement.processors;
         });
@@ -58,16 +58,14 @@ public class SinglePoolElement extends StructurePoolElement {
         });
     }
 
-    protected SinglePoolElement(Either<ResourceLocation, StructureTemplate> either, Supplier<StructureProcessorList> supplier, StructureTemplatePool.Projection projection) {
+    protected SinglePoolElement(Either<ResourceLocation, StructureTemplate> either, Holder<StructureProcessorList> holder, StructureTemplatePool.Projection projection) {
         super(projection);
         this.template = either;
-        this.processors = supplier;
+        this.processors = holder;
     }
 
     public SinglePoolElement(StructureTemplate structureTemplate) {
-        this(Either.right(structureTemplate), () -> {
-            return ProcessorLists.EMPTY;
-        }, StructureTemplatePool.Projection.RIGID);
+        this(Either.right(structureTemplate), ProcessorLists.EMPTY, StructureTemplatePool.Projection.RIGID);
     }
 
     public Vec3i getSize(StructureManager structureManager, Rotation rotation) {
@@ -142,7 +140,7 @@ public class SinglePoolElement extends StructurePoolElement {
             structurePlaceSettings.addProcessor(JigsawReplacementProcessor.INSTANCE);
         }
 
-        List var10000 = ((StructureProcessorList)this.processors.get()).list();
+        List var10000 = ((StructureProcessorList)this.processors.value()).list();
         Objects.requireNonNull(structurePlaceSettings);
         var10000.forEach(structurePlaceSettings::addProcessor);
         ImmutableList var5 = this.getProjection().getProcessors();

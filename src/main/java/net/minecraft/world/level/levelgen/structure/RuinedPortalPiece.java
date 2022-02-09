@@ -111,7 +111,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             list.add(getBlockReplaceRule(Blocks.NETHERRACK, 0.07F, Blocks.MAGMA_BLOCK));
         }
 
-        StructurePlaceSettings structurePlaceSettings = (new StructurePlaceSettings()).setRotation(rotation).setMirror(mirror).setRotationPivot(blockPos).addProcessor(blockIgnoreProcessor).addProcessor(new RuleProcessor(list)).addProcessor(new BlockAgeProcessor(properties.mossiness)).addProcessor(new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE.getName())).addProcessor(new LavaSubmergedBlockProcessor());
+        StructurePlaceSettings structurePlaceSettings = (new StructurePlaceSettings()).setRotation(rotation).setMirror(mirror).setRotationPivot(blockPos).addProcessor(blockIgnoreProcessor).addProcessor(new RuleProcessor(list)).addProcessor(new BlockAgeProcessor(properties.mossiness)).addProcessor(new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)).addProcessor(new LavaSubmergedBlockProcessor());
         if (properties.replaceWithBlackstone) {
             structurePlaceSettings.addProcessor(BlackstoneReplaceProcessor.INSTANCE);
         }

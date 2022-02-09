@@ -12,7 +12,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -52,7 +51,7 @@ public class LiquidBlock extends Block implements BucketPickup {
     }
 
     public VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return collisionContext.isAbove(STABLE_SHAPE, blockPos, true) && (Integer)blockState.getValue(LEVEL) == 0 && collisionContext.canStandOnFluid(blockGetter.getFluidState(blockPos.above()), this.fluid) ? STABLE_SHAPE : Shapes.empty();
+        return collisionContext.isAbove(STABLE_SHAPE, blockPos, true) && (Integer)blockState.getValue(LEVEL) == 0 && collisionContext.canStandOnFluid(blockGetter.getFluidState(blockPos.above()), blockState.getFluidState()) ? STABLE_SHAPE : Shapes.empty();
     }
 
     public boolean isRandomlyTicking(BlockState blockState) {
@@ -122,7 +121,7 @@ public class LiquidBlock extends Block implements BucketPickup {
             while(var5.hasNext()) {
                 Direction direction = (Direction)var5.next();
                 BlockPos blockPos2 = blockPos.relative(direction.getOpposite());
-                if (level.getFluidState(blockPos2).is((Tag)FluidTags.WATER)) {
+                if (level.getFluidState(blockPos2).is(FluidTags.WATER)) {
                     Block block = level.getFluidState(blockPos).isSource() ? Blocks.OBSIDIAN : Blocks.COBBLESTONE;
                     level.setBlockAndUpdate(blockPos, block.defaultBlockState());
                     this.fizz(level, blockPos);

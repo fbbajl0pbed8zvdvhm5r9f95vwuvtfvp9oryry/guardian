@@ -1,5 +1,6 @@
 package net.minecraft.data.worldgen;
 
+import net.minecraft.core.Holder;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.TrapezoidFloat;
@@ -15,13 +16,13 @@ import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 
 public class Carvers {
-    public static final ConfiguredWorldCarver<CaveCarverConfiguration> CAVE;
-    public static final ConfiguredWorldCarver<CaveCarverConfiguration> CAVE_EXTRA_UNDERGROUND;
-    public static final ConfiguredWorldCarver<CanyonCarverConfiguration> CANYON;
-    public static final ConfiguredWorldCarver<CaveCarverConfiguration> NETHER_CAVE;
+    public static final Holder<ConfiguredWorldCarver<CaveCarverConfiguration>> CAVE;
+    public static final Holder<ConfiguredWorldCarver<CaveCarverConfiguration>> CAVE_EXTRA_UNDERGROUND;
+    public static final Holder<ConfiguredWorldCarver<CanyonCarverConfiguration>> CANYON;
+    public static final Holder<ConfiguredWorldCarver<CaveCarverConfiguration>> NETHER_CAVE;
 
-    private static <WC extends CarverConfiguration> ConfiguredWorldCarver<WC> register(String string, ConfiguredWorldCarver<WC> configuredWorldCarver) {
-        return (ConfiguredWorldCarver)BuiltinRegistries.register(BuiltinRegistries.CONFIGURED_CARVER, (String)string, configuredWorldCarver);
+    private static <WC extends CarverConfiguration> Holder<ConfiguredWorldCarver<WC>> register(String string, ConfiguredWorldCarver<WC> configuredWorldCarver) {
+        return BuiltinRegistries.registerExact(BuiltinRegistries.CONFIGURED_CARVER, string, configuredWorldCarver);
     }
 
     static {

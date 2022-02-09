@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -44,7 +43,7 @@ public class CoralBlock extends Block {
         for(int var5 = 0; var5 < var4; ++var5) {
             Direction direction = var3[var5];
             FluidState fluidState = blockGetter.getFluidState(blockPos.relative(direction));
-            if (fluidState.is((Tag)FluidTags.WATER)) {
+            if (fluidState.is(FluidTags.WATER)) {
                 return true;
             }
         }

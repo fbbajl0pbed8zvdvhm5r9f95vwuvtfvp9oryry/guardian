@@ -3,28 +3,29 @@ package net.minecraft.world.level.levelgen.blockpredicates;
 import com.mojang.datafixers.kinds.App;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
 import java.util.function.BiFunction;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 
 class MatchingFluidsPredicate extends StateTestingPredicate {
-    private final List<Fluid> fluids;
+    private final HolderSet<Fluid> fluids;
     public static final Codec<MatchingFluidsPredicate> CODEC = RecordCodecBuilder.create((instance) -> {
-        return stateTestingCodec(instance).and((App)Registry.FLUID.byNameCodec().listOf().fieldOf("fluids").forGetter((matchingFluidsPredicate) -> {
+        return stateTestingCodec(instance).and((App)RegistryCodecs.homogeneousList(Registry.FLUID_REGISTRY).fieldOf("fluids").forGetter((matchingFluidsPredicate) -> {
             return matchingFluidsPredicate.fluids;
         })).apply(instance, (BiFunction)(MatchingFluidsPredicate::new));
     });
 
-    public MatchingFluidsPredicate(Vec3i vec3i, List<Fluid> list) {
+    public MatchingFluidsPredicate(Vec3i vec3i, HolderSet<Fluid> holderSet) {
         super(vec3i);
-        this.fluids = list;
+        this.fluids = holderSet;
     }
 
     protected boolean test(BlockState blockState) {
-        return this.fluids.contains(blockState.getFluidState().getType());
+        return blockState.getFluidState().is(this.fluids);
     }
 
     public BlockPredicateType<?> type() {

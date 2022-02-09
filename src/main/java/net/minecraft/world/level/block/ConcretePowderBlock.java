@@ -3,7 +3,6 @@ package net.minecraft.world.level.block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -61,7 +60,7 @@ public class ConcretePowderBlock extends FallingBlock {
     }
 
     private static boolean canSolidify(BlockState blockState) {
-        return blockState.getFluidState().is((Tag)FluidTags.WATER);
+        return blockState.getFluidState().is(FluidTags.WATER);
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {

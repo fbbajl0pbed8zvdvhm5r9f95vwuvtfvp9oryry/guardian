@@ -71,7 +71,7 @@ public class GlowLichenFeature extends Feature<GlowLichenConfiguration> {
 
             direction = (Direction)var7.next();
             blockState2 = worldGenLevel.getBlockState(mutableBlockPos.setWithOffset(blockPos, (Direction)direction));
-        } while(!glowLichenConfiguration.canBePlacedOn.contains(blockState2.getBlock()));
+        } while(!blockState2.is(glowLichenConfiguration.canBePlacedOn));
 
         GlowLichenBlock glowLichenBlock = (GlowLichenBlock)Blocks.GLOW_LICHEN;
         BlockState blockState3 = glowLichenBlock.getStateForPlacement(blockState, worldGenLevel, blockPos, direction);

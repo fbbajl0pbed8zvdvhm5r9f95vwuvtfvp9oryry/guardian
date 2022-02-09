@@ -1,16 +1,12 @@
 package net.minecraft.tags;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Multimap;
-import com.mojang.logging.LogUtils;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
-import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
@@ -18,85 +14,65 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
-import org.slf4j.Logger;
 
 public class TagManager implements PreparableReloadListener {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Map<ResourceKey<? extends Registry<?>>, String> CUSTOM_REGISTRY_DIRECTORIES;
     private final RegistryAccess registryAccess;
-    private TagContainer tags;
+    private List<LoadResult<?>> results = List.of();
 
     public TagManager(RegistryAccess registryAccess) {
-        this.tags = TagContainer.EMPTY;
         this.registryAccess = registryAccess;
     }
 
-    public TagContainer getTags() {
-        return this.tags;
+    public List<LoadResult<?>> getResult() {
+        return this.results;
+    }
+
+    public static String getTagDir(ResourceKey<? extends Registry<?>> resourceKey) {
+        String string = (String)CUSTOM_REGISTRY_DIRECTORIES.get(resourceKey);
+        return string != null ? string : "tags/" + resourceKey.location().getPath();
     }
 
     public CompletableFuture<Void> reload(PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager resourceManager, ProfilerFiller profilerFiller, ProfilerFiller profilerFiller2, Executor executor, Executor executor2) {
-        List<LoaderInfo<?>> list = Lists.newArrayList();
-        StaticTags.visitHelpers((staticTagHelper) -> {
-            LoaderInfo<?> loaderInfo = this.createLoader(resourceManager, executor, staticTagHelper);
-            if (loaderInfo != null) {
-                list.add(loaderInfo);
-            }
-
-        });
-        CompletableFuture var10000 = CompletableFuture.allOf((CompletableFuture[])list.stream().map((loaderInfo) -> {
-            return loaderInfo.pendingLoad;
-        }).toArray((i) -> {
+        List<? extends CompletableFuture<? extends LoadResult<?>>> list = this.registryAccess.registries().map((registryEntry) -> {
+            return this.createLoader(resourceManager, executor, registryEntry);
+        }).toList();
+        CompletableFuture var10000 = CompletableFuture.allOf((CompletableFuture[])list.toArray((i) -> {
             return new CompletableFuture[i];
         }));
         Objects.requireNonNull(preparationBarrier);
         return var10000.thenCompose(preparationBarrier::wait).thenAcceptAsync((void_) -> {
-            TagContainer.Builder builder = new TagContainer.Builder();
-            list.forEach((loaderInfo) -> {
-                loaderInfo.addToBuilder(builder);
-            });
-            TagContainer tagContainer = builder.build();
-            Multimap<ResourceKey<? extends Registry<?>>, ResourceLocation> multimap = StaticTags.getAllMissingTags(tagContainer);
-            if (!multimap.isEmpty()) {
-                Stream var10002 = multimap.entries().stream().map((entry) -> {
-                    Object var10000 = entry.getKey();
-                    return "" + var10000 + ":" + entry.getValue();
-                }).sorted();
-                throw new IllegalStateException("Missing required tags: " + (String)var10002.collect(Collectors.joining(",")));
-            } else {
-                SerializationTags.bind(tagContainer);
-                this.tags = tagContainer;
-            }
+            this.results = (List)list.stream().map(CompletableFuture::join).collect(Collectors.toUnmodifiableList());
         }, executor2);
     }
 
-    @Nullable
-    private <T> LoaderInfo<T> createLoader(ResourceManager resourceManager, Executor executor, StaticTagHelper<T> staticTagHelper) {
-        Optional<? extends Registry<T>> optional = this.registryAccess.registry(staticTagHelper.getKey());
-        if (optional.isPresent()) {
-            Registry<T> registry = (Registry)optional.get();
-            Objects.requireNonNull(registry);
-            TagLoader<T> tagLoader = new TagLoader(registry::getOptional, staticTagHelper.getDirectory());
-            CompletableFuture<? extends TagCollection<T>> completableFuture = CompletableFuture.supplyAsync(() -> {
-                return tagLoader.loadAndBuild(resourceManager);
-            }, executor);
-            return new LoaderInfo(staticTagHelper, completableFuture);
-        } else {
-            LOGGER.warn((String)"Can't find registry for {}", (Object)staticTagHelper.getKey());
-            return null;
-        }
+    private <T> CompletableFuture<LoadResult<T>> createLoader(ResourceManager resourceManager, Executor executor, RegistryAccess.RegistryEntry<T> registryEntry) {
+        ResourceKey<? extends Registry<T>> resourceKey = registryEntry.key();
+        Registry<T> registry = registryEntry.value();
+        TagLoader<Holder<T>> tagLoader = new TagLoader((resourceLocation) -> {
+            return registry.getHolder(ResourceKey.create(resourceKey, resourceLocation));
+        }, getTagDir(resourceKey));
+        return CompletableFuture.supplyAsync(() -> {
+            return new LoadResult(resourceKey, tagLoader.loadAndBuild(resourceManager));
+        }, executor);
     }
 
-    static class LoaderInfo<T> {
-        private final StaticTagHelper<T> helper;
-        final CompletableFuture<? extends TagCollection<T>> pendingLoad;
+    static {
+        CUSTOM_REGISTRY_DIRECTORIES = Map.of(Registry.BLOCK_REGISTRY, "tags/blocks", Registry.ENTITY_TYPE_REGISTRY, "tags/entity_types", Registry.FLUID_REGISTRY, "tags/fluids", Registry.GAME_EVENT_REGISTRY, "tags/game_events", Registry.ITEM_REGISTRY, "tags/items");
+    }
 
-        LoaderInfo(StaticTagHelper<T> staticTagHelper, CompletableFuture<? extends TagCollection<T>> completableFuture) {
-            this.helper = staticTagHelper;
-            this.pendingLoad = completableFuture;
+    public static record LoadResult<T>(ResourceKey<? extends Registry<T>> key, Map<ResourceLocation, Tag<Holder<T>>> tags) {
+        public LoadResult(ResourceKey<? extends Registry<T>> resourceKey, Map<ResourceLocation, Tag<Holder<T>>> map) {
+            this.key = resourceKey;
+            this.tags = map;
         }
 
-        public void addToBuilder(TagContainer.Builder builder) {
-            builder.add(this.helper.getKey(), (TagCollection)this.pendingLoad.join());
+        public ResourceKey<? extends Registry<T>> key() {
+            return this.key;
+        }
+
+        public Map<ResourceLocation, Tag<Holder<T>>> tags() {
+            return this.tags;
         }
     }
 }

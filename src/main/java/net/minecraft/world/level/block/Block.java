@@ -16,6 +16,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.IdMapper;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
@@ -64,6 +65,7 @@ import org.slf4j.Logger;
 
 public class Block extends BlockBehaviour implements ItemLike {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private final Holder.Reference<Block> builtInRegistryHolder;
     public static final IdMapper<BlockState> BLOCK_STATE_REGISTRY = new IdMapper();
     private static final LoadingCache<VoxelShape, Boolean> SHAPE_FULL_BLOCK_CACHE = CacheBuilder.newBuilder().maximumSize(512L).weakKeys().build(new CacheLoader<VoxelShape, Boolean>() {
         public Boolean load(VoxelShape voxelShape) {
@@ -174,6 +176,7 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     public Block(BlockBehaviour.Properties properties) {
         super(properties);
+        this.builtInRegistryHolder = Registry.BLOCK.createIntrusiveHolder(this);
         StateDefinition.Builder<Block, BlockState> builder = new StateDefinition.Builder(this);
         this.createBlockStateDefinition(builder);
         this.stateDefinition = builder.create(Block::defaultBlockState, BlockState::new);
@@ -494,6 +497,12 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     protected ImmutableMap<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> function) {
         return (ImmutableMap)this.stateDefinition.getPossibleStates().stream().collect(ImmutableMap.toImmutableMap(Function.identity(), function));
+    }
+
+    /** @deprecated */
+    @Deprecated
+    public Holder.Reference<Block> builtInRegistryHolder() {
+        return this.builtInRegistryHolder;
     }
 
     public static final class BlockStatePairKey {

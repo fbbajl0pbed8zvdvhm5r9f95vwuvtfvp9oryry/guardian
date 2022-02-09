@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.level.ItemLike;
@@ -43,7 +43,7 @@ public class ConsumeItemTrigger extends SimpleCriterionTrigger<TriggerInstance> 
         }
 
         public static TriggerInstance usedItem(ItemLike itemLike) {
-            return new TriggerInstance(EntityPredicate.Composite.ANY, new ItemPredicate((Tag)null, ImmutableSet.of(itemLike.asItem()), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, EnchantmentPredicate.NONE, EnchantmentPredicate.NONE, (Potion)null, NbtPredicate.ANY));
+            return new TriggerInstance(EntityPredicate.Composite.ANY, new ItemPredicate((TagKey)null, ImmutableSet.of(itemLike.asItem()), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, EnchantmentPredicate.NONE, EnchantmentPredicate.NONE, (Potion)null, NbtPredicate.ANY));
         }
 
         public boolean matches(ItemStack itemStack) {

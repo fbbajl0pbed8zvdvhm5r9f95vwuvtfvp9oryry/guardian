@@ -8,7 +8,7 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 import it.unimi.dsi.fastutil.doubles.DoubleListIterator;
 import java.util.List;
 import java.util.function.BiFunction;
-import java.util.function.Supplier;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.world.level.levelgen.RandomSource;
@@ -94,7 +94,7 @@ public class NormalNoise {
         public static final Codec<NoiseParameters> DIRECT_CODEC = RecordCodecBuilder.create((instance) -> {
             return instance.group(Codec.INT.fieldOf("firstOctave").forGetter(NoiseParameters::firstOctave), Codec.DOUBLE.listOf().fieldOf("amplitudes").forGetter(NoiseParameters::amplitudes)).apply(instance, (BiFunction)(NoiseParameters::new));
         });
-        public static final Codec<Supplier<NoiseParameters>> CODEC;
+        public static final Codec<Holder<NoiseParameters>> CODEC;
 
         public NoiseParameters(int i, List<Double> list) {
             this.firstOctave = i;

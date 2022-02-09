@@ -1,44 +1,26 @@
 package net.minecraft.tags;
 
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 
 public final class EntityTypeTags {
-    protected static final StaticTagHelper<EntityType<?>> HELPER;
-    public static final Tag.Named<EntityType<?>> SKELETONS;
-    public static final Tag.Named<EntityType<?>> RAIDERS;
-    public static final Tag.Named<EntityType<?>> BEEHIVE_INHABITORS;
-    public static final Tag.Named<EntityType<?>> ARROWS;
-    public static final Tag.Named<EntityType<?>> IMPACT_PROJECTILES;
-    public static final Tag.Named<EntityType<?>> POWDER_SNOW_WALKABLE_MOBS;
-    public static final Tag.Named<EntityType<?>> AXOLOTL_ALWAYS_HOSTILES;
-    public static final Tag.Named<EntityType<?>> AXOLOTL_HUNT_TARGETS;
-    public static final Tag.Named<EntityType<?>> FREEZE_IMMUNE_ENTITY_TYPES;
-    public static final Tag.Named<EntityType<?>> FREEZE_HURTS_EXTRA_TYPES;
+    public static final TagKey<EntityType<?>> SKELETONS = create("skeletons");
+    public static final TagKey<EntityType<?>> RAIDERS = create("raiders");
+    public static final TagKey<EntityType<?>> BEEHIVE_INHABITORS = create("beehive_inhabitors");
+    public static final TagKey<EntityType<?>> ARROWS = create("arrows");
+    public static final TagKey<EntityType<?>> IMPACT_PROJECTILES = create("impact_projectiles");
+    public static final TagKey<EntityType<?>> POWDER_SNOW_WALKABLE_MOBS = create("powder_snow_walkable_mobs");
+    public static final TagKey<EntityType<?>> AXOLOTL_ALWAYS_HOSTILES = create("axolotl_always_hostiles");
+    public static final TagKey<EntityType<?>> AXOLOTL_HUNT_TARGETS = create("axolotl_hunt_targets");
+    public static final TagKey<EntityType<?>> FREEZE_IMMUNE_ENTITY_TYPES = create("freeze_immune_entity_types");
+    public static final TagKey<EntityType<?>> FREEZE_HURTS_EXTRA_TYPES = create("freeze_hurts_extra_types");
 
     private EntityTypeTags() {
     }
 
-    private static Tag.Named<EntityType<?>> bind(String string) {
-        return HELPER.bind(string);
-    }
-
-    public static TagCollection<EntityType<?>> getAllTags() {
-        return HELPER.getAllTags();
-    }
-
-    static {
-        HELPER = StaticTags.create(Registry.ENTITY_TYPE_REGISTRY, "tags/entity_types");
-        SKELETONS = bind("skeletons");
-        RAIDERS = bind("raiders");
-        BEEHIVE_INHABITORS = bind("beehive_inhabitors");
-        ARROWS = bind("arrows");
-        IMPACT_PROJECTILES = bind("impact_projectiles");
-        POWDER_SNOW_WALKABLE_MOBS = bind("powder_snow_walkable_mobs");
-        AXOLOTL_ALWAYS_HOSTILES = bind("axolotl_always_hostiles");
-        AXOLOTL_HUNT_TARGETS = bind("axolotl_hunt_targets");
-        FREEZE_IMMUNE_ENTITY_TYPES = bind("freeze_immune_entity_types");
-        FREEZE_HURTS_EXTRA_TYPES = bind("freeze_hurts_extra_types");
+    private static TagKey<EntityType<?>> create(String string) {
+        return TagKey.create(Registry.ENTITY_TYPE_REGISTRY, new ResourceLocation(string));
     }
 }
 

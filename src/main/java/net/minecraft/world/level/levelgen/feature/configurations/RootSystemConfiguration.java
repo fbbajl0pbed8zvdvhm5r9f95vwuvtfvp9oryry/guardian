@@ -3,8 +3,10 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 import com.mojang.datafixers.util.Function13;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -17,7 +19,7 @@ public class RootSystemConfiguration implements FeatureConfiguration {
             return rootSystemConfiguration.requiredVerticalSpaceForTree;
         }), Codec.intRange(1, 64).fieldOf("root_radius").forGetter((rootSystemConfiguration) -> {
             return rootSystemConfiguration.rootRadius;
-        }), ResourceLocation.CODEC.fieldOf("root_replaceable").forGetter((rootSystemConfiguration) -> {
+        }), TagKey.hashedCodec(Registry.BLOCK_REGISTRY).fieldOf("root_replaceable").forGetter((rootSystemConfiguration) -> {
             return rootSystemConfiguration.rootReplaceable;
         }), BlockStateProvider.CODEC.fieldOf("root_state_provider").forGetter((rootSystemConfiguration) -> {
             return rootSystemConfiguration.rootStateProvider;
@@ -39,10 +41,10 @@ public class RootSystemConfiguration implements FeatureConfiguration {
             return rootSystemConfiguration.allowedTreePosition;
         })).apply(instance, (Function13)(RootSystemConfiguration::new));
     });
-    public final Supplier<PlacedFeature> treeFeature;
+    public final Holder<PlacedFeature> treeFeature;
     public final int requiredVerticalSpaceForTree;
     public final int rootRadius;
-    public final ResourceLocation rootReplaceable;
+    public final TagKey<Block> rootReplaceable;
     public final BlockStateProvider rootStateProvider;
     public final int rootPlacementAttempts;
     public final int rootColumnMaxHeight;
@@ -53,11 +55,11 @@ public class RootSystemConfiguration implements FeatureConfiguration {
     public final int allowedVerticalWaterForTree;
     public final BlockPredicate allowedTreePosition;
 
-    public RootSystemConfiguration(Supplier<PlacedFeature> supplier, int i, int j, ResourceLocation resourceLocation, BlockStateProvider blockStateProvider, int k, int l, int m, int n, BlockStateProvider blockStateProvider2, int o, int p, BlockPredicate blockPredicate) {
-        this.treeFeature = supplier;
+    public RootSystemConfiguration(Holder<PlacedFeature> holder, int i, int j, TagKey<Block> tagKey, BlockStateProvider blockStateProvider, int k, int l, int m, int n, BlockStateProvider blockStateProvider2, int o, int p, BlockPredicate blockPredicate) {
+        this.treeFeature = holder;
         this.requiredVerticalSpaceForTree = i;
         this.rootRadius = j;
-        this.rootReplaceable = resourceLocation;
+        this.rootReplaceable = tagKey;
         this.rootStateProvider = blockStateProvider;
         this.rootPlacementAttempts = k;
         this.rootColumnMaxHeight = l;

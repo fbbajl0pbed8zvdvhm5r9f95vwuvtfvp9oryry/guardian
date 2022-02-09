@@ -1,60 +1,39 @@
 package net.minecraft.tags;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Either;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.Random;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
-public interface Tag<T> {
-    static <T> Codec<Tag<T>> codec(Supplier<TagCollection<T>> supplier) {
-        return ResourceLocation.CODEC.flatXmap((resourceLocation) -> {
-            return (DataResult)Optional.ofNullable(((TagCollection)supplier.get()).getTag(resourceLocation)).map(DataResult::success).orElseGet(() -> {
-                return DataResult.error("Unknown tag: " + resourceLocation);
-            });
-        }, (tag) -> {
-            return (DataResult)Optional.ofNullable(((TagCollection)supplier.get()).getId(tag)).map(DataResult::success).orElseGet(() -> {
-                return DataResult.error("Unknown tag: " + tag);
-            });
-        });
+public class Tag<T> {
+    private static final Tag<?> EMPTY = new Tag(List.of());
+    final List<T> elements;
+
+    public Tag(Collection<T> collection) {
+        this.elements = List.copyOf(collection);
     }
 
-    boolean contains(T var1);
-
-    List<T> getValues();
-
-    default Optional<T> getRandomElement(Random random) {
-        List<T> list = this.getValues();
-        int i = list.size();
-        return i > 0 ? Optional.of(list.get(random.nextInt(i))) : Optional.empty();
+    public List<T> getValues() {
+        return this.elements;
     }
 
-    static <T> Tag<T> fromSet(Set<T> set) {
-        return SetTag.create(set);
+    public static <T> Tag<T> empty() {
+        return EMPTY;
     }
 
-    public interface Named<T> extends Tag<T> {
-        ResourceLocation getName();
-    }
-
-    public static class OptionalTagEntry implements Entry {
+    private static class OptionalTagEntry implements Entry {
         private final ResourceLocation id;
 
         public OptionalTagEntry(ResourceLocation resourceLocation) {
@@ -64,7 +43,7 @@ public interface Tag<T> {
         public <T> boolean build(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2, Consumer<T> consumer) {
             Tag<T> tag = (Tag)function.apply(this.id);
             if (tag != null) {
-                tag.getValues().forEach(consumer);
+                tag.elements.forEach(consumer);
             }
 
             return true;
@@ -90,7 +69,7 @@ public interface Tag<T> {
         }
     }
 
-    public static class TagEntry implements Entry {
+    private static class TagEntry implements Entry {
         private final ResourceLocation id;
 
         public TagEntry(ResourceLocation resourceLocation) {
@@ -102,7 +81,7 @@ public interface Tag<T> {
             if (tag == null) {
                 return false;
             } else {
-                tag.getValues().forEach(consumer);
+                tag.elements.forEach(consumer);
                 return true;
             }
         }
@@ -124,7 +103,7 @@ public interface Tag<T> {
         }
     }
 
-    public static class OptionalElementEntry implements Entry {
+    static class OptionalElementEntry implements Entry {
         private final ResourceLocation id;
 
         public OptionalElementEntry(ResourceLocation resourceLocation) {
@@ -156,7 +135,7 @@ public interface Tag<T> {
         }
     }
 
-    public static class ElementEntry implements Entry {
+    private static class ElementEntry implements Entry {
         private final ResourceLocation id;
 
         public ElementEntry(ResourceLocation resourceLocation) {
@@ -201,7 +180,7 @@ public interface Tag<T> {
     }
 
     public static class Builder {
-        private final List<BuilderEntry> entries = Lists.newArrayList();
+        private final List<BuilderEntry> entries = new ArrayList();
 
         public static Builder tag() {
             return new Builder();
@@ -234,19 +213,19 @@ public interface Tag<T> {
 
         public <T> Either<Collection<BuilderEntry>, Tag<T>> build(Function<ResourceLocation, Tag<T>> function, Function<ResourceLocation, T> function2) {
             ImmutableSet.Builder<T> builder = ImmutableSet.builder();
-            List<BuilderEntry> list = Lists.newArrayList();
+            List<BuilderEntry> list = new ArrayList();
             Iterator var5 = this.entries.iterator();
 
             while(var5.hasNext()) {
                 BuilderEntry builderEntry = (BuilderEntry)var5.next();
-                Entry var10000 = builderEntry.getEntry();
+                Entry var10000 = builderEntry.entry();
                 Objects.requireNonNull(builder);
                 if (!var10000.build(function, function2, builder::add)) {
                     list.add(builderEntry);
                 }
             }
 
-            return list.isEmpty() ? Either.right(Tag.fromSet(builder.build())) : Either.left(list);
+            return list.isEmpty() ? Either.right(new Tag(builder.build())) : Either.left(list);
         }
 
         public Stream<BuilderEntry> getEntries() {
@@ -267,7 +246,7 @@ public interface Tag<T> {
 
         public Builder addFromJson(JsonObject jsonObject, String string) {
             JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "values");
-            List<Entry> list = Lists.newArrayList();
+            List<Entry> list = new ArrayList();
             Iterator var5 = jsonArray.iterator();
 
             while(var5.hasNext()) {
@@ -314,7 +293,7 @@ public interface Tag<T> {
 
             while(var3.hasNext()) {
                 BuilderEntry builderEntry = (BuilderEntry)var3.next();
-                builderEntry.getEntry().serializeTo(jsonArray);
+                builderEntry.entry().serializeTo(jsonArray);
             }
 
             jsonObject.addProperty("replace", false);
@@ -323,25 +302,22 @@ public interface Tag<T> {
         }
     }
 
-    public static class BuilderEntry {
-        final Entry entry;
-        private final String source;
-
-        BuilderEntry(Entry entry, String string) {
+    public static record BuilderEntry(Entry entry, String source) {
+        public BuilderEntry(Entry entry, String string) {
             this.entry = entry;
             this.source = string;
         }
 
-        public Entry getEntry() {
+        public String toString() {
+            return this.entry + " (from " + this.source + ")";
+        }
+
+        public Entry entry() {
             return this.entry;
         }
 
-        public String getSource() {
+        public String source() {
             return this.source;
-        }
-
-        public String toString() {
-            return this.entry + " (from " + this.source + ")";
         }
     }
 }

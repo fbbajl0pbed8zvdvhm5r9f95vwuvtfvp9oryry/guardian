@@ -1,12 +1,11 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Function5;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Set;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.FluidState;
 
@@ -20,7 +19,7 @@ public class SpringConfiguration implements FeatureConfiguration {
             return springConfiguration.rockCount;
         }), Codec.INT.fieldOf("hole_count").orElse(1).forGetter((springConfiguration) -> {
             return springConfiguration.holeCount;
-        }), Registry.BLOCK.byNameCodec().listOf().fieldOf("valid_blocks").xmap(ImmutableSet::copyOf, ImmutableList::copyOf).forGetter((springConfiguration) -> {
+        }), RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY).fieldOf("valid_blocks").forGetter((springConfiguration) -> {
             return springConfiguration.validBlocks;
         })).apply(instance, (Function5)(SpringConfiguration::new));
     });
@@ -28,14 +27,14 @@ public class SpringConfiguration implements FeatureConfiguration {
     public final boolean requiresBlockBelow;
     public final int rockCount;
     public final int holeCount;
-    public final Set<Block> validBlocks;
+    public final HolderSet<Block> validBlocks;
 
-    public SpringConfiguration(FluidState fluidState, boolean bl, int i, int j, Set<Block> set) {
+    public SpringConfiguration(FluidState fluidState, boolean bl, int i, int j, HolderSet<Block> holderSet) {
         this.state = fluidState;
         this.requiresBlockBelow = bl;
         this.rockCount = i;
         this.holeCount = j;
-        this.validBlocks = set;
+        this.validBlocks = holderSet;
     }
 }
 

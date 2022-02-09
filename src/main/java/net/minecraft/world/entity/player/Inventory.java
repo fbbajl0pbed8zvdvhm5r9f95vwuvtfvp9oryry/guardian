@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Nameable;
@@ -146,15 +146,9 @@ public class Inventory implements Container, Nameable {
     }
 
     public void swapPaint(double d) {
-        if (d > 0.0) {
-            d = 1.0;
-        }
+        int i = (int)Math.signum(d);
 
-        if (d < 0.0) {
-            d = -1.0;
-        }
-
-        for(this.selected = (int)((double)this.selected - d); this.selected < 0; this.selected += 9) {
+        for(this.selected -= i; this.selected < 0; this.selected += 9) {
         }
 
         while(this.selected >= 9) {
@@ -600,7 +594,7 @@ public class Inventory implements Container, Nameable {
         return false;
     }
 
-    public boolean contains(Tag<Item> tag) {
+    public boolean contains(TagKey<Item> tagKey) {
         Iterator var2 = this.compartments.iterator();
 
         while(var2.hasNext()) {
@@ -609,7 +603,7 @@ public class Inventory implements Container, Nameable {
 
             while(var4.hasNext()) {
                 ItemStack itemStack = (ItemStack)var4.next();
-                if (!itemStack.isEmpty() && itemStack.is(tag)) {
+                if (!itemStack.isEmpty() && itemStack.is(tagKey)) {
                     return true;
                 }
             }
