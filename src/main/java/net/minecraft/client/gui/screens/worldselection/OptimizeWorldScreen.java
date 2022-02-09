@@ -13,10 +13,10 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.WorldStem;
 import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
@@ -44,13 +44,9 @@ public class OptimizeWorldScreen extends Screen {
     public static OptimizeWorldScreen create(
         Minecraft minecraft, BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl
     ) {
-        RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
-
-        try (Minecraft.ServerStem serverStem = minecraft.makeServerStem(
-                registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, levelStorageAccess
-            )) {
-            WorldData worldData = serverStem.worldData();
-            levelStorageAccess.saveDataTag(registryHolder, worldData);
+        try (WorldStem worldStem = minecraft.makeWorldStem(levelStorageAccess, false)) {
+            WorldData worldData = worldStem.worldData();
+            levelStorageAccess.saveDataTag(worldStem.registryAccess(), worldData);
             return new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, worldData.worldGenSettings());
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);

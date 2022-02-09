@@ -622,8 +622,8 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.jumping = this.input.jumping;
             this.yBobO = this.yBob;
             this.xBobO = this.xBob;
-            this.xBob = (float)(this.xBob + (this.getXRot() - this.xBob) * 0.5);
-            this.yBob = (float)(this.yBob + (this.getYRot() - this.yBob) * 0.5);
+            this.xBob = this.xBob + (this.getXRot() - this.xBob) * 0.5F;
+            this.yBob = this.yBob + (this.getYRot() - this.yBob) * 0.5F;
         }
     }
 

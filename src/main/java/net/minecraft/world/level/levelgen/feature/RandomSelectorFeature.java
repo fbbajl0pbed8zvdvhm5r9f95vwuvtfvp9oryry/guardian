@@ -26,7 +26,7 @@ public class RandomSelectorFeature extends Feature<RandomFeatureConfiguration> {
             }
         }
 
-        return randomFeatureConfiguration.defaultFeature.get().place(worldGenLevel, chunkGenerator, random, blockPos);
+        return randomFeatureConfiguration.defaultFeature.value().place(worldGenLevel, chunkGenerator, random, blockPos);
     }
 }
 

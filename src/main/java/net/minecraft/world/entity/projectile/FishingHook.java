@@ -300,7 +300,7 @@ public class FishingHook extends Projectile {
         } else if (this.timeUntilHooked > 0) {
             this.timeUntilHooked -= i;
             if (this.timeUntilHooked > 0) {
-                this.fishAngle = (float)(this.fishAngle + this.random.nextGaussian() * 4.0);
+                this.fishAngle = this.fishAngle + (float)(this.random.nextGaussian() * 4.0);
                 float f = this.fishAngle * (float) (Math.PI / 180.0);
                 float g = Mth.sin(f);
                 float h = Mth.cos(f);
@@ -342,19 +342,19 @@ public class FishingHook extends Projectile {
             this.timeUntilLured -= i;
             float n = 0.15F;
             if (this.timeUntilLured < 20) {
-                n = (float)(n + (20 - this.timeUntilLured) * 0.05);
+                n += (20 - this.timeUntilLured) * 0.05F;
             } else if (this.timeUntilLured < 40) {
-                n = (float)(n + (40 - this.timeUntilLured) * 0.02);
+                n += (40 - this.timeUntilLured) * 0.02F;
             } else if (this.timeUntilLured < 60) {
-                n = (float)(n + (60 - this.timeUntilLured) * 0.01);
+                n += (60 - this.timeUntilLured) * 0.01F;
             }
 
             if (this.random.nextFloat() < n) {
                 float o = Mth.nextFloat(this.random, 0.0F, 360.0F) * (float) (Math.PI / 180.0);
                 float p = Mth.nextFloat(this.random, 25.0F, 60.0F);
-                double q = this.getX() + Mth.sin(o) * p * 0.1F;
+                double q = this.getX() + Mth.sin(o) * p * 0.1;
                 double r = Mth.floor(this.getY()) + 1.0F;
-                double s = this.getZ() + Mth.cos(o) * p * 0.1F;
+                double s = this.getZ() + Mth.cos(o) * p * 0.1;
                 BlockState blockState2 = serverLevel.getBlockState(new BlockPos(q, r - 1.0, s));
                 if (blockState2.is(Blocks.WATER)) {
                     serverLevel.sendParticles(ParticleTypes.SPLASH, q, r, s, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);

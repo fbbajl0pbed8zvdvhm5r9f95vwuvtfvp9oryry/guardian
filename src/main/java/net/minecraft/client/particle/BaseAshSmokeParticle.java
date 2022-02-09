@@ -43,8 +43,7 @@ public class BaseAshSmokeParticle extends TextureSheetParticle {
         this.gCol = q;
         this.bCol = q;
         this.quadSize *= 0.75F * m;
-        this.lifetime = (int)(o / (clientLevel.random.nextFloat() * 0.8 + 0.2));
-        this.lifetime = (int)(this.lifetime * m);
+        this.lifetime = (int)(o / (clientLevel.random.nextFloat() * 0.8 + 0.2) * m);
         this.lifetime = Math.max(this.lifetime, 1);
         this.setSpriteFromAge(spriteSet);
         this.hasPhysics = bl;

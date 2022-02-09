@@ -2337,7 +2337,7 @@
   "commands.spectate.success.started": "Du kiekst nu %s toe",
   "commands.spectate.success.stopped": "Du kiekst keen Ding mäer toe",
   "commands.spreadplayers.failed.entities": "%s Dinge kunnen nich üm (%s, %s) verdeelt wurrn (zu wenig Plats för Dinge - versöken, höchstens %s to vertellen)",
-  "commands.spreadplayers.failed.invalid.height": "Ungüllig Weert för maxHeight: %s. He mutt höger wesen as de Weltünnergrenz %s",
+  "commands.spreadplayers.failed.invalid.height": "Ungüllig Weert för maxHeight: %s. Disse mutt höger wesen as de Weltünnergrenz %s",
   "commands.spreadplayers.failed.teams": "%s Trops kunnen nich üm (%s, %s) verdeelt wurrn (zug wenig Plats för Trops - versöken, höchstens %s to vertellen)",
   "commands.spreadplayers.success.entities": "%s Speeler wurrn rund üm (%s, %s) met en Afstand vun dörsnittlich %s Blök tonanner verdeelt",
   "commands.spreadplayers.success.teams": "%s Trops wurrn rund üm (%s, %s) met en Afstand vun dörsnittlich %s Blök tonanner verdeelt",

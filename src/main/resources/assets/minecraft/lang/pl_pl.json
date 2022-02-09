@@ -2337,7 +2337,7 @@
   "commands.spectate.success.started": "Teraz obserwujesz: %s",
   "commands.spectate.success.stopped": "Obserwacja bytu zakończona",
   "commands.spreadplayers.failed.entities": "Nie można rozrzucić %s bytów wokół %s, %s (za dużo bytów w stosunku do przestrzeni - użyj co najwyżej %s)",
-  "commands.spreadplayers.failed.invalid.height": "Nieprawidłowa wartość heightMax %s; oczekiwano wyższą, niż minimalna świata: %s",
+  "commands.spreadplayers.failed.invalid.height": "Nieprawidłowa wartość maxHeight %s; oczekiwano wyższą, niż minimalna świata: %s",
   "commands.spreadplayers.failed.teams": "Nie można rozrzucić %s drużyn wokół %s, %s (za dużo bytów w stosunku do przestrzeni - użyj co najwyżej %s)",
   "commands.spreadplayers.success.entities": "Rozrzucono %s graczy wokół %s, %s. Średnia odległość od siebie (w blokach): %s",
   "commands.spreadplayers.success.teams": "Rozrzucono %s drużyn(y) wokół %s, %s. Średnia odległość od siebie (w blokach): %s",

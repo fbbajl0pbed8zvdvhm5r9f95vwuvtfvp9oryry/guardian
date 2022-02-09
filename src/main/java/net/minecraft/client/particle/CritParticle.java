@@ -36,8 +36,8 @@ public class CritParticle extends TextureSheetParticle {
     @Override
     public void tick() {
         super.tick();
-        this.gCol = (float)(this.gCol * 0.96);
-        this.bCol = (float)(this.bCol * 0.9);
+        this.gCol *= 0.96F;
+        this.bCol *= 0.9F;
     }
 
     @Override

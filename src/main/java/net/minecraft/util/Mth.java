@@ -573,14 +573,14 @@ public class Mth {
     }
 
     public static double[] cumulativeSum(double... ds) {
-        float f = 0.0F;
+        double d = 0.0;
 
-        for (double d : ds) {
-            f = (float)(f + d);
+        for (double e : ds) {
+            d += e;
         }
 
         for (int i = 0; i < ds.length; i++) {
-            ds[i] /= f;
+            ds[i] /= d;
         }
 
         for (int j = 0; j < ds.length; j++) {

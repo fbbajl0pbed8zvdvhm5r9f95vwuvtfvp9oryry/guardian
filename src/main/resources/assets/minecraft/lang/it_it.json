@@ -2337,7 +2337,7 @@
   "commands.spectate.success.started": "Il giocatore sta osservando da %s",
   "commands.spectate.success.stopped": "Il giocatore non sta più osservando da un'entità",
   "commands.spreadplayers.failed.entities": "Impossibile distribuire %s entità attorno a %s, %s (troppe entità per l'area: prova a distribuire al massimo %s entità)",
-  "commands.spreadplayers.failed.invalid.height": "maxHeight %s non valido; prevista un'altezza maggiore dell'altezza minima del mondo %s",
+  "commands.spreadplayers.failed.invalid.height": "maxHeight %s non valido; previsto un valore più alto dell'altezza minima del mondo %s",
   "commands.spreadplayers.failed.teams": "Impossibile distribuire %s squadre attorno a %s, %s (troppe entità per l'area: prova a distribuire al massimo %s squadre)",
   "commands.spreadplayers.success.entities": "%s giocatori sono stati distribuiti attorno a %s, %s con una separazione media di %s blocchi",
   "commands.spreadplayers.success.teams": "%s squadre sono state distribuite attorno a %s, %s con una separazione media di %s blocchi",

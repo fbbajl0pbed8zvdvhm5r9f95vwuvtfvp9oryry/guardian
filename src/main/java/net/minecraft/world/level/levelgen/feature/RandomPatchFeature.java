@@ -26,7 +26,7 @@ public class RandomPatchFeature extends Feature<RandomPatchConfiguration> {
             mutableBlockPos.setWithOffset(
                 blockPos, random.nextInt(j) - random.nextInt(j), random.nextInt(k) - random.nextInt(k), random.nextInt(j) - random.nextInt(j)
             );
-            if (randomPatchConfiguration.feature().get().place(worldGenLevel, featurePlaceContext.chunkGenerator(), random, mutableBlockPos)) {
+            if (randomPatchConfiguration.feature().value().place(worldGenLevel, featurePlaceContext.chunkGenerator(), random, mutableBlockPos)) {
                 i++;
             }
         }
