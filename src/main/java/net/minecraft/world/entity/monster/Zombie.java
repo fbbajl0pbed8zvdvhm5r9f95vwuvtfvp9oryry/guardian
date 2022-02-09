@@ -165,7 +165,7 @@ public class Zombie extends Monster {
     @Override
     protected int getExperienceReward(Player player) {
         if (this.isBaby()) {
-            this.xpReward = (int)(this.xpReward * 2.5F);
+            this.xpReward = (int)(this.xpReward * 2.5);
         }
 
         return super.getExperienceReward(player);

@@ -109,6 +109,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
             }
 
             if (this.attachedToEntity != null) {
+                Vec3 vec33;
                 if (this.attachedToEntity.isFallFlying()) {
                     Vec3 vec3 = this.attachedToEntity.getLookAngle();
                     double d = 1.5;
@@ -122,9 +123,12 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
                                 vec3.z * 0.1 + (vec3.z * 1.5 - vec32.z) * 0.5
                             )
                         );
+                    vec33 = this.attachedToEntity.getHandHoldingItemAngle(Items.FIREWORK_ROCKET);
+                } else {
+                    vec33 = Vec3.ZERO;
                 }
 
-                this.setPos(this.attachedToEntity.getX(), this.attachedToEntity.getY(), this.attachedToEntity.getZ());
+                this.setPos(this.attachedToEntity.getX() + vec33.x, this.attachedToEntity.getY() + vec33.y, this.attachedToEntity.getZ() + vec33.z);
                 this.setDeltaMovement(this.attachedToEntity.getDeltaMovement());
             }
         } else {
@@ -133,9 +137,9 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
                 this.setDeltaMovement(this.getDeltaMovement().multiply(f, 1.0, f).add(0.0, 0.04, 0.0));
             }
 
-            Vec3 vec33 = this.getDeltaMovement();
-            this.move(MoverType.SELF, vec33);
-            this.setDeltaMovement(vec33);
+            Vec3 vec35 = this.getDeltaMovement();
+            this.move(MoverType.SELF, vec35);
+            this.setDeltaMovement(vec35);
         }
 
         HitResult hitResult = ProjectileUtil.getHitResult(this, this::canHitEntity);
@@ -155,7 +159,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
                 .addParticle(
                     ParticleTypes.FIREWORK,
                     this.getX(),
-                    this.getY() - 0.3,
+                    this.getY(),
                     this.getZ(),
                     this.random.nextGaussian() * 0.05,
                     -this.getDeltaMovement().y * 0.5,

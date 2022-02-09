@@ -36,6 +36,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
@@ -62,7 +63,6 @@ import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.server.players.SleepStatus;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.TagContainer;
 import net.minecraft.util.CsvOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProgressListener;
@@ -190,7 +190,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         LevelStorageSource.LevelStorageAccess levelStorageAccess,
         ServerLevelData serverLevelData,
         ResourceKey<Level> resourceKey,
-        DimensionType dimensionType,
+        Holder<DimensionType> holder,
         ChunkProgressListener chunkProgressListener,
         ChunkGenerator chunkGenerator,
         boolean bl,
@@ -198,7 +198,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         List<CustomSpawner> list,
         boolean bl2
     ) {
-        super(serverLevelData, resourceKey, dimensionType, minecraftServer::getProfiler, false, bl, l);
+        super(serverLevelData, resourceKey, holder, minecraftServer::getProfiler, false, bl, l);
         this.tickTime = bl2;
         this.server = minecraftServer;
         this.customSpawners = list;
@@ -264,7 +264,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     @Override
-    public Biome getUncachedNoiseBiome(int i, int j, int k) {
+    public Holder<Biome> getUncachedNoiseBiome(int i, int j, int k) {
         return this.getChunkSource().getGenerator().getNoiseBiome(i, j, k);
     }
 
@@ -429,7 +429,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         if (this.random.nextInt(16) == 0) {
             BlockPos blockPos2 = this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, this.getBlockRandomPos(j, 0, k, 15));
             BlockPos blockPos3 = blockPos2.below();
-            Biome biome = this.getBiome(blockPos2);
+            Biome biome = this.getBiome(blockPos2).value();
             if (biome.shouldFreeze(this, blockPos3)) {
                 this.setBlockAndUpdate(blockPos3, Blocks.ICE.defaultBlockState());
             }
@@ -440,7 +440,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 }
 
                 BlockState blockState = this.getBlockState(blockPos3);
-                Biome.Precipitation precipitation = this.getBiome(blockPos2).getPrecipitation();
+                Biome.Precipitation precipitation = biome.getPrecipitation();
                 if (precipitation == Biome.Precipitation.RAIN && biome.coldEnoughToSnow(blockPos3)) {
                     precipitation = Biome.Precipitation.SNOW;
                 }
@@ -593,17 +593,17 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
             this.oThunderLevel = this.thunderLevel;
             if (this.levelData.isThundering()) {
-                this.thunderLevel = (float)(this.thunderLevel + 0.01);
+                this.thunderLevel += 0.01F;
             } else {
-                this.thunderLevel = (float)(this.thunderLevel - 0.01);
+                this.thunderLevel -= 0.01F;
             }
 
             this.thunderLevel = Mth.clamp(this.thunderLevel, 0.0F, 1.0F);
             this.oRainLevel = this.rainLevel;
             if (this.levelData.isRaining()) {
-                this.rainLevel = (float)(this.rainLevel + 0.01);
+                this.rainLevel += 0.01F;
             } else {
-                this.rainLevel = (float)(this.rainLevel - 0.01);
+                this.rainLevel -= 0.01F;
             }
 
             this.rainLevel = Mth.clamp(this.rainLevel, 0.0F, 1.0F);
@@ -1084,7 +1084,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     @Nullable
-    public BlockPos findNearestBiome(Biome biome, BlockPos blockPos, int i, int j) {
+    public BlockPos findNearestBiome(ResourceKey<Biome> resourceKey, BlockPos blockPos, int i, int j) {
         return this.getChunkSource()
             .getGenerator()
             .getBiomeSource()
@@ -1094,7 +1094,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 blockPos.getZ(),
                 i,
                 j,
-                biome2 -> biome2 == biome,
+                holder -> holder.is(resourceKey),
                 this.random,
                 true,
                 this.getChunkSource().getGenerator().climateSampler()
@@ -1104,11 +1104,6 @@ public class ServerLevel extends Level implements WorldGenLevel {
     @Override
     public RecipeManager getRecipeManager() {
         return this.server.getRecipeManager();
-    }
-
-    @Override
-    public TagContainer getTagManager() {
-        return this.server.getTags();
     }
 
     @Override

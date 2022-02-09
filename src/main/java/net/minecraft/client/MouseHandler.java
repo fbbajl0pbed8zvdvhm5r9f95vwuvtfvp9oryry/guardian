@@ -126,8 +126,8 @@ public class MouseHandler {
                     }
 
                     this.accumulatedScroll += f;
-                    float i = (int)this.accumulatedScroll;
-                    if (i == 0.0F) {
+                    int i = (int)this.accumulatedScroll;
+                    if (i == 0) {
                         return;
                     }
 

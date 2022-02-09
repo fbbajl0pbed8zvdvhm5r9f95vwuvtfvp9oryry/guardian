@@ -368,9 +368,9 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
                 this.neck.y = o;
                 this.neck.z = p;
                 this.neck.x = n;
-                o = (float)(o + Math.sin(this.neck.xRot) * 10.0);
-                p = (float)(p - Math.cos(this.neck.yRot) * Math.cos(this.neck.xRot) * 10.0);
-                n = (float)(n - Math.sin(this.neck.yRot) * Math.cos(this.neck.xRot) * 10.0);
+                o += Mth.sin(this.neck.xRot) * 10.0F;
+                p -= Mth.cos(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
+                n -= Mth.sin(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
                 this.neck.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, k);
             }
 
@@ -428,7 +428,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
                 k
             );
             poseStack.popPose();
-            float x = -((float)Math.sin(l * (float) (Math.PI * 2))) * 0.0F;
+            float x = -Mth.sin(l * (float) (Math.PI * 2)) * 0.0F;
             t = l * (float) (Math.PI * 2);
             o = 10.0F;
             p = 60.0F;
@@ -437,16 +437,16 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
 
             for (int y = 0; y < 12; y++) {
                 fs = this.entity.getLatencyPos(12 + y, this.a);
-                x = (float)(x + Math.sin(y * 0.45F + t) * 0.05F);
+                x += Mth.sin(y * 0.45F + t) * 0.05F;
                 this.neck.yRot = (Mth.rotWrap(fs[0] - ds[0]) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
                 this.neck.xRot = x + (float)(fs[1] - ds[1]) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
                 this.neck.zRot = Mth.rotWrap(fs[0] - s) * (float) (Math.PI / 180.0) * 1.5F;
                 this.neck.y = o;
                 this.neck.z = p;
                 this.neck.x = n;
-                o = (float)(o + Math.sin(this.neck.xRot) * 10.0);
-                p = (float)(p - Math.cos(this.neck.yRot) * Math.cos(this.neck.xRot) * 10.0);
-                n = (float)(n - Math.sin(this.neck.yRot) * Math.cos(this.neck.xRot) * 10.0);
+                o += Mth.sin(this.neck.xRot) * 10.0F;
+                p -= Mth.cos(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
+                n -= Mth.sin(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
                 this.neck.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, k);
             }
 

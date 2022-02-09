@@ -1013,27 +1013,19 @@ public class Panda extends Animal {
             if ((this.panda.isBaby() || this.panda.isPlayful()) && this.panda.onGround) {
                 if (!this.panda.canPerformAction()) {
                     return false;
-                }
-
-                float f = this.panda.getYRot() * (float) (Math.PI / 180.0);
-                int i = 0;
-                int j = 0;
-                float g = -Mth.sin(f);
-                float h = Mth.cos(f);
-                if (Math.abs(g) > 0.5) {
-                    i = (int)(i + g / Math.abs(g));
-                }
-
-                if (Math.abs(h) > 0.5) {
-                    j = (int)(j + h / Math.abs(h));
-                }
-
-                if (this.panda.level.getBlockState(this.panda.blockPosition().offset(i, -1, j)).isAir()) {
-                    return true;
                 } else {
-                    return this.panda.isPlayful() && this.panda.random.nextInt(reducedTickDelay(60)) == 1
-                        ? true
-                        : this.panda.random.nextInt(reducedTickDelay(500)) == 1;
+                    float f = this.panda.getYRot() * (float) (Math.PI / 180.0);
+                    float g = -Mth.sin(f);
+                    float h = Mth.cos(f);
+                    int i = Math.abs(g) > 0.5 ? Mth.sign(g) : 0;
+                    int j = Math.abs(h) > 0.5 ? Mth.sign(h) : 0;
+                    if (this.panda.level.getBlockState(this.panda.blockPosition().offset(i, -1, j)).isAir()) {
+                        return true;
+                    } else {
+                        return this.panda.isPlayful() && this.panda.random.nextInt(reducedTickDelay(60)) == 1
+                            ? true
+                            : this.panda.random.nextInt(reducedTickDelay(500)) == 1;
+                    }
                 }
             } else {
                 return false;

@@ -66,8 +66,8 @@ public enum DragonRespawnAnimation {
                         );
                         SpikeConfiguration spikeConfiguration = new SpikeConfiguration(true, ImmutableList.of(endSpike), new BlockPos(0, 128, 0));
                         Feature.END_SPIKE
-                            .configured(spikeConfiguration)
                             .place(
+                                spikeConfiguration,
                                 serverLevel,
                                 serverLevel.getChunkSource().getGenerator(),
                                 new Random(),

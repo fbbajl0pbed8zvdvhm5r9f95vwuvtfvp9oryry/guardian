@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen;
 
 import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -64,8 +65,8 @@ public class PatrolSpawner implements CustomSpawner {
             return 0;
         }
 
-        Biome biome = serverLevel.getBiome(mutableBlockPos);
-        Biome.BiomeCategory biomeCategory = biome.getBiomeCategory();
+        Holder<Biome> holder = serverLevel.getBiome(mutableBlockPos);
+        Biome.BiomeCategory biomeCategory = Biome.getBiomeCategory(holder);
         if (biomeCategory == Biome.BiomeCategory.MUSHROOM) {
             return 0;
         }

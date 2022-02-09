@@ -81,7 +81,7 @@ public class EnderDragon extends Mob implements Enemy {
     private final EndDragonFight dragonFight;
     private final EnderDragonPhaseManager phaseManager;
     private int growlTime = 100;
-    private int sittingDamageReceived;
+    private float sittingDamageReceived;
     private final Node[] nodes = new Node[24];
     private final int[] nodeAdjacency = new int[24];
     private final BinaryHeap openSet = new BinaryHeap();
@@ -264,9 +264,9 @@ public class EnderDragon extends Mob implements Enemy {
                             .normalize();
                         float s = Math.max(((float)vec34.dot(vec33) + 0.5F) / 1.5F, 0.0F);
                         if (Math.abs(m) > 1.0E-5F || Math.abs(o) > 1.0E-5F) {
-                            double t = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(m, o) * 180.0F / (float)Math.PI - this.getYRot()), -50.0, 50.0);
+                            float t = Mth.clamp(Mth.wrapDegrees(180.0F - (float)Mth.atan2(m, o) * (180.0F / (float)Math.PI) - this.getYRot()), -50.0F, 50.0F);
                             this.yRotA *= 0.8F;
-                            this.yRotA = (float)(this.yRotA + t * dragonPhaseInstance.getTurnSpeed());
+                            this.yRotA = this.yRotA + t * dragonPhaseInstance.getTurnSpeed();
                             this.setYRot(this.getYRot() + this.yRotA * 0.1F);
                         }
 
@@ -493,9 +493,9 @@ public class EnderDragon extends Mob implements Enemy {
             }
 
             if (this.phaseManager.getCurrentPhase().isSitting()) {
-                this.sittingDamageReceived = (int)(this.sittingDamageReceived + (g - this.getHealth()));
+                this.sittingDamageReceived = this.sittingDamageReceived + g - this.getHealth();
                 if (this.sittingDamageReceived > 0.25F * this.getMaxHealth()) {
-                    this.sittingDamageReceived = 0;
+                    this.sittingDamageReceived = 0.0F;
                     this.phaseManager.setPhase(EnderDragonPhase.TAKEOFF);
                 }
             }

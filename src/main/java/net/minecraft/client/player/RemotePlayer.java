@@ -54,7 +54,7 @@ public class RemotePlayer extends AbstractClientPlayer {
         }
 
         if (this.lerpHeadSteps > 0) {
-            this.yHeadRot = (float)(this.yHeadRot + Mth.wrapDegrees(this.lyHeadRot - this.yHeadRot) / this.lerpHeadSteps);
+            this.yHeadRot = this.yHeadRot + (float)(Mth.wrapDegrees(this.lyHeadRot - this.yHeadRot) / this.lerpHeadSteps);
             this.lerpHeadSteps--;
         }
 
