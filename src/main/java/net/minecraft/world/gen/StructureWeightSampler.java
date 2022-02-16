@@ -3,6 +3,7 @@ package net.minecraft.world.gen;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import net.minecraft.class_6910;
 import net.minecraft.structure.JigsawJunction;
 import net.minecraft.structure.PoolStructurePiece;
 import net.minecraft.structure.StructurePiece;
@@ -13,13 +14,12 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.Chunk;
-import net.minecraft.world.gen.chunk.ChunkNoiseSampler;
 import net.minecraft.world.gen.feature.StructureFeature;
 
 /**
  * Applies weights to noise values if they are near structures, placing terrain under them and hollowing out the space above them.
  */
-public class StructureWeightSampler implements ChunkNoiseSampler.ColumnSampler {
+public class StructureWeightSampler implements class_6910.class_6913 {
     public static final int field_31461 = 12;
     private static final int field_31462 = 24;
     private static final float[] STRUCTURE_WEIGHT_TABLE = Util.make(new float[13824], array -> {
@@ -73,20 +73,23 @@ public class StructureWeightSampler implements ChunkNoiseSampler.ColumnSampler {
     }
 
     @Override
-    public double calculateNoise(int x, int y, int z) {
+    public double method_40464(class_6910.class_6912 lvt1) {
+        int i = lvt1.blockX();
+        int j = lvt1.blockY();
+        int k = lvt1.blockZ();
         double d = 0.0;
 
         while (this.pieceIterator.hasNext()) {
             StructurePiece structurePiece = this.pieceIterator.next();
             BlockBox blockBox = structurePiece.getBoundingBox();
-            int i = Math.max(0, Math.max(blockBox.getMinX() - x, x - blockBox.getMaxX()));
-            int j = y - (blockBox.getMinY() + (structurePiece instanceof PoolStructurePiece ? ((PoolStructurePiece)structurePiece).getGroundLevelDelta() : 0));
-            int k = Math.max(0, Math.max(blockBox.getMinZ() - z, z - blockBox.getMaxZ()));
+            int l = Math.max(0, Math.max(blockBox.getMinX() - i, i - blockBox.getMaxX()));
+            int m = j - (blockBox.getMinY() + (structurePiece instanceof PoolStructurePiece ? ((PoolStructurePiece)structurePiece).getGroundLevelDelta() : 0));
+            int n = Math.max(0, Math.max(blockBox.getMinZ() - k, k - blockBox.getMaxZ()));
             StructureWeightType structureWeightType = structurePiece.getWeightType();
             if (structureWeightType == StructureWeightType.BURY) {
-                d += getMagnitudeWeight(i, j, k);
+                d += getMagnitudeWeight(l, m, n);
             } else if (structureWeightType == StructureWeightType.BEARD) {
-                d += getStructureWeight(i, j, k) * 0.8;
+                d += getStructureWeight(l, m, n) * 0.8;
             }
         }
 
@@ -94,14 +97,24 @@ public class StructureWeightSampler implements ChunkNoiseSampler.ColumnSampler {
 
         while (this.junctionIterator.hasNext()) {
             JigsawJunction jigsawJunction = this.junctionIterator.next();
-            int l = x - jigsawJunction.getSourceX();
-            int m = y - jigsawJunction.getSourceGroundY();
-            int n = z - jigsawJunction.getSourceZ();
-            d += getStructureWeight(l, m, n) * 0.4;
+            int o = i - jigsawJunction.getSourceX();
+            int p = j - jigsawJunction.getSourceGroundY();
+            int q = k - jigsawJunction.getSourceZ();
+            d += getStructureWeight(o, p, q) * 0.4;
         }
 
         this.junctionIterator.back(this.junctions.size());
         return d;
+    }
+
+    @Override
+    public double minValue() {
+        return Double.NEGATIVE_INFINITY;
+    }
+
+    @Override
+    public double maxValue() {
+        return Double.POSITIVE_INFINITY;
     }
 
     private static double getMagnitudeWeight(int x, int y, int z) {

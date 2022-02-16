@@ -2,12 +2,12 @@ package net.minecraft.util.math.noise;
 
 import com.google.common.annotations.VisibleForTesting;
 import java.util.stream.IntStream;
+import net.minecraft.class_6910;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.gen.chunk.ChunkNoiseSampler;
 import net.minecraft.world.gen.chunk.NoiseSamplingConfig;
 import net.minecraft.world.gen.random.AbstractRandom;
 
-public class InterpolatedNoiseSampler implements ChunkNoiseSampler.ColumnSampler {
+public class InterpolatedNoiseSampler implements class_6910.class_6913 {
     private final OctavePerlinNoiseSampler lowerInterpolatedNoise;
     private final OctavePerlinNoiseSampler upperInterpolatedNoise;
     private final OctavePerlinNoiseSampler interpolationNoise;
@@ -17,6 +17,7 @@ public class InterpolatedNoiseSampler implements ChunkNoiseSampler.ColumnSampler
     private final double yMainScale;
     private final int cellWidth;
     private final int cellHeight;
+    private final double field_36630;
 
     private InterpolatedNoiseSampler(
         OctavePerlinNoiseSampler lowerInterpolatedNoise,
@@ -35,6 +36,7 @@ public class InterpolatedNoiseSampler implements ChunkNoiseSampler.ColumnSampler
         this.yMainScale = this.yScale / config.getYFactor();
         this.cellWidth = cellWidth;
         this.cellHeight = cellHeight;
+        this.field_36630 = lowerInterpolatedNoise.method_40556(this.yScale);
     }
 
     public InterpolatedNoiseSampler(AbstractRandom random, NoiseSamplingConfig config, int cellWidth, int cellHeight) {
@@ -49,10 +51,10 @@ public class InterpolatedNoiseSampler implements ChunkNoiseSampler.ColumnSampler
     }
 
     @Override
-    public double calculateNoise(int x, int y, int z) {
-        int i = Math.floorDiv(x, this.cellWidth);
-        int j = Math.floorDiv(y, this.cellHeight);
-        int k = Math.floorDiv(z, this.cellWidth);
+    public double method_40464(class_6910.class_6912 lvt1) {
+        int i = Math.floorDiv(lvt1.blockX(), this.cellWidth);
+        int j = Math.floorDiv(lvt1.blockY(), this.cellHeight);
+        int k = Math.floorDiv(lvt1.blockZ(), this.cellWidth);
         double d = 0.0;
         double e = 0.0;
         double f = 0.0;
@@ -103,6 +105,16 @@ public class InterpolatedNoiseSampler implements ChunkNoiseSampler.ColumnSampler
         }
 
         return MathHelper.clampedLerp(d / 512.0, e / 512.0, h) / 128.0;
+    }
+
+    @Override
+    public double minValue() {
+        return -this.maxValue();
+    }
+
+    @Override
+    public double maxValue() {
+        return this.field_36630;
     }
 
     @VisibleForTesting

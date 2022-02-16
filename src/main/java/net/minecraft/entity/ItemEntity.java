@@ -253,6 +253,10 @@ public class ItemEntity extends Entity {
             return false;
         }
 
+        if (this.world.isClient) {
+            return true;
+        }
+
         this.scheduleVelocityUpdate();
         this.health = (int)(this.health - amount);
         this.emitGameEvent(GameEvent.ENTITY_DAMAGED, source.getAttacker());

@@ -32,22 +32,26 @@ public record class_6904(
     public static CompletableFuture<class_6904> method_40431(
         class_6904.class_6906 record, class_6904.class_6905 supplier, class_6904.class_6907 lvt2, Executor executor, Executor executor2
     ) {
-        DataPackSettings dataPackSettings = supplier.get();
-        DataPackSettings dataPackSettings2 = MinecraftServer.loadDataPacks(record.packRepository(), dataPackSettings, record.safeMode());
-        List<ResourcePack> list = record.packRepository().createResourcePacks();
-        LifecycledResourceManager lifecycledResourceManager = new LifecycledResourceManagerImpl(ResourceType.SERVER_DATA, list);
-        Pair<SaveProperties, DynamicRegistryManager.Immutable> pair = lvt2.get(lifecycledResourceManager, dataPackSettings2);
-        SaveProperties saveProperties = pair.getFirst();
-        DynamicRegistryManager.Immutable immutable = pair.getSecond();
-        return ServerResourceManager.reload(
-                lifecycledResourceManager, immutable, record.commandSelection(), record.functionCompilationLevel(), executor, executor2
-            )
-            .whenComplete((serverResourceManager, throwable) -> {
-                if (throwable != null) {
-                    lifecycledResourceManager.close();
-                }
-            })
-            .thenApply(serverResourceManager -> new class_6904(lifecycledResourceManager, serverResourceManager, immutable, saveProperties));
+        try {
+            DataPackSettings dataPackSettings = supplier.get();
+            DataPackSettings dataPackSettings2 = MinecraftServer.loadDataPacks(record.packRepository(), dataPackSettings, record.safeMode());
+            List<ResourcePack> list = record.packRepository().createResourcePacks();
+            LifecycledResourceManager lifecycledResourceManager = new LifecycledResourceManagerImpl(ResourceType.SERVER_DATA, list);
+            Pair<SaveProperties, DynamicRegistryManager.Immutable> pair = lvt2.get(lifecycledResourceManager, dataPackSettings2);
+            SaveProperties saveProperties = pair.getFirst();
+            DynamicRegistryManager.Immutable immutable = pair.getSecond();
+            return ServerResourceManager.reload(
+                    lifecycledResourceManager, immutable, record.commandSelection(), record.functionCompilationLevel(), executor, executor2
+                )
+                .whenComplete((serverResourceManager, throwable) -> {
+                    if (throwable != null) {
+                        lifecycledResourceManager.close();
+                    }
+                })
+                .thenApply(serverResourceManager -> new class_6904(lifecycledResourceManager, serverResourceManager, immutable, saveProperties));
+        } catch (Exception exception) {
+            return CompletableFuture.failedFuture(exception);
+        }
     }
 
     @Override

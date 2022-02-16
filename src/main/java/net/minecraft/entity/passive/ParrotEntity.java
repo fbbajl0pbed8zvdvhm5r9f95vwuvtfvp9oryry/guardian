@@ -408,7 +408,10 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
             return false;
         }
 
-        this.setSitting(false);
+        if (!this.world.isClient) {
+            this.setSitting(false);
+        }
+
         return super.damage(source, amount);
     }
 

@@ -2,21 +2,16 @@ package net.minecraft.world.gen;
 
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.class_6910;
 import net.minecraft.block.BlockState;
 import net.minecraft.world.gen.chunk.ChunkNoiseSampler;
 
-public class ChainedBlockSource implements BlockSource {
-    private final List<BlockSource> samplers;
-
-    public ChainedBlockSource(List<BlockSource> samplers) {
-        this.samplers = samplers;
-    }
-
+public record ChainedBlockSource(List<ChunkNoiseSampler.BlockStateSampler> samplers) implements ChunkNoiseSampler.BlockStateSampler {
     @Nullable
     @Override
-    public BlockState apply(ChunkNoiseSampler sampler, int x, int y, int z) {
-        for (BlockSource blockSource : this.samplers) {
-            BlockState blockState = blockSource.apply(sampler, x, y, z);
+    public BlockState sample(class_6910.class_6912 lvt1) {
+        for (ChunkNoiseSampler.BlockStateSampler blockStateSampler : this.samplers) {
+            BlockState blockState = blockStateSampler.sample(lvt1);
             if (blockState != null) {
                 return blockState;
             }

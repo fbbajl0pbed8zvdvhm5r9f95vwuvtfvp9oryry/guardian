@@ -156,20 +156,23 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
     public boolean damage(DamageSource source, float amount) {
         if (this.isInvulnerableTo(source)) {
             return false;
-        } else {
-            this.scheduleVelocityUpdate();
-            Entity entity = source.getAttacker();
-            if (entity != null) {
+        }
+
+        this.scheduleVelocityUpdate();
+        Entity entity = source.getAttacker();
+        if (entity != null) {
+            if (!this.world.isClient) {
                 Vec3d vec3d = entity.getRotationVector();
                 this.setVelocity(vec3d);
                 this.powerX = vec3d.x * 0.1;
                 this.powerY = vec3d.y * 0.1;
                 this.powerZ = vec3d.z * 0.1;
                 this.setOwner(entity);
-                return true;
-            } else {
-                return false;
             }
+
+            return true;
+        } else {
+            return false;
         }
     }
 
