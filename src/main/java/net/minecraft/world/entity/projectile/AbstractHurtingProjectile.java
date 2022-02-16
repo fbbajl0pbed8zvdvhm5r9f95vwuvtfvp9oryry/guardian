@@ -148,20 +148,23 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     public boolean hurt(DamageSource damageSource, float f) {
         if (this.isInvulnerableTo(damageSource)) {
             return false;
-        } else {
-            this.markHurt();
-            Entity entity = damageSource.getEntity();
-            if (entity != null) {
+        }
+
+        this.markHurt();
+        Entity entity = damageSource.getEntity();
+        if (entity != null) {
+            if (!this.level.isClientSide) {
                 Vec3 vec3 = entity.getLookAngle();
                 this.setDeltaMovement(vec3);
                 this.xPower = vec3.x * 0.1;
                 this.yPower = vec3.y * 0.1;
                 this.zPower = vec3.z * 0.1;
                 this.setOwner(entity);
-                return true;
-            } else {
-                return false;
             }
+
+            return true;
+        } else {
+            return false;
         }
     }
 

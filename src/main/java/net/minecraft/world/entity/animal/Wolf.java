@@ -297,7 +297,10 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         }
 
         Entity entity = damageSource.getEntity();
-        this.setOrderedToSit(false);
+        if (!this.level.isClientSide) {
+            this.setOrderedToSit(false);
+        }
+
         if (entity != null && !(entity instanceof Player) && !(entity instanceof AbstractArrow)) {
             f = (f + 1.0F) / 2.0F;
         }

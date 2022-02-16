@@ -832,7 +832,10 @@ public abstract class Player extends LivingEntity {
             return false;
         }
 
-        this.removeEntitiesOnShoulder();
+        if (!this.level.isClientSide) {
+            this.removeEntitiesOnShoulder();
+        }
+
         if (damageSource.scalesWithDifficulty()) {
             if (this.level.getDifficulty() == Difficulty.PEACEFUL) {
                 f = 0.0F;

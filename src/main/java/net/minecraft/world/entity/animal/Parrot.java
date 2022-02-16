@@ -408,7 +408,10 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
             return false;
         }
 
-        this.setOrderedToSit(false);
+        if (!this.level.isClientSide) {
+            this.setOrderedToSit(false);
+        }
+
         return super.hurt(damageSource, f);
     }
 
