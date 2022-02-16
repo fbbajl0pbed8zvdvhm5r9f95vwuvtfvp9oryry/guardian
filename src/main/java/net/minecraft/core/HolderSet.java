@@ -27,6 +27,8 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
 
     boolean contains(Holder<T> var1);
 
+    boolean isValidInRegistry(Registry<T> var1);
+
     @SafeVarargs
     static <T> Direct<T> direct(Holder<T>... holders) {
         return new Direct(List.of(holders));
@@ -75,10 +77,12 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
     }
 
     public static class Named<T> extends ListBacked<T> {
+        private final Registry<T> registry;
         private final TagKey<T> key;
         private List<Holder<T>> contents = List.of();
 
-        Named(TagKey<T> tagKey) {
+        Named(Registry<T> registry, TagKey<T> tagKey) {
+            this.registry = registry;
             this.key = tagKey;
         }
 
@@ -104,6 +108,10 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
 
         public String toString() {
             return "NamedSet(" + this.key + ")[" + this.contents + "]";
+        }
+
+        public boolean isValidInRegistry(Registry<T> registry) {
+            return this.registry == registry;
         }
     }
 
@@ -132,6 +140,10 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
 
         public Holder<T> get(int i) {
             return (Holder)this.contents().get(i);
+        }
+
+        public boolean isValidInRegistry(Registry<T> registry) {
+            return true;
         }
     }
 }

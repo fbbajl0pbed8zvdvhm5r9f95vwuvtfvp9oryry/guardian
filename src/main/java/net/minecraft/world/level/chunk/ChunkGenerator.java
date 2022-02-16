@@ -1,6 +1,5 @@
 package net.minecraft.world.level.chunk;
 
-import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -20,7 +19,6 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -76,35 +74,28 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 
 public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
     public static final Codec<ChunkGenerator> CODEC;
+    protected final Registry<ConfiguredStructureFeature<?, ?>> configuredStructures;
     protected final BiomeSource biomeSource;
     protected final BiomeSource runtimeBiomeSource;
     private final StructureSettings settings;
     private final Map<ConcentricRingsStructurePlacement, ArrayList<ChunkPos>> ringPositions;
+    private boolean hasGeneratedRings;
     private final long seed;
 
-    public ChunkGenerator(BiomeSource biomeSource, StructureSettings structureSettings) {
-        this(biomeSource, biomeSource, structureSettings, 0L);
+    public ChunkGenerator(Registry<ConfiguredStructureFeature<?, ?>> registry, BiomeSource biomeSource, StructureSettings structureSettings) {
+        this(registry, biomeSource, biomeSource, structureSettings, 0L);
     }
 
-    public ChunkGenerator(BiomeSource biomeSource, BiomeSource biomeSource2, StructureSettings structureSettings, long l) {
+    public ChunkGenerator(Registry<ConfiguredStructureFeature<?, ?>> registry, BiomeSource biomeSource, BiomeSource biomeSource2, StructureSettings structureSettings, long l) {
+        this.configuredStructures = registry;
         this.biomeSource = biomeSource;
         this.runtimeBiomeSource = biomeSource2;
         this.settings = structureSettings;
         this.seed = l;
         this.ringPositions = new Object2ObjectArrayMap();
-        Iterator var6 = structureSettings.structureConfig().entrySet().iterator();
-
-        while(var6.hasNext()) {
-            Map.Entry<StructureFeature<?>, StructurePlacement> entry = (Map.Entry)var6.next();
-            Object var9 = entry.getValue();
-            if (var9 instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
-                this.ringPositions.put(concentricRingsStructurePlacement, new ArrayList());
-            }
-        }
-
     }
 
-    protected void postInit() {
+    private void generateAllRings() {
         Iterator var1 = this.settings.structureConfig().entrySet().iterator();
 
         while(var1.hasNext()) {
@@ -119,10 +110,12 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
 
     private void generateRingPositions(StructureFeature<?> structureFeature, ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
         if (concentricRingsStructurePlacement.count() != 0) {
-            Set var10000 = (Set)this.settings.structures(structureFeature).values().stream().collect(Collectors.toUnmodifiableSet());
-            Objects.requireNonNull(var10000);
-            Predicate<ResourceKey<Biome>> predicate = var10000::contains;
-            List<ChunkPos> list = this.getRingPositionsFor(concentricRingsStructurePlacement);
+            List<Holder.Reference<ConfiguredStructureFeature<?, ?>>> list = this.getAllConfigurationsFor(structureFeature);
+            Set<Holder<Biome>> set = (Set)list.stream().flatMap((reference) -> {
+                return ((ConfiguredStructureFeature)reference.value()).biomes().stream();
+            }).distinct().collect(Collectors.toSet());
+            ArrayList<ChunkPos> arrayList = new ArrayList();
+            this.ringPositions.put(concentricRingsStructurePlacement, arrayList);
             int i = concentricRingsStructurePlacement.distance();
             int j = concentricRingsStructurePlacement.count();
             int k = concentricRingsStructurePlacement.spread();
@@ -136,15 +129,17 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                 double e = (double)(4 * i + i * m * 6) + (random.nextDouble() - 0.5) * (double)i * 2.5;
                 int o = (int)Math.round(Math.cos(d) * e);
                 int p = (int)Math.round(Math.sin(d) * e);
-                BlockPos blockPos = this.biomeSource.findBiomeHorizontal(SectionPos.sectionToBlockCoord(o, 8), 0, SectionPos.sectionToBlockCoord(p, 8), 112, (holder) -> {
-                    return holder.is(predicate);
-                }, random, this.climateSampler());
+                BiomeSource var10000 = this.biomeSource;
+                int var10001 = SectionPos.sectionToBlockCoord(o, 8);
+                int var10003 = SectionPos.sectionToBlockCoord(p, 8);
+                Objects.requireNonNull(set);
+                BlockPos blockPos = var10000.findBiomeHorizontal(var10001, 0, var10003, 112, set::contains, random, this.climateSampler());
                 if (blockPos != null) {
                     o = SectionPos.blockToSectionCoord(blockPos.getX());
                     p = SectionPos.blockToSectionCoord(blockPos.getZ());
                 }
 
-                list.add(new ChunkPos(o, p));
+                arrayList.add(new ChunkPos(o, p));
                 d += 6.283185307179586 / (double)k;
                 ++l;
                 if (l == k) {
@@ -157,6 +152,16 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
             }
 
         }
+    }
+
+    /** @deprecated */
+    @Deprecated(
+        forRemoval = true
+    )
+    public List<Holder.Reference<ConfiguredStructureFeature<?, ?>>> getAllConfigurationsFor(StructureFeature<?> structureFeature) {
+        return this.configuredStructures.holders().filter((reference) -> {
+            return ((ConfiguredStructureFeature)reference.value()).feature == structureFeature;
+        }).toList();
     }
 
     protected abstract Codec<? extends ChunkGenerator> codec();
@@ -187,11 +192,11 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
     @Nullable
     public BlockPos findNearestMapFeature(ServerLevel serverLevel, StructureFeature<?> structureFeature, BlockPos blockPos, int i, boolean bl) {
         StructurePlacement structurePlacement = this.settings.getConfig(structureFeature);
-        Collection<ResourceKey<Biome>> collection = this.settings.structures(structureFeature).values();
+        Collection<Holder<Biome>> collection = this.getAllConfigurationsFor(structureFeature).stream().flatMap((reference) -> {
+            return ((ConfiguredStructureFeature)reference.value()).biomes().stream();
+        }).distinct().toList();
         if (structurePlacement != null && !collection.isEmpty()) {
-            Set<ResourceKey<Biome>> set = (Set)this.runtimeBiomeSource.possibleBiomes().flatMap((holder) -> {
-                return holder.unwrapKey().stream();
-            }).collect(Collectors.toSet());
+            Set<Holder<Biome>> set = this.runtimeBiomeSource.possibleBiomes();
             Stream var10000 = collection.stream();
             Objects.requireNonNull(set);
             if (var10000.noneMatch(set::contains)) {
@@ -298,7 +303,7 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
             long l = worldgenRandom.setDecorationSeed(worldGenLevel.getSeed(), blockPos.getX(), blockPos.getZ());
             Set<Biome> set = new ObjectArraySet();
             if (this instanceof FlatLevelSource) {
-                Stream var10000 = this.biomeSource.possibleBiomes().map(Holder::value);
+                Stream var10000 = this.biomeSource.possibleBiomes().stream().map(Holder::value);
                 Objects.requireNonNull(set);
                 var10000.forEach(set::add);
             } else {
@@ -315,7 +320,7 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                     }
 
                 });
-                set.retainAll((Collection)this.biomeSource.possibleBiomes().map(Holder::value).collect(Collectors.toSet()));
+                set.retainAll((Collection)this.biomeSource.possibleBiomes().stream().map(Holder::value).collect(Collectors.toSet()));
             }
 
             int i = list.size();
@@ -449,7 +454,7 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
         Iterator var10 = Registry.STRUCTURE_FEATURE.iterator();
 
         while(true) {
-            label43:
+            label40:
             while(true) {
                 StructureFeature structureFeature;
                 StructurePlacement structurePlacement;
@@ -469,22 +474,17 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
 
                 int i = fetchReferences(structureFeatureManager, chunkAccess, sectionPos, structureFeature);
                 if (structurePlacement.isFeatureChunk(this, chunkPos.x, chunkPos.z)) {
-                    UnmodifiableIterator var15 = this.settings.structures(structureFeature).asMap().entrySet().iterator();
+                    Iterator var15 = this.getAllConfigurationsFor(structureFeature).iterator();
 
                     while(var15.hasNext()) {
-                        Map.Entry<ResourceKey<ConfiguredStructureFeature<?, ?>>, Collection<ResourceKey<Biome>>> entry = (Map.Entry)var15.next();
-                        Optional<ConfiguredStructureFeature<?, ?>> optional = registry.getOptional((ResourceKey)entry.getKey());
-                        if (!optional.isEmpty()) {
-                            Set var10000 = Set.copyOf((Collection)entry.getValue());
-                            Objects.requireNonNull(var10000);
-                            Predicate<ResourceKey<Biome>> predicate = var10000::contains;
-                            StructureStart<?> structureStart2 = ((ConfiguredStructureFeature)optional.get()).generate(registryAccess, this, this.biomeSource, structureManager, l, chunkPos, i, chunkAccess, (holder) -> {
-                                return this.adjustBiome(holder).is(predicate);
-                            });
-                            if (structureStart2.isValid()) {
-                                structureFeatureManager.setStartForFeature(sectionPos, structureFeature, structureStart2, chunkAccess);
-                                continue label43;
-                            }
+                        Holder.Reference<ConfiguredStructureFeature<?, ?>> reference = (Holder.Reference)var15.next();
+                        HolderSet<Biome> holderSet = ((ConfiguredStructureFeature)reference.value()).biomes();
+                        StructureStart<?> structureStart2 = ((ConfiguredStructureFeature)reference.value()).generate(registryAccess, this, this.biomeSource, structureManager, l, chunkPos, i, chunkAccess, (holder) -> {
+                            return holderSet.contains(this.adjustBiome(holder));
+                        });
+                        if (structureStart2.isValid()) {
+                            structureFeatureManager.setStartForFeature(sectionPos, structureFeature, structureStart2, chunkAccess);
+                            continue label40;
                         }
                     }
                 }
@@ -564,12 +564,19 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
     }
 
     public List<ChunkPos> getRingPositionsFor(ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
+        if (!this.hasGeneratedRings) {
+            this.generateAllRings();
+            this.hasGeneratedRings = true;
+        }
+
         return (List)this.ringPositions.get(concentricRingsStructurePlacement);
     }
 
     public long seed() {
         return this.seed;
     }
+
+    public abstract void addDebugScreenInfo(List<String> var1, BlockPos var2);
 
     static {
         Registry.register(Registry.CHUNK_GENERATOR, (String)"noise", NoiseBasedChunkGenerator.CODEC);

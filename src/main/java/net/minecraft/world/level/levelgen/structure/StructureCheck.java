@@ -1,6 +1,5 @@
 package net.minecraft.world.level.levelgen.structure;
 
-import com.google.common.collect.Multimap;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2BooleanMap;
@@ -10,15 +9,15 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
@@ -87,19 +86,17 @@ public class StructureCheck {
                 boolean bl2 = ((Long2BooleanMap)this.featureChecks.computeIfAbsent(structureFeature, (structureFeaturex) -> {
                     return new Long2BooleanOpenHashMap();
                 })).computeIfAbsent(l, (lx) -> {
-                    Multimap<ResourceKey<ConfiguredStructureFeature<?, ?>>, ResourceKey<Biome>> multimap = this.chunkGenerator.getSettings().structures(structureFeature);
-                    Iterator var6 = multimap.asMap().entrySet().iterator();
+                    List<Holder.Reference<ConfiguredStructureFeature<?, ?>>> list = this.chunkGenerator.getAllConfigurationsFor(structureFeature);
+                    Iterator var6 = list.iterator();
 
-                    Map.Entry entry;
-                    Optional optional;
+                    Holder.Reference reference;
                     do {
                         if (!var6.hasNext()) {
                             return false;
                         }
 
-                        entry = (Map.Entry)var6.next();
-                        optional = this.structureConfigs.getOptional((ResourceKey)entry.getKey());
-                    } while(!optional.isPresent() || !this.canCreateStructure(chunkPos, (ConfiguredStructureFeature)optional.get(), (Collection)entry.getValue()));
+                        reference = (Holder.Reference)var6.next();
+                    } while(!this.canCreateStructure(chunkPos, (ConfiguredStructureFeature)reference.value()));
 
                     return true;
                 });
@@ -108,12 +105,18 @@ public class StructureCheck {
         }
     }
 
-    private <FC extends FeatureConfiguration, F extends StructureFeature<FC>> boolean canCreateStructure(ChunkPos chunkPos, ConfiguredStructureFeature<FC, F> configuredStructureFeature, Collection<ResourceKey<Biome>> collection) {
-        Objects.requireNonNull(collection);
-        Predicate<ResourceKey<Biome>> predicate = collection::contains;
-        return configuredStructureFeature.feature.canGenerate(this.registryAccess, this.chunkGenerator, this.biomeSource, this.structureManager, this.seed, chunkPos, configuredStructureFeature.config, this.heightAccessor, (holder) -> {
-            return holder.is(predicate);
-        });
+    private <FC extends FeatureConfiguration, F extends StructureFeature<FC>> boolean canCreateStructure(ChunkPos chunkPos, ConfiguredStructureFeature<FC, F> configuredStructureFeature) {
+        StructureFeature var10000 = configuredStructureFeature.feature;
+        RegistryAccess var10001 = this.registryAccess;
+        ChunkGenerator var10002 = this.chunkGenerator;
+        BiomeSource var10003 = this.biomeSource;
+        StructureManager var10004 = this.structureManager;
+        long var10005 = this.seed;
+        FeatureConfiguration var10007 = configuredStructureFeature.config;
+        LevelHeightAccessor var10008 = this.heightAccessor;
+        HolderSet var10009 = configuredStructureFeature.biomes();
+        Objects.requireNonNull(var10009);
+        return var10000.canGenerate(var10001, var10002, var10003, var10004, var10005, chunkPos, var10007, var10008, var10009::contains);
     }
 
     @Nullable

@@ -6,7 +6,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Iterator;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
@@ -24,8 +23,8 @@ public class RegistryDumpReport implements DataProvider {
 
     public void run(HashCache hashCache) throws IOException {
         JsonObject jsonObject = new JsonObject();
-        Registry.REGISTRY.keySet().forEach((resourceLocation) -> {
-            jsonObject.add(resourceLocation.toString(), dumpRegistry((Registry)Registry.REGISTRY.get(resourceLocation)));
+        Registry.REGISTRY.holders().forEach((reference) -> {
+            jsonObject.add(reference.key().location().toString(), dumpRegistry((Registry)reference.value()));
         });
         Path path = this.generator.getOutputFolder().resolve("reports/registries.json");
         DataProvider.save(GSON, hashCache, jsonObject, path);
@@ -41,17 +40,13 @@ public class RegistryDumpReport implements DataProvider {
         int i = Registry.REGISTRY.getId(registry);
         jsonObject.addProperty("protocol_id", (Number)i);
         JsonObject jsonObject2 = new JsonObject();
-        Iterator var4 = registry.keySet().iterator();
-
-        while(var4.hasNext()) {
-            ResourceLocation resourceLocation2 = (ResourceLocation)var4.next();
-            T object = registry.get(resourceLocation2);
-            int j = registry.getId(object);
-            JsonObject jsonObject3 = new JsonObject();
-            jsonObject3.addProperty("protocol_id", (Number)j);
-            jsonObject2.add(resourceLocation2.toString(), jsonObject3);
-        }
-
+        registry.holders().forEach((reference) -> {
+            T object = reference.value();
+            int i = registry.getId(object);
+            JsonObject jsonObject2x = new JsonObject();
+            jsonObject2x.addProperty("protocol_id", (Number)i);
+            jsonObject2.add(reference.key().location().toString(), jsonObject2x);
+        });
         jsonObject.add("entries", jsonObject2);
         return jsonObject;
     }

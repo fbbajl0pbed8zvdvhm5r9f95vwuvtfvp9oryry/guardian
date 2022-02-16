@@ -180,12 +180,12 @@ public class PeriodicNotificationManager extends SimplePreparableReloadListener<
 
             while(var5.hasNext()) {
                 Notification notification = (Notification)var5.next();
-                if (m >= notification.delay) {
+                if (l >= notification.delay) {
                     long n = l / notification.period;
                     long o = m / notification.period;
                     if (n != o) {
                         this.minecraft.execute(() -> {
-                            SystemToast.add(Minecraft.getInstance().getToasts(), SystemToast.SystemToastIds.PERIODIC_NOTIFICATION, new TranslatableComponent(notification.title, new Object[]{o}), new TranslatableComponent(notification.message, new Object[]{o}));
+                            SystemToast.add(Minecraft.getInstance().getToasts(), SystemToast.SystemToastIds.PERIODIC_NOTIFICATION, new TranslatableComponent(notification.title, new Object[]{n}), new TranslatableComponent(notification.message, new Object[]{n}));
                         });
                         return;
                     }
@@ -198,7 +198,7 @@ public class PeriodicNotificationManager extends SimplePreparableReloadListener<
     @Environment(EnvType.CLIENT)
     public static record Notification(long delay, long period, String title, String message) {
         public Notification(long l, long m, String string, String string2) {
-            this.delay = l;
+            this.delay = l != 0L ? l : m;
             this.period = m;
             this.title = string;
             this.message = string2;

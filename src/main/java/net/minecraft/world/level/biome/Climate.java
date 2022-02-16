@@ -19,7 +19,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.NoiseSampler;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.DensityFunctions;
 
 public class Climate {
     private static final boolean DEBUG_SLOW_BIOME_SEARCH = false;
@@ -47,8 +48,13 @@ public class Climate {
         return (float)l / 10000.0F;
     }
 
-    public static BlockPos findSpawnPosition(List<ParameterPoint> list, NoiseSampler noiseSampler) {
-        return (new SpawnFinder(list, noiseSampler)).result.location();
+    public static Sampler empty() {
+        DensityFunction densityFunction = DensityFunctions.zero();
+        return new Sampler(densityFunction, densityFunction, densityFunction, densityFunction, densityFunction, densityFunction, List.of());
+    }
+
+    public static BlockPos findSpawnPosition(List<ParameterPoint> list, Sampler sampler) {
+        return (new SpawnFinder(list, sampler)).result.location();
     }
 
     public static record TargetPoint(long temperature, long humidity, long continentalness, long erosion, long depth, long weirdness) {
@@ -220,16 +226,68 @@ public class Climate {
         }
     }
 
+    public static record Sampler(DensityFunction temperature, DensityFunction humidity, DensityFunction continentalness, DensityFunction erosion, DensityFunction depth, DensityFunction weirdness, List<ParameterPoint> spawnTarget) {
+        public Sampler(DensityFunction densityFunction, DensityFunction densityFunction2, DensityFunction densityFunction3, DensityFunction densityFunction4, DensityFunction densityFunction5, DensityFunction densityFunction6, List<ParameterPoint> list) {
+            this.temperature = densityFunction;
+            this.humidity = densityFunction2;
+            this.continentalness = densityFunction3;
+            this.erosion = densityFunction4;
+            this.depth = densityFunction5;
+            this.weirdness = densityFunction6;
+            this.spawnTarget = list;
+        }
+
+        public TargetPoint sample(int i, int j, int k) {
+            int l = QuartPos.toBlock(i);
+            int m = QuartPos.toBlock(j);
+            int n = QuartPos.toBlock(k);
+            DensityFunction.SinglePointContext singlePointContext = new DensityFunction.SinglePointContext(l, m, n);
+            return Climate.target((float)this.temperature.compute(singlePointContext), (float)this.humidity.compute(singlePointContext), (float)this.continentalness.compute(singlePointContext), (float)this.erosion.compute(singlePointContext), (float)this.depth.compute(singlePointContext), (float)this.weirdness.compute(singlePointContext));
+        }
+
+        public BlockPos findSpawnPosition() {
+            return this.spawnTarget.isEmpty() ? BlockPos.ZERO : Climate.findSpawnPosition(this.spawnTarget, this);
+        }
+
+        public DensityFunction temperature() {
+            return this.temperature;
+        }
+
+        public DensityFunction humidity() {
+            return this.humidity;
+        }
+
+        public DensityFunction continentalness() {
+            return this.continentalness;
+        }
+
+        public DensityFunction erosion() {
+            return this.erosion;
+        }
+
+        public DensityFunction depth() {
+            return this.depth;
+        }
+
+        public DensityFunction weirdness() {
+            return this.weirdness;
+        }
+
+        public List<ParameterPoint> spawnTarget() {
+            return this.spawnTarget;
+        }
+    }
+
     static class SpawnFinder {
         Result result;
 
-        SpawnFinder(List<ParameterPoint> list, NoiseSampler noiseSampler) {
-            this.result = getSpawnPositionAndFitness(list, noiseSampler, 0, 0);
-            this.radialSearch(list, noiseSampler, 2048.0F, 512.0F);
-            this.radialSearch(list, noiseSampler, 512.0F, 32.0F);
+        SpawnFinder(List<ParameterPoint> list, Sampler sampler) {
+            this.result = getSpawnPositionAndFitness(list, sampler, 0, 0);
+            this.radialSearch(list, sampler, 2048.0F, 512.0F);
+            this.radialSearch(list, sampler, 512.0F, 32.0F);
         }
 
-        private void radialSearch(List<ParameterPoint> list, NoiseSampler noiseSampler, float f, float g) {
+        private void radialSearch(List<ParameterPoint> list, Sampler sampler, float f, float g) {
             float h = 0.0F;
             float i = g;
             BlockPos blockPos = this.result.location();
@@ -237,7 +295,7 @@ public class Climate {
             while(i <= f) {
                 int j = blockPos.getX() + (int)(Math.sin((double)h) * (double)i);
                 int k = blockPos.getZ() + (int)(Math.cos((double)h) * (double)i);
-                Result result = getSpawnPositionAndFitness(list, noiseSampler, j, k);
+                Result result = getSpawnPositionAndFitness(list, sampler, j, k);
                 if (result.fitness() < this.result.fitness()) {
                     this.result = result;
                 }
@@ -251,11 +309,11 @@ public class Climate {
 
         }
 
-        private static Result getSpawnPositionAndFitness(List<ParameterPoint> list, NoiseSampler noiseSampler, int i, int j) {
+        private static Result getSpawnPositionAndFitness(List<ParameterPoint> list, Sampler sampler, int i, int j) {
             double d = Mth.square(2500.0);
             int k = true;
             long l = (long)((double)Mth.square(10000.0F) * Math.pow((double)(Mth.square((long)i) + Mth.square((long)j)) / d, 2.0));
-            TargetPoint targetPoint = noiseSampler.sample(QuartPos.fromBlock(i), 0, QuartPos.fromBlock(j));
+            TargetPoint targetPoint = sampler.sample(QuartPos.fromBlock(i), 0, QuartPos.fromBlock(j));
             TargetPoint targetPoint2 = new TargetPoint(targetPoint.temperature(), targetPoint.humidity(), targetPoint.continentalness(), targetPoint.erosion(), 0L, targetPoint.weirdness());
             long m = Long.MAX_VALUE;
 
@@ -280,14 +338,6 @@ public class Climate {
             public long fitness() {
                 return this.fitness;
             }
-        }
-    }
-
-    public interface Sampler {
-        TargetPoint sample(int var1, int var2, int var3);
-
-        default BlockPos findSpawnPosition() {
-            return BlockPos.ZERO;
         }
     }
 

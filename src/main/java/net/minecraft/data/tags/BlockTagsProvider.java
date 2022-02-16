@@ -1,9 +1,7 @@
 package net.minecraft.data.tags;
 
-import java.nio.file.Path;
 import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -120,7 +118,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.CAVE_VINES).add((Object)Blocks.CAVE_VINES_PLANT).add((Object)Blocks.CAVE_VINES);
         this.tag(BlockTags.MOSS_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.CAVE_VINES).addTag(BlockTags.DIRT);
         this.tag(BlockTags.LUSH_GROUND_REPLACEABLE).addTag(BlockTags.MOSS_REPLACEABLE).add((Object)Blocks.CLAY).add((Object)Blocks.GRAVEL).add((Object)Blocks.SAND);
-        this.tag(BlockTags.AZALEA_ROOT_REPLACEABLE).addTag(BlockTags.LUSH_GROUND_REPLACEABLE).addTag(BlockTags.TERRACOTTA).add((Object)Blocks.RED_SAND).add((Object)Blocks.SNOW_BLOCK).add((Object)Blocks.POWDER_SNOW);
+        this.tag(BlockTags.AZALEA_ROOT_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.DIRT).addTag(BlockTags.TERRACOTTA).add((Object)Blocks.RED_SAND).add((Object)Blocks.CLAY).add((Object)Blocks.GRAVEL).add((Object)Blocks.SAND).add((Object)Blocks.SNOW_BLOCK).add((Object)Blocks.POWDER_SNOW);
         this.tag(BlockTags.SMALL_DRIPLEAF_PLACEABLE).add((Object)Blocks.CLAY).add((Object)Blocks.MOSS_BLOCK);
         this.tag(BlockTags.BIG_DRIPLEAF_PLACEABLE).addTag(BlockTags.SMALL_DRIPLEAF_PLACEABLE).addTag(BlockTags.DIRT).add((Object)Blocks.FARMLAND);
         this.tag(BlockTags.OCCLUDES_VIBRATION_SIGNALS).addTag(BlockTags.WOOL);
@@ -147,12 +145,6 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.TERRACOTTA).add((Object[])(Blocks.TERRACOTTA, Blocks.WHITE_TERRACOTTA, Blocks.ORANGE_TERRACOTTA, Blocks.MAGENTA_TERRACOTTA, Blocks.LIGHT_BLUE_TERRACOTTA, Blocks.YELLOW_TERRACOTTA, Blocks.LIME_TERRACOTTA, Blocks.PINK_TERRACOTTA, Blocks.GRAY_TERRACOTTA, Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.CYAN_TERRACOTTA, Blocks.PURPLE_TERRACOTTA, Blocks.BLUE_TERRACOTTA, Blocks.BROWN_TERRACOTTA, Blocks.GREEN_TERRACOTTA, Blocks.RED_TERRACOTTA, Blocks.BLACK_TERRACOTTA));
         this.tag(BlockTags.AZALEA_GROWS_ON).addTag(BlockTags.DIRT).addTag(BlockTags.SAND).addTag(BlockTags.TERRACOTTA).add((Object)Blocks.SNOW_BLOCK).add((Object)Blocks.POWDER_SNOW);
         this.tag(BlockTags.REPLACEABLE_PLANTS).add((Object[])(Blocks.GRASS, Blocks.FERN, Blocks.DEAD_BUSH, Blocks.VINE, Blocks.GLOW_LICHEN, Blocks.SUNFLOWER, Blocks.LILAC, Blocks.ROSE_BUSH, Blocks.PEONY, Blocks.TALL_GRASS, Blocks.LARGE_FERN, Blocks.HANGING_ROOTS));
-    }
-
-    protected Path getPath(ResourceLocation resourceLocation) {
-        Path var10000 = this.generator.getOutputFolder();
-        String var10001 = resourceLocation.getNamespace();
-        return var10000.resolve("data/" + var10001 + "/tags/blocks/" + resourceLocation.getPath() + ".json");
     }
 
     public String getName() {

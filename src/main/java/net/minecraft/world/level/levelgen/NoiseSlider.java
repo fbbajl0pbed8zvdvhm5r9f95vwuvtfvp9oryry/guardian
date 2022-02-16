@@ -6,7 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 
-public class NoiseSlider {
+public record NoiseSlider(double target, int size, int offset) {
     public static final Codec<NoiseSlider> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(Codec.DOUBLE.fieldOf("target").forGetter((noiseSlider) -> {
             return noiseSlider.target;
@@ -16,9 +16,6 @@ public class NoiseSlider {
             return noiseSlider.offset;
         })).apply(instance, (Function3)(NoiseSlider::new));
     });
-    private final double target;
-    private final int size;
-    private final int offset;
 
     public NoiseSlider(double d, int i, int j) {
         this.target = d;
@@ -26,13 +23,25 @@ public class NoiseSlider {
         this.offset = j;
     }
 
-    public double applySlide(double d, int i) {
+    public double applySlide(double d, double e) {
         if (this.size <= 0) {
             return d;
         } else {
-            double e = (double)(i - this.offset) / (double)this.size;
-            return Mth.clampedLerp(this.target, d, e);
+            double f = (e - (double)this.offset) / (double)this.size;
+            return Mth.clampedLerp(this.target, d, f);
         }
+    }
+
+    public double target() {
+        return this.target;
+    }
+
+    public int size() {
+        return this.size;
+    }
+
+    public int offset() {
+        return this.offset;
     }
 }
 

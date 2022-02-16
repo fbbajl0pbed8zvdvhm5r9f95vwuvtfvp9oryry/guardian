@@ -54,6 +54,7 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.MissingResourceException;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.UUID;
@@ -389,9 +390,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public Minecraft(GameConfig gameConfig) {
         super("Client");
-        this.regionalCompliancies = new PeriodicNotificationManager(REGIONAL_COMPLIANCIES, (object) -> {
-            return Locale.getDefault().getISO3Country().equals(object);
-        });
+        this.regionalCompliancies = new PeriodicNotificationManager(REGIONAL_COMPLIANCIES, Minecraft::countryEqualsISO3);
         this.game = new Game(this);
         this.deviceSessionId = UUID.randomUUID();
         this.lastNanoTime = Util.getNanos();
@@ -574,6 +573,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.setScreen(new TitleScreen(true));
         }
 
+    }
+
+    private static boolean countryEqualsISO3(Object object) {
+        try {
+            return Locale.getDefault().getISO3Country().equals(object);
+        } catch (MissingResourceException var2) {
+            return false;
+        }
     }
 
     public void updateTitle() {
@@ -1108,7 +1115,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         while(Util.getMillis() >= this.lastTime + 1000L) {
             fps = this.frames;
-            this.fpsString = String.format("%d fps T: %s%s%s%s B: %d", fps, (double)this.options.framerateLimit == Option.FRAMERATE_LIMIT.getMaxValue() ? "inf" : this.options.framerateLimit, this.options.enableVsync ? " vsync" : "", this.options.graphicsMode.toString(), this.options.renderClouds == CloudStatus.OFF ? "" : (this.options.renderClouds == CloudStatus.FAST ? " fast-clouds" : " fancy-clouds"), this.options.biomeBlendRadius);
+            this.fpsString = String.format("%d fps T: %s%s%s%s B: %d", fps, (double)this.options.framerateLimit == Option.FRAMERATE_LIMIT.getMaxValue() ? "inf" : this.options.framerateLimit, this.options.enableVsync ? " vsync" : "", this.options.graphicsMode, this.options.renderClouds == CloudStatus.OFF ? "" : (this.options.renderClouds == CloudStatus.FAST ? " fast-clouds" : " fancy-clouds"), this.options.biomeBlendRadius);
             this.lastTime += 1000L;
             this.frames = 0;
         }
@@ -1296,8 +1303,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var19) {
-                    var22.addSuppressed(var19);
+                } catch (Throwable var20) {
+                    var22.addSuppressed(var20);
                 }
 
                 throw var22;
@@ -1314,8 +1321,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var20) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
+                    } catch (IOException var19) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
                     }
                 }
 

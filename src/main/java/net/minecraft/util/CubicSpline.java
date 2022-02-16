@@ -23,6 +23,10 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
     @VisibleForDebug
     String parityString();
 
+    float min();
+
+    float max();
+
     static <C> Codec<CubicSpline<C>> codec(Codec<ToFloatFunction<C>> codec) {
         MutableObject<Codec<CubicSpline<C>>> mutableObject = new MutableObject();
         Codec<Point<C>> codec2 = RecordCodecBuilder.create((instance) -> {
@@ -113,6 +117,14 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
 
         public String parityString() {
             return String.format("k=%.3f", this.value);
+        }
+
+        public float min() {
+            return this.value;
+        }
+
+        public float max() {
+            return this.value;
         }
 
         public float value() {
@@ -218,6 +230,14 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
                 return String.format(Locale.ROOT, "%.3f", d);
             });
             return "[" + (String)var10000.collect(Collectors.joining(", ")) + "]";
+        }
+
+        public float min() {
+            return (float)this.values().stream().mapToDouble(CubicSpline::min).min().orElseThrow();
+        }
+
+        public float max() {
+            return (float)this.values().stream().mapToDouble(CubicSpline::max).max().orElseThrow();
         }
 
         public ToFloatFunction<C> coordinate() {

@@ -21,9 +21,11 @@ import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.Tag;
 import net.minecraft.tags.TagKey;
+import net.minecraft.tags.TagManager;
 import org.slf4j.Logger;
 
 public abstract class TagsProvider<T> implements DataProvider {
@@ -94,7 +96,12 @@ public abstract class TagsProvider<T> implements DataProvider {
         });
     }
 
-    protected abstract Path getPath(ResourceLocation var1);
+    private Path getPath(ResourceLocation resourceLocation) {
+        ResourceKey<? extends Registry<T>> resourceKey = this.registry.key();
+        Path var10000 = this.generator.getOutputFolder();
+        String var10001 = resourceLocation.getNamespace();
+        return var10000.resolve("data/" + var10001 + "/" + TagManager.getTagDir(resourceKey) + "/" + resourceLocation.getPath() + ".json");
+    }
 
     protected TagAppender<T> tag(TagKey<T> tagKey) {
         Tag.Builder builder = this.getOrCreateRawBuilder(tagKey);
@@ -120,6 +127,19 @@ public abstract class TagsProvider<T> implements DataProvider {
 
         public TagAppender<T> add(T object) {
             this.builder.addElement(this.registry.getKey(object), this.source);
+            return this;
+        }
+
+        @SafeVarargs
+        public final TagAppender<T> add(ResourceKey<T>... resourceKeys) {
+            ResourceKey[] var2 = resourceKeys;
+            int var3 = resourceKeys.length;
+
+            for(int var4 = 0; var4 < var3; ++var4) {
+                ResourceKey<T> resourceKey = var2[var4];
+                this.builder.addElement(resourceKey.location(), this.source);
+            }
+
             return this;
         }
 

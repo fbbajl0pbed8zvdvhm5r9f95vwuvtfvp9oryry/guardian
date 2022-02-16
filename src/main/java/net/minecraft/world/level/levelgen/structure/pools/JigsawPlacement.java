@@ -1,4 +1,4 @@
-package net.minecraft.world.level.levelgen.feature.structures;
+package net.minecraft.world.level.levelgen.structure.pools;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
@@ -115,7 +115,7 @@ public class JigsawPlacement {
         PoolElementStructurePiece create(StructureManager var1, StructurePoolElement var2, BlockPos var3, int var4, Rotation var5, BoundingBox var6);
     }
 
-    static final class Placer {
+    private static final class Placer {
         private final Registry<StructureTemplatePool> pools;
         private final int maxDepth;
         private final PieceFactory factory;
@@ -313,7 +313,7 @@ public class JigsawPlacement {
         }
     }
 
-    static final class PieceState {
+    private static final class PieceState {
         final PoolElementStructurePiece piece;
         final MutableObject<VoxelShape> free;
         final int depth;

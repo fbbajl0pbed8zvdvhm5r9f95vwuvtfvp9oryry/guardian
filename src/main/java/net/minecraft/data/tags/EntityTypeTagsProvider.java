@@ -1,9 +1,7 @@
 package net.minecraft.data.tags;
 
-import java.nio.file.Path;
 import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.EntityType;
 
@@ -23,12 +21,6 @@ public class EntityTypeTagsProvider extends TagsProvider<EntityType<?>> {
         this.tag(EntityTypeTags.AXOLOTL_ALWAYS_HOSTILES).add((Object[])(EntityType.DROWNED, EntityType.GUARDIAN, EntityType.ELDER_GUARDIAN));
         this.tag(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add((Object[])(EntityType.STRAY, EntityType.POLAR_BEAR, EntityType.SNOW_GOLEM, EntityType.WITHER));
         this.tag(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES).add((Object[])(EntityType.STRIDER, EntityType.BLAZE, EntityType.MAGMA_CUBE));
-    }
-
-    protected Path getPath(ResourceLocation resourceLocation) {
-        Path var10000 = this.generator.getOutputFolder();
-        String var10001 = resourceLocation.getNamespace();
-        return var10000.resolve("data/" + var10001 + "/tags/entity_types/" + resourceLocation.getPath() + ".json");
     }
 
     public String getName() {

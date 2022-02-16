@@ -11,12 +11,19 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction8;
+import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
@@ -33,6 +40,9 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.ticks.SavedTick;
 import org.slf4j.Logger;
 
 public class UpgradeData {
@@ -41,12 +51,16 @@ public class UpgradeData {
     private static final String TAG_INDICES = "Indices";
     private static final Direction8[] DIRECTIONS;
     private final EnumSet<Direction8> sides;
+    private final List<SavedTick<Block>> neighborBlockTicks;
+    private final List<SavedTick<Fluid>> neighborFluidTicks;
     private final int[][] index;
     static final Map<Block, BlockFixer> MAP;
     static final Set<BlockFixer> CHUNKY_FIXERS;
 
     private UpgradeData(LevelHeightAccessor levelHeightAccessor) {
         this.sides = EnumSet.noneOf(Direction8.class);
+        this.neighborBlockTicks = Lists.newArrayList();
+        this.neighborFluidTicks = Lists.newArrayList();
         this.index = new int[levelHeightAccessor.getSectionsCount()][];
     }
 
@@ -74,6 +88,31 @@ public class UpgradeData {
             }
         }
 
+        loadTicks(compoundTag, "neighbor_block_ticks", (stringx) -> {
+            return Registry.BLOCK.getOptional(ResourceLocation.tryParse(stringx)).or(() -> {
+                return Optional.of(Blocks.AIR);
+            });
+        }, this.neighborBlockTicks);
+        loadTicks(compoundTag, "neighbor_fluid_ticks", (stringx) -> {
+            return Registry.FLUID.getOptional(ResourceLocation.tryParse(stringx)).or(() -> {
+                return Optional.of(Fluids.EMPTY);
+            });
+        }, this.neighborFluidTicks);
+    }
+
+    private static <T> void loadTicks(CompoundTag compoundTag, String string, Function<String, Optional<T>> function, List<SavedTick<T>> list) {
+        if (compoundTag.contains(string, 9)) {
+            ListTag listTag = compoundTag.getList(string, 10);
+            Iterator var5 = listTag.iterator();
+
+            while(var5.hasNext()) {
+                Tag tag = (Tag)var5.next();
+                Optional var10000 = SavedTick.loadTick((CompoundTag)tag, function);
+                Objects.requireNonNull(list);
+                var10000.ifPresent(list::add);
+            }
+        }
+
     }
 
     public void upgrade(LevelChunk levelChunk) {
@@ -87,6 +126,14 @@ public class UpgradeData {
         }
 
         Level level = levelChunk.getLevel();
+        this.neighborBlockTicks.forEach((savedTick) -> {
+            Block block = savedTick.type() == Blocks.AIR ? level.getBlockState(savedTick.pos()).getBlock() : (Block)savedTick.type();
+            level.scheduleTick(savedTick.pos(), block, savedTick.delay(), savedTick.priority());
+        });
+        this.neighborFluidTicks.forEach((savedTick) -> {
+            Fluid fluid = savedTick.type() == Fluids.EMPTY ? level.getFluidState(savedTick.pos()).getType() : (Fluid)savedTick.type();
+            level.scheduleTick(savedTick.pos(), fluid, savedTick.delay(), savedTick.priority());
+        });
         CHUNKY_FIXERS.forEach((blockFixer) -> {
             blockFixer.processChunk(level);
         });
@@ -105,7 +152,7 @@ public class UpgradeData {
             boolean bl5 = set.size() == 1;
             ChunkPos chunkPos = levelChunk.getPos();
             int k = chunkPos.getMinBlockX() + (bl5 && (bl4 || bl3) ? 1 : (bl2 ? 0 : 15));
-            int l = chunkPos.getMinBlockX() + (bl5 && (bl4 || bl3) ? 14 : (bl2 ? 0 : 15));
+            int l = chunkPos.getMinBlockX() + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 14);
             int m = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 1);
             int n = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 14);
             Direction[] directions = Direction.values();
@@ -224,6 +271,27 @@ public class UpgradeData {
         }
 
         compoundTag.putByte("Sides", (byte)j);
+        ListTag listTag2;
+        if (!this.neighborBlockTicks.isEmpty()) {
+            listTag2 = new ListTag();
+            this.neighborBlockTicks.forEach((savedTick) -> {
+                listTag2.add(savedTick.save((block) -> {
+                    return Registry.BLOCK.getKey(block).toString();
+                }));
+            });
+            compoundTag.put("neighbor_block_ticks", listTag2);
+        }
+
+        if (!this.neighborFluidTicks.isEmpty()) {
+            listTag2 = new ListTag();
+            this.neighborFluidTicks.forEach((savedTick) -> {
+                listTag2.add(savedTick.save((fluid) -> {
+                    return Registry.FLUID.getKey(fluid).toString();
+                }));
+            });
+            compoundTag.put("neighbor_fluid_ticks", listTag2);
+        }
+
         return compoundTag;
     }
 

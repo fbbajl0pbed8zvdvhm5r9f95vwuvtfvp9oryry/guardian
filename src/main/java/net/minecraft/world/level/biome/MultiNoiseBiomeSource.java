@@ -9,7 +9,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.text.DecimalFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -24,9 +23,6 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.VisibleForDebug;
-import net.minecraft.world.level.levelgen.NoiseSampler;
-import net.minecraft.world.level.levelgen.TerrainInfo;
-import net.minecraft.world.level.levelgen.blending.Blender;
 
 public class MultiNoiseBiomeSource extends BiomeSource {
     public static final MapCodec<MultiNoiseBiomeSource> DIRECT_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
@@ -75,7 +71,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         return (Holder)this.parameters.findValue(targetPoint);
     }
 
-    public void addMultinoiseDebugInfo(List<String> list, BlockPos blockPos, Climate.Sampler sampler) {
+    public void addDebugInfo(List<String> list, BlockPos blockPos, Climate.Sampler sampler) {
         int i = QuartPos.fromBlock(blockPos.getX());
         int j = QuartPos.fromBlock(blockPos.getY());
         int k = QuartPos.fromBlock(blockPos.getZ());
@@ -86,17 +82,9 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         float l = Climate.unquantizeCoord(targetPoint.humidity());
         float m = Climate.unquantizeCoord(targetPoint.weirdness());
         double d = (double)TerrainShaper.peaksAndValleys(m);
-        DecimalFormat decimalFormat = new DecimalFormat("0.000");
-        String var10001 = decimalFormat.format((double)f);
-        list.add("Multinoise C: " + var10001 + " E: " + decimalFormat.format((double)g) + " T: " + decimalFormat.format((double)h) + " H: " + decimalFormat.format((double)l) + " W: " + decimalFormat.format((double)m));
         OverworldBiomeBuilder overworldBiomeBuilder = new OverworldBiomeBuilder();
-        var10001 = OverworldBiomeBuilder.getDebugStringForPeaksAndValleys(d);
+        String var10001 = OverworldBiomeBuilder.getDebugStringForPeaksAndValleys(d);
         list.add("Biome builder PV: " + var10001 + " C: " + overworldBiomeBuilder.getDebugStringForContinentalness((double)f) + " E: " + overworldBiomeBuilder.getDebugStringForErosion((double)g) + " T: " + overworldBiomeBuilder.getDebugStringForTemperature((double)h) + " H: " + overworldBiomeBuilder.getDebugStringForHumidity((double)l));
-        if (sampler instanceof NoiseSampler noiseSampler) {
-            TerrainInfo terrainInfo = noiseSampler.terrainInfo(blockPos.getX(), blockPos.getZ(), f, m, g, Blender.empty());
-            var10001 = decimalFormat.format(d);
-            list.add("Terrain PV: " + var10001 + " O: " + decimalFormat.format(terrainInfo.offset()) + " F: " + decimalFormat.format(terrainInfo.factor()) + " JA: " + decimalFormat.format(terrainInfo.jaggedness()));
-        }
     }
 
     static {

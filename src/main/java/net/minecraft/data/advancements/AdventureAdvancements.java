@@ -100,7 +100,7 @@ public class AdventureAdvancements implements Consumer<Consumer<Advancement>> {
     }
 
     private List<ResourceKey<Biome>> getAllOverworldBiomes() {
-        return (List)MultiNoiseBiomeSource.Preset.OVERWORLD.biomeSource(BuiltinRegistries.BIOME).possibleBiomes().flatMap((holder) -> {
+        return (List)MultiNoiseBiomeSource.Preset.OVERWORLD.biomeSource(BuiltinRegistries.BIOME).possibleBiomes().stream().flatMap((holder) -> {
             return holder.unwrapKey().stream();
         }).collect(Collectors.toList());
     }

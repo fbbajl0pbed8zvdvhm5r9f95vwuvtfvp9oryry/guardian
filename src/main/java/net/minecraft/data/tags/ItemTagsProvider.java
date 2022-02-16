@@ -1,12 +1,10 @@
 package net.minecraft.data.tags;
 
-import java.nio.file.Path;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.Tag;
@@ -104,12 +102,6 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         Stream var10000 = builder2.getEntries();
         Objects.requireNonNull(builder);
         var10000.forEach(builder::add);
-    }
-
-    protected Path getPath(ResourceLocation resourceLocation) {
-        Path var10000 = this.generator.getOutputFolder();
-        String var10001 = resourceLocation.getNamespace();
-        return var10000.resolve("data/" + var10001 + "/tags/items/" + resourceLocation.getPath() + ".json");
     }
 
     public String getName() {
