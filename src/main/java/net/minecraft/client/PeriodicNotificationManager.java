@@ -153,7 +153,7 @@ public class PeriodicNotificationManager
             long m = this.elapsed.get();
 
             for (PeriodicNotificationManager.Notification notification : this.notifications) {
-                if (m >= notification.delay) {
+                if (l >= notification.delay) {
                     long n = l / notification.period;
                     long o = m / notification.period;
                     if (n != o) {
@@ -162,8 +162,8 @@ public class PeriodicNotificationManager
                                 () -> SystemToast.add(
                                     Minecraft.getInstance().getToasts(),
                                     SystemToast.SystemToastIds.PERIODIC_NOTIFICATION,
-                                    new TranslatableComponent(notification.title, o),
-                                    new TranslatableComponent(notification.message, o)
+                                    new TranslatableComponent(notification.title, n),
+                                    new TranslatableComponent(notification.message, n)
                                 )
                             );
                         return;

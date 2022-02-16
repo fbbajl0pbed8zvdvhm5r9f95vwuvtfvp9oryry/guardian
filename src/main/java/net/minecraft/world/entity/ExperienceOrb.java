@@ -178,6 +178,10 @@ public class ExperienceOrb extends Entity {
             return false;
         }
 
+        if (this.level.isClientSide) {
+            return true;
+        }
+
         this.markHurt();
         this.health = (int)(this.health - f);
         if (this.health <= 0) {

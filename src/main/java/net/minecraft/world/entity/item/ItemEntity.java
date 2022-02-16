@@ -252,6 +252,10 @@ public class ItemEntity extends Entity {
             return false;
         }
 
+        if (this.level.isClientSide) {
+            return true;
+        }
+
         this.markHurt();
         this.health = (int)(this.health - f);
         this.gameEvent(GameEvent.ENTITY_DAMAGED, damageSource.getEntity());
