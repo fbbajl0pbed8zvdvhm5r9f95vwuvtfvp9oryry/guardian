@@ -2452,7 +2452,7 @@
   "commands.worldborder.warning.time.success": "세계 경계의 경고 시간을 %s초로 설정했습니다",
   "compliance.playtime.greaterThan24Hours": "24시간 이상 플레이했습니다",
   "compliance.playtime.hours": "%s시간 동안 플레이했습니다",
-  "compliance.playtime.message": "과도한 게임은 일상생활에 무리를 줄 수 있습니다",
+  "compliance.playtime.message": "과도한 게임이용은 정상적인 일상생활에 지장을 줄 수 있습니다",
   "connect.aborted": "중단됨",
   "connect.authorizing": "로그인 중...",
   "connect.connecting": "서버에 접속하는 중...",
