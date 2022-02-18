@@ -192,6 +192,27 @@ public class MaterialRules {
 
             return new BiomePredicate();
         }
+
+        @Override
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            } else {
+                return object instanceof MaterialRules.BiomeMaterialCondition biomeMaterialCondition
+                    ? this.field_36414.equals(biomeMaterialCondition.field_36414)
+                    : false;
+            }
+        }
+
+        @Override
+        public int hashCode() {
+            return this.field_36414.hashCode();
+        }
+
+        @Override
+        public String toString() {
+            return "BiomeConditionSource[biomes=" + this.field_36414 + "]";
+        }
     }
 
     record BlockMaterialRule(BlockState resultState, MaterialRules.SimpleBlockStateRule rule) implements MaterialRules.MaterialRule {

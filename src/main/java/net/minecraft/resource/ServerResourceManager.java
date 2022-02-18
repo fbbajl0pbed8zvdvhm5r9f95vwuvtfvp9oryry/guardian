@@ -109,7 +109,7 @@ public class ServerResourceManager {
         Map<TagKey<T>, List<RegistryEntry<T>>> map = registryTags.tags()
             .entrySet()
             .stream()
-            .collect(Collectors.toUnmodifiableMap(entry -> TagKey.intern(registryKey, entry.getKey()), entry -> entry.getValue().values()));
+            .collect(Collectors.toUnmodifiableMap(entry -> TagKey.of(registryKey, entry.getKey()), entry -> entry.getValue().values()));
         dynamicRegistryManager.get(registryKey).populateTags(map);
     }
 }

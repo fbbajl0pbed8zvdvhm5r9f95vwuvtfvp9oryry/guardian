@@ -62,11 +62,11 @@ public class EndCityFeature extends StructureFeature<DefaultFeatureConfig> {
                         )
                 )
             ? Optional.empty()
-            : Optional.of((structurePiecesCollector, contextx) -> {
+            : Optional.of((collector, contextx) -> {
                 BlockRotation blockRotation = BlockRotation.random(contextx.random());
                 List<StructurePiece> list = Lists.newArrayList();
                 EndCityGenerator.addPieces(contextx.structureManager(), blockPos, blockRotation, list, contextx.random());
-                list.forEach(structurePiecesCollector::addPiece);
+                list.forEach(collector::addPiece);
             });
     }
 }

@@ -2,6 +2,7 @@ package net.minecraft.util.registry;
 
 import com.mojang.datafixers.util.Either;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -210,6 +211,27 @@ public interface RegistryEntry<T> {
         @Override
         public String toString() {
             return "Reference{" + this.registryKey + "=" + this.value + "}";
+        }
+
+        @Override
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            } else if (!(object instanceof RegistryEntry.Reference reference)) {
+                return false;
+            } else {
+                return this.registryKey != null && reference.registryKey != null && this.value != null && reference.value != null
+                    ? this.registry.getKey().equals(reference.registry.getKey())
+                        && this.referenceType == reference.referenceType
+                        && this.registryKey.equals(reference.registryKey)
+                        && this.value.equals(reference.value)
+                    : false;
+            }
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(this.registry.getKey(), this.referenceType, this.registryKey, this.value);
         }
 
         enum Type {

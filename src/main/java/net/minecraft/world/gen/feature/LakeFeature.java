@@ -10,7 +10,6 @@ import net.minecraft.block.Material;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 import net.minecraft.world.gen.stateprovider.BlockStateProvider;
@@ -34,10 +33,6 @@ public class LakeFeature extends Feature<LakeFeature.Config> {
         }
 
         blockPos = blockPos.down(4);
-        if (!structureWorldAccess.getStructures(ChunkSectionPos.from(blockPos), StructureFeature.VILLAGE).isEmpty()) {
-            return false;
-        }
-
         boolean[] bls = new boolean[2048];
         int i = random.nextInt(4) + 4;
 

@@ -56,10 +56,10 @@ public class WoodlandMansionFeature extends StructureFeature<DefaultFeatureConfi
         }
 
         BlockPos blockPos = new BlockPos(context.chunkPos().getCenterX(), m + 1, context.chunkPos().getCenterZ());
-        return Optional.of((structurePiecesCollector, contextx) -> {
+        return Optional.of((collector, contextx) -> {
             List<WoodlandMansionGenerator.Piece> list = Lists.newLinkedList();
             WoodlandMansionGenerator.addPieces(contextx.structureManager(), blockPos, blockRotation, list, chunkRandom);
-            list.forEach(structurePiecesCollector::addPiece);
+            list.forEach(collector::addPiece);
         });
     }
 

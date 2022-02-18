@@ -30,7 +30,7 @@ import net.minecraft.world.gen.stateprovider.RandomizedIntBlockStateProvider;
 import net.minecraft.world.gen.stateprovider.WeightedBlockStateProvider;
 
 public class UndergroundConfiguredFeatures {
-    public static final RegistryEntry<ConfiguredFeature<DefaultFeatureConfig, ?>> MONSTER_ROOM = ConfiguredFeatures.method_40364(
+    public static final RegistryEntry<ConfiguredFeature<DefaultFeatureConfig, ?>> MONSTER_ROOM = ConfiguredFeatures.register(
         "monster_room", Feature.MONSTER_ROOM
     );
     private static final List<Identifier> FOSSIL_IDS = List.of(

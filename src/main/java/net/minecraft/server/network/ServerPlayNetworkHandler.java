@@ -1359,7 +1359,7 @@ public class ServerPlayNetworkHandler implements EntityTrackingListener, ServerP
                 this.player.currentScreenHandler.syncState();
             } else {
                 int i = packet.getSlot();
-                if (!this.player.currentScreenHandler.method_40442(i)) {
+                if (!this.player.currentScreenHandler.isValid(i)) {
                     LOGGER.debug(
                         "Player {} clicked invalid slot index: {}, available slots: {}",
                         this.player.getName(),

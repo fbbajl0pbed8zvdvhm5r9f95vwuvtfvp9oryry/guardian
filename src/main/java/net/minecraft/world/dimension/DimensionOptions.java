@@ -58,7 +58,7 @@ public final class DimensionOptions {
             }
         }
 
-        for (Entry<RegistryKey<DimensionOptions>, DimensionOptions> entry : registry.getEntries()) {
+        for (Entry<RegistryKey<DimensionOptions>, DimensionOptions> entry : registry.getEntrySet()) {
             RegistryKey<DimensionOptions> registryKey2 = entry.getKey();
             if (!BASE_DIMENSIONS.contains(registryKey2)) {
                 mutableRegistry.add(registryKey2, entry.getValue(), registry.getEntryLifecycle(entry.getValue()));

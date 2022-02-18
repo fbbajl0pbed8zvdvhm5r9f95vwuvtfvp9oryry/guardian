@@ -405,7 +405,7 @@ public class EnderDragonFight {
             }
         }
 
-        endPortalFeature.method_40163(
+        endPortalFeature.generateIfValid(
             FeatureConfig.DEFAULT, this.world, this.world.getChunkManager().getChunkGenerator(), new Random(), this.exitPortalLocation
         );
     }

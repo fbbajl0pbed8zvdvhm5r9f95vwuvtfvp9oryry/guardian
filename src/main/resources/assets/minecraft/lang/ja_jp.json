@@ -4110,7 +4110,7 @@
   "options.percent_value": "%s：%s%%",
   "options.pixel_value": "%s：%sピクセル",
   "options.prioritizeChunkUpdates": "チャンク構築",
-  "options.prioritizeChunkUpdates.byPlayer": "セミブロック化",
+  "options.prioritizeChunkUpdates.byPlayer": "仮ブロック化",
   "options.prioritizeChunkUpdates.byPlayer.tooltip": "ブロックの破壊や設置を含む特定のアクションがチャンク内で発生する度に、直ちにそのチャンクを再構築します。",
   "options.prioritizeChunkUpdates.nearby": "フルブロック化",
   "options.prioritizeChunkUpdates.nearby.tooltip": "周辺のチャンクが常に直ちにコンパイルされます。そのため、ブロックの設置や破壊時にゲームのパフォーマンスに影響を与える可能性があります。",
