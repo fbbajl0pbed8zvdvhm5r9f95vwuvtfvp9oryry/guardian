@@ -181,6 +181,25 @@ public class SurfaceRules {
 
             return new BiomeCondition();
         }
+
+        @Override
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            } else {
+                return object instanceof SurfaceRules.BiomeConditionSource biomeConditionSource ? this.biomes.equals(biomeConditionSource.biomes) : false;
+            }
+        }
+
+        @Override
+        public int hashCode() {
+            return this.biomes.hashCode();
+        }
+
+        @Override
+        public String toString() {
+            return "BiomeConditionSource[biomes=" + this.biomes + "]";
+        }
     }
 
     record BlockRuleSource(BlockState resultState, SurfaceRules.StateRule rule) implements SurfaceRules.RuleSource {

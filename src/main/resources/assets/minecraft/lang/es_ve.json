@@ -3975,7 +3975,7 @@
   "options.accessibility.text_background.everywhere": "En todo",
   "options.accessibility.text_background_opacity": "Opacidad de fondo",
   "options.accessibility.title": "Accesibilidad...",
-  "options.allowServerListing": "Permitir listados de servidor",
+  "options.allowServerListing": "Mostrar conectado",
   "options.allowServerListing.tooltip": "Los servidores pueden incluir jugadores en línea como parte de su estado público.\nSi desactivas esta opción tu nombre no aparecerá en dichas listas.",
   "options.ao": "Iluminación suave",
   "options.ao.max": "Máxima",

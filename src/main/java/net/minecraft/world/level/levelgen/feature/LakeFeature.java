@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.WorldGenLevel;
@@ -33,10 +32,6 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
         }
 
         blockPos = blockPos.below(4);
-        if (!worldGenLevel.startsForFeature(SectionPos.of(blockPos), StructureFeature.VILLAGE).isEmpty()) {
-            return false;
-        }
-
         boolean[] bls = new boolean[2048];
         int i = random.nextInt(4) + 4;
 

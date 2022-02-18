@@ -2262,7 +2262,7 @@
   "commands.perf.started": "Розпочато 10-ти секундний запуск профілювання продуктивности (використовуйте '/perf stop', щоб закінчити раніше)",
   "commands.perf.stopped": "Зупинено профілювання продуктивности після %s секунд і %s тіків (%s тіків за секунду)",
   "commands.placefeature.failed": "Не вдалось розмістити об'єкт",
-  "commands.placefeature.invalid": "Не існує елемента типу %s",
+  "commands.placefeature.invalid": "Не існує об'єкта типу %s",
   "commands.placefeature.success": "Розміщено %s на %s, %s, %s",
   "commands.playsound.failed": "Звук занадто далеко, щоб його почути",
   "commands.playsound.success.multiple": "Програно звук «%s» %s гравцям",
