@@ -135,8 +135,8 @@ public class LevelStorageSource {
                     boolean bl2;
                     try {
                         bl2 = DirectoryLock.isLocked(file.toPath());
-                    } catch (Exception var10) {
-                        LOGGER.warn((String)"Failed to read {} lock", (Object)file, (Object)var10);
+                    } catch (Exception var11) {
+                        LOGGER.warn((String)"Failed to read {} lock", (Object)file, (Object)var11);
                         continue;
                     }
 
@@ -150,6 +150,9 @@ public class LevelStorageSource {
                         System.gc();
                         LOGGER.error((Marker)LogUtils.FATAL_MARKER, (String)"Ran out of memory trying to read summary of {}", (Object)file);
                         throw var9;
+                    } catch (StackOverflowError var10) {
+                        LOGGER.error((Marker)LogUtils.FATAL_MARKER, (String)"Ran out of stack trying to read summary of {}", (Object)file);
+                        throw var10;
                     }
                 }
             }

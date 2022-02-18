@@ -17,7 +17,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import org.slf4j.Logger;
 
 public class LocationPredicate {
@@ -29,7 +29,7 @@ public class LocationPredicate {
     @Nullable
     private final ResourceKey<Biome> biome;
     @Nullable
-    private final StructureFeature<?> feature;
+    private final ResourceKey<ConfiguredStructureFeature<?, ?>> feature;
     @Nullable
     private final ResourceKey<Level> dimension;
     @Nullable
@@ -38,13 +38,13 @@ public class LocationPredicate {
     private final BlockPredicate block;
     private final FluidPredicate fluid;
 
-    public LocationPredicate(MinMaxBounds.Doubles doubles, MinMaxBounds.Doubles doubles2, MinMaxBounds.Doubles doubles3, @Nullable ResourceKey<Biome> resourceKey, @Nullable StructureFeature<?> structureFeature, @Nullable ResourceKey<Level> resourceKey2, @Nullable Boolean boolean_, LightPredicate lightPredicate, BlockPredicate blockPredicate, FluidPredicate fluidPredicate) {
+    public LocationPredicate(MinMaxBounds.Doubles doubles, MinMaxBounds.Doubles doubles2, MinMaxBounds.Doubles doubles3, @Nullable ResourceKey<Biome> resourceKey, @Nullable ResourceKey<ConfiguredStructureFeature<?, ?>> resourceKey2, @Nullable ResourceKey<Level> resourceKey3, @Nullable Boolean boolean_, LightPredicate lightPredicate, BlockPredicate blockPredicate, FluidPredicate fluidPredicate) {
         this.x = doubles;
         this.y = doubles2;
         this.z = doubles3;
         this.biome = resourceKey;
-        this.feature = structureFeature;
-        this.dimension = resourceKey2;
+        this.feature = resourceKey2;
+        this.dimension = resourceKey3;
         this.smokey = boolean_;
         this.light = lightPredicate;
         this.block = blockPredicate;
@@ -52,19 +52,19 @@ public class LocationPredicate {
     }
 
     public static LocationPredicate inBiome(ResourceKey<Biome> resourceKey) {
-        return new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, resourceKey, (StructureFeature)null, (ResourceKey)null, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
+        return new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, resourceKey, (ResourceKey)null, (ResourceKey)null, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
     public static LocationPredicate inDimension(ResourceKey<Level> resourceKey) {
-        return new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey)null, (StructureFeature)null, resourceKey, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
+        return new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey)null, (ResourceKey)null, resourceKey, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
-    public static LocationPredicate inFeature(StructureFeature<?> structureFeature) {
-        return new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey)null, structureFeature, (ResourceKey)null, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
+    public static LocationPredicate inFeature(ResourceKey<ConfiguredStructureFeature<?, ?>> resourceKey) {
+        return new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey)null, resourceKey, (ResourceKey)null, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
     public static LocationPredicate atYLocation(MinMaxBounds.Doubles doubles) {
-        return new LocationPredicate(MinMaxBounds.Doubles.ANY, doubles, MinMaxBounds.Doubles.ANY, (ResourceKey)null, (StructureFeature)null, (ResourceKey)null, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
+        return new LocationPredicate(MinMaxBounds.Doubles.ANY, doubles, MinMaxBounds.Doubles.ANY, (ResourceKey)null, (ResourceKey)null, (ResourceKey)null, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
     public boolean matches(ServerLevel serverLevel, double d, double e, double f) {
@@ -83,14 +83,16 @@ public class LocationPredicate {
                 return false;
             } else if (this.feature != null && (!bl || !serverLevel.structureFeatureManager().getStructureWithPieceAt(blockPos, this.feature).isValid())) {
                 return false;
-            } else if (this.smokey != null && (!bl || this.smokey != CampfireBlock.isSmokeyPos(serverLevel, blockPos))) {
-                return false;
-            } else if (!this.light.matches(serverLevel, blockPos)) {
-                return false;
-            } else if (!this.block.matches(serverLevel, blockPos)) {
-                return false;
+            } else if (this.smokey == null || bl && this.smokey == CampfireBlock.isSmokeyPos(serverLevel, blockPos)) {
+                if (!this.light.matches(serverLevel, blockPos)) {
+                    return false;
+                } else if (!this.block.matches(serverLevel, blockPos)) {
+                    return false;
+                } else {
+                    return this.fluid.matches(serverLevel, blockPos);
+                }
             } else {
-                return this.fluid.matches(serverLevel, blockPos);
+                return false;
             }
         }
     }
@@ -118,7 +120,7 @@ public class LocationPredicate {
             }
 
             if (this.feature != null) {
-                jsonObject.addProperty("feature", this.feature.getFeatureName());
+                jsonObject.addProperty("feature", this.feature.location().toString());
             }
 
             if (this.biome != null) {
@@ -143,38 +145,51 @@ public class LocationPredicate {
             MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromJson(jsonObject2.get("x"));
             MinMaxBounds.Doubles doubles2 = MinMaxBounds.Doubles.fromJson(jsonObject2.get("y"));
             MinMaxBounds.Doubles doubles3 = MinMaxBounds.Doubles.fromJson(jsonObject2.get("z"));
-            ResourceKey var13;
+            ResourceKey var14;
+            DataResult var10000;
+            Logger var10001;
             if (jsonObject.has("dimension")) {
-                DataResult var10000 = ResourceLocation.CODEC.parse(JsonOps.INSTANCE, jsonObject.get("dimension"));
-                Logger var10001 = LOGGER;
+                var10000 = ResourceLocation.CODEC.parse(JsonOps.INSTANCE, jsonObject.get("dimension"));
+                var10001 = LOGGER;
                 Objects.requireNonNull(var10001);
-                var13 = (ResourceKey)var10000.resultOrPartial(var10001::error).map((resourceLocationx) -> {
+                var14 = (ResourceKey)var10000.resultOrPartial(var10001::error).map((resourceLocationx) -> {
                     return ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceLocationx);
                 }).orElse((Object)null);
             } else {
-                var13 = null;
+                var14 = null;
             }
 
-            ResourceKey<Level> resourceKey = var13;
-            StructureFeature<?> structureFeature = jsonObject.has("feature") ? (StructureFeature)StructureFeature.STRUCTURES_REGISTRY.get(GsonHelper.getAsString(jsonObject, "feature")) : null;
-            ResourceKey<Biome> resourceKey2 = null;
+            ResourceKey<Level> resourceKey = var14;
+            if (jsonObject.has("feature")) {
+                var10000 = ResourceLocation.CODEC.parse(JsonOps.INSTANCE, jsonObject.get("feature"));
+                var10001 = LOGGER;
+                Objects.requireNonNull(var10001);
+                var14 = (ResourceKey)var10000.resultOrPartial(var10001::error).map((resourceLocationx) -> {
+                    return ResourceKey.create(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, resourceLocationx);
+                }).orElse((Object)null);
+            } else {
+                var14 = null;
+            }
+
+            ResourceKey<ConfiguredStructureFeature<?, ?>> resourceKey2 = var14;
+            ResourceKey<Biome> resourceKey3 = null;
             if (jsonObject.has("biome")) {
                 ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "biome"));
-                resourceKey2 = ResourceKey.create(Registry.BIOME_REGISTRY, resourceLocation);
+                resourceKey3 = ResourceKey.create(Registry.BIOME_REGISTRY, resourceLocation);
             }
 
             Boolean boolean_ = jsonObject.has("smokey") ? jsonObject.get("smokey").getAsBoolean() : null;
             LightPredicate lightPredicate = LightPredicate.fromJson(jsonObject.get("light"));
             BlockPredicate blockPredicate = BlockPredicate.fromJson(jsonObject.get("block"));
             FluidPredicate fluidPredicate = FluidPredicate.fromJson(jsonObject.get("fluid"));
-            return new LocationPredicate(doubles, doubles2, doubles3, resourceKey2, structureFeature, resourceKey, boolean_, lightPredicate, blockPredicate, fluidPredicate);
+            return new LocationPredicate(doubles, doubles2, doubles3, resourceKey3, resourceKey2, resourceKey, boolean_, lightPredicate, blockPredicate, fluidPredicate);
         } else {
             return ANY;
         }
     }
 
     static {
-        ANY = new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey)null, (StructureFeature)null, (ResourceKey)null, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
+        ANY = new LocationPredicate(MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, MinMaxBounds.Doubles.ANY, (ResourceKey)null, (ResourceKey)null, (ResourceKey)null, (Boolean)null, LightPredicate.ANY, BlockPredicate.ANY, FluidPredicate.ANY);
     }
 
     public static class Builder {
@@ -184,7 +199,7 @@ public class LocationPredicate {
         @Nullable
         private ResourceKey<Biome> biome;
         @Nullable
-        private StructureFeature<?> feature;
+        private ResourceKey<ConfiguredStructureFeature<?, ?>> feature;
         @Nullable
         private ResourceKey<Level> dimension;
         @Nullable
@@ -226,8 +241,8 @@ public class LocationPredicate {
             return this;
         }
 
-        public Builder setFeature(@Nullable StructureFeature<?> structureFeature) {
-            this.feature = structureFeature;
+        public Builder setFeature(@Nullable ResourceKey<ConfiguredStructureFeature<?, ?>> resourceKey) {
+            this.feature = resourceKey;
             return this;
         }
 

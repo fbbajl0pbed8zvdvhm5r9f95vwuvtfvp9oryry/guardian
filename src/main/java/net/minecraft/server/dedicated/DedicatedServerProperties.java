@@ -1,10 +1,13 @@
 package net.minecraft.server.dedicated;
 
+import com.google.gson.JsonObject;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
@@ -63,6 +66,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final String textFilteringConfig;
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> playerIdleTimeout;
     public final Settings<DedicatedServerProperties>.MutableValue<Boolean> whiteList;
+    private final WorldGenProperties worldGenProperties;
     @Nullable
     private WorldGenSettings worldGenSettings;
 
@@ -109,6 +113,9 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.textFilteringConfig = this.get("text-filtering-config", "");
         this.playerIdleTimeout = this.getMutable("player-idle-timeout", 0);
         this.whiteList = this.getMutable("white-list", false);
+        this.worldGenProperties = new WorldGenProperties(this.get("level-seed", ""), (JsonObject)this.get("generator-settings", GsonHelper::parse, new JsonObject()), this.get("generate-structures", true), (String)this.get("level-type", (string) -> {
+            return string.toLowerCase(Locale.ROOT);
+        }, "default"));
     }
 
     public static DedicatedServerProperties fromFile(Path path) {
@@ -123,10 +130,35 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
 
     public WorldGenSettings getWorldGenSettings(RegistryAccess registryAccess) {
         if (this.worldGenSettings == null) {
-            this.worldGenSettings = WorldGenSettings.create(registryAccess, this.properties);
+            this.worldGenSettings = WorldGenSettings.create(registryAccess, this.worldGenProperties);
         }
 
         return this.worldGenSettings;
+    }
+
+    public static record WorldGenProperties(String levelSeed, JsonObject generatorSettings, boolean generateStructures, String levelType) {
+        public WorldGenProperties(String string, JsonObject jsonObject, boolean bl, String string2) {
+            this.levelSeed = string;
+            this.generatorSettings = jsonObject;
+            this.generateStructures = bl;
+            this.levelType = string2;
+        }
+
+        public String levelSeed() {
+            return this.levelSeed;
+        }
+
+        public JsonObject generatorSettings() {
+            return this.generatorSettings;
+        }
+
+        public boolean generateStructures() {
+            return this.generateStructures;
+        }
+
+        public String levelType() {
+            return this.levelType;
+        }
     }
 }
 

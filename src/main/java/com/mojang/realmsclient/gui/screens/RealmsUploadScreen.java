@@ -282,39 +282,30 @@ public class RealmsUploadScreen extends RealmsScreen {
                     }
                 }
 
-                if (uploadInfo != null) {
-                    UploadTokenCache.put(l, uploadInfo.getToken());
-                    if (!uploadInfo.isWorldClosed()) {
-                        this.status = new TranslatableComponent("mco.upload.close.failure");
-                        return;
-                    }
+                if (uploadInfo == null) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
-                    if (this.cancelled) {
-                        this.uploadCancelled();
-                        return;
-                    }
+                UploadTokenCache.put(l, uploadInfo.getToken());
+                if (!uploadInfo.isWorldClosed()) {
+                    this.status = new TranslatableComponent("mco.upload.close.failure");
+                    return;
+                }
 
-                    File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
-                    file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
-                    if (this.cancelled) {
-                        this.uploadCancelled();
-                        return;
-                    }
+                if (this.cancelled) {
+                    this.uploadCancelled();
+                    return;
+                }
 
-                    if (!this.verify(file)) {
-                        long m = file.length();
-                        Unit unit = Unit.getLargest(m);
-                        Unit unit2 = Unit.getLargest(5368709120L);
-                        if (Unit.humanReadable(m, unit).equals(Unit.humanReadable(5368709120L, unit2)) && unit != Unit.B) {
-                            Unit unit3 = Unit.values()[unit.ordinal() - 1];
-                            this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit3), Unit.humanReadable(5368709120L, unit3)}));
-                            return;
-                        }
+                File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
+                file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
+                if (this.cancelled) {
+                    this.uploadCancelled();
+                    return;
+                }
 
-                        this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit), Unit.humanReadable(5368709120L, unit2)}));
-                        return;
-                    }
-
+                if (this.verify(file)) {
                     this.status = new TranslatableComponent("mco.upload.uploading", new Object[]{this.selectedLevel.getLevelName()});
                     FileUpload fileUpload = new FileUpload(file, this.worldId, this.slotId, uploadInfo, this.minecraft.getUser(), SharedConstants.getCurrentVersion().getName(), this.uploadStatus);
                     fileUpload.upload((uploadResult) -> {
@@ -348,7 +339,16 @@ public class RealmsUploadScreen extends RealmsScreen {
                     return;
                 }
 
-                this.status = new TranslatableComponent("mco.upload.close.failure");
+                long m = file.length();
+                Unit unit = Unit.getLargest(m);
+                Unit unit2 = Unit.getLargest(5368709120L);
+                if (Unit.humanReadable(m, unit).equals(Unit.humanReadable(5368709120L, unit2)) && unit != Unit.B) {
+                    Unit unit3 = Unit.values()[unit.ordinal() - 1];
+                    this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit3), Unit.humanReadable(5368709120L, unit3)}));
+                    return;
+                }
+
+                this.setErrorMessage(new TranslatableComponent("mco.upload.size.failure.line1", new Object[]{this.selectedLevel.getLevelName()}), new TranslatableComponent("mco.upload.size.failure.line2", new Object[]{Unit.humanReadable(m, unit), Unit.humanReadable(5368709120L, unit2)}));
             } catch (IOException var21) {
                 this.setErrorMessage(new TranslatableComponent("mco.upload.failed", new Object[]{var21.getMessage()}));
                 return;

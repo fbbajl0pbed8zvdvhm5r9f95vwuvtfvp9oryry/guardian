@@ -164,7 +164,7 @@ public class TagLoader<T> {
         map.keySet().forEach((resourceLocation) -> {
             visitDependenciesAndElement(map, multimap, set, resourceLocation, (resourceLocationx, builder) -> {
                 builder.build(function, function2).ifLeft((collection) -> {
-                    LOGGER.error((String)"Couldn't load tag {} as it is missing following references: {}", (Object)resourceLocationx, (Object)collection.stream().map(Objects::toString).collect(Collectors.joining(",")));
+                    LOGGER.error((String)"Couldn't load tag {} as it is missing following references: {}", (Object)resourceLocationx, (Object)collection.stream().map(Objects::toString).collect(Collectors.joining(", ")));
                 }).ifRight((tag) -> {
                     map2.put(resourceLocationx, tag);
                 });

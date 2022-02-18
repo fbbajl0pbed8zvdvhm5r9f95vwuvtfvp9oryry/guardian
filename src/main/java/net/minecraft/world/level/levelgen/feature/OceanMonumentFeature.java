@@ -6,12 +6,8 @@ import java.util.Objects;
 import java.util.Set;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.util.random.WeightedEntry;
-import net.minecraft.util.random.WeightedRandomList;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomSupport;
@@ -26,8 +22,6 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
 public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfiguration> {
-    public static final WeightedRandomList<MobSpawnSettings.SpawnerData> MONUMENT_ENEMIES;
-
     public OceanMonumentFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec, PieceGeneratorSupplier.simple(OceanMonumentFeature::checkLocation, OceanMonumentFeature::generatePieces));
     }
@@ -78,10 +72,6 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
             structurePiecesBuilder.addPiece(structurePiece2);
             return structurePiecesBuilder.build();
         }
-    }
-
-    static {
-        MONUMENT_ENEMIES = WeightedRandomList.create((WeightedEntry[])(new MobSpawnSettings.SpawnerData(EntityType.GUARDIAN, 1, 2, 4)));
     }
 }
 

@@ -341,6 +341,25 @@ public class SurfaceRules {
             return new BiomeCondition();
         }
 
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            } else if (object instanceof BiomeConditionSource) {
+                BiomeConditionSource biomeConditionSource = (BiomeConditionSource)object;
+                return this.biomes.equals(biomeConditionSource.biomes);
+            } else {
+                return false;
+            }
+        }
+
+        public int hashCode() {
+            return this.biomes.hashCode();
+        }
+
+        public String toString() {
+            return "BiomeConditionSource[biomes=" + this.biomes + "]";
+        }
+
         static {
             CODEC = ResourceKey.codec(Registry.BIOME_REGISTRY).listOf().fieldOf("biome_is").xmap(SurfaceRules::isBiome, (biomeConditionSource) -> {
                 return biomeConditionSource.biomes;

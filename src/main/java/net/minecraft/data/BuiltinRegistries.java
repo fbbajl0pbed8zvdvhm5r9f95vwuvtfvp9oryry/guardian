@@ -16,17 +16,21 @@ import net.minecraft.data.worldgen.NoiseData;
 import net.minecraft.data.worldgen.Pools;
 import net.minecraft.data.worldgen.ProcessorLists;
 import net.minecraft.data.worldgen.StructureFeatures;
+import net.minecraft.data.worldgen.StructureSets;
 import net.minecraft.data.worldgen.biome.Biomes;
 import net.minecraft.data.worldgen.features.FeatureUtils;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.NoiseRouterData;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -39,13 +43,15 @@ public class BuiltinRegistries {
     public static final Registry<? extends Registry<?>> REGISTRY;
     public static final Registry<ConfiguredWorldCarver<?>> CONFIGURED_CARVER;
     public static final Registry<ConfiguredFeature<?, ?>> CONFIGURED_FEATURE;
-    public static final Registry<ConfiguredStructureFeature<?, ?>> CONFIGURED_STRUCTURE_FEATURE;
     public static final Registry<PlacedFeature> PLACED_FEATURE;
+    public static final Registry<ConfiguredStructureFeature<?, ?>> CONFIGURED_STRUCTURE_FEATURE;
+    public static final Registry<StructureSet> STRUCTURE_SETS;
     public static final Registry<StructureProcessorList> PROCESSOR_LIST;
     public static final Registry<StructureTemplatePool> TEMPLATE_POOL;
     public static final Registry<Biome> BIOME;
-    public static final Registry<NoiseGeneratorSettings> NOISE_GENERATOR_SETTINGS;
     public static final Registry<NormalNoise.NoiseParameters> NOISE;
+    public static final Registry<DensityFunction> DENSITY_FUNCTION;
+    public static final Registry<NoiseGeneratorSettings> NOISE_GENERATOR_SETTINGS;
     public static final RegistryAccess ACCESS;
 
     private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, Supplier<? extends Holder<? extends T>> supplier) {
@@ -89,15 +95,17 @@ public class BuiltinRegistries {
             return Carvers.CAVE;
         });
         CONFIGURED_FEATURE = registerSimple(Registry.CONFIGURED_FEATURE_REGISTRY, FeatureUtils::bootstrap);
-        CONFIGURED_STRUCTURE_FEATURE = registerSimple(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, StructureFeatures::bootstrap);
         PLACED_FEATURE = registerSimple(Registry.PLACED_FEATURE_REGISTRY, PlacementUtils::bootstrap);
+        CONFIGURED_STRUCTURE_FEATURE = registerSimple(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, StructureFeatures::bootstrap);
+        STRUCTURE_SETS = registerSimple(Registry.STRUCTURE_SET_REGISTRY, StructureSets::bootstrap);
         PROCESSOR_LIST = registerSimple(Registry.PROCESSOR_LIST_REGISTRY, () -> {
             return ProcessorLists.ZOMBIE_PLAINS;
         });
         TEMPLATE_POOL = registerSimple(Registry.TEMPLATE_POOL_REGISTRY, Pools::bootstrap);
         BIOME = registerSimple(Registry.BIOME_REGISTRY, Biomes::bootstrap);
-        NOISE_GENERATOR_SETTINGS = registerSimple(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, NoiseGeneratorSettings::bootstrap);
         NOISE = registerSimple(Registry.NOISE_REGISTRY, NoiseData::bootstrap);
+        DENSITY_FUNCTION = registerSimple(Registry.DENSITY_FUNCTION_REGISTRY, NoiseRouterData::bootstrap);
+        NOISE_GENERATOR_SETTINGS = registerSimple(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, NoiseGeneratorSettings::bootstrap);
         LOADERS.forEach((resourceLocation, supplier) -> {
             if (!((Holder)supplier.get()).isBound()) {
                 LOGGER.error((String)"Unable to bootstrap registry '{}'", (Object)resourceLocation);

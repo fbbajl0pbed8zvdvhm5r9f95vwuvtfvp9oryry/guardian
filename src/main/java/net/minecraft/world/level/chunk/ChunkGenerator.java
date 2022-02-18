@@ -1,9 +1,14 @@
 package net.minecraft.world.level.chunk;
 
+import com.mojang.datafixers.Products;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,6 +24,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -34,7 +40,9 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
@@ -55,9 +63,9 @@ import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomSupport;
-import net.minecraft.world.level.levelgen.StructureSettings;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.blending.Blender;
@@ -66,56 +74,83 @@ import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
     public static final Codec<ChunkGenerator> CODEC;
-    protected final Registry<ConfiguredStructureFeature<?, ?>> configuredStructures;
+    protected final Registry<StructureSet> structureSets;
     protected final BiomeSource biomeSource;
     protected final BiomeSource runtimeBiomeSource;
-    private final StructureSettings settings;
+    protected final Optional<HolderSet<StructureSet>> structureOverrides;
+    private final Map<ConfiguredStructureFeature<?, ?>, List<StructurePlacement>> placementsForFeature;
     private final Map<ConcentricRingsStructurePlacement, ArrayList<ChunkPos>> ringPositions;
-    private boolean hasGeneratedRings;
+    private boolean hasGeneratedPositions;
     private final long seed;
 
-    public ChunkGenerator(Registry<ConfiguredStructureFeature<?, ?>> registry, BiomeSource biomeSource, StructureSettings structureSettings) {
-        this(registry, biomeSource, biomeSource, structureSettings, 0L);
+    protected static final <T extends ChunkGenerator> Products.P1<RecordCodecBuilder.Mu<T>, Registry<StructureSet>> commonCodec(RecordCodecBuilder.Instance<T> instance) {
+        return instance.group(RegistryOps.retrieveRegistry(Registry.STRUCTURE_SET_REGISTRY).forGetter((chunkGenerator) -> {
+            return chunkGenerator.structureSets;
+        }));
     }
 
-    public ChunkGenerator(Registry<ConfiguredStructureFeature<?, ?>> registry, BiomeSource biomeSource, BiomeSource biomeSource2, StructureSettings structureSettings, long l) {
-        this.configuredStructures = registry;
+    public ChunkGenerator(Registry<StructureSet> registry, Optional<HolderSet<StructureSet>> optional, BiomeSource biomeSource) {
+        this(registry, optional, biomeSource, biomeSource, 0L);
+    }
+
+    public ChunkGenerator(Registry<StructureSet> registry, Optional<HolderSet<StructureSet>> optional, BiomeSource biomeSource, BiomeSource biomeSource2, long l) {
+        this.structureSets = registry;
         this.biomeSource = biomeSource;
         this.runtimeBiomeSource = biomeSource2;
-        this.settings = structureSettings;
+        this.structureOverrides = optional;
         this.seed = l;
+        this.placementsForFeature = new Object2ObjectOpenHashMap();
         this.ringPositions = new Object2ObjectArrayMap();
     }
 
-    private void generateAllRings() {
-        Iterator var1 = this.settings.structureConfig().entrySet().iterator();
-
-        while(var1.hasNext()) {
-            Map.Entry<StructureFeature<?>, StructurePlacement> entry = (Map.Entry)var1.next();
-            Object var4 = entry.getValue();
-            if (var4 instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
-                this.generateRingPositions((StructureFeature)entry.getKey(), concentricRingsStructurePlacement);
-            }
-        }
-
+    public Stream<Holder<StructureSet>> possibleStructureSets() {
+        return this.structureOverrides.isPresent() ? ((HolderSet)this.structureOverrides.get()).stream() : this.structureSets.holders().map(Holder::hackyErase);
     }
 
-    private void generateRingPositions(StructureFeature<?> structureFeature, ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
+    private void generatePositions() {
+        Set<Holder<Biome>> set = this.runtimeBiomeSource.possibleBiomes();
+        this.possibleStructureSets().forEach((holder) -> {
+            StructureSet structureSet = (StructureSet)holder.value();
+            Iterator var4 = structureSet.structures().iterator();
+
+            while(var4.hasNext()) {
+                StructureSet.StructureSelectionEntry structureSelectionEntry = (StructureSet.StructureSelectionEntry)var4.next();
+                ((List)this.placementsForFeature.computeIfAbsent((ConfiguredStructureFeature)structureSelectionEntry.structure().value(), (configuredStructureFeature) -> {
+                    return new ArrayList();
+                })).add(structureSet.placement());
+            }
+
+            StructurePlacement structurePlacement = structureSet.placement();
+            if (structurePlacement instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
+                if (structureSet.structures().stream().anyMatch((structureSelectionEntryx) -> {
+                    Objects.requireNonNull(set);
+                    return structureSelectionEntryx.generatesInMatchingBiome(set::contains);
+                })) {
+                    this.generateRingPositions(structureSet, concentricRingsStructurePlacement);
+                }
+            }
+
+        });
+    }
+
+    private void generateRingPositions(StructureSet structureSet, ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
+        ArrayList<ChunkPos> arrayList = new ArrayList();
+        this.ringPositions.put(concentricRingsStructurePlacement, arrayList);
         if (concentricRingsStructurePlacement.count() != 0) {
-            List<Holder.Reference<ConfiguredStructureFeature<?, ?>>> list = this.getAllConfigurationsFor(structureFeature);
-            Set<Holder<Biome>> set = (Set)list.stream().flatMap((reference) -> {
-                return ((ConfiguredStructureFeature)reference.value()).biomes().stream();
-            }).distinct().collect(Collectors.toSet());
-            ArrayList<ChunkPos> arrayList = new ArrayList();
-            this.ringPositions.put(concentricRingsStructurePlacement, arrayList);
+            Set<Holder<Biome>> set = (Set)structureSet.structures().stream().flatMap((structureSelectionEntry) -> {
+                return ((ConfiguredStructureFeature)structureSelectionEntry.structure().value()).biomes().stream();
+            }).collect(Collectors.toSet());
             int i = concentricRingsStructurePlacement.distance();
             int j = concentricRingsStructurePlacement.count();
             int k = concentricRingsStructurePlacement.spread();
@@ -133,8 +168,9 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                 int var10001 = SectionPos.sectionToBlockCoord(o, 8);
                 int var10003 = SectionPos.sectionToBlockCoord(p, 8);
                 Objects.requireNonNull(set);
-                BlockPos blockPos = var10000.findBiomeHorizontal(var10001, 0, var10003, 112, set::contains, random, this.climateSampler());
-                if (blockPos != null) {
+                Pair<BlockPos, Holder<Biome>> pair = var10000.findBiomeHorizontal(var10001, 0, var10003, 112, set::contains, random, this.climateSampler());
+                if (pair != null) {
+                    BlockPos blockPos = (BlockPos)pair.getFirst();
                     o = SectionPos.blockToSectionCoord(blockPos.getX());
                     p = SectionPos.blockToSectionCoord(blockPos.getZ());
                 }
@@ -152,16 +188,6 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
             }
 
         }
-    }
-
-    /** @deprecated */
-    @Deprecated(
-        forRemoval = true
-    )
-    public List<Holder.Reference<ConfiguredStructureFeature<?, ?>>> getAllConfigurationsFor(StructureFeature<?> structureFeature) {
-        return this.configuredStructures.holders().filter((reference) -> {
-            return ((ConfiguredStructureFeature)reference.value()).feature == structureFeature;
-        }).toList();
     }
 
     protected abstract Codec<? extends ChunkGenerator> codec();
@@ -190,99 +216,163 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
     public abstract void applyCarvers(WorldGenRegion var1, long var2, BiomeManager var4, StructureFeatureManager var5, ChunkAccess var6, GenerationStep.Carving var7);
 
     @Nullable
-    public BlockPos findNearestMapFeature(ServerLevel serverLevel, StructureFeature<?> structureFeature, BlockPos blockPos, int i, boolean bl) {
-        StructurePlacement structurePlacement = this.settings.getConfig(structureFeature);
-        Collection<Holder<Biome>> collection = this.getAllConfigurationsFor(structureFeature).stream().flatMap((reference) -> {
-            return ((ConfiguredStructureFeature)reference.value()).biomes().stream();
-        }).distinct().toList();
-        if (structurePlacement != null && !collection.isEmpty()) {
-            Set<Holder<Biome>> set = this.runtimeBiomeSource.possibleBiomes();
-            Stream var10000 = collection.stream();
-            Objects.requireNonNull(set);
-            if (var10000.noneMatch(set::contains)) {
-                return null;
-            } else if (structurePlacement instanceof ConcentricRingsStructurePlacement) {
-                ConcentricRingsStructurePlacement concentricRingsStructurePlacement = (ConcentricRingsStructurePlacement)structurePlacement;
-                return this.getNearestGeneratedStructure(blockPos, concentricRingsStructurePlacement);
-            } else if (structurePlacement instanceof RandomSpreadStructurePlacement) {
-                RandomSpreadStructurePlacement randomSpreadStructurePlacement = (RandomSpreadStructurePlacement)structurePlacement;
-                return getNearestGeneratedStructure(structureFeature, serverLevel, serverLevel.structureFeatureManager(), blockPos, i, bl, serverLevel.getSeed(), randomSpreadStructurePlacement);
-            } else {
-                throw new IllegalStateException("Invalid structure placement type");
-            }
-        } else {
+    public Pair<BlockPos, Holder<ConfiguredStructureFeature<?, ?>>> findNearestMapFeature(ServerLevel serverLevel, HolderSet<ConfiguredStructureFeature<?, ?>> holderSet, BlockPos blockPos, int i, boolean bl) {
+        Set<Holder<Biome>> set = (Set)holderSet.stream().flatMap((holderx) -> {
+            return ((ConfiguredStructureFeature)holderx.value()).biomes().stream();
+        }).collect(Collectors.toSet());
+        if (set.isEmpty()) {
             return null;
+        } else {
+            Set<Holder<Biome>> set2 = this.runtimeBiomeSource.possibleBiomes();
+            if (Collections.disjoint(set2, set)) {
+                return null;
+            } else {
+                Pair<BlockPos, Holder<ConfiguredStructureFeature<?, ?>>> pair = null;
+                double d = Double.MAX_VALUE;
+                Map<StructurePlacement, Set<Holder<ConfiguredStructureFeature<?, ?>>>> map = new Object2ObjectArrayMap();
+                Iterator var12 = holderSet.iterator();
+
+                while(true) {
+                    Holder holder;
+                    StructurePlacement structurePlacement2;
+                    Stream var10000;
+                    HolderSet var10001;
+                    do {
+                        if (!var12.hasNext()) {
+                            List<Map.Entry<StructurePlacement, Set<Holder<ConfiguredStructureFeature<?, ?>>>>> list = new ArrayList(map.size());
+                            Iterator var24 = map.entrySet().iterator();
+
+                            while(var24.hasNext()) {
+                                Map.Entry<StructurePlacement, Set<Holder<ConfiguredStructureFeature<?, ?>>>> entry = (Map.Entry)var24.next();
+                                structurePlacement2 = (StructurePlacement)entry.getKey();
+                                if (structurePlacement2 instanceof ConcentricRingsStructurePlacement) {
+                                    ConcentricRingsStructurePlacement concentricRingsStructurePlacement = (ConcentricRingsStructurePlacement)structurePlacement2;
+                                    BlockPos blockPos2 = this.getNearestGeneratedStructure(blockPos, concentricRingsStructurePlacement);
+                                    double e = blockPos.distSqr(blockPos2);
+                                    if (e < d) {
+                                        d = e;
+                                        pair = Pair.of(blockPos2, (Holder)((Set)entry.getValue()).iterator().next());
+                                    }
+                                } else if (structurePlacement2 instanceof RandomSpreadStructurePlacement) {
+                                    list.add(entry);
+                                }
+                            }
+
+                            if (!list.isEmpty()) {
+                                int j = SectionPos.blockToSectionCoord(blockPos.getX());
+                                int k = SectionPos.blockToSectionCoord(blockPos.getZ());
+
+                                for(int l = 0; l <= i; ++l) {
+                                    boolean bl2 = false;
+                                    Iterator var30 = list.iterator();
+
+                                    while(var30.hasNext()) {
+                                        Map.Entry<StructurePlacement, Set<Holder<ConfiguredStructureFeature<?, ?>>>> entry2 = (Map.Entry)var30.next();
+                                        RandomSpreadStructurePlacement randomSpreadStructurePlacement = (RandomSpreadStructurePlacement)entry2.getKey();
+                                        Pair<BlockPos, Holder<ConfiguredStructureFeature<?, ?>>> pair2 = getNearestGeneratedStructure((Set)entry2.getValue(), serverLevel, serverLevel.structureFeatureManager(), j, k, l, bl, serverLevel.getSeed(), randomSpreadStructurePlacement);
+                                        if (pair2 != null) {
+                                            bl2 = true;
+                                            double f = blockPos.distSqr((Vec3i)pair2.getFirst());
+                                            if (f < d) {
+                                                d = f;
+                                                pair = pair2;
+                                            }
+                                        }
+                                    }
+
+                                    if (bl2) {
+                                        return pair;
+                                    }
+                                }
+                            }
+
+                            return pair;
+                        }
+
+                        holder = (Holder)var12.next();
+                        var10000 = set2.stream();
+                        var10001 = ((ConfiguredStructureFeature)holder.value()).biomes();
+                        Objects.requireNonNull(var10001);
+                    } while(var10000.noneMatch(var10001::contains));
+
+                    Iterator var14 = this.getPlacementsForFeature(holder).iterator();
+
+                    while(var14.hasNext()) {
+                        structurePlacement2 = (StructurePlacement)var14.next();
+                        ((Set)map.computeIfAbsent(structurePlacement2, (structurePlacement) -> {
+                            return new ObjectArraySet();
+                        })).add(holder);
+                    }
+                }
+            }
         }
     }
 
     @Nullable
     private BlockPos getNearestGeneratedStructure(BlockPos blockPos, ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
         List<ChunkPos> list = this.getRingPositionsFor(concentricRingsStructurePlacement);
-        BlockPos blockPos2 = null;
-        double d = Double.MAX_VALUE;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        Iterator var8 = list.iterator();
+        if (list == null) {
+            throw new IllegalStateException("Somehow tried to find structures for a placement that doesn't exist");
+        } else {
+            BlockPos blockPos2 = null;
+            double d = Double.MAX_VALUE;
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            Iterator var8 = list.iterator();
 
-        while(var8.hasNext()) {
-            ChunkPos chunkPos = (ChunkPos)var8.next();
-            mutableBlockPos.set(SectionPos.sectionToBlockCoord(chunkPos.x, 8), 32, SectionPos.sectionToBlockCoord(chunkPos.z, 8));
-            double e = mutableBlockPos.distSqr(blockPos);
-            if (blockPos2 == null) {
-                blockPos2 = new BlockPos(mutableBlockPos);
-                d = e;
-            } else if (e < d) {
-                blockPos2 = new BlockPos(mutableBlockPos);
-                d = e;
+            while(var8.hasNext()) {
+                ChunkPos chunkPos = (ChunkPos)var8.next();
+                mutableBlockPos.set(SectionPos.sectionToBlockCoord(chunkPos.x, 8), 32, SectionPos.sectionToBlockCoord(chunkPos.z, 8));
+                double e = mutableBlockPos.distSqr(blockPos);
+                if (blockPos2 == null) {
+                    blockPos2 = new BlockPos(mutableBlockPos);
+                    d = e;
+                } else if (e < d) {
+                    blockPos2 = new BlockPos(mutableBlockPos);
+                    d = e;
+                }
             }
-        }
 
-        return blockPos2;
+            return blockPos2;
+        }
     }
 
     @Nullable
-    private static BlockPos getNearestGeneratedStructure(StructureFeature<?> structureFeature, LevelReader levelReader, StructureFeatureManager structureFeatureManager, BlockPos blockPos, int i, boolean bl, long l, RandomSpreadStructurePlacement randomSpreadStructurePlacement) {
-        int j = randomSpreadStructurePlacement.spacing();
-        int k = SectionPos.blockToSectionCoord(blockPos.getX());
-        int m = SectionPos.blockToSectionCoord(blockPos.getZ());
+    private static Pair<BlockPos, Holder<ConfiguredStructureFeature<?, ?>>> getNearestGeneratedStructure(Set<Holder<ConfiguredStructureFeature<?, ?>>> set, LevelReader levelReader, StructureFeatureManager structureFeatureManager, int i, int j, int k, boolean bl, long l, RandomSpreadStructurePlacement randomSpreadStructurePlacement) {
+        int m = randomSpreadStructurePlacement.spacing();
 
-        for(int n = 0; n <= i; ++n) {
-            for(int o = -n; o <= n; ++o) {
-                boolean bl2 = o == -n || o == n;
+        for(int n = -k; n <= k; ++n) {
+            boolean bl2 = n == -k || n == k;
 
-                for(int p = -n; p <= n; ++p) {
-                    boolean bl3 = p == -n || p == n;
-                    if (bl2 || bl3) {
-                        int q = k + j * o;
-                        int r = m + j * p;
-                        ChunkPos chunkPos = randomSpreadStructurePlacement.getPotentialFeatureChunk(l, q, r);
-                        StructureCheckResult structureCheckResult = structureFeatureManager.checkStructurePresence(chunkPos, structureFeature, bl);
+            for(int o = -k; o <= k; ++o) {
+                boolean bl3 = o == -k || o == k;
+                if (bl2 || bl3) {
+                    int p = i + m * n;
+                    int q = j + m * o;
+                    ChunkPos chunkPos = randomSpreadStructurePlacement.getPotentialFeatureChunk(l, p, q);
+                    Iterator var18 = set.iterator();
+
+                    while(var18.hasNext()) {
+                        Holder<ConfiguredStructureFeature<?, ?>> holder = (Holder)var18.next();
+                        StructureCheckResult structureCheckResult = structureFeatureManager.checkStructurePresence(chunkPos, (ConfiguredStructureFeature)holder.value(), bl);
                         if (structureCheckResult != StructureCheckResult.START_NOT_PRESENT) {
                             if (!bl && structureCheckResult == StructureCheckResult.START_PRESENT) {
-                                return StructureFeature.getLocatePos(randomSpreadStructurePlacement, chunkPos);
+                                return Pair.of(StructureFeature.getLocatePos(randomSpreadStructurePlacement, chunkPos), holder);
                             }
 
                             ChunkAccess chunkAccess = levelReader.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS);
-                            StructureStart<?> structureStart = structureFeatureManager.getStartForFeature(SectionPos.bottomOf(chunkAccess), structureFeature, chunkAccess);
+                            StructureStart structureStart = structureFeatureManager.getStartForFeature(SectionPos.bottomOf(chunkAccess), (ConfiguredStructureFeature)holder.value(), chunkAccess);
                             if (structureStart != null && structureStart.isValid()) {
                                 if (bl && structureStart.canBeReferenced()) {
                                     structureFeatureManager.addReference(structureStart);
-                                    return StructureFeature.getLocatePos(randomSpreadStructurePlacement, structureStart.getChunkPos());
+                                    return Pair.of(StructureFeature.getLocatePos(randomSpreadStructurePlacement, structureStart.getChunkPos()), holder);
                                 }
 
                                 if (!bl) {
-                                    return StructureFeature.getLocatePos(randomSpreadStructurePlacement, structureStart.getChunkPos());
+                                    return Pair.of(StructureFeature.getLocatePos(randomSpreadStructurePlacement, structureStart.getChunkPos()), holder);
                                 }
-                            }
-
-                            if (n == 0) {
-                                break;
                             }
                         }
                     }
-                }
-
-                if (n == 0) {
-                    break;
                 }
             }
         }
@@ -295,8 +385,9 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
         if (!SharedConstants.debugVoidTerrain(chunkPos)) {
             SectionPos sectionPos = SectionPos.of(chunkPos, worldGenLevel.getMinSection());
             BlockPos blockPos = sectionPos.origin();
-            Map<Integer, List<StructureFeature<?>>> map = (Map)Registry.STRUCTURE_FEATURE.stream().collect(Collectors.groupingBy((structureFeaturex) -> {
-                return structureFeaturex.step().ordinal();
+            Registry<ConfiguredStructureFeature<?, ?>> registry = worldGenLevel.registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
+            Map<Integer, List<ConfiguredStructureFeature<?, ?>>> map = (Map)registry.stream().collect(Collectors.groupingBy((configuredStructureFeaturex) -> {
+                return configuredStructureFeaturex.feature.step().ordinal();
             }));
             List<BiomeSource.StepFeatureData> list = this.biomeSource.featuresPerStep();
             WorldgenRandom worldgenRandom = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.seedUniquifier()));
@@ -326,8 +417,7 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
             int i = list.size();
 
             try {
-                Registry<PlacedFeature> registry = worldGenLevel.registryAccess().registryOrThrow(Registry.PLACED_FEATURE_REGISTRY);
-                Registry<StructureFeature<?>> registry2 = worldGenLevel.registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY);
+                Registry<PlacedFeature> registry2 = worldGenLevel.registryAccess().registryOrThrow(Registry.PLACED_FEATURE_REGISTRY);
                 int j = Math.max(GenerationStep.Decoration.values().length, i);
 
                 for(int k = 0; k < j; ++k) {
@@ -335,20 +425,20 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                     Iterator var20;
                     CrashReportCategory var33;
                     if (structureFeatureManager.shouldGenerateFeatures()) {
-                        List<StructureFeature<?>> list2 = (List)map.getOrDefault(k, Collections.emptyList());
+                        List<ConfiguredStructureFeature<?, ?>> list2 = (List)map.getOrDefault(k, Collections.emptyList());
 
                         for(var20 = list2.iterator(); var20.hasNext(); ++m) {
-                            StructureFeature<?> structureFeature = (StructureFeature)var20.next();
+                            ConfiguredStructureFeature<?, ?> configuredStructureFeature = (ConfiguredStructureFeature)var20.next();
                             worldgenRandom.setFeatureSeed(l, m, k);
                             Supplier<String> supplier = () -> {
-                                Optional var10000 = registry2.getResourceKey(structureFeature).map(Object::toString);
-                                Objects.requireNonNull(structureFeature);
-                                return (String)var10000.orElseGet(structureFeature::toString);
+                                Optional var10000 = registry.getResourceKey(configuredStructureFeature).map(Object::toString);
+                                Objects.requireNonNull(configuredStructureFeature);
+                                return (String)var10000.orElseGet(configuredStructureFeature::toString);
                             };
 
                             try {
                                 worldGenLevel.setCurrentlyGenerating(supplier);
-                                structureFeatureManager.startsForFeature(sectionPos, structureFeature).forEach((structureStart) -> {
+                                structureFeatureManager.startsForFeature(sectionPos, configuredStructureFeature).forEach((structureStart) -> {
                                     structureStart.placeInChunk(worldGenLevel, structureFeatureManager, this, worldgenRandom, getWritableArea(chunkAccess), chunkPos);
                                 });
                             } catch (Exception var29) {
@@ -386,7 +476,7 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                             int p = is[o];
                             PlacedFeature placedFeature = (PlacedFeature)stepFeatureData2.features().get(p);
                             Supplier<String> supplier2 = () -> {
-                                Optional var10000 = registry.getResourceKey(placedFeature).map(Object::toString);
+                                Optional var10000 = registry2.getResourceKey(placedFeature).map(Object::toString);
                                 Objects.requireNonNull(placedFeature);
                                 return (String)var10000.orElseGet(placedFeature::toString);
                             };
@@ -415,6 +505,25 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
         }
     }
 
+    public boolean hasFeatureChunkInRange(ResourceKey<StructureSet> resourceKey, int i, int j, int k) {
+        StructureSet structureSet = (StructureSet)this.structureSets.get(resourceKey);
+        if (structureSet == null) {
+            return false;
+        } else {
+            StructurePlacement structurePlacement = structureSet.placement();
+
+            for(int l = i - k; l <= i + k; ++l) {
+                for(int m = j - k; m <= j + k; ++m) {
+                    if (structurePlacement.isFeatureChunk(this, l, m)) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+    }
+
     private static BoundingBox getWritableArea(ChunkAccess chunkAccess) {
         ChunkPos chunkPos = chunkAccess.getPos();
         int i = chunkPos.getMinBlockX();
@@ -429,10 +538,6 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
 
     public abstract void spawnOriginalMobs(WorldGenRegion var1);
 
-    public StructureSettings getSettings() {
-        return this.settings;
-    }
-
     public int getSpawnHeight(LevelHeightAccessor levelHeightAccessor) {
         return 64;
     }
@@ -444,58 +549,116 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
     public abstract int getGenDepth();
 
     public WeightedRandomList<MobSpawnSettings.SpawnerData> getMobsAt(Holder<Biome> holder, StructureFeatureManager structureFeatureManager, MobCategory mobCategory, BlockPos blockPos) {
+        Map<ConfiguredStructureFeature<?, ?>, LongSet> map = structureFeatureManager.getAllStructuresAt(blockPos);
+        Iterator var6 = map.entrySet().iterator();
+
+        while(var6.hasNext()) {
+            Map.Entry<ConfiguredStructureFeature<?, ?>, LongSet> entry = (Map.Entry)var6.next();
+            ConfiguredStructureFeature<?, ?> configuredStructureFeature = (ConfiguredStructureFeature)entry.getKey();
+            StructureSpawnOverride structureSpawnOverride = (StructureSpawnOverride)configuredStructureFeature.spawnOverrides.get(mobCategory);
+            if (structureSpawnOverride != null) {
+                MutableBoolean mutableBoolean = new MutableBoolean(false);
+                Predicate<StructureStart> predicate = structureSpawnOverride.boundingBox() == StructureSpawnOverride.BoundingBoxType.PIECE ? (structureStart) -> {
+                    return structureFeatureManager.structureHasPieceAt(blockPos, structureStart);
+                } : (structureStart) -> {
+                    return structureStart.getBoundingBox().isInside(blockPos);
+                };
+                structureFeatureManager.fillStartsForFeature(configuredStructureFeature, (LongSet)entry.getValue(), (structureStart) -> {
+                    if (mutableBoolean.isFalse() && predicate.test(structureStart)) {
+                        mutableBoolean.setTrue();
+                    }
+
+                });
+                if (mutableBoolean.isTrue()) {
+                    return structureSpawnOverride.spawns();
+                }
+            }
+        }
+
         return ((Biome)holder.value()).getMobSettings().getMobs(mobCategory);
+    }
+
+    public static Stream<ConfiguredStructureFeature<?, ?>> allConfigurations(Registry<ConfiguredStructureFeature<?, ?>> registry, StructureFeature<?> structureFeature) {
+        return registry.stream().filter((configuredStructureFeature) -> {
+            return configuredStructureFeature.feature == structureFeature;
+        });
     }
 
     public void createStructures(RegistryAccess registryAccess, StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess, StructureManager structureManager, long l) {
         ChunkPos chunkPos = chunkAccess.getPos();
         SectionPos sectionPos = SectionPos.bottomOf(chunkAccess);
-        Registry<ConfiguredStructureFeature<?, ?>> registry = registryAccess.registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
-        Iterator var10 = Registry.STRUCTURE_FEATURE.iterator();
+        this.possibleStructureSets().forEach((holder) -> {
+            StructurePlacement structurePlacement = ((StructureSet)holder.value()).placement();
+            List<StructureSet.StructureSelectionEntry> list = ((StructureSet)holder.value()).structures();
+            Iterator var12 = list.iterator();
 
-        while(true) {
-            label40:
-            while(true) {
-                StructureFeature structureFeature;
-                StructurePlacement structurePlacement;
-                StructureStart structureStart;
-                do {
-                    do {
-                        if (!var10.hasNext()) {
+            while(var12.hasNext()) {
+                StructureSet.StructureSelectionEntry structureSelectionEntry = (StructureSet.StructureSelectionEntry)var12.next();
+                StructureStart structureStart = structureFeatureManager.getStartForFeature(sectionPos, (ConfiguredStructureFeature)structureSelectionEntry.structure().value(), chunkAccess);
+                if (structureStart != null && structureStart.isValid()) {
+                    return;
+                }
+            }
+
+            if (structurePlacement.isFeatureChunk(this, chunkPos.x, chunkPos.z)) {
+                if (list.size() == 1) {
+                    this.tryGenerateStructure((StructureSet.StructureSelectionEntry)list.get(0), structureFeatureManager, registryAccess, structureManager, l, chunkAccess, chunkPos, sectionPos);
+                } else {
+                    ArrayList<StructureSet.StructureSelectionEntry> arrayList = new ArrayList(list.size());
+                    arrayList.addAll(list);
+                    WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
+                    worldgenRandom.setLargeFeatureSeed(l, chunkPos.x, chunkPos.z);
+                    int i = 0;
+
+                    StructureSet.StructureSelectionEntry structureSelectionEntry2;
+                    for(Iterator var15 = arrayList.iterator(); var15.hasNext(); i += structureSelectionEntry2.weight()) {
+                        structureSelectionEntry2 = (StructureSet.StructureSelectionEntry)var15.next();
+                    }
+
+                    while(!arrayList.isEmpty()) {
+                        int j = worldgenRandom.nextInt(i);
+                        int k = 0;
+
+                        for(Iterator var17 = arrayList.iterator(); var17.hasNext(); ++k) {
+                            StructureSet.StructureSelectionEntry structureSelectionEntry3 = (StructureSet.StructureSelectionEntry)var17.next();
+                            j -= structureSelectionEntry3.weight();
+                            if (j < 0) {
+                                break;
+                            }
+                        }
+
+                        StructureSet.StructureSelectionEntry structureSelectionEntry4 = (StructureSet.StructureSelectionEntry)arrayList.get(k);
+                        if (this.tryGenerateStructure(structureSelectionEntry4, structureFeatureManager, registryAccess, structureManager, l, chunkAccess, chunkPos, sectionPos)) {
                             return;
                         }
 
-                        structureFeature = (StructureFeature)var10.next();
-                        structurePlacement = this.settings.getConfig(structureFeature);
-                    } while(structurePlacement == null);
-
-                    structureStart = structureFeatureManager.getStartForFeature(sectionPos, structureFeature, chunkAccess);
-                } while(structureStart != null && structureStart.isValid());
-
-                int i = fetchReferences(structureFeatureManager, chunkAccess, sectionPos, structureFeature);
-                if (structurePlacement.isFeatureChunk(this, chunkPos.x, chunkPos.z)) {
-                    Iterator var15 = this.getAllConfigurationsFor(structureFeature).iterator();
-
-                    while(var15.hasNext()) {
-                        Holder.Reference<ConfiguredStructureFeature<?, ?>> reference = (Holder.Reference)var15.next();
-                        HolderSet<Biome> holderSet = ((ConfiguredStructureFeature)reference.value()).biomes();
-                        StructureStart<?> structureStart2 = ((ConfiguredStructureFeature)reference.value()).generate(registryAccess, this, this.biomeSource, structureManager, l, chunkPos, i, chunkAccess, (holder) -> {
-                            return holderSet.contains(this.adjustBiome(holder));
-                        });
-                        if (structureStart2.isValid()) {
-                            structureFeatureManager.setStartForFeature(sectionPos, structureFeature, structureStart2, chunkAccess);
-                            continue label40;
-                        }
+                        arrayList.remove(k);
+                        i -= structureSelectionEntry4.weight();
                     }
-                }
 
-                structureFeatureManager.setStartForFeature(sectionPos, structureFeature, StructureStart.INVALID_START, chunkAccess);
+                }
             }
+        });
+    }
+
+    private boolean tryGenerateStructure(StructureSet.StructureSelectionEntry structureSelectionEntry, StructureFeatureManager structureFeatureManager, RegistryAccess registryAccess, StructureManager structureManager, long l, ChunkAccess chunkAccess, ChunkPos chunkPos, SectionPos sectionPos) {
+        ConfiguredStructureFeature<?, ?> configuredStructureFeature = (ConfiguredStructureFeature)structureSelectionEntry.structure().value();
+        int i = fetchReferences(structureFeatureManager, chunkAccess, sectionPos, configuredStructureFeature);
+        HolderSet<Biome> holderSet = configuredStructureFeature.biomes();
+        Predicate<Holder<Biome>> predicate = (holder) -> {
+            return holderSet.contains(this.adjustBiome(holder));
+        };
+        StructureStart structureStart = configuredStructureFeature.generate(registryAccess, this, this.biomeSource, structureManager, l, chunkPos, i, chunkAccess, predicate);
+        if (structureStart.isValid()) {
+            structureFeatureManager.setStartForFeature(sectionPos, configuredStructureFeature, structureStart, chunkAccess);
+            return true;
+        } else {
+            return false;
         }
     }
 
-    private static int fetchReferences(StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess, SectionPos sectionPos, StructureFeature<?> structureFeature) {
-        StructureStart<?> structureStart = structureFeatureManager.getStartForFeature(sectionPos, structureFeature, chunkAccess);
+    private static int fetchReferences(StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess, SectionPos sectionPos, ConfiguredStructureFeature<?, ?> configuredStructureFeature) {
+        StructureStart structureStart = structureFeatureManager.getStartForFeature(sectionPos, configuredStructureFeature, chunkAccess);
         return structureStart != null ? structureStart.getReferences() : 0;
     }
 
@@ -518,21 +681,24 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
                 Iterator var15 = worldGenLevel.getChunk(n, o).getAllStarts().values().iterator();
 
                 while(var15.hasNext()) {
-                    StructureStart<?> structureStart = (StructureStart)var15.next();
+                    StructureStart structureStart = (StructureStart)var15.next();
 
                     try {
                         if (structureStart.isValid() && structureStart.getBoundingBox().intersects(l, m, l + 15, m + 15)) {
                             structureFeatureManager.addReferenceForFeature(sectionPos, structureStart.getFeature(), p, chunkAccess);
                             DebugPackets.sendStructurePacket(worldGenLevel, structureStart);
                         }
-                    } catch (Exception var20) {
-                        CrashReport crashReport = CrashReport.forThrowable(var20, "Generating structure reference");
+                    } catch (Exception var21) {
+                        CrashReport crashReport = CrashReport.forThrowable(var21, "Generating structure reference");
                         CrashReportCategory crashReportCategory = crashReport.addCategory("Structure");
+                        Optional<? extends Registry<ConfiguredStructureFeature<?, ?>>> optional = worldGenLevel.registryAccess().registry(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
                         crashReportCategory.setDetail("Id", () -> {
-                            return Registry.STRUCTURE_FEATURE.getKey(structureStart.getFeature()).toString();
+                            return (String)optional.map((registry) -> {
+                                return registry.getKey(structureStart.getFeature()).toString();
+                            }).orElse("UNKNOWN");
                         });
                         crashReportCategory.setDetail("Name", () -> {
-                            return structureStart.getFeature().getFeatureName();
+                            return Registry.STRUCTURE_FEATURE.getKey(structureStart.getFeature().feature).toString();
                         });
                         crashReportCategory.setDetail("Class", () -> {
                             return structureStart.getFeature().getClass().getCanonicalName();
@@ -563,13 +729,23 @@ public abstract class ChunkGenerator implements BiomeManager.NoiseBiomeSource {
         return this.getBaseHeight(i, j, types, levelHeightAccessor) - 1;
     }
 
-    public List<ChunkPos> getRingPositionsFor(ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
-        if (!this.hasGeneratedRings) {
-            this.generateAllRings();
-            this.hasGeneratedRings = true;
+    private void ensureGenerated() {
+        if (!this.hasGeneratedPositions) {
+            this.generatePositions();
+            this.hasGeneratedPositions = true;
         }
 
+    }
+
+    @Nullable
+    public List<ChunkPos> getRingPositionsFor(ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
+        this.ensureGenerated();
         return (List)this.ringPositions.get(concentricRingsStructurePlacement);
+    }
+
+    private List<StructurePlacement> getPlacementsForFeature(Holder<ConfiguredStructureFeature<?, ?>> holder) {
+        this.ensureGenerated();
+        return (List)this.placementsForFeature.getOrDefault(holder.value(), List.of());
     }
 
     public long seed() {

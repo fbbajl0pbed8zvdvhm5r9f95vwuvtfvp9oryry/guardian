@@ -12,7 +12,6 @@ import it.unimi.dsi.fastutil.shorts.ShortListIterator;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Iterator;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -21,6 +20,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -55,6 +55,7 @@ import net.minecraft.world.level.levelgen.BelowZeroRetrogen;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
+import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -218,7 +219,7 @@ public class ChunkSerializer {
         Heightmap.primeHeightmaps((ChunkAccess)chunkAccess2, enumSet);
         CompoundTag compoundTag4 = compoundTag.getCompound("structures");
         ((ChunkAccess)chunkAccess2).setAllStarts(unpackStructureStart(StructurePieceSerializationContext.fromLevel(serverLevel), compoundTag4, serverLevel.getSeed()));
-        ((ChunkAccess)chunkAccess2).setAllReferences(unpackStructureReferences(chunkPos, compoundTag4));
+        ((ChunkAccess)chunkAccess2).setAllReferences(unpackStructureReferences(serverLevel.registryAccess(), chunkPos, compoundTag4));
         if (compoundTag.getBoolean("shouldSave")) {
             ((ChunkAccess)chunkAccess2).setUnsaved(true);
         }
@@ -466,44 +467,50 @@ public class ChunkSerializer {
         return listTag.isEmpty() ? null : listTag;
     }
 
-    private static CompoundTag packStructureData(StructurePieceSerializationContext structurePieceSerializationContext, ChunkPos chunkPos, Map<StructureFeature<?>, StructureStart<?>> map, Map<StructureFeature<?>, LongSet> map2) {
+    private static CompoundTag packStructureData(StructurePieceSerializationContext structurePieceSerializationContext, ChunkPos chunkPos, Map<ConfiguredStructureFeature<?, ?>, StructureStart> map, Map<ConfiguredStructureFeature<?, ?>, LongSet> map2) {
         CompoundTag compoundTag = new CompoundTag();
         CompoundTag compoundTag2 = new CompoundTag();
-        Iterator var6 = map.entrySet().iterator();
+        Registry<ConfiguredStructureFeature<?, ?>> registry = structurePieceSerializationContext.registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
+        Iterator var7 = map.entrySet().iterator();
 
-        while(var6.hasNext()) {
-            Map.Entry<StructureFeature<?>, StructureStart<?>> entry = (Map.Entry)var6.next();
-            compoundTag2.put(((StructureFeature)entry.getKey()).getFeatureName(), ((StructureStart)entry.getValue()).createTag(structurePieceSerializationContext, chunkPos));
+        while(var7.hasNext()) {
+            Map.Entry<ConfiguredStructureFeature<?, ?>, StructureStart> entry = (Map.Entry)var7.next();
+            ResourceLocation resourceLocation = registry.getKey((ConfiguredStructureFeature)entry.getKey());
+            compoundTag2.put(resourceLocation.toString(), ((StructureStart)entry.getValue()).createTag(structurePieceSerializationContext, chunkPos));
         }
 
         compoundTag.put("starts", compoundTag2);
         CompoundTag compoundTag3 = new CompoundTag();
-        Iterator var10 = map2.entrySet().iterator();
+        Iterator var12 = map2.entrySet().iterator();
 
-        while(var10.hasNext()) {
-            Map.Entry<StructureFeature<?>, LongSet> entry2 = (Map.Entry)var10.next();
-            compoundTag3.put(((StructureFeature)entry2.getKey()).getFeatureName(), new LongArrayTag((LongSet)entry2.getValue()));
+        while(var12.hasNext()) {
+            Map.Entry<ConfiguredStructureFeature<?, ?>, LongSet> entry2 = (Map.Entry)var12.next();
+            if (!((LongSet)entry2.getValue()).isEmpty()) {
+                ResourceLocation resourceLocation2 = registry.getKey((ConfiguredStructureFeature)entry2.getKey());
+                compoundTag3.put(resourceLocation2.toString(), new LongArrayTag((LongSet)entry2.getValue()));
+            }
         }
 
         compoundTag.put("References", compoundTag3);
         return compoundTag;
     }
 
-    private static Map<StructureFeature<?>, StructureStart<?>> unpackStructureStart(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag, long l) {
-        Map<StructureFeature<?>, StructureStart<?>> map = Maps.newHashMap();
+    private static Map<ConfiguredStructureFeature<?, ?>, StructureStart> unpackStructureStart(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag, long l) {
+        Map<ConfiguredStructureFeature<?, ?>, StructureStart> map = Maps.newHashMap();
+        Registry<ConfiguredStructureFeature<?, ?>> registry = structurePieceSerializationContext.registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
         CompoundTag compoundTag2 = compoundTag.getCompound("starts");
-        Iterator var6 = compoundTag2.getAllKeys().iterator();
+        Iterator var7 = compoundTag2.getAllKeys().iterator();
 
-        while(var6.hasNext()) {
-            String string = (String)var6.next();
-            String string2 = string.toLowerCase(Locale.ROOT);
-            StructureFeature<?> structureFeature = (StructureFeature)StructureFeature.STRUCTURES_REGISTRY.get(string2);
-            if (structureFeature == null) {
-                LOGGER.error((String)"Unknown structure start: {}", (Object)string2);
+        while(var7.hasNext()) {
+            String string = (String)var7.next();
+            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
+            ConfiguredStructureFeature<?, ?> configuredStructureFeature = (ConfiguredStructureFeature)registry.get(resourceLocation);
+            if (configuredStructureFeature == null) {
+                LOGGER.error((String)"Unknown structure start: {}", (Object)resourceLocation);
             } else {
-                StructureStart<?> structureStart = StructureFeature.loadStaticStart(structurePieceSerializationContext, compoundTag2.getCompound(string), l);
+                StructureStart structureStart = StructureFeature.loadStaticStart(structurePieceSerializationContext, compoundTag2.getCompound(string), l);
                 if (structureStart != null) {
-                    map.put(structureFeature, structureStart);
+                    map.put(configuredStructureFeature, structureStart);
                 }
             }
         }
@@ -511,27 +518,31 @@ public class ChunkSerializer {
         return map;
     }
 
-    private static Map<StructureFeature<?>, LongSet> unpackStructureReferences(ChunkPos chunkPos, CompoundTag compoundTag) {
-        Map<StructureFeature<?>, LongSet> map = Maps.newHashMap();
+    private static Map<ConfiguredStructureFeature<?, ?>, LongSet> unpackStructureReferences(RegistryAccess registryAccess, ChunkPos chunkPos, CompoundTag compoundTag) {
+        Map<ConfiguredStructureFeature<?, ?>, LongSet> map = Maps.newHashMap();
+        Registry<ConfiguredStructureFeature<?, ?>> registry = registryAccess.registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
         CompoundTag compoundTag2 = compoundTag.getCompound("References");
-        Iterator var4 = compoundTag2.getAllKeys().iterator();
+        Iterator var6 = compoundTag2.getAllKeys().iterator();
 
-        while(var4.hasNext()) {
-            String string = (String)var4.next();
-            String string2 = string.toLowerCase(Locale.ROOT);
-            StructureFeature<?> structureFeature = (StructureFeature)StructureFeature.STRUCTURES_REGISTRY.get(string2);
-            if (structureFeature == null) {
-                LOGGER.warn((String)"Found reference to unknown structure '{}' in chunk {}, discarding", (Object)string2, (Object)chunkPos);
+        while(var6.hasNext()) {
+            String string = (String)var6.next();
+            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
+            ConfiguredStructureFeature<?, ?> configuredStructureFeature = (ConfiguredStructureFeature)registry.get(resourceLocation);
+            if (configuredStructureFeature == null) {
+                LOGGER.warn((String)"Found reference to unknown structure '{}' in chunk {}, discarding", (Object)resourceLocation, (Object)chunkPos);
             } else {
-                map.put(structureFeature, new LongOpenHashSet(Arrays.stream(compoundTag2.getLongArray(string)).filter((l) -> {
-                    ChunkPos chunkPos2 = new ChunkPos(l);
-                    if (chunkPos2.getChessboardDistance(chunkPos) > 8) {
-                        LOGGER.warn("Found invalid structure reference [ {} @ {} ] for chunk {}.", string2, chunkPos2, chunkPos);
-                        return false;
-                    } else {
-                        return true;
-                    }
-                }).toArray()));
+                long[] ls = compoundTag2.getLongArray(string);
+                if (ls.length != 0) {
+                    map.put(configuredStructureFeature, new LongOpenHashSet(Arrays.stream(ls).filter((l) -> {
+                        ChunkPos chunkPos2 = new ChunkPos(l);
+                        if (chunkPos2.getChessboardDistance(chunkPos) > 8) {
+                            LOGGER.warn("Found invalid structure reference [ {} @ {} ] for chunk {}.", resourceLocation, chunkPos2, chunkPos);
+                            return false;
+                        } else {
+                            return true;
+                        }
+                    }).toArray()));
+                }
             }
         }
 

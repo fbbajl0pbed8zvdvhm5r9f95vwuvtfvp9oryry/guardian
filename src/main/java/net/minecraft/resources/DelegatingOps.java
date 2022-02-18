@@ -154,11 +154,11 @@ public abstract class DelegatingOps<T> implements DynamicOps<T> {
     }
 
     public ListBuilder<T> listBuilder() {
-        return this.delegate.listBuilder();
+        return new ListBuilder.Builder(this);
     }
 
     public RecordBuilder<T> mapBuilder() {
-        return this.delegate.mapBuilder();
+        return new RecordBuilder.MapBuilder(this);
     }
 }
 

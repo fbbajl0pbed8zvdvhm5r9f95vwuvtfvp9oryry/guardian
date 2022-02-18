@@ -5,15 +5,22 @@ import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.FeatureAccess;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureCheck;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -39,42 +46,65 @@ public class StructureFeatureManager {
         }
     }
 
-    public List<? extends StructureStart<?>> startsForFeature(SectionPos sectionPos, StructureFeature<?> structureFeature) {
-        LongSet longSet = this.level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_REFERENCES).getReferencesForFeature(structureFeature);
-        ImmutableList.Builder<StructureStart<?>> builder = ImmutableList.builder();
-        LongIterator var5 = longSet.iterator();
+    public List<StructureStart> startsForFeature(SectionPos sectionPos, Predicate<ConfiguredStructureFeature<?, ?>> predicate) {
+        Map<ConfiguredStructureFeature<?, ?>, LongSet> map = this.level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_REFERENCES).getAllReferences();
+        ImmutableList.Builder<StructureStart> builder = ImmutableList.builder();
+        Iterator var5 = map.entrySet().iterator();
 
         while(var5.hasNext()) {
-            long l = (Long)var5.next();
-            SectionPos sectionPos2 = SectionPos.of(new ChunkPos(l), this.level.getMinSection());
-            StructureStart<?> structureStart = this.getStartForFeature(sectionPos2, structureFeature, this.level.getChunk(sectionPos2.x(), sectionPos2.z(), ChunkStatus.STRUCTURE_STARTS));
-            if (structureStart != null && structureStart.isValid()) {
-                builder.add((Object)structureStart);
+            Map.Entry<ConfiguredStructureFeature<?, ?>, LongSet> entry = (Map.Entry)var5.next();
+            ConfiguredStructureFeature<?, ?> configuredStructureFeature = (ConfiguredStructureFeature)entry.getKey();
+            if (predicate.test(configuredStructureFeature)) {
+                LongSet var10002 = (LongSet)entry.getValue();
+                Objects.requireNonNull(builder);
+                this.fillStartsForFeature(configuredStructureFeature, var10002, builder::add);
             }
         }
 
         return builder.build();
     }
 
+    public List<StructureStart> startsForFeature(SectionPos sectionPos, ConfiguredStructureFeature<?, ?> configuredStructureFeature) {
+        LongSet longSet = this.level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_REFERENCES).getReferencesForFeature(configuredStructureFeature);
+        ImmutableList.Builder<StructureStart> builder = ImmutableList.builder();
+        Objects.requireNonNull(builder);
+        this.fillStartsForFeature(configuredStructureFeature, longSet, builder::add);
+        return builder.build();
+    }
+
+    public void fillStartsForFeature(ConfiguredStructureFeature<?, ?> configuredStructureFeature, LongSet longSet, Consumer<StructureStart> consumer) {
+        LongIterator var4 = longSet.iterator();
+
+        while(var4.hasNext()) {
+            long l = (Long)var4.next();
+            SectionPos sectionPos = SectionPos.of(new ChunkPos(l), this.level.getMinSection());
+            StructureStart structureStart = this.getStartForFeature(sectionPos, configuredStructureFeature, this.level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_STARTS));
+            if (structureStart != null && structureStart.isValid()) {
+                consumer.accept(structureStart);
+            }
+        }
+
+    }
+
     @Nullable
-    public StructureStart<?> getStartForFeature(SectionPos sectionPos, StructureFeature<?> structureFeature, FeatureAccess featureAccess) {
-        return featureAccess.getStartForFeature(structureFeature);
+    public StructureStart getStartForFeature(SectionPos sectionPos, ConfiguredStructureFeature<?, ?> configuredStructureFeature, FeatureAccess featureAccess) {
+        return featureAccess.getStartForFeature(configuredStructureFeature);
     }
 
-    public void setStartForFeature(SectionPos sectionPos, StructureFeature<?> structureFeature, StructureStart<?> structureStart, FeatureAccess featureAccess) {
-        featureAccess.setStartForFeature(structureFeature, structureStart);
+    public void setStartForFeature(SectionPos sectionPos, ConfiguredStructureFeature<?, ?> configuredStructureFeature, StructureStart structureStart, FeatureAccess featureAccess) {
+        featureAccess.setStartForFeature(configuredStructureFeature, structureStart);
     }
 
-    public void addReferenceForFeature(SectionPos sectionPos, StructureFeature<?> structureFeature, long l, FeatureAccess featureAccess) {
-        featureAccess.addReferenceForFeature(structureFeature, l);
+    public void addReferenceForFeature(SectionPos sectionPos, ConfiguredStructureFeature<?, ?> configuredStructureFeature, long l, FeatureAccess featureAccess) {
+        featureAccess.addReferenceForFeature(configuredStructureFeature, l);
     }
 
     public boolean shouldGenerateFeatures() {
         return this.worldGenSettings.generateFeatures();
     }
 
-    public StructureStart<?> getStructureAt(BlockPos blockPos, StructureFeature<?> structureFeature) {
-        Iterator var3 = this.startsForFeature(SectionPos.of(blockPos), structureFeature).iterator();
+    public StructureStart getStructureAt(BlockPos blockPos, ConfiguredStructureFeature<?, ?> configuredStructureFeature) {
+        Iterator var3 = this.startsForFeature(SectionPos.of(blockPos), configuredStructureFeature).iterator();
 
         StructureStart structureStart;
         do {
@@ -88,22 +118,39 @@ public class StructureFeatureManager {
         return structureStart;
     }
 
-    public StructureStart<?> getStructureWithPieceAt(BlockPos blockPos, StructureFeature<?> structureFeature) {
-        Iterator var3 = this.startsForFeature(SectionPos.of(blockPos), structureFeature).iterator();
+    public StructureStart getStructureWithPieceAt(BlockPos blockPos, ResourceKey<ConfiguredStructureFeature<?, ?>> resourceKey) {
+        ConfiguredStructureFeature<?, ?> configuredStructureFeature = (ConfiguredStructureFeature)this.registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY).get(resourceKey);
+        return configuredStructureFeature == null ? StructureStart.INVALID_START : this.getStructureWithPieceAt(blockPos, configuredStructureFeature);
+    }
 
-        while(var3.hasNext()) {
-            StructureStart<?> structureStart = (StructureStart)var3.next();
-            Iterator var5 = structureStart.getPieces().iterator();
+    public StructureStart getStructureWithPieceAt(BlockPos blockPos, ConfiguredStructureFeature<?, ?> configuredStructureFeature) {
+        Iterator var3 = this.startsForFeature(SectionPos.of(blockPos), configuredStructureFeature).iterator();
 
-            while(var5.hasNext()) {
-                StructurePiece structurePiece = (StructurePiece)var5.next();
-                if (structurePiece.getBoundingBox().isInside(blockPos)) {
-                    return structureStart;
-                }
+        StructureStart structureStart;
+        do {
+            if (!var3.hasNext()) {
+                return StructureStart.INVALID_START;
             }
-        }
 
-        return StructureStart.INVALID_START;
+            structureStart = (StructureStart)var3.next();
+        } while(!this.structureHasPieceAt(blockPos, structureStart));
+
+        return structureStart;
+    }
+
+    public boolean structureHasPieceAt(BlockPos blockPos, StructureStart structureStart) {
+        Iterator var3 = structureStart.getPieces().iterator();
+
+        StructurePiece structurePiece;
+        do {
+            if (!var3.hasNext()) {
+                return false;
+            }
+
+            structurePiece = (StructurePiece)var3.next();
+        } while(!structurePiece.getBoundingBox().isInside(blockPos));
+
+        return true;
     }
 
     public boolean hasAnyStructureAt(BlockPos blockPos) {
@@ -111,13 +158,22 @@ public class StructureFeatureManager {
         return this.level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_REFERENCES).hasAnyStructureReferences();
     }
 
-    public StructureCheckResult checkStructurePresence(ChunkPos chunkPos, StructureFeature<?> structureFeature, boolean bl) {
-        return this.structureCheck.checkStart(chunkPos, structureFeature, bl);
+    public Map<ConfiguredStructureFeature<?, ?>, LongSet> getAllStructuresAt(BlockPos blockPos) {
+        SectionPos sectionPos = SectionPos.of(blockPos);
+        return this.level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_REFERENCES).getAllReferences();
     }
 
-    public void addReference(StructureStart<?> structureStart) {
+    public StructureCheckResult checkStructurePresence(ChunkPos chunkPos, ConfiguredStructureFeature<?, ?> configuredStructureFeature, boolean bl) {
+        return this.structureCheck.checkStart(chunkPos, configuredStructureFeature, bl);
+    }
+
+    public void addReference(StructureStart structureStart) {
         structureStart.addReference();
         this.structureCheck.incrementReference(structureStart.getChunkPos(), structureStart.getFeature());
+    }
+
+    public RegistryAccess registryAccess() {
+        return this.level.registryAccess();
     }
 }
 

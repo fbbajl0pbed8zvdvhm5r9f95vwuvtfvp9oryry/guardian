@@ -69,6 +69,8 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.PositionSourceType;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.DensityFunctions;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicateType;
@@ -86,6 +88,7 @@ import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProviderType;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType;
@@ -204,10 +207,12 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final ResourceKey<Registry<ConfiguredFeature<?, ?>>> CONFIGURED_FEATURE_REGISTRY;
     public static final ResourceKey<Registry<PlacedFeature>> PLACED_FEATURE_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredStructureFeature<?, ?>>> CONFIGURED_STRUCTURE_FEATURE_REGISTRY;
+    public static final ResourceKey<Registry<StructureSet>> STRUCTURE_SET_REGISTRY;
     public static final ResourceKey<Registry<StructureProcessorList>> PROCESSOR_LIST_REGISTRY;
     public static final ResourceKey<Registry<StructureTemplatePool>> TEMPLATE_POOL_REGISTRY;
     public static final ResourceKey<Registry<Biome>> BIOME_REGISTRY;
     public static final ResourceKey<Registry<NormalNoise.NoiseParameters>> NOISE_REGISTRY;
+    public static final ResourceKey<Registry<DensityFunction>> DENSITY_FUNCTION_REGISTRY;
     public static final ResourceKey<Registry<WorldCarver<?>>> CARVER_REGISTRY;
     public static final Registry<WorldCarver<?>> CARVER;
     public static final ResourceKey<Registry<Feature<?>>> FEATURE_REGISTRY;
@@ -229,6 +234,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final ResourceKey<Registry<Codec<? extends ChunkGenerator>>> CHUNK_GENERATOR_REGISTRY;
     public static final ResourceKey<Registry<Codec<? extends SurfaceRules.ConditionSource>>> CONDITION_REGISTRY;
     public static final ResourceKey<Registry<Codec<? extends SurfaceRules.RuleSource>>> RULE_REGISTRY;
+    public static final ResourceKey<Registry<Codec<? extends DensityFunction>>> DENSITY_FUNCTION_TYPE_REGISTRY;
     public static final ResourceKey<Registry<StructureProcessorType<?>>> STRUCTURE_PROCESSOR_REGISTRY;
     public static final ResourceKey<Registry<StructurePoolElementType<?>>> STRUCTURE_POOL_ELEMENT_REGISTRY;
     public static final Registry<BlockStateProviderType<?>> BLOCKSTATE_PROVIDER_TYPES;
@@ -240,6 +246,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final Registry<Codec<? extends ChunkGenerator>> CHUNK_GENERATOR;
     public static final Registry<Codec<? extends SurfaceRules.ConditionSource>> CONDITION;
     public static final Registry<Codec<? extends SurfaceRules.RuleSource>> RULE;
+    public static final Registry<Codec<? extends DensityFunction>> DENSITY_FUNCTION_TYPES;
     public static final Registry<StructureProcessorType<?>> STRUCTURE_PROCESSOR;
     public static final Registry<StructurePoolElementType<?>> STRUCTURE_POOL_ELEMENT;
     private final ResourceKey<? extends Registry<T>> key;
@@ -663,10 +670,12 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         CONFIGURED_FEATURE_REGISTRY = createRegistryKey("worldgen/configured_feature");
         PLACED_FEATURE_REGISTRY = createRegistryKey("worldgen/placed_feature");
         CONFIGURED_STRUCTURE_FEATURE_REGISTRY = createRegistryKey("worldgen/configured_structure_feature");
+        STRUCTURE_SET_REGISTRY = createRegistryKey("worldgen/structure_set");
         PROCESSOR_LIST_REGISTRY = createRegistryKey("worldgen/processor_list");
         TEMPLATE_POOL_REGISTRY = createRegistryKey("worldgen/template_pool");
         BIOME_REGISTRY = createRegistryKey("worldgen/biome");
         NOISE_REGISTRY = createRegistryKey("worldgen/noise");
+        DENSITY_FUNCTION_REGISTRY = createRegistryKey("worldgen/density_function");
         CARVER_REGISTRY = createRegistryKey("worldgen/carver");
         CARVER = registerSimple(CARVER_REGISTRY, (registry) -> {
             return WorldCarver.CAVE;
@@ -700,6 +709,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         CHUNK_GENERATOR_REGISTRY = createRegistryKey("worldgen/chunk_generator");
         CONDITION_REGISTRY = createRegistryKey("worldgen/material_condition");
         RULE_REGISTRY = createRegistryKey("worldgen/material_rule");
+        DENSITY_FUNCTION_TYPE_REGISTRY = createRegistryKey("worldgen/density_function_type");
         STRUCTURE_PROCESSOR_REGISTRY = createRegistryKey("worldgen/structure_processor");
         STRUCTURE_POOL_ELEMENT_REGISTRY = createRegistryKey("worldgen/structure_pool_element");
         BLOCKSTATE_PROVIDER_TYPES = registerSimple(BLOCK_STATE_PROVIDER_TYPE_REGISTRY, (registry) -> {
@@ -725,6 +735,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         });
         CONDITION = registerSimple(CONDITION_REGISTRY, SurfaceRules.ConditionSource::bootstrap);
         RULE = registerSimple(RULE_REGISTRY, SurfaceRules.RuleSource::bootstrap);
+        DENSITY_FUNCTION_TYPES = registerSimple(DENSITY_FUNCTION_TYPE_REGISTRY, DensityFunctions::bootstrap);
         STRUCTURE_PROCESSOR = registerSimple(STRUCTURE_PROCESSOR_REGISTRY, (registry) -> {
             return StructureProcessorType.BLOCK_IGNORE;
         });

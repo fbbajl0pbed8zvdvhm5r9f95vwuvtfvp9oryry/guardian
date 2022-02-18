@@ -9,6 +9,7 @@ import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
@@ -30,6 +31,9 @@ public interface MultiLineLabel {
 
         public int renderLeftAlignedNoShadow(PoseStack poseStack, int i, int j, int k, int l) {
             return j;
+        }
+
+        public void renderBackgroundCentered(PoseStack poseStack, int i, int j, int k, int l, int m) {
         }
 
         public int getLineCount() {
@@ -101,6 +105,16 @@ public interface MultiLineLabel {
                 return m;
             }
 
+            public void renderBackgroundCentered(PoseStack poseStack, int i, int j, int k, int l, int m) {
+                int n = list.stream().mapToInt((textWithWidth) -> {
+                    return textWithWidth.width;
+                }).max().orElse(0);
+                if (n > 0) {
+                    GuiComponent.fill(poseStack, i - n / 2 - l, j - l, i + n / 2 + l, j + list.size() * k + l, m);
+                }
+
+            }
+
             public int getLineCount() {
                 return list.size();
             }
@@ -114,6 +128,8 @@ public interface MultiLineLabel {
     int renderLeftAligned(PoseStack var1, int var2, int var3, int var4, int var5);
 
     int renderLeftAlignedNoShadow(PoseStack var1, int var2, int var3, int var4, int var5);
+
+    void renderBackgroundCentered(PoseStack var1, int var2, int var3, int var4, int var5, int var6);
 
     int getLineCount();
 

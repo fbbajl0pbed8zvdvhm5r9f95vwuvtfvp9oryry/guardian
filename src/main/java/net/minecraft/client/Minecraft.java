@@ -1918,9 +1918,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 DataResult<WorldGenSettings> dataResult = WorldGenSettings.CODEC.encodeStart(dynamicOps, worldGenSettings).setLifecycle(Lifecycle.stable()).flatMap((jsonElement) -> {
                     return WorldGenSettings.CODEC.parse(dynamicOps2, jsonElement);
                 });
-                Logger var10002 = LOGGER;
-                Objects.requireNonNull(var10002);
-                WorldGenSettings worldGenSettings2 = (WorldGenSettings)dataResult.resultOrPartial(Util.prefix("Error reading worldgen settings after loading data packs: ", var10002::error)).orElse(worldGenSettings);
+                Logger var10003 = LOGGER;
+                Objects.requireNonNull(var10003);
+                WorldGenSettings worldGenSettings2 = (WorldGenSettings)dataResult.getOrThrow(false, Util.prefix("Error reading worldgen settings after loading data packs: ", var10003::error));
                 return Pair.of(new PrimaryLevelData(levelSettings, worldGenSettings2, dataResult.lifecycle()), writable.freeze());
             };
         }, false, Minecraft.ExperimentalDialogType.CREATE);

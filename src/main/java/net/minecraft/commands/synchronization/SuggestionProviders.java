@@ -22,9 +22,7 @@ public class SuggestionProviders {
     public static final SuggestionProvider<SharedSuggestionProvider> ASK_SERVER;
     public static final SuggestionProvider<CommandSourceStack> ALL_RECIPES;
     public static final SuggestionProvider<CommandSourceStack> AVAILABLE_SOUNDS;
-    public static final SuggestionProvider<CommandSourceStack> AVAILABLE_BIOMES;
     public static final SuggestionProvider<CommandSourceStack> AVAILABLE_FEATURES;
-    public static final SuggestionProvider<CommandSourceStack> AVAILABLE_STRUCTURES;
     public static final SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES;
 
     public static <S extends SharedSuggestionProvider> SuggestionProvider<S> register(ResourceLocation resourceLocation, SuggestionProvider<SharedSuggestionProvider> suggestionProvider) {
@@ -58,14 +56,8 @@ public class SuggestionProviders {
         AVAILABLE_SOUNDS = register(new ResourceLocation("available_sounds"), (commandContext, suggestionsBuilder) -> {
             return SharedSuggestionProvider.suggestResource((Iterable)((SharedSuggestionProvider)commandContext.getSource()).getAvailableSoundEvents(), suggestionsBuilder);
         });
-        AVAILABLE_BIOMES = register(new ResourceLocation("available_biomes"), (commandContext, suggestionsBuilder) -> {
-            return SharedSuggestionProvider.suggestResource((Iterable)((SharedSuggestionProvider)commandContext.getSource()).registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).keySet(), suggestionsBuilder);
-        });
         AVAILABLE_FEATURES = register(new ResourceLocation("available_features"), (commandContext, suggestionsBuilder) -> {
             return SharedSuggestionProvider.suggestResource((Iterable)((SharedSuggestionProvider)commandContext.getSource()).registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY).keySet(), suggestionsBuilder);
-        });
-        AVAILABLE_STRUCTURES = register(new ResourceLocation("available_structures"), (commandContext, suggestionsBuilder) -> {
-            return SharedSuggestionProvider.suggestResource((Iterable)((SharedSuggestionProvider)commandContext.getSource()).registryAccess().registryOrThrow(Registry.STRUCTURE_FEATURE_REGISTRY).keySet(), suggestionsBuilder);
         });
         SUMMONABLE_ENTITIES = register(new ResourceLocation("summonable_entities"), (commandContext, suggestionsBuilder) -> {
             return SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.stream().filter(EntityType::canSummon), suggestionsBuilder, EntityType::getKey, (entityType) -> {

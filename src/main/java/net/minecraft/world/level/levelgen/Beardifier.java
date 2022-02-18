@@ -11,14 +11,13 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.feature.NoiseEffect;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
-public class Beardifier implements DensityFunction.SimpleFunction {
+public class Beardifier implements DensityFunctions.BeardifierOrMarker {
     public static final int BEARD_KERNEL_RADIUS = 12;
     private static final int BEARD_KERNEL_SIZE = 24;
     private static final float[] BEARD_KERNEL = (float[])Util.make(new float[13824], (fs) -> {
@@ -42,48 +41,44 @@ public class Beardifier implements DensityFunction.SimpleFunction {
         int j = chunkPos.getMinBlockZ();
         this.junctions = new ObjectArrayList(32);
         this.rigids = new ObjectArrayList(10);
-        Iterator var6 = StructureFeature.NOISE_AFFECTING_FEATURES.iterator();
+        structureFeatureManager.startsForFeature(SectionPos.bottomOf(chunkAccess), (configuredStructureFeature) -> {
+            return configuredStructureFeature.adaptNoise;
+        }).forEach((structureStart) -> {
+            Iterator var5 = structureStart.getPieces().iterator();
 
-        while(var6.hasNext()) {
-            StructureFeature<?> structureFeature = (StructureFeature)var6.next();
-            structureFeatureManager.startsForFeature(SectionPos.bottomOf(chunkAccess), structureFeature).forEach((structureStart) -> {
-                Iterator var5 = structureStart.getPieces().iterator();
-
+            while(true) {
                 while(true) {
-                    while(true) {
-                        StructurePiece structurePiece;
-                        do {
-                            if (!var5.hasNext()) {
-                                return;
-                            }
-
-                            structurePiece = (StructurePiece)var5.next();
-                        } while(!structurePiece.isCloseToChunk(chunkPos, 12));
-
-                        if (structurePiece instanceof PoolElementStructurePiece poolElementStructurePiece) {
-                            StructureTemplatePool.Projection projection = poolElementStructurePiece.getElement().getProjection();
-                            if (projection == StructureTemplatePool.Projection.RIGID) {
-                                this.rigids.add(poolElementStructurePiece);
-                            }
-
-                            Iterator var9 = poolElementStructurePiece.getJunctions().iterator();
-
-                            while(var9.hasNext()) {
-                                JigsawJunction jigsawJunction = (JigsawJunction)var9.next();
-                                int k = jigsawJunction.getSourceX();
-                                int l = jigsawJunction.getSourceZ();
-                                if (k > i - 12 && l > j - 12 && k < i + 15 + 12 && l < j + 15 + 12) {
-                                    this.junctions.add(jigsawJunction);
-                                }
-                            }
-                        } else {
-                            this.rigids.add(structurePiece);
+                    StructurePiece structurePiece;
+                    do {
+                        if (!var5.hasNext()) {
+                            return;
                         }
+
+                        structurePiece = (StructurePiece)var5.next();
+                    } while(!structurePiece.isCloseToChunk(chunkPos, 12));
+
+                    if (structurePiece instanceof PoolElementStructurePiece poolElementStructurePiece) {
+                        StructureTemplatePool.Projection projection = poolElementStructurePiece.getElement().getProjection();
+                        if (projection == StructureTemplatePool.Projection.RIGID) {
+                            this.rigids.add(poolElementStructurePiece);
+                        }
+
+                        Iterator var9 = poolElementStructurePiece.getJunctions().iterator();
+
+                        while(var9.hasNext()) {
+                            JigsawJunction jigsawJunction = (JigsawJunction)var9.next();
+                            int k = jigsawJunction.getSourceX();
+                            int l = jigsawJunction.getSourceZ();
+                            if (k > i - 12 && l > j - 12 && k < i + 15 + 12 && l < j + 15 + 12) {
+                                this.junctions.add(jigsawJunction);
+                            }
+                        }
+                    } else {
+                        this.rigids.add(structurePiece);
                     }
                 }
-            });
-        }
-
+            }
+        });
         this.pieceIterator = this.rigids.iterator();
         this.junctionIterator = this.junctions.iterator();
     }

@@ -19,14 +19,11 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.ToFloatFunction;
 import net.minecraft.util.VisibleForDebug;
 
-public final class TerrainShaper {
+public record TerrainShaper(CubicSpline<Point> offsetSampler, CubicSpline<Point> factorSampler, CubicSpline<Point> jaggednessSampler) {
     private static final Codec<CubicSpline<Point>> SPLINE_CODEC;
     public static final Codec<TerrainShaper> CODEC;
     private static final float GLOBAL_OFFSET = -0.50375F;
     private static final ToFloatFunction<Float> NO_TRANSFORM;
-    private final CubicSpline<Point> offsetSampler;
-    private final CubicSpline<Point> factorSampler;
-    private final CubicSpline<Point> jaggednessSampler;
 
     public TerrainShaper(CubicSpline<Point> cubicSpline, CubicSpline<Point> cubicSpline2, CubicSpline<Point> cubicSpline3) {
         this.offsetSampler = cubicSpline;

@@ -133,6 +133,7 @@ public class Options {
     public boolean toggleCrouch;
     public boolean toggleSprint;
     public boolean skipMultiplayerWarning;
+    public boolean skipRealms32bitWarning;
     public boolean hideMatchedNames;
     public boolean showAutosaveIndicator;
     public final KeyMapping keyUp;
@@ -381,6 +382,7 @@ public class Options {
         this.rawMouseInput = fieldAccess.process("rawMouseInput", this.rawMouseInput);
         this.glDebugVerbosity = fieldAccess.process("glDebugVerbosity", this.glDebugVerbosity);
         this.skipMultiplayerWarning = fieldAccess.process("skipMultiplayerWarning", this.skipMultiplayerWarning);
+        this.skipRealms32bitWarning = fieldAccess.process("skipRealms32bitWarning", this.skipRealms32bitWarning);
         this.hideMatchedNames = fieldAccess.process("hideMatchedNames", this.hideMatchedNames);
         this.joinedFirstServer = fieldAccess.process("joinedFirstServer", this.joinedFirstServer);
         this.hideBundleTutorial = fieldAccess.process("hideBundleTutorial", this.hideBundleTutorial);
