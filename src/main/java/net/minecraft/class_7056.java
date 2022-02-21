@@ -3,24 +3,24 @@ package net.minecraft;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Function;
-import net.minecraft.world.gen.noise.NoiseType;
+import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 public record class_7056(
-    NoiseType barrierNoise,
-    NoiseType fluidLevelFloodednessNoise,
-    NoiseType fluidLevelSpreadNoise,
-    NoiseType lavaNoise,
-    NoiseType temperature,
-    NoiseType vegetation,
-    NoiseType continents,
-    NoiseType erosion,
-    NoiseType depth,
-    NoiseType ridges,
-    NoiseType initialDensityWithoutJaggedness,
-    NoiseType finalDensity,
-    NoiseType veinToggle,
-    NoiseType veinRidged,
-    NoiseType veinGap
+    DensityFunction barrierNoise,
+    DensityFunction fluidLevelFloodednessNoise,
+    DensityFunction fluidLevelSpreadNoise,
+    DensityFunction lavaNoise,
+    DensityFunction temperature,
+    DensityFunction vegetation,
+    DensityFunction continents,
+    DensityFunction erosion,
+    DensityFunction depth,
+    DensityFunction ridges,
+    DensityFunction initialDensityWithoutJaggedness,
+    DensityFunction finalDensity,
+    DensityFunction veinToggle,
+    DensityFunction veinRidged,
+    DensityFunction veinGap
 ) {
     public static final Codec<class_7056> field_37137 = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -43,27 +43,27 @@ public record class_7056(
             .apply(instance, class_7056::new)
     );
 
-    private static RecordCodecBuilder<class_7056, NoiseType> method_41125(String string, Function<class_7056, NoiseType> function) {
-        return NoiseType.field_37059.fieldOf(string).forGetter(function);
+    private static RecordCodecBuilder<class_7056, DensityFunction> method_41125(String string, Function<class_7056, DensityFunction> function) {
+        return DensityFunction.field_37059.fieldOf(string).forGetter(function);
     }
 
-    public class_7056 method_41124(class_6910$class_6915 function) {
+    public class_7056 method_41124(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
         return new class_7056(
-            this.barrierNoise.method_40469(function),
-            this.fluidLevelFloodednessNoise.method_40469(function),
-            this.fluidLevelSpreadNoise.method_40469(function),
-            this.lavaNoise.method_40469(function),
-            this.temperature.method_40469(function),
-            this.vegetation.method_40469(function),
-            this.continents.method_40469(function),
-            this.erosion.method_40469(function),
-            this.depth.method_40469(function),
-            this.ridges.method_40469(function),
-            this.initialDensityWithoutJaggedness.method_40469(function),
-            this.finalDensity.method_40469(function),
-            this.veinToggle.method_40469(function),
-            this.veinRidged.method_40469(function),
-            this.veinGap.method_40469(function)
+            this.barrierNoise.method_40469(densityFunctionVisitor),
+            this.fluidLevelFloodednessNoise.method_40469(densityFunctionVisitor),
+            this.fluidLevelSpreadNoise.method_40469(densityFunctionVisitor),
+            this.lavaNoise.method_40469(densityFunctionVisitor),
+            this.temperature.method_40469(densityFunctionVisitor),
+            this.vegetation.method_40469(densityFunctionVisitor),
+            this.continents.method_40469(densityFunctionVisitor),
+            this.erosion.method_40469(densityFunctionVisitor),
+            this.depth.method_40469(densityFunctionVisitor),
+            this.ridges.method_40469(densityFunctionVisitor),
+            this.initialDensityWithoutJaggedness.method_40469(densityFunctionVisitor),
+            this.finalDensity.method_40469(densityFunctionVisitor),
+            this.veinToggle.method_40469(densityFunctionVisitor),
+            this.veinRidged.method_40469(densityFunctionVisitor),
+            this.veinGap.method_40469(densityFunctionVisitor)
         );
     }
 }

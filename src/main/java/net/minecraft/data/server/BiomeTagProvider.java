@@ -8,8 +8,8 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 
 public class BiomeTagProvider extends AbstractTagProvider<Biome> {
-    public BiomeTagProvider(DataGenerator root) {
-        super(root, BuiltinRegistries.BIOME);
+    public BiomeTagProvider(DataGenerator dataGenerator) {
+        super(dataGenerator, BuiltinRegistries.BIOME);
     }
 
     @Override
@@ -151,7 +151,6 @@ public class BiomeTagProvider extends AbstractTagProvider<Biome> {
         this.getOrCreateTagBuilder(BiomeTags.VILLAGE_TAIGA_HAS_STRUCTURE).add(new RegistryKey[]{BiomeKeys.TAIGA});
         this.getOrCreateTagBuilder(BiomeTags.WOODLAND_MANSION_HAS_STRUCTURE).add(new RegistryKey[]{BiomeKeys.DARK_FOREST});
         this.getOrCreateTagBuilder(BiomeTags.STRONGHOLD_HAS_STRUCTURE)
-            .add(new RegistryKey[]{BiomeKeys.THE_VOID})
             .add(new RegistryKey[]{BiomeKeys.PLAINS})
             .add(new RegistryKey[]{BiomeKeys.SUNFLOWER_PLAINS})
             .add(new RegistryKey[]{BiomeKeys.SNOWY_PLAINS})

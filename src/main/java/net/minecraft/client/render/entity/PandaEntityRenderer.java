@@ -72,7 +72,7 @@ public class PandaEntityRenderer extends MobEntityRenderer<PandaEntity, PandaEnt
             }
         }
 
-        float bb = pandaEntity.getScaredAnimationProgress(h);
+        float bb = pandaEntity.getSittingAnimationProgress(h);
         if (bb > 0.0F) {
             matrixStack.translate(0.0, 0.8F * bb, 0.0);
             matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(MathHelper.lerp(bb, pandaEntity.getPitch(), pandaEntity.getPitch() + 90.0F)));

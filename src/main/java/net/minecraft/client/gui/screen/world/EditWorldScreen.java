@@ -18,7 +18,6 @@ import java.nio.file.Path;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_6904;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.BackupPromptScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -27,6 +26,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.server.SaveLoader;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -125,9 +125,9 @@ public class EditWorldScreen extends Screen {
                 new TranslatableText("selectWorld.edit.export_worldgen_settings"),
                 button -> {
                     DataResult<String> dataResult2;
-                    try (class_6904 record = this.client.method_40186(this.storageSession, false)) {
-                        DynamicOps<JsonElement> dynamicOps = RegistryOps.of(JsonOps.INSTANCE, record.registryAccess());
-                        DataResult<JsonElement> dataResult = GeneratorOptions.CODEC.encodeStart(dynamicOps, record.worldData().getGeneratorOptions());
+                    try (SaveLoader saveLoader = this.client.createSaveLoader(this.storageSession, false)) {
+                        DynamicOps<JsonElement> dynamicOps = RegistryOps.of(JsonOps.INSTANCE, saveLoader.dynamicRegistryManager());
+                        DataResult<JsonElement> dataResult = GeneratorOptions.CODEC.encodeStart(dynamicOps, saveLoader.saveProperties().getGeneratorOptions());
                         dataResult2 = dataResult.flatMap(json -> {
                             Path path = this.storageSession.getDirectory(WorldSavePath.ROOT).resolve("worldgen_settings_export.json");
 

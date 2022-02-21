@@ -20,8 +20,8 @@ public class ServerPropertiesLoader {
         this.propertiesHandler.saveProperties(this.path);
     }
 
-    public ServerPropertiesLoader apply(UnaryOperator<ServerPropertiesHandler> unaryOperator) {
-        (this.propertiesHandler = unaryOperator.apply(this.propertiesHandler)).saveProperties(this.path);
+    public ServerPropertiesLoader apply(UnaryOperator<ServerPropertiesHandler> applier) {
+        (this.propertiesHandler = applier.apply(this.propertiesHandler)).saveProperties(this.path);
         return this;
     }
 }

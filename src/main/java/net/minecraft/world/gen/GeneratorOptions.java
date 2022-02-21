@@ -14,8 +14,8 @@ import java.util.OptionalLong;
 import java.util.Random;
 import java.util.Map.Entry;
 import java.util.function.Function;
-import net.minecraft.class_7059;
 import net.minecraft.server.dedicated.ServerPropertiesHandler;
+import net.minecraft.structure.StructureSet;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
 import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.registry.MutableRegistry;
@@ -135,7 +135,7 @@ public class GeneratorOptions {
         DynamicRegistryManager registryManager, long seed, RegistryKey<ChunkGeneratorSettings> settings, boolean bl
     ) {
         Registry<Biome> registry = registryManager.get(Registry.BIOME_KEY);
-        Registry<class_7059> registry2 = registryManager.get(Registry.STRUCTURE_SET_WORLDGEN);
+        Registry<StructureSet> registry2 = registryManager.get(Registry.STRUCTURE_SET_KEY);
         Registry<ChunkGeneratorSettings> registry3 = registryManager.get(Registry.CHUNK_GENERATOR_SETTINGS_KEY);
         Registry<DoublePerlinNoiseSampler.NoiseParameters> registry4 = registryManager.get(Registry.NOISE_WORLDGEN);
         return new NoiseChunkGenerator(
@@ -230,18 +230,18 @@ public class GeneratorOptions {
         return new GeneratorOptions(this.seed, this.generateStructures, !this.bonusChest, this.options);
     }
 
-    public static GeneratorOptions fromProperties(DynamicRegistryManager registryManager, ServerPropertiesHandler.class_7044 record) {
-        long l = parseSeed(record.levelSeed()).orElse(new Random().nextLong());
+    public static GeneratorOptions fromProperties(DynamicRegistryManager registryManager, ServerPropertiesHandler.WorldGenProperties worldGenProperties) {
+        long l = parseSeed(worldGenProperties.levelSeed()).orElse(new Random().nextLong());
         Registry<DimensionType> registry = registryManager.get(Registry.DIMENSION_TYPE_KEY);
         Registry<Biome> registry2 = registryManager.get(Registry.BIOME_KEY);
-        Registry<class_7059> registry3 = registryManager.get(Registry.STRUCTURE_SET_WORLDGEN);
+        Registry<StructureSet> registry3 = registryManager.get(Registry.STRUCTURE_SET_KEY);
         Registry<DimensionOptions> registry4 = DimensionType.createDefaultDimensionOptions(registryManager, l);
-        switch (record.levelType()) {
+        switch (worldGenProperties.levelType()) {
             case "flat":
-                Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, record.generatorSettings());
+                Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, worldGenProperties.generatorSettings());
                 return new GeneratorOptions(
                     l,
-                    record.generateStructures(),
+                    worldGenProperties.generateStructures(),
                     false,
                     getRegistryWithReplacedOverworldGenerator(
                         registry,
@@ -251,35 +251,35 @@ public class GeneratorOptions {
                             FlatChunkGeneratorConfig.CODEC
                                 .parse(dynamic)
                                 .resultOrPartial(LOGGER::error)
-                                .orElseGet(() -> FlatChunkGeneratorConfig.getDefaultConfig(registry2))
+                                .orElseGet(() -> FlatChunkGeneratorConfig.getDefaultConfig(registry2, registry3))
                         )
                     )
                 );
             case "debug_all_block_states":
                 return new GeneratorOptions(
                     l,
-                    record.generateStructures(),
+                    worldGenProperties.generateStructures(),
                     false,
                     getRegistryWithReplacedOverworldGenerator(registry, registry4, new DebugChunkGenerator(registry3, registry2))
                 );
             case "amplified":
                 return new GeneratorOptions(
                     l,
-                    record.generateStructures(),
+                    worldGenProperties.generateStructures(),
                     false,
                     getRegistryWithReplacedOverworldGenerator(registry, registry4, createGenerator(registryManager, l, ChunkGeneratorSettings.AMPLIFIED))
                 );
             case "largebiomes":
                 return new GeneratorOptions(
                     l,
-                    record.generateStructures(),
+                    worldGenProperties.generateStructures(),
                     false,
                     getRegistryWithReplacedOverworldGenerator(registry, registry4, createGenerator(registryManager, l, ChunkGeneratorSettings.LARGE_BIOMES))
                 );
             default:
                 return new GeneratorOptions(
                     l,
-                    record.generateStructures(),
+                    worldGenProperties.generateStructures(),
                     false,
                     getRegistryWithReplacedOverworldGenerator(registry, registry4, createOverworldGenerator(registryManager, l))
                 );

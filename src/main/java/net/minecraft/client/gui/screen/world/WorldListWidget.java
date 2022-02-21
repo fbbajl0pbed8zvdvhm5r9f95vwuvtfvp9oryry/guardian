@@ -21,7 +21,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_6904;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.BackupPromptScreen;
@@ -40,6 +39,7 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.server.SaveLoader;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.MutableText;
@@ -425,15 +425,15 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
 
             try (
                 LevelStorage.Session session = this.client.getLevelStorage().createSession(this.level.getName());
-                class_6904 record = this.client.method_40186(session, false);
+                SaveLoader saveLoader = this.client.createSaveLoader(session, false);
             ) {
-                GeneratorOptions generatorOptions = record.worldData().getGeneratorOptions();
+                GeneratorOptions generatorOptions = saveLoader.saveProperties().getGeneratorOptions();
                 Path path = CreateWorldScreen.copyDataPack(session.getDirectory(WorldSavePath.DATAPACKS), this.client);
                 if (generatorOptions.isLegacyCustomizedType()) {
                     this.client
                         .setScreen(
                             new ConfirmScreen(
-                                bl -> this.client.setScreen(bl ? CreateWorldScreen.create(this.screen, record, path) : this.screen),
+                                bl -> this.client.setScreen(bl ? CreateWorldScreen.create(this.screen, saveLoader, path) : this.screen),
                                 new TranslatableText("selectWorld.recreate.customized.title"),
                                 new TranslatableText("selectWorld.recreate.customized.text"),
                                 ScreenTexts.PROCEED,
@@ -441,7 +441,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                             )
                         );
                 } else {
-                    this.client.setScreen(CreateWorldScreen.create(this.screen, record, path));
+                    this.client.setScreen(CreateWorldScreen.create(this.screen, saveLoader, path));
                 }
             } catch (Exception exception) {
                 WorldListWidget.LOGGER.error("Unable to recreate world", exception);

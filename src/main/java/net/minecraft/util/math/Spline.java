@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import net.minecraft.class_6492$class_7073;
 import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.function.ToFloatFunction;
@@ -21,9 +22,11 @@ public interface Spline<C> extends ToFloatFunction<C> {
     @Debug
     String getDebugString();
 
-    float method_40435();
+    float min();
 
-    float method_40436();
+    float max();
+
+    Spline<C> method_41187(class_6492$class_7073<C> var1);
 
     static <C> Codec<Spline<C>> createCodec(Codec<ToFloatFunction<C>> locationFunctionCodec) {
         MutableObject<Codec<Spline<C>>> mutableObject = new MutableObject<>();
@@ -144,13 +147,18 @@ public interface Spline<C> extends ToFloatFunction<C> {
         }
 
         @Override
-        public float method_40435() {
+        public float min() {
             return this.value;
         }
 
         @Override
-        public float method_40436() {
+        public float max() {
             return this.value;
+        }
+
+        @Override
+        public Spline<C> method_41187(class_6492$class_7073<C> lvt1) {
+            return this;
         }
     }
 
@@ -218,13 +226,20 @@ public interface Spline<C> extends ToFloatFunction<C> {
         }
 
         @Override
-        public float method_40435() {
-            return (float)this.values().stream().mapToDouble(Spline::method_40435).min().orElseThrow();
+        public float min() {
+            return (float)this.values().stream().mapToDouble(Spline::min).min().orElseThrow();
         }
 
         @Override
-        public float method_40436() {
-            return (float)this.values().stream().mapToDouble(Spline::method_40436).max().orElseThrow();
+        public float max() {
+            return (float)this.values().stream().mapToDouble(Spline::max).max().orElseThrow();
+        }
+
+        @Override
+        public Spline<C> method_41187(class_6492$class_7073<C> lvt1) {
+            return new Spline.Implementation<>(
+                lvt1.visit(this.locationFunction), this.locations, this.values().stream().map(spline -> spline.method_41187(lvt1)).toList(), this.derivatives
+            );
         }
     }
 }

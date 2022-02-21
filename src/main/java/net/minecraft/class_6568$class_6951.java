@@ -2,15 +2,16 @@ package net.minecraft;
 
 import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.gen.chunk.ChunkNoiseSampler;
-import net.minecraft.world.gen.noise.NoiseType;
+import net.minecraft.world.gen.densityfunction.DensityFunction;
+import net.minecraft.world.gen.densityfunction.DensityFunctionTypes;
 
-class class_6568$class_6951 implements class_6916.class_7052, ChunkNoiseSampler.ParentedNoiseType {
-    private final NoiseType field_36612;
+class class_6568$class_6951 implements DensityFunctionTypes.Wrapper, ChunkNoiseSampler.ParentedNoiseType {
+    private final DensityFunction field_36612;
     final double[][] field_36613;
 
-    class_6568$class_6951(ChunkNoiseSampler var1, NoiseType noiseType, boolean bl) {
+    class_6568$class_6951(ChunkNoiseSampler var1, DensityFunction densityFunction, boolean bl) {
         this.field_36611 = var1;
-        this.field_36612 = noiseType;
+        this.field_36612 = densityFunction;
         this.field_36613 = new double[var1.field_36589 + 1][var1.field_36589 + 1];
         if (bl) {
             for (int i = 0; i <= var1.field_36589; i++) {
@@ -20,14 +21,14 @@ class class_6568$class_6951 implements class_6916.class_7052, ChunkNoiseSampler.
                 for (int l = 0; l <= var1.field_36589; l++) {
                     int m = var1.biomeZ + l;
                     int n = BiomeCoords.toBlock(m);
-                    this.field_36613[i][l] = noiseType.sample(new NoiseType.UnblendedNoisePos(k, 0, n));
+                    this.field_36613[i][l] = densityFunction.sample(new DensityFunction.UnblendedNoisePos(k, 0, n));
                 }
             }
         }
     }
 
     @Override
-    public double sample(NoiseType.NoisePos pos) {
+    public double sample(DensityFunction.NoisePos pos) {
         int i = BiomeCoords.fromBlock(pos.blockX());
         int j = BiomeCoords.fromBlock(pos.blockZ());
         int k = i - this.field_36611.biomeX;
@@ -42,13 +43,13 @@ class class_6568$class_6951 implements class_6916.class_7052, ChunkNoiseSampler.
     }
 
     @Override
-    public NoiseType wrapped() {
+    public DensityFunction wrapped() {
         return this.field_36612;
     }
 
     @Override
-    public class_6916.class_6927.class_6928 type() {
-        return class_6916.class_6927.class_6928.FLAT_CACHE;
+    public DensityFunctionTypes.class_6927.Type type() {
+        return DensityFunctionTypes.class_6927.Type.FLAT_CACHE;
     }
 }
 

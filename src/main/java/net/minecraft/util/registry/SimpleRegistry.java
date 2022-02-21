@@ -303,9 +303,15 @@ public class SimpleRegistry<T> extends MutableRegistry<T> {
     @Override
     public Registry<T> freeze() {
         this.frozen = true;
-        List<Identifier> list = this.idToEntry.entrySet().stream().filter(entry -> !entry.getValue().hasKeyAndValue()).map(Entry::getKey).sorted().toList();
+        List<Identifier> list = this.keyToEntry
+            .entrySet()
+            .stream()
+            .filter(entry -> !entry.getValue().hasKeyAndValue())
+            .map(entry -> entry.getKey().getValue())
+            .sorted()
+            .toList();
         if (!list.isEmpty()) {
-            throw new IllegalStateException("Unbound values in registry: " + list);
+            throw new IllegalStateException("Unbound values in registry " + this.getKey() + ": " + list);
         }
 
         if (this.unfrozenValueToEntry != null) {

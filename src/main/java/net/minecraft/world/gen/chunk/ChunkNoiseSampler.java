@@ -17,9 +17,6 @@ import net.minecraft.class_6568$class_6949;
 import net.minecraft.class_6568$class_6950;
 import net.minecraft.class_6568$class_6951;
 import net.minecraft.class_6910$class_6911;
-import net.minecraft.class_6910$class_6915;
-import net.minecraft.class_6916;
-import net.minecraft.class_6954;
 import net.minecraft.class_6955;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.ChunkPos;
@@ -29,10 +26,12 @@ import net.minecraft.world.biome.source.BiomeCoords;
 import net.minecraft.world.biome.source.util.MultiNoiseUtil;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.ChainedBlockSource;
+import net.minecraft.world.gen.densityfunction.DensityFunction;
+import net.minecraft.world.gen.densityfunction.DensityFunctionTypes;
+import net.minecraft.world.gen.densityfunction.DensityFunctions;
 import net.minecraft.world.gen.noise.NoiseRouter;
-import net.minecraft.world.gen.noise.NoiseType;
 
-public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.NoisePos {
+public class ChunkNoiseSampler implements class_6910$class_6911, DensityFunction.NoisePos {
     private final GenerationShapeConfig generationShapeConfig;
     final int horizontalSize;
     final int height;
@@ -43,15 +42,15 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
     final int biomeZ;
     final List<ChunkNoiseSampler.NoiseInterpolator> interpolators;
     final List<class_6568$class_6949> field_36581;
-    private final Map<NoiseType, NoiseType> field_36582 = new HashMap<>();
+    private final Map<DensityFunction, DensityFunction> field_36582 = new HashMap<>();
     private final Long2IntMap field_36273 = new Long2IntOpenHashMap();
     private final AquiferSampler aquiferSampler;
-    private final NoiseType field_36583;
+    private final DensityFunction field_36583;
     private final ChunkNoiseSampler.BlockStateSampler blockStateSampler;
     private final Blender blender;
     private final class_6568$class_6951 field_36585;
     private final class_6568$class_6951 field_36586;
-    private final class_6916.class_7050 field_37113;
+    private final DensityFunctionTypes.class_7050 field_37113;
     private long field_36587 = ChunkPos.MARKER;
     private Blender.class_6956 field_36588 = new Blender.class_6956(1.0, 0.0);
     final int field_36589;
@@ -70,7 +69,7 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
     int field_36579;
     private final class_6910$class_6911 field_36580 = new class_6910$class_6911() {
         @Override
-        public NoiseType.NoisePos method_40477(int i) {
+        public DensityFunction.NoisePos method_40477(int i) {
             ChunkNoiseSampler.this.field_36572 = (i + ChunkNoiseSampler.this.minimumY) * ChunkNoiseSampler.this.verticalBlockSize;
             ChunkNoiseSampler.this.field_36577++;
             ChunkNoiseSampler.this.field_36575 = 0;
@@ -79,13 +78,13 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
         }
 
         @Override
-        public void method_40478(double[] ds, NoiseType noiseType) {
+        public void method_40478(double[] ds, DensityFunction densityFunction) {
             for (int i = 0; i < ChunkNoiseSampler.this.height + 1; i++) {
                 ChunkNoiseSampler.this.field_36572 = (i + ChunkNoiseSampler.this.minimumY) * ChunkNoiseSampler.this.verticalBlockSize;
                 ChunkNoiseSampler.this.field_36577++;
                 ChunkNoiseSampler.this.field_36575 = 0;
                 ChunkNoiseSampler.this.field_36579 = i;
-                ds[i] = noiseType.sample(ChunkNoiseSampler.this);
+                ds[i] = densityFunction.sample(ChunkNoiseSampler.this);
             }
         }
     };
@@ -93,7 +92,7 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
     public static ChunkNoiseSampler create(
         Chunk chunk,
         NoiseRouter noiseRouter,
-        Supplier<class_6916.class_7050> noiseTypeSupplier,
+        Supplier<DensityFunctionTypes.class_7050> noiseTypeSupplier,
         ChunkGeneratorSettings chunkGeneratorSettings,
         AquiferSampler.FluidLevelSampler fluidLevelSampler,
         Blender blender
@@ -128,7 +127,16 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
         AquiferSampler.FluidLevelSampler fluidLevelSampler
     ) {
         return new ChunkNoiseSampler(
-            1, height, minimumY, noiseRouter, x, z, class_6916.class_7049.INSTANCE, chunkGeneratorSettings, fluidLevelSampler, Blender.getNoBlending()
+            1,
+            height,
+            minimumY,
+            noiseRouter,
+            x,
+            z,
+            DensityFunctionTypes.Beardifier.INSTANCE,
+            chunkGeneratorSettings,
+            fluidLevelSampler,
+            Blender.getNoBlending()
         );
     }
 
@@ -139,7 +147,7 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
         NoiseRouter noiseRouter,
         int x,
         int z,
-        class_6916.class_7050 noiseType,
+        DensityFunctionTypes.class_7050 noiseType,
         ChunkGeneratorSettings chunkGeneratorSettings,
         AquiferSampler.FluidLevelSampler fluidLevelSampler,
         Blender blender
@@ -195,9 +203,11 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
         }
 
         Builder<ChunkNoiseSampler.BlockStateSampler> builder = ImmutableList.builder();
-        NoiseType noiseType2 = class_6916.method_40510(class_6916.method_40486(noiseRouter.finalDensity(), class_6916.class_7049.INSTANCE))
+        DensityFunction densityFunction = DensityFunctionTypes.cacheAllInCell(
+                DensityFunctionTypes.method_40486(noiseRouter.finalDensity(), DensityFunctionTypes.Beardifier.INSTANCE)
+            )
             .method_40469(this::method_40529);
-        builder.add(noisePos -> this.aquiferSampler.apply(noisePos, noiseType2.sample(noisePos)));
+        builder.add(noisePos -> this.aquiferSampler.apply(noisePos, densityFunction.sample(noisePos)));
         if (chunkGeneratorSettings.oreVeins()) {
             builder.add(
                 class_6955.method_40548(
@@ -252,7 +262,7 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
     private int method_39899(long l) {
         int i = ChunkPos.getPackedX(l);
         int j = ChunkPos.getPackedZ(l);
-        return (int)class_6954.method_40543(this.generationShapeConfig, this.field_36583, BiomeCoords.toBlock(i), BiomeCoords.toBlock(j));
+        return (int)DensityFunctions.method_40543(this.generationShapeConfig, this.field_36583, BiomeCoords.toBlock(i), BiomeCoords.toBlock(j));
     }
 
     @Override
@@ -307,7 +317,7 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
     }
 
     @Override
-    public void method_40478(double[] ds, NoiseType noiseType) {
+    public void method_40478(double[] ds, DensityFunction densityFunction) {
         this.field_36579 = 0;
 
         for (int i = this.verticalBlockSize - 1; i >= 0; i--) {
@@ -318,7 +328,7 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
 
                 for (int k = 0; k < this.horizontalBlockSize; k++) {
                     this.field_36576 = k;
-                    ds[this.field_36579++] = noiseType.sample(this);
+                    ds[this.field_36579++] = densityFunction.sample(this);
                 }
             }
         }
@@ -331,8 +341,8 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
         this.field_36573 = (this.z + noiseZ) * this.horizontalBlockSize;
         this.field_36578++;
 
-        for (class_6568$class_6949 noiseType : this.field_36581) {
-            noiseType.field_36603.method_40470(noiseType.field_36604, this);
+        for (class_6568$class_6949 wrapper : this.field_36581) {
+            wrapper.field_36603.method_40470(wrapper.field_36604, this);
         }
 
         this.field_36578++;
@@ -383,12 +393,12 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
         return record;
     }
 
-    protected NoiseType method_40529(NoiseType noiseType) {
-        return this.field_36582.computeIfAbsent(noiseType, this::method_40533);
+    protected DensityFunction method_40529(DensityFunction densityFunction) {
+        return this.field_36582.computeIfAbsent(densityFunction, this::method_40533);
     }
 
-    private NoiseType method_40533(NoiseType noiseType) {
-        if (noiseType instanceof class_6916.class_6927 record) {
+    private DensityFunction method_40533(DensityFunction densityFunction) {
+        if (densityFunction instanceof DensityFunctionTypes.class_6927 record) {
             return switch (record.type()) {
                 case INTERPOLATED -> new ChunkNoiseSampler.NoiseInterpolator(record.wrapped());
                 case FLAT_CACHE -> new class_6568$class_6951(this, record.wrapped(), true);
@@ -398,19 +408,19 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
             };
         } else {
             if (this.blender != Blender.getNoBlending()) {
-                if (noiseType == class_6916.class_6919.INSTANCE) {
+                if (densityFunction == DensityFunctionTypes.BlendAlpha.INSTANCE) {
                     return this.field_36585;
                 }
 
-                if (noiseType == class_6916.class_6921.INSTANCE) {
+                if (densityFunction == DensityFunctionTypes.BlendOffset.INSTANCE) {
                     return this.field_36586;
                 }
             }
 
-            if (noiseType == class_6916.class_7049.INSTANCE) {
+            if (densityFunction == DensityFunctionTypes.Beardifier.INSTANCE) {
                 return this.field_37113;
             } else {
-                return noiseType instanceof class_6916.class_7051 record2 ? record2.function().value() : noiseType;
+                return densityFunction instanceof DensityFunctionTypes.class_7051 record2 ? record2.function().value() : densityFunction;
             }
         }
     }
@@ -418,13 +428,13 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
     @FunctionalInterface
     public interface BlockStateSampler {
         @Nullable
-        BlockState sample(NoiseType.NoisePos pos);
+        BlockState sample(DensityFunction.NoisePos pos);
     }
 
-    public class NoiseInterpolator implements class_6916.class_7052, ChunkNoiseSampler.ParentedNoiseType {
+    public class NoiseInterpolator implements DensityFunctionTypes.Wrapper, ChunkNoiseSampler.ParentedNoiseType {
         double[][] startNoiseBuffer;
         double[][] endNoiseBuffer;
-        private final NoiseType columnSampler;
+        private final DensityFunction columnSampler;
         private double x0y0z0;
         private double x0y0z1;
         private double x1y0z0;
@@ -441,7 +451,7 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
         private double z1;
         private double result;
 
-        NoiseInterpolator(NoiseType columnSampler) {
+        NoiseInterpolator(DensityFunction columnSampler) {
             this.columnSampler = columnSampler;
             this.startNoiseBuffer = this.createBuffer(ChunkNoiseSampler.this.height, ChunkNoiseSampler.this.horizontalSize);
             this.endNoiseBuffer = this.createBuffer(ChunkNoiseSampler.this.height, ChunkNoiseSampler.this.horizontalSize);
@@ -488,7 +498,7 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
         }
 
         @Override
-        public double sample(NoiseType.NoisePos pos) {
+        public double sample(DensityFunction.NoisePos pos) {
             if (pos != ChunkNoiseSampler.this) {
                 return this.columnSampler.sample(pos);
             } else if (!ChunkNoiseSampler.this.field_36592) {
@@ -522,7 +532,7 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
         }
 
         @Override
-        public NoiseType wrapped() {
+        public DensityFunction wrapped() {
             return this.columnSampler;
         }
 
@@ -533,17 +543,17 @@ public class ChunkNoiseSampler implements class_6910$class_6911, NoiseType.Noise
         }
 
         @Override
-        public class_6916.class_6927.class_6928 type() {
-            return class_6916.class_6927.class_6928.INTERPOLATED;
+        public DensityFunctionTypes.class_6927.Type type() {
+            return DensityFunctionTypes.class_6927.Type.INTERPOLATED;
         }
     }
 
-    interface ParentedNoiseType extends NoiseType {
-        NoiseType wrapped();
+    interface ParentedNoiseType extends DensityFunction {
+        DensityFunction wrapped();
 
         @Override
-        default NoiseType method_40469(class_6910$class_6915 function) {
-            return this.wrapped().method_40469(function);
+        default DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
+            return this.wrapped().method_40469(densityFunctionVisitor);
         }
 
         @Override

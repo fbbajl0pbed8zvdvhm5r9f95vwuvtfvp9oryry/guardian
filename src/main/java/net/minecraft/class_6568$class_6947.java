@@ -2,7 +2,8 @@ package net.minecraft;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.world.gen.chunk.ChunkNoiseSampler;
-import net.minecraft.world.gen.noise.NoiseType;
+import net.minecraft.world.gen.densityfunction.DensityFunction;
+import net.minecraft.world.gen.densityfunction.DensityFunctionTypes;
 
 class class_6568$class_6947 implements ChunkNoiseSampler.ParentedNoiseType {
     class_6568$class_6947(ChunkNoiseSampler var1) {
@@ -10,12 +11,12 @@ class class_6568$class_6947 implements ChunkNoiseSampler.ParentedNoiseType {
     }
 
     @Override
-    public NoiseType wrapped() {
-        return class_6916.class_6921.INSTANCE;
+    public DensityFunction wrapped() {
+        return DensityFunctionTypes.BlendOffset.INSTANCE;
     }
 
     @Override
-    public double sample(NoiseType.NoisePos pos) {
+    public double sample(DensityFunction.NoisePos pos) {
         return this.field_36598.method_40535(pos.blockX(), pos.blockZ()).blendingOffset();
     }
 
@@ -35,8 +36,8 @@ class class_6568$class_6947 implements ChunkNoiseSampler.ParentedNoiseType {
     }
 
     @Override
-    public Codec<? extends NoiseType> method_41062() {
-        return class_6916.class_6921.field_37081;
+    public Codec<? extends DensityFunction> getCodec() {
+        return DensityFunctionTypes.BlendOffset.CODEC;
     }
 }
 

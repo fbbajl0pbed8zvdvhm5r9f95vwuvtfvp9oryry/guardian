@@ -2,23 +2,24 @@ package net.minecraft;
 
 import javax.annotation.Nullable;
 import net.minecraft.world.gen.chunk.ChunkNoiseSampler;
-import net.minecraft.world.gen.noise.NoiseType;
+import net.minecraft.world.gen.densityfunction.DensityFunction;
+import net.minecraft.world.gen.densityfunction.DensityFunctionTypes;
 
-class class_6568$class_6950 implements class_6916.class_7052, ChunkNoiseSampler.ParentedNoiseType {
-    private final NoiseType field_36606;
+class class_6568$class_6950 implements DensityFunctionTypes.Wrapper, ChunkNoiseSampler.ParentedNoiseType {
+    private final DensityFunction field_36606;
     private long field_36607;
     private long field_36608;
     private double field_36609;
     @Nullable
     private double[] field_36610;
 
-    class_6568$class_6950(ChunkNoiseSampler var1, NoiseType noiseType) {
+    class_6568$class_6950(ChunkNoiseSampler var1, DensityFunction densityFunction) {
         this.field_36605 = var1;
-        this.field_36606 = noiseType;
+        this.field_36606 = densityFunction;
     }
 
     @Override
-    public double sample(NoiseType.NoisePos pos) {
+    public double sample(DensityFunction.NoisePos pos) {
         if (pos != this.field_36605) {
             return this.field_36606.sample(pos);
         }
@@ -54,13 +55,13 @@ class class_6568$class_6950 implements class_6916.class_7052, ChunkNoiseSampler.
     }
 
     @Override
-    public NoiseType wrapped() {
+    public DensityFunction wrapped() {
         return this.field_36606;
     }
 
     @Override
-    public class_6916.class_6927.class_6928 type() {
-        return class_6916.class_6927.class_6928.CACHE_ONCE;
+    public DensityFunctionTypes.class_6927.Type type() {
+        return DensityFunctionTypes.class_6927.Type.CACHE_ONCE;
     }
 }
 

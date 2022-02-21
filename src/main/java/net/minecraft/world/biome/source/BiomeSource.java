@@ -51,10 +51,10 @@ public abstract class BiomeSource implements BiomeSupplier {
 
     protected BiomeSource(List<RegistryEntry<Biome>> biomes) {
         this.biomes = new ObjectLinkedOpenHashSet<>(biomes);
-        this.indexedFeaturesSupplier = Suppliers.memoize(() -> this.method_39525(biomes.stream().map(RegistryEntry::value).toList(), true));
+        this.indexedFeaturesSupplier = Suppliers.memoize(() -> this.method_39525(biomes, true));
     }
 
-    private List<BiomeSource.IndexedFeatures> method_39525(List<Biome> biomes, boolean bl) {
+    private List<BiomeSource.IndexedFeatures> method_39525(List<RegistryEntry<Biome>> biomes, boolean bl) {
         Object2IntMap<PlacedFeature> object2IntMap = new Object2IntOpenHashMap<>();
         MutableInt mutableInt = new MutableInt(0);
 
@@ -65,14 +65,15 @@ public abstract class BiomeSource implements BiomeSupplier {
         Map<class_6543, Set<class_6543>> map = new TreeMap<>(comparator);
         int i = 0;
 
-        for (Biome biome : biomes) {
+        for (RegistryEntry<Biome> registryEntry : biomes) {
+            Biome biome = registryEntry.value();
             List<class_6543> list = Lists.newArrayList();
             List<RegistryEntryList<PlacedFeature>> list2 = biome.getGenerationSettings().getFeatures();
             i = Math.max(i, list2.size());
 
             for (int j = 0; j < list2.size(); j++) {
-                for (RegistryEntry<PlacedFeature> registryEntry : list2.get(j)) {
-                    PlacedFeature placedFeature = registryEntry.value();
+                for (RegistryEntry<PlacedFeature> registryEntry2 : list2.get(j)) {
+                    PlacedFeature placedFeature = registryEntry2.value();
                     list.add(new class_6543(object2IntMap.computeIfAbsent(placedFeature, object -> mutableInt.getAndIncrement()), j, placedFeature));
                 }
             }
@@ -99,15 +100,15 @@ public abstract class BiomeSource implements BiomeSupplier {
                     throw new IllegalStateException("Feature order cycle found");
                 }
 
-                List<Biome> list4 = new ArrayList<>(biomes);
+                List<RegistryEntry<Biome>> list4 = new ArrayList<>(biomes);
 
                 int l;
                 do {
                     l = list4.size();
-                    ListIterator<Biome> listIterator = list4.listIterator();
+                    ListIterator<RegistryEntry<Biome>> listIterator = list4.listIterator();
 
                     while (listIterator.hasNext()) {
-                        Biome biome2 = listIterator.next();
+                        RegistryEntry<Biome> registryEntry3 = listIterator.next();
                         listIterator.remove();
 
                         try {
@@ -116,7 +117,7 @@ public abstract class BiomeSource implements BiomeSupplier {
                             continue;
                         }
 
-                        listIterator.add(biome2);
+                        listIterator.add(registryEntry3);
                     }
                 } while (l != list4.size());
 
