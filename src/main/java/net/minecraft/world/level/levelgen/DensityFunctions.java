@@ -20,8 +20,10 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.util.CubicSpline;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.ToFloatFunction;
 import net.minecraft.world.level.biome.TerrainShaper;
 import net.minecraft.world.level.biome.TheEndBiomeSource;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -77,6 +79,7 @@ public final class DensityFunctions {
             register(registry, type3.getSerializedName(), type3.codec);
         }
 
+        register(registry, "spline", DensityFunctions.Spline.CODEC);
         register(registry, "terrain_shaper_spline", DensityFunctions.TerrainShaperSpline.CODEC);
         register(registry, "constant", DensityFunctions.Constant.CODEC);
         return register(registry, "y_clamped_gradient", DensityFunctions.YClampedGradient.CODEC);
@@ -1139,6 +1142,62 @@ public final class DensityFunctions {
         }
     }
 
+    public static record Spline(CubicSpline<TerrainShaper.PointCustom> spline, double minValue, double maxValue) implements DensityFunction {
+        private static final MapCodec<Spline> DATA_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+            return instance.group(TerrainShaper.SPLINE_CUSTOM_CODEC.fieldOf("spline").forGetter(Spline::spline), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min_value").forGetter(Spline::minValue), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max_value").forGetter(Spline::maxValue)).apply(instance, (Function3)(Spline::new));
+        });
+        public static final Codec<Spline> CODEC;
+
+        public Spline(CubicSpline<TerrainShaper.PointCustom> cubicSpline, double d, double e) {
+            this.spline = cubicSpline;
+            this.minValue = d;
+            this.maxValue = e;
+        }
+
+        public double compute(DensityFunction.FunctionContext functionContext) {
+            return Mth.clamp((double)this.spline.apply(TerrainShaper.makePoint(functionContext)), this.minValue, this.maxValue);
+        }
+
+        public void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
+            contextProvider.fillAllDirectly(ds, this);
+        }
+
+        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
+            return (DensityFunction)visitor.apply(new Spline(this.spline.mapAll((toFloatFunction) -> {
+                Object var10000;
+                if (toFloatFunction instanceof TerrainShaper.CoordinateCustom coordinateCustom) {
+                    var10000 = coordinateCustom.mapAll(visitor);
+                } else {
+                    var10000 = toFloatFunction;
+                }
+
+                return (ToFloatFunction)var10000;
+            }), this.minValue, this.maxValue));
+        }
+
+        public Codec<? extends DensityFunction> codec() {
+            return CODEC;
+        }
+
+        public CubicSpline<TerrainShaper.PointCustom> spline() {
+            return this.spline;
+        }
+
+        public double minValue() {
+            return this.minValue;
+        }
+
+        public double maxValue() {
+            return this.maxValue;
+        }
+
+        static {
+            CODEC = DensityFunctions.makeCodec(DATA_CODEC);
+        }
+    }
+
+    /** @deprecated */
+    @Deprecated
     public static record TerrainShaperSpline(DensityFunction continentalness, DensityFunction erosion, DensityFunction weirdness, @Nullable TerrainShaper shaper, SplineType spline, double minValue, double maxValue) implements DensityFunction {
         private static final MapCodec<TerrainShaperSpline> DATA_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
             return instance.group(DensityFunction.HOLDER_HELPER_CODEC.fieldOf("continentalness").forGetter(TerrainShaperSpline::continentalness), DensityFunction.HOLDER_HELPER_CODEC.fieldOf("erosion").forGetter(TerrainShaperSpline::erosion), DensityFunction.HOLDER_HELPER_CODEC.fieldOf("weirdness").forGetter(TerrainShaperSpline::weirdness), DensityFunctions.TerrainShaperSpline.SplineType.CODEC.fieldOf("spline").forGetter(TerrainShaperSpline::spline), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min_value").forGetter(TerrainShaperSpline::minValue), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max_value").forGetter(TerrainShaperSpline::maxValue)).apply(instance, (Function6)(TerrainShaperSpline::createUnseeded));
@@ -1432,7 +1491,7 @@ public final class DensityFunctions {
         }
     }
 
-    private static record MulOrAdd(Type specificType, DensityFunction input, double minValue, double maxValue, double argument) implements PureTransformer, TwoArgumentSimpleFunction {
+    private static record MulOrAdd(Type specificType, DensityFunction input, double minValue, double maxValue, double argument) implements TwoArgumentSimpleFunction, PureTransformer {
         MulOrAdd(Type type, DensityFunction densityFunction, double d, double e, double f) {
             this.specificType = type;
             this.input = densityFunction;

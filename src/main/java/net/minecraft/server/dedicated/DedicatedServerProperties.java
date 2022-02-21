@@ -113,7 +113,9 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.textFilteringConfig = this.get("text-filtering-config", "");
         this.playerIdleTimeout = this.getMutable("player-idle-timeout", 0);
         this.whiteList = this.getMutable("white-list", false);
-        this.worldGenProperties = new WorldGenProperties(this.get("level-seed", ""), (JsonObject)this.get("generator-settings", GsonHelper::parse, new JsonObject()), this.get("generate-structures", true), (String)this.get("level-type", (string) -> {
+        this.worldGenProperties = new WorldGenProperties(this.get("level-seed", ""), (JsonObject)this.get("generator-settings", (string) -> {
+            return GsonHelper.parse(!string.isEmpty() ? string : "{}");
+        }, new JsonObject()), this.get("generate-structures", true), (String)this.get("level-type", (string) -> {
             return string.toLowerCase(Locale.ROOT);
         }, "default"));
     }

@@ -53,20 +53,17 @@ public abstract class BiomeSource implements BiomeResolver {
     protected BiomeSource(List<Holder<Biome>> list) {
         this.possibleBiomes = new ObjectLinkedOpenHashSet(list);
         this.featuresPerStep = Suppliers.memoize(() -> {
-            return this.buildFeaturesPerStep(list.stream().map(Holder::value).toList(), true);
+            return this.buildFeaturesPerStep(list, true);
         });
     }
 
-    private List<StepFeatureData> buildFeaturesPerStep(List<Biome> list, boolean bl) {
+    private List<StepFeatureData> buildFeaturesPerStep(List<Holder<Biome>> list, boolean bl) {
         Object2IntMap<PlacedFeature> object2IntMap = new Object2IntOpenHashMap();
         MutableInt mutableInt = new MutableInt(0);
         Comparator<FeatureData> comparator = Comparator.comparingInt(FeatureData::step).thenComparingInt(FeatureData::featureIndex);
         Map<FeatureData, Set<FeatureData>> map = new TreeMap(comparator);
         int i = 0;
         Iterator var8 = list.iterator();
-
-        ArrayList list4;
-        int k;
 
         record FeatureData(int featureIndex, int step, PlacedFeature feature) {
             FeatureData(int i, int j, PlacedFeature placedFeature) {
@@ -89,40 +86,42 @@ public abstract class BiomeSource implements BiomeResolver {
         }
 
         while(var8.hasNext()) {
-            Biome biome = (Biome)var8.next();
-            list4 = Lists.newArrayList();
+            Holder<Biome> holder = (Holder)var8.next();
+            Biome biome = (Biome)holder.value();
+            List<FeatureData> list2 = Lists.newArrayList();
             List<HolderSet<PlacedFeature>> list3 = biome.getGenerationSettings().features();
             i = Math.max(i, list3.size());
 
+            int k;
             for(k = 0; k < list3.size(); ++k) {
-                Iterator var13 = ((HolderSet)list3.get(k)).iterator();
+                Iterator var14 = ((HolderSet)list3.get(k)).iterator();
 
-                while(var13.hasNext()) {
-                    Holder<PlacedFeature> holder = (Holder)var13.next();
-                    PlacedFeature placedFeature = (PlacedFeature)holder.value();
-                    list4.add(new FeatureData(object2IntMap.computeIfAbsent(placedFeature, (Object2IntFunction)((object) -> {
+                while(var14.hasNext()) {
+                    Holder<PlacedFeature> holder2 = (Holder)var14.next();
+                    PlacedFeature placedFeature = (PlacedFeature)holder2.value();
+                    list2.add(new FeatureData(object2IntMap.computeIfAbsent(placedFeature, (Object2IntFunction)((object) -> {
                         return mutableInt.getAndIncrement();
                     })), k, placedFeature));
                 }
             }
 
-            for(k = 0; k < list4.size(); ++k) {
-                Set<FeatureData> set = (Set)map.computeIfAbsent((FeatureData)list4.get(k), (lvt1) -> {
+            for(k = 0; k < list2.size(); ++k) {
+                Set<FeatureData> set = (Set)map.computeIfAbsent((FeatureData)list2.get(k), (lvt1) -> {
                     return new TreeSet(comparator);
                 });
-                if (k < list4.size() - 1) {
-                    set.add((FeatureData)list4.get(k + 1));
+                if (k < list2.size() - 1) {
+                    set.add((FeatureData)list2.get(k + 1));
                 }
             }
         }
 
         Set<FeatureData> set2 = new TreeSet(comparator);
         Set<FeatureData> set3 = new TreeSet(comparator);
-        list4 = Lists.newArrayList();
-        Iterator var21 = map.keySet().iterator();
+        List<FeatureData> list4 = Lists.newArrayList();
+        Iterator var22 = map.keySet().iterator();
 
-        while(var21.hasNext()) {
-            FeatureData lvt12 = (FeatureData)var21.next();
+        while(var22.hasNext()) {
+            FeatureData lvt12 = (FeatureData)var22.next();
             if (!set3.isEmpty()) {
                 throw new IllegalStateException("You somehow broke the universe; DFS bork (iteration finished with non-empty in-progress vertex set");
             }
@@ -134,15 +133,15 @@ public abstract class BiomeSource implements BiomeResolver {
                         throw new IllegalStateException("Feature order cycle found");
                     }
 
-                    List<Biome> list5 = new ArrayList(list);
+                    List<Holder<Biome>> list5 = new ArrayList(list);
 
                     int l;
                     do {
                         l = list5.size();
-                        ListIterator<Biome> listIterator = list5.listIterator();
+                        ListIterator<Holder<Biome>> listIterator = list5.listIterator();
 
                         while(listIterator.hasNext()) {
-                            Biome biome2 = (Biome)listIterator.next();
+                            Holder<Biome> holder3 = (Holder)listIterator.next();
                             listIterator.remove();
 
                             try {
@@ -151,7 +150,7 @@ public abstract class BiomeSource implements BiomeResolver {
                                 continue;
                             }
 
-                            listIterator.add(biome2);
+                            listIterator.add(holder3);
                         }
                     } while(l != list5.size());
 
@@ -163,9 +162,9 @@ public abstract class BiomeSource implements BiomeResolver {
         Collections.reverse(list4);
         ImmutableList.Builder<StepFeatureData> builder = ImmutableList.builder();
 
-        for(k = 0; k < i; ++k) {
+        for(int m = 0; m < i; ++m) {
             List<PlacedFeature> list6 = (List)list4.stream().filter((lvt1) -> {
-                return lvt1.step() == k;
+                return lvt1.step() == m;
             }).map(FeatureData::feature).collect(Collectors.toList());
             int o = list6.size();
             Object2IntMap<PlacedFeature> object2IntMap2 = new Object2IntOpenCustomHashMap(o, Util.identityStrategy());

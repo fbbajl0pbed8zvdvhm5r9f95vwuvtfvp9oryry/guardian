@@ -42,7 +42,7 @@ public abstract class WorldPreset {
         protected ChunkGenerator generator(RegistryAccess registryAccess, long l) {
             Registry<Biome> registry = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
             Registry<StructureSet> registry2 = registryAccess.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
-            return new FlatLevelSource(registry2, FlatLevelGeneratorSettings.getDefault(registry));
+            return new FlatLevelSource(registry2, FlatLevelGeneratorSettings.getDefault(registry, registry2));
         }
     };
     public static final WorldPreset LARGE_BIOMES = new WorldPreset("large_biomes") {
@@ -127,7 +127,7 @@ public abstract class WorldPreset {
             Registry<DimensionType> registry3 = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
             return new CreateFlatWorldScreen(createWorldScreen, (flatLevelGeneratorSettings) -> {
                 createWorldScreen.worldGenSettingsComponent.updateSettings(new WorldGenSettings(worldGenSettings.seed(), worldGenSettings.generateFeatures(), worldGenSettings.generateBonusChest(), WorldGenSettings.withOverworld(registry3, (Registry)worldGenSettings.dimensions(), new FlatLevelSource(registry2, flatLevelGeneratorSettings))));
-            }, chunkGenerator instanceof FlatLevelSource ? ((FlatLevelSource)chunkGenerator).settings() : FlatLevelGeneratorSettings.getDefault(registry));
+            }, chunkGenerator instanceof FlatLevelSource ? ((FlatLevelSource)chunkGenerator).settings() : FlatLevelGeneratorSettings.getDefault(registry, registry2));
         }, Optional.of(SINGLE_BIOME_SURFACE), (createWorldScreen, worldGenSettings) -> {
             return new CreateBuffetWorldScreen(createWorldScreen, createWorldScreen.worldGenSettingsComponent.registryHolder(), (holder) -> {
                 createWorldScreen.worldGenSettingsComponent.updateSettings(fromBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings, holder));

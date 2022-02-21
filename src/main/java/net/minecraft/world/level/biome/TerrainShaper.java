@@ -1,6 +1,5 @@
 package net.minecraft.world.level.biome;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
@@ -12,15 +11,19 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.CubicSpline;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.ToFloatFunction;
 import net.minecraft.util.VisibleForDebug;
+import net.minecraft.world.level.levelgen.DensityFunction;
+import org.jetbrains.annotations.VisibleForTesting;
 
 public record TerrainShaper(CubicSpline<Point> offsetSampler, CubicSpline<Point> factorSampler, CubicSpline<Point> jaggednessSampler) {
     private static final Codec<CubicSpline<Point>> SPLINE_CODEC;
+    public static final Codec<CubicSpline<PointCustom>> SPLINE_CUSTOM_CODEC;
     public static final Codec<TerrainShaper> CODEC;
     private static final float GLOBAL_OFFSET = -0.50375F;
     private static final ToFloatFunction<Float> NO_TRANSFORM;
@@ -260,12 +263,17 @@ public record TerrainShaper(CubicSpline<Point> offsetSampler, CubicSpline<Point>
         return new Point(f, g, peaksAndValleys(h), h);
     }
 
+    public static PointCustom makePoint(DensityFunction.FunctionContext functionContext) {
+        return new PointCustom(functionContext);
+    }
+
     public static float peaksAndValleys(float f) {
         return -(Math.abs(Math.abs(f) - 0.6666667F) - 0.33333334F) * 3.0F;
     }
 
     static {
         SPLINE_CODEC = CubicSpline.codec(TerrainShaper.Coordinate.WIDE_CODEC);
+        SPLINE_CUSTOM_CODEC = CubicSpline.codec(TerrainShaper.CoordinateCustom.WIDE_CODEC);
         CODEC = RecordCodecBuilder.create((instance) -> {
             return instance.group(SPLINE_CODEC.fieldOf("offset").forGetter(TerrainShaper::offsetSampler), SPLINE_CODEC.fieldOf("factor").forGetter(TerrainShaper::factorSampler), SPLINE_CODEC.fieldOf("jaggedness").forGetter((terrainShaper) -> {
                 return terrainShaper.jaggednessSampler;
@@ -352,6 +360,49 @@ public record TerrainShaper(CubicSpline<Point> offsetSampler, CubicSpline<Point>
 
         public float weirdness() {
             return this.weirdness;
+        }
+    }
+
+    public static record PointCustom(DensityFunction.FunctionContext context) {
+        public PointCustom(DensityFunction.FunctionContext functionContext) {
+            this.context = functionContext;
+        }
+
+        public DensityFunction.FunctionContext context() {
+            return this.context;
+        }
+    }
+
+    public static record CoordinateCustom(Holder<DensityFunction> function) implements ToFloatFunction<PointCustom> {
+        static final Codec<ToFloatFunction<PointCustom>> WIDE_CODEC;
+
+        public CoordinateCustom(Holder<DensityFunction> holder) {
+            this.function = holder;
+        }
+
+        public float apply(PointCustom pointCustom) {
+            return (float)((DensityFunction)this.function.value()).compute(pointCustom.context());
+        }
+
+        public CoordinateCustom mapAll(DensityFunction.Visitor visitor) {
+            return new CoordinateCustom(new Holder.Direct(((DensityFunction)this.function.value()).mapAll(visitor)));
+        }
+
+        public Holder<DensityFunction> function() {
+            return this.function;
+        }
+
+        static {
+            WIDE_CODEC = DensityFunction.CODEC.flatComapMap(CoordinateCustom::new, (toFloatFunction) -> {
+                DataResult var10000;
+                if (toFloatFunction instanceof CoordinateCustom coordinateCustom) {
+                    var10000 = DataResult.success(coordinateCustom.function());
+                } else {
+                    var10000 = DataResult.error("Not a coordinate resolver: " + toFloatFunction);
+                }
+
+                return var10000;
+            });
         }
     }
 }

@@ -27,6 +27,8 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
 
     float max();
 
+    CubicSpline<C> mapAll(CoordinateVisitor<C> var1);
+
     static <C> Codec<CubicSpline<C>> codec(Codec<ToFloatFunction<C>> codec) {
         MutableObject<Codec<CubicSpline<C>>> mutableObject = new MutableObject();
         Codec<Point<C>> codec2 = RecordCodecBuilder.create((instance) -> {
@@ -125,6 +127,10 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
 
         public float max() {
             return this.value;
+        }
+
+        public CubicSpline<C> mapAll(CoordinateVisitor<C> coordinateVisitor) {
+            return this;
         }
 
         public float value() {
@@ -240,6 +246,12 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
             return (float)this.values().stream().mapToDouble(CubicSpline::max).max().orElseThrow();
         }
 
+        public CubicSpline<C> mapAll(CoordinateVisitor<C> coordinateVisitor) {
+            return new Multipoint(coordinateVisitor.visit(this.coordinate), this.locations, this.values().stream().map((cubicSpline) -> {
+                return cubicSpline.mapAll(coordinateVisitor);
+            }).toList(), this.derivatives);
+        }
+
         public ToFloatFunction<C> coordinate() {
             return this.coordinate;
         }
@@ -255,6 +267,10 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
         public float[] derivatives() {
             return this.derivatives;
         }
+    }
+
+    public interface CoordinateVisitor<C> {
+        ToFloatFunction<C> visit(ToFloatFunction<C> var1);
     }
 }
 

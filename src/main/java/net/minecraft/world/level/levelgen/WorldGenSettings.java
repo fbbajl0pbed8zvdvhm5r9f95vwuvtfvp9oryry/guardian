@@ -206,7 +206,7 @@ public class WorldGenSettings {
                 Logger var10011 = LOGGER;
                 Objects.requireNonNull(var10011);
                 return new WorldGenSettings(l, var10003, false, withOverworld(registry, (Registry)registry4, new FlatLevelSource(registry3, (FlatLevelGeneratorSettings)var10010.resultOrPartial(var10011::error).orElseGet(() -> {
-                    return FlatLevelGeneratorSettings.getDefault(registry2);
+                    return FlatLevelGeneratorSettings.getDefault(registry2, registry3);
                 }))));
             case "debug_all_block_states":
                 return new WorldGenSettings(l, worldGenProperties.generateStructures(), false, withOverworld(registry, (Registry)registry4, new DebugLevelSource(registry3, registry2)));

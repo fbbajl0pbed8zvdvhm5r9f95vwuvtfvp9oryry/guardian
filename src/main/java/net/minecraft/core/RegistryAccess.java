@@ -240,6 +240,12 @@ public interface RegistryAccess {
         return new ImmutableRegistryAccess(this.ownedRegistries().map(RegistryEntry::freeze));
     }
 
+    default Lifecycle allElementsLifecycle() {
+        return (Lifecycle)this.ownedRegistries().map((registryEntry) -> {
+            return registryEntry.value.elementsLifecycle();
+        }).reduce(Lifecycle.stable(), Lifecycle::add);
+    }
+
     public static record RegistryData<E>(ResourceKey<? extends Registry<E>> key, Codec<E> codec, @Nullable Codec<E> networkCodec) {
         public RegistryData(ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec, @Nullable Codec<E> codec2) {
             this.key = resourceKey;
@@ -321,12 +327,6 @@ public interface RegistryAccess {
         }
     }
 
-    public interface Frozen extends RegistryAccess {
-        default Frozen freeze() {
-            return this;
-        }
-    }
-
     public static record RegistryEntry<T>(ResourceKey<? extends Registry<T>> key, Registry<T> value) {
         public RegistryEntry(ResourceKey<? extends Registry<T>> resourceKey, Registry<T> registry) {
             this.key = resourceKey;
@@ -355,6 +355,12 @@ public interface RegistryAccess {
 
         public Registry<T> value() {
             return this.value;
+        }
+    }
+
+    public interface Frozen extends RegistryAccess {
+        default Frozen freeze() {
+            return this;
         }
     }
 }
