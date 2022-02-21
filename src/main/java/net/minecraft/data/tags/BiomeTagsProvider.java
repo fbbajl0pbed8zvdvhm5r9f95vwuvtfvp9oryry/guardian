@@ -149,7 +149,6 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(BiomeTags.HAS_VILLAGE_TAIGA).add(new ResourceKey[]{Biomes.TAIGA});
         this.tag(BiomeTags.HAS_WOODLAND_MANSION).add(new ResourceKey[]{Biomes.DARK_FOREST});
         this.tag(BiomeTags.HAS_STRONGHOLD)
-            .add(new ResourceKey[]{Biomes.THE_VOID})
             .add(new ResourceKey[]{Biomes.PLAINS})
             .add(new ResourceKey[]{Biomes.SUNFLOWER_PLAINS})
             .add(new ResourceKey[]{Biomes.SNOWY_PLAINS})

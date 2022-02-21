@@ -50,10 +50,10 @@ public abstract class BiomeSource implements BiomeResolver {
 
     protected BiomeSource(List<Holder<Biome>> list) {
         this.possibleBiomes = new ObjectLinkedOpenHashSet<>(list);
-        this.featuresPerStep = Suppliers.memoize(() -> this.buildFeaturesPerStep(list.stream().map(Holder::value).toList(), true));
+        this.featuresPerStep = Suppliers.memoize(() -> this.buildFeaturesPerStep(list, true));
     }
 
-    private List<BiomeSource.StepFeatureData> buildFeaturesPerStep(List<Biome> list, boolean bl) {
+    private List<BiomeSource.StepFeatureData> buildFeaturesPerStep(List<Holder<Biome>> list, boolean bl) {
         Object2IntMap<PlacedFeature> object2IntMap = new Object2IntOpenHashMap<>();
         MutableInt mutableInt = new MutableInt(0);
 
@@ -64,14 +64,15 @@ public abstract class BiomeSource implements BiomeResolver {
         Map<FeatureData, Set<FeatureData>> map = new TreeMap<>(comparator);
         int i = 0;
 
-        for (Biome biome : list) {
+        for (Holder<Biome> holder : list) {
+            Biome biome = holder.value();
             List<FeatureData> list2 = Lists.newArrayList();
             List<HolderSet<PlacedFeature>> list3 = biome.getGenerationSettings().features();
             i = Math.max(i, list3.size());
 
             for (int j = 0; j < list3.size(); j++) {
-                for (Holder<PlacedFeature> holder : list3.get(j)) {
-                    PlacedFeature placedFeature = holder.value();
+                for (Holder<PlacedFeature> holder2 : list3.get(j)) {
+                    PlacedFeature placedFeature = holder2.value();
                     list2.add(new FeatureData(object2IntMap.computeIfAbsent(placedFeature, object -> mutableInt.getAndIncrement()), j, placedFeature));
                 }
             }
@@ -98,15 +99,15 @@ public abstract class BiomeSource implements BiomeResolver {
                     throw new IllegalStateException("Feature order cycle found");
                 }
 
-                List<Biome> list5 = new ArrayList<>(list);
+                List<Holder<Biome>> list5 = new ArrayList<>(list);
 
                 int l;
                 do {
                     l = list5.size();
-                    ListIterator<Biome> listIterator = list5.listIterator();
+                    ListIterator<Holder<Biome>> listIterator = list5.listIterator();
 
                     while (listIterator.hasNext()) {
-                        Biome biome2 = listIterator.next();
+                        Holder<Biome> holder3 = listIterator.next();
                         listIterator.remove();
 
                         try {
@@ -115,7 +116,7 @@ public abstract class BiomeSource implements BiomeResolver {
                             continue;
                         }
 
-                        listIterator.add(biome2);
+                        listIterator.add(holder3);
                     }
                 } while (l != list5.size());
 

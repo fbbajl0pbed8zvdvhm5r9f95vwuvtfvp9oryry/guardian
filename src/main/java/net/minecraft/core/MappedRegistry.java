@@ -304,9 +304,15 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     @Override
     public Registry<T> freeze() {
         this.frozen = true;
-        List<ResourceLocation> list = this.byLocation.entrySet().stream().filter(entry -> !entry.getValue().isBound()).map(Entry::getKey).sorted().toList();
+        List<ResourceLocation> list = this.byKey
+            .entrySet()
+            .stream()
+            .filter(entry -> !entry.getValue().isBound())
+            .map(entry -> entry.getKey().location())
+            .sorted()
+            .toList();
         if (!list.isEmpty()) {
-            throw new IllegalStateException("Unbound values in registry: " + list);
+            throw new IllegalStateException("Unbound values in registry " + this.key() + ": " + list);
         }
 
         if (this.intrusiveHolderCache != null) {
