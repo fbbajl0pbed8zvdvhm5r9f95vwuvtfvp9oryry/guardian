@@ -18,9 +18,11 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 
 public interface SharedSuggestionProvider {
@@ -36,7 +38,7 @@ public interface SharedSuggestionProvider {
 
     Stream<ResourceLocation> getRecipeNames();
 
-    CompletableFuture<Suggestions> customSuggestion(CommandContext<SharedSuggestionProvider> var1, SuggestionsBuilder var2);
+    CompletableFuture<Suggestions> customSuggestion(CommandContext<?> var1);
 
     default Collection<TextCoordinates> getRelevantCoordinates() {
         return Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_GLOBAL);
@@ -49,6 +51,19 @@ public interface SharedSuggestionProvider {
     Set<ResourceKey<Level>> levels();
 
     RegistryAccess registryAccess();
+
+    default void suggestRegistryElements(Registry<?> registry, ElementSuggestionType elementSuggestionType, SuggestionsBuilder suggestionsBuilder) {
+        if (elementSuggestionType.shouldSuggestTags()) {
+            suggestResource(registry.getTagNames().map(TagKey::location), suggestionsBuilder, "#");
+        }
+
+        if (elementSuggestionType.shouldSuggestElements()) {
+            suggestResource((Iterable)registry.keySet(), suggestionsBuilder);
+        }
+
+    }
+
+    CompletableFuture<Suggestions> suggestRegistryElements(ResourceKey<? extends Registry<?>> var1, ElementSuggestionType var2, SuggestionsBuilder var3, CommandContext<?> var4);
 
     boolean hasPermission(int var1);
 
@@ -283,6 +298,20 @@ public interface SharedSuggestionProvider {
             this.x = string;
             this.y = string2;
             this.z = string3;
+        }
+    }
+
+    public static enum ElementSuggestionType {
+        TAGS,
+        ELEMENTS,
+        ALL;
+
+        public boolean shouldSuggestTags() {
+            return this == TAGS || this == ALL;
+        }
+
+        public boolean shouldSuggestElements() {
+            return this == ELEMENTS || this == ALL;
         }
     }
 }

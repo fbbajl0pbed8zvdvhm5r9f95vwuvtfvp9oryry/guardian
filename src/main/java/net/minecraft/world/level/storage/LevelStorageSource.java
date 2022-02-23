@@ -135,8 +135,8 @@ public class LevelStorageSource {
                     boolean bl2;
                     try {
                         bl2 = DirectoryLock.isLocked(file.toPath());
-                    } catch (Exception var11) {
-                        LOGGER.warn((String)"Failed to read {} lock", (Object)file, (Object)var11);
+                    } catch (Exception var14) {
+                        LOGGER.warn((String)"Failed to read {} lock", (Object)file, (Object)var14);
                         continue;
                     }
 
@@ -145,14 +145,19 @@ public class LevelStorageSource {
                         if (levelSummary != null) {
                             list.add(levelSummary);
                         }
-                    } catch (OutOfMemoryError var9) {
+                    } catch (OutOfMemoryError var12) {
                         MemoryReserve.release();
                         System.gc();
                         LOGGER.error((Marker)LogUtils.FATAL_MARKER, (String)"Ran out of memory trying to read summary of {}", (Object)file);
-                        throw var9;
-                    } catch (StackOverflowError var10) {
-                        LOGGER.error((Marker)LogUtils.FATAL_MARKER, (String)"Ran out of stack trying to read summary of {}", (Object)file);
-                        throw var10;
+                        throw var12;
+                    } catch (StackOverflowError var13) {
+                        LOGGER.error((Marker)LogUtils.FATAL_MARKER, (String)"Ran out of stack trying to read summary of {}. Assuming corruption; attempting to restore from from level.dat_old.", (Object)file);
+                        File file2 = new File(file, "level.dat");
+                        File file3 = new File(file, "level.dat_old");
+                        LocalDateTime var10003 = LocalDateTime.now();
+                        File file4 = new File(file, "level.dat_corrupted_" + var10003.format(FORMATTER));
+                        Util.safeReplaceOrMoveFile(file2, file3, file4, true);
+                        throw var13;
                     }
                 }
             }

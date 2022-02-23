@@ -9,14 +9,10 @@ import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.core.Registry;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.storage.loot.ItemModifierManager;
 import net.minecraft.world.level.storage.loot.PredicateManager;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
@@ -33,14 +29,8 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_PREDICATE = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("predicate.unknown", new Object[]{object});
     });
-    private static final DynamicCommandExceptionType ERROR_UNKNOWN_ATTRIBUTE = new DynamicCommandExceptionType((object) -> {
-        return new TranslatableComponent("attribute.unknown", new Object[]{object});
-    });
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM_MODIFIER = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("item_modifier.unknown", new Object[]{object});
-    });
-    private static final DynamicCommandExceptionType ERROR_INVALID_FEATURE = new DynamicCommandExceptionType((object) -> {
-        return new TranslatableComponent("commands.placefeature.invalid", new Object[]{object});
     });
 
     public static ResourceLocationArgument id() {
@@ -87,25 +77,6 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
         }
     }
 
-    public static Attribute getAttribute(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = getId(commandContext, string);
-        return (Attribute)Registry.ATTRIBUTE.getOptional(resourceLocation).orElseThrow(() -> {
-            return ERROR_UNKNOWN_ATTRIBUTE.create(resourceLocation);
-        });
-    }
-
-    private static <T> LocatedResource<T> getRegistryType(CommandContext<CommandSourceStack> commandContext, String string, ResourceKey<Registry<T>> resourceKey, DynamicCommandExceptionType dynamicCommandExceptionType) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = getId(commandContext, string);
-        T object = ((CommandSourceStack)commandContext.getSource()).getServer().registryAccess().registryOrThrow(resourceKey).getOptional(resourceLocation).orElseThrow(() -> {
-            return dynamicCommandExceptionType.create(resourceLocation);
-        });
-        return new LocatedResource(resourceLocation, object);
-    }
-
-    public static LocatedResource<ConfiguredFeature<?, ?>> getConfiguredFeature(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return getRegistryType(commandContext, string, Registry.CONFIGURED_FEATURE_REGISTRY, ERROR_INVALID_FEATURE);
-    }
-
     public static ResourceLocation getId(CommandContext<CommandSourceStack> commandContext, String string) {
         return (ResourceLocation)commandContext.getArgument(string, ResourceLocation.class);
     }
@@ -116,21 +87,6 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
 
     public Collection<String> getExamples() {
         return EXAMPLES;
-    }
-
-    public static record LocatedResource<T>(ResourceLocation id, T resource) {
-        public LocatedResource(ResourceLocation resourceLocation, T object) {
-            this.id = resourceLocation;
-            this.resource = object;
-        }
-
-        public ResourceLocation id() {
-            return this.id;
-        }
-
-        public T resource() {
-            return this.resource;
-        }
     }
 }
 

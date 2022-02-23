@@ -9,13 +9,11 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.ResourceKeyArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.TranslatableComponent;
@@ -27,9 +25,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 public class AttributeCommand {
-    private static final SuggestionProvider<CommandSourceStack> AVAILABLE_ATTRIBUTES = (commandContext, suggestionsBuilder) -> {
-        return SharedSuggestionProvider.suggestResource((Iterable)Registry.ATTRIBUTE.keySet(), suggestionsBuilder);
-    };
     private static final DynamicCommandExceptionType ERROR_NOT_LIVING_ENTITY = new DynamicCommandExceptionType((object) -> {
         return new TranslatableComponent("commands.attribute.failed.entity", new Object[]{object});
     });
@@ -46,28 +41,28 @@ public class AttributeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("attribute").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(Commands.argument("target", EntityArgument.entity()).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("attribute", ResourceLocationArgument.id()).suggests(AVAILABLE_ATTRIBUTES).then(((LiteralArgumentBuilder)Commands.literal("get").executes((commandContext) -> {
-            return getAttributeValue((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceLocationArgument.getAttribute(commandContext, "attribute"), 1.0);
+        })).then(Commands.argument("target", EntityArgument.entity()).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("attribute", ResourceKeyArgument.key(Registry.ATTRIBUTE_REGISTRY)).then(((LiteralArgumentBuilder)Commands.literal("get").executes((commandContext) -> {
+            return getAttributeValue((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceKeyArgument.getAttribute(commandContext, "attribute"), 1.0);
         })).then(Commands.argument("scale", DoubleArgumentType.doubleArg()).executes((commandContext) -> {
-            return getAttributeValue((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceLocationArgument.getAttribute(commandContext, "attribute"), DoubleArgumentType.getDouble(commandContext, "scale"));
+            return getAttributeValue((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceKeyArgument.getAttribute(commandContext, "attribute"), DoubleArgumentType.getDouble(commandContext, "scale"));
         })))).then(((LiteralArgumentBuilder)Commands.literal("base").then(Commands.literal("set").then(Commands.argument("value", DoubleArgumentType.doubleArg()).executes((commandContext) -> {
-            return setAttributeBase((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceLocationArgument.getAttribute(commandContext, "attribute"), DoubleArgumentType.getDouble(commandContext, "value"));
+            return setAttributeBase((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceKeyArgument.getAttribute(commandContext, "attribute"), DoubleArgumentType.getDouble(commandContext, "value"));
         })))).then(((LiteralArgumentBuilder)Commands.literal("get").executes((commandContext) -> {
-            return getAttributeBase((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceLocationArgument.getAttribute(commandContext, "attribute"), 1.0);
+            return getAttributeBase((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceKeyArgument.getAttribute(commandContext, "attribute"), 1.0);
         })).then(Commands.argument("scale", DoubleArgumentType.doubleArg()).executes((commandContext) -> {
-            return getAttributeBase((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceLocationArgument.getAttribute(commandContext, "attribute"), DoubleArgumentType.getDouble(commandContext, "scale"));
+            return getAttributeBase((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceKeyArgument.getAttribute(commandContext, "attribute"), DoubleArgumentType.getDouble(commandContext, "scale"));
         }))))).then(((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("modifier").then(Commands.literal("add").then(Commands.argument("uuid", UuidArgument.uuid()).then(Commands.argument("name", StringArgumentType.string()).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("value", DoubleArgumentType.doubleArg()).then(Commands.literal("add").executes((commandContext) -> {
-            return addModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceLocationArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"), StringArgumentType.getString(commandContext, "name"), DoubleArgumentType.getDouble(commandContext, "value"), AttributeModifier.Operation.ADDITION);
+            return addModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceKeyArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"), StringArgumentType.getString(commandContext, "name"), DoubleArgumentType.getDouble(commandContext, "value"), AttributeModifier.Operation.ADDITION);
         }))).then(Commands.literal("multiply").executes((commandContext) -> {
-            return addModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceLocationArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"), StringArgumentType.getString(commandContext, "name"), DoubleArgumentType.getDouble(commandContext, "value"), AttributeModifier.Operation.MULTIPLY_TOTAL);
+            return addModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceKeyArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"), StringArgumentType.getString(commandContext, "name"), DoubleArgumentType.getDouble(commandContext, "value"), AttributeModifier.Operation.MULTIPLY_TOTAL);
         }))).then(Commands.literal("multiply_base").executes((commandContext) -> {
-            return addModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceLocationArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"), StringArgumentType.getString(commandContext, "name"), DoubleArgumentType.getDouble(commandContext, "value"), AttributeModifier.Operation.MULTIPLY_BASE);
+            return addModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceKeyArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"), StringArgumentType.getString(commandContext, "name"), DoubleArgumentType.getDouble(commandContext, "value"), AttributeModifier.Operation.MULTIPLY_BASE);
         }))))))).then(Commands.literal("remove").then(Commands.argument("uuid", UuidArgument.uuid()).executes((commandContext) -> {
-            return removeModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceLocationArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"));
+            return removeModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceKeyArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"));
         })))).then(Commands.literal("value").then(Commands.literal("get").then(((RequiredArgumentBuilder)Commands.argument("uuid", UuidArgument.uuid()).executes((commandContext) -> {
-            return getAttributeModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceLocationArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"), 1.0);
+            return getAttributeModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceKeyArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"), 1.0);
         })).then(Commands.argument("scale", DoubleArgumentType.doubleArg()).executes((commandContext) -> {
-            return getAttributeModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceLocationArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"), DoubleArgumentType.getDouble(commandContext, "scale"));
+            return getAttributeModifier((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceKeyArgument.getAttribute(commandContext, "attribute"), UuidArgument.getUuid(commandContext, "uuid"), DoubleArgumentType.getDouble(commandContext, "scale"));
         })))))))));
     }
 

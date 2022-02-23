@@ -253,8 +253,15 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         return this.server.getRecipeManager().getRecipeIds();
     }
 
-    public CompletableFuture<Suggestions> customSuggestion(CommandContext<SharedSuggestionProvider> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return null;
+    public CompletableFuture<Suggestions> customSuggestion(CommandContext<?> commandContext) {
+        return Suggestions.empty();
+    }
+
+    public CompletableFuture<Suggestions> suggestRegistryElements(ResourceKey<? extends Registry<?>> resourceKey, SharedSuggestionProvider.ElementSuggestionType elementSuggestionType, SuggestionsBuilder suggestionsBuilder, CommandContext<?> commandContext) {
+        return (CompletableFuture)this.registryAccess().registry(resourceKey).map((registry) -> {
+            this.suggestRegistryElements(registry, elementSuggestionType, suggestionsBuilder);
+            return suggestionsBuilder.buildFuture();
+        }).orElseGet(Suggestions::empty);
     }
 
     public Set<ResourceKey<Level>> levels() {

@@ -14,13 +14,13 @@ public class SharedConstants {
     public static final boolean SNAPSHOT = true;
     /** @deprecated */
     @Deprecated
-    public static final int WORLD_VERSION = 2972;
+    public static final int WORLD_VERSION = 2973;
     /** @deprecated */
     @Deprecated
     public static final String SERIES = "main";
     /** @deprecated */
     @Deprecated
-    public static final String VERSION_STRING = "1.18.2-pre2";
+    public static final String VERSION_STRING = "1.18.2-pre3";
     /** @deprecated */
     @Deprecated
     public static final String RELEASE_TARGET = "1.18.2";
@@ -29,7 +29,7 @@ public class SharedConstants {
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 758;
     /** @deprecated */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 71;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 72;
     public static final int SNBT_NAG_VERSION = 2965;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     public static final boolean THROW_ON_TASK_FAILURE = true;
@@ -94,7 +94,6 @@ public class SharedConstants {
     public static final boolean DEBUG_ONLY_GENERATE_HALF_THE_WORLD = false;
     public static final boolean DEBUG_DISABLE_FLUID_GENERATION = false;
     public static final boolean DEBUG_DISABLE_AQUIFERS = false;
-    public static final boolean DEBUG_DISABLE_NOISE_CAVES = false;
     public static final boolean DEBUG_DISABLE_SURFACE = false;
     public static final boolean DEBUG_DISABLE_CARVERS = false;
     public static final boolean DEBUG_DISABLE_STRUCTURES = false;
@@ -173,7 +172,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073741895;
+        return 1073741896;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

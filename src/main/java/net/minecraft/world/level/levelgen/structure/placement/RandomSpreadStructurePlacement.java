@@ -43,8 +43,8 @@ public record RandomSpreadStructurePlacement(int spacing, int separation, Random
         return new ChunkPos(n * k + q, o * k + r);
     }
 
-    public boolean isFeatureChunk(ChunkGenerator chunkGenerator, int i, int j) {
-        ChunkPos chunkPos = this.getPotentialFeatureChunk(chunkGenerator.seed(), i, j);
+    public boolean isFeatureChunk(ChunkGenerator chunkGenerator, long l, int i, int j) {
+        ChunkPos chunkPos = this.getPotentialFeatureChunk(l, i, j);
         return chunkPos.x == i && chunkPos.z == j;
     }
 

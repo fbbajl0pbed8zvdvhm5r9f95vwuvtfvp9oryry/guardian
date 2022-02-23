@@ -82,13 +82,10 @@ public class ResourceOrTagLocationArgument<T> implements ArgumentType<Result<T>>
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         Object var4 = commandContext.getSource();
         if (var4 instanceof SharedSuggestionProvider sharedSuggestionProvider) {
-            sharedSuggestionProvider.registryAccess().registry(this.registryKey).ifPresent((registry) -> {
-                SharedSuggestionProvider.suggestResource(registry.getTagNames().map(TagKey::location), suggestionsBuilder, "#");
-                SharedSuggestionProvider.suggestResource((Iterable)registry.keySet(), suggestionsBuilder);
-            });
+            return sharedSuggestionProvider.suggestRegistryElements(this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ALL, suggestionsBuilder, commandContext);
+        } else {
+            return suggestionsBuilder.buildFuture();
         }
-
-        return suggestionsBuilder.buildFuture();
     }
 
     public Collection<String> getExamples() {

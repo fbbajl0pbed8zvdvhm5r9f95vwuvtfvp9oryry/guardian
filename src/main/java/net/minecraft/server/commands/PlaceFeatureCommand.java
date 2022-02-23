@@ -7,12 +7,12 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.ResourceKeyArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
-import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
@@ -22,21 +22,23 @@ public class PlaceFeatureCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("placefeature").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(((RequiredArgumentBuilder)Commands.argument("feature", ResourceLocationArgument.id()).suggests(SuggestionProviders.AVAILABLE_FEATURES).executes((commandContext) -> {
-            return placeFeature((CommandSourceStack)commandContext.getSource(), ResourceLocationArgument.getConfiguredFeature(commandContext, "feature"), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()));
+        })).then(((RequiredArgumentBuilder)Commands.argument("feature", ResourceKeyArgument.key(Registry.CONFIGURED_FEATURE_REGISTRY)).executes((commandContext) -> {
+            return placeFeature((CommandSourceStack)commandContext.getSource(), ResourceKeyArgument.getConfiguredFeature(commandContext, "feature"), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()));
         })).then(Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
-            return placeFeature((CommandSourceStack)commandContext.getSource(), ResourceLocationArgument.getConfiguredFeature(commandContext, "feature"), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"));
+            return placeFeature((CommandSourceStack)commandContext.getSource(), ResourceKeyArgument.getConfiguredFeature(commandContext, "feature"), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"));
         }))));
     }
 
-    public static int placeFeature(CommandSourceStack commandSourceStack, ResourceLocationArgument.LocatedResource<ConfiguredFeature<?, ?>> locatedResource, BlockPos blockPos) throws CommandSyntaxException {
+    public static int placeFeature(CommandSourceStack commandSourceStack, Holder<ConfiguredFeature<?, ?>> holder, BlockPos blockPos) throws CommandSyntaxException {
         ServerLevel serverLevel = commandSourceStack.getLevel();
-        ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)locatedResource.resource();
+        ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)holder.value();
         if (!configuredFeature.place(serverLevel, serverLevel.getChunkSource().getGenerator(), serverLevel.getRandom(), blockPos)) {
             throw ERROR_FAILED.create();
         } else {
-            ResourceLocation resourceLocation = locatedResource.id();
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.placefeature.success", new Object[]{resourceLocation, blockPos.getX(), blockPos.getY(), blockPos.getZ()}), true);
+            String string = (String)holder.unwrapKey().map((resourceKey) -> {
+                return resourceKey.location().toString();
+            }).orElse("[unregistered]");
+            commandSourceStack.sendSuccess(new TranslatableComponent("commands.placefeature.success", new Object[]{string, blockPos.getX(), blockPos.getY(), blockPos.getZ()}), true);
             return 1;
         }
     }
