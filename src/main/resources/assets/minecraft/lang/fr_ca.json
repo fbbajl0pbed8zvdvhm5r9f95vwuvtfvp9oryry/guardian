@@ -5129,7 +5129,7 @@
   "team.visibility.hideForOwnTeam": "Cacher pour son équipe",
   "team.visibility.never": "Jamais",
   "title.32bit.deprecation": "Système 32 bits détecté : cela peut vous empêcher de jouer plus tard étant donné qu'un système 64 bits sera requis!",
-  "title.32bit.deprecation.realms": "Minecraft va bientôt exiger d'avoir un système 64 bits. Cela vous empêchera de jouer ou d'utiliser Realms sur cet appareil. Vous aurez besoin d'annuler manuellement tout abonnement à Realms.",
+  "title.32bit.deprecation.realms": "Minecraft va bientôt exiger d'avoir un système 64 bits et vous ne pourrez plus jouer ou utiliser Realms sur cet appareil. Vous aurez besoin d'annuler manuellement tout abonnement à Realms.",
   "title.32bit.deprecation.realms.check": "Ne plus afficher cet écran",
   "title.32bit.deprecation.realms.header": "Système 32 bits détecté",
   "title.multiplayer.disabled": "Le mode multijoueur est désactivé. Veuillez vérifier les paramètres de votre compte Microsoft.",

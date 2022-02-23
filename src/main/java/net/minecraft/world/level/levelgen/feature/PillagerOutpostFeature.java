@@ -22,7 +22,7 @@ public class PillagerOutpostFeature extends JigsawFeature {
         worldgenRandom.nextInt();
         return worldgenRandom.nextInt(5) != 0
             ? false
-            : !context.chunkGenerator().hasFeatureChunkInRange(BuiltinStructureSets.VILLAGES, chunkPos.x, chunkPos.z, 10);
+            : !context.chunkGenerator().hasFeatureChunkInRange(BuiltinStructureSets.VILLAGES, context.seed(), chunkPos.x, chunkPos.z, 10);
     }
 }
 
