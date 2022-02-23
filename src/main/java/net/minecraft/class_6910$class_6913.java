@@ -9,8 +9,8 @@ public interface class_6910$class_6913 extends DensityFunction {
     }
 
     @Override
-    default DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-        return densityFunctionVisitor.apply(this);
+    default DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+        return visitor.apply(this);
     }
 }
 

@@ -212,8 +212,8 @@ public class FilledMapItem extends NetworkSyncedItem {
         return !fluidState.isEmpty() && !state.isSideSolidFullSquare(world, pos, Direction.UP) ? fluidState.getBlockState() : state;
     }
 
-    private static boolean isAquaticBiome(boolean[] biomes, int scale, int x, int z) {
-        return biomes[x * scale + z * scale * 128 * scale];
+    private static boolean isAquaticBiome(boolean[] biomes, int x, int z) {
+        return biomes[z * 128 + x];
     }
 
     public static void fillExplorationMap(ServerWorld world, ItemStack map) {
@@ -223,89 +223,67 @@ public class FilledMapItem extends NetworkSyncedItem {
                 int i = 1 << mapState.scale;
                 int j = mapState.centerX;
                 int k = mapState.centerZ;
-                boolean[] bls = new boolean[128 * i * 128 * i];
-
-                for (int l = 0; l < 128 * i; l++) {
-                    for (int m = 0; m < 128 * i; m++) {
-                        Biome.Category category = Biome.getCategory(world.getBiome(new BlockPos((j / i - 64) * i + m, 0, (k / i - 64) * i + l)));
-                        bls[l * 128 * i + m] = category == Biome.Category.OCEAN || category == Biome.Category.RIVER || category == Biome.Category.SWAMP;
-                    }
-                }
+                boolean[] bls = new boolean[16384];
+                int l = j / i - 64;
+                int m = k / i - 64;
+                BlockPos.Mutable mutable = new BlockPos.Mutable();
 
                 for (int n = 0; n < 128; n++) {
                     for (int o = 0; o < 128; o++) {
-                        if (n > 0 && o > 0 && n < 127 && o < 127) {
-                            int p = 8;
-                            if (!isAquaticBiome(bls, i, n - 1, o - 1)) {
-                                p--;
-                            }
+                        Biome.Category category = Biome.getCategory(world.getBiome(mutable.set((l + o) * i, 0, (m + n) * i)));
+                        bls[n * 128 + o] = category == Biome.Category.OCEAN || category == Biome.Category.RIVER || category == Biome.Category.SWAMP;
+                    }
+                }
 
-                            if (!isAquaticBiome(bls, i, n - 1, o + 1)) {
-                                p--;
-                            }
+                for (int p = 1; p < 127; p++) {
+                    for (int q = 1; q < 127; q++) {
+                        int r = 0;
 
-                            if (!isAquaticBiome(bls, i, n - 1, o)) {
-                                p--;
-                            }
-
-                            if (!isAquaticBiome(bls, i, n + 1, o - 1)) {
-                                p--;
-                            }
-
-                            if (!isAquaticBiome(bls, i, n + 1, o + 1)) {
-                                p--;
-                            }
-
-                            if (!isAquaticBiome(bls, i, n + 1, o)) {
-                                p--;
-                            }
-
-                            if (!isAquaticBiome(bls, i, n, o - 1)) {
-                                p--;
-                            }
-
-                            if (!isAquaticBiome(bls, i, n, o + 1)) {
-                                p--;
-                            }
-
-                            MapColor.Brightness brightness = MapColor.Brightness.LOWEST;
-                            MapColor mapColor = MapColor.CLEAR;
-                            if (isAquaticBiome(bls, i, n, o)) {
-                                mapColor = MapColor.ORANGE;
-                                if (p > 7 && o % 2 == 0) {
-                                    switch ((n + (int)(MathHelper.sin(o + 0.0F) * 7.0F)) / 8 % 5) {
-                                        case 0:
-                                        case 4:
-                                            brightness = MapColor.Brightness.LOW;
-                                            break;
-                                        case 1:
-                                        case 3:
-                                            brightness = MapColor.Brightness.NORMAL;
-                                            break;
-                                        case 2:
-                                            brightness = MapColor.Brightness.HIGH;
-                                    }
-                                } else if (p > 7) {
-                                    mapColor = MapColor.CLEAR;
-                                } else if (p > 5) {
-                                    brightness = MapColor.Brightness.NORMAL;
-                                } else if (p > 3) {
-                                    brightness = MapColor.Brightness.LOW;
-                                } else if (p > 1) {
-                                    brightness = MapColor.Brightness.LOW;
-                                }
-                            } else if (p > 0) {
-                                mapColor = MapColor.BROWN;
-                                if (p > 3) {
-                                    brightness = MapColor.Brightness.NORMAL;
-                                } else {
-                                    brightness = MapColor.Brightness.LOWEST;
+                        for (int s = -1; s < 2; s++) {
+                            for (int t = -1; t < 2; t++) {
+                                if ((s != 0 || t != 0) && isAquaticBiome(bls, p + s, q + t)) {
+                                    r++;
                                 }
                             }
+                        }
 
-                            if (mapColor != MapColor.CLEAR) {
-                                mapState.setColor(n, o, mapColor.getRenderColorByte(brightness));
+                        MapColor.Brightness brightness = MapColor.Brightness.LOWEST;
+                        MapColor mapColor = MapColor.CLEAR;
+                        if (isAquaticBiome(bls, p, q)) {
+                            mapColor = MapColor.ORANGE;
+                            if (r > 7 && q % 2 == 0) {
+                                switch ((p + (int)(MathHelper.sin(q + 0.0F) * 7.0F)) / 8 % 5) {
+                                    case 0:
+                                    case 4:
+                                        brightness = MapColor.Brightness.LOW;
+                                        break;
+                                    case 1:
+                                    case 3:
+                                        brightness = MapColor.Brightness.NORMAL;
+                                        break;
+                                    case 2:
+                                        brightness = MapColor.Brightness.HIGH;
+                                }
+                            } else if (r > 7) {
+                                mapColor = MapColor.CLEAR;
+                            } else if (r > 5) {
+                                brightness = MapColor.Brightness.NORMAL;
+                            } else if (r > 3) {
+                                brightness = MapColor.Brightness.LOW;
+                            } else if (r > 1) {
+                                brightness = MapColor.Brightness.LOW;
                             }
+                        } else if (r > 0) {
+                            mapColor = MapColor.BROWN;
+                            if (r > 3) {
+                                brightness = MapColor.Brightness.NORMAL;
+                            } else {
+                                brightness = MapColor.Brightness.LOWEST;
+                            }
+                        }
+
+                        if (mapColor != MapColor.CLEAR) {
+                            mapState.setColor(p, q, mapColor.getRenderColorByte(brightness));
                         }
                     }
                 }

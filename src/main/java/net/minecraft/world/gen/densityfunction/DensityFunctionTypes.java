@@ -31,12 +31,10 @@ import net.minecraft.world.gen.random.AtomicSimpleRandom;
 import org.slf4j.Logger;
 
 public final class DensityFunctionTypes {
-    private static final Codec<DensityFunction> field_37062 = Registry.DENSITY_FUNCTION_TYPE
-        .getCodec()
-        .dispatch(DensityFunction::getCodec, Function.identity());
+    private static final Codec<DensityFunction> CODEC = Registry.DENSITY_FUNCTION_TYPE.getCodec().dispatch(DensityFunction::getCodec, Function.identity());
     protected static final double field_37060 = 1000000.0;
-    static final Codec<Double> field_37063 = Codec.doubleRange(-1000000.0, 1000000.0);
-    public static final Codec<DensityFunction> field_37061 = Codec.either(field_37063, field_37062)
+    static final Codec<Double> CONSTANT_RANGE = Codec.doubleRange(-1000000.0, 1000000.0);
+    public static final Codec<DensityFunction> field_37061 = Codec.either(CONSTANT_RANGE, CODEC)
         .xmap(
             either -> either.map(DensityFunctionTypes::constant, Function.identity()),
             densityFunction -> densityFunction instanceof DensityFunctionTypes.Constant constant
@@ -65,14 +63,14 @@ public final class DensityFunctionTypes {
         register(registry, "blend_density", DensityFunctionTypes.BlendDensity.CODEC);
         register(registry, "clamp", DensityFunctionTypes.Clamp.CODEC);
 
-        for (DensityFunctionTypes.class_6925.class_6926 enum_ : DensityFunctionTypes.class_6925.class_6926.values()) {
-            register(registry, enum_.asString(), enum_.codec);
+        for (DensityFunctionTypes.class_6925.Type type2 : DensityFunctionTypes.class_6925.Type.values()) {
+            register(registry, type2.asString(), type2.codec);
         }
 
         register(registry, "slide", DensityFunctionTypes.Slide.CODEC);
 
-        for (DensityFunctionTypes.class_7055.class_6918 enum_2 : DensityFunctionTypes.class_7055.class_6918.values()) {
-            register(registry, enum_2.asString(), enum_2.codec);
+        for (DensityFunctionTypes.Operation.Type type3 : DensityFunctionTypes.Operation.Type.values()) {
+            register(registry, type3.asString(), type3.codec);
         }
 
         register(registry, "spline", DensityFunctionTypes.Spline.CODEC);
@@ -134,13 +132,13 @@ public final class DensityFunctionTypes {
     }
 
     public static DensityFunction noise(
-        RegistryEntry<DoublePerlinNoiseSampler.NoiseParameters> noiseParameters, @Deprecated double d, double e, double f, double g
+        RegistryEntry<DoublePerlinNoiseSampler.NoiseParameters> noiseParameters, @Deprecated double xzScale, double yScale, double d, double e
     ) {
-        return method_40484(new DensityFunctionTypes.Noise(noiseParameters, null, d, e), f, g);
+        return method_40484(new DensityFunctionTypes.Noise(noiseParameters, null, xzScale, yScale), d, e);
     }
 
-    public static DensityFunction noise(RegistryEntry<DoublePerlinNoiseSampler.NoiseParameters> noiseParameters, double d, double e, double f) {
-        return noise(noiseParameters, 1.0, d, e, f);
+    public static DensityFunction noise(RegistryEntry<DoublePerlinNoiseSampler.NoiseParameters> noiseParameters, double yScale, double d, double e) {
+        return noise(noiseParameters, 1.0, yScale, d, e);
     }
 
     public static DensityFunction noise(RegistryEntry<DoublePerlinNoiseSampler.NoiseParameters> noiseParameters, double d, double e) {
@@ -157,12 +155,12 @@ public final class DensityFunctionTypes {
         return method_40502(noiseParameters, 1.0, 1.0);
     }
 
-    public static DensityFunction method_40502(RegistryEntry<DoublePerlinNoiseSampler.NoiseParameters> noiseParameters, double d, double e) {
-        return new DensityFunctionTypes.Noise(noiseParameters, null, d, e);
+    public static DensityFunction method_40502(RegistryEntry<DoublePerlinNoiseSampler.NoiseParameters> noiseParameters, double xzScale, double yScale) {
+        return new DensityFunctionTypes.Noise(noiseParameters, null, xzScale, yScale);
     }
 
-    public static DensityFunction noise(RegistryEntry<DoublePerlinNoiseSampler.NoiseParameters> noiseParameters, double d) {
-        return method_40502(noiseParameters, 1.0, d);
+    public static DensityFunction noise(RegistryEntry<DoublePerlinNoiseSampler.NoiseParameters> noiseParameters, double yScale) {
+        return method_40502(noiseParameters, 1.0, yScale);
     }
 
     public static DensityFunction rangeChoice(
@@ -204,30 +202,30 @@ public final class DensityFunctionTypes {
     }
 
     public static DensityFunction method_40486(DensityFunction densityFunction, DensityFunction densityFunction2) {
-        return DensityFunctionTypes.class_7055.method_41097(DensityFunctionTypes.class_7055.class_6918.ADD, densityFunction, densityFunction2);
+        return DensityFunctionTypes.Operation.create(DensityFunctionTypes.Operation.Type.ADD, densityFunction, densityFunction2);
     }
 
     public static DensityFunction method_40500(DensityFunction densityFunction, DensityFunction densityFunction2) {
-        return DensityFunctionTypes.class_7055.method_41097(DensityFunctionTypes.class_7055.class_6918.MUL, densityFunction, densityFunction2);
+        return DensityFunctionTypes.Operation.create(DensityFunctionTypes.Operation.Type.MUL, densityFunction, densityFunction2);
     }
 
     public static DensityFunction method_40505(DensityFunction densityFunction, DensityFunction densityFunction2) {
-        return DensityFunctionTypes.class_7055.method_41097(DensityFunctionTypes.class_7055.class_6918.MIN, densityFunction, densityFunction2);
+        return DensityFunctionTypes.Operation.create(DensityFunctionTypes.Operation.Type.MIN, densityFunction, densityFunction2);
     }
 
     public static DensityFunction method_40508(DensityFunction densityFunction, DensityFunction densityFunction2) {
-        return DensityFunctionTypes.class_7055.method_41097(DensityFunctionTypes.class_7055.class_6918.MAX, densityFunction, densityFunction2);
+        return DensityFunctionTypes.Operation.create(DensityFunctionTypes.Operation.Type.MAX, densityFunction, densityFunction2);
     }
 
     public static DensityFunction method_40489(
         DensityFunction densityFunction,
         DensityFunction densityFunction2,
         DensityFunction densityFunction3,
-        DensityFunctionTypes.TerrainShaperSpline.class_7054 enum_,
+        DensityFunctionTypes.TerrainShaperSpline.Spline spline,
         double d,
         double e
     ) {
-        return new DensityFunctionTypes.TerrainShaperSpline(densityFunction, densityFunction2, densityFunction3, null, enum_, d, e);
+        return new DensityFunctionTypes.TerrainShaperSpline(densityFunction, densityFunction2, densityFunction3, null, spline, d, e);
     }
 
     public static DensityFunction zero() {
@@ -242,8 +240,8 @@ public final class DensityFunctionTypes {
         return new DensityFunctionTypes.YClampedGradient(i, j, d, e);
     }
 
-    public static DensityFunction method_40490(DensityFunction densityFunction, DensityFunctionTypes.class_6925.class_6926 enum_) {
-        return DensityFunctionTypes.class_6925.method_41079(enum_, densityFunction);
+    public static DensityFunction method_40490(DensityFunction densityFunction, DensityFunctionTypes.class_6925.Type type) {
+        return DensityFunctionTypes.class_6925.method_41079(type, densityFunction);
     }
 
     private static DensityFunction method_40484(DensityFunction densityFunction, double d, double e) {
@@ -332,8 +330,8 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            return densityFunctionVisitor.apply(new DensityFunctionTypes.BlendDensity(this.input.method_40469(densityFunctionVisitor)));
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            return visitor.apply(new DensityFunctionTypes.BlendDensity(this.input.apply(visitor)));
         }
 
         @Override
@@ -387,8 +385,8 @@ public final class DensityFunctionTypes {
         private static final MapCodec<DensityFunctionTypes.Clamp> field_37083 = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     DensityFunction.field_37057.fieldOf("input").forGetter(DensityFunctionTypes.Clamp::input),
-                    DensityFunctionTypes.field_37063.fieldOf("min").forGetter(DensityFunctionTypes.Clamp::minValue),
-                    DensityFunctionTypes.field_37063.fieldOf("max").forGetter(DensityFunctionTypes.Clamp::maxValue)
+                    DensityFunctionTypes.CONSTANT_RANGE.fieldOf("min").forGetter(DensityFunctionTypes.Clamp::minValue),
+                    DensityFunctionTypes.CONSTANT_RANGE.fieldOf("max").forGetter(DensityFunctionTypes.Clamp::maxValue)
                 )
                 .apply(instance, DensityFunctionTypes.Clamp::new)
         );
@@ -400,8 +398,8 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            return new DensityFunctionTypes.Clamp(this.input.method_40469(densityFunctionVisitor), this.minValue, this.maxValue);
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            return new DensityFunctionTypes.Clamp(this.input.apply(visitor), this.minValue, this.maxValue);
         }
 
         @Override
@@ -412,7 +410,7 @@ public final class DensityFunctionTypes {
 
     record Constant(double value) implements class_6910$class_6913 {
         static final Codec<DensityFunctionTypes.Constant> CODEC = DensityFunctionTypes.method_41064(
-            DensityFunctionTypes.field_37063, DensityFunctionTypes.Constant::new, DensityFunctionTypes.Constant::value
+            DensityFunctionTypes.CONSTANT_RANGE, DensityFunctionTypes.Constant::new, DensityFunctionTypes.Constant::value
         );
         static final DensityFunctionTypes.Constant ZERO = new DensityFunctionTypes.Constant(0.0);
 
@@ -482,14 +480,14 @@ public final class DensityFunctionTypes {
                     Codec.DOUBLE.fieldOf("xz_scale").forGetter(DensityFunctionTypes.Noise::xzScale),
                     Codec.DOUBLE.fieldOf("y_scale").forGetter(DensityFunctionTypes.Noise::yScale)
                 )
-                .apply(instance, DensityFunctionTypes.Noise::method_41084)
+                .apply(instance, DensityFunctionTypes.Noise::of)
         );
         public static final Codec<DensityFunctionTypes.Noise> CODEC = DensityFunctionTypes.method_41065(field_37090);
 
-        public static DensityFunctionTypes.Noise method_41084(
-            RegistryEntry<DoublePerlinNoiseSampler.NoiseParameters> registryEntry, @Deprecated double d, double e
+        public static DensityFunctionTypes.Noise of(
+            RegistryEntry<DoublePerlinNoiseSampler.NoiseParameters> noiseData, @Deprecated double xzScale, double yScale
         ) {
-            return new DensityFunctionTypes.Noise(registryEntry, null, d, e);
+            return new DensityFunctionTypes.Noise(noiseData, null, xzScale, yScale);
         }
 
         @Override
@@ -513,13 +511,105 @@ public final class DensityFunctionTypes {
         }
     }
 
+    interface Operation extends DensityFunction {
+        Logger LOGGER = LogUtils.getLogger();
+
+        static DensityFunctionTypes.Operation create(DensityFunctionTypes.Operation.Type type, DensityFunction argument1, DensityFunction argument2) {
+            double d = argument1.minValue();
+            double e = argument2.minValue();
+            double f = argument1.maxValue();
+            double g = argument2.maxValue();
+            if (type == DensityFunctionTypes.Operation.Type.MIN || type == DensityFunctionTypes.Operation.Type.MAX) {
+                boolean bl = d >= g;
+                boolean bl2 = e >= f;
+                if (bl || bl2) {
+                    LOGGER.warn("Creating a " + type + " function between two non-overlapping inputs: " + argument1 + " and " + argument2);
+                }
+            }
+            double h = switch (type) {
+                case ADD -> d + e;
+                case MAX -> Math.max(d, e);
+                case MIN -> Math.min(d, e);
+                case MUL -> d > 0.0 && e > 0.0 ? d * e : (f < 0.0 && g < 0.0 ? f * g : Math.min(d * g, f * e));
+            };
+
+            double i = switch (type) {
+                case ADD -> f + g;
+                case MAX -> Math.max(f, g);
+                case MIN -> Math.min(f, g);
+                case MUL -> d > 0.0 && e > 0.0 ? f * g : (f < 0.0 && g < 0.0 ? d * e : Math.max(d * e, f * g));
+            };
+            if (type == DensityFunctionTypes.Operation.Type.MUL || type == DensityFunctionTypes.Operation.Type.ADD) {
+                if (argument1 instanceof DensityFunctionTypes.Constant constant) {
+                    return new DensityFunctionTypes.class_6929(
+                        type == DensityFunctionTypes.Operation.Type.ADD
+                            ? DensityFunctionTypes.class_6929.SpecificType.ADD
+                            : DensityFunctionTypes.class_6929.SpecificType.MUL,
+                        argument2,
+                        h,
+                        i,
+                        constant.value
+                    );
+                }
+
+                if (argument2 instanceof DensityFunctionTypes.Constant constant2) {
+                    return new DensityFunctionTypes.class_6929(
+                        type == DensityFunctionTypes.Operation.Type.ADD
+                            ? DensityFunctionTypes.class_6929.SpecificType.ADD
+                            : DensityFunctionTypes.class_6929.SpecificType.MUL,
+                        argument1,
+                        h,
+                        i,
+                        constant2.value
+                    );
+                }
+            }
+
+            return new DensityFunctionTypes.class_6917(type, argument1, argument2, h, i);
+        }
+
+        DensityFunctionTypes.Operation.Type type();
+
+        DensityFunction argument1();
+
+        DensityFunction argument2();
+
+        @Override
+        default Codec<? extends DensityFunction> getCodec() {
+            return this.type().codec;
+        }
+
+        enum Type implements StringIdentifiable {
+            ADD("add"),
+            MUL("mul"),
+            MIN("min"),
+            MAX("max");
+
+            final Codec<DensityFunctionTypes.Operation> codec = DensityFunctionTypes.method_41068(
+                (densityFunction, densityFunction2) -> DensityFunctionTypes.Operation.create(this, densityFunction, densityFunction2),
+                DensityFunctionTypes.Operation::argument1,
+                DensityFunctionTypes.Operation::argument2
+            );
+            private final String name;
+
+            Type(String name) {
+                this.name = name;
+            }
+
+            @Override
+            public String asString() {
+                return this.name;
+            }
+        }
+    }
+
     record RangeChoice(DensityFunction input, double minInclusive, double maxExclusive, DensityFunction whenInRange, DensityFunction whenOutOfRange)
         implements DensityFunction {
         public static final MapCodec<DensityFunctionTypes.RangeChoice> field_37092 = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     DensityFunction.field_37059.fieldOf("input").forGetter(DensityFunctionTypes.RangeChoice::input),
-                    DensityFunctionTypes.field_37063.fieldOf("min_inclusive").forGetter(DensityFunctionTypes.RangeChoice::minInclusive),
-                    DensityFunctionTypes.field_37063.fieldOf("max_exclusive").forGetter(DensityFunctionTypes.RangeChoice::maxExclusive),
+                    DensityFunctionTypes.CONSTANT_RANGE.fieldOf("min_inclusive").forGetter(DensityFunctionTypes.RangeChoice::minInclusive),
+                    DensityFunctionTypes.CONSTANT_RANGE.fieldOf("max_exclusive").forGetter(DensityFunctionTypes.RangeChoice::maxExclusive),
                     DensityFunction.field_37059.fieldOf("when_in_range").forGetter(DensityFunctionTypes.RangeChoice::whenInRange),
                     DensityFunction.field_37059.fieldOf("when_out_of_range").forGetter(DensityFunctionTypes.RangeChoice::whenOutOfRange)
                 )
@@ -548,14 +638,10 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            return densityFunctionVisitor.apply(
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            return visitor.apply(
                 new DensityFunctionTypes.RangeChoice(
-                    this.input.method_40469(densityFunctionVisitor),
-                    this.minInclusive,
-                    this.maxExclusive,
-                    this.whenInRange.method_40469(densityFunctionVisitor),
-                    this.whenOutOfRange.method_40469(densityFunctionVisitor)
+                    this.input.apply(visitor), this.minInclusive, this.maxExclusive, this.whenInRange.apply(visitor), this.whenOutOfRange.apply(visitor)
                 )
             );
         }
@@ -699,16 +785,10 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            return densityFunctionVisitor.apply(
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            return visitor.apply(
                 new DensityFunctionTypes.ShiftedNoise(
-                    this.shiftX.method_40469(densityFunctionVisitor),
-                    this.shiftY.method_40469(densityFunctionVisitor),
-                    this.shiftZ.method_40469(densityFunctionVisitor),
-                    this.xzScale,
-                    this.yScale,
-                    this.noiseData,
-                    this.noise
+                    this.shiftX.apply(visitor), this.shiftY.apply(visitor), this.shiftZ.apply(visitor), this.xzScale, this.yScale, this.noiseData, this.noise
                 )
             );
         }
@@ -740,8 +820,8 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            return densityFunctionVisitor.apply(new DensityFunctionTypes.Slide(this.settings, this.input.method_40469(densityFunctionVisitor)));
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            return visitor.apply(new DensityFunctionTypes.Slide(this.settings, this.input.apply(visitor)));
         }
 
         @Override
@@ -769,8 +849,8 @@ public final class DensityFunctionTypes {
         private static final MapCodec<DensityFunctionTypes.Spline> field_37256 = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     VanillaTerrainParameters.field_37252.fieldOf("spline").forGetter(DensityFunctionTypes.Spline::spline),
-                    DensityFunctionTypes.field_37063.fieldOf("min_value").forGetter(DensityFunctionTypes.Spline::minValue),
-                    DensityFunctionTypes.field_37063.fieldOf("max_value").forGetter(DensityFunctionTypes.Spline::maxValue)
+                    DensityFunctionTypes.CONSTANT_RANGE.fieldOf("min_value").forGetter(DensityFunctionTypes.Spline::minValue),
+                    DensityFunctionTypes.CONSTANT_RANGE.fieldOf("max_value").forGetter(DensityFunctionTypes.Spline::maxValue)
                 )
                 .apply(instance, DensityFunctionTypes.Spline::new)
         );
@@ -787,13 +867,13 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            return densityFunctionVisitor.apply(
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            return visitor.apply(
                 new DensityFunctionTypes.Spline(
                     this.spline
                         .method_41187(
                             toFloatFunction -> toFloatFunction instanceof VanillaTerrainParameters.class_7074 record
-                                ? record.method_41194(densityFunctionVisitor)
+                                ? record.method_41194(visitor)
                                 : toFloatFunction
                         ),
                     this.minValue,
@@ -814,7 +894,7 @@ public final class DensityFunctionTypes {
         DensityFunction erosion,
         DensityFunction weirdness,
         @Nullable VanillaTerrainParameters shaper,
-        DensityFunctionTypes.TerrainShaperSpline.class_7054 spline,
+        DensityFunctionTypes.TerrainShaperSpline.Spline spline,
         double minValue,
         double maxValue
     ) implements DensityFunction {
@@ -823,9 +903,9 @@ public final class DensityFunctionTypes {
                     DensityFunction.field_37059.fieldOf("continentalness").forGetter(DensityFunctionTypes.TerrainShaperSpline::continentalness),
                     DensityFunction.field_37059.fieldOf("erosion").forGetter(DensityFunctionTypes.TerrainShaperSpline::erosion),
                     DensityFunction.field_37059.fieldOf("weirdness").forGetter(DensityFunctionTypes.TerrainShaperSpline::weirdness),
-                    DensityFunctionTypes.TerrainShaperSpline.class_7054.CODEC.fieldOf("spline").forGetter(DensityFunctionTypes.TerrainShaperSpline::spline),
-                    DensityFunctionTypes.field_37063.fieldOf("min_value").forGetter(DensityFunctionTypes.TerrainShaperSpline::minValue),
-                    DensityFunctionTypes.field_37063.fieldOf("max_value").forGetter(DensityFunctionTypes.TerrainShaperSpline::maxValue)
+                    DensityFunctionTypes.TerrainShaperSpline.Spline.CODEC.fieldOf("spline").forGetter(DensityFunctionTypes.TerrainShaperSpline::spline),
+                    DensityFunctionTypes.CONSTANT_RANGE.fieldOf("min_value").forGetter(DensityFunctionTypes.TerrainShaperSpline::minValue),
+                    DensityFunctionTypes.CONSTANT_RANGE.fieldOf("max_value").forGetter(DensityFunctionTypes.TerrainShaperSpline::maxValue)
                 )
                 .apply(instance, DensityFunctionTypes.TerrainShaperSpline::method_41094)
         );
@@ -835,11 +915,11 @@ public final class DensityFunctionTypes {
             DensityFunction densityFunction,
             DensityFunction densityFunction2,
             DensityFunction densityFunction3,
-            DensityFunctionTypes.TerrainShaperSpline.class_7054 enum_,
+            DensityFunctionTypes.TerrainShaperSpline.Spline spline,
             double d,
             double e
         ) {
-            return new DensityFunctionTypes.TerrainShaperSpline(densityFunction, densityFunction2, densityFunction3, null, enum_, d, e);
+            return new DensityFunctionTypes.TerrainShaperSpline(densityFunction, densityFunction2, densityFunction3, null, spline, d, e);
         }
 
         @Override
@@ -868,12 +948,12 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            return densityFunctionVisitor.apply(
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            return visitor.apply(
                 new DensityFunctionTypes.TerrainShaperSpline(
-                    this.continentalness.method_40469(densityFunctionVisitor),
-                    this.erosion.method_40469(densityFunctionVisitor),
-                    this.weirdness.method_40469(densityFunctionVisitor),
+                    this.continentalness.apply(visitor),
+                    this.erosion.apply(visitor),
+                    this.weirdness.apply(visitor),
                     this.shaper,
                     this.spline,
                     this.minValue,
@@ -887,24 +967,24 @@ public final class DensityFunctionTypes {
             return CODEC;
         }
 
-        public enum class_7054 implements StringIdentifiable {
+        public enum Spline implements StringIdentifiable {
             OFFSET("offset", VanillaTerrainParameters::getOffset),
             FACTOR("factor", VanillaTerrainParameters::getFactor),
             JAGGEDNESS("jaggedness", VanillaTerrainParameters::getPeak);
 
-            private static final Map<String, DensityFunctionTypes.TerrainShaperSpline.class_7054> field_37106 = Arrays.stream(values())
+            private static final Map<String, DensityFunctionTypes.TerrainShaperSpline.Spline> field_37106 = Arrays.stream(values())
                 .collect(
                     Collectors.toMap(
-                        DensityFunctionTypes.TerrainShaperSpline.class_7054::asString, enum_ -> (DensityFunctionTypes.TerrainShaperSpline.class_7054)enum_
+                        DensityFunctionTypes.TerrainShaperSpline.Spline::asString, spline -> (DensityFunctionTypes.TerrainShaperSpline.Spline)spline
                     )
                 );
-            public static final Codec<DensityFunctionTypes.TerrainShaperSpline.class_7054> CODEC = StringIdentifiable.createCodec(
-                DensityFunctionTypes.TerrainShaperSpline.class_7054::values, field_37106::get
+            public static final Codec<DensityFunctionTypes.TerrainShaperSpline.Spline> CODEC = StringIdentifiable.createCodec(
+                DensityFunctionTypes.TerrainShaperSpline.Spline::values, field_37106::get
             );
             private final String name;
             final class_6916$class_6942$class_7053 field_37108;
 
-            class_7054(String name, class_6916$class_6942$class_7053 lvt4) {
+            Spline(String name, class_6916$class_6942$class_7053 lvt4) {
                 this.name = name;
                 this.field_37108 = lvt4;
             }
@@ -953,11 +1033,9 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            this.input.method_40469(densityFunctionVisitor);
-            return densityFunctionVisitor.apply(
-                new DensityFunctionTypes.WeirdScaledSampler(this.input.method_40469(densityFunctionVisitor), this.noiseData, this.noise, this.rarityValueMapper)
-            );
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            this.input.apply(visitor);
+            return visitor.apply(new DensityFunctionTypes.WeirdScaledSampler(this.input.apply(visitor), this.noiseData, this.noise, this.rarityValueMapper));
         }
 
         @Override
@@ -1026,8 +1104,8 @@ public final class DensityFunctionTypes {
                     Codec.intRange(DimensionType.MIN_HEIGHT * 2, DimensionType.MAX_COLUMN_HEIGHT * 2)
                         .fieldOf("to_y")
                         .forGetter(DensityFunctionTypes.YClampedGradient::toY),
-                    DensityFunctionTypes.field_37063.fieldOf("from_value").forGetter(DensityFunctionTypes.YClampedGradient::fromValue),
-                    DensityFunctionTypes.field_37063.fieldOf("to_value").forGetter(DensityFunctionTypes.YClampedGradient::toValue)
+                    DensityFunctionTypes.CONSTANT_RANGE.fieldOf("from_value").forGetter(DensityFunctionTypes.YClampedGradient::fromValue),
+                    DensityFunctionTypes.CONSTANT_RANGE.fieldOf("to_value").forGetter(DensityFunctionTypes.YClampedGradient::toValue)
                 )
                 .apply(instance, DensityFunctionTypes.YClampedGradient::new)
         );
@@ -1054,8 +1132,8 @@ public final class DensityFunctionTypes {
         }
     }
 
-    record class_6917(DensityFunctionTypes.class_7055.class_6918 type, DensityFunction argument1, DensityFunction argument2, double minValue, double maxValue)
-        implements DensityFunctionTypes.class_7055 {
+    record class_6917(DensityFunctionTypes.Operation.Type type, DensityFunction argument1, DensityFunction argument2, double minValue, double maxValue)
+        implements DensityFunctionTypes.Operation {
         @Override
         public double sample(DensityFunction.NoisePos pos) {
             double d = this.argument1.sample(pos);
@@ -1105,28 +1183,24 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            return densityFunctionVisitor.apply(
-                DensityFunctionTypes.class_7055.method_41097(
-                    this.type, this.argument1.method_40469(densityFunctionVisitor), this.argument2.method_40469(densityFunctionVisitor)
-                )
-            );
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            return visitor.apply(DensityFunctionTypes.Operation.create(this.type, this.argument1.apply(visitor), this.argument2.apply(visitor)));
         }
     }
 
-    protected record class_6925(DensityFunctionTypes.class_6925.class_6926 type, DensityFunction input, double minValue, double maxValue)
+    protected record class_6925(DensityFunctionTypes.class_6925.Type type, DensityFunction input, double minValue, double maxValue)
         implements DensityFunctionTypes.class_6932 {
-        public static DensityFunctionTypes.class_6925 method_41079(DensityFunctionTypes.class_6925.class_6926 enum_, DensityFunction densityFunction) {
+        public static DensityFunctionTypes.class_6925 method_41079(DensityFunctionTypes.class_6925.Type type, DensityFunction densityFunction) {
             double d = densityFunction.minValue();
-            double e = method_40521(enum_, d);
-            double f = method_40521(enum_, densityFunction.maxValue());
-            return enum_ != DensityFunctionTypes.class_6925.class_6926.ABS && enum_ != DensityFunctionTypes.class_6925.class_6926.SQUARE
-                ? new DensityFunctionTypes.class_6925(enum_, densityFunction, e, f)
-                : new DensityFunctionTypes.class_6925(enum_, densityFunction, Math.max(0.0, d), Math.max(e, f));
+            double e = method_40521(type, d);
+            double f = method_40521(type, densityFunction.maxValue());
+            return type != DensityFunctionTypes.class_6925.Type.ABS && type != DensityFunctionTypes.class_6925.Type.SQUARE
+                ? new DensityFunctionTypes.class_6925(type, densityFunction, e, f)
+                : new DensityFunctionTypes.class_6925(type, densityFunction, Math.max(0.0, d), Math.max(e, f));
         }
 
-        private static double method_40521(DensityFunctionTypes.class_6925.class_6926 enum_, double d) {
-            return switch (enum_) {
+        private static double method_40521(DensityFunctionTypes.class_6925.Type type, double d) {
+            return switch (type) {
                 case ABS -> Math.abs(d);
                 case SQUARE -> d * d;
                 case CUBE -> d * d * d;
@@ -1144,8 +1218,8 @@ public final class DensityFunctionTypes {
             return method_40521(this.type, d);
         }
 
-        public DensityFunctionTypes.class_6925 method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            return method_41079(this.type, this.input.method_40469(densityFunctionVisitor));
+        public DensityFunctionTypes.class_6925 apply(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
+            return method_41079(this.type, this.input.apply(densityFunctionVisitor));
         }
 
         @Override
@@ -1153,7 +1227,7 @@ public final class DensityFunctionTypes {
             return this.type.codec;
         }
 
-        enum class_6926 implements StringIdentifiable {
+        enum Type implements StringIdentifiable {
             ABS("abs"),
             SQUARE("square"),
             CUBE("cube"),
@@ -1166,7 +1240,7 @@ public final class DensityFunctionTypes {
                 densityFunction -> DensityFunctionTypes.class_6925.method_41079(this, densityFunction), DensityFunctionTypes.class_6925::input
             );
 
-            class_6926(String name) {
+            Type(String name) {
                 this.name = name;
             }
 
@@ -1189,8 +1263,8 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            return densityFunctionVisitor.apply(new DensityFunctionTypes.class_6927(this.type, this.wrapped.method_40469(densityFunctionVisitor)));
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            return visitor.apply(new DensityFunctionTypes.class_6927(this.type, this.wrapped.apply(visitor)));
         }
 
         @Override
@@ -1226,14 +1300,14 @@ public final class DensityFunctionTypes {
         }
     }
 
-    record class_6929(DensityFunctionTypes.class_6929.class_6930 specificType, DensityFunction input, double minValue, double maxValue, double argument)
-        implements DensityFunctionTypes.class_7055,
+    record class_6929(DensityFunctionTypes.class_6929.SpecificType specificType, DensityFunction input, double minValue, double maxValue, double argument)
+        implements DensityFunctionTypes.Operation,
         DensityFunctionTypes.class_6932 {
         @Override
-        public DensityFunctionTypes.class_7055.class_6918 type() {
-            return this.specificType == DensityFunctionTypes.class_6929.class_6930.MUL
-                ? DensityFunctionTypes.class_7055.class_6918.MUL
-                : DensityFunctionTypes.class_7055.class_6918.ADD;
+        public DensityFunctionTypes.Operation.Type type() {
+            return this.specificType == DensityFunctionTypes.class_6929.SpecificType.MUL
+                ? DensityFunctionTypes.Operation.Type.MUL
+                : DensityFunctionTypes.Operation.Type.ADD;
         }
 
         @Override
@@ -1255,13 +1329,13 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            DensityFunction densityFunction = this.input.method_40469(densityFunctionVisitor);
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            DensityFunction densityFunction = this.input.apply(visitor);
             double d = densityFunction.minValue();
             double e = densityFunction.maxValue();
             double f;
             double g;
-            if (this.specificType == DensityFunctionTypes.class_6929.class_6930.ADD) {
+            if (this.specificType == DensityFunctionTypes.class_6929.SpecificType.ADD) {
                 f = d + this.argument;
                 g = e + this.argument;
             } else if (this.argument >= 0.0) {
@@ -1275,7 +1349,7 @@ public final class DensityFunctionTypes {
             return new DensityFunctionTypes.class_6929(this.specificType, densityFunction, f, g, this.argument);
         }
 
-        enum class_6930 {
+        enum SpecificType {
             MUL,
             ADD;
         }
@@ -1367,10 +1441,8 @@ public final class DensityFunctionTypes {
         }
 
         @Override
-        public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor densityFunctionVisitor) {
-            return densityFunctionVisitor.apply(
-                new DensityFunctionTypes.class_7051(new RegistryEntry.Direct<>(this.function.value().method_40469(densityFunctionVisitor)))
-            );
+        public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+            return visitor.apply(new DensityFunctionTypes.class_7051(new RegistryEntry.Direct<>(this.function.value().apply(visitor))));
         }
 
         @Override
@@ -1386,100 +1458,6 @@ public final class DensityFunctionTypes {
         @Override
         public Codec<? extends DensityFunction> getCodec() {
             throw new UnsupportedOperationException("Calling .codec() on HolderHolder");
-        }
-    }
-
-    interface class_7055 extends DensityFunction {
-        Logger LOGGER = LogUtils.getLogger();
-
-        static DensityFunctionTypes.class_7055 method_41097(
-            DensityFunctionTypes.class_7055.class_6918 enum_, DensityFunction densityFunction, DensityFunction densityFunction2
-        ) {
-            double d = densityFunction.minValue();
-            double e = densityFunction2.minValue();
-            double f = densityFunction.maxValue();
-            double g = densityFunction2.maxValue();
-            if (enum_ == DensityFunctionTypes.class_7055.class_6918.MIN || enum_ == DensityFunctionTypes.class_7055.class_6918.MAX) {
-                boolean bl = d >= g;
-                boolean bl2 = e >= f;
-                if (bl || bl2) {
-                    LOGGER.warn("Creating a " + enum_ + " function between two non-overlapping inputs: " + densityFunction + " and " + densityFunction2);
-                }
-            }
-            double h = switch (enum_) {
-                case ADD -> d + e;
-                case MAX -> Math.max(d, e);
-                case MIN -> Math.min(d, e);
-                case MUL -> d > 0.0 && e > 0.0 ? d * e : (f < 0.0 && g < 0.0 ? f * g : Math.min(d * g, f * e));
-            };
-
-            double i = switch (enum_) {
-                case ADD -> f + g;
-                case MAX -> Math.max(f, g);
-                case MIN -> Math.min(f, g);
-                case MUL -> d > 0.0 && e > 0.0 ? f * g : (f < 0.0 && g < 0.0 ? d * e : Math.max(d * e, f * g));
-            };
-            if (enum_ == DensityFunctionTypes.class_7055.class_6918.MUL || enum_ == DensityFunctionTypes.class_7055.class_6918.ADD) {
-                if (densityFunction instanceof DensityFunctionTypes.Constant constant) {
-                    return new DensityFunctionTypes.class_6929(
-                        enum_ == DensityFunctionTypes.class_7055.class_6918.ADD
-                            ? DensityFunctionTypes.class_6929.class_6930.ADD
-                            : DensityFunctionTypes.class_6929.class_6930.MUL,
-                        densityFunction2,
-                        h,
-                        i,
-                        constant.value
-                    );
-                }
-
-                if (densityFunction2 instanceof DensityFunctionTypes.Constant constant2) {
-                    return new DensityFunctionTypes.class_6929(
-                        enum_ == DensityFunctionTypes.class_7055.class_6918.ADD
-                            ? DensityFunctionTypes.class_6929.class_6930.ADD
-                            : DensityFunctionTypes.class_6929.class_6930.MUL,
-                        densityFunction,
-                        h,
-                        i,
-                        constant2.value
-                    );
-                }
-            }
-
-            return new DensityFunctionTypes.class_6917(enum_, densityFunction, densityFunction2, h, i);
-        }
-
-        DensityFunctionTypes.class_7055.class_6918 type();
-
-        DensityFunction argument1();
-
-        DensityFunction argument2();
-
-        @Override
-        default Codec<? extends DensityFunction> getCodec() {
-            return this.type().codec;
-        }
-
-        enum class_6918 implements StringIdentifiable {
-            ADD("add"),
-            MUL("mul"),
-            MIN("min"),
-            MAX("max");
-
-            final Codec<DensityFunctionTypes.class_7055> codec = DensityFunctionTypes.method_41068(
-                (densityFunction, densityFunction2) -> DensityFunctionTypes.class_7055.method_41097(this, densityFunction, densityFunction2),
-                DensityFunctionTypes.class_7055::argument1,
-                DensityFunctionTypes.class_7055::argument2
-            );
-            private final String field_37112;
-
-            class_6918(String string) {
-                this.field_37112 = string;
-            }
-
-            @Override
-            public String asString() {
-                return this.field_37112;
-            }
         }
     }
 }

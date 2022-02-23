@@ -16,7 +16,6 @@ public record ConfiguredFeature<FC extends FeatureConfig, F extends Feature<FC>>
     public static final Codec<ConfiguredFeature<?, ?>> CODEC = Registry.FEATURE
         .getCodec()
         .dispatch(configuredFeature -> configuredFeature.feature, Feature::getCodec);
-    public static final Codec<ConfiguredFeature<?, ?>> NETWORK_CODEC = Codec.unit(() -> new ConfiguredFeature<>(Feature.NO_OP, DefaultFeatureConfig.INSTANCE));
     public static final Codec<RegistryEntry<ConfiguredFeature<?, ?>>> REGISTRY_CODEC = RegistryElementCodec.of(Registry.CONFIGURED_FEATURE_KEY, CODEC);
     public static final Codec<RegistryEntryList<ConfiguredFeature<?, ?>>> LIST_CODEC = RegistryCodecs.entryList(Registry.CONFIGURED_FEATURE_KEY, CODEC);
 

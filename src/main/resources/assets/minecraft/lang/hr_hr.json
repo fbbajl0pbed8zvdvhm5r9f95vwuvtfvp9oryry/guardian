@@ -2451,7 +2451,7 @@
   "commands.worldborder.warning.time.failed": "Izmjena nije učinjena. Obaviještenje granice svijeta već ima ovo vrijeme",
   "commands.worldborder.warning.time.success": "Postavljeno vrijeme upozorenja granice svijeta na %s sekundi",
   "compliance.playtime.greaterThan24Hours": "Igrate više od 24 sata",
-  "compliance.playtime.hours": "Igrate %s sat(i)",
+  "compliance.playtime.hours": "Igrate %s sat(a)",
   "compliance.playtime.message": "Pretjerano igranje može ući u vašu dnevnu rutinu",
   "connect.aborted": "Prekinuto",
   "connect.authorizing": "Prijavljivanje...",
