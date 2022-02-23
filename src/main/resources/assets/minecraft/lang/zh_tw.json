@@ -2261,7 +2261,7 @@
   "commands.perf.reportSaved": "已將除錯報告建立於 %s",
   "commands.perf.started": "已啟用持續 10 秒的效能分析測試（使用 '/perf stop' 以提前結束）",
   "commands.perf.stopped": "效能分析已停止，總共耗時 %s 秒和 %s 刻 (%s 刻/秒)",
-  "commands.placefeature.failed": "無法放置該物品",
+  "commands.placefeature.failed": "無法放置該地物",
   "commands.placefeature.invalid": "不存在類型為「%s」的地物",
   "commands.placefeature.success": "已於 %2$s, %3$s, %4$s 處放置「%1$s」",
   "commands.playsound.failed": "此音效太遠無法被聽見",

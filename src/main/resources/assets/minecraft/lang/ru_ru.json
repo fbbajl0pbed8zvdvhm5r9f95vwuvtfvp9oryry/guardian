@@ -2452,7 +2452,7 @@
   "commands.worldborder.warning.time.success": "Установлено время предупреждения о пересечении границы мира: %s секунд",
   "compliance.playtime.greaterThan24Hours": "Вы играете уже более 24 часов",
   "compliance.playtime.hours": "Вы играете на протяжении %s часа(ов)",
-  "compliance.playtime.message": "Чрезмерная игра может вредить нормальной повседневной жизни",
+  "compliance.playtime.message": "Чрезмерное времяпровождение в игре может плохо влиять на повседневную жизнь",
   "connect.aborted": "Соединение прервано",
   "connect.authorizing": "Выполняется вход...",
   "connect.connecting": "Подключение к серверу...",
