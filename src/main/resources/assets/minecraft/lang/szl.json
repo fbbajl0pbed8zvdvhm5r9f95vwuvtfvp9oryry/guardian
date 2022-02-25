@@ -2452,7 +2452,7 @@
   "commands.worldborder.warning.time.success": "Nastŏwiōno czas ôstrzeżyniŏ ô granicy śwjŏta na %s sykund",
   "compliance.playtime.greaterThan24Hours": "Grasz już od ponad doby",
   "compliance.playtime.hours": "Grasz już od %s godz.",
-  "compliance.playtime.message": "Nadmiar gry może źle wpływać na życie codzienne",
+  "compliance.playtime.message": "Nadmiar gry może zaburzać bieg życia codziennego",
   "connect.aborted": "Sztopnytŏ",
   "connect.authorizing": "Logōwaniy...",
   "connect.connecting": "Łōnczyniy ze serwyrym...",
