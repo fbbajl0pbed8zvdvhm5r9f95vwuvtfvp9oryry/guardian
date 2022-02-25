@@ -2258,7 +2258,7 @@
   "commands.perf.alreadyRunning": "Suorityskyvyn profilointi on jo käynnissä",
   "commands.perf.notRunning": "Suorityskyvyn profilointi ei ole käynnissä",
   "commands.perf.reportFailed": "Virheenkorjausraportin luominen epäonnistui",
-  "commands.perf.reportSaved": "Virheenkorjausraportti luotu kohteessa %s",
+  "commands.perf.reportSaved": "Virheenkorjausraportti luotu kohteeseen %s",
   "commands.perf.started": "Aloitettiin 10 sekunnin suorituskyvyn profilointi (käytä komentoa '/perf stop' pysäyttääksesi)",
   "commands.perf.stopped": "Pysäytettiin suorituskyvyn profilointi %s sekunnin ja %s pykälän jälkeen (%s pykälää sekunnissa)",
   "commands.placefeature.failed": "Ominaisuuden asettaminen epäonnistui",
