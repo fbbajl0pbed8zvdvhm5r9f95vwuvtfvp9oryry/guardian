@@ -1049,6 +1049,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
             return stringBuilder.toString();
         });
+        systemReport.setDetail("World Generation", () -> {
+            return this.worldData.worldGenSettingsLifecycle().toString();
+        });
         if (this.serverId != null) {
             systemReport.setDetail("Server Id", () -> {
                 return this.serverId;

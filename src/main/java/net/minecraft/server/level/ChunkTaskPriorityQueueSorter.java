@@ -136,13 +136,15 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
             if (stream == null) {
                 this.sleeping.add(processorHandle);
             } else {
-                Util.sequence((List)stream.map((either) -> {
+                CompletableFuture.allOf((CompletableFuture[])stream.map((either) -> {
                     Objects.requireNonNull(processorHandle);
                     return (CompletableFuture)either.map(processorHandle::ask, (runnable) -> {
                         runnable.run();
                         return CompletableFuture.completedFuture(Unit.INSTANCE);
                     });
-                }).collect(Collectors.toList())).thenAccept((list) -> {
+                }).toArray((i) -> {
+                    return new CompletableFuture[i];
+                })).thenAccept((void_) -> {
                     this.pollTask(chunkTaskPriorityQueue, processorHandle);
                 });
             }

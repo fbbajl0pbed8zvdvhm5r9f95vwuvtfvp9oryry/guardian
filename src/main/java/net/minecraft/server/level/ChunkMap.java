@@ -698,15 +698,17 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             return ChunkStatus.FULL;
         });
         CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> completableFuture2 = completableFuture.thenApplyAsync((either) -> {
-            return either.flatMap((list) -> {
-                LevelChunk levelChunk = (LevelChunk)list.get(list.size() / 2);
-                levelChunk.postProcessGeneration();
-                this.level.startTickingChunk(levelChunk);
-                return Either.left(levelChunk);
+            return either.mapLeft((list) -> {
+                return (LevelChunk)list.get(list.size() / 2);
             });
         }, (runnable) -> {
             this.mainThreadMailbox.tell(ChunkTaskPriorityQueueSorter.message(chunkHolder, runnable));
-        });
+        }).thenApplyAsync((either) -> {
+            return either.ifLeft((levelChunk) -> {
+                levelChunk.postProcessGeneration();
+                this.level.startTickingChunk(levelChunk);
+            });
+        }, this.mainThreadExecutor);
         completableFuture2.thenAcceptAsync((either) -> {
             either.ifLeft((levelChunk) -> {
                 this.tickingGenerated.getAndIncrement();
