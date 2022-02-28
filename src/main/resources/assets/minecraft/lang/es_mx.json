@@ -5128,7 +5128,7 @@
   "team.visibility.hideForOtherTeams": "Ocultar para los otros equipos",
   "team.visibility.hideForOwnTeam": "Ocultar para el equipo propio",
   "team.visibility.never": "Nunca",
-  "title.32bit.deprecation": "Se ha detectado un sistema de 32 bits: esto puede impedirte jugar en el futuro, se requerirá un sistema de 64 bits!",
+  "title.32bit.deprecation": "Se ha detectado un sistema de 32 bits. ¡Esto podría impedirte jugar en el futuro, ya que se necesitará un sistema de 64 bits!",
   "title.32bit.deprecation.realms": "Minecraft próximamente requerirá un sistema de 64 bits, lo que te impedirá jugar o utilizar Realms en este dispositivo. Tendrás que cancelar manualmente cualquier suscripción a Realms.",
   "title.32bit.deprecation.realms.check": "No mostrar este mensaje de nuevo",
   "title.32bit.deprecation.realms.header": "Sistema de 32 bits detectado",
