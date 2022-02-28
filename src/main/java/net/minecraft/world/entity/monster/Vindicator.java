@@ -184,7 +184,7 @@ public class Vindicator extends AbstractIllager {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean bl) {
+    public void applyRaidBuffs(int wave, boolean unusedFalse) {
         ItemStack itemStack = new ItemStack(Items.IRON_AXE);
         Raid raid = this.getCurrentRaid();
         int i = 1;
@@ -192,8 +192,8 @@ public class Vindicator extends AbstractIllager {
             i = 2;
         }
 
-        boolean bl2 = this.random.nextFloat() <= raid.getEnchantOdds();
-        if (bl2) {
+        boolean bl = this.random.nextFloat() <= raid.getEnchantOdds();
+        if (bl) {
             Map<Enchantment, Integer> map = Maps.newHashMap();
             map.put(Enchantments.SHARPNESS, i);
             EnchantmentHelper.setEnchantments(map, itemStack);

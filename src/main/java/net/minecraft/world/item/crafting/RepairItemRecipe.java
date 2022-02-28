@@ -14,8 +14,8 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 
 public class RepairItemRecipe extends CustomRecipe {
-    public RepairItemRecipe(ResourceLocation resourceLocation) {
-        super(resourceLocation);
+    public RepairItemRecipe(ResourceLocation id) {
+        super(id);
     }
 
     /**

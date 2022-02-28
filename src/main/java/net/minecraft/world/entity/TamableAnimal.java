@@ -84,9 +84,9 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     /**
      * Play the taming effect, will either be hearts or smoke depending on status
      */
-    protected void spawnTamingParticles(boolean play) {
+    protected void spawnTamingParticles(boolean tamed) {
         ParticleOptions particleOptions = ParticleTypes.HEART;
-        if (!play) {
+        if (!tamed) {
             particleOptions = ParticleTypes.SMOKE;
         }
 
@@ -134,9 +134,9 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
     }
 
-    public void setInSittingPose(boolean bl) {
+    public void setInSittingPose(boolean sitting) {
         byte b = this.entityData.get(DATA_FLAGS_ID);
-        if (bl) {
+        if (sitting) {
             this.entityData.set(DATA_FLAGS_ID, (byte)(b | 1));
         } else {
             this.entityData.set(DATA_FLAGS_ID, (byte)(b & -2));
@@ -149,8 +149,8 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return this.entityData.get(DATA_OWNERUUID_ID).orElse(null);
     }
 
-    public void setOwnerUUID(@Nullable UUID uUID) {
-        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(uUID));
+    public void setOwnerUUID(@Nullable UUID uuid) {
+        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(uuid));
     }
 
     public void tame(Player player) {
@@ -231,8 +231,8 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return this.orderedToSit;
     }
 
-    public void setOrderedToSit(boolean bl) {
-        this.orderedToSit = bl;
+    public void setOrderedToSit(boolean orderedToSit) {
+        this.orderedToSit = orderedToSit;
     }
 }
 

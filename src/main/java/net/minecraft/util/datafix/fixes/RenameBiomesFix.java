@@ -14,10 +14,10 @@ public class RenameBiomesFix extends DataFix {
     private final String name;
     private final Map<String, String> biomes;
 
-    public RenameBiomesFix(Schema schema, boolean bl, String string, Map<String, String> map) {
-        super(schema, bl);
-        this.biomes = map;
-        this.name = string;
+    public RenameBiomesFix(Schema outputSchema, boolean changesType, String name, Map<String, String> biomes) {
+        super(outputSchema, changesType);
+        this.biomes = biomes;
+        this.name = name;
     }
 
     @Override

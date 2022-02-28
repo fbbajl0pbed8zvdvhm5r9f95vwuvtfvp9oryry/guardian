@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure.pieces;
 
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.world.level.ChunkPos;
@@ -18,9 +19,9 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
     Optional<PieceGenerator<C>> createGenerator(PieceGeneratorSupplier.Context<C> context);
 
     static <C extends FeatureConfiguration> PieceGeneratorSupplier<C> simple(
-        Predicate<PieceGeneratorSupplier.Context<C>> predicate, PieceGenerator<C> pieceGenerator
+        Predicate<PieceGeneratorSupplier.Context<C>> predicate, PieceGenerator<C> generator
     ) {
-        Optional<PieceGenerator<C>> optional = Optional.of(pieceGenerator);
+        Optional<PieceGenerator<C>> optional = Optional.of(generator);
         return context -> predicate.test(context) ? optional : Optional.empty();
     }
 
@@ -35,7 +36,7 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
         ChunkPos chunkPos,
         C config,
         LevelHeightAccessor heightAccessor,
-        Predicate<Biome> validBiome,
+        Predicate<Holder<Biome>> validBiome,
         StructureManager structureManager,
         RegistryAccess registryAccess
     ) {
@@ -43,8 +44,8 @@ public interface PieceGeneratorSupplier<C extends FeatureConfiguration> {
             int i = this.chunkPos.getMiddleBlockX();
             int j = this.chunkPos.getMiddleBlockZ();
             int k = this.chunkGenerator.getFirstOccupiedHeight(i, j, types, this.heightAccessor);
-            Biome biome = this.chunkGenerator.getNoiseBiome(QuartPos.fromBlock(i), QuartPos.fromBlock(k), QuartPos.fromBlock(j));
-            return this.validBiome.test(biome);
+            Holder<Biome> holder = this.chunkGenerator.getNoiseBiome(QuartPos.fromBlock(i), QuartPos.fromBlock(k), QuartPos.fromBlock(j));
+            return this.validBiome.test(holder);
         }
 
         public int[] getCornerHeights(int i, int j, int k, int l) {

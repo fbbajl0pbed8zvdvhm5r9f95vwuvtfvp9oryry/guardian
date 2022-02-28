@@ -15,12 +15,10 @@ public class ItemBasedSteering {
     public int boostTime;
     public int boostTimeTotal;
 
-    public ItemBasedSteering(
-        SynchedEntityData synchedEntityData, EntityDataAccessor<Integer> entityDataAccessor, EntityDataAccessor<Boolean> entityDataAccessor2
-    ) {
-        this.entityData = synchedEntityData;
-        this.boostTimeAccessor = entityDataAccessor;
-        this.hasSaddleAccessor = entityDataAccessor2;
+    public ItemBasedSteering(SynchedEntityData entityData, EntityDataAccessor<Integer> boostTimeAccessor, EntityDataAccessor<Boolean> hasSaddleAccessor) {
+        this.entityData = entityData;
+        this.boostTimeAccessor = boostTimeAccessor;
+        this.hasSaddleAccessor = hasSaddleAccessor;
     }
 
     public void onSynced() {
@@ -29,14 +27,14 @@ public class ItemBasedSteering {
         this.boostTimeTotal = this.entityData.get(this.boostTimeAccessor);
     }
 
-    public boolean boost(Random rand) {
+    public boolean boost(Random random) {
         if (this.boosting) {
             return false;
         }
 
         this.boosting = true;
         this.boostTime = 0;
-        this.boostTimeTotal = rand.nextInt(841) + 140;
+        this.boostTimeTotal = random.nextInt(841) + 140;
         this.entityData.set(this.boostTimeAccessor, this.boostTimeTotal);
         return true;
     }

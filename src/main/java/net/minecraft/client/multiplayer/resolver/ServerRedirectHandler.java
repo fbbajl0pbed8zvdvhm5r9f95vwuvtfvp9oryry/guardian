@@ -1,5 +1,6 @@
 package net.minecraft.client.multiplayer.resolver;
 
+import com.mojang.logging.LogUtils;
 import java.util.Hashtable;
 import java.util.Optional;
 import javax.naming.directory.Attribute;
@@ -8,13 +9,12 @@ import javax.naming.directory.DirContext;
 import javax.naming.directory.InitialDirContext;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @FunctionalInterface
 @Environment(EnvType.CLIENT)
 public interface ServerRedirectHandler {
-    Logger LOGGER = LogManager.getLogger();
+    Logger LOGGER = LogUtils.getLogger();
     ServerRedirectHandler EMPTY = serverAddress -> Optional.empty();
 
     Optional<ServerAddress> lookupRedirect(ServerAddress serverAdress);
@@ -34,10 +34,10 @@ public interface ServerRedirectHandler {
             return EMPTY;
         }
 
-        return serverAddress -> {
-            if (serverAddress.getPort() == 25565) {
+        return address -> {
+            if (address.getPort() == 25565) {
                 try {
-                    Attributes attributes = dirContext.getAttributes("_minecraft._tcp." + serverAddress.getHost(), new String[]{"SRV"});
+                    Attributes attributes = dirContext.getAttributes("_minecraft._tcp." + address.getHost(), new String[]{"SRV"});
                     Attribute attribute = attributes.get("srv");
                     if (attribute != null) {
                         String[] strings = attribute.get().toString().split(" ", 4);

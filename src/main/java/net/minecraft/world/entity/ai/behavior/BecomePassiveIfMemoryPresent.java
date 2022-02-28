@@ -9,18 +9,18 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 public class BecomePassiveIfMemoryPresent extends Behavior<LivingEntity> {
     private final int pacifyDuration;
 
-    public BecomePassiveIfMemoryPresent(MemoryModuleType<?> memoryModuleType, int i) {
+    public BecomePassiveIfMemoryPresent(MemoryModuleType<?> moduleType, int pacifyDuration) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.ATTACK_TARGET,
                 MemoryStatus.REGISTERED,
                 MemoryModuleType.PACIFIED,
                 MemoryStatus.VALUE_ABSENT,
-                memoryModuleType,
+                moduleType,
                 MemoryStatus.VALUE_PRESENT
             )
         );
-        this.pacifyDuration = i;
+        this.pacifyDuration = pacifyDuration;
     }
 
     @Override

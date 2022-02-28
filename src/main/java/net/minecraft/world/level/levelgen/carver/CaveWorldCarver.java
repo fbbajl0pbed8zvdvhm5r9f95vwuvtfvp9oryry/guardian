@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -37,7 +38,7 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         CarvingContext context,
         CaveCarverConfiguration config,
         ChunkAccess chunk,
-        Function<BlockPos, Biome> biomeAccessor,
+        Function<BlockPos, Holder<Biome>> biomeAccessor,
         Random random,
         Aquifer aquifer,
         ChunkPos chunkPos,
@@ -116,7 +117,7 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         CarvingContext context,
         CaveCarverConfiguration config,
         ChunkAccess chunk,
-        Function<BlockPos, Biome> biomeAccessor,
+        Function<BlockPos, Holder<Biome>> biomeAccessor,
         Aquifer aquifer,
         double x,
         double y,
@@ -135,7 +136,7 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         CarvingContext context,
         CaveCarverConfiguration config,
         ChunkAccess chunk,
-        Function<BlockPos, Biome> biomeAccessor,
+        Function<BlockPos, Holder<Biome>> biomeAccessor,
         long seed,
         Aquifer aquifer,
         double x,

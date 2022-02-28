@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +26,7 @@ import net.minecraft.world.level.levelgen.BelowZeroRetrogen;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.lighting.LevelLightEngine;
@@ -49,22 +50,22 @@ public class ProtoChunk extends ChunkAccess {
     private final ProtoChunkTicks<Fluid> fluidTicks;
 
     public ProtoChunk(
-        ChunkPos pos, UpgradeData upgradeData, LevelHeightAccessor levelHeightAccessor, Registry<Biome> registry, @Nullable BlendingData blendingData
+        ChunkPos chunkPos, UpgradeData upgradeData, LevelHeightAccessor levelHeightAccessor, Registry<Biome> biomeRegistry, @Nullable BlendingData blendingData
     ) {
-        this(pos, upgradeData, null, new ProtoChunkTicks<>(), new ProtoChunkTicks<>(), levelHeightAccessor, registry, blendingData);
+        this(chunkPos, upgradeData, null, new ProtoChunkTicks<>(), new ProtoChunkTicks<>(), levelHeightAccessor, biomeRegistry, blendingData);
     }
 
     public ProtoChunk(
-        ChunkPos pos,
-        UpgradeData data,
+        ChunkPos chunkPos,
+        UpgradeData upgradeData,
         @Nullable LevelChunkSection[] sections,
         ProtoChunkTicks<Block> blockTicks,
         ProtoChunkTicks<Fluid> liquidTicks,
         LevelHeightAccessor levelHeightAccessor,
-        Registry<Biome> registry,
+        Registry<Biome> biomeRegistry,
         @Nullable BlendingData blendingData
     ) {
-        super(pos, data, levelHeightAccessor, registry, 0L, sections, blendingData);
+        super(chunkPos, upgradeData, levelHeightAccessor, biomeRegistry, 0L, sections, blendingData);
         this.blockTicks = blockTicks;
         this.fluidTicks = liquidTicks;
     }
@@ -215,7 +216,7 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     @Override
-    public void setStartForFeature(StructureFeature<?> structure, StructureStart<?> start) {
+    public void setStartForFeature(ConfiguredStructureFeature<?, ?> structure, StructureStart start) {
         BelowZeroRetrogen belowZeroRetrogen = this.getBelowZeroRetrogen();
         if (belowZeroRetrogen != null && start.isValid()) {
             BoundingBox boundingBox = start.getBoundingBox();
@@ -251,7 +252,7 @@ public class ProtoChunk extends ChunkAccess {
      * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
      */
     @Override
-    public Biome getNoiseBiome(int x, int y, int z) {
+    public Holder<Biome> getNoiseBiome(int x, int y, int z) {
         if (!this.getStatus().isOrAfter(ChunkStatus.BIOMES)
             && (this.belowZeroRetrogen == null || !this.belowZeroRetrogen.targetStatus().isOrAfter(ChunkStatus.BIOMES))) {
             throw new IllegalStateException("Asking for biomes before we have biomes");
@@ -312,7 +313,7 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     public CarvingMask getOrCreateCarvingMask(GenerationStep.Carving step) {
-        return this.carvingMasks.computeIfAbsent(step, carving -> new CarvingMask(this.getHeight(), this.getMinBuildHeight()));
+        return this.carvingMasks.computeIfAbsent(step, key -> new CarvingMask(this.getHeight(), this.getMinBuildHeight()));
     }
 
     public void setCarvingMask(GenerationStep.Carving step, CarvingMask carvingMask) {
@@ -333,8 +334,8 @@ public class ProtoChunk extends ChunkAccess {
         return this.belowZeroRetrogen;
     }
 
-    private static <T> LevelChunkTicks<T> unpackTicks(ProtoChunkTicks<T> protoChunkTicks) {
-        return new LevelChunkTicks<>(protoChunkTicks.scheduledTicks());
+    private static <T> LevelChunkTicks<T> unpackTicks(ProtoChunkTicks<T> ticks) {
+        return new LevelChunkTicks<>(ticks.scheduledTicks());
     }
 
     public LevelChunkTicks<Block> unpackBlockTicks() {

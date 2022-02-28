@@ -16,7 +16,7 @@ public class SetLookAndInteract extends Behavior<LivingEntity> {
     private final Predicate<LivingEntity> targetFilter;
     private final Predicate<LivingEntity> selfFilter;
 
-    public SetLookAndInteract(EntityType<?> entityType, int i, Predicate<LivingEntity> predicate, Predicate<LivingEntity> predicate2) {
+    public SetLookAndInteract(EntityType<?> type, int interactionRange, Predicate<LivingEntity> selfFilter, Predicate<LivingEntity> targetFilter) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.LOOK_TARGET,
@@ -27,14 +27,14 @@ public class SetLookAndInteract extends Behavior<LivingEntity> {
                 MemoryStatus.VALUE_PRESENT
             )
         );
-        this.type = entityType;
-        this.interactionRangeSqr = i * i;
-        this.targetFilter = predicate2;
-        this.selfFilter = predicate;
+        this.type = type;
+        this.interactionRangeSqr = interactionRange * interactionRange;
+        this.targetFilter = targetFilter;
+        this.selfFilter = selfFilter;
     }
 
-    public SetLookAndInteract(EntityType<?> entityType, int i) {
-        this(entityType, i, livingEntity -> true, livingEntity -> true);
+    public SetLookAndInteract(EntityType<?> type, int interactionRange) {
+        this(type, interactionRange, self -> true, target -> true);
     }
 
     @Override
@@ -47,14 +47,10 @@ public class SetLookAndInteract extends Behavior<LivingEntity> {
         super.start(level, entity, gameTime);
         Brain<?> brain = entity.getBrain();
         brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
-            .flatMap(
-                nearestVisibleLivingEntities -> nearestVisibleLivingEntities.findClosest(
-                    livingEntity2 -> livingEntity2.distanceToSqr(entity) <= this.interactionRangeSqr && this.isMatchingTarget(livingEntity2)
-                )
-            )
-            .ifPresent(livingEntity -> {
-                brain.setMemory(MemoryModuleType.INTERACTION_TARGET, livingEntity);
-                brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(livingEntity, true));
+            .flatMap(visible -> visible.findClosest(entityx -> entityx.distanceToSqr(entity) <= this.interactionRangeSqr && this.isMatchingTarget(entityx)))
+            .ifPresent(matched -> {
+                brain.setMemory(MemoryModuleType.INTERACTION_TARGET, matched);
+                brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(matched, true));
             });
     }
 

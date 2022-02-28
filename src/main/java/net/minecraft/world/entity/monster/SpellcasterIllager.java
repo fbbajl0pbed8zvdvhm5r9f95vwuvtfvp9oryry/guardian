@@ -57,9 +57,9 @@ public abstract class SpellcasterIllager extends AbstractIllager {
         return this.level.isClientSide ? this.entityData.get(DATA_SPELL_CASTING_ID) > 0 : this.spellCastingTickCount > 0;
     }
 
-    public void setIsCastingSpell(SpellcasterIllager.IllagerSpell spellType) {
-        this.currentSpell = spellType;
-        this.entityData.set(DATA_SPELL_CASTING_ID, (byte)spellType.id);
+    public void setIsCastingSpell(SpellcasterIllager.IllagerSpell currentSpell) {
+        this.currentSpell = currentSpell;
+        this.entityData.set(DATA_SPELL_CASTING_ID, (byte)currentSpell.id);
     }
 
     protected SpellcasterIllager.IllagerSpell getCurrentSpell() {
@@ -110,9 +110,9 @@ public abstract class SpellcasterIllager extends AbstractIllager {
         final int id;
         final double[] spellColor;
 
-        IllagerSpell(int i, double d, double e, double f) {
-            this.id = i;
-            this.spellColor = new double[]{d, e, f};
+        IllagerSpell(int id, double red, double green, double blue) {
+            this.id = id;
+            this.spellColor = new double[]{red, green, blue};
         }
 
         public static SpellcasterIllager.IllagerSpell byId(int id) {

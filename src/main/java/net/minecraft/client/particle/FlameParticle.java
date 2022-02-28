@@ -8,8 +8,8 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class FlameParticle extends RisingParticle {
-    FlameParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
-        super(clientLevel, d, e, f, g, h, i);
+    FlameParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
+        super(level, x, y, z, xSpeed, ySpeed, zSpeed);
     }
 
     @Override

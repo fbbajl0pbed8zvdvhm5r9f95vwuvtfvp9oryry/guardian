@@ -24,15 +24,15 @@ public class TemptingSensor extends Sensor<PathfinderMob> {
         this.temptations = temptations;
     }
 
-    protected void doTick(ServerLevel level, PathfinderMob attacker) {
-        Brain<?> brain = attacker.getBrain();
+    protected void doTick(ServerLevel level, PathfinderMob entity) {
+        Brain<?> brain = entity.getBrain();
         List<Player> list = level.players()
             .stream()
             .filter(EntitySelector.NO_SPECTATORS)
-            .filter(playerx -> TEMPT_TARGETING.test(attacker, playerx))
-            .filter(serverPlayer -> attacker.closerThan(serverPlayer, 10.0))
+            .filter(playerx -> TEMPT_TARGETING.test(entity, playerx))
+            .filter(serverPlayer -> entity.closerThan(serverPlayer, 10.0))
             .filter(this::playerHoldingTemptation)
-            .sorted(Comparator.comparingDouble(attacker::distanceToSqr))
+            .sorted(Comparator.comparingDouble(entity::distanceToSqr))
             .collect(Collectors.toList());
         if (!list.isEmpty()) {
             Player player = list.get(0);

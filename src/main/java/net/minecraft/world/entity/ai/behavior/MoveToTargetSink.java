@@ -29,7 +29,7 @@ public class MoveToTargetSink extends Behavior<Mob> {
         this(150, 250);
     }
 
-    public MoveToTargetSink(int i, int j) {
+    public MoveToTargetSink(int minDuration, int maxDuration) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
@@ -39,8 +39,8 @@ public class MoveToTargetSink extends Behavior<Mob> {
                 MemoryModuleType.WALK_TARGET,
                 MemoryStatus.VALUE_PRESENT
             ),
-            i,
-            j
+            minDuration,
+            maxDuration
         );
     }
 
@@ -111,19 +111,19 @@ public class MoveToTargetSink extends Behavior<Mob> {
         }
     }
 
-    private boolean tryComputePath(Mob mob, WalkTarget walkTarget, long l) {
-        BlockPos blockPos = walkTarget.getTarget().currentBlockPosition();
+    private boolean tryComputePath(Mob mob, WalkTarget target, long time) {
+        BlockPos blockPos = target.getTarget().currentBlockPosition();
         this.path = mob.getNavigation().createPath(blockPos, 0);
-        this.speedModifier = walkTarget.getSpeedModifier();
+        this.speedModifier = target.getSpeedModifier();
         Brain<?> brain = mob.getBrain();
-        if (this.reachedTarget(mob, walkTarget)) {
+        if (this.reachedTarget(mob, target)) {
             brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
         } else {
             boolean bl = this.path != null && this.path.canReach();
             if (bl) {
                 brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             } else if (!brain.hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)) {
-                brain.setMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, l);
+                brain.setMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, time);
             }
 
             if (this.path != null) {
@@ -140,8 +140,8 @@ public class MoveToTargetSink extends Behavior<Mob> {
         return false;
     }
 
-    private boolean reachedTarget(Mob mob, WalkTarget walkTarget) {
-        return walkTarget.getTarget().currentBlockPosition().distManhattan(mob.blockPosition()) <= walkTarget.getCloseEnoughDist();
+    private boolean reachedTarget(Mob mob, WalkTarget target) {
+        return target.getTarget().currentBlockPosition().distManhattan(mob.blockPosition()) <= target.getCloseEnoughDist();
     }
 }
 

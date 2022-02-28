@@ -8,6 +8,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Aquifer;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -110,7 +112,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         CarvingContext context,
         C config,
         ChunkAccess chunk,
-        Function<BlockPos, Biome> biomeAccessor,
+        Function<BlockPos, Holder<Biome>> biomeAccessor,
         Aquifer aquifer,
         double x,
         double y,
@@ -179,7 +181,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         CarvingContext context,
         C config,
         ChunkAccess chunk,
-        Function<BlockPos, Biome> biomeAccessor,
+        Function<BlockPos, Holder<Biome>> biomeGetter,
         CarvingMask carvingMask,
         BlockPos.MutableBlockPos pos,
         BlockPos.MutableBlockPos checkPos,
@@ -208,7 +210,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         if (reachedSurface.isTrue()) {
             checkPos.setWithOffset(pos, Direction.DOWN);
             if (chunk.getBlockState(checkPos).is(Blocks.DIRT)) {
-                context.topMaterial(biomeAccessor, chunk, checkPos, !blockState2.getFluidState().isEmpty()).ifPresent(blockStatex -> {
+                context.topMaterial(biomeGetter, chunk, checkPos, !blockState2.getFluidState().isEmpty()).ifPresent(blockStatex -> {
                     chunk.setBlockState(checkPos, blockStatex, false);
                     if (!blockStatex.getFluidState().isEmpty()) {
                         chunk.markPosForPostprocessing(checkPos);
@@ -225,7 +227,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         if (pos.getY() <= config.lavaLevel.resolveY(context)) {
             return LAVA.createLegacyBlock();
         } else {
-            BlockState blockState = aquifer.computeSubstance(pos.getX(), pos.getY(), pos.getZ(), 0.0, 0.0);
+            BlockState blockState = aquifer.computeSubstance(new DensityFunction.SinglePointContext(pos.getX(), pos.getY(), pos.getZ()), 0.0);
             if (blockState == null) {
                 return isDebugEnabled(config) ? config.debugSettings.getBarrierState() : null;
             } else {
@@ -258,7 +260,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         CarvingContext context,
         C config,
         ChunkAccess chunk,
-        Function<BlockPos, Biome> biomeAccessor,
+        Function<BlockPos, Holder<Biome>> biomeAccessor,
         Random random,
         Aquifer aquifer,
         ChunkPos chunkPos,

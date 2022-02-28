@@ -18,9 +18,9 @@ public class LargeFireball extends Fireball {
         super(entityType, level);
     }
 
-    public LargeFireball(Level level, LivingEntity livingEntity, double d, double e, double f, int i) {
-        super(EntityType.FIREBALL, livingEntity, d, e, f, level);
-        this.explosionPower = i;
+    public LargeFireball(Level level, LivingEntity shooter, double offsetX, double offsetY, double offsetZ, int explosionPower) {
+        super(EntityType.FIREBALL, shooter, offsetX, offsetY, offsetZ, level);
+        this.explosionPower = explosionPower;
     }
 
     /**

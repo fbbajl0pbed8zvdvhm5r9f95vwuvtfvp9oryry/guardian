@@ -20,8 +20,8 @@ public class ConcretePowderBlock extends FallingBlock {
     }
 
     @Override
-    public void onLand(Level level, BlockPos pos, BlockState blockState, BlockState blockState2, FallingBlockEntity fallingBlock) {
-        if (shouldSolidify(level, pos, blockState2)) {
+    public void onLand(Level level, BlockPos pos, BlockState state, BlockState replaceableState, FallingBlockEntity fallingBlock) {
+        if (shouldSolidify(level, pos, replaceableState)) {
             level.setBlock(pos, this.concrete, 3);
         }
     }

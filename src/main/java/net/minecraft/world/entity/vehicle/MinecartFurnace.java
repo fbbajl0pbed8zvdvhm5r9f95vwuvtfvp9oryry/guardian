@@ -36,8 +36,8 @@ public class MinecartFurnace extends AbstractMinecart {
         super(entityType, level);
     }
 
-    public MinecartFurnace(Level level, double d, double e, double f) {
-        super(EntityType.FURNACE_MINECART, level, d, e, f);
+    public MinecartFurnace(Level level, double x, double y, double z) {
+        super(EntityType.FURNACE_MINECART, level, x, y, z);
     }
 
     @Override
@@ -169,8 +169,8 @@ public class MinecartFurnace extends AbstractMinecart {
         return this.entityData.get(DATA_ID_FUEL);
     }
 
-    protected void setHasFuel(boolean powered) {
-        this.entityData.set(DATA_ID_FUEL, powered);
+    protected void setHasFuel(boolean hasFuel) {
+        this.entityData.set(DATA_ID_FUEL, hasFuel);
     }
 
     @Override

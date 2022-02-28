@@ -102,7 +102,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -214,13 +214,13 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     /**
      * Fires an arrow
      */
-    protected AbstractArrow getArrow(ItemStack arrowStack, float distanceFactor) {
-        return ProjectileUtil.getMobArrow(this, arrowStack, distanceFactor);
+    protected AbstractArrow getArrow(ItemStack arrowStack, float velocity) {
+        return ProjectileUtil.getMobArrow(this, arrowStack, velocity);
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeaponItem) {
-        return projectileWeaponItem == Items.BOW;
+    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeapon) {
+        return projectileWeapon == Items.BOW;
     }
 
     /**

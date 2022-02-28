@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
@@ -36,7 +37,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         CarvingContext context,
         CanyonCarverConfiguration config,
         ChunkAccess chunk,
-        Function<BlockPos, Biome> biomeAccessor,
+        Function<BlockPos, Holder<Biome>> biomeAccessor,
         Random random,
         Aquifer aquifer,
         ChunkPos chunkPos,
@@ -60,7 +61,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         CarvingContext context,
         CanyonCarverConfiguration config,
         ChunkAccess chunk,
-        Function<BlockPos, Biome> biomeAccessor,
+        Function<BlockPos, Holder<Biome>> biomeAccessor,
         long seed,
         Aquifer aquifer,
         double x,

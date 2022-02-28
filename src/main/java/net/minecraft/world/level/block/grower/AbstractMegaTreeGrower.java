@@ -3,6 +3,7 @@ package net.minecraft.world.level.block.grower;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -29,14 +30,15 @@ public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
      * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of the huge variant of this tree
      */
     @Nullable
-    protected abstract ConfiguredFeature<?, ?> getConfiguredMegaFeature(Random random);
+    protected abstract Holder<? extends ConfiguredFeature<?, ?>> getConfiguredMegaFeature(Random random);
 
     public boolean placeMega(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, Random random, int branchX, int branchY) {
-        ConfiguredFeature<?, ?> configuredFeature = this.getConfiguredMegaFeature(random);
-        if (configuredFeature == null) {
+        Holder<? extends ConfiguredFeature<?, ?>> holder = this.getConfiguredMegaFeature(random);
+        if (holder == null) {
             return false;
         }
 
+        ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature<?, ?>)holder.value();
         BlockState blockState = Blocks.AIR.defaultBlockState();
         level.setBlock(pos.offset(branchX, 0, branchY), blockState, 4);
         level.setBlock(pos.offset(branchX + 1, 0, branchY), blockState, 4);

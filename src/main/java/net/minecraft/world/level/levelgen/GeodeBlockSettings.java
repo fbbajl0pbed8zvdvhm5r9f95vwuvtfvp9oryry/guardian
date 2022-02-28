@@ -3,8 +3,10 @@ package net.minecraft.world.level.levelgen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.Registry;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
@@ -15,10 +17,10 @@ public class GeodeBlockSettings {
     public final BlockStateProvider middleLayerProvider;
     public final BlockStateProvider outerLayerProvider;
     public final List<BlockState> innerPlacements;
-    public final ResourceLocation cannotReplace;
-    public final ResourceLocation invalidBlocks;
+    public final TagKey<Block> cannotReplace;
+    public final TagKey<Block> invalidBlocks;
     public static final Codec<GeodeBlockSettings> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        codec -> codec.group(
                 BlockStateProvider.CODEC.fieldOf("filling_provider").forGetter(geodeBlockSettings -> geodeBlockSettings.fillingProvider),
                 BlockStateProvider.CODEC.fieldOf("inner_layer_provider").forGetter(geodeBlockSettings -> geodeBlockSettings.innerLayerProvider),
                 BlockStateProvider.CODEC
@@ -29,10 +31,10 @@ public class GeodeBlockSettings {
                 ExtraCodecs.nonEmptyList(BlockState.CODEC.listOf())
                     .fieldOf("inner_placements")
                     .forGetter(geodeBlockSettings -> geodeBlockSettings.innerPlacements),
-                ResourceLocation.CODEC.fieldOf("cannot_replace").forGetter(geodeBlockSettings -> geodeBlockSettings.cannotReplace),
-                ResourceLocation.CODEC.fieldOf("invalid_blocks").forGetter(geodeBlockSettings -> geodeBlockSettings.invalidBlocks)
+                TagKey.hashedCodec(Registry.BLOCK_REGISTRY).fieldOf("cannot_replace").forGetter(geodeBlockSettings -> geodeBlockSettings.cannotReplace),
+                TagKey.hashedCodec(Registry.BLOCK_REGISTRY).fieldOf("invalid_blocks").forGetter(geodeBlockSettings -> geodeBlockSettings.invalidBlocks)
             )
-            .apply(instance, GeodeBlockSettings::new)
+            .apply(codec, GeodeBlockSettings::new)
     );
 
     public GeodeBlockSettings(
@@ -42,8 +44,8 @@ public class GeodeBlockSettings {
         BlockStateProvider middleLayerProvider,
         BlockStateProvider outerLayerProvider,
         List<BlockState> innerPlacements,
-        ResourceLocation cannotReplace,
-        ResourceLocation invalidBlocks
+        TagKey<Block> cannotReplace,
+        TagKey<Block> invalidBlocks
     ) {
         this.fillingProvider = fillingProvider;
         this.innerLayerProvider = innerLayerProvider;

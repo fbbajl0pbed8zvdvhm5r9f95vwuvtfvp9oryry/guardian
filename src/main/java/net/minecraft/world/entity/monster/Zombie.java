@@ -139,12 +139,12 @@ public class Zombie extends Monster {
     /**
      * Sets or removes EntityAIBreakDoor task
      */
-    public void setCanBreakDoors(boolean enabled) {
+    public void setCanBreakDoors(boolean canBreakDoors) {
         if (this.supportsBreakDoorGoal() && GoalUtils.hasGroundPathNavigation(this)) {
-            if (this.canBreakDoors != enabled) {
-                this.canBreakDoors = enabled;
-                ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(enabled);
-                if (enabled) {
+            if (this.canBreakDoors != canBreakDoors) {
+                this.canBreakDoors = canBreakDoors;
+                ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(canBreakDoors);
+                if (canBreakDoors) {
                     this.goalSelector.addGoal(1, this.breakDoorGoal);
                 } else {
                     this.goalSelector.removeGoal(this.breakDoorGoal);
@@ -174,7 +174,7 @@ public class Zombie extends Monster {
     @Override
     protected int getExperienceReward(Player player) {
         if (this.isBaby()) {
-            this.xpReward = (int)(this.xpReward * 2.5F);
+            this.xpReward = (int)(this.xpReward * 2.5);
         }
 
         return super.getExperienceReward(player);
@@ -235,7 +235,7 @@ public class Zombie extends Monster {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -264,8 +264,8 @@ public class Zombie extends Monster {
         super.aiStep();
     }
 
-    private void startUnderWaterConversion(int i) {
-        this.conversionTime = i;
+    private void startUnderWaterConversion(int conversionTime) {
+        this.conversionTime = conversionTime;
         this.getEntityData().set(DATA_DROWNED_CONVERSION_ID, true);
     }
 
@@ -458,8 +458,8 @@ public class Zombie extends Monster {
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
-        return itemStack.is(Items.GLOW_INK_SAC) ? false : super.wantsToPickUp(itemStack);
+    public boolean wantsToPickUp(ItemStack stack) {
+        return stack.is(Items.GLOW_INK_SAC) ? false : super.wantsToPickUp(stack);
     }
 
     @Nullable
@@ -571,8 +571,8 @@ public class Zombie extends Monster {
     }
 
     class ZombieAttackTurtleEggGoal extends RemoveBlockGoal {
-        ZombieAttackTurtleEggGoal(PathfinderMob pathfinderMob, double d, int i) {
-            super(Blocks.TURTLE_EGG, pathfinderMob, d, i);
+        ZombieAttackTurtleEggGoal(PathfinderMob mob, double speedModifier, int verticalSearchRange) {
+            super(Blocks.TURTLE_EGG, mob, speedModifier, verticalSearchRange);
         }
 
         @Override
@@ -595,9 +595,9 @@ public class Zombie extends Monster {
         public final boolean isBaby;
         public final boolean canSpawnJockey;
 
-        public ZombieGroupData(boolean bl, boolean bl2) {
-            this.isBaby = bl;
-            this.canSpawnJockey = bl2;
+        public ZombieGroupData(boolean isBaby, boolean canSpawnJockey) {
+            this.isBaby = isBaby;
+            this.canSpawnJockey = canSpawnJockey;
         }
     }
 }

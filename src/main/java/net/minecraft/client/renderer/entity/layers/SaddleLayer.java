@@ -18,10 +18,10 @@ public class SaddleLayer<T extends Entity & Saddleable, M extends EntityModel<T>
     private final ResourceLocation textureLocation;
     private final M model;
 
-    public SaddleLayer(RenderLayerParent<T, M> renderLayerParent, M entityModel, ResourceLocation resourceLocation) {
-        super(renderLayerParent);
-        this.model = entityModel;
-        this.textureLocation = resourceLocation;
+    public SaddleLayer(RenderLayerParent<T, M> renderer, M model, ResourceLocation textureLocation) {
+        super(renderer);
+        this.model = model;
+        this.textureLocation = textureLocation;
     }
 
     @Override

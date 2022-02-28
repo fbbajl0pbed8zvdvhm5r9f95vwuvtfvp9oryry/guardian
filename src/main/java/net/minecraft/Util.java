@@ -1,5 +1,6 @@
 package net.minecraft;
 
+import com.google.common.base.Ticker;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -8,9 +9,9 @@ import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.DSL.TypeReference;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.Hash.Strategy;
-import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -60,14 +61,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.core.LoggerContext;
-import org.apache.logging.log4j.core.config.Configuration;
-import org.apache.logging.log4j.core.lookup.StrSubstitutor;
+import org.slf4j.Logger;
 
 public class Util {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_MAX_THREADS = 255;
     private static final String MAX_THREADS_SYSTEM_PROPERTY = "max.bg.threads";
     private static final AtomicInteger WORKER_COUNT = new AtomicInteger(1);
@@ -75,16 +72,19 @@ public class Util {
     private static final ExecutorService BACKGROUND_EXECUTOR = makeExecutor("Main");
     private static final ExecutorService IO_POOL = makeIoExecutor();
     public static LongSupplier timeSource = System::nanoTime;
+    public static final Ticker TICKER = new Ticker() {
+        @Override
+        public long read() {
+            return Util.timeSource.getAsLong();
+        }
+    };
     public static final UUID NIL_UUID = new UUID(0L, 0L);
     public static final FileSystemProvider ZIP_FILE_SYSTEM_PROVIDER = FileSystemProvider.installedProviders()
         .stream()
-        .filter(systemProvider -> systemProvider.getScheme().equalsIgnoreCase("jar"))
+        .filter(fileSystemProvider -> fileSystemProvider.getScheme().equalsIgnoreCase("jar"))
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("No jar file system provider found"));
-    private static Consumer<String> thePauser = msg -> {};
-
-    public static void preInitLog4j() {
-    }
+    private static Consumer<String> thePauser = string -> {};
 
     public static <K, V> Collector<Entry<? extends K, ? extends V>, ?, Map<K, V>> toMap() {
         return Collectors.toMap(Entry::getKey, Entry::getValue);
@@ -116,8 +116,8 @@ public class Util {
         if (i <= 0) {
             executorService = MoreExecutors.newDirectExecutorService();
         } else {
-            executorService = new ForkJoinPool(i, pool -> {
-                ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(pool) {
+            executorService = new ForkJoinPool(i, forkJoinPool -> {
+                ForkJoinWorkerThread forkJoinWorkerThread = new ForkJoinWorkerThread(forkJoinPool) {
                     @Override
                     protected void onTermination(Throwable throwOnTermination) {
                         if (throwOnTermination != null) {
@@ -188,8 +188,8 @@ public class Util {
     }
 
     private static ExecutorService makeIoExecutor() {
-        return Executors.newCachedThreadPool(terminationException -> {
-            Thread thread = new Thread(terminationException);
+        return Executors.newCachedThreadPool(runnable -> {
+            Thread thread = new Thread(runnable);
             thread.setName("IO-Worker-" + WORKER_COUNT.getAndIncrement());
             thread.setUncaughtExceptionHandler(Util::onThreadException);
             return thread;
@@ -290,7 +290,7 @@ public class Util {
 
     public static Stream<String> getVmArguments() {
         RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
-        return runtimeMXBean.getInputArguments().stream().filter(arg -> arg.startsWith("-X"));
+        return runtimeMXBean.getInputArguments().stream().filter(string -> string.startsWith("-X"));
     }
 
     public static <T> T lastOf(List<T> list) {
@@ -352,19 +352,17 @@ public class Util {
     /**
      * Takes a list of futures and returns a future of list that completes when all of them succeed or any of them error,
      */
-    public static <V> CompletableFuture<List<V>> sequence(List<? extends CompletableFuture<? extends V>> futures) {
-        return futures.stream()
-            .reduce(CompletableFuture.completedFuture(Lists.newArrayList()), (future2, future3) -> future3.thenCombine(future2, (object, list) -> {
-                List<V> list2 = Lists.newArrayListWithCapacity(list.size() + 1);
-                list2.addAll(list);
-                list2.add((V)object);
-                return list2;
-            }), (completableFuture, completableFuture2) -> completableFuture.thenCombine(completableFuture2, (list, list2) -> {
-                List<V> list3 = Lists.newArrayListWithCapacity(list.size() + list2.size());
-                list3.addAll(list);
-                list3.addAll(list2);
-                return list3;
-            }));
+    public static <V> CompletableFuture<List<V>> sequence(List<? extends CompletableFuture<V>> futures) {
+        if (futures.isEmpty()) {
+            return CompletableFuture.completedFuture(List.of());
+        }
+
+        if (futures.size() == 1) {
+            return futures.get(0).thenApply(List::of);
+        }
+
+        CompletableFuture<Void> completableFuture = CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
+        return completableFuture.thenApply(void_ -> futures.stream().map(CompletableFuture::join).toList());
     }
 
     public static <V> CompletableFuture<List<V>> sequenceFailFast(List<? extends CompletableFuture<? extends V>> completableFutures) {
@@ -383,10 +381,6 @@ public class Util {
             });
         });
         return CompletableFuture.allOf(completableFutures2).applyToEither(completableFuture, void_ -> list);
-    }
-
-    public static <T> Stream<T> toStream(Optional<? extends T> optional) {
-        return DataFixUtils.orElseGet(optional.map(Stream::of), Stream::empty);
     }
 
     public static <T> Optional<T> ifElse(Optional<T> opt, Consumer<T> consumer, Runnable orElse) {
@@ -457,6 +451,10 @@ public class Util {
 
     public static <T> T getRandom(List<T> selections, Random random) {
         return selections.get(random.nextInt(selections.size()));
+    }
+
+    public static <T> Optional<T> getRandomSafe(List<T> selections, Random random) {
+        return selections.isEmpty() ? Optional.empty() : Optional.of(getRandom(selections, random));
     }
 
     private static BooleanSupplier createRenamer(final Path filePath, final Path newName) {
@@ -556,13 +554,21 @@ public class Util {
     }
 
     public static void safeReplaceFile(Path current, Path latest, Path oldBackup) {
+        safeReplaceOrMoveFile(current, latest, oldBackup, false);
+    }
+
+    public static void safeReplaceOrMoveFile(File current, File latest, File oldBackup, boolean bl) {
+        safeReplaceOrMoveFile(current.toPath(), latest.toPath(), oldBackup.toPath(), bl);
+    }
+
+    public static void safeReplaceOrMoveFile(Path current, Path latest, Path oldBackup, boolean bl) {
         int i = 10;
         if (!Files.exists(current)
             || runWithRetries(10, "create backup " + oldBackup, createDeleter(oldBackup), createRenamer(current, oldBackup), createFileCreatedCheck(oldBackup))
             )
          {
             if (runWithRetries(10, "remove old " + current, createDeleter(current), createFileDeletedCheck(current))) {
-                if (!runWithRetries(10, "replace " + current + " with " + latest, createRenamer(latest, current), createFileCreatedCheck(current))) {
+                if (!runWithRetries(10, "replace " + current + " with " + latest, createRenamer(latest, current), createFileCreatedCheck(current)) && !bl) {
                     runWithRetries(10, "restore " + current + " from " + oldBackup, createRenamer(oldBackup, current), createFileCreatedCheck(current));
                 }
             }
@@ -589,7 +595,7 @@ public class Util {
     }
 
     public static Consumer<String> prefix(String prefix, Consumer<String> consumer) {
-        return msg -> consumer.accept(prefix + msg);
+        return string2 -> consumer.accept(prefix + string2);
     }
 
     public static DataResult<int[]> fixedSize(IntStream stream, int size) {
@@ -639,7 +645,7 @@ public class Util {
     public static String sanitizeName(String fileName, CharPredicate characterValidator) {
         return fileName.toLowerCase(Locale.ROOT)
             .chars()
-            .mapToObj(strChar -> characterValidator.test((char)strChar) ? Character.toString((char)strChar) : "_")
+            .mapToObj(i -> characterValidator.test((char)i) ? Character.toString((char)i) : "_")
             .collect(Collectors.joining());
     }
 
@@ -673,22 +679,6 @@ public class Util {
                 return "memoize/2[function=" + memoBiFunction + ", size=" + this.cache.size() + "]";
             }
         };
-    }
-
-    static {
-        System.setProperty("log4j2.formatMsgNoLookups", "true");
-        LoggerContext loggerContext = LoggerContext.getContext(false);
-        PropertyChangeListener propertyChangeListener = propertyChangeEvent -> {
-            Configuration configuration = loggerContext.getConfiguration();
-            if (configuration != null) {
-                StrSubstitutor strSubstitutor = configuration.getStrSubstitutor();
-                if (strSubstitutor != null) {
-                    strSubstitutor.setVariableResolver(null);
-                }
-            }
-        };
-        propertyChangeListener.propertyChange(null);
-        loggerContext.addPropertyChangeListener(propertyChangeListener);
     }
 
     enum IdentityStrategy implements Strategy<Object> {

@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.WorldGenLevel;
@@ -22,6 +21,12 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
     public boolean place(FeaturePlaceContext<LakeFeature.Configuration> context) {
         BlockPos blockPos = context.origin();
@@ -33,10 +38,6 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
         }
 
         blockPos = blockPos.below(4);
-        if (!worldGenLevel.startsForFeature(SectionPos.of(blockPos), StructureFeature.VILLAGE).isEmpty()) {
-            return false;
-        }
-
         boolean[] bls = new boolean[2048];
         int i = random.nextInt(4) + 4;
 
@@ -141,7 +142,7 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
                 for (int cb = 0; cb < 16; cb++) {
                     int db = 4;
                     BlockPos blockPos4 = blockPos.offset(bb, 4, cb);
-                    if (worldGenLevel.getBiome(blockPos4).shouldFreeze(worldGenLevel, blockPos4, false)
+                    if (worldGenLevel.getBiome(blockPos4).value().shouldFreeze(worldGenLevel, blockPos4, false)
                         && this.canReplaceBlock(worldGenLevel.getBlockState(blockPos4))) {
                         worldGenLevel.setBlock(blockPos4, Blocks.ICE.defaultBlockState(), 2);
                     }
@@ -152,8 +153,8 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
         return true;
     }
 
-    private boolean canReplaceBlock(BlockState blockState) {
-        return !blockState.is(BlockTags.FEATURES_CANNOT_REPLACE);
+    private boolean canReplaceBlock(BlockState state) {
+        return !state.is(BlockTags.FEATURES_CANNOT_REPLACE);
     }
 
     public record Configuration(BlockStateProvider fluid, BlockStateProvider barrier) implements FeatureConfiguration {

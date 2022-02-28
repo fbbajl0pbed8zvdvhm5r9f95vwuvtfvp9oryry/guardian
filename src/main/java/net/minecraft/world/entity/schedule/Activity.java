@@ -24,9 +24,9 @@ public class Activity {
     private final String name;
     private final int hashCode;
 
-    private Activity(String string) {
-        this.name = string;
-        this.hashCode = string.hashCode();
+    private Activity(String name) {
+        this.name = name;
+        this.hashCode = name.hashCode();
     }
 
     public String getName() {
@@ -38,11 +38,11 @@ public class Activity {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            Activity activity = (Activity)object;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            Activity activity = (Activity)other;
             return this.name.equals(activity.name);
         } else {
             return false;

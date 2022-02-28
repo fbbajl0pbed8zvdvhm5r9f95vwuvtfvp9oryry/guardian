@@ -78,12 +78,12 @@ public class TextRenderingUtils {
     public static class Line {
         public final List<TextRenderingUtils.LineSegment> segments;
 
-        Line(TextRenderingUtils.LineSegment... lineSegments) {
-            this(Arrays.asList(lineSegments));
+        Line(TextRenderingUtils.LineSegment... segments) {
+            this(Arrays.asList(segments));
         }
 
-        Line(List<TextRenderingUtils.LineSegment> list) {
-            this.segments = list;
+        Line(List<TextRenderingUtils.LineSegment> segments) {
+            this.segments = segments;
         }
 
         @Override
@@ -117,16 +117,16 @@ public class TextRenderingUtils {
         @Nullable
         private final String linkUrl;
 
-        private LineSegment(String string) {
-            this.fullText = string;
+        private LineSegment(String fullText) {
+            this.fullText = fullText;
             this.linkTitle = null;
             this.linkUrl = null;
         }
 
-        private LineSegment(String string, @Nullable String string2, @Nullable String string3) {
-            this.fullText = string;
-            this.linkTitle = string2;
-            this.linkUrl = string3;
+        private LineSegment(String fullText, @Nullable String linkTitle, @Nullable String linkUrl) {
+            this.fullText = fullText;
+            this.linkTitle = linkTitle;
+            this.linkUrl = linkUrl;
         }
 
         @Override
@@ -169,13 +169,13 @@ public class TextRenderingUtils {
             }
         }
 
-        public static TextRenderingUtils.LineSegment link(String string, String string2) {
-            return new TextRenderingUtils.LineSegment(null, string, string2);
+        public static TextRenderingUtils.LineSegment link(String linkTitle, String linkUrl) {
+            return new TextRenderingUtils.LineSegment(null, linkTitle, linkUrl);
         }
 
         @VisibleForTesting
-        protected static TextRenderingUtils.LineSegment text(String string) {
-            return new TextRenderingUtils.LineSegment(string);
+        protected static TextRenderingUtils.LineSegment text(String fullText) {
+            return new TextRenderingUtils.LineSegment(fullText);
         }
     }
 }

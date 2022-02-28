@@ -29,43 +29,43 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu<Container> {
     private final RecipeBookType recipeBookType;
 
     protected AbstractFurnaceMenu(
-        MenuType<?> menuType, RecipeType<? extends AbstractCookingRecipe> recipeType, RecipeBookType recipeBookType, int i, Inventory inventory
+        MenuType<?> menuType, RecipeType<? extends AbstractCookingRecipe> recipeType, RecipeBookType recipeBookType, int containerId, Inventory playerInventory
     ) {
-        this(menuType, recipeType, recipeBookType, i, inventory, new SimpleContainer(3), new SimpleContainerData(4));
+        this(menuType, recipeType, recipeBookType, containerId, playerInventory, new SimpleContainer(3), new SimpleContainerData(4));
     }
 
     protected AbstractFurnaceMenu(
         MenuType<?> menuType,
         RecipeType<? extends AbstractCookingRecipe> recipeType,
         RecipeBookType recipeBookType,
-        int i,
-        Inventory inventory,
+        int containerId,
+        Inventory playerInventory,
         Container container,
-        ContainerData containerData
+        ContainerData data
     ) {
-        super(menuType, i);
+        super(menuType, containerId);
         this.recipeType = recipeType;
         this.recipeBookType = recipeBookType;
         checkContainerSize(container, 3);
-        checkContainerDataCount(containerData, 4);
+        checkContainerDataCount(data, 4);
         this.container = container;
-        this.data = containerData;
-        this.level = inventory.player.level;
+        this.data = data;
+        this.level = playerInventory.player.level;
         this.addSlot(new Slot(container, 0, 56, 17));
         this.addSlot(new FurnaceFuelSlot(this, container, 1, 56, 53));
-        this.addSlot(new FurnaceResultSlot(inventory.player, container, 2, 116, 35));
+        this.addSlot(new FurnaceResultSlot(playerInventory.player, container, 2, 116, 35));
 
-        for (int j = 0; j < 3; j++) {
-            for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int l = 0; l < 9; l++) {
-            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
         }
 
-        this.addDataSlots(containerData);
+        this.addDataSlots(data);
     }
 
     @Override
@@ -199,8 +199,8 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu<Container> {
     }
 
     @Override
-    public boolean shouldMoveToInventory(int i) {
-        return i != 1;
+    public boolean shouldMoveToInventory(int slotIndex) {
+        return slotIndex != 1;
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.server.rcon.thread;
 
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
@@ -10,21 +11,20 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.server.ServerInterface;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class RconThread extends GenericThread {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final ServerSocket socket;
     private final String rconPassword;
     private final List<RconClient> clients = Lists.newArrayList();
     private final ServerInterface serverInterface;
 
-    private RconThread(ServerInterface serverInterface, ServerSocket serverSocket, String string) {
+    private RconThread(ServerInterface serverInterface, ServerSocket socket, String rconPassword) {
         super("RCON Listener");
         this.serverInterface = serverInterface;
-        this.socket = serverSocket;
-        this.rconPassword = string;
+        this.socket = socket;
+        this.rconPassword = rconPassword;
     }
 
     /**
@@ -108,11 +108,11 @@ public class RconThread extends GenericThread {
         this.clients.clear();
     }
 
-    private void closeSocket(ServerSocket serverSocket) {
-        LOGGER.debug("closeSocket: {}", serverSocket);
+    private void closeSocket(ServerSocket socket) {
+        LOGGER.debug("closeSocket: {}", socket);
 
         try {
-            serverSocket.close();
+            socket.close();
         } catch (IOException iOException) {
             LOGGER.warn("Failed to close socket", iOException);
         }

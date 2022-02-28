@@ -49,10 +49,10 @@ public class ClientboundUpdateRecipesPacket implements Packet<ClientGamePacketLi
             .fromNetwork(resourceLocation2, buffer);
     }
 
-    public static <T extends Recipe<?>> void toNetwork(FriendlyByteBuf friendlyByteBuf, T recipe) {
-        friendlyByteBuf.writeResourceLocation(Registry.RECIPE_SERIALIZER.getKey(recipe.getSerializer()));
-        friendlyByteBuf.writeResourceLocation(recipe.getId());
-        ((RecipeSerializer<T>)recipe.getSerializer()).toNetwork(friendlyByteBuf, recipe);
+    public static <T extends Recipe<?>> void toNetwork(FriendlyByteBuf buffer, T recipe) {
+        buffer.writeResourceLocation(Registry.RECIPE_SERIALIZER.getKey(recipe.getSerializer()));
+        buffer.writeResourceLocation(recipe.getId());
+        ((RecipeSerializer<T>)recipe.getSerializer()).toNetwork(buffer, recipe);
     }
 }
 

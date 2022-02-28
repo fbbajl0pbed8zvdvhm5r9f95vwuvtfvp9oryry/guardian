@@ -74,13 +74,13 @@ public class RedStoneWireBlock extends Block {
         )
     );
     private static final Map<BlockState, VoxelShape> SHAPES_CACHE = Maps.newHashMap();
-    private static final Vec3[] COLORS = Util.make(new Vec3[16], vec3s -> {
+    private static final Vec3[] COLORS = Util.make(new Vec3[16], array -> {
         for (int i = 0; i <= 15; i++) {
             float f = i / 15.0F;
             float g = f * 0.6F + (f > 0.0F ? 0.4F : 0.3F);
             float h = Mth.clamp(f * f * 0.7F - 0.5F, 0.0F, 1.0F);
             float j = Mth.clamp(f * f * 0.6F - 0.7F, 0.0F, 1.0F);
-            vec3s[i] = new Vec3(g, h, j);
+            array[i] = new Vec3(g, h, j);
         }
     });
     private static final float PARTICLE_DENSITY = 0.2F;
@@ -454,15 +454,15 @@ public class RedStoneWireBlock extends Block {
         return Mth.color((float)vec3.x(), (float)vec3.y(), (float)vec3.z());
     }
 
-    private void spawnParticlesAlongLine(Level level, Random random, BlockPos pos, Vec3 vec3, Direction direction, Direction direction2, float f, float g) {
-        float h = g - f;
-        if (!(random.nextFloat() >= 0.2F * h)) {
-            float i = 0.4375F;
-            float j = f + h * random.nextFloat();
-            double d = 0.5 + 0.4375F * direction.getStepX() + j * direction2.getStepX();
-            double e = 0.5 + 0.4375F * direction.getStepY() + j * direction2.getStepY();
-            double k = 0.5 + 0.4375F * direction.getStepZ() + j * direction2.getStepZ();
-            level.addParticle(new DustParticleOptions(new Vector3f(vec3), 1.0F), pos.getX() + d, pos.getY() + e, pos.getZ() + k, 0.0, 0.0, 0.0);
+    private void spawnParticlesAlongLine(Level level, Random random, BlockPos pos, Vec3 particleVec, Direction xDir, Direction zDir, float min, float max) {
+        float f = max - min;
+        if (!(random.nextFloat() >= 0.2F * f)) {
+            float g = 0.4375F;
+            float h = min + f * random.nextFloat();
+            double d = 0.5 + 0.4375F * xDir.getStepX() + h * zDir.getStepX();
+            double e = 0.5 + 0.4375F * xDir.getStepY() + h * zDir.getStepY();
+            double i = 0.5 + 0.4375F * xDir.getStepZ() + h * zDir.getStepZ();
+            level.addParticle(new DustParticleOptions(new Vector3f(particleVec), 1.0F), pos.getX() + d, pos.getY() + e, pos.getZ() + i, 0.0, 0.0, 0.0);
         }
     }
 

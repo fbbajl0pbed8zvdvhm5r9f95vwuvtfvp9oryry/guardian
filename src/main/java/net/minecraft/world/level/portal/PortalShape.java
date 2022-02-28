@@ -33,27 +33,27 @@ public class PortalShape {
     private int height;
     private final int width;
 
-    public static Optional<PortalShape> findEmptyPortalShape(LevelAccessor levelAccessor, BlockPos blockPos, Direction.Axis axis) {
-        return findPortalShape(levelAccessor, blockPos, portalShape -> portalShape.isValid() && portalShape.numPortalBlocks == 0, axis);
+    public static Optional<PortalShape> findEmptyPortalShape(LevelAccessor level, BlockPos bottomLeft, Direction.Axis axis) {
+        return findPortalShape(level, bottomLeft, portalShape -> portalShape.isValid() && portalShape.numPortalBlocks == 0, axis);
     }
 
-    public static Optional<PortalShape> findPortalShape(LevelAccessor levelAccessor, BlockPos blockPos, Predicate<PortalShape> predicate, Direction.Axis axis) {
-        Optional<PortalShape> optional = Optional.of(new PortalShape(levelAccessor, blockPos, axis)).filter(predicate);
+    public static Optional<PortalShape> findPortalShape(LevelAccessor level, BlockPos bottomLeft, Predicate<PortalShape> predicate, Direction.Axis axis) {
+        Optional<PortalShape> optional = Optional.of(new PortalShape(level, bottomLeft, axis)).filter(predicate);
         if (optional.isPresent()) {
             return optional;
         }
 
         Direction.Axis axis2 = axis == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
-        return Optional.of(new PortalShape(levelAccessor, blockPos, axis2)).filter(predicate);
+        return Optional.of(new PortalShape(level, bottomLeft, axis2)).filter(predicate);
     }
 
-    public PortalShape(LevelAccessor levelAccessor, BlockPos blockPos, Direction.Axis axis) {
-        this.level = levelAccessor;
+    public PortalShape(LevelAccessor level, BlockPos bottomLeft, Direction.Axis axis) {
+        this.level = level;
         this.axis = axis;
         this.rightDir = axis == Direction.Axis.X ? Direction.WEST : Direction.SOUTH;
-        this.bottomLeft = this.calculateBottomLeft(blockPos);
+        this.bottomLeft = this.calculateBottomLeft(bottomLeft);
         if (this.bottomLeft == null) {
-            this.bottomLeft = blockPos;
+            this.bottomLeft = bottomLeft;
             this.width = 1;
             this.height = 1;
         } else {
@@ -82,11 +82,11 @@ public class PortalShape {
         return i >= 2 && i <= 21 ? i : 0;
     }
 
-    private int getDistanceUntilEdgeAboveFrame(BlockPos blockPos, Direction direction) {
+    private int getDistanceUntilEdgeAboveFrame(BlockPos pos, Direction direction) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i <= 21; i++) {
-            mutableBlockPos.set(blockPos).move(direction, i);
+            mutableBlockPos.set(pos).move(direction, i);
             BlockState blockState = this.level.getBlockState(mutableBlockPos);
             if (!isEmpty(blockState)) {
                 if (FRAME.test(blockState, this.level, mutableBlockPos)) {
@@ -121,21 +121,21 @@ public class PortalShape {
         return true;
     }
 
-    private int getDistanceUntilTop(BlockPos.MutableBlockPos mutableBlockPos) {
+    private int getDistanceUntilTop(BlockPos.MutableBlockPos pos) {
         for (int i = 0; i < 21; i++) {
-            mutableBlockPos.set(this.bottomLeft).move(Direction.UP, i).move(this.rightDir, -1);
-            if (!FRAME.test(this.level.getBlockState(mutableBlockPos), this.level, mutableBlockPos)) {
+            pos.set(this.bottomLeft).move(Direction.UP, i).move(this.rightDir, -1);
+            if (!FRAME.test(this.level.getBlockState(pos), this.level, pos)) {
                 return i;
             }
 
-            mutableBlockPos.set(this.bottomLeft).move(Direction.UP, i).move(this.rightDir, this.width);
-            if (!FRAME.test(this.level.getBlockState(mutableBlockPos), this.level, mutableBlockPos)) {
+            pos.set(this.bottomLeft).move(Direction.UP, i).move(this.rightDir, this.width);
+            if (!FRAME.test(this.level.getBlockState(pos), this.level, pos)) {
                 return i;
             }
 
             for (int j = 0; j < this.width; j++) {
-                mutableBlockPos.set(this.bottomLeft).move(Direction.UP, i).move(this.rightDir, j);
-                BlockState blockState = this.level.getBlockState(mutableBlockPos);
+                pos.set(this.bottomLeft).move(Direction.UP, i).move(this.rightDir, j);
+                BlockState blockState = this.level.getBlockState(pos);
                 if (!isEmpty(blockState)) {
                     return i;
                 }
@@ -193,28 +193,28 @@ public class PortalShape {
     }
 
     public static PortalInfo createPortalInfo(
-        ServerLevel serverLevel,
+        ServerLevel level,
         BlockUtil.FoundRectangle foundRectangle,
         Direction.Axis axis,
         Vec3 vec3,
-        EntityDimensions entityDimensions,
+        EntityDimensions dimensions,
         Vec3 vec32,
         float f,
-        float g
+        float xRot
     ) {
         BlockPos blockPos = foundRectangle.minCorner;
-        BlockState blockState = serverLevel.getBlockState(blockPos);
+        BlockState blockState = level.getBlockState(blockPos);
         Direction.Axis axis2 = blockState.getOptionalValue(BlockStateProperties.HORIZONTAL_AXIS).orElse(Direction.Axis.X);
         double d = foundRectangle.axis1Size;
         double e = foundRectangle.axis2Size;
         int i = axis == axis2 ? 0 : 90;
         Vec3 vec33 = axis == axis2 ? vec32 : new Vec3(vec32.z, vec32.y, -vec32.x);
-        double h = entityDimensions.width / 2.0 + (d - entityDimensions.width) * vec3.x();
-        double j = (e - entityDimensions.height) * vec3.y();
-        double k = 0.5 + vec3.z();
+        double g = dimensions.width / 2.0 + (d - dimensions.width) * vec3.x();
+        double h = (e - dimensions.height) * vec3.y();
+        double j = 0.5 + vec3.z();
         boolean bl = axis2 == Direction.Axis.X;
-        Vec3 vec34 = new Vec3(blockPos.getX() + (bl ? h : k), blockPos.getY() + j, blockPos.getZ() + (bl ? k : h));
-        return new PortalInfo(vec34, vec33, f + i, g);
+        Vec3 vec34 = new Vec3(blockPos.getX() + (bl ? g : j), blockPos.getY() + h, blockPos.getZ() + (bl ? j : g));
+        return new PortalInfo(vec34, vec33, f + i, xRot);
     }
 }
 

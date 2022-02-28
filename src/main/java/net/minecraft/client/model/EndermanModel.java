@@ -16,8 +16,8 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
     public boolean carrying;
     public boolean creepy;
 
-    public EndermanModel(ModelPart modelPart) {
-        super(modelPart);
+    public EndermanModel(ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -60,10 +60,10 @@ public class EndermanModel<T extends LivingEntity> extends HumanoidModel<T> {
         this.body.z = -0.0F;
         this.rightLeg.xRot -= 0.0F;
         this.leftLeg.xRot -= 0.0F;
-        this.rightArm.xRot = (float)(this.rightArm.xRot * 0.5);
-        this.leftArm.xRot = (float)(this.leftArm.xRot * 0.5);
-        this.rightLeg.xRot = (float)(this.rightLeg.xRot * 0.5);
-        this.leftLeg.xRot = (float)(this.leftLeg.xRot * 0.5);
+        this.rightArm.xRot *= 0.5F;
+        this.leftArm.xRot *= 0.5F;
+        this.rightLeg.xRot *= 0.5F;
+        this.leftLeg.xRot *= 0.5F;
         float f = 0.4F;
         if (this.rightArm.xRot > 0.4F) {
             this.rightArm.xRot = 0.4F;

@@ -14,6 +14,7 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
@@ -28,6 +29,8 @@ import net.minecraft.util.Mth;
 public class FontSet implements AutoCloseable {
     private static final EmptyGlyph SPACE_GLYPH = new EmptyGlyph();
     private static final GlyphInfo SPACE_INFO = () -> 4.0F;
+    private static final GlyphInfo ZERO_WIDTH_NO_JOIN_INFO = () -> 0.0F;
+    private static final int ZERO_WIDTH_NO_JOIN_CODEPOINT = 8204;
     private static final Random RANDOM = new Random();
     private final TextureManager textureManager;
     private final ResourceLocation name;
@@ -61,7 +64,11 @@ public class FontSet implements AutoCloseable {
         Set<GlyphProvider> set = Sets.newHashSet();
         intSet.forEach(character -> {
             for (GlyphProvider glyphProviderx : glyphProviders) {
-                GlyphInfo glyphInfo = character == 32 ? SPACE_INFO : glyphProviderx.getGlyph(character);
+                GlyphInfo glyphInfo = this.getGlyphInfoForSpace(character);
+                if (glyphInfo == null) {
+                    glyphInfo = glyphProviderx.getGlyph(character);
+                }
+
                 if (glyphInfo != null) {
                     set.add(glyphProviderx);
                     if (glyphInfo != MissingGlyph.INSTANCE) {
@@ -96,8 +103,20 @@ public class FontSet implements AutoCloseable {
         this.textures.clear();
     }
 
+    @Nullable
+    private GlyphInfo getGlyphInfoForSpace(int space) {
+        return switch (space) {
+            case 32 -> SPACE_INFO;
+            case 8204 -> ZERO_WIDTH_NO_JOIN_INFO;
+            default -> null;
+        };
+    }
+
     public GlyphInfo getGlyphInfo(int character) {
-        return this.glyphInfos.computeIfAbsent(character, charz -> charz == 32 ? SPACE_INFO : this.getRaw(charz));
+        return this.glyphInfos.computeIfAbsent(character, charz -> {
+            GlyphInfo glyphInfo = this.getGlyphInfoForSpace(charz);
+            return glyphInfo == null ? this.getRaw(charz) : glyphInfo;
+        });
     }
 
     private RawGlyph getRaw(int character) {
@@ -112,7 +131,12 @@ public class FontSet implements AutoCloseable {
     }
 
     public BakedGlyph getGlyph(int character) {
-        return this.glyphs.computeIfAbsent(character, charz -> charz == 32 ? SPACE_GLYPH : this.stitch(this.getRaw(charz)));
+        return this.glyphs.computeIfAbsent(character, charz -> {
+            return switch (charz) {
+                case 32, 8204 -> SPACE_GLYPH;
+                default -> this.stitch(this.getRaw(charz));
+            };
+        });
     }
 
     private BakedGlyph stitch(RawGlyph glyphInfo) {

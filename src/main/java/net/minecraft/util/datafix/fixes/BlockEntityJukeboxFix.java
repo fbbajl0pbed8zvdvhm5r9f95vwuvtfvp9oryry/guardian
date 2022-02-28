@@ -8,8 +8,8 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 
 public class BlockEntityJukeboxFix extends NamedEntityFix {
-    public BlockEntityJukeboxFix(Schema schema, boolean bl) {
-        super(schema, bl, "BlockEntityJukeboxFix", References.BLOCK_ENTITY, "minecraft:jukebox");
+    public BlockEntityJukeboxFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "BlockEntityJukeboxFix", References.BLOCK_ENTITY, "minecraft:jukebox");
     }
 
     @Override

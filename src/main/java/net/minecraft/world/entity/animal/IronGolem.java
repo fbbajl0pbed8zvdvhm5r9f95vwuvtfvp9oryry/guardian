@@ -81,12 +81,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::isAngryAt));
         this.targetSelector
-            .addGoal(
-                3,
-                new NearestAttackableTargetGoal<>(
-                    this, Mob.class, 5, false, false, livingEntity -> livingEntity instanceof Enemy && !(livingEntity instanceof Creeper)
-                )
-            );
+            .addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 5, false, false, entity -> entity instanceof Enemy && !(entity instanceof Creeper)));
         this.targetSelector.addGoal(4, new ResetUniversalAngerTargetGoal<>(this, false));
     }
 
@@ -122,7 +117,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -270,8 +265,8 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         return this.attackAnimationTick;
     }
 
-    public void offerFlower(boolean holdingRose) {
-        if (holdingRose) {
+    public void offerFlower(boolean offeringFlower) {
+        if (offeringFlower) {
             this.offerFlowerTick = 400;
             this.level.broadcastEntityEvent(this, (byte)11);
         } else {
@@ -376,17 +371,17 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         HIGH(0.25F);
 
         private static final List<IronGolem.Crackiness> BY_DAMAGE = Stream.of(values())
-            .sorted(Comparator.comparingDouble(crackiness -> crackiness.fraction))
+            .sorted(Comparator.comparingDouble(crack -> crack.fraction))
             .collect(ImmutableList.toImmutableList());
         private final float fraction;
 
-        Crackiness(float f) {
-            this.fraction = f;
+        Crackiness(float fraction) {
+            this.fraction = fraction;
         }
 
-        public static IronGolem.Crackiness byFraction(float f) {
+        public static IronGolem.Crackiness byFraction(float fraction) {
             for (IronGolem.Crackiness crackiness : BY_DAMAGE) {
-                if (f < crackiness.fraction) {
+                if (fraction < crackiness.fraction) {
                     return crackiness;
                 }
             }

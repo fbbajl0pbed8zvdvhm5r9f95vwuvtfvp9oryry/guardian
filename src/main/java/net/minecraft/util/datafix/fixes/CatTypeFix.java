@@ -6,8 +6,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class CatTypeFix extends NamedEntityFix {
-    public CatTypeFix(Schema schema, boolean bl) {
-        super(schema, bl, "CatTypeFix", References.ENTITY, "minecraft:cat");
+    public CatTypeFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "CatTypeFix", References.ENTITY, "minecraft:cat");
     }
 
     public Dynamic<?> fixTag(Dynamic<?> dynamic) {

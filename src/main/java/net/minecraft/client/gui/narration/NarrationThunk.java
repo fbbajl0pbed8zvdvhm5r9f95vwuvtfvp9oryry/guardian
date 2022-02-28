@@ -19,16 +19,16 @@ public class NarrationThunk<T> {
         this.converter = converter;
     }
 
-    public static NarrationThunk<?> from(String string) {
-        return new NarrationThunk<>(string, Consumer::accept);
+    public static NarrationThunk<?> from(String text) {
+        return new NarrationThunk<>(text, Consumer::accept);
     }
 
     public static NarrationThunk<?> from(Component component) {
-        return new NarrationThunk<>(component, (consumer, componentx) -> consumer.accept(componentx.getContents()));
+        return new NarrationThunk<>(component, (consumer, consumedComponent) -> consumer.accept(consumedComponent.getContents()));
     }
 
-    public static NarrationThunk<?> from(List<Component> list) {
-        return new NarrationThunk<>(list, (consumer, list2) -> list.stream().map(Component::getString).forEach(consumer));
+    public static NarrationThunk<?> from(List<Component> components) {
+        return new NarrationThunk<>(components, (consumer, consumedComponent) -> components.stream().map(Component::getString).forEach(consumer));
     }
 
     public void getText(Consumer<String> consumer) {

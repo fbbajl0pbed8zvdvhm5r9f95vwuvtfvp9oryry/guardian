@@ -26,8 +26,8 @@ public class ElytraLayer<T extends LivingEntity, M extends EntityModel<T>> exten
     private static final ResourceLocation WINGS_LOCATION = new ResourceLocation("textures/entity/elytra.png");
     private final ElytraModel<T> elytraModel;
 
-    public ElytraLayer(RenderLayerParent<T, M> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
+    public ElytraLayer(RenderLayerParent<T, M> renderer, EntityModelSet entityModelSet) {
+        super(renderer);
         this.elytraModel = new ElytraModel<>(entityModelSet.bakeLayer(ModelLayers.ELYTRA));
     }
 

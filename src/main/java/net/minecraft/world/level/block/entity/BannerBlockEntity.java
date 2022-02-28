@@ -37,13 +37,13 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     @Nullable
     private List<Pair<BannerPattern, DyeColor>> patterns;
 
-    public BannerBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.BANNER, worldPosition, blockState);
+    public BannerBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.BANNER, pos, blockState);
         this.baseColor = ((AbstractBannerBlock)blockState.getBlock()).getColor();
     }
 
-    public BannerBlockEntity(BlockPos worldPosition, BlockState blockState, DyeColor baseColor) {
-        this(worldPosition, blockState);
+    public BannerBlockEntity(BlockPos pos, BlockState blockState, DyeColor baseColor) {
+        this(pos, blockState);
         this.baseColor = baseColor;
     }
 
@@ -63,10 +63,10 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         this.fromItem(stack);
     }
 
-    public void fromItem(ItemStack itemStack) {
-        this.itemPatterns = getItemPatterns(itemStack);
+    public void fromItem(ItemStack item) {
+        this.itemPatterns = getItemPatterns(item);
         this.patterns = null;
-        this.name = itemStack.hasCustomHoverName() ? itemStack.getHoverName() : null;
+        this.name = item.hasCustomHoverName() ? item.getHoverName() : null;
     }
 
     @Override

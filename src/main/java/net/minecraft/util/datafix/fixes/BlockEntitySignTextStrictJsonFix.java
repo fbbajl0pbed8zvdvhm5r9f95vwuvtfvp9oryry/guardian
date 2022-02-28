@@ -50,8 +50,8 @@ public class BlockEntitySignTextStrictJsonFix extends NamedEntityFix {
         )
         .create();
 
-    public BlockEntitySignTextStrictJsonFix(Schema schema, boolean bl) {
-        super(schema, bl, "BlockEntitySignTextStrictJsonFix", References.BLOCK_ENTITY, "Sign");
+    public BlockEntitySignTextStrictJsonFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "BlockEntitySignTextStrictJsonFix", References.BLOCK_ENTITY, "Sign");
     }
 
     private Dynamic<?> updateLine(Dynamic<?> dynamic, String string) {

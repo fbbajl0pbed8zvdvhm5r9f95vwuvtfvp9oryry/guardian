@@ -28,8 +28,8 @@ public class CombatTracker {
     @Nullable
     private String nextLocation;
 
-    public CombatTracker(LivingEntity livingEntity) {
-        this.mob = livingEntity;
+    public CombatTracker(LivingEntity mob) {
+        this.mob = mob;
     }
 
     public void prepareForDamage() {
@@ -58,10 +58,10 @@ public class CombatTracker {
     /**
      * Adds an entry for the combat tracker
      */
-    public void recordDamage(DamageSource damageSrc, float health, float damageAmount) {
+    public void recordDamage(DamageSource damageSource, float health, float damageAmount) {
         this.recheckStatus();
         this.prepareForDamage();
-        CombatEntry combatEntry = new CombatEntry(damageSrc, this.mob.tickCount, health, damageAmount, this.nextLocation, this.mob.fallDistance);
+        CombatEntry combatEntry = new CombatEntry(damageSource, this.mob.tickCount, health, damageAmount, this.nextLocation, this.mob.fallDistance);
         this.entries.add(combatEntry);
         this.lastDamageTime = this.mob.tickCount;
         this.takingDamage = true;

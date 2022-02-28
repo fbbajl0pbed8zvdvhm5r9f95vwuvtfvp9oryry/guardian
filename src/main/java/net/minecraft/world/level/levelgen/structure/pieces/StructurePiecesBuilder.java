@@ -23,9 +23,9 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
     }
 
     @Deprecated
-    public void offsetPiecesVertically(int i) {
+    public void offsetPiecesVertically(int offset) {
         for (StructurePiece structurePiece : this.pieces) {
-            structurePiece.move(0, i, 0);
+            structurePiece.move(0, offset, 0);
         }
     }
 

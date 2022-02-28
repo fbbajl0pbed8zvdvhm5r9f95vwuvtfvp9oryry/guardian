@@ -6,8 +6,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class JigsawPropertiesFix extends NamedEntityFix {
-    public JigsawPropertiesFix(Schema schema, boolean bl) {
-        super(schema, bl, "JigsawPropertiesFix", References.BLOCK_ENTITY, "minecraft:jigsaw");
+    public JigsawPropertiesFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "JigsawPropertiesFix", References.BLOCK_ENTITY, "minecraft:jigsaw");
     }
 
     private static Dynamic<?> fixTag(Dynamic<?> dynamic) {

@@ -19,13 +19,13 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     private final boolean allowBreaching;
     private final Long2ObjectMap<BlockPathTypes> pathTypesByPosCache = new Long2ObjectOpenHashMap<>();
 
-    public SwimNodeEvaluator(boolean bl) {
-        this.allowBreaching = bl;
+    public SwimNodeEvaluator(boolean allowBreaching) {
+        this.allowBreaching = allowBreaching;
     }
 
     @Override
-    public void prepare(PathNavigationRegion pathNavigationRegion, Mob mob) {
-        super.prepare(pathNavigationRegion, mob);
+    public void prepare(PathNavigationRegion level, Mob mob) {
+        super.prepare(level, mob);
         this.pathTypesByPosCache.clear();
     }
 
@@ -47,8 +47,8 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public Target getGoal(double d, double e, double f) {
-        return new Target(super.getNode(Mth.floor(d), Mth.floor(e), Mth.floor(f)));
+    public Target getGoal(double x, double y, double z) {
+        return new Target(super.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
     }
 
     @Override
@@ -106,8 +106,8 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         return node;
     }
 
-    protected BlockPathTypes getCachedBlockType(int i, int j, int k) {
-        return this.pathTypesByPosCache.computeIfAbsent(BlockPos.asLong(i, j, k), l -> this.getBlockPathType(this.level, i, j, k));
+    protected BlockPathTypes getCachedBlockType(int x, int y, int z) {
+        return this.pathTypesByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), l -> this.getBlockPathType(this.level, x, y, z));
     }
 
     /**

@@ -16,8 +16,8 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
     private static final Direction[] DIRECTIONS = Direction.values();
     private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-    public BlockLightEngine(LightChunkGetter lightChunkGetter) {
-        super(lightChunkGetter, LightLayer.BLOCK, new BlockLightSectionStorage(lightChunkGetter));
+    public BlockLightEngine(LightChunkGetter chunkSource) {
+        super(chunkSource, LightLayer.BLOCK, new BlockLightSectionStorage(chunkSource));
     }
 
     private int getLightEmission(long levelPos) {
@@ -126,9 +126,9 @@ public final class BlockLightEngine extends LayerLightEngine<BlockLightSectionSt
     }
 
     @Override
-    public void onBlockEmissionIncrease(BlockPos blockPos, int i) {
+    public void onBlockEmissionIncrease(BlockPos pos, int emissionLevel) {
         this.storage.runAllUpdates();
-        this.checkEdge(Long.MAX_VALUE, blockPos.asLong(), 15 - i, true);
+        this.checkEdge(Long.MAX_VALUE, pos.asLong(), 15 - emissionLevel, true);
     }
 }
 

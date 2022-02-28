@@ -39,29 +39,29 @@ public class BeaconMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final ContainerData beaconData;
 
-    public BeaconMenu(int i, Container container) {
-        this(i, container, new SimpleContainerData(3), ContainerLevelAccess.NULL);
+    public BeaconMenu(int containerId, Container container) {
+        this(containerId, container, new SimpleContainerData(3), ContainerLevelAccess.NULL);
     }
 
-    public BeaconMenu(int i, Container container, ContainerData containerData, ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.BEACON, i);
-        checkContainerDataCount(containerData, 3);
-        this.beaconData = containerData;
-        this.access = containerLevelAccess;
+    public BeaconMenu(int containerId, Container container, ContainerData beaconData, ContainerLevelAccess access) {
+        super(MenuType.BEACON, containerId);
+        checkContainerDataCount(beaconData, 3);
+        this.beaconData = beaconData;
+        this.access = access;
         this.paymentSlot = new BeaconMenu.PaymentSlot(this.beacon, 0, 136, 110);
         this.addSlot(this.paymentSlot);
-        this.addDataSlots(containerData);
-        int j = 36;
-        int k = 137;
+        this.addDataSlots(beaconData);
+        int i = 36;
+        int j = 137;
 
-        for (int l = 0; l < 3; l++) {
-            for (int m = 0; m < 9; m++) {
-                this.addSlot(new Slot(container, m + l * 9 + 9, 36 + m * 18, 137 + l * 18));
+        for (int k = 0; k < 3; k++) {
+            for (int l = 0; l < 9; l++) {
+                this.addSlot(new Slot(container, l + k * 9 + 9, 36 + l * 18, 137 + k * 18));
             }
         }
 
-        for (int n = 0; n < 9; n++) {
-            this.addSlot(new Slot(container, n, 36 + n * 18, 195));
+        for (int m = 0; m < 9; m++) {
+            this.addSlot(new Slot(container, m, 36 + m * 18, 195));
         }
     }
 
@@ -155,10 +155,10 @@ public class BeaconMenu extends AbstractContainerMenu {
         return MobEffect.byId(this.beaconData.get(2));
     }
 
-    public void updateEffects(int i, int j) {
+    public void updateEffects(int primaryEffectStrength, int secondaryEffectStrength) {
         if (this.paymentSlot.hasItem()) {
-            this.beaconData.set(1, i);
-            this.beaconData.set(2, j);
+            this.beaconData.set(1, primaryEffectStrength);
+            this.beaconData.set(2, secondaryEffectStrength);
             this.paymentSlot.remove(1);
             this.access.execute(Level::blockEntityChanged);
         }
@@ -169,8 +169,8 @@ public class BeaconMenu extends AbstractContainerMenu {
     }
 
     class PaymentSlot extends Slot {
-        public PaymentSlot(Container container, int i, int j, int k) {
-            super(container, i, j, k);
+        public PaymentSlot(Container container, int containerIndex, int xPosition, int yPosition) {
+            super(container, containerIndex, xPosition, yPosition);
         }
 
         /**

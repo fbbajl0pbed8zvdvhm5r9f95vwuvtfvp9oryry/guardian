@@ -10,14 +10,14 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
     private static final int FLAG_VISIBLE = 2;
     private static final int FLAG_SHOW_ICON = 4;
     private final int entityId;
-    private final byte effectId;
+    private final int effectId;
     private final byte effectAmplifier;
     private final int effectDurationTicks;
     private final byte flags;
 
     public ClientboundUpdateMobEffectPacket(int entityId, MobEffectInstance effectInstance) {
         this.entityId = entityId;
-        this.effectId = (byte)(MobEffect.getId(effectInstance.getEffect()) & 0xFF);
+        this.effectId = MobEffect.getId(effectInstance.getEffect());
         this.effectAmplifier = (byte)(effectInstance.getAmplifier() & 0xFF);
         if (effectInstance.getDuration() > 32767) {
             this.effectDurationTicks = 32767;
@@ -43,7 +43,7 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
 
     public ClientboundUpdateMobEffectPacket(FriendlyByteBuf buffer) {
         this.entityId = buffer.readVarInt();
-        this.effectId = buffer.readByte();
+        this.effectId = buffer.readVarInt();
         this.effectAmplifier = buffer.readByte();
         this.effectDurationTicks = buffer.readVarInt();
         this.flags = buffer.readByte();
@@ -55,7 +55,7 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
-        buffer.writeByte(this.effectId);
+        buffer.writeVarInt(this.effectId);
         buffer.writeByte(this.effectAmplifier);
         buffer.writeVarInt(this.effectDurationTicks);
         buffer.writeByte(this.flags);
@@ -76,7 +76,7 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         return this.entityId;
     }
 
-    public byte getEffectId() {
+    public int getEffectId() {
         return this.effectId;
     }
 

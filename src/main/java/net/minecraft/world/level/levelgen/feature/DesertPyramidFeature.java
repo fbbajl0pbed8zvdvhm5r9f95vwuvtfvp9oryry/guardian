@@ -18,8 +18,8 @@ public class DesertPyramidFeature extends StructureFeature<NoneFeatureConfigurat
         return !context.validBiomeOnTop(Heightmap.Types.WORLD_SURFACE_WG) ? false : context.getLowestY(21, 21) >= context.chunkGenerator().getSeaLevel();
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, PieceGenerator.Context<NoneFeatureConfiguration> context) {
-        structurePiecesBuilder.addPiece(new DesertPyramidPiece(context.random(), context.chunkPos().getMinBlockX(), context.chunkPos().getMinBlockZ()));
+    private static void generatePieces(StructurePiecesBuilder builder, PieceGenerator.Context<NoneFeatureConfiguration> context) {
+        builder.addPiece(new DesertPyramidPiece(context.random(), context.chunkPos().getMinBlockX(), context.chunkPos().getMinBlockZ()));
     }
 }
 

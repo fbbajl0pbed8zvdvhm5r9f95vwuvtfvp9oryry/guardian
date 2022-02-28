@@ -15,31 +15,31 @@ public class LongJumpMidJump extends Behavior<Mob> {
     private final UniformInt timeBetweenLongJumps;
     private SoundEvent landingSound;
 
-    public LongJumpMidJump(UniformInt uniformInt, SoundEvent soundEvent) {
+    public LongJumpMidJump(UniformInt timeBetweenLongJumps, SoundEvent landingSound) {
         super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.LONG_JUMP_MID_JUMP, MemoryStatus.VALUE_PRESENT), 100);
-        this.timeBetweenLongJumps = uniformInt;
-        this.landingSound = soundEvent;
+        this.timeBetweenLongJumps = timeBetweenLongJumps;
+        this.landingSound = landingSound;
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Mob mob, long l) {
-        return !mob.isOnGround();
+    protected boolean canStillUse(ServerLevel level, Mob entity, long gameTime) {
+        return !entity.isOnGround();
     }
 
-    protected void start(ServerLevel serverLevel, Mob mob, long l) {
-        mob.setDiscardFriction(true);
-        mob.setPose(Pose.LONG_JUMPING);
+    protected void start(ServerLevel level, Mob entity, long gameTime) {
+        entity.setDiscardFriction(true);
+        entity.setPose(Pose.LONG_JUMPING);
     }
 
-    protected void stop(ServerLevel serverLevel, Mob mob, long l) {
-        if (mob.isOnGround()) {
-            mob.setDeltaMovement(mob.getDeltaMovement().scale(0.1F));
-            serverLevel.playSound(null, mob, this.landingSound, SoundSource.NEUTRAL, 2.0F, 1.0F);
+    protected void stop(ServerLevel level, Mob entity, long gameTime) {
+        if (entity.isOnGround()) {
+            entity.setDeltaMovement(entity.getDeltaMovement().scale(0.1F));
+            level.playSound(null, entity, this.landingSound, SoundSource.NEUTRAL, 2.0F, 1.0F);
         }
 
-        mob.setDiscardFriction(false);
-        mob.setPose(Pose.STANDING);
-        mob.getBrain().eraseMemory(MemoryModuleType.LONG_JUMP_MID_JUMP);
-        mob.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, this.timeBetweenLongJumps.sample(serverLevel.random));
+        entity.setDiscardFriction(false);
+        entity.setPose(Pose.STANDING);
+        entity.getBrain().eraseMemory(MemoryModuleType.LONG_JUMP_MID_JUMP);
+        entity.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, this.timeBetweenLongJumps.sample(level.random));
     }
 }
 

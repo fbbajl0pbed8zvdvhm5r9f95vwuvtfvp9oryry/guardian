@@ -10,8 +10,8 @@ import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 
 public class HeightmapRenamingFix extends DataFix {
-    public HeightmapRenamingFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public HeightmapRenamingFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

@@ -238,7 +238,7 @@ public class EnderMan extends Monster implements NeutralMob {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -300,8 +300,8 @@ public class EnderMan extends Monster implements NeutralMob {
     /**
      * Teleport the enderman to another entity
      */
-    boolean teleportTowards(Entity entity) {
-        Vec3 vec3 = new Vec3(this.getX() - entity.getX(), this.getY(0.5) - entity.getEyeY(), this.getZ() - entity.getZ());
+    boolean teleportTowards(Entity target) {
+        Vec3 vec3 = new Vec3(this.getX() - target.getX(), this.getY(0.5) - target.getEyeY(), this.getZ() - target.getZ());
         vec3 = vec3.normalize();
         double d = 16.0;
         double e = this.getX() + (this.random.nextDouble() - 0.5) * 8.0 - vec3.x * 16.0;
@@ -404,12 +404,12 @@ public class EnderMan extends Monster implements NeutralMob {
         }
     }
 
-    private boolean hurtWithCleanWater(DamageSource damageSource, ThrownPotion thrownPotion, float f) {
-        ItemStack itemStack = thrownPotion.getItem();
-        Potion potion = PotionUtils.getPotion(itemStack);
+    private boolean hurtWithCleanWater(DamageSource source, ThrownPotion potion, float amount) {
+        ItemStack itemStack = potion.getItem();
+        Potion potion2 = PotionUtils.getPotion(itemStack);
         List<MobEffectInstance> list = PotionUtils.getMobEffects(itemStack);
-        boolean bl = potion == Potions.WATER && list.isEmpty();
-        return bl ? super.hurt(damageSource, f) : false;
+        boolean bl = potion2 == Potions.WATER && list.isEmpty();
+        return bl ? super.hurt(source, amount) : false;
     }
 
     public boolean isCreepy() {
@@ -434,8 +434,8 @@ public class EnderMan extends Monster implements NeutralMob {
         @Nullable
         private LivingEntity target;
 
-        public EndermanFreezeWhenLookedAt(EnderMan enderMan) {
-            this.enderman = enderMan;
+        public EndermanFreezeWhenLookedAt(EnderMan enderman) {
+            this.enderman = enderman;
             this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
         }
 
@@ -473,8 +473,8 @@ public class EnderMan extends Monster implements NeutralMob {
     static class EndermanLeaveBlockGoal extends Goal {
         private final EnderMan enderman;
 
-        public EndermanLeaveBlockGoal(EnderMan enderMan) {
-            this.enderman = enderMan;
+        public EndermanLeaveBlockGoal(EnderMan enderman) {
+            this.enderman = enderman;
         }
 
         /**
@@ -516,13 +516,20 @@ public class EnderMan extends Monster implements NeutralMob {
             }
         }
 
-        private boolean canPlaceBlock(Level level, BlockPos blockPos, BlockState blockState, BlockState blockState2, BlockState blockState3, BlockPos blockPos2) {
-            return blockState2.isAir()
-                && !blockState3.isAir()
-                && !blockState3.is(Blocks.BEDROCK)
-                && blockState3.isCollisionShapeFullBlock(level, blockPos2)
-                && blockState.canSurvive(level, blockPos)
-                && level.getEntities(this.enderman, AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(blockPos))).isEmpty();
+        private boolean canPlaceBlock(
+            Level level,
+            BlockPos destinationPos,
+            BlockState carriedState,
+            BlockState destinationState,
+            BlockState belowDestinationState,
+            BlockPos belowDestinationPos
+        ) {
+            return destinationState.isAir()
+                && !belowDestinationState.isAir()
+                && !belowDestinationState.is(Blocks.BEDROCK)
+                && belowDestinationState.isCollisionShapeFullBlock(level, belowDestinationPos)
+                && carriedState.canSurvive(level, destinationPos)
+                && level.getEntities(this.enderman, AABB.unitCubeFromLowerCorner(Vec3.atLowerCornerOf(destinationPos))).isEmpty();
         }
     }
 
@@ -538,12 +545,12 @@ public class EnderMan extends Monster implements NeutralMob {
         private final TargetingConditions startAggroTargetConditions;
         private final TargetingConditions continueAggroTargetConditions = TargetingConditions.forCombat().ignoreLineOfSight();
 
-        public EndermanLookForPlayerGoal(EnderMan enderMan, @Nullable Predicate<LivingEntity> predicate) {
-            super(enderMan, Player.class, 10, false, false, predicate);
-            this.enderman = enderMan;
+        public EndermanLookForPlayerGoal(EnderMan enderman, @Nullable Predicate<LivingEntity> selectionPredicate) {
+            super(enderman, Player.class, 10, false, false, selectionPredicate);
+            this.enderman = enderman;
             this.startAggroTargetConditions = TargetingConditions.forCombat()
                 .range(this.getFollowDistance())
-                .selector(livingEntity -> enderMan.isLookingAtMe((Player)livingEntity));
+                .selector(entity -> enderman.isLookingAtMe((Player)entity));
         }
 
         /**
@@ -629,8 +636,8 @@ public class EnderMan extends Monster implements NeutralMob {
     static class EndermanTakeBlockGoal extends Goal {
         private final EnderMan enderman;
 
-        public EndermanTakeBlockGoal(EnderMan enderMan) {
-            this.enderman = enderMan;
+        public EndermanTakeBlockGoal(EnderMan enderman) {
+            this.enderman = enderman;
         }
 
         /**

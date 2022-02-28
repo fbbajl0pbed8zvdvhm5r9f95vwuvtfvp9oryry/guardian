@@ -30,9 +30,9 @@ public class LeashFenceKnotEntity extends HangingEntity {
         super(entityType, level);
     }
 
-    public LeashFenceKnotEntity(Level level, BlockPos blockPos) {
-        super(EntityType.LEASH_KNOT, level, blockPos);
-        this.setPos(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    public LeashFenceKnotEntity(Level level, BlockPos pos) {
+        super(EntityType.LEASH_KNOT, level, pos);
+        this.setPos(pos.getX(), pos.getY(), pos.getZ());
     }
 
     /**

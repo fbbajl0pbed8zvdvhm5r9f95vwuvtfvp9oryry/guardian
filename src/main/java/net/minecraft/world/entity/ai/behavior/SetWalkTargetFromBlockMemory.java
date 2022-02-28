@@ -20,43 +20,45 @@ public class SetWalkTargetFromBlockMemory extends Behavior<Villager> {
     private final int tooFarDistance;
     private final int tooLongUnreachableDuration;
 
-    public SetWalkTargetFromBlockMemory(MemoryModuleType<GlobalPos> memoryModuleType, float f, int i, int j, int k) {
+    public SetWalkTargetFromBlockMemory(
+        MemoryModuleType<GlobalPos> memoryType, float speedModifier, int closeEnoughDist, int tooFarDistance, int tooLongUnreachableDuration
+    ) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
                 MemoryStatus.REGISTERED,
                 MemoryModuleType.WALK_TARGET,
                 MemoryStatus.VALUE_ABSENT,
-                memoryModuleType,
+                memoryType,
                 MemoryStatus.VALUE_PRESENT
             )
         );
-        this.memoryType = memoryModuleType;
-        this.speedModifier = f;
-        this.closeEnoughDist = i;
-        this.tooFarDistance = j;
-        this.tooLongUnreachableDuration = k;
+        this.memoryType = memoryType;
+        this.speedModifier = speedModifier;
+        this.closeEnoughDist = closeEnoughDist;
+        this.tooFarDistance = tooFarDistance;
+        this.tooLongUnreachableDuration = tooLongUnreachableDuration;
     }
 
-    private void dropPOI(Villager villager, long l) {
+    private void dropPOI(Villager villager, long time) {
         Brain<?> brain = villager.getBrain();
         villager.releasePoi(this.memoryType);
         brain.eraseMemory(this.memoryType);
-        brain.setMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, l);
+        brain.setMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, time);
     }
 
     protected void start(ServerLevel level, Villager entity, long gameTime) {
         Brain<?> brain = entity.getBrain();
-        brain.getMemory(this.memoryType).ifPresent(globalPos -> {
-            if (this.wrongDimension(level, globalPos) || this.tiredOfTryingToFindTarget(level, entity)) {
+        brain.getMemory(this.memoryType).ifPresent(memory -> {
+            if (this.wrongDimension(level, memory) || this.tiredOfTryingToFindTarget(level, entity)) {
                 this.dropPOI(entity, gameTime);
-            } else if (this.tooFar(entity, globalPos)) {
+            } else if (this.tooFar(entity, memory)) {
                 Vec3 vec3 = null;
                 int i = 0;
                 int j = 1000;
 
                 while (i < 1000 && (vec3 == null || this.tooFar(entity, GlobalPos.of(level.dimension(), new BlockPos(vec3))))) {
-                    vec3 = DefaultRandomPos.getPosTowards(entity, 15, 7, Vec3.atBottomCenterOf(globalPos.pos()), (float) (Math.PI / 2));
+                    vec3 = DefaultRandomPos.getPosTowards(entity, 15, 7, Vec3.atBottomCenterOf(memory.pos()), (float) (Math.PI / 2));
                     i++;
                 }
 
@@ -66,27 +68,27 @@ public class SetWalkTargetFromBlockMemory extends Behavior<Villager> {
                 }
 
                 brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(vec3, this.speedModifier, this.closeEnoughDist));
-            } else if (!this.closeEnough(level, entity, globalPos)) {
-                brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(globalPos.pos(), this.speedModifier, this.closeEnoughDist));
+            } else if (!this.closeEnough(level, entity, memory)) {
+                brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(memory.pos(), this.speedModifier, this.closeEnoughDist));
             }
         });
     }
 
-    private boolean tiredOfTryingToFindTarget(ServerLevel serverLevel, Villager villager) {
+    private boolean tiredOfTryingToFindTarget(ServerLevel level, Villager villager) {
         Optional<Long> optional = villager.getBrain().getMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        return optional.isPresent() ? serverLevel.getGameTime() - optional.get() > this.tooLongUnreachableDuration : false;
+        return optional.isPresent() ? level.getGameTime() - optional.get() > this.tooLongUnreachableDuration : false;
     }
 
-    private boolean tooFar(Villager villager, GlobalPos globalPos) {
-        return globalPos.pos().distManhattan(villager.blockPosition()) > this.tooFarDistance;
+    private boolean tooFar(Villager villager, GlobalPos memoryType) {
+        return memoryType.pos().distManhattan(villager.blockPosition()) > this.tooFarDistance;
     }
 
-    private boolean wrongDimension(ServerLevel serverLevel, GlobalPos globalPos) {
-        return globalPos.dimension() != serverLevel.dimension();
+    private boolean wrongDimension(ServerLevel level, GlobalPos memoryPos) {
+        return memoryPos.dimension() != level.dimension();
     }
 
-    private boolean closeEnough(ServerLevel serverLevel, Villager villager, GlobalPos globalPos) {
-        return globalPos.dimension() == serverLevel.dimension() && globalPos.pos().distManhattan(villager.blockPosition()) <= this.closeEnoughDist;
+    private boolean closeEnough(ServerLevel level, Villager villager, GlobalPos memoryPos) {
+        return memoryPos.dimension() == level.dimension() && memoryPos.pos().distManhattan(villager.blockPosition()) <= this.closeEnoughDist;
     }
 }
 

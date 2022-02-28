@@ -12,11 +12,11 @@ public class MerchantResultSlot extends Slot {
     private int removeCount;
     private final Merchant merchant;
 
-    public MerchantResultSlot(Player player, Merchant merchant, MerchantContainer merchantContainer, int i, int j, int k) {
-        super(merchantContainer, i, j, k);
+    public MerchantResultSlot(Player player, Merchant merchant, MerchantContainer slots, int slot, int xPosition, int yPosition) {
+        super(slots, slot, xPosition, yPosition);
         this.player = player;
         this.merchant = merchant;
-        this.slots = merchantContainer;
+        this.slots = slots;
     }
 
     /**

@@ -58,8 +58,8 @@ public class EmoteCommands {
         );
     }
 
-    private static Component createMessage(CommandContext<CommandSourceStack> commandContext, String string) {
-        return new TranslatableComponent("chat.type.emote", commandContext.getSource().getDisplayName(), string);
+    private static Component createMessage(CommandContext<CommandSourceStack> context, String message) {
+        return new TranslatableComponent("chat.type.emote", context.getSource().getDisplayName(), message);
     }
 }
 

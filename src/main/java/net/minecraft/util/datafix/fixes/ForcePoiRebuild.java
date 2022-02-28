@@ -10,8 +10,8 @@ import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 
 public class ForcePoiRebuild extends DataFix {
-    public ForcePoiRebuild(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ForcePoiRebuild(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

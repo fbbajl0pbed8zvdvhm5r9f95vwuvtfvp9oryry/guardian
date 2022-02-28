@@ -16,35 +16,35 @@ public abstract class DynamicGraphMinFixedPoint {
     private int firstQueuedLevel;
     private volatile boolean hasWork;
 
-    protected DynamicGraphMinFixedPoint(int i, final int j, final int k) {
-        if (i >= 254) {
+    protected DynamicGraphMinFixedPoint(int firstQueuedLevel, final int width, final int height) {
+        if (firstQueuedLevel >= 254) {
             throw new IllegalArgumentException("Level count must be < 254.");
         }
 
-        this.levelCount = i;
-        this.queues = new LongLinkedOpenHashSet[i];
+        this.levelCount = firstQueuedLevel;
+        this.queues = new LongLinkedOpenHashSet[firstQueuedLevel];
 
-        for (int l = 0; l < i; l++) {
-            this.queues[l] = new LongLinkedOpenHashSet(j, 0.5F) {
+        for (int i = 0; i < firstQueuedLevel; i++) {
+            this.queues[i] = new LongLinkedOpenHashSet(width, 0.5F) {
                 @Override
-                protected void rehash(int i) {
-                    if (i > j) {
-                        super.rehash(i);
+                protected void rehash(int newSize) {
+                    if (newSize > width) {
+                        super.rehash(newSize);
                     }
                 }
             };
         }
 
-        this.computedLevels = new Long2ByteOpenHashMap(k, 0.5F) {
+        this.computedLevels = new Long2ByteOpenHashMap(height, 0.5F) {
             @Override
-            protected void rehash(int i) {
-                if (i > k) {
-                    super.rehash(i);
+            protected void rehash(int newSize) {
+                if (newSize > height) {
+                    super.rehash(newSize);
                 }
             }
         };
         this.computedLevels.defaultReturnValue((byte)-1);
-        this.firstQueuedLevel = i;
+        this.firstQueuedLevel = firstQueuedLevel;
     }
 
     private int getKey(int level1, int level2) {
@@ -82,11 +82,11 @@ public abstract class DynamicGraphMinFixedPoint {
         }
     }
 
-    public void removeIf(LongPredicate longPredicate) {
+    public void removeIf(LongPredicate predicate) {
         LongList longList = new LongArrayList();
-        this.computedLevels.keySet().forEach(l -> {
-            if (longPredicate.test(l)) {
-                longList.add(l);
+        this.computedLevels.keySet().forEach(value -> {
+            if (predicate.test(value)) {
+                longList.add(value);
             }
         });
         longList.forEach(this::removeFromQueue);
@@ -221,9 +221,9 @@ public abstract class DynamicGraphMinFixedPoint {
 
     protected abstract void checkNeighborsAfterUpdate(long pos, int level, boolean isDecreasing);
 
-    protected abstract int getLevel(long sectionPos);
+    protected abstract int getLevel(long chunkPos);
 
-    protected abstract void setLevel(long sectionPos, int level);
+    protected abstract void setLevel(long chunkPos, int level);
 
     /**
      * Returns level propagated from start position with specified level to the neighboring end position.

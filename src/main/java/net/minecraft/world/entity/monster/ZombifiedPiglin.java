@@ -177,9 +177,9 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     public static boolean checkZombifiedPiglinSpawnRules(
-        EntityType<ZombifiedPiglin> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+        EntityType<ZombifiedPiglin> zombifiedPiglin, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
     ) {
-        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL && !levelAccessor.getBlockState(blockPos.below()).is(Blocks.NETHER_WART_BLOCK);
+        return level.getDifficulty() != Difficulty.PEACEFUL && !level.getBlockState(pos.below()).is(Blocks.NETHER_WART_BLOCK);
     }
 
     @Override
@@ -257,8 +257,8 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
-        return this.canHoldItem(itemStack);
+    public boolean wantsToPickUp(ItemStack stack) {
+        return this.canHoldItem(stack);
     }
 }
 

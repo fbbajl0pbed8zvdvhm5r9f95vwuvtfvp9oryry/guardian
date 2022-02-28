@@ -53,7 +53,9 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     private final BlockState baseState;
 
     private static VoxelShape[] makeShapes(VoxelShape slabShape, VoxelShape nwCorner, VoxelShape neCorner, VoxelShape swCorner, VoxelShape seCorner) {
-        return IntStream.range(0, 16).mapToObj(i -> makeStairShape(i, slabShape, nwCorner, neCorner, swCorner, seCorner)).toArray(VoxelShape[]::new);
+        return IntStream.range(0, 16)
+            .mapToObj(bitField -> makeStairShape(bitField, slabShape, nwCorner, neCorner, swCorner, seCorner))
+            .toArray(VoxelShape[]::new);
     }
 
     /**

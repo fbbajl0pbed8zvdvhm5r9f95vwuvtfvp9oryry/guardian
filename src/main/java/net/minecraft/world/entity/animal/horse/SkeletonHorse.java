@@ -112,7 +112,7 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -153,10 +153,10 @@ public class SkeletonHorse extends AbstractHorse {
         return this.isTrap;
     }
 
-    public void setTrap(boolean trap) {
-        if (trap != this.isTrap) {
-            this.isTrap = trap;
-            if (trap) {
+    public void setTrap(boolean isTrap) {
+        if (isTrap != this.isTrap) {
+            this.isTrap = isTrap;
+            if (isTrap) {
                 this.goalSelector.addGoal(1, this.skeletonTrapGoal);
             } else {
                 this.goalSelector.removeGoal(this.skeletonTrapGoal);
@@ -166,8 +166,8 @@ public class SkeletonHorse extends AbstractHorse {
 
     @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.SKELETON_HORSE.create(serverLevel);
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.SKELETON_HORSE.create(level);
     }
 
     @Override

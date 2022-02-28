@@ -13,8 +13,8 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 
 @Environment(EnvType.CLIENT)
 public class ArmorStandArmorModel extends HumanoidModel<ArmorStand> {
-    public ArmorStandArmorModel(ModelPart modelPart) {
-        super(modelPart);
+    public ArmorStandArmorModel(ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer(CubeDeformation cubeDeformation) {

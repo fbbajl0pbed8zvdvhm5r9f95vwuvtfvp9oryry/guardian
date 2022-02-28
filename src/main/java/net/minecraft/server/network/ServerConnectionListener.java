@@ -2,6 +2,7 @@ package net.minecraft.server.network;
 
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import com.mojang.logging.LogUtils;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelException;
@@ -45,11 +46,10 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.LazyLoadedValue;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ServerConnectionListener {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final LazyLoadedValue<NioEventLoopGroup> SERVER_EVENT_GROUP = new LazyLoadedValue<>(
         () -> new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Server IO #%d").setDaemon(true).build())
     );
@@ -73,8 +73,8 @@ public class ServerConnectionListener {
      */
     final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
 
-    public ServerConnectionListener(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
+    public ServerConnectionListener(MinecraftServer server) {
+        this.server = server;
         this.running = true;
     }
 
@@ -213,19 +213,19 @@ public class ServerConnectionListener {
         private final int jitter;
         private final List<ServerConnectionListener.LatencySimulator.DelayedMessage> queuedMessages = Lists.newArrayList();
 
-        public LatencySimulator(int i, int j) {
-            this.delay = i;
-            this.jitter = j;
+        public LatencySimulator(int delay, int jitter) {
+            this.delay = delay;
+            this.jitter = jitter;
         }
 
         @Override
-        public void channelRead(ChannelHandlerContext channelHandlerContext, Object object) {
-            this.delayDownstream(channelHandlerContext, object);
+        public void channelRead(ChannelHandlerContext ctx, Object msg) {
+            this.delayDownstream(ctx, msg);
         }
 
-        private void delayDownstream(ChannelHandlerContext channelHandlerContext, Object object) {
+        private void delayDownstream(ChannelHandlerContext ctx, Object msg) {
             int i = this.delay + (int)(Math.random() * this.jitter);
-            this.queuedMessages.add(new ServerConnectionListener.LatencySimulator.DelayedMessage(channelHandlerContext, object));
+            this.queuedMessages.add(new ServerConnectionListener.LatencySimulator.DelayedMessage(ctx, msg));
             TIMER.newTimeout(this::onTimeout, i, TimeUnit.MILLISECONDS);
         }
 
@@ -238,9 +238,9 @@ public class ServerConnectionListener {
             public final ChannelHandlerContext ctx;
             public final Object msg;
 
-            public DelayedMessage(ChannelHandlerContext channelHandlerContext, Object object) {
-                this.ctx = channelHandlerContext;
-                this.msg = object;
+            public DelayedMessage(ChannelHandlerContext ctx, Object msg) {
+                this.ctx = ctx;
+                this.msg = msg;
             }
         }
     }

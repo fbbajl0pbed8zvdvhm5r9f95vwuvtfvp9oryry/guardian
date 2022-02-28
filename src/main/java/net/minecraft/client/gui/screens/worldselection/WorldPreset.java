@@ -5,12 +5,12 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.CreateBuffetWorldScreen;
 import net.minecraft.client.gui.screens.CreateFlatWorldScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -28,6 +28,8 @@ import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 @Environment(EnvType.CLIENT)
 public abstract class WorldPreset {
@@ -40,7 +42,9 @@ public abstract class WorldPreset {
     private static final WorldPreset FLAT = new WorldPreset("flat") {
         @Override
         protected ChunkGenerator generator(RegistryAccess registry, long seed) {
-            return new FlatLevelSource(FlatLevelGeneratorSettings.getDefault(registry.registryOrThrow(Registry.BIOME_REGISTRY)));
+            Registry<Biome> registry2 = registry.registryOrThrow(Registry.BIOME_REGISTRY);
+            Registry<StructureSet> registry3 = registry.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
+            return new FlatLevelSource(registry3, FlatLevelGeneratorSettings.getDefault(registry2, registry3));
         }
     };
     public static final WorldPreset LARGE_BIOMES = new WorldPreset("large_biomes") {
@@ -64,53 +68,52 @@ public abstract class WorldPreset {
     private static final WorldPreset DEBUG = new WorldPreset("debug_all_block_states") {
         @Override
         protected ChunkGenerator generator(RegistryAccess registry, long seed) {
-            return new DebugLevelSource(registry.registryOrThrow(Registry.BIOME_REGISTRY));
+            return new DebugLevelSource(registry.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY), registry.registryOrThrow(Registry.BIOME_REGISTRY));
         }
     };
     protected static final List<WorldPreset> PRESETS = Lists.newArrayList(NORMAL, FLAT, LARGE_BIOMES, AMPLIFIED, SINGLE_BIOME_SURFACE, DEBUG);
     protected static final Map<Optional<WorldPreset>, WorldPreset.PresetEditor> EDITORS = ImmutableMap.of(
         Optional.of(FLAT),
-        (createWorldScreen, worldGenSettings) -> {
-            ChunkGenerator chunkGenerator = worldGenSettings.overworld();
+        (preset, editor) -> {
+            ChunkGenerator chunkGenerator = editor.overworld();
+            RegistryAccess registryAccess = preset.worldGenSettingsComponent.registryHolder();
+            Registry<Biome> registry = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
+            Registry<StructureSet> registry2 = registryAccess.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
+            Registry<DimensionType> registry3 = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
             return new CreateFlatWorldScreen(
-                createWorldScreen,
-                flatLevelGeneratorSettings -> createWorldScreen.worldGenSettingsComponent
+                preset,
+                flatLevelGeneratorSettings -> preset.worldGenSettingsComponent
                     .updateSettings(
                         new WorldGenSettings(
-                            worldGenSettings.seed(),
-                            worldGenSettings.generateFeatures(),
-                            worldGenSettings.generateBonusChest(),
-                            WorldGenSettings.withOverworld(
-                                createWorldScreen.worldGenSettingsComponent.registryHolder().registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY),
-                                worldGenSettings.dimensions(),
-                                new FlatLevelSource(flatLevelGeneratorSettings)
-                            )
+                            editor.seed(),
+                            editor.generateFeatures(),
+                            editor.generateBonusChest(),
+                            WorldGenSettings.withOverworld(registry3, editor.dimensions(), new FlatLevelSource(registry2, flatLevelGeneratorSettings))
                         )
                     ),
                 chunkGenerator instanceof FlatLevelSource
                     ? ((FlatLevelSource)chunkGenerator).settings()
-                    : FlatLevelGeneratorSettings.getDefault(
-                        createWorldScreen.worldGenSettingsComponent.registryHolder().registryOrThrow(Registry.BIOME_REGISTRY)
-                    )
+                    : FlatLevelGeneratorSettings.getDefault(registry, registry2)
             );
         },
         Optional.of(SINGLE_BIOME_SURFACE),
         (createWorldScreen, worldGenSettings) -> new CreateBuffetWorldScreen(
             createWorldScreen,
             createWorldScreen.worldGenSettingsComponent.registryHolder(),
-            biome -> createWorldScreen.worldGenSettingsComponent
-                .updateSettings(fromBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings, SINGLE_BIOME_SURFACE, biome)),
+            holder -> createWorldScreen.worldGenSettingsComponent
+                .updateSettings(fromBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings, holder)),
             parseBuffetSettings(createWorldScreen.worldGenSettingsComponent.registryHolder(), worldGenSettings)
         )
     );
     private final Component description;
 
-    static NoiseBasedChunkGenerator fixedBiomeGenerator(RegistryAccess registryAccess, long l, ResourceKey<NoiseGeneratorSettings> resourceKey) {
+    static NoiseBasedChunkGenerator fixedBiomeGenerator(RegistryAccess access, long seed, ResourceKey<NoiseGeneratorSettings> settings) {
+        Registry<Biome> registry = access.registryOrThrow(Registry.BIOME_REGISTRY);
+        Registry<StructureSet> registry2 = access.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
+        Registry<NormalNoise.NoiseParameters> registry3 = access.registryOrThrow(Registry.NOISE_REGISTRY);
+        Registry<NoiseGeneratorSettings> registry4 = access.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
         return new NoiseBasedChunkGenerator(
-            registryAccess.registryOrThrow(Registry.NOISE_REGISTRY),
-            new FixedBiomeSource(registryAccess.registryOrThrow(Registry.BIOME_REGISTRY).getOrThrow(Biomes.PLAINS)),
-            l,
-            () -> registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY).getOrThrow(resourceKey)
+            registry2, registry3, new FixedBiomeSource(registry.getOrCreateHolder(Biomes.PLAINS)), seed, registry4.getOrCreateHolder(settings)
         );
     }
 
@@ -118,11 +121,12 @@ public abstract class WorldPreset {
         this.description = new TranslatableComponent("generator." + description);
     }
 
-    private static WorldGenSettings fromBuffetSettings(RegistryAccess registryAccess, WorldGenSettings settings, WorldPreset preset, Biome biome) {
+    private static WorldGenSettings fromBuffetSettings(RegistryAccess registryAccess, WorldGenSettings settings, Holder<Biome> biome) {
         BiomeSource biomeSource = new FixedBiomeSource(biome);
         Registry<DimensionType> registry = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
-        Registry<NoiseGeneratorSettings> registry2 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
-        Supplier<NoiseGeneratorSettings> supplier = () -> registry2.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+        Registry<StructureSet> registry2 = registryAccess.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
+        Registry<NoiseGeneratorSettings> registry3 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
+        Holder<NoiseGeneratorSettings> holder = registry3.getOrCreateHolder(NoiseGeneratorSettings.OVERWORLD);
         return new WorldGenSettings(
             settings.seed(),
             settings.generateFeatures(),
@@ -130,18 +134,18 @@ public abstract class WorldPreset {
             WorldGenSettings.withOverworld(
                 registry,
                 settings.dimensions(),
-                new NoiseBasedChunkGenerator(registryAccess.registryOrThrow(Registry.NOISE_REGISTRY), biomeSource, settings.seed(), supplier)
+                new NoiseBasedChunkGenerator(registry2, registryAccess.registryOrThrow(Registry.NOISE_REGISTRY), biomeSource, settings.seed(), holder)
             )
         );
     }
 
-    private static Biome parseBuffetSettings(RegistryAccess registryAccess, WorldGenSettings settings) {
+    private static Holder<Biome> parseBuffetSettings(RegistryAccess registryAccess, WorldGenSettings settings) {
         return settings.overworld()
             .getBiomeSource()
             .possibleBiomes()
             .stream()
             .findFirst()
-            .orElse(registryAccess.registryOrThrow(Registry.BIOME_REGISTRY).getOrThrow(Biomes.PLAINS));
+            .orElse(registryAccess.registryOrThrow(Registry.BIOME_REGISTRY).getOrCreateHolder(Biomes.PLAINS));
     }
 
     public static Optional<WorldPreset> of(WorldGenSettings settings) {
@@ -157,15 +161,15 @@ public abstract class WorldPreset {
         return this.description;
     }
 
-    public WorldGenSettings create(RegistryAccess.RegistryHolder registryHolder, long seed, boolean generateFeatures, boolean generateBonusChest) {
+    public WorldGenSettings create(RegistryAccess registryAccess, long seed, boolean generateFeatures, boolean generateBonusChest) {
         return new WorldGenSettings(
             seed,
             generateFeatures,
             generateBonusChest,
             WorldGenSettings.withOverworld(
-                registryHolder.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY),
-                DimensionType.defaultDimensions(registryHolder, seed),
-                this.generator(registryHolder, seed)
+                registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY),
+                DimensionType.defaultDimensions(registryAccess, seed),
+                this.generator(registryAccess, seed)
             )
         );
     }

@@ -15,16 +15,16 @@ public class Frustum {
     private double camY;
     private double camZ;
 
-    public Frustum(Matrix4f matrix4f, Matrix4f matrix4f2) {
-        this.calculateFrustum(matrix4f, matrix4f2);
+    public Frustum(Matrix4f projection, Matrix4f frustrum) {
+        this.calculateFrustum(projection, frustrum);
     }
 
-    public Frustum(Frustum frustum) {
-        System.arraycopy(frustum.frustumData, 0, this.frustumData, 0, frustum.frustumData.length);
-        this.camX = frustum.camX;
-        this.camY = frustum.camY;
-        this.camZ = frustum.camZ;
-        this.viewVector = frustum.viewVector;
+    public Frustum(Frustum other) {
+        System.arraycopy(other.frustumData, 0, this.frustumData, 0, other.frustumData.length);
+        this.camX = other.camX;
+        this.camY = other.camY;
+        this.camZ = other.camZ;
+        this.viewVector = other.viewVector;
     }
 
     public Frustum offsetToFullyIncludeCameraCube(int i) {

@@ -14,11 +14,11 @@ public class AddFlagIfNotPresentFix extends DataFix {
     private final String flagKey;
     private final TypeReference typeReference;
 
-    public AddFlagIfNotPresentFix(Schema schema, TypeReference typeReference, String string, boolean bl) {
-        super(schema, true);
-        this.flagValue = bl;
-        this.flagKey = string;
-        this.name = "AddFlagIfNotPresentFix_" + this.flagKey + "=" + this.flagValue + " for " + schema.getVersionKey();
+    public AddFlagIfNotPresentFix(Schema outputSchema, TypeReference typeReference, String flagKey, boolean flagValue) {
+        super(outputSchema, true);
+        this.flagValue = flagValue;
+        this.flagKey = flagKey;
+        this.name = "AddFlagIfNotPresentFix_" + this.flagKey + "=" + this.flagValue + " for " + outputSchema.getVersionKey();
         this.typeReference = typeReference;
     }
 

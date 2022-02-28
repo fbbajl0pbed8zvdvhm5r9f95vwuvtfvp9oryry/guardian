@@ -5,8 +5,8 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.raid.Raid;
 
 public class VictoryStroll extends VillageBoundRandomStroll {
-    public VictoryStroll(float f) {
-        super(f);
+    public VictoryStroll(float speedModifier) {
+        super(speedModifier);
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob owner) {

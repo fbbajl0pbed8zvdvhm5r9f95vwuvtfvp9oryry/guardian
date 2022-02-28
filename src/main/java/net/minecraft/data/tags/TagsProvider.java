@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -17,13 +18,15 @@ import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.Tag;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.minecraft.tags.TagKey;
+import net.minecraft.tags.TagManager;
+import org.slf4j.Logger;
 
 public abstract class TagsProvider<T> implements DataProvider {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     protected final DataGenerator generator;
     protected final Registry<T> registry;
@@ -45,22 +48,22 @@ public abstract class TagsProvider<T> implements DataProvider {
         this.addTags();
         this.builders
             .forEach(
-                (resourceLocation, builder) -> {
-                    List<Tag.BuilderEntry> list = builder.getEntries()
-                        .filter(builderEntry -> !builderEntry.getEntry().verifyIfPresent(this.registry::containsKey, this.builders::containsKey))
-                        .collect(Collectors.toList());
+                (key, value) -> {
+                    List<Tag.BuilderEntry> list = value.getEntries()
+                        .filter(builderEntry -> !builderEntry.entry().verifyIfPresent(this.registry::containsKey, this.builders::containsKey))
+                        .toList();
                     if (!list.isEmpty()) {
                         throw new IllegalArgumentException(
                             String.format(
                                 "Couldn't define tag %s as it is missing following references: %s",
-                                resourceLocation,
+                                key,
                                 list.stream().map(Objects::toString).collect(Collectors.joining(","))
                             )
                         );
                     }
 
-                    JsonObject jsonObject = builder.serializeToJson();
-                    Path path = this.getPath(resourceLocation);
+                    JsonObject jsonObject = value.serializeToJson();
+                    Path path = this.getPath(key);
 
                     try {
                         String string = GSON.toJson(jsonObject);
@@ -84,15 +87,18 @@ public abstract class TagsProvider<T> implements DataProvider {
     /**
      * Resolves a Path for the location to save the given tag.
      */
-    protected abstract Path getPath(ResourceLocation id);
+    private Path getPath(ResourceLocation id) {
+        ResourceKey<? extends Registry<T>> resourceKey = this.registry.key();
+        return this.generator.getOutputFolder().resolve("data/" + id.getNamespace() + "/" + TagManager.getTagDir(resourceKey) + "/" + id.getPath() + ".json");
+    }
 
-    protected TagsProvider.TagAppender<T> tag(Tag.Named<T> tag) {
+    protected TagsProvider.TagAppender<T> tag(TagKey<T> tag) {
         Tag.Builder builder = this.getOrCreateRawBuilder(tag);
         return new TagsProvider.TagAppender<>(builder, this.registry, "vanilla");
     }
 
-    protected Tag.Builder getOrCreateRawBuilder(Tag.Named<T> tag) {
-        return this.builders.computeIfAbsent(tag.getName(), resourceLocation -> new Tag.Builder());
+    protected Tag.Builder getOrCreateRawBuilder(TagKey<T> tag) {
+        return this.builders.computeIfAbsent(tag.location(), resourceLocation -> new Tag.Builder());
     }
 
     protected static class TagAppender<T> {
@@ -111,13 +117,22 @@ public abstract class TagsProvider<T> implements DataProvider {
             return this;
         }
 
+        @SafeVarargs
+        public final TagsProvider.TagAppender<T> add(ResourceKey<T>... toAdd) {
+            for (ResourceKey<T> resourceKey : toAdd) {
+                this.builder.addElement(resourceKey.location(), this.source);
+            }
+
+            return this;
+        }
+
         public TagsProvider.TagAppender<T> addOptional(ResourceLocation location) {
             this.builder.addOptionalElement(location, this.source);
             return this;
         }
 
-        public TagsProvider.TagAppender<T> addTag(Tag.Named<T> tag) {
-            this.builder.addTag(tag.getName(), this.source);
+        public TagsProvider.TagAppender<T> addTag(TagKey<T> tag) {
+            this.builder.addTag(tag.location(), this.source);
             return this;
         }
 

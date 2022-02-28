@@ -332,10 +332,10 @@ public class CloneCommands {
         @Nullable
         public final CompoundTag tag;
 
-        public CloneBlockInfo(BlockPos blockPos, BlockState blockState, @Nullable CompoundTag compoundTag) {
-            this.pos = blockPos;
-            this.state = blockState;
-            this.tag = compoundTag;
+        public CloneBlockInfo(BlockPos pos, BlockState state, @Nullable CompoundTag tag) {
+            this.pos = pos;
+            this.state = state;
+            this.tag = tag;
         }
     }
 
@@ -346,8 +346,8 @@ public class CloneCommands {
 
         private final boolean canOverlap;
 
-        Mode(boolean bl) {
-            this.canOverlap = bl;
+        Mode(boolean canOverlap) {
+            this.canOverlap = canOverlap;
         }
 
         public boolean canOverlap() {

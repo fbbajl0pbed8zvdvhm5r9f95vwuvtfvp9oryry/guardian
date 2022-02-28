@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.decoration;
 
+import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,11 +34,10 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ItemFrame extends HangingEntity {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemFrame.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Integer> DATA_ROTATION = SynchedEntityData.defineId(ItemFrame.class, EntityDataSerializers.INT);
     public static final int NUM_ROTATIONS = 8;
@@ -48,12 +48,12 @@ public class ItemFrame extends HangingEntity {
         super(entityType, level);
     }
 
-    public ItemFrame(Level level, BlockPos blockPos, Direction direction) {
-        this(EntityType.ITEM_FRAME, level, blockPos, direction);
+    public ItemFrame(Level level, BlockPos pos, Direction facingDirection) {
+        this(EntityType.ITEM_FRAME, level, pos, facingDirection);
     }
 
-    public ItemFrame(EntityType<? extends ItemFrame> entityType, Level level, BlockPos blockPos, Direction direction) {
-        super(entityType, level, blockPos);
+    public ItemFrame(EntityType<? extends ItemFrame> entityType, Level level, BlockPos pos, Direction direction) {
+        super(entityType, level, pos);
         this.setDirection(direction);
     }
 
@@ -242,7 +242,7 @@ public class ItemFrame extends HangingEntity {
         return SoundEvents.ITEM_FRAME_PLACE;
     }
 
-    private void dropItem(@Nullable Entity entity, boolean bl) {
+    private void dropItem(@Nullable Entity entity, boolean dropSelf) {
         if (!this.fixed) {
             ItemStack itemStack = this.getItem();
             this.setItem(ItemStack.EMPTY);
@@ -253,7 +253,7 @@ public class ItemFrame extends HangingEntity {
             } else if (entity instanceof Player player && player.getAbilities().instabuild) {
                 this.removeFramedMap(itemStack);
             } else {
-                if (bl) {
+                if (dropSelf) {
                     this.spawnAtLocation(this.getFrameItemStack());
                 }
 
@@ -291,7 +291,7 @@ public class ItemFrame extends HangingEntity {
         this.setItem(stack, true);
     }
 
-    public void setItem(ItemStack stack, boolean bl) {
+    public void setItem(ItemStack stack, boolean updateNeighbours) {
         if (!stack.isEmpty()) {
             stack = stack.copy();
             stack.setCount(1);
@@ -303,7 +303,7 @@ public class ItemFrame extends HangingEntity {
             this.playSound(this.getAddItemSound(), 1.0F, 1.0F);
         }
 
-        if (bl && this.pos != null) {
+        if (updateNeighbours && this.pos != null) {
             this.level.updateNeighbourForOutputSignal(this.pos, Blocks.AIR);
         }
     }
@@ -321,8 +321,8 @@ public class ItemFrame extends HangingEntity {
             }
 
             @Override
-            public boolean set(ItemStack itemStack) {
-                ItemFrame.this.setItem(itemStack);
+            public boolean set(ItemStack carried) {
+                ItemFrame.this.setItem(carried);
                 return true;
             }
         } : super.getSlot(slot);
@@ -349,9 +349,9 @@ public class ItemFrame extends HangingEntity {
         this.setRotation(rotation, true);
     }
 
-    private void setRotation(int rotation, boolean bl) {
+    private void setRotation(int rotation, boolean updateNeighbours) {
         this.getEntityData().set(DATA_ROTATION, rotation % 8);
-        if (bl && this.pos != null) {
+        if (updateNeighbours && this.pos != null) {
             this.level.updateNeighbourForOutputSignal(this.pos, Blocks.AIR);
         }
     }

@@ -93,11 +93,11 @@ public abstract class BaseComponent implements MutableComponent {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof BaseComponent baseComponent)
+            return !(other instanceof BaseComponent baseComponent)
                 ? false
                 : this.siblings.equals(baseComponent.siblings) && Objects.equals(this.getStyle(), baseComponent.getStyle());
         }

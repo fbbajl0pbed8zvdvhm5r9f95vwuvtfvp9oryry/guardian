@@ -278,7 +278,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         }
     }
 
-    public void renderTooltip(PoseStack poseStack, int i, int j, int mouseX, int mouseY) {
+    public void renderTooltip(PoseStack poseStack, int renderX, int renderY, int mouseX, int mouseY) {
         if (this.isVisible()) {
             this.recipeBookPage.renderTooltip(poseStack, mouseX, mouseY);
             if (this.filterButton.isHoveredOrFocused()) {
@@ -288,7 +288,7 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
                 }
             }
 
-            this.renderGhostRecipeTooltip(poseStack, i, j, mouseX, mouseY);
+            this.renderGhostRecipeTooltip(poseStack, renderX, renderY, mouseX, mouseY);
         }
     }
 
@@ -317,8 +317,8 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         }
     }
 
-    public void renderGhostRecipe(PoseStack poseStack, int i, int j, boolean bl, float partialTick) {
-        this.ghostRecipe.render(poseStack, this.minecraft, i, j, bl, partialTick);
+    public void renderGhostRecipe(PoseStack poseStack, int leftPos, int topPos, boolean bl, float partialTick) {
+        this.ghostRecipe.render(poseStack, this.minecraft, leftPos, topPos, bl, partialTick);
     }
 
     @Override
@@ -383,13 +383,13 @@ public class RecipeBookComponent extends GuiComponent implements Widget, GuiEven
         return bl;
     }
 
-    public boolean hasClickedOutside(double d, double e, int i, int j, int k, int l, int m) {
+    public boolean hasClickedOutside(double mouseX, double mouseY, int x, int y, int width, int height, int i) {
         if (!this.isVisible()) {
             return true;
         }
 
-        boolean bl = d < i || e < j || d >= i + k || e >= j + l;
-        boolean bl2 = i - 147 < d && d < i && j < e && e < j + l;
+        boolean bl = mouseX < x || mouseY < y || mouseX >= x + width || mouseY >= y + height;
+        boolean bl2 = x - 147 < mouseX && mouseX < x && y < mouseY && mouseY < y + height;
         return bl && !bl2 && !this.selectedTab.isHoveredOrFocused();
     }
 

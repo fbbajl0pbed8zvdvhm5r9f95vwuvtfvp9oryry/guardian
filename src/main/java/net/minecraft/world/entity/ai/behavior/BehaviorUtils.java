@@ -42,15 +42,11 @@ public class BehaviorUtils {
     }
 
     public static boolean targetIsValid(Brain<?> brains, MemoryModuleType<? extends LivingEntity> memorymodule, EntityType<?> entityType) {
-        return targetIsValid(brains, memorymodule, livingEntity -> livingEntity.getType() == entityType);
+        return targetIsValid(brains, memorymodule, entity -> entity.getType() == entityType);
     }
 
     private static boolean targetIsValid(Brain<?> brain, MemoryModuleType<? extends LivingEntity> memoryType, Predicate<LivingEntity> livingPredicate) {
-        return brain.getMemory(memoryType)
-            .filter(livingPredicate)
-            .filter(LivingEntity::isAlive)
-            .filter(livingEntity -> entityIsVisible(brain, livingEntity))
-            .isPresent();
+        return brain.getMemory(memoryType).filter(livingPredicate).filter(LivingEntity::isAlive).filter(entity -> entityIsVisible(brain, entity)).isPresent();
     }
 
     private static void lookAtEachOther(LivingEntity firstEntity, LivingEntity secondEntity) {
@@ -94,7 +90,7 @@ public class BehaviorUtils {
     public static SectionPos findSectionClosestToVillage(ServerLevel serverLevel, SectionPos sectionPos, int radius) {
         int i = serverLevel.sectionsToVillage(sectionPos);
         return SectionPos.cube(sectionPos, radius)
-            .filter(sectionPosx -> serverLevel.sectionsToVillage(sectionPosx) < i)
+            .filter(pos -> serverLevel.sectionsToVillage(pos) < i)
             .min(Comparator.comparingInt(serverLevel::sectionsToVillage))
             .orElse(sectionPos);
     }
@@ -109,9 +105,9 @@ public class BehaviorUtils {
         }
     }
 
-    public static boolean isWithinMeleeAttackRange(Mob mob, LivingEntity livingEntity) {
-        double d = mob.distanceToSqr(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
-        return d <= mob.getMeleeAttackRangeSqr(livingEntity);
+    public static boolean isWithinMeleeAttackRange(Mob mob, LivingEntity entity) {
+        double d = mob.distanceToSqr(entity.getX(), entity.getY(), entity.getZ());
+        return d <= mob.getMeleeAttackRangeSqr(entity);
     }
 
     public static boolean isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(LivingEntity livingEntity, LivingEntity target, double distance) {
@@ -144,7 +140,7 @@ public class BehaviorUtils {
 
     public static Optional<LivingEntity> getLivingEntityFromUUIDMemory(LivingEntity livingEntity, MemoryModuleType<UUID> targetMemory) {
         Optional<UUID> optional = livingEntity.getBrain().getMemory(targetMemory);
-        return optional.<Entity>map(uUID -> ((ServerLevel)livingEntity.level).getEntity(uUID))
+        return optional.<Entity>map(identifier -> ((ServerLevel)livingEntity.level).getEntity(identifier))
             .map(entity -> entity instanceof LivingEntity livingEntityx ? livingEntityx : null);
     }
 
@@ -152,9 +148,9 @@ public class BehaviorUtils {
         return villager.getBrain()
             .getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES)
             .map(
-                list -> list.stream()
-                    .filter(livingEntity -> livingEntity instanceof Villager && livingEntity != villager)
-                    .map(livingEntity -> (Villager)livingEntity)
+                memory -> memory.stream()
+                    .filter(entity -> entity instanceof Villager && entity != villager)
+                    .map(villagerxx -> (Villager)villagerxx)
                     .filter(LivingEntity::isAlive)
                     .filter(villagerPredicate)
             )
@@ -162,16 +158,16 @@ public class BehaviorUtils {
     }
 
     @Nullable
-    public static Vec3 getRandomSwimmablePos(PathfinderMob pathfinderMob, int i, int j) {
-        Vec3 vec3 = DefaultRandomPos.getPos(pathfinderMob, i, j);
-        int k = 0;
+    public static Vec3 getRandomSwimmablePos(PathfinderMob pathfinder, int radius, int verticalDistance) {
+        Vec3 vec3 = DefaultRandomPos.getPos(pathfinder, radius, verticalDistance);
+        int i = 0;
 
         while (
             vec3 != null
-                && !pathfinderMob.level.getBlockState(new BlockPos(vec3)).isPathfindable(pathfinderMob.level, new BlockPos(vec3), PathComputationType.WATER)
-                && k++ < 10
+                && !pathfinder.level.getBlockState(new BlockPos(vec3)).isPathfindable(pathfinder.level, new BlockPos(vec3), PathComputationType.WATER)
+                && i++ < 10
         ) {
-            vec3 = DefaultRandomPos.getPos(pathfinderMob, i, j);
+            vec3 = DefaultRandomPos.getPos(pathfinder, radius, verticalDistance);
         }
 
         return vec3;

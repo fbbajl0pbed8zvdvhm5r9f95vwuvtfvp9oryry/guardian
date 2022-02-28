@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class ChatScreen extends Screen {
-    public static final int MOUSE_SCROLL_SPEED = 7;
+    public static final double MOUSE_SCROLL_SPEED = 7.0;
     private static final Component USAGE_TEXT = new TranslatableComponent("chat_screen.usage");
     private String historyBuffer = "";
     /**
@@ -78,9 +78,9 @@ public class ChatScreen extends Screen {
         this.input.tick();
     }
 
-    private void onEdited(String string) {
-        String string2 = this.input.getValue();
-        this.commandSuggestions.setAllowSuggestions(!string2.equals(this.initial));
+    private void onEdited(String value) {
+        String string = this.input.getValue();
+        this.commandSuggestions.setAllowSuggestions(!string.equals(this.initial));
         this.commandSuggestions.updateCommandInfo();
     }
 
@@ -126,14 +126,7 @@ public class ChatScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
-        if (delta > 1.0) {
-            delta = 1.0;
-        }
-
-        if (delta < -1.0) {
-            delta = -1.0;
-        }
-
+        delta = Mth.clamp(delta, -1.0, 1.0);
         if (this.commandSuggestions.mouseScrolled(delta)) {
             return true;
         }
@@ -142,7 +135,7 @@ public class ChatScreen extends Screen {
             delta *= 7.0;
         }
 
-        this.minecraft.gui.getChat().scrollChat(delta);
+        this.minecraft.gui.getChat().scrollChat((int)delta);
         return true;
     }
 
@@ -219,17 +212,17 @@ public class ChatScreen extends Screen {
         return false;
     }
 
-    private void setChatLine(String string) {
-        this.input.setValue(string);
+    private void setChatLine(String chatLine) {
+        this.input.setValue(chatLine);
     }
 
     @Override
-    protected void updateNarrationState(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.getTitle());
-        narrationElementOutput.add(NarratedElementType.USAGE, USAGE_TEXT);
+    protected void updateNarrationState(NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, this.getTitle());
+        output.add(NarratedElementType.USAGE, USAGE_TEXT);
         String string = this.input.getValue();
         if (!string.isEmpty()) {
-            narrationElementOutput.nest().add(NarratedElementType.TITLE, new TranslatableComponent("chat_screen.message", string));
+            output.nest().add(NarratedElementType.TITLE, new TranslatableComponent("chat_screen.message", string));
         }
     }
 }

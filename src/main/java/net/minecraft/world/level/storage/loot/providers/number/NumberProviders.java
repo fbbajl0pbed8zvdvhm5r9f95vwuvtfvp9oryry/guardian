@@ -17,8 +17,8 @@ public class NumberProviders {
     public static final LootNumberProviderType BINOMIAL = register("binomial", new BinomialDistributionGenerator.Serializer());
     public static final LootNumberProviderType SCORE = register("score", new ScoreboardValue.Serializer());
 
-    private static LootNumberProviderType register(String string, Serializer<? extends NumberProvider> serializer) {
-        return Registry.register(Registry.LOOT_NUMBER_PROVIDER_TYPE, new ResourceLocation(string), new LootNumberProviderType(serializer));
+    private static LootNumberProviderType register(String name, Serializer<? extends NumberProvider> serializer) {
+        return Registry.register(Registry.LOOT_NUMBER_PROVIDER_TYPE, new ResourceLocation(name), new LootNumberProviderType(serializer));
     }
 
     public static Object createGsonAdapter() {

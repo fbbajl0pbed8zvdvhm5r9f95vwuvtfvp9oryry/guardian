@@ -28,8 +28,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.NoiseEffect;
-import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class StrongholdPieces {
@@ -38,6 +38,7 @@ public class StrongholdPieces {
     private static final int MAX_DEPTH = 50;
     private static final int LOWEST_Y_POSITION = 10;
     private static final boolean CHECK_AIR = true;
+    public static final int MAGIC_START_Y = 64;
     private static final StrongholdPieces.PieceWeight[] STRONGHOLD_PIECE_WEIGHTS = new StrongholdPieces.PieceWeight[]{
         new StrongholdPieces.PieceWeight(StrongholdPieces.Straight.class, 40, 0),
         new StrongholdPieces.PieceWeight(StrongholdPieces.PrisonHall.class, 5, 5),
@@ -1147,9 +1148,9 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public StairsDown(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
-            this.isSource = compoundTag.getBoolean("Source");
+        public StairsDown(StructurePieceType type, CompoundTag tag) {
+            super(type, tag);
+            this.isSource = tag.getBoolean("Source");
         }
 
         public StairsDown(CompoundTag tag) {
@@ -1223,8 +1224,8 @@ public class StrongholdPieces {
             super(StructurePieceType.STRONGHOLD_START, 0, x, z, getRandomHorizontalDirection(random));
         }
 
-        public StartPiece(CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_START, compoundTag);
+        public StartPiece(CompoundTag tag) {
+            super(StructurePieceType.STRONGHOLD_START, tag);
         }
 
         @Override
@@ -1371,13 +1372,13 @@ public class StrongholdPieces {
     abstract static class StrongholdPiece extends StructurePiece {
         protected StrongholdPieces.StrongholdPiece.SmallDoorType entryDoor = StrongholdPieces.StrongholdPiece.SmallDoorType.OPENING;
 
-        protected StrongholdPiece(StructurePieceType structurePieceType, int i, BoundingBox boundingBox) {
-            super(structurePieceType, i, boundingBox);
+        protected StrongholdPiece(StructurePieceType type, int genDepth, BoundingBox box) {
+            super(type, genDepth, box);
         }
 
-        public StrongholdPiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
-            this.entryDoor = StrongholdPieces.StrongholdPiece.SmallDoorType.valueOf(compoundTag.getString("EntryDoor"));
+        public StrongholdPiece(StructurePieceType type, CompoundTag tag) {
+            super(type, tag);
+            this.entryDoor = StrongholdPieces.StrongholdPiece.SmallDoorType.valueOf(tag.getString("EntryDoor"));
         }
 
         @Override

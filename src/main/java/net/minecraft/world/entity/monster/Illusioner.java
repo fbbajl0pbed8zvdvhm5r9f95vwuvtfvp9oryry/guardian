@@ -100,7 +100,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -144,12 +144,12 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         return SoundEvents.ILLUSIONER_AMBIENT;
     }
 
-    public Vec3[] getIllusionOffsets(float f) {
+    public Vec3[] getIllusionOffsets(float partialTick) {
         if (this.clientSideIllusionTicks <= 0) {
             return this.clientSideIllusionOffsets[1];
         }
 
-        double d = (this.clientSideIllusionTicks - f) / 3.0F;
+        double d = (this.clientSideIllusionTicks - partialTick) / 3.0F;
         d = Math.pow(d, 0.25);
         Vec3[] vec3s = new Vec3[4];
 
@@ -195,7 +195,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean bl) {
+    public void applyRaidBuffs(int wave, boolean unusedFalse) {
     }
 
     /**

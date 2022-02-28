@@ -96,7 +96,7 @@ public class WanderingTrader extends AbstractVillager {
 
     @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         return null;
     }
 
@@ -213,8 +213,8 @@ public class WanderingTrader extends AbstractVillager {
         return SoundEvents.WANDERING_TRADER_YES;
     }
 
-    public void setDespawnDelay(int delay) {
-        this.despawnDelay = delay;
+    public void setDespawnDelay(int despawnDelay) {
+        this.despawnDelay = despawnDelay;
     }
 
     public int getDespawnDelay() {
@@ -222,7 +222,7 @@ public class WanderingTrader extends AbstractVillager {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -238,8 +238,8 @@ public class WanderingTrader extends AbstractVillager {
         }
     }
 
-    public void setWanderTarget(@Nullable BlockPos pos) {
-        this.wanderTarget = pos;
+    public void setWanderTarget(@Nullable BlockPos wanderTarget) {
+        this.wanderTarget = wanderTarget;
     }
 
     @Nullable
@@ -252,10 +252,10 @@ public class WanderingTrader extends AbstractVillager {
         final double stopDistance;
         final double speedModifier;
 
-        WanderToPositionGoal(WanderingTrader wanderingTrader, double d, double e) {
-            this.trader = wanderingTrader;
-            this.stopDistance = d;
-            this.speedModifier = e;
+        WanderToPositionGoal(WanderingTrader trader, double stopDistance, double speedModifier) {
+            this.trader = trader;
+            this.stopDistance = stopDistance;
+            this.speedModifier = speedModifier;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -296,7 +296,7 @@ public class WanderingTrader extends AbstractVillager {
         }
 
         private boolean isTooFarAway(BlockPos pos, double distance) {
-            return !pos.closerThan(this.trader.position(), distance);
+            return !pos.closerToCenterThan(this.trader.position(), distance);
         }
     }
 }

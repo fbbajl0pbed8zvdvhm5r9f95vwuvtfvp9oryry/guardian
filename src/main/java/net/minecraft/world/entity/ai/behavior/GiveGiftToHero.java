@@ -30,27 +30,27 @@ public class GiveGiftToHero extends Behavior<Villager> {
     private static final int MIN_TIME_BETWEEN_GIFTS = 600;
     private static final int MAX_TIME_BETWEEN_GIFTS = 6600;
     private static final int TIME_TO_DELAY_FOR_HEAD_TO_FINISH_TURNING = 20;
-    private static final Map<VillagerProfession, ResourceLocation> GIFTS = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put(VillagerProfession.ARMORER, BuiltInLootTables.ARMORER_GIFT);
-        hashMap.put(VillagerProfession.BUTCHER, BuiltInLootTables.BUTCHER_GIFT);
-        hashMap.put(VillagerProfession.CARTOGRAPHER, BuiltInLootTables.CARTOGRAPHER_GIFT);
-        hashMap.put(VillagerProfession.CLERIC, BuiltInLootTables.CLERIC_GIFT);
-        hashMap.put(VillagerProfession.FARMER, BuiltInLootTables.FARMER_GIFT);
-        hashMap.put(VillagerProfession.FISHERMAN, BuiltInLootTables.FISHERMAN_GIFT);
-        hashMap.put(VillagerProfession.FLETCHER, BuiltInLootTables.FLETCHER_GIFT);
-        hashMap.put(VillagerProfession.LEATHERWORKER, BuiltInLootTables.LEATHERWORKER_GIFT);
-        hashMap.put(VillagerProfession.LIBRARIAN, BuiltInLootTables.LIBRARIAN_GIFT);
-        hashMap.put(VillagerProfession.MASON, BuiltInLootTables.MASON_GIFT);
-        hashMap.put(VillagerProfession.SHEPHERD, BuiltInLootTables.SHEPHERD_GIFT);
-        hashMap.put(VillagerProfession.TOOLSMITH, BuiltInLootTables.TOOLSMITH_GIFT);
-        hashMap.put(VillagerProfession.WEAPONSMITH, BuiltInLootTables.WEAPONSMITH_GIFT);
+    private static final Map<VillagerProfession, ResourceLocation> GIFTS = Util.make(Maps.newHashMap(), map -> {
+        map.put(VillagerProfession.ARMORER, BuiltInLootTables.ARMORER_GIFT);
+        map.put(VillagerProfession.BUTCHER, BuiltInLootTables.BUTCHER_GIFT);
+        map.put(VillagerProfession.CARTOGRAPHER, BuiltInLootTables.CARTOGRAPHER_GIFT);
+        map.put(VillagerProfession.CLERIC, BuiltInLootTables.CLERIC_GIFT);
+        map.put(VillagerProfession.FARMER, BuiltInLootTables.FARMER_GIFT);
+        map.put(VillagerProfession.FISHERMAN, BuiltInLootTables.FISHERMAN_GIFT);
+        map.put(VillagerProfession.FLETCHER, BuiltInLootTables.FLETCHER_GIFT);
+        map.put(VillagerProfession.LEATHERWORKER, BuiltInLootTables.LEATHERWORKER_GIFT);
+        map.put(VillagerProfession.LIBRARIAN, BuiltInLootTables.LIBRARIAN_GIFT);
+        map.put(VillagerProfession.MASON, BuiltInLootTables.MASON_GIFT);
+        map.put(VillagerProfession.SHEPHERD, BuiltInLootTables.SHEPHERD_GIFT);
+        map.put(VillagerProfession.TOOLSMITH, BuiltInLootTables.TOOLSMITH_GIFT);
+        map.put(VillagerProfession.WEAPONSMITH, BuiltInLootTables.WEAPONSMITH_GIFT);
     });
     private static final float SPEED_MODIFIER = 0.5F;
     private int timeUntilNextGift = 600;
     private boolean giftGivenDuringThisRun;
     private long timeSinceStart;
 
-    public GiveGiftToHero(int i) {
+    public GiveGiftToHero(int duration) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.WALK_TARGET,
@@ -62,7 +62,7 @@ public class GiveGiftToHero extends Behavior<Villager> {
                 MemoryModuleType.NEAREST_VISIBLE_PLAYER,
                 MemoryStatus.VALUE_PRESENT
             ),
-            i
+            duration
         );
     }
 

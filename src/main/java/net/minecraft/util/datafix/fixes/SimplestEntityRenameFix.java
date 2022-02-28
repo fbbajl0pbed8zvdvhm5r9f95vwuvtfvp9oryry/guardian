@@ -13,9 +13,9 @@ import net.minecraft.util.datafix.schemas.NamespacedSchema;
 public abstract class SimplestEntityRenameFix extends DataFix {
     private final String name;
 
-    public SimplestEntityRenameFix(String string, Schema schema, boolean bl) {
-        super(schema, bl);
-        this.name = string;
+    public SimplestEntityRenameFix(String name, Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
+        this.name = name;
     }
 
     @Override

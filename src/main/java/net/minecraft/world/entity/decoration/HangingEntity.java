@@ -37,9 +37,9 @@ public abstract class HangingEntity extends Entity {
         super(entityType, level);
     }
 
-    protected HangingEntity(EntityType<? extends HangingEntity> entityType, Level level, BlockPos blockPos) {
+    protected HangingEntity(EntityType<? extends HangingEntity> entityType, Level level, BlockPos pos) {
         this(entityType, level);
-        this.pos = blockPos;
+        this.pos = pos;
     }
 
     @Override
@@ -92,8 +92,8 @@ public abstract class HangingEntity extends Entity {
         }
     }
 
-    private double offs(int i) {
-        return i % 32 == 0 ? 0.5 : 0.0;
+    private double offs(int offset) {
+        return offset % 32 == 0 ? 0.5 : 0.0;
     }
 
     /**

@@ -65,8 +65,8 @@ public class Horse extends AbstractHorse {
         return this.getItemBySlot(EquipmentSlot.CHEST);
     }
 
-    private void setArmor(ItemStack itemStack) {
-        this.setItemSlot(EquipmentSlot.CHEST, itemStack);
+    private void setArmor(ItemStack stack) {
+        this.setItemSlot(EquipmentSlot.CHEST, stack);
         this.setDropChance(EquipmentSlot.CHEST, 0.0F);
     }
 
@@ -87,16 +87,16 @@ public class Horse extends AbstractHorse {
         this.updateContainerEquipment();
     }
 
-    private void setTypeVariant(int i) {
-        this.entityData.set(DATA_ID_TYPE_VARIANT, i);
+    private void setTypeVariant(int typeVariant) {
+        this.entityData.set(DATA_ID_TYPE_VARIANT, typeVariant);
     }
 
     private int getTypeVariant() {
         return this.entityData.get(DATA_ID_TYPE_VARIANT);
     }
 
-    private void setVariantAndMarkings(Variant variant, Markings markings) {
-        this.setTypeVariant(variant.getId() & 0xFF | markings.getId() << 8 & 0xFF00);
+    private void setVariantAndMarkings(Variant variant, Markings marking) {
+        this.setTypeVariant(variant.getId() & 0xFF | marking.getId() << 8 & 0xFF00);
     }
 
     public Variant getVariant() {
@@ -116,12 +116,12 @@ public class Horse extends AbstractHorse {
         }
     }
 
-    private void setArmorEquipment(ItemStack itemStack) {
-        this.setArmor(itemStack);
+    private void setArmorEquipment(ItemStack stack) {
+        this.setArmor(stack);
         if (!this.level.isClientSide) {
             this.getAttribute(Attributes.ARMOR).removeModifier(ARMOR_MODIFIER_UUID);
-            if (this.isArmor(itemStack)) {
-                int i = ((HorseArmorItem)itemStack.getItem()).getProtection();
+            if (this.isArmor(stack)) {
+                int i = ((HorseArmorItem)stack.getItem()).getProtection();
                 if (i != 0) {
                     this.getAttribute(Attributes.ARMOR)
                         .addTransientModifier(new AttributeModifier(ARMOR_MODIFIER_UUID, "Horse armor bonus", i, AttributeModifier.Operation.ADDITION));
@@ -238,13 +238,13 @@ public class Horse extends AbstractHorse {
     }
 
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         AbstractHorse abstractHorse;
-        if (ageableMob instanceof Donkey) {
-            abstractHorse = EntityType.MULE.create(serverLevel);
+        if (otherParent instanceof Donkey) {
+            abstractHorse = EntityType.MULE.create(level);
         } else {
-            Horse horse = (Horse)ageableMob;
-            abstractHorse = EntityType.HORSE.create(serverLevel);
+            Horse horse = (Horse)otherParent;
+            abstractHorse = EntityType.HORSE.create(level);
             int i = this.random.nextInt(9);
             Variant variant;
             if (i < 4) {
@@ -268,7 +268,7 @@ public class Horse extends AbstractHorse {
             ((Horse)abstractHorse).setVariantAndMarkings(variant, markings);
         }
 
-        this.setOffspringAttributes(ageableMob, abstractHorse);
+        this.setOffspringAttributes(otherParent, abstractHorse);
         return abstractHorse;
     }
 

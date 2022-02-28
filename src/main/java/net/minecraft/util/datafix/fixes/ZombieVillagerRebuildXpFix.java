@@ -6,8 +6,8 @@ import com.mojang.datafixers.schemas.Schema;
 import java.util.Optional;
 
 public class ZombieVillagerRebuildXpFix extends NamedEntityFix {
-    public ZombieVillagerRebuildXpFix(Schema schema, boolean bl) {
-        super(schema, bl, "Zombie Villager XP rebuild", References.ENTITY, "minecraft:zombie_villager");
+    public ZombieVillagerRebuildXpFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "Zombie Villager XP rebuild", References.ENTITY, "minecraft:zombie_villager");
     }
 
     @Override

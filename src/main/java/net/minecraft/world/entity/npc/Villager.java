@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -85,8 +86,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import org.slf4j.Logger;
 
 public class Villager extends AbstractVillager implements ReputationEventHandler, VillagerDataHolder {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final EntityDataAccessor<VillagerData> DATA_VILLAGER_DATA = SynchedEntityData.defineId(Villager.class, EntityDataSerializers.VILLAGER_DATA);
     public static final int BREEDING_FOOD_THRESHOLD = 12;
     /**
@@ -114,7 +117,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     @Nullable
     private Player lastTradedPlayer;
     private boolean chasing;
-    private byte foodLevel;
+    private int foodLevel;
     private final GossipContainer gossips = new GossipContainer();
     private long lastGossipTime;
     private long lastGossipDecayTime;
@@ -487,7 +490,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             .encodeStart(NbtOps.INSTANCE, this.getVillagerData())
             .resultOrPartial(LOGGER::error)
             .ifPresent(tag -> compound.put("VillagerData", tag));
-        compound.putByte("FoodLevel", this.foodLevel);
+        compound.putByte("FoodLevel", (byte)this.foodLevel);
         compound.put("Gossips", this.gossips.store(NbtOps.INSTANCE).getValue());
         compound.putInt("Xp", this.villagerXp);
         compound.putLong("LastRestock", this.lastRestockGameTime);
@@ -692,7 +695,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
                         int j = itemStack.getCount();
 
                         for (int k = j; k > 0; k--) {
-                            this.foodLevel = (byte)(this.foodLevel + integer);
+                            this.foodLevel = this.foodLevel + integer;
                             this.getInventory().removeItem(i, 1);
                             if (!this.hungry()) {
                                 return;
@@ -709,7 +712,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     private void digestFood(int qty) {
-        this.foodLevel = (byte)(this.foodLevel - qty);
+        this.foodLevel -= qty;
     }
 
     public void eatAndDigestFood() {
@@ -766,7 +769,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         }
 
         if (reason == MobSpawnType.COMMAND || reason == MobSpawnType.SPAWN_EGG || reason == MobSpawnType.SPAWNER || reason == MobSpawnType.DISPENSER) {
-            this.setVillagerData(this.getVillagerData().setType(VillagerType.byBiome(level.getBiomeName(this.blockPosition()))));
+            this.setVillagerData(this.getVillagerData().setType(VillagerType.byBiome(level.getBiome(this.blockPosition()))));
         }
 
         if (reason == MobSpawnType.STRUCTURE) {
@@ -776,19 +779,19 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    public Villager getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public Villager getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         double d = this.random.nextDouble();
         VillagerType villagerType;
         if (d < 0.5) {
-            villagerType = VillagerType.byBiome(serverLevel.getBiomeName(this.blockPosition()));
+            villagerType = VillagerType.byBiome(level.getBiome(this.blockPosition()));
         } else if (d < 0.75) {
             villagerType = this.getVillagerData().getType();
         } else {
-            villagerType = ((Villager)ageableMob).getVillagerData().getType();
+            villagerType = ((Villager)otherParent).getVillagerData().getType();
         }
 
-        Villager villager = new Villager(EntityType.VILLAGER, serverLevel, villagerType);
-        villager.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(villager.blockPosition()), MobSpawnType.BREEDING, null, null);
+        Villager villager = new Villager(EntityType.VILLAGER, level, villagerType);
+        villager.finalizeSpawn(level, level.getCurrentDifficultyAt(villager.blockPosition()), MobSpawnType.BREEDING, null, null);
         return villager;
     }
 
@@ -839,10 +842,10 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
-        Item item = itemStack.getItem();
+    public boolean wantsToPickUp(ItemStack stack) {
+        Item item = stack.getItem();
         return (WANTED_ITEMS.contains(item) || this.getVillagerData().getProfession().getRequestedItems().contains(item))
-            && this.getInventory().canAddItem(itemStack);
+            && this.getInventory().canAddItem(stack);
     }
 
     /**
@@ -884,12 +887,13 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         }
     }
 
-    public void gossip(ServerLevel serverLevel, Villager villager, long l) {
-        if ((l < this.lastGossipTime || l >= this.lastGossipTime + 1200L) && (l < villager.lastGossipTime || l >= villager.lastGossipTime + 1200L)) {
-            this.gossips.transferFrom(villager.gossips, this.random, 10);
-            this.lastGossipTime = l;
-            villager.lastGossipTime = l;
-            this.spawnGolemIfNeeded(serverLevel, l, 5);
+    public void gossip(ServerLevel serverLevel, Villager target, long gameTime) {
+        if ((gameTime < this.lastGossipTime || gameTime >= this.lastGossipTime + 1200L)
+            && (gameTime < target.lastGossipTime || gameTime >= target.lastGossipTime + 1200L)) {
+            this.gossips.transferFrom(target.gossips, this.random, 10);
+            this.lastGossipTime = gameTime;
+            target.lastGossipTime = gameTime;
+            this.spawnGolemIfNeeded(serverLevel, gameTime, 5);
         }
     }
 
@@ -903,12 +907,12 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         }
     }
 
-    public void spawnGolemIfNeeded(ServerLevel serverLevel, long l, int i) {
-        if (this.wantsToSpawnGolem(l)) {
+    public void spawnGolemIfNeeded(ServerLevel serverLevel, long gameTime, int minVillagerAmount) {
+        if (this.wantsToSpawnGolem(gameTime)) {
             AABB aABB = this.getBoundingBox().inflate(10.0, 10.0, 10.0);
             List<Villager> list = serverLevel.getEntitiesOfClass(Villager.class, aABB);
-            List<Villager> list2 = list.stream().filter(villager -> villager.wantsToSpawnGolem(l)).limit(5L).collect(Collectors.toList());
-            if (list2.size() >= i) {
+            List<Villager> list2 = list.stream().filter(villager -> villager.wantsToSpawnGolem(gameTime)).limit(5L).collect(Collectors.toList());
+            if (list2.size() >= minVillagerAmount) {
                 IronGolem ironGolem = this.trySpawnGolem(serverLevel);
                 if (ironGolem != null) {
                     list.forEach(GolemSensor::golemDetected);
@@ -946,9 +950,9 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     @Nullable
-    private BlockPos findSpawnPositionForGolemInColumn(BlockPos pos, double x, double z) {
+    private BlockPos findSpawnPositionForGolemInColumn(BlockPos villagerPos, double offsetX, double offsetZ) {
         int i = 6;
-        BlockPos blockPos = pos.offset(x, 6.0, z);
+        BlockPos blockPos = villagerPos.offset(offsetX, 6.0, offsetZ);
         BlockState blockState = this.level.getBlockState(blockPos);
 
         for (int j = 6; j >= -6; j--) {
@@ -983,8 +987,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return this.villagerXp;
     }
 
-    public void setVillagerXp(int xp) {
-        this.villagerXp = xp;
+    public void setVillagerXp(int villagerXp) {
+        this.villagerXp = villagerXp;
     }
 
     private void resetNumberOfRestocks() {

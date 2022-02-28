@@ -25,8 +25,8 @@ public class ItemParticleOption implements ParticleOptions {
     private final ParticleType<ItemParticleOption> type;
     private final ItemStack itemStack;
 
-    public static Codec<ItemParticleOption> codec(ParticleType<ItemParticleOption> particleType) {
-        return ItemStack.CODEC.xmap(itemStack -> new ItemParticleOption(particleType, itemStack), itemParticleOption -> itemParticleOption.itemStack);
+    public static Codec<ItemParticleOption> codec(ParticleType<ItemParticleOption> type) {
+        return ItemStack.CODEC.xmap(itemStack -> new ItemParticleOption(type, itemStack), itemParticleOption -> itemParticleOption.itemStack);
     }
 
     public ItemParticleOption(ParticleType<ItemParticleOption> type, ItemStack itemStack) {

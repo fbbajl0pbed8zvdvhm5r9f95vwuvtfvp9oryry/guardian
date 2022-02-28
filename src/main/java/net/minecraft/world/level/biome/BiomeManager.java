@@ -2,6 +2,7 @@ package net.minecraft.world.level.biome;
 
 import com.google.common.hash.Hashing;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.LinearCongruentialGenerator;
 import net.minecraft.util.Mth;
@@ -27,7 +28,7 @@ public class BiomeManager {
         return new BiomeManager(newSource, this.biomeZoomSeed);
     }
 
-    public Biome getBiome(BlockPos pos) {
+    public Holder<Biome> getBiome(BlockPos pos) {
         int i = pos.getX() - 2;
         int j = pos.getY() - 2;
         int k = pos.getZ() - 2;
@@ -63,42 +64,42 @@ public class BiomeManager {
         return this.noiseBiomeSource.getNoiseBiome(w, x, y);
     }
 
-    public Biome getNoiseBiomeAtPosition(double x, double y, double z) {
+    public Holder<Biome> getNoiseBiomeAtPosition(double x, double y, double z) {
         int i = QuartPos.fromBlock(Mth.floor(x));
         int j = QuartPos.fromBlock(Mth.floor(y));
         int k = QuartPos.fromBlock(Mth.floor(z));
         return this.getNoiseBiomeAtQuart(i, j, k);
     }
 
-    public Biome getNoiseBiomeAtPosition(BlockPos pos) {
+    public Holder<Biome> getNoiseBiomeAtPosition(BlockPos pos) {
         int i = QuartPos.fromBlock(pos.getX());
         int j = QuartPos.fromBlock(pos.getY());
         int k = QuartPos.fromBlock(pos.getZ());
         return this.getNoiseBiomeAtQuart(i, j, k);
     }
 
-    public Biome getNoiseBiomeAtQuart(int x, int y, int z) {
+    public Holder<Biome> getNoiseBiomeAtQuart(int x, int y, int z) {
         return this.noiseBiomeSource.getNoiseBiome(x, y, z);
     }
 
-    private static double getFiddledDistance(long l, int i, int j, int k, double d, double e, double f) {
-        long m = l;
-        m = LinearCongruentialGenerator.next(m, i);
-        m = LinearCongruentialGenerator.next(m, j);
-        m = LinearCongruentialGenerator.next(m, k);
-        m = LinearCongruentialGenerator.next(m, i);
-        m = LinearCongruentialGenerator.next(m, j);
-        m = LinearCongruentialGenerator.next(m, k);
-        double g = getFiddle(m);
-        m = LinearCongruentialGenerator.next(m, l);
-        double h = getFiddle(m);
-        m = LinearCongruentialGenerator.next(m, l);
-        double n = getFiddle(m);
-        return Mth.square(f + n) + Mth.square(e + h) + Mth.square(d + g);
+    private static double getFiddledDistance(long seed, int x, int y, int z, double xNoise, double yNoise, double zNoise) {
+        long l = seed;
+        l = LinearCongruentialGenerator.next(l, x);
+        l = LinearCongruentialGenerator.next(l, y);
+        l = LinearCongruentialGenerator.next(l, z);
+        l = LinearCongruentialGenerator.next(l, x);
+        l = LinearCongruentialGenerator.next(l, y);
+        l = LinearCongruentialGenerator.next(l, z);
+        double d = getFiddle(l);
+        l = LinearCongruentialGenerator.next(l, seed);
+        double e = getFiddle(l);
+        l = LinearCongruentialGenerator.next(l, seed);
+        double f = getFiddle(l);
+        return Mth.square(zNoise + f) + Mth.square(yNoise + e) + Mth.square(xNoise + d);
     }
 
-    private static double getFiddle(long l) {
-        double d = Math.floorMod(l >> 24, 1024) / 1024.0;
+    private static double getFiddle(long seed) {
+        double d = Math.floorMod(seed >> 24, 1024) / 1024.0;
         return (d - 0.5) * 0.9;
     }
 
@@ -107,7 +108,7 @@ public class BiomeManager {
          * Gets the biome at the given quart positions.
          * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
          */
-        Biome getNoiseBiome(int x, int y, int z);
+        Holder<Biome> getNoiseBiome(int x, int y, int z);
     }
 }
 

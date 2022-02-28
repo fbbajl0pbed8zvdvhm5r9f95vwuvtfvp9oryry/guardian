@@ -29,8 +29,8 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     protected ResourceLocation lootTable;
     protected long lootTableSeed;
 
-    protected RandomizableContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    protected RandomizableContainerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
+        super(type, pos, blockState);
     }
 
     public static void setLootTable(BlockGetter level, Random random, BlockPos pos, ResourceLocation lootTable) {
@@ -165,10 +165,10 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
 
     @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
         if (this.canOpen(player)) {
-            this.unpackLootTable(inventory.player);
-            return this.createMenu(containerId, inventory);
+            this.unpackLootTable(playerInventory.player);
+            return this.createMenu(containerId, playerInventory);
         } else {
             return null;
         }

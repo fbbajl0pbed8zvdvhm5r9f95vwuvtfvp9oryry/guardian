@@ -12,13 +12,13 @@ public class CommandStorage {
     private final Map<String, CommandStorage.Container> namespaces = Maps.newHashMap();
     private final DimensionDataStorage storage;
 
-    public CommandStorage(DimensionDataStorage dimensionDataStorage) {
-        this.storage = dimensionDataStorage;
+    public CommandStorage(DimensionDataStorage storage) {
+        this.storage = storage;
     }
 
-    private CommandStorage.Container newStorage(String string) {
+    private CommandStorage.Container newStorage(String namespace) {
         CommandStorage.Container container = new CommandStorage.Container();
-        this.namespaces.put(string, container);
+        this.namespaces.put(namespace, container);
         return container;
     }
 

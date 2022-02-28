@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
+import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
@@ -16,9 +17,8 @@ import net.minecraft.CrashReport;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.ServerResources;
+import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -28,13 +28,11 @@ import net.minecraft.util.ModCheck;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.LevelStorageSource;
-import net.minecraft.world.level.storage.WorldData;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedServer extends MinecraftServer {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MIN_SIM_DISTANCE = 2;
     private final Minecraft minecraft;
     private boolean paused = true;
@@ -50,11 +48,9 @@ public class IntegratedServer extends MinecraftServer {
     public IntegratedServer(
         Thread serverThread,
         Minecraft minecraft,
-        RegistryAccess.RegistryHolder registryHolder,
         LevelStorageSource.LevelStorageAccess storageSource,
         PackRepository packRepository,
-        ServerResources resources,
-        WorldData worldData,
+        WorldStem worldStem,
         MinecraftSessionService sessionService,
         GameProfileRepository profileRepository,
         GameProfileCache profileCache,
@@ -62,13 +58,11 @@ public class IntegratedServer extends MinecraftServer {
     ) {
         super(
             serverThread,
-            registryHolder,
             storageSource,
-            worldData,
             packRepository,
+            worldStem,
             minecraft.getProxy(),
             minecraft.getFixerUpper(),
-            resources,
             sessionService,
             profileRepository,
             profileCache,
@@ -76,7 +70,7 @@ public class IntegratedServer extends MinecraftServer {
         );
         this.setSingleplayerName(minecraft.getUser().getName());
         this.setDemo(minecraft.isDemo());
-        this.setPlayerList(new IntegratedPlayerList(this, this.registryHolder, this.playerDataStorage));
+        this.setPlayerList(new IntegratedPlayerList(this, this.registryAccess(), this.playerDataStorage));
         this.minecraft = minecraft;
     }
 

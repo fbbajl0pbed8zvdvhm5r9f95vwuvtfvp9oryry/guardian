@@ -30,16 +30,16 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     protected final ContainerLevelAccess access;
     protected final Player player;
 
-    protected abstract boolean mayPickup(Player player, boolean bl);
+    protected abstract boolean mayPickup(Player player, boolean hasStack);
 
     protected abstract void onTake(Player player, ItemStack itemStack);
 
-    protected abstract boolean isValidBlock(BlockState blockState);
+    protected abstract boolean isValidBlock(BlockState state);
 
-    public ItemCombinerMenu(@Nullable MenuType<?> menuType, int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
-        super(menuType, i);
-        this.access = containerLevelAccess;
-        this.player = inventory.player;
+    public ItemCombinerMenu(@Nullable MenuType<?> type, int containerId, Inventory playerInventory, ContainerLevelAccess access) {
+        super(type, containerId);
+        this.access = access;
+        this.player = playerInventory.player;
         this.addSlot(new Slot(this.inputSlots, 0, 27, 47));
         this.addSlot(new Slot(this.inputSlots, 1, 76, 47));
         this.addSlot(new Slot(this.resultSlots, 2, 134, 47) {
@@ -65,14 +65,14 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
             }
         });
 
-        for (int j = 0; j < 3; j++) {
-            for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int l = 0; l < 9; l++) {
-            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
         }
     }
 
@@ -115,7 +115,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
             );
     }
 
-    protected boolean shouldQuickMoveToAdditionalSlot(ItemStack itemStack) {
+    protected boolean shouldQuickMoveToAdditionalSlot(ItemStack stack) {
         return false;
     }
 

@@ -424,8 +424,8 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         private final BlockPos pos;
         private boolean changed;
 
-        public OutputContainer(BlockState state, LevelAccessor level, BlockPos pos, ItemStack itemStack) {
-            super(itemStack);
+        public OutputContainer(BlockState state, LevelAccessor level, BlockPos pos, ItemStack stack) {
+            super(stack);
             this.state = state;
             this.level = level;
             this.pos = pos;

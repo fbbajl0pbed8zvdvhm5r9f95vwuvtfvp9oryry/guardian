@@ -57,7 +57,7 @@ public class DirectJoinServerScreen extends Screen {
         this.ipEdit.setMaxLength(128);
         this.ipEdit.setFocus(true);
         this.ipEdit.setValue(this.minecraft.options.lastMpIp);
-        this.ipEdit.setResponder(string -> this.updateSelectButtonStatus());
+        this.ipEdit.setResponder(value -> this.updateSelectButtonStatus());
         this.addWidget(this.ipEdit);
         this.setInitialFocus(this.ipEdit);
         this.updateSelectButtonStatus();

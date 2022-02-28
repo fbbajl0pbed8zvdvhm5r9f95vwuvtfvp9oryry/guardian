@@ -1,7 +1,7 @@
 package net.minecraft.server;
 
+import com.mojang.logging.LogUtils;
 import java.io.PrintStream;
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -12,12 +12,12 @@ import net.minecraft.Util;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.selector.options.EntitySelectorOptions;
 import net.minecraft.commands.synchronization.ArgumentTypes;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.locale.Language;
-import net.minecraft.tags.StaticTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -31,8 +31,7 @@ import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class Bootstrap {
     public static final PrintStream STDOUT = System.out;
@@ -40,7 +39,7 @@ public class Bootstrap {
      * Whether the blocks, items, etc have already been registered
      */
     private static volatile boolean isBootstrapped;
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     /**
      * Registers blocks, items, stats, etc.
@@ -63,7 +62,7 @@ public class Bootstrap {
             DispenseItemBehavior.bootStrap();
             CauldronInteraction.bootStrap();
             ArgumentTypes.bootStrap();
-            StaticTags.bootStrap();
+            Registry.freezeBuiltins();
             wrapStreams();
         }
     }
@@ -136,15 +135,15 @@ public class Bootstrap {
             .stream()
             .forEach(
                 biome -> {
-                    List<List<Supplier<PlacedFeature>>> list = biome.getGenerationSettings().features();
+                    List<HolderSet<PlacedFeature>> list = biome.getGenerationSettings().features();
                     list.stream()
-                        .flatMap(Collection::stream)
+                        .flatMap(HolderSet::stream)
                         .forEach(
-                            supplier -> {
-                                if (!((PlacedFeature)supplier.get()).getPlacement().contains(BiomeFilter.biome())) {
+                            holder -> {
+                                if (!((PlacedFeature)holder.value()).placement().contains(BiomeFilter.biome())) {
                                     Util.logAndPauseIfInIde(
                                         "Placed feature "
-                                            + BuiltinRegistries.PLACED_FEATURE.getResourceKey((PlacedFeature)supplier.get())
+                                            + BuiltinRegistries.PLACED_FEATURE.getResourceKey((PlacedFeature)holder.value())
                                             + " is missing BiomeFilter.biome()"
                                     );
                                 }

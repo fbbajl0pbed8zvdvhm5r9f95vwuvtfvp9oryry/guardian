@@ -56,13 +56,13 @@ public class ConfirmScreen extends Screen {
         this.addButtons(j);
     }
 
-    protected void addButtons(int i) {
-        this.addExitButton(new Button(this.width / 2 - 155, i, 150, 20, this.yesButton, button -> this.callback.accept(true)));
-        this.addExitButton(new Button(this.width / 2 - 155 + 160, i, 150, 20, this.noButton, button -> this.callback.accept(false)));
+    protected void addButtons(int y) {
+        this.addExitButton(new Button(this.width / 2 - 155, y, 150, 20, this.yesButton, button -> this.callback.accept(true)));
+        this.addExitButton(new Button(this.width / 2 - 155 + 160, y, 150, 20, this.noButton, button -> this.callback.accept(false)));
     }
 
-    protected void addExitButton(Button button) {
-        this.exitButtons.add(this.addRenderableWidget(button));
+    protected void addExitButton(Button exitButton) {
+        this.exitButtons.add(this.addRenderableWidget(exitButton));
     }
 
     @Override

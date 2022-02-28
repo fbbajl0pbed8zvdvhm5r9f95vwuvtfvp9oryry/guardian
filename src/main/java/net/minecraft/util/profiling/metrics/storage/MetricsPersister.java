@@ -1,5 +1,6 @@
 package net.minecraft.util.profiling.metrics.storage;
 
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.Writer;
@@ -22,22 +23,21 @@ import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.metrics.MetricCategory;
 import net.minecraft.util.profiling.metrics.MetricSampler;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class MetricsPersister {
     public static final Path PROFILING_RESULTS_DIR = Paths.get("debug/profiling");
     public static final String METRICS_DIR_NAME = "metrics";
     public static final String DEVIATIONS_DIR_NAME = "deviations";
     public static final String PROFILING_RESULT_FILENAME = "profiling.txt";
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final String rootFolderName;
 
-    public MetricsPersister(String string) {
-        this.rootFolderName = string;
+    public MetricsPersister(String rootFolderName) {
+        this.rootFolderName = rootFolderName;
     }
 
-    public Path saveReports(Set<MetricSampler> set, Map<MetricSampler, List<RecordedDeviation>> map, ProfileResults profileResults) {
+    public Path saveReports(Set<MetricSampler> samplers, Map<MetricSampler, List<RecordedDeviation>> map, ProfileResults results) {
         try {
             Files.createDirectories(PROFILING_RESULTS_DIR);
         } catch (IOException iOException) {
@@ -50,29 +50,29 @@ public class MetricsPersister {
             Files.createDirectories(PROFILING_RESULTS_DIR);
             Path path2 = path.resolve(this.rootFolderName);
             Path path3 = path2.resolve("metrics");
-            this.saveMetrics(set, path3);
+            this.saveMetrics(samplers, path3);
             if (!map.isEmpty()) {
                 this.saveDeviations(map, path2.resolve("deviations"));
             }
 
-            this.saveProfilingTaskExecutionResult(profileResults, path2);
+            this.saveProfilingTaskExecutionResult(results, path2);
             return path;
         } catch (IOException iOException2) {
             throw new UncheckedIOException(iOException2);
         }
     }
 
-    private void saveMetrics(Set<MetricSampler> set, Path path) {
-        if (set.isEmpty()) {
+    private void saveMetrics(Set<MetricSampler> samplers, Path path) {
+        if (samplers.isEmpty()) {
             throw new IllegalArgumentException("Expected at least one sampler to persist");
         }
 
-        Map<MetricCategory, List<MetricSampler>> map = set.stream().collect(Collectors.groupingBy(MetricSampler::getCategory));
+        Map<MetricCategory, List<MetricSampler>> map = samplers.stream().collect(Collectors.groupingBy(MetricSampler::getCategory));
         map.forEach((metricCategory, list) -> this.saveCategory(metricCategory, (List<MetricSampler>)list, path));
     }
 
-    private void saveCategory(MetricCategory metricCategory, List<MetricSampler> list, Path path) {
-        Path path2 = path.resolve(Util.sanitizeName(metricCategory.getDescription(), ResourceLocation::validPathChar) + ".csv");
+    private void saveCategory(MetricCategory category, List<MetricSampler> samplers, Path path) {
+        Path path2 = path.resolve(Util.sanitizeName(category.getDescription(), ResourceLocation::validPathChar) + ".csv");
         Writer writer = null;
 
         try {
@@ -81,18 +81,18 @@ public class MetricsPersister {
             CsvOutput.Builder builder = CsvOutput.builder();
             builder.addColumn("@tick");
 
-            for (MetricSampler metricSampler : list) {
+            for (MetricSampler metricSampler : samplers) {
                 builder.addColumn(metricSampler.getName());
             }
 
             CsvOutput csvOutput = builder.build(writer);
-            List<MetricSampler.SamplerResult> list2 = list.stream().map(MetricSampler::result).collect(Collectors.toList());
-            int i = list2.stream().mapToInt(MetricSampler.SamplerResult::getFirstTick).summaryStatistics().getMin();
-            int j = list2.stream().mapToInt(MetricSampler.SamplerResult::getLastTick).summaryStatistics().getMax();
+            List<MetricSampler.SamplerResult> list = samplers.stream().map(MetricSampler::result).collect(Collectors.toList());
+            int i = list.stream().mapToInt(MetricSampler.SamplerResult::getFirstTick).summaryStatistics().getMin();
+            int j = list.stream().mapToInt(MetricSampler.SamplerResult::getLastTick).summaryStatistics().getMax();
 
             for (int k = i; k <= j; k++) {
                 int l = k;
-                Stream<String> stream = list2.stream().map(samplerResult -> String.valueOf(samplerResult.valueAtTick(l)));
+                Stream<String> stream = list.stream().map(samplerResult -> String.valueOf(samplerResult.valueAtTick(l)));
                 Object[] objects = Stream.concat(Stream.of(String.valueOf(k)), stream).toArray(String[]::new);
                 csvOutput.writeRow(objects);
             }
@@ -105,9 +105,9 @@ public class MetricsPersister {
         }
     }
 
-    private void saveDeviations(Map<MetricSampler, List<RecordedDeviation>> map, Path path) {
+    private void saveDeviations(Map<MetricSampler, List<RecordedDeviation>> deviations, Path path) {
         DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss.SSS", Locale.UK).withZone(ZoneId.systemDefault());
-        map.forEach(
+        deviations.forEach(
             (metricSampler, list) -> list.forEach(
                 recordedDeviation -> {
                     String string = dateTimeFormatter.format(recordedDeviation.timestamp);

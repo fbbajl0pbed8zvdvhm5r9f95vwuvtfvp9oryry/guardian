@@ -111,9 +111,9 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
 
             return InteractionResult.SUCCESS;
         } else {
-            player.startSleepInBed(pos).ifLeft(bedSleepingProblem -> {
-                if (bedSleepingProblem != null) {
-                    player.displayClientMessage(bedSleepingProblem.getMessage(), true);
+            player.startSleepInBed(pos).ifLeft(problem -> {
+                if (problem != null) {
+                    player.displayClientMessage(problem.getMessage(), true);
                 }
             });
             return InteractionResult.SUCCESS;
@@ -135,8 +135,8 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
-        super.fallOn(level, state, pos, entity, f * 0.5F);
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+        super.fallOn(level, state, pos, entity, fallDistance * 0.5F);
     }
 
     /**
@@ -245,10 +245,10 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return level.getBlockState(pos.below()).getBlock() instanceof BedBlock;
     }
 
-    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos, float f) {
+    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos, float yRot) {
         Direction direction = level.getBlockState(pos).getValue(FACING);
         Direction direction2 = direction.getClockWise();
-        Direction direction3 = direction2.isFacingAngle(f) ? direction2.getOpposite() : direction2;
+        Direction direction3 = direction2.isFacingAngle(yRot) ? direction2.getOpposite() : direction2;
         if (isBunkBed(level, pos)) {
             return findBunkBedStandUpPosition(entityType, level, pos, direction, direction3);
         }
@@ -259,43 +259,43 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     private static Optional<Vec3> findBunkBedStandUpPosition(
-        EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, Direction direction, Direction direction2
+        EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos pos, Direction stateFacing, Direction entityFacing
     ) {
-        int[][] is = bedSurroundStandUpOffsets(direction, direction2);
-        Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, true);
+        int[][] is = bedSurroundStandUpOffsets(stateFacing, entityFacing);
+        Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, collisionGetter, pos, is, true);
         if (optional.isPresent()) {
             return optional;
         }
 
-        BlockPos blockPos2 = blockPos.below();
-        Optional<Vec3> optional2 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos2, is, true);
+        BlockPos blockPos = pos.below();
+        Optional<Vec3> optional2 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, true);
         if (optional2.isPresent()) {
             return optional2;
         }
 
-        int[][] js = bedAboveStandUpOffsets(direction);
-        Optional<Vec3> optional3 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, js, true);
+        int[][] js = bedAboveStandUpOffsets(stateFacing);
+        Optional<Vec3> optional3 = findStandUpPositionAtOffset(entityType, collisionGetter, pos, js, true);
         if (optional3.isPresent()) {
             return optional3;
         }
 
-        Optional<Vec3> optional4 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, false);
+        Optional<Vec3> optional4 = findStandUpPositionAtOffset(entityType, collisionGetter, pos, is, false);
         if (optional4.isPresent()) {
             return optional4;
         }
 
-        Optional<Vec3> optional5 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos2, is, false);
-        return optional5.isPresent() ? optional5 : findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, js, false);
+        Optional<Vec3> optional5 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, false);
+        return optional5.isPresent() ? optional5 : findStandUpPositionAtOffset(entityType, collisionGetter, pos, js, false);
     }
 
     private static Optional<Vec3> findStandUpPositionAtOffset(
-        EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, int[][] is, boolean bl
+        EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos pos, int[][] offsets, boolean simulate
     ) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (int[] js : is) {
-            mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY(), blockPos.getZ() + js[1]);
-            Vec3 vec3 = DismountHelper.findSafeDismountLocation(entityType, collisionGetter, mutableBlockPos, bl);
+        for (int[] is : offsets) {
+            mutableBlockPos.set(pos.getX() + is[0], pos.getY(), pos.getZ() + is[1]);
+            Vec3 vec3 = DismountHelper.findSafeDismountLocation(entityType, collisionGetter, mutableBlockPos, simulate);
             if (vec3 != null) {
                 return Optional.of(vec3);
             }
@@ -363,27 +363,27 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return false;
     }
 
-    private static int[][] bedStandUpOffsets(Direction direction, Direction direction2) {
-        return ArrayUtils.addAll(bedSurroundStandUpOffsets(direction, direction2), bedAboveStandUpOffsets(direction));
+    private static int[][] bedStandUpOffsets(Direction firstDir, Direction secondDir) {
+        return ArrayUtils.addAll(bedSurroundStandUpOffsets(firstDir, secondDir), bedAboveStandUpOffsets(firstDir));
     }
 
-    private static int[][] bedSurroundStandUpOffsets(Direction direction, Direction direction2) {
+    private static int[][] bedSurroundStandUpOffsets(Direction firstDir, Direction secondDir) {
         return new int[][]{
-            {direction2.getStepX(), direction2.getStepZ()},
-            {direction2.getStepX() - direction.getStepX(), direction2.getStepZ() - direction.getStepZ()},
-            {direction2.getStepX() - direction.getStepX() * 2, direction2.getStepZ() - direction.getStepZ() * 2},
-            {-direction.getStepX() * 2, -direction.getStepZ() * 2},
-            {-direction2.getStepX() - direction.getStepX() * 2, -direction2.getStepZ() - direction.getStepZ() * 2},
-            {-direction2.getStepX() - direction.getStepX(), -direction2.getStepZ() - direction.getStepZ()},
-            {-direction2.getStepX(), -direction2.getStepZ()},
-            {-direction2.getStepX() + direction.getStepX(), -direction2.getStepZ() + direction.getStepZ()},
-            {direction.getStepX(), direction.getStepZ()},
-            {direction2.getStepX() + direction.getStepX(), direction2.getStepZ() + direction.getStepZ()}
+            {secondDir.getStepX(), secondDir.getStepZ()},
+            {secondDir.getStepX() - firstDir.getStepX(), secondDir.getStepZ() - firstDir.getStepZ()},
+            {secondDir.getStepX() - firstDir.getStepX() * 2, secondDir.getStepZ() - firstDir.getStepZ() * 2},
+            {-firstDir.getStepX() * 2, -firstDir.getStepZ() * 2},
+            {-secondDir.getStepX() - firstDir.getStepX() * 2, -secondDir.getStepZ() - firstDir.getStepZ() * 2},
+            {-secondDir.getStepX() - firstDir.getStepX(), -secondDir.getStepZ() - firstDir.getStepZ()},
+            {-secondDir.getStepX(), -secondDir.getStepZ()},
+            {-secondDir.getStepX() + firstDir.getStepX(), -secondDir.getStepZ() + firstDir.getStepZ()},
+            {firstDir.getStepX(), firstDir.getStepZ()},
+            {secondDir.getStepX() + firstDir.getStepX(), secondDir.getStepZ() + firstDir.getStepZ()}
         };
     }
 
-    private static int[][] bedAboveStandUpOffsets(Direction direction) {
-        return new int[][]{{0, 0}, {-direction.getStepX(), -direction.getStepZ()}};
+    private static int[][] bedAboveStandUpOffsets(Direction dir) {
+        return new int[][]{{0, 0}, {-dir.getStepX(), -dir.getStepZ()}};
     }
 }
 

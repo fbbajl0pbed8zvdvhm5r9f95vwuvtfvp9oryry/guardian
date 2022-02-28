@@ -32,26 +32,30 @@ public class AcquirePoi extends Behavior<PathfinderMob> {
     private final Long2ObjectMap<AcquirePoi.JitteredLinearRetry> batchCache = new Long2ObjectOpenHashMap<>();
 
     public AcquirePoi(
-        PoiType poiType, MemoryModuleType<GlobalPos> memoryModuleType, MemoryModuleType<GlobalPos> memoryModuleType2, boolean bl, Optional<Byte> optional
+        PoiType poiType,
+        MemoryModuleType<GlobalPos> memoryKey,
+        MemoryModuleType<GlobalPos> memoryToAcquire,
+        boolean onlyIfAdult,
+        Optional<Byte> onPoiAcquistitionEvent
     ) {
-        super(constructEntryConditionMap(memoryModuleType, memoryModuleType2));
+        super(constructEntryConditionMap(memoryKey, memoryToAcquire));
         this.poiType = poiType;
-        this.memoryToAcquire = memoryModuleType2;
-        this.onlyIfAdult = bl;
-        this.onPoiAcquisitionEvent = optional;
+        this.memoryToAcquire = memoryToAcquire;
+        this.onlyIfAdult = onlyIfAdult;
+        this.onPoiAcquisitionEvent = onPoiAcquistitionEvent;
     }
 
-    public AcquirePoi(PoiType poiType, MemoryModuleType<GlobalPos> memoryModuleType, boolean bl, Optional<Byte> optional) {
-        this(poiType, memoryModuleType, memoryModuleType, bl, optional);
+    public AcquirePoi(PoiType poiType, MemoryModuleType<GlobalPos> pos, boolean onlyIfAdult, Optional<Byte> onPoiAcquisitionEvent) {
+        this(poiType, pos, pos, onlyIfAdult, onPoiAcquisitionEvent);
     }
 
     private static ImmutableMap<MemoryModuleType<?>, MemoryStatus> constructEntryConditionMap(
-        MemoryModuleType<GlobalPos> memoryModuleType, MemoryModuleType<GlobalPos> memoryModuleType2
+        MemoryModuleType<GlobalPos> memoryKey, MemoryModuleType<GlobalPos> memoryToAcquire
     ) {
         Builder<MemoryModuleType<?>, MemoryStatus> builder = ImmutableMap.builder();
-        builder.put(memoryModuleType, MemoryStatus.VALUE_ABSENT);
-        if (memoryModuleType2 != memoryModuleType) {
-            builder.put(memoryModuleType2, MemoryStatus.VALUE_ABSENT);
+        builder.put(memoryKey, MemoryStatus.VALUE_ABSENT);
+        if (memoryToAcquire != memoryKey) {
+            builder.put(memoryToAcquire, MemoryStatus.VALUE_ABSENT);
         }
 
         return builder.build();
@@ -71,9 +75,9 @@ public class AcquirePoi extends Behavior<PathfinderMob> {
     protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
         this.nextScheduledStart = gameTime + 20L + level.getRandom().nextInt(20);
         PoiManager poiManager = level.getPoiManager();
-        this.batchCache.long2ObjectEntrySet().removeIf(entry -> !entry.getValue().isStillValid(gameTime));
-        Predicate<BlockPos> predicate = blockPos -> {
-            AcquirePoi.JitteredLinearRetry jitteredLinearRetry = this.batchCache.get(blockPos.asLong());
+        this.batchCache.long2ObjectEntrySet().removeIf(jitter -> !jitter.getValue().isStillValid(gameTime));
+        Predicate<BlockPos> predicate = pos -> {
+            AcquirePoi.JitteredLinearRetry jitteredLinearRetry = this.batchCache.get(pos.asLong());
             if (jitteredLinearRetry == null) {
                 return true;
             }
@@ -91,16 +95,16 @@ public class AcquirePoi extends Behavior<PathfinderMob> {
         Path path = entity.getNavigation().createPath(set, this.poiType.getValidRange());
         if (path != null && path.canReach()) {
             BlockPos blockPos = path.getTarget();
-            poiManager.getType(blockPos).ifPresent(poiType -> {
-                poiManager.take(this.poiType.getPredicate(), blockPos2x -> blockPos2x.equals(blockPos), blockPos, 1);
+            poiManager.getType(blockPos).ifPresent(type -> {
+                poiManager.take(this.poiType.getPredicate(), pos -> pos.equals(blockPos), blockPos, 1);
                 entity.getBrain().setMemory(this.memoryToAcquire, GlobalPos.of(level.dimension(), blockPos));
-                this.onPoiAcquisitionEvent.ifPresent(byte_ -> level.broadcastEntityEvent(entity, byte_));
+                this.onPoiAcquisitionEvent.ifPresent(event -> level.broadcastEntityEvent(entity, event));
                 this.batchCache.clear();
                 DebugPackets.sendPoiTicketCountPacket(level, blockPos);
             });
         } else {
             for (BlockPos blockPos2 : set) {
-                this.batchCache.computeIfAbsent(blockPos2.asLong(), m -> new AcquirePoi.JitteredLinearRetry(entity.level.random, gameTime));
+                this.batchCache.computeIfAbsent(blockPos2.asLong(), key -> new AcquirePoi.JitteredLinearRetry(entity.level.random, gameTime));
             }
         }
     }
@@ -114,24 +118,24 @@ public class AcquirePoi extends Behavior<PathfinderMob> {
         private long nextScheduledAttemptTimestamp;
         private int currentDelay;
 
-        JitteredLinearRetry(Random random, long l) {
+        JitteredLinearRetry(Random random, long timestamp) {
             this.random = random;
-            this.markAttempt(l);
+            this.markAttempt(timestamp);
         }
 
-        public void markAttempt(long l) {
-            this.previousAttemptTimestamp = l;
+        public void markAttempt(long timestamp) {
+            this.previousAttemptTimestamp = timestamp;
             int i = this.currentDelay + this.random.nextInt(40) + 40;
             this.currentDelay = Math.min(i, 400);
-            this.nextScheduledAttemptTimestamp = l + this.currentDelay;
+            this.nextScheduledAttemptTimestamp = timestamp + this.currentDelay;
         }
 
-        public boolean isStillValid(long l) {
-            return l - this.previousAttemptTimestamp < 400L;
+        public boolean isStillValid(long timestamp) {
+            return timestamp - this.previousAttemptTimestamp < 400L;
         }
 
-        public boolean shouldRetry(long l) {
-            return l >= this.nextScheduledAttemptTimestamp;
+        public boolean shouldRetry(long timestamp) {
+            return timestamp >= this.nextScheduledAttemptTimestamp;
         }
 
         @Override

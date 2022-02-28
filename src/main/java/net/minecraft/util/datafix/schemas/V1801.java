@@ -6,12 +6,12 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class V1801 extends NamespacedSchema {
-    public V1801(int i, Schema schema) {
-        super(i, schema);
+    public V1801(int versionKey, Schema parent) {
+        super(versionKey, parent);
     }
 
-    protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
-        schema.register(map, string, () -> V100.equipment(schema));
+    protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
+        schema.register(map, name, () -> V100.equipment(schema));
     }
 
     @Override

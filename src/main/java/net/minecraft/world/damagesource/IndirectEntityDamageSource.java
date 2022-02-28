@@ -11,9 +11,9 @@ public class IndirectEntityDamageSource extends EntityDamageSource {
     @Nullable
     private final Entity owner;
 
-    public IndirectEntityDamageSource(String string, Entity entity, @Nullable Entity entity2) {
-        super(string, entity);
-        this.owner = entity2;
+    public IndirectEntityDamageSource(String damageTypeId, Entity source, @Nullable Entity indirectEntity) {
+        super(damageTypeId, source);
+        this.owner = indirectEntity;
     }
 
     /**

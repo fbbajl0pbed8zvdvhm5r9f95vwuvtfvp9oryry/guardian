@@ -153,11 +153,11 @@ public class PackSelectionModel {
             PackSelectionModel.this.onListChanged.run();
         }
 
-        protected void move(int i) {
+        protected void move(int offset) {
             List<Pack> list = this.getSelfList();
-            int j = list.indexOf(this.pack);
-            list.remove(j);
-            list.add(j + i, this.pack);
+            int i = list.indexOf(this.pack);
+            list.remove(i);
+            list.add(i + offset, this.pack);
             PackSelectionModel.this.onListChanged.run();
         }
 

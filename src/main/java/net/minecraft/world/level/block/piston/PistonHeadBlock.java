@@ -55,7 +55,7 @@ public class PistonHeadBlock extends DirectionalBlock {
     private static final VoxelShape[] SHAPES_LONG = makeShapes(false);
 
     private static VoxelShape[] makeShapes(boolean extended) {
-        return Arrays.stream(Direction.values()).map(direction -> calculateShape(direction, extended)).toArray(VoxelShape[]::new);
+        return Arrays.stream(Direction.values()).map(dir -> calculateShape(dir, extended)).toArray(VoxelShape[]::new);
     }
 
     private static VoxelShape calculateShape(Direction direction, boolean shortArm) {

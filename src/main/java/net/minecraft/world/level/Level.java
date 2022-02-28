@@ -15,6 +15,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -26,7 +27,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.TagContainer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.DifficultyInstance;
@@ -62,11 +62,8 @@ import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.scores.Scoreboard;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public abstract class Level implements LevelAccessor, AutoCloseable {
-    protected static final Logger LOGGER = LogManager.getLogger();
     public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceLocation.CODEC
         .xmap(ResourceKey.elementKey(Registry.DIMENSION_REGISTRY), ResourceKey::location);
     public static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("overworld"));
@@ -96,7 +93,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     protected float oThunderLevel;
     protected float thunderLevel;
     public final Random random = new Random();
-    private final DimensionType dimensionType;
+    final DimensionType dimensionType;
+    private final Holder<DimensionType> dimensionTypeRegistration;
     protected final WritableLevelData levelData;
     private final Supplier<ProfilerFiller> profiler;
     public final boolean isClientSide;
@@ -108,7 +106,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     protected Level(
         WritableLevelData levelData,
         ResourceKey<Level> dimension,
-        final DimensionType dimensionType,
+        Holder<DimensionType> dimensionTypeRegistration,
         Supplier<ProfilerFiller> profiler,
         boolean isClientSide,
         boolean isDebug,
@@ -116,19 +114,20 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     ) {
         this.profiler = profiler;
         this.levelData = levelData;
-        this.dimensionType = dimensionType;
+        this.dimensionTypeRegistration = dimensionTypeRegistration;
+        this.dimensionType = dimensionTypeRegistration.value();
         this.dimension = dimension;
         this.isClientSide = isClientSide;
-        if (dimensionType.coordinateScale() != 1.0) {
+        if (this.dimensionType.coordinateScale() != 1.0) {
             this.worldBorder = new WorldBorder() {
                 @Override
                 public double getCenterX() {
-                    return super.getCenterX() / dimensionType.coordinateScale();
+                    return super.getCenterX() / Level.this.dimensionType.coordinateScale();
                 }
 
                 @Override
                 public double getCenterZ() {
-                    return super.getCenterZ() / dimensionType.coordinateScale();
+                    return super.getCenterZ() / Level.this.dimensionType.coordinateScale();
                 }
             };
         } else {
@@ -509,7 +508,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return true;
     }
 
-    public boolean shouldTickBlocksAt(long l) {
+    public boolean shouldTickBlocksAt(long chunkPos) {
         return true;
     }
 
@@ -634,14 +633,14 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public List<Entity> getEntities(@Nullable Entity entity, AABB boundingBox, Predicate<? super Entity> predicate) {
         this.getProfiler().incrementCounter("getEntities");
         List<Entity> list = Lists.newArrayList();
-        this.getEntities().get(boundingBox, entity2 -> {
-            if (entity2 != entity && predicate.test(entity2)) {
-                list.add(entity2);
+        this.getEntities().get(boundingBox, entityx -> {
+            if (entityx != entity && predicate.test(entityx)) {
+                list.add(entityx);
             }
 
-            if (entity2 instanceof EnderDragon) {
-                for (EnderDragonPart enderDragonPart : ((EnderDragon)entity2).getSubEntities()) {
-                    if (entity2 != entity && predicate.test(enderDragonPart)) {
+            if (entityx instanceof EnderDragon) {
+                for (EnderDragonPart enderDragonPart : ((EnderDragon)entityx).getSubEntities()) {
+                    if (entityx != entity && predicate.test(enderDragonPart)) {
                         list.add(enderDragonPart);
                     }
                 }
@@ -868,12 +867,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             return false;
         }
 
-        Biome biome = this.getBiome(position);
+        Biome biome = this.getBiome(position).value();
         return biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.warmEnoughToRain(position);
     }
 
     public boolean isHumidAt(BlockPos pos) {
-        Biome biome = this.getBiome(pos);
+        Biome biome = this.getBiome(pos).value();
         return biome.isHumid();
     }
 
@@ -964,6 +963,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.dimensionType;
     }
 
+    public Holder<DimensionType> dimensionTypeRegistration() {
+        return this.dimensionTypeRegistration;
+    }
+
     public ResourceKey<Level> dimension() {
         return this.dimension;
     }
@@ -984,8 +987,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public abstract RecipeManager getRecipeManager();
-
-    public abstract TagContainer getTagManager();
 
     public BlockPos getBlockRandomPos(int x, int y, int z, int yMask) {
         this.randValue = this.randValue * 3 + 1013904223;
@@ -1039,10 +1040,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     @Override
     public long nextSubTickCount() {
         return this.subTickCount++;
-    }
-
-    public boolean shouldDelayFallingBlockEntityRemoval(Entity.RemovalReason removalReason) {
-        return false;
     }
 }
 

@@ -100,7 +100,7 @@ public abstract class WaterFluid extends FlowingFluid {
     }
 
     @Override
-    public int getTickDelay(LevelReader levelReader) {
+    public int getTickDelay(LevelReader level) {
         return 5;
     }
 

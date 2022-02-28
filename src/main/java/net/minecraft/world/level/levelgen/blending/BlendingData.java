@@ -4,6 +4,7 @@ import com.google.common.primitives.Doubles;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
@@ -16,12 +17,14 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction8;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -69,6 +72,7 @@ public class BlendingData {
     private final boolean oldNoise;
     private boolean hasCalculatedData;
     private final double[] heights;
+    private final List<Holder<Biome>> biomes;
     private final transient double[][] densities;
     private final transient double[] floorDensities;
     private static final Codec<double[]> DOUBLE_ARRAY_CODEC = Codec.DOUBLE.listOf().xmap(Doubles::toArray, Doubles::asList);
@@ -92,11 +96,14 @@ public class BlendingData {
             : DataResult.success(blendingData);
     }
 
-    private BlendingData(boolean bl, Optional<double[]> optional) {
-        this.oldNoise = bl;
-        this.heights = optional.orElse(Util.make(new double[CELL_COLUMN_COUNT], ds -> Arrays.fill(ds, Double.MAX_VALUE)));
+    private BlendingData(boolean oldNoise, Optional<double[]> heights) {
+        this.oldNoise = oldNoise;
+        this.heights = heights.orElse(Util.make(new double[CELL_COLUMN_COUNT], ds -> Arrays.fill(ds, Double.MAX_VALUE)));
         this.densities = new double[CELL_COLUMN_COUNT][];
         this.floorDensities = new double[CELL_HORIZONTAL_FLOOR_COUNT * CELL_HORIZONTAL_FLOOR_COUNT];
+        ObjectArrayList<Holder<Biome>> objectArrayList = new ObjectArrayList<>(CELL_COLUMN_COUNT);
+        objectArrayList.size(CELL_COLUMN_COUNT);
+        this.biomes = objectArrayList;
     }
 
     public boolean oldNoise() {
@@ -104,18 +111,18 @@ public class BlendingData {
     }
 
     @Nullable
-    public static BlendingData getOrUpdateBlendingData(WorldGenRegion worldGenRegion, int i, int j) {
-        ChunkAccess chunkAccess = worldGenRegion.getChunk(i, j);
+    public static BlendingData getOrUpdateBlendingData(WorldGenRegion level, int i, int j) {
+        ChunkAccess chunkAccess = level.getChunk(i, j);
         BlendingData blendingData = chunkAccess.getBlendingData();
         if (blendingData != null && blendingData.oldNoise()) {
-            blendingData.calculateData(chunkAccess, sideByGenerationAge(worldGenRegion, i, j, false));
+            blendingData.calculateData(chunkAccess, sideByGenerationAge(level, i, j, false));
             return blendingData;
         } else {
             return null;
         }
     }
 
-    public static Set<Direction8> sideByGenerationAge(WorldGenLevel worldGenLevel, int i, int j, boolean bl) {
+    public static Set<Direction8> sideByGenerationAge(WorldGenLevel level, int i, int j, boolean bl) {
         Set<Direction8> set = EnumSet.noneOf(Direction8.class);
 
         for (Direction8 direction8 : Direction8.values()) {
@@ -127,7 +134,7 @@ public class BlendingData {
                 l += direction.getStepZ();
             }
 
-            if (worldGenLevel.getChunk(k, l).isOldNoiseGeneration() == bl) {
+            if (level.getChunk(k, l).isOldNoiseGeneration() == bl) {
                 set.add(direction8);
             }
         }
@@ -135,101 +142,102 @@ public class BlendingData {
         return set;
     }
 
-    private void calculateData(ChunkAccess chunkAccess, Set<Direction8> set) {
+    private void calculateData(ChunkAccess chunk, Set<Direction8> directions) {
         if (!this.hasCalculatedData) {
             Arrays.fill(this.floorDensities, 1.0);
-            if (set.contains(Direction8.NORTH) || set.contains(Direction8.WEST) || set.contains(Direction8.NORTH_WEST)) {
-                this.addValuesForColumn(getInsideIndex(0, 0), chunkAccess, 0, 0);
+            if (directions.contains(Direction8.NORTH) || directions.contains(Direction8.WEST) || directions.contains(Direction8.NORTH_WEST)) {
+                this.addValuesForColumn(getInsideIndex(0, 0), chunk, 0, 0);
             }
 
-            if (set.contains(Direction8.NORTH)) {
+            if (directions.contains(Direction8.NORTH)) {
                 for (int i = 1; i < QUARTS_PER_SECTION; i++) {
-                    this.addValuesForColumn(getInsideIndex(i, 0), chunkAccess, 4 * i, 0);
+                    this.addValuesForColumn(getInsideIndex(i, 0), chunk, 4 * i, 0);
                 }
             }
 
-            if (set.contains(Direction8.WEST)) {
+            if (directions.contains(Direction8.WEST)) {
                 for (int j = 1; j < QUARTS_PER_SECTION; j++) {
-                    this.addValuesForColumn(getInsideIndex(0, j), chunkAccess, 0, 4 * j);
+                    this.addValuesForColumn(getInsideIndex(0, j), chunk, 0, 4 * j);
                 }
             }
 
-            if (set.contains(Direction8.EAST)) {
+            if (directions.contains(Direction8.EAST)) {
                 for (int k = 1; k < QUARTS_PER_SECTION; k++) {
-                    this.addValuesForColumn(getOutsideIndex(CELL_HORIZONTAL_MAX_INDEX_OUTSIDE, k), chunkAccess, 15, 4 * k);
+                    this.addValuesForColumn(getOutsideIndex(CELL_HORIZONTAL_MAX_INDEX_OUTSIDE, k), chunk, 15, 4 * k);
                 }
             }
 
-            if (set.contains(Direction8.SOUTH)) {
+            if (directions.contains(Direction8.SOUTH)) {
                 for (int l = 0; l < QUARTS_PER_SECTION; l++) {
-                    this.addValuesForColumn(getOutsideIndex(l, CELL_HORIZONTAL_MAX_INDEX_OUTSIDE), chunkAccess, 4 * l, 15);
+                    this.addValuesForColumn(getOutsideIndex(l, CELL_HORIZONTAL_MAX_INDEX_OUTSIDE), chunk, 4 * l, 15);
                 }
             }
 
-            if (set.contains(Direction8.EAST) && set.contains(Direction8.NORTH_EAST)) {
-                this.addValuesForColumn(getOutsideIndex(CELL_HORIZONTAL_MAX_INDEX_OUTSIDE, 0), chunkAccess, 15, 0);
+            if (directions.contains(Direction8.EAST) && directions.contains(Direction8.NORTH_EAST)) {
+                this.addValuesForColumn(getOutsideIndex(CELL_HORIZONTAL_MAX_INDEX_OUTSIDE, 0), chunk, 15, 0);
             }
 
-            if (set.contains(Direction8.EAST) && set.contains(Direction8.SOUTH) && set.contains(Direction8.SOUTH_EAST)) {
-                this.addValuesForColumn(getOutsideIndex(CELL_HORIZONTAL_MAX_INDEX_OUTSIDE, CELL_HORIZONTAL_MAX_INDEX_OUTSIDE), chunkAccess, 15, 15);
+            if (directions.contains(Direction8.EAST) && directions.contains(Direction8.SOUTH) && directions.contains(Direction8.SOUTH_EAST)) {
+                this.addValuesForColumn(getOutsideIndex(CELL_HORIZONTAL_MAX_INDEX_OUTSIDE, CELL_HORIZONTAL_MAX_INDEX_OUTSIDE), chunk, 15, 15);
             }
 
             this.hasCalculatedData = true;
         }
     }
 
-    private void addValuesForColumn(int i, ChunkAccess chunkAccess, int j, int k) {
+    private void addValuesForColumn(int i, ChunkAccess chunk, int j, int k) {
         if (this.heights[i] == Double.MAX_VALUE) {
-            this.heights[i] = getHeightAtXZ(chunkAccess, j, k);
+            this.heights[i] = getHeightAtXZ(chunk, j, k);
         }
 
-        this.densities[i] = getDensityColumn(chunkAccess, j, k, Mth.floor(this.heights[i]));
+        this.densities[i] = getDensityColumn(chunk, j, k, Mth.floor(this.heights[i]));
+        this.biomes.set(i, chunk.getNoiseBiome(QuartPos.fromBlock(j), QuartPos.fromBlock(Mth.floor(this.heights[i])), QuartPos.fromBlock(k)));
     }
 
-    private static int getHeightAtXZ(ChunkAccess chunkAccess, int i, int j) {
-        int k;
-        if (chunkAccess.hasPrimedHeightmap(Heightmap.Types.WORLD_SURFACE_WG)) {
-            k = Math.min(chunkAccess.getHeight(Heightmap.Types.WORLD_SURFACE_WG, i, j) + 1, AREA_WITH_OLD_GENERATION.getMaxBuildHeight());
+    private static int getHeightAtXZ(ChunkAccess chunk, int x, int z) {
+        int i;
+        if (chunk.hasPrimedHeightmap(Heightmap.Types.WORLD_SURFACE_WG)) {
+            i = Math.min(chunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) + 1, AREA_WITH_OLD_GENERATION.getMaxBuildHeight());
         } else {
-            k = AREA_WITH_OLD_GENERATION.getMaxBuildHeight();
+            i = AREA_WITH_OLD_GENERATION.getMaxBuildHeight();
         }
 
-        int m = AREA_WITH_OLD_GENERATION.getMinBuildHeight();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(i, k, j);
+        int k = AREA_WITH_OLD_GENERATION.getMinBuildHeight();
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(x, i, z);
 
-        while (mutableBlockPos.getY() > m) {
+        while (mutableBlockPos.getY() > k) {
             mutableBlockPos.move(Direction.DOWN);
-            if (SURFACE_BLOCKS.contains(chunkAccess.getBlockState(mutableBlockPos).getBlock())) {
+            if (SURFACE_BLOCKS.contains(chunk.getBlockState(mutableBlockPos).getBlock())) {
                 return mutableBlockPos.getY();
             }
         }
 
-        return m;
+        return k;
     }
 
-    private static double read1(ChunkAccess chunkAccess, BlockPos.MutableBlockPos mutableBlockPos) {
-        return isGround(chunkAccess, mutableBlockPos.move(Direction.DOWN)) ? 1.0 : -1.0;
+    private static double read1(ChunkAccess chunk, BlockPos.MutableBlockPos pos) {
+        return isGround(chunk, pos.move(Direction.DOWN)) ? 1.0 : -1.0;
     }
 
-    private static double read7(ChunkAccess chunkAccess, BlockPos.MutableBlockPos mutableBlockPos) {
+    private static double read7(ChunkAccess chunk, BlockPos.MutableBlockPos pos) {
         double d = 0.0;
 
         for (int i = 0; i < 7; i++) {
-            d += read1(chunkAccess, mutableBlockPos);
+            d += read1(chunk, pos);
         }
 
         return d;
     }
 
-    private static double[] getDensityColumn(ChunkAccess chunkAccess, int i, int j, int k) {
+    private static double[] getDensityColumn(ChunkAccess chunk, int i, int j, int k) {
         double[] ds = new double[cellCountPerColumn()];
         Arrays.fill(ds, -1.0);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(i, AREA_WITH_OLD_GENERATION.getMaxBuildHeight(), j);
-        double d = read7(chunkAccess, mutableBlockPos);
+        double d = read7(chunk, mutableBlockPos);
 
         for (int l = ds.length - 2; l >= 0; l--) {
-            double e = read1(chunkAccess, mutableBlockPos);
-            double f = read7(chunkAccess, mutableBlockPos);
+            double e = read1(chunk, mutableBlockPos);
+            double f = read7(chunk, mutableBlockPos);
             ds[l] = (d + e + f) / 15.0;
             d = f;
         }
@@ -246,8 +254,8 @@ public class BlendingData {
         return ds;
     }
 
-    private static boolean isGround(ChunkAccess chunkAccess, BlockPos blockPos) {
-        BlockState blockState = chunkAccess.getBlockState(blockPos);
+    private static boolean isGround(ChunkAccess chunk, BlockPos pos) {
+        BlockState blockState = chunk.getBlockState(pos);
         if (blockState.isAir()) {
             return false;
         } else if (blockState.is(BlockTags.LEAVES)) {
@@ -257,7 +265,7 @@ public class BlendingData {
         } else {
             return blockState.is(Blocks.BROWN_MUSHROOM_BLOCK) || blockState.is(Blocks.RED_MUSHROOM_BLOCK)
                 ? false
-                : !blockState.getCollisionShape(chunkAccess, blockPos).isEmpty();
+                : !blockState.getCollisionShape(chunk, pos).isEmpty();
         }
     }
 
@@ -288,8 +296,17 @@ public class BlendingData {
         }
     }
 
+    protected void iterateBiomes(int i, int j, BlendingData.BiomeConsumer biomeConsumer) {
+        for (int k = 0; k < this.biomes.size(); k++) {
+            Holder<Biome> holder = this.biomes.get(k);
+            if (holder != null) {
+                biomeConsumer.consume(i + getX(k), j + getZ(k), holder);
+            }
+        }
+    }
+
     protected void iterateHeights(int i, int j, BlendingData.HeightConsumer heightConsumer) {
-        for (int k = 0; k < this.densities.length; k++) {
+        for (int k = 0; k < this.heights.length; k++) {
             double d = this.heights[k];
             if (d != Double.MAX_VALUE) {
                 heightConsumer.consume(i + getX(k), j + getZ(k), d);
@@ -313,26 +330,10 @@ public class BlendingData {
                 }
             }
         }
-
-        if (m >= k && m <= l) {
-            for (int t = 0; t < this.floorDensities.length; t++) {
-                int u = this.getFloorX(t);
-                int v = this.getFloorZ(t);
-                densityConsumer.consume(u, m, v, this.floorDensities[t] * 0.1);
-            }
-        }
     }
 
     private int getFloorIndex(int i, int j) {
         return i * CELL_HORIZONTAL_FLOOR_COUNT + j;
-    }
-
-    private int getFloorX(int i) {
-        return i / CELL_HORIZONTAL_FLOOR_COUNT;
-    }
-
-    private int getFloorZ(int i) {
-        return i % CELL_HORIZONTAL_FLOOR_COUNT;
     }
 
     private static int cellCountPerColumn() {
@@ -375,6 +376,10 @@ public class BlendingData {
 
     private static int zeroIfNegative(int i) {
         return i & ~(i >> 31);
+    }
+
+    protected interface BiomeConsumer {
+        void consume(int i, int j, Holder<Biome> biome);
     }
 
     protected interface DensityConsumer {

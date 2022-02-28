@@ -7,8 +7,8 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class GenericDirtMessageScreen extends Screen {
-    public GenericDirtMessageScreen(Component component) {
-        super(component);
+    public GenericDirtMessageScreen(Component title) {
+        super(title);
     }
 
     @Override

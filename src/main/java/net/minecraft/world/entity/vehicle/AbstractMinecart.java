@@ -57,7 +57,7 @@ public abstract class AbstractMinecart extends Entity {
     );
     protected static final float WATER_SLOWDOWN_FACTOR = 0.95F;
     private boolean flipped;
-    private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Util.make(Maps.newEnumMap(RailShape.class), enumMap -> {
+    private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Util.make(Maps.newEnumMap(RailShape.class), map -> {
         Vec3i vec3i = Direction.WEST.getNormal();
         Vec3i vec3i2 = Direction.EAST.getNormal();
         Vec3i vec3i3 = Direction.NORTH.getNormal();
@@ -66,16 +66,16 @@ public abstract class AbstractMinecart extends Entity {
         Vec3i vec3i6 = vec3i2.below();
         Vec3i vec3i7 = vec3i3.below();
         Vec3i vec3i8 = vec3i4.below();
-        enumMap.put(RailShape.NORTH_SOUTH, Pair.of(vec3i3, vec3i4));
-        enumMap.put(RailShape.EAST_WEST, Pair.of(vec3i, vec3i2));
-        enumMap.put(RailShape.ASCENDING_EAST, Pair.of(vec3i5, vec3i2));
-        enumMap.put(RailShape.ASCENDING_WEST, Pair.of(vec3i, vec3i6));
-        enumMap.put(RailShape.ASCENDING_NORTH, Pair.of(vec3i3, vec3i8));
-        enumMap.put(RailShape.ASCENDING_SOUTH, Pair.of(vec3i7, vec3i4));
-        enumMap.put(RailShape.SOUTH_EAST, Pair.of(vec3i4, vec3i2));
-        enumMap.put(RailShape.SOUTH_WEST, Pair.of(vec3i4, vec3i));
-        enumMap.put(RailShape.NORTH_WEST, Pair.of(vec3i3, vec3i));
-        enumMap.put(RailShape.NORTH_EAST, Pair.of(vec3i3, vec3i2));
+        map.put(RailShape.NORTH_SOUTH, Pair.of(vec3i3, vec3i4));
+        map.put(RailShape.EAST_WEST, Pair.of(vec3i, vec3i2));
+        map.put(RailShape.ASCENDING_EAST, Pair.of(vec3i5, vec3i2));
+        map.put(RailShape.ASCENDING_WEST, Pair.of(vec3i, vec3i6));
+        map.put(RailShape.ASCENDING_NORTH, Pair.of(vec3i3, vec3i8));
+        map.put(RailShape.ASCENDING_SOUTH, Pair.of(vec3i7, vec3i4));
+        map.put(RailShape.SOUTH_EAST, Pair.of(vec3i4, vec3i2));
+        map.put(RailShape.SOUTH_WEST, Pair.of(vec3i4, vec3i));
+        map.put(RailShape.NORTH_WEST, Pair.of(vec3i3, vec3i));
+        map.put(RailShape.NORTH_EAST, Pair.of(vec3i3, vec3i2));
     });
     private int lSteps;
     private double lx;
@@ -92,12 +92,12 @@ public abstract class AbstractMinecart extends Entity {
         this.blocksBuilding = true;
     }
 
-    protected AbstractMinecart(EntityType<?> entityType, Level level, double d, double e, double f) {
+    protected AbstractMinecart(EntityType<?> entityType, Level level, double x, double y, double z) {
         this(entityType, level);
-        this.setPos(d, e, f);
-        this.xo = d;
-        this.yo = e;
-        this.zo = f;
+        this.setPos(x, y, z);
+        this.xo = x;
+        this.yo = y;
+        this.zo = z;
     }
 
     public static AbstractMinecart createMinecart(Level level, double x, double y, double z, AbstractMinecart.Type type) {
@@ -199,9 +199,7 @@ public abstract class AbstractMinecart extends Entity {
         for (Pose pose2 : immutableList) {
             double g = livingEntity.getDimensions(pose2).height;
             int j = Mth.ceil(e - mutableBlockPos.getY() + g);
-            double h = DismountHelper.findCeilingFrom(
-                mutableBlockPos, j, blockPosx -> this.level.getBlockState(blockPosx).getCollisionShape(this.level, blockPosx)
-            );
+            double h = DismountHelper.findCeilingFrom(mutableBlockPos, j, pos -> this.level.getBlockState(pos).getCollisionShape(this.level, pos));
             if (e + g <= h) {
                 livingEntity.setPose(pose2);
                 break;
@@ -248,7 +246,7 @@ public abstract class AbstractMinecart extends Entity {
         return blockState.is(BlockTags.RAILS) ? 1.0F : super.getBlockSpeedFactor();
     }
 
-    public void destroy(DamageSource source) {
+    public void destroy(DamageSource damageSource) {
         this.remove(Entity.RemovalReason.KILLED);
         if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
             ItemStack itemStack = new ItemStack(Items.MINECART);
@@ -406,7 +404,7 @@ public abstract class AbstractMinecart extends Entity {
     /**
      * Called every tick the minecart is on an activator rail.
      */
-    public void activateMinecart(int x, int y, int z, boolean receivingPower) {
+    public void activateMinecart(int x, int y, int z, boolean powered) {
     }
 
     /**
@@ -827,8 +825,8 @@ public abstract class AbstractMinecart extends Entity {
     /**
      * Sets the rolling amplitude the cart rolls while being attacked.
      */
-    public void setHurtTime(int rollingAmplitude) {
-        this.entityData.set(DATA_ID_HURT, rollingAmplitude);
+    public void setHurtTime(int hurtTime) {
+        this.entityData.set(DATA_ID_HURT, hurtTime);
     }
 
     /**
@@ -841,8 +839,8 @@ public abstract class AbstractMinecart extends Entity {
     /**
      * Sets the rolling direction the cart rolls while being attacked. Can be 1 or -1.
      */
-    public void setHurtDir(int rollingDirection) {
-        this.entityData.set(DATA_ID_HURTDIR, rollingDirection);
+    public void setHurtDir(int hurtDirection) {
+        this.entityData.set(DATA_ID_HURTDIR, hurtDirection);
     }
 
     /**
@@ -870,13 +868,13 @@ public abstract class AbstractMinecart extends Entity {
         return 6;
     }
 
-    public void setDisplayBlockState(BlockState displayTile) {
-        this.getEntityData().set(DATA_ID_DISPLAY_BLOCK, Block.getId(displayTile));
+    public void setDisplayBlockState(BlockState displayState) {
+        this.getEntityData().set(DATA_ID_DISPLAY_BLOCK, Block.getId(displayState));
         this.setCustomDisplay(true);
     }
 
-    public void setDisplayOffset(int displayTileOffset) {
-        this.getEntityData().set(DATA_ID_DISPLAY_OFFSET, displayTileOffset);
+    public void setDisplayOffset(int displayOffset) {
+        this.getEntityData().set(DATA_ID_DISPLAY_OFFSET, displayOffset);
         this.setCustomDisplay(true);
     }
 
@@ -884,8 +882,8 @@ public abstract class AbstractMinecart extends Entity {
         return this.getEntityData().get(DATA_ID_CUSTOM_DISPLAY);
     }
 
-    public void setCustomDisplay(boolean showBlock) {
-        this.getEntityData().set(DATA_ID_CUSTOM_DISPLAY, showBlock);
+    public void setCustomDisplay(boolean customDisplay) {
+        this.getEntityData().set(DATA_ID_CUSTOM_DISPLAY, customDisplay);
     }
 
     @Override

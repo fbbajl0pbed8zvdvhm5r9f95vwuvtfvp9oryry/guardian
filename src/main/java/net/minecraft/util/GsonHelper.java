@@ -40,8 +40,8 @@ public class GsonHelper {
         return !json.isJsonPrimitive() ? false : json.getAsJsonPrimitive().isString();
     }
 
-    public static boolean isNumberValue(JsonObject jsonObject, String string) {
-        return !isValidPrimitive(jsonObject, string) ? false : jsonObject.getAsJsonPrimitive(string).isNumber();
+    public static boolean isNumberValue(JsonObject json, String memberName) {
+        return !isValidPrimitive(json, memberName) ? false : json.getAsJsonPrimitive(memberName).isNumber();
     }
 
     public static boolean isNumberValue(JsonElement json) {
@@ -52,8 +52,8 @@ public class GsonHelper {
         return !isValidPrimitive(json, memberName) ? false : json.getAsJsonPrimitive(memberName).isBoolean();
     }
 
-    public static boolean isBooleanValue(JsonElement jsonElement) {
-        return !jsonElement.isJsonPrimitive() ? false : jsonElement.getAsJsonPrimitive().isBoolean();
+    public static boolean isBooleanValue(JsonElement json) {
+        return !json.isJsonPrimitive() ? false : json.getAsJsonPrimitive().isBoolean();
     }
 
     /**
@@ -63,8 +63,8 @@ public class GsonHelper {
         return !isValidNode(json, memberName) ? false : json.get(memberName).isJsonArray();
     }
 
-    public static boolean isObjectNode(JsonObject jsonObject, String string) {
-        return !isValidNode(jsonObject, string) ? false : jsonObject.get(string).isJsonObject();
+    public static boolean isObjectNode(JsonObject json, String memberName) {
+        return !isValidNode(json, memberName) ? false : json.get(memberName).isJsonObject();
     }
 
     /**
@@ -133,8 +133,8 @@ public class GsonHelper {
 
     @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static Item getAsItem(JsonObject jsonObject, String string, @Nullable Item item) {
-        return jsonObject.has(string) ? convertToItem(jsonObject.get(string), string) : item;
+    public static Item getAsItem(JsonObject json, String memberName, @Nullable Item fallback) {
+        return json.has(memberName) ? convertToItem(json.get(memberName), memberName) : fallback;
     }
 
     /**
@@ -166,24 +166,24 @@ public class GsonHelper {
         return json.has(memberName) ? convertToBoolean(json.get(memberName), memberName) : fallback;
     }
 
-    public static double convertToDouble(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsDouble();
+    public static double convertToDouble(JsonElement json, String memberName) {
+        if (json.isJsonPrimitive() && json.getAsJsonPrimitive().isNumber()) {
+            return json.getAsDouble();
         } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a Double, was " + getType(jsonElement));
+            throw new JsonSyntaxException("Expected " + memberName + " to be a Double, was " + getType(json));
         }
     }
 
-    public static double getAsDouble(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToDouble(jsonObject.get(string), string);
+    public static double getAsDouble(JsonObject json, String memberName) {
+        if (json.has(memberName)) {
+            return convertToDouble(json.get(memberName), memberName);
         } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Double");
+            throw new JsonSyntaxException("Missing " + memberName + ", expected to find a Double");
         }
     }
 
-    public static double getAsDouble(JsonObject jsonObject, String string, double d) {
-        return jsonObject.has(string) ? convertToDouble(jsonObject.get(string), string) : d;
+    public static double getAsDouble(JsonObject json, String memberName, double fallback) {
+        return json.has(memberName) ? convertToDouble(json.get(memberName), memberName) : fallback;
     }
 
     /**
@@ -278,11 +278,11 @@ public class GsonHelper {
         }
     }
 
-    public static byte getAsByte(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToByte(jsonObject.get(string), string);
+    public static byte getAsByte(JsonObject json, String memberName) {
+        if (json.has(memberName)) {
+            return convertToByte(json.get(memberName), memberName);
         } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Byte");
+            throw new JsonSyntaxException("Missing " + memberName + ", expected to find a Byte");
         }
     }
 
@@ -290,84 +290,84 @@ public class GsonHelper {
         return json.has(memberName) ? convertToByte(json.get(memberName), memberName) : fallback;
     }
 
-    public static char convertToCharacter(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsCharacter();
+    public static char convertToCharacter(JsonElement json, String memberName) {
+        if (json.isJsonPrimitive() && json.getAsJsonPrimitive().isNumber()) {
+            return json.getAsCharacter();
         } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a Character, was " + getType(jsonElement));
+            throw new JsonSyntaxException("Expected " + memberName + " to be a Character, was " + getType(json));
         }
     }
 
-    public static char getAsCharacter(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToCharacter(jsonObject.get(string), string);
+    public static char getAsCharacter(JsonObject json, String memberName) {
+        if (json.has(memberName)) {
+            return convertToCharacter(json.get(memberName), memberName);
         } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Character");
+            throw new JsonSyntaxException("Missing " + memberName + ", expected to find a Character");
         }
     }
 
-    public static char getAsCharacter(JsonObject jsonObject, String string, char c) {
-        return jsonObject.has(string) ? convertToCharacter(jsonObject.get(string), string) : c;
+    public static char getAsCharacter(JsonObject json, String memberName, char fallback) {
+        return json.has(memberName) ? convertToCharacter(json.get(memberName), memberName) : fallback;
     }
 
-    public static BigDecimal convertToBigDecimal(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsBigDecimal();
+    public static BigDecimal convertToBigDecimal(JsonElement json, String memberName) {
+        if (json.isJsonPrimitive() && json.getAsJsonPrimitive().isNumber()) {
+            return json.getAsBigDecimal();
         } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a BigDecimal, was " + getType(jsonElement));
+            throw new JsonSyntaxException("Expected " + memberName + " to be a BigDecimal, was " + getType(json));
         }
     }
 
-    public static BigDecimal getAsBigDecimal(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToBigDecimal(jsonObject.get(string), string);
+    public static BigDecimal getAsBigDecimal(JsonObject json, String memberName) {
+        if (json.has(memberName)) {
+            return convertToBigDecimal(json.get(memberName), memberName);
         } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a BigDecimal");
+            throw new JsonSyntaxException("Missing " + memberName + ", expected to find a BigDecimal");
         }
     }
 
-    public static BigDecimal getAsBigDecimal(JsonObject jsonObject, String string, BigDecimal bigDecimal) {
-        return jsonObject.has(string) ? convertToBigDecimal(jsonObject.get(string), string) : bigDecimal;
+    public static BigDecimal getAsBigDecimal(JsonObject json, String memberName, BigDecimal fallback) {
+        return json.has(memberName) ? convertToBigDecimal(json.get(memberName), memberName) : fallback;
     }
 
-    public static BigInteger convertToBigInteger(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsBigInteger();
+    public static BigInteger convertToBigInteger(JsonElement json, String memberName) {
+        if (json.isJsonPrimitive() && json.getAsJsonPrimitive().isNumber()) {
+            return json.getAsBigInteger();
         } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a BigInteger, was " + getType(jsonElement));
+            throw new JsonSyntaxException("Expected " + memberName + " to be a BigInteger, was " + getType(json));
         }
     }
 
-    public static BigInteger getAsBigInteger(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToBigInteger(jsonObject.get(string), string);
+    public static BigInteger getAsBigInteger(JsonObject json, String memberName) {
+        if (json.has(memberName)) {
+            return convertToBigInteger(json.get(memberName), memberName);
         } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a BigInteger");
+            throw new JsonSyntaxException("Missing " + memberName + ", expected to find a BigInteger");
         }
     }
 
-    public static BigInteger getAsBigInteger(JsonObject jsonObject, String string, BigInteger bigInteger) {
-        return jsonObject.has(string) ? convertToBigInteger(jsonObject.get(string), string) : bigInteger;
+    public static BigInteger getAsBigInteger(JsonObject json, String memberName, BigInteger fallback) {
+        return json.has(memberName) ? convertToBigInteger(json.get(memberName), memberName) : fallback;
     }
 
-    public static short convertToShort(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsShort();
+    public static short convertToShort(JsonElement json, String memberName) {
+        if (json.isJsonPrimitive() && json.getAsJsonPrimitive().isNumber()) {
+            return json.getAsShort();
         } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a Short, was " + getType(jsonElement));
+            throw new JsonSyntaxException("Expected " + memberName + " to be a Short, was " + getType(json));
         }
     }
 
-    public static short getAsShort(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToShort(jsonObject.get(string), string);
+    public static short getAsShort(JsonObject json, String memberName) {
+        if (json.has(memberName)) {
+            return convertToShort(json.get(memberName), memberName);
         } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Short");
+            throw new JsonSyntaxException("Missing " + memberName + ", expected to find a Short");
         }
     }
 
-    public static short getAsShort(JsonObject jsonObject, String string, short s) {
-        return jsonObject.has(string) ? convertToShort(jsonObject.get(string), string) : s;
+    public static short getAsShort(JsonObject json, String memberName, short fallback) {
+        return json.has(memberName) ? convertToShort(json.get(memberName), memberName) : fallback;
     }
 
     /**

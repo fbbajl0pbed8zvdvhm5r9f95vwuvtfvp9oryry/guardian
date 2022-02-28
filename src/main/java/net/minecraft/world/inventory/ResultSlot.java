@@ -11,10 +11,10 @@ public class ResultSlot extends Slot {
     private final Player player;
     private int removeCount;
 
-    public ResultSlot(Player player, CraftingContainer craftingContainer, Container container, int i, int j, int k) {
-        super(container, i, j, k);
+    public ResultSlot(Player player, CraftingContainer craftSlots, Container container, int slot, int xPosition, int yPosition) {
+        super(container, slot, xPosition, yPosition);
         this.player = player;
-        this.craftSlots = craftingContainer;
+        this.craftSlots = craftSlots;
     }
 
     /**

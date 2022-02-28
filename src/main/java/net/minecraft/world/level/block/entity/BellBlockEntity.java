@@ -29,7 +29,7 @@ public class BellBlockEntity extends BlockEntity {
     private static final int HIGHLIGHT_RAIDERS_RADIUS = 48;
     private long lastRingTimestamp;
     /**
-     * How long the bell has been ringing
+     * How many ticks the bell has been ringing.
      */
     public int ticks;
     public boolean shaking;
@@ -37,12 +37,12 @@ public class BellBlockEntity extends BlockEntity {
     private List<LivingEntity> nearbyEntities;
     private boolean resonating;
     /**
-     * Warmup counter until raiders are revealed by glow and particle
+     * A tick counter before raiders are revealed. At {@link #TICKS_BEFORE_RESONATION} ticks, the resonation sound is played, and at {@link #MAX_RESONATION_TICKS}, nearby raiders are revealed.
      */
     private int resonationTicks;
 
-    public BellBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BELL, blockPos, blockState);
+    public BellBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.BELL, pos, blockState);
     }
 
     @Override
@@ -114,18 +114,18 @@ public class BellBlockEntity extends BlockEntity {
 
         if (!this.level.isClientSide) {
             for (LivingEntity livingEntity : this.nearbyEntities) {
-                if (livingEntity.isAlive() && !livingEntity.isRemoved() && blockPos.closerThan(livingEntity.position(), 32.0)) {
+                if (livingEntity.isAlive() && !livingEntity.isRemoved() && blockPos.closerToCenterThan(livingEntity.position(), 32.0)) {
                     livingEntity.getBrain().setMemory(MemoryModuleType.HEARD_BELL_TIME, this.level.getGameTime());
                 }
             }
         }
     }
 
-    private static boolean areRaidersNearby(BlockPos blockPos, List<LivingEntity> list) {
-        for (LivingEntity livingEntity : list) {
+    private static boolean areRaidersNearby(BlockPos pos, List<LivingEntity> raiders) {
+        for (LivingEntity livingEntity : raiders) {
             if (livingEntity.isAlive()
                 && !livingEntity.isRemoved()
-                && blockPos.closerThan(livingEntity.position(), 32.0)
+                && pos.closerToCenterThan(livingEntity.position(), 32.0)
                 && livingEntity.getType().is(EntityTypeTags.RAIDERS)) {
                 return true;
             }
@@ -134,51 +134,41 @@ public class BellBlockEntity extends BlockEntity {
         return false;
     }
 
-    private static void makeRaidersGlow(Level level, BlockPos blockPos, List<LivingEntity> list) {
-        list.stream().filter(livingEntity -> isRaiderWithinRange(blockPos, livingEntity)).forEach(BellBlockEntity::glow);
+    private static void makeRaidersGlow(Level level, BlockPos pos, List<LivingEntity> raiders) {
+        raiders.stream().filter(raider -> isRaiderWithinRange(pos, raider)).forEach(BellBlockEntity::glow);
     }
 
-    private static void showBellParticles(Level level, BlockPos blockPos, List<LivingEntity> list) {
+    private static void showBellParticles(Level level, BlockPos pos, List<LivingEntity> raiders) {
         MutableInt mutableInt = new MutableInt(16700985);
-        int i = (int)list.stream().filter(livingEntity -> blockPos.closerThan(livingEntity.position(), 48.0)).count();
-        list.stream()
-            .filter(livingEntity -> isRaiderWithinRange(blockPos, livingEntity))
-            .forEach(
-                livingEntity -> {
-                    float f = 1.0F;
-                    double d = Math.sqrt(
-                        (livingEntity.getX() - blockPos.getX()) * (livingEntity.getX() - blockPos.getX())
-                            + (livingEntity.getZ() - blockPos.getZ()) * (livingEntity.getZ() - blockPos.getZ())
-                    );
-                    double e = blockPos.getX() + 0.5F + 1.0 / d * (livingEntity.getX() - blockPos.getX());
-                    double g = blockPos.getZ() + 0.5F + 1.0 / d * (livingEntity.getZ() - blockPos.getZ());
-                    int j = Mth.clamp((i - 21) / -2, 3, 15);
+        int i = (int)raiders.stream().filter(raider -> pos.closerToCenterThan(raider.position(), 48.0)).count();
+        raiders.stream().filter(raider -> isRaiderWithinRange(pos, raider)).forEach(raider -> {
+            float f = 1.0F;
+            double d = Math.sqrt((raider.getX() - pos.getX()) * (raider.getX() - pos.getX()) + (raider.getZ() - pos.getZ()) * (raider.getZ() - pos.getZ()));
+            double e = pos.getX() + 0.5F + 1.0 / d * (raider.getX() - pos.getX());
+            double g = pos.getZ() + 0.5F + 1.0 / d * (raider.getZ() - pos.getZ());
+            int j = Mth.clamp((i - 21) / -2, 3, 15);
 
-                    for (int k = 0; k < j; k++) {
-                        int l = mutableInt.addAndGet(5);
-                        double h = FastColor.ARGB32.red(l) / 255.0;
-                        double m = FastColor.ARGB32.green(l) / 255.0;
-                        double n = FastColor.ARGB32.blue(l) / 255.0;
-                        level.addParticle(ParticleTypes.ENTITY_EFFECT, e, blockPos.getY() + 0.5F, g, h, m, n);
-                    }
-                }
-            );
+            for (int k = 0; k < j; k++) {
+                int l = mutableInt.addAndGet(5);
+                double h = FastColor.ARGB32.red(l) / 255.0;
+                double m = FastColor.ARGB32.green(l) / 255.0;
+                double n = FastColor.ARGB32.blue(l) / 255.0;
+                level.addParticle(ParticleTypes.ENTITY_EFFECT, e, pos.getY() + 0.5F, g, h, m, n);
+            }
+        });
     }
 
-    private static boolean isRaiderWithinRange(BlockPos blockPos, LivingEntity livingEntity) {
-        return livingEntity.isAlive()
-            && !livingEntity.isRemoved()
-            && blockPos.closerThan(livingEntity.position(), 48.0)
-            && livingEntity.getType().is(EntityTypeTags.RAIDERS);
+    private static boolean isRaiderWithinRange(BlockPos pos, LivingEntity raider) {
+        return raider.isAlive() && !raider.isRemoved() && pos.closerToCenterThan(raider.position(), 48.0) && raider.getType().is(EntityTypeTags.RAIDERS);
     }
 
-    private static void glow(LivingEntity livingEntity) {
-        livingEntity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60));
+    private static void glow(LivingEntity entity) {
+        entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60));
     }
 
     @FunctionalInterface
     interface ResonationEndAction {
-        void run(Level level, BlockPos blockPos, List<LivingEntity> list);
+        void run(Level level, BlockPos pos, List<LivingEntity> raiders);
     }
 }
 

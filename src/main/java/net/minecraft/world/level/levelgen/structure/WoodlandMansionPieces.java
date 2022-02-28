@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -158,19 +158,19 @@ public class WoodlandMansionPieces {
             this.identifyRooms(this.thirdFloorGrid, this.floorRooms[2]);
         }
 
-        public static boolean isHouse(WoodlandMansionPieces.SimpleGrid simpleGrid, int i, int j) {
-            int k = simpleGrid.get(i, j);
-            return k == 1 || k == 2 || k == 3 || k == 4;
+        public static boolean isHouse(WoodlandMansionPieces.SimpleGrid grid, int x, int y) {
+            int i = grid.get(x, y);
+            return i == 1 || i == 2 || i == 3 || i == 4;
         }
 
-        public boolean isRoomId(WoodlandMansionPieces.SimpleGrid simpleGrid, int i, int j, int k, int l) {
-            return (this.floorRooms[k].get(i, j) & 65535) == l;
+        public boolean isRoomId(WoodlandMansionPieces.SimpleGrid grid, int x, int y, int i, int j) {
+            return (this.floorRooms[i].get(x, y) & 65535) == j;
         }
 
         @Nullable
-        public Direction get1x2RoomDirection(WoodlandMansionPieces.SimpleGrid simpleGrid, int i, int j, int k, int l) {
+        public Direction get1x2RoomDirection(WoodlandMansionPieces.SimpleGrid grid, int i, int j, int k, int l) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                if (this.isRoomId(simpleGrid, i + direction.getStepX(), j + direction.getStepZ(), k, l)) {
+                if (this.isRoomId(grid, i + direction.getStepX(), j + direction.getStepZ(), k, l)) {
                     return direction;
                 }
             }
@@ -178,24 +178,20 @@ public class WoodlandMansionPieces {
             return null;
         }
 
-        private void recursiveCorridor(WoodlandMansionPieces.SimpleGrid simpleGrid, int i, int j, Direction direction, int k) {
-            if (k > 0) {
-                simpleGrid.set(i, j, 1);
-                simpleGrid.setif(i + direction.getStepX(), j + direction.getStepZ(), 0, 1);
+        private void recursiveCorridor(WoodlandMansionPieces.SimpleGrid grid, int x, int y, Direction direction, int i) {
+            if (i > 0) {
+                grid.set(x, y, 1);
+                grid.setif(x + direction.getStepX(), y + direction.getStepZ(), 0, 1);
 
-                for (int l = 0; l < 8; l++) {
+                for (int j = 0; j < 8; j++) {
                     Direction direction2 = Direction.from2DDataValue(this.random.nextInt(4));
                     if (direction2 != direction.getOpposite() && (direction2 != Direction.EAST || !this.random.nextBoolean())) {
-                        int m = i + direction.getStepX();
-                        int n = j + direction.getStepZ();
-                        if (simpleGrid.get(m + direction2.getStepX(), n + direction2.getStepZ()) == 0
-                            && simpleGrid.get(m + direction2.getStepX() * 2, n + direction2.getStepZ() * 2) == 0) {
+                        int k = x + direction.getStepX();
+                        int l = y + direction.getStepZ();
+                        if (grid.get(k + direction2.getStepX(), l + direction2.getStepZ()) == 0
+                            && grid.get(k + direction2.getStepX() * 2, l + direction2.getStepZ() * 2) == 0) {
                             this.recursiveCorridor(
-                                simpleGrid,
-                                i + direction.getStepX() + direction2.getStepX(),
-                                j + direction.getStepZ() + direction2.getStepZ(),
-                                direction2,
-                                k - 1
+                                grid, x + direction.getStepX() + direction2.getStepX(), y + direction.getStepZ() + direction2.getStepZ(), direction2, i - 1
                             );
                             break;
                         }
@@ -204,13 +200,13 @@ public class WoodlandMansionPieces {
 
                 Direction direction3 = direction.getClockWise();
                 Direction direction4 = direction.getCounterClockWise();
-                simpleGrid.setif(i + direction3.getStepX(), j + direction3.getStepZ(), 0, 2);
-                simpleGrid.setif(i + direction4.getStepX(), j + direction4.getStepZ(), 0, 2);
-                simpleGrid.setif(i + direction.getStepX() + direction3.getStepX(), j + direction.getStepZ() + direction3.getStepZ(), 0, 2);
-                simpleGrid.setif(i + direction.getStepX() + direction4.getStepX(), j + direction.getStepZ() + direction4.getStepZ(), 0, 2);
-                simpleGrid.setif(i + direction.getStepX() * 2, j + direction.getStepZ() * 2, 0, 2);
-                simpleGrid.setif(i + direction3.getStepX() * 2, j + direction3.getStepZ() * 2, 0, 2);
-                simpleGrid.setif(i + direction4.getStepX() * 2, j + direction4.getStepZ() * 2, 0, 2);
+                grid.setif(x + direction3.getStepX(), y + direction3.getStepZ(), 0, 2);
+                grid.setif(x + direction4.getStepX(), y + direction4.getStepZ(), 0, 2);
+                grid.setif(x + direction.getStepX() + direction3.getStepX(), y + direction.getStepZ() + direction3.getStepZ(), 0, 2);
+                grid.setif(x + direction.getStepX() + direction4.getStepX(), y + direction.getStepZ() + direction4.getStepZ(), 0, 2);
+                grid.setif(x + direction.getStepX() * 2, y + direction.getStepZ() * 2, 0, 2);
+                grid.setif(x + direction3.getStepX() * 2, y + direction3.getStepZ() * 2, 0, 2);
+                grid.setif(x + direction4.getStepX() * 2, y + direction4.getStepZ() * 2, 0, 2);
             }
         }
 

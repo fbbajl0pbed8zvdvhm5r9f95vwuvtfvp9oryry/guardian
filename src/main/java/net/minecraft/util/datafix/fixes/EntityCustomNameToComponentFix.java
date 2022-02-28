@@ -13,8 +13,8 @@ import net.minecraft.network.chat.TextComponent;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class EntityCustomNameToComponentFix extends DataFix {
-    public EntityCustomNameToComponentFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public EntityCustomNameToComponentFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

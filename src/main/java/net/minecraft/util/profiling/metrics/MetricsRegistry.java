@@ -14,8 +14,8 @@ public class MetricsRegistry {
     private MetricsRegistry() {
     }
 
-    public void add(ProfilerMeasured profilerMeasured) {
-        this.measuredInstances.put(profilerMeasured, null);
+    public void add(ProfilerMeasured key) {
+        this.measuredInstances.put(key, null);
     }
 
     public List<MetricSampler> getRegisteredSamplers() {
@@ -27,8 +27,8 @@ public class MetricsRegistry {
         return aggregateDuplicates(map);
     }
 
-    private static List<MetricSampler> aggregateDuplicates(Map<String, List<MetricSampler>> map) {
-        return map.entrySet().stream().map(entry -> {
+    private static List<MetricSampler> aggregateDuplicates(Map<String, List<MetricSampler>> samplers) {
+        return samplers.entrySet().stream().map(entry -> {
             String string = entry.getKey();
             List<MetricSampler> list = entry.getValue();
             return list.size() > 1 ? new MetricsRegistry.AggregatedMetricSampler(string, list) : list.get(0);
@@ -38,46 +38,46 @@ public class MetricsRegistry {
     static class AggregatedMetricSampler extends MetricSampler {
         private final List<MetricSampler> delegates;
 
-        AggregatedMetricSampler(String string, List<MetricSampler> list) {
-            super(string, list.get(0).getCategory(), () -> averageValueFromDelegates(list), () -> beforeTick(list), thresholdTest(list));
-            this.delegates = list;
+        AggregatedMetricSampler(String name, List<MetricSampler> delegates) {
+            super(name, delegates.get(0).getCategory(), () -> averageValueFromDelegates(delegates), () -> beforeTick(delegates), thresholdTest(delegates));
+            this.delegates = delegates;
         }
 
-        private static MetricSampler.ThresholdTest thresholdTest(List<MetricSampler> list) {
-            return d -> list.stream().anyMatch(metricSampler -> metricSampler.thresholdTest != null ? metricSampler.thresholdTest.test(d) : false);
+        private static MetricSampler.ThresholdTest thresholdTest(List<MetricSampler> samplers) {
+            return d -> samplers.stream().anyMatch(metricSampler -> metricSampler.thresholdTest != null ? metricSampler.thresholdTest.test(d) : false);
         }
 
-        private static void beforeTick(List<MetricSampler> list) {
-            for (MetricSampler metricSampler : list) {
+        private static void beforeTick(List<MetricSampler> samplers) {
+            for (MetricSampler metricSampler : samplers) {
                 metricSampler.onStartTick();
             }
         }
 
-        private static double averageValueFromDelegates(List<MetricSampler> list) {
+        private static double averageValueFromDelegates(List<MetricSampler> samplers) {
             double d = 0.0;
 
-            for (MetricSampler metricSampler : list) {
+            for (MetricSampler metricSampler : samplers) {
                 d += metricSampler.getSampler().getAsDouble();
             }
 
-            return d / list.size();
+            return d / samplers.size();
         }
 
         @Override
-        public boolean equals(@Nullable Object object) {
-            if (this == object) {
+        public boolean equals(@Nullable Object other) {
+            if (this == other) {
                 return true;
             }
 
-            if (object == null || this.getClass() != object.getClass()) {
+            if (other == null || this.getClass() != other.getClass()) {
                 return false;
             }
 
-            if (!super.equals(object)) {
+            if (!super.equals(other)) {
                 return false;
             }
 
-            MetricsRegistry.AggregatedMetricSampler aggregatedMetricSampler = (MetricsRegistry.AggregatedMetricSampler)object;
+            MetricsRegistry.AggregatedMetricSampler aggregatedMetricSampler = (MetricsRegistry.AggregatedMetricSampler)other;
             return this.delegates.equals(aggregatedMetricSampler.delegates);
         }
 

@@ -45,33 +45,33 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
 
     private ActiveMetricsRecorder(
         MetricsSamplerProvider metricsSamplerProvider,
-        LongSupplier longSupplier,
-        Executor executor,
-        MetricsPersister metricsPersister,
-        Consumer<ProfileResults> consumer,
-        Consumer<Path> consumer2
+        LongSupplier wallTimeSource,
+        Executor ioExecutor,
+        MetricsPersister metricPersister,
+        Consumer<ProfileResults> onProfilerEnd,
+        Consumer<Path> onReportFinished
     ) {
         this.metricsSamplerProvider = metricsSamplerProvider;
-        this.wallTimeSource = longSupplier;
-        this.taskProfiler = new ContinuousProfiler(longSupplier, () -> this.currentTick);
-        this.ioExecutor = executor;
-        this.metricsPersister = metricsPersister;
-        this.onProfilingEnd = consumer;
-        this.onReportFinished = globalOnReportFinished == null ? consumer2 : consumer2.andThen(globalOnReportFinished);
-        this.deadlineNano = longSupplier.getAsLong() + TimeUnit.NANOSECONDS.convert(10L, TimeUnit.SECONDS);
+        this.wallTimeSource = wallTimeSource;
+        this.taskProfiler = new ContinuousProfiler(wallTimeSource, () -> this.currentTick);
+        this.ioExecutor = ioExecutor;
+        this.metricsPersister = metricPersister;
+        this.onProfilingEnd = onProfilerEnd;
+        this.onReportFinished = globalOnReportFinished == null ? onReportFinished : onReportFinished.andThen(globalOnReportFinished);
+        this.deadlineNano = wallTimeSource.getAsLong() + TimeUnit.NANOSECONDS.convert(10L, TimeUnit.SECONDS);
         this.singleTickProfiler = new ActiveProfiler(this.wallTimeSource, () -> this.currentTick, false);
         this.taskProfiler.enable();
     }
 
     public static ActiveMetricsRecorder createStarted(
         MetricsSamplerProvider metricsSamplerProvider,
-        LongSupplier longSupplier,
-        Executor executor,
+        LongSupplier wallTimeSource,
+        Executor ioExecutor,
         MetricsPersister metricsPersister,
-        Consumer<ProfileResults> consumer,
-        Consumer<Path> consumer2
+        Consumer<ProfileResults> onProfilerEnd,
+        Consumer<Path> onReportFinished
     ) {
-        return new ActiveMetricsRecorder(metricsSamplerProvider, longSupplier, executor, metricsPersister, consumer, consumer2);
+        return new ActiveMetricsRecorder(metricsSamplerProvider, wallTimeSource, ioExecutor, metricsPersister, onProfilerEnd, onReportFinished);
     }
 
     @Override
@@ -133,10 +133,10 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
         }
     }
 
-    private void scheduleSaveResults(ProfileResults profileResults) {
+    private void scheduleSaveResults(ProfileResults results) {
         HashSet<MetricSampler> hashSet = new HashSet<>(this.thisTickSamplers);
         this.ioExecutor.execute(() -> {
-            Path path = this.metricsPersister.saveReports(hashSet, this.deviationsBySampler, profileResults);
+            Path path = this.metricsPersister.saveReports(hashSet, this.deviationsBySampler, results);
 
             for (MetricSampler metricSampler : hashSet) {
                 metricSampler.onFinished();
@@ -148,8 +148,8 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
         });
     }
 
-    public static void registerGlobalCompletionCallback(Consumer<Path> consumer) {
-        globalOnReportFinished = consumer;
+    public static void registerGlobalCompletionCallback(Consumer<Path> globalOnReportFinished) {
+        ActiveMetricsRecorder.globalOnReportFinished = globalOnReportFinished;
     }
 }
 

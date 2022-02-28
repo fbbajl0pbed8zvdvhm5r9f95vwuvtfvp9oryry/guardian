@@ -27,12 +27,12 @@ public class CompressionDecoder extends ByteToMessageDecoder {
     }
 
     @Override
-    protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) throws Exception {
-        if (byteBuf.readableBytes() != 0) {
-            FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(byteBuf);
+    protected void decode(ChannelHandlerContext context, ByteBuf in, List<Object> out) throws Exception {
+        if (in.readableBytes() != 0) {
+            FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(in);
             int i = friendlyByteBuf.readVarInt();
             if (i == 0) {
-                list.add(friendlyByteBuf.readBytes(friendlyByteBuf.readableBytes()));
+                out.add(friendlyByteBuf.readBytes(friendlyByteBuf.readableBytes()));
             } else {
                 if (this.validateDecompressed) {
                     if (i < this.threshold) {
@@ -49,7 +49,7 @@ public class CompressionDecoder extends ByteToMessageDecoder {
                 this.inflater.setInput(bs);
                 byte[] cs = new byte[i];
                 this.inflater.inflate(cs);
-                list.add(Unpooled.wrappedBuffer(cs));
+                out.add(Unpooled.wrappedBuffer(cs));
                 this.inflater.reset();
             }
         }

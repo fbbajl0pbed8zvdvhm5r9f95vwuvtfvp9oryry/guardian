@@ -17,8 +17,8 @@ public class CustomBossEvents {
         return this.events.get(id);
     }
 
-    public CustomBossEvent create(ResourceLocation id, Component component) {
-        CustomBossEvent customBossEvent = new CustomBossEvent(id, component);
+    public CustomBossEvent create(ResourceLocation id, Component name) {
+        CustomBossEvent customBossEvent = new CustomBossEvent(id, name);
         this.events.put(id, customBossEvent);
         return customBossEvent;
     }

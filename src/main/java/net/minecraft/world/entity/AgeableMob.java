@@ -43,7 +43,7 @@ public abstract class AgeableMob extends PathfinderMob {
     }
 
     @Nullable
-    public abstract AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob);
+    public abstract AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent);
 
     @Override
     protected void defineSynchedData() {
@@ -63,18 +63,18 @@ public abstract class AgeableMob extends PathfinderMob {
         }
     }
 
-    public void ageUp(int i, boolean bl) {
-        int j = this.getAge();
-        int k = j;
-        j += i * 20;
-        if (j > 0) {
-            j = 0;
+    public void ageUp(int amount, boolean forced) {
+        int i = this.getAge();
+        int j = i;
+        i += amount * 20;
+        if (i > 0) {
+            i = 0;
         }
 
-        int l = j - k;
-        this.setAge(j);
-        if (bl) {
-            this.forcedAge += l;
+        int k = i - j;
+        this.setAge(i);
+        if (forced) {
+            this.forcedAge += k;
             if (this.forcedAgeTimer == 0) {
                 this.forcedAgeTimer = 40;
             }
@@ -85,15 +85,15 @@ public abstract class AgeableMob extends PathfinderMob {
         }
     }
 
-    public void ageUp(int i) {
-        this.ageUp(i, false);
+    public void ageUp(int amount) {
+        this.ageUp(amount, false);
     }
 
-    public void setAge(int i) {
-        int j = this.age;
-        this.age = i;
-        if (j < 0 && i >= 0 || j >= 0 && i < 0) {
-            this.entityData.set(DATA_BABY_ID, i < 0);
+    public void setAge(int age) {
+        int i = this.age;
+        this.age = age;
+        if (i < 0 && age >= 0 || i >= 0 && age < 0) {
+            this.entityData.set(DATA_BABY_ID, age < 0);
             this.ageBoundaryReached();
         }
     }
@@ -105,6 +105,9 @@ public abstract class AgeableMob extends PathfinderMob {
         compound.putInt("ForcedAge", this.forcedAge);
     }
 
+    /**
+     * (abstract) Protected helper method to read subclass entity data from NBT.
+     */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
@@ -121,6 +124,9 @@ public abstract class AgeableMob extends PathfinderMob {
         super.onSyncedDataUpdated(key);
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -145,14 +151,20 @@ public abstract class AgeableMob extends PathfinderMob {
     protected void ageBoundaryReached() {
     }
 
+    /**
+     * If Animal, checks if the age timer is negative
+     */
     @Override
     public boolean isBaby() {
         return this.getAge() < 0;
     }
 
+    /**
+     * Set whether this mob is a child.
+     */
     @Override
-    public void setBaby(boolean childZombie) {
-        this.setAge(childZombie ? -24000 : 0);
+    public void setBaby(boolean baby) {
+        this.setAge(baby ? -24000 : 0);
     }
 
     public static class AgeableMobGroupData implements SpawnGroupData {
@@ -160,17 +172,17 @@ public abstract class AgeableMob extends PathfinderMob {
         private final boolean shouldSpawnBaby;
         private final float babySpawnChance;
 
-        private AgeableMobGroupData(boolean bl, float f) {
-            this.shouldSpawnBaby = bl;
-            this.babySpawnChance = f;
+        private AgeableMobGroupData(boolean shouldSpawnBaby, float babySpawnChance) {
+            this.shouldSpawnBaby = shouldSpawnBaby;
+            this.babySpawnChance = babySpawnChance;
         }
 
-        public AgeableMobGroupData(boolean bl) {
-            this(bl, 0.05F);
+        public AgeableMobGroupData(boolean shouldSpawnBaby) {
+            this(shouldSpawnBaby, 0.05F);
         }
 
-        public AgeableMobGroupData(float f) {
-            this(true, f);
+        public AgeableMobGroupData(float babySpawnChance) {
+            this(true, babySpawnChance);
         }
 
         public int getGroupSize() {

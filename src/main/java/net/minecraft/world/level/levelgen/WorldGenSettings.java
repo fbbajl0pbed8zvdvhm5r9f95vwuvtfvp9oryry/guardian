@@ -1,29 +1,27 @@
 package net.minecraft.world.level.levelgen;
 
-import com.google.common.base.MoreObjects;
 import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Locale;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
-import java.util.Properties;
 import java.util.Random;
 import java.util.Map.Entry;
 import java.util.function.Function;
-import java.util.function.Supplier;
+import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.server.dedicated.DedicatedServerProperties;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
@@ -31,8 +29,10 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
+import org.apache.commons.lang3.StringUtils;
+import org.slf4j.Logger;
 
 public class WorldGenSettings {
     public static final Codec<WorldGenSettings> CODEC = RecordCodecBuilder.create(
@@ -40,7 +40,7 @@ public class WorldGenSettings {
                     Codec.LONG.fieldOf("seed").stable().forGetter(WorldGenSettings::seed),
                     Codec.BOOL.fieldOf("generate_features").orElse(true).stable().forGetter(WorldGenSettings::generateFeatures),
                     Codec.BOOL.fieldOf("bonus_chest").orElse(false).stable().forGetter(WorldGenSettings::generateBonusChest),
-                    MappedRegistry.dataPackCodec(Registry.LEVEL_STEM_REGISTRY, Lifecycle.stable(), LevelStem.CODEC)
+                    RegistryCodecs.dataPackAwareCodec(Registry.LEVEL_STEM_REGISTRY, Lifecycle.stable(), LevelStem.CODEC)
                         .xmap(LevelStem::sortMap, Function.identity())
                         .fieldOf("dimensions")
                         .forGetter(WorldGenSettings::dimensions),
@@ -49,11 +49,11 @@ public class WorldGenSettings {
                 .apply(instance, instance.stable(WorldGenSettings::new))
         )
         .comapFlatMap(WorldGenSettings::guardExperimental, Function.identity());
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final long seed;
     private final boolean generateFeatures;
     private final boolean generateBonusChest;
-    private final MappedRegistry<LevelStem> dimensions;
+    private final Registry<LevelStem> dimensions;
     private final Optional<String> legacyCustomOptions;
 
     private DataResult<WorldGenSettings> guardExperimental() {
@@ -69,7 +69,7 @@ public class WorldGenSettings {
         return LevelStem.stable(this.seed, this.dimensions);
     }
 
-    public WorldGenSettings(long seed, boolean generateFeatures, boolean generateBonusChest, MappedRegistry<LevelStem> dimensions) {
+    public WorldGenSettings(long seed, boolean generateFeatures, boolean generateBonusChest, Registry<LevelStem> dimensions) {
         this(seed, generateFeatures, generateBonusChest, dimensions, Optional.empty());
         LevelStem levelStem = dimensions.get(LevelStem.OVERWORLD);
         if (levelStem == null) {
@@ -78,7 +78,7 @@ public class WorldGenSettings {
     }
 
     private WorldGenSettings(
-        long seed, boolean generateFeatures, boolean generateBonusChest, MappedRegistry<LevelStem> dimensions, Optional<String> legacyCustomOptions
+        long seed, boolean generateFeatures, boolean generateBonusChest, Registry<LevelStem> dimensions, Optional<String> legacyCustomOptions
     ) {
         this.seed = seed;
         this.generateFeatures = generateFeatures;
@@ -128,11 +128,12 @@ public class WorldGenSettings {
     }
 
     public static NoiseBasedChunkGenerator makeOverworld(RegistryAccess registryAccess, long l, ResourceKey<NoiseGeneratorSettings> resourceKey, boolean bl) {
+        Registry<Biome> registry = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
+        Registry<StructureSet> registry2 = registryAccess.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
+        Registry<NoiseGeneratorSettings> registry3 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
+        Registry<NormalNoise.NoiseParameters> registry4 = registryAccess.registryOrThrow(Registry.NOISE_REGISTRY);
         return new NoiseBasedChunkGenerator(
-            registryAccess.registryOrThrow(Registry.NOISE_REGISTRY),
-            MultiNoiseBiomeSource.Preset.OVERWORLD.biomeSource(registryAccess.registryOrThrow(Registry.BIOME_REGISTRY), bl),
-            l,
-            () -> registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY).getOrThrow(resourceKey)
+            registry2, registry4, MultiNoiseBiomeSource.Preset.OVERWORLD.biomeSource(registry, bl), l, registry3.getOrCreateHolder(resourceKey)
         );
     }
 
@@ -148,31 +149,27 @@ public class WorldGenSettings {
         return this.generateBonusChest;
     }
 
-    public static MappedRegistry<LevelStem> withOverworld(
-        Registry<DimensionType> dimensionTypes, MappedRegistry<LevelStem> dimensions, ChunkGenerator chunkGenerator
-    ) {
+    public static Registry<LevelStem> withOverworld(Registry<DimensionType> dimensionTypes, Registry<LevelStem> dimensions, ChunkGenerator chunkGenerator) {
         LevelStem levelStem = dimensions.get(LevelStem.OVERWORLD);
-        Supplier<DimensionType> supplier = () -> levelStem == null ? dimensionTypes.getOrThrow(DimensionType.OVERWORLD_LOCATION) : levelStem.type();
-        return withOverworld(dimensions, supplier, chunkGenerator);
+        Holder<DimensionType> holder = levelStem == null ? dimensionTypes.getOrCreateHolder(DimensionType.OVERWORLD_LOCATION) : levelStem.typeHolder();
+        return withOverworld(dimensions, holder, chunkGenerator);
     }
 
-    public static MappedRegistry<LevelStem> withOverworld(
-        MappedRegistry<LevelStem> dimensions, Supplier<DimensionType> dimensionTypes, ChunkGenerator chunkGenerator
-    ) {
-        MappedRegistry<LevelStem> mappedRegistry = new MappedRegistry<>(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
-        mappedRegistry.register(LevelStem.OVERWORLD, new LevelStem(dimensionTypes, chunkGenerator), Lifecycle.stable());
+    public static Registry<LevelStem> withOverworld(Registry<LevelStem> dimensions, Holder<DimensionType> dimensionType, ChunkGenerator chunkGenerator) {
+        WritableRegistry<LevelStem> writableRegistry = new MappedRegistry<>(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental(), null);
+        writableRegistry.register(LevelStem.OVERWORLD, new LevelStem(dimensionType, chunkGenerator), Lifecycle.stable());
 
         for (Entry<ResourceKey<LevelStem>, LevelStem> entry : dimensions.entrySet()) {
             ResourceKey<LevelStem> resourceKey = entry.getKey();
             if (resourceKey != LevelStem.OVERWORLD) {
-                mappedRegistry.register(resourceKey, entry.getValue(), dimensions.lifecycle(entry.getValue()));
+                writableRegistry.register(resourceKey, entry.getValue(), dimensions.lifecycle(entry.getValue()));
             }
         }
 
-        return mappedRegistry;
+        return writableRegistry;
     }
 
-    public MappedRegistry<LevelStem> dimensions() {
+    public Registry<LevelStem> dimensions() {
         return this.dimensions;
     }
 
@@ -221,93 +218,98 @@ public class WorldGenSettings {
         return new WorldGenSettings(this.seed, this.generateFeatures, !this.generateBonusChest, this.dimensions);
     }
 
-    public static WorldGenSettings create(RegistryAccess registryAccess, Properties properties) {
-        String string = MoreObjects.firstNonNull((String)properties.get("generator-settings"), "");
-        properties.put("generator-settings", string);
-        String string2 = MoreObjects.firstNonNull((String)properties.get("level-seed"), "");
-        properties.put("level-seed", string2);
-        String string3 = (String)properties.get("generate-structures");
-        boolean bl = string3 == null || Boolean.parseBoolean(string3);
-        properties.put("generate-structures", Objects.toString(bl));
-        String string4 = (String)properties.get("level-type");
-        String string5 = Optional.ofNullable(string4).map(stringx -> stringx.toLowerCase(Locale.ROOT)).orElse("default");
-        properties.put("level-type", string5);
-        long l = new Random().nextLong();
-        if (!string2.isEmpty()) {
-            try {
-                long m = Long.parseLong(string2);
-                if (m != 0L) {
-                    l = m;
-                }
-            } catch (NumberFormatException numberFormatException) {
-                l = string2.hashCode();
-            }
-        }
-
+    public static WorldGenSettings create(RegistryAccess registryAccess, DedicatedServerProperties.WorldGenProperties properties) {
+        long l = parseSeed(properties.levelSeed()).orElse(new Random().nextLong());
         Registry<DimensionType> registry = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
         Registry<Biome> registry2 = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
-        MappedRegistry<LevelStem> mappedRegistry = DimensionType.defaultDimensions(registryAccess, l);
-        switch (string5) {
+        Registry<StructureSet> registry3 = registryAccess.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
+        Registry<LevelStem> registry4 = DimensionType.defaultDimensions(registryAccess, l);
+        switch (properties.levelType()) {
             case "flat":
-                JsonObject jsonObject = !string.isEmpty() ? GsonHelper.parse(string) : new JsonObject();
-                Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, jsonObject);
+                Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, properties.generatorSettings());
                 return new WorldGenSettings(
                     l,
-                    bl,
+                    properties.generateStructures(),
                     false,
                     withOverworld(
                         registry,
-                        mappedRegistry,
+                        registry4,
                         new FlatLevelSource(
+                            registry3,
                             FlatLevelGeneratorSettings.CODEC
                                 .parse(dynamic)
                                 .resultOrPartial(LOGGER::error)
-                                .orElseGet(() -> FlatLevelGeneratorSettings.getDefault(registry2))
+                                .orElseGet(() -> FlatLevelGeneratorSettings.getDefault(registry2, registry3))
                         )
                     )
                 );
             case "debug_all_block_states":
-                return new WorldGenSettings(l, bl, false, withOverworld(registry, mappedRegistry, new DebugLevelSource(registry2)));
+                return new WorldGenSettings(
+                    l, properties.generateStructures(), false, withOverworld(registry, registry4, new DebugLevelSource(registry3, registry2))
+                );
             case "amplified":
                 return new WorldGenSettings(
-                    l, bl, false, withOverworld(registry, mappedRegistry, makeOverworld(registryAccess, l, NoiseGeneratorSettings.AMPLIFIED))
+                    l,
+                    properties.generateStructures(),
+                    false,
+                    withOverworld(registry, registry4, makeOverworld(registryAccess, l, NoiseGeneratorSettings.AMPLIFIED))
                 );
             case "largebiomes":
                 return new WorldGenSettings(
-                    l, bl, false, withOverworld(registry, mappedRegistry, makeOverworld(registryAccess, l, NoiseGeneratorSettings.LARGE_BIOMES))
+                    l,
+                    properties.generateStructures(),
+                    false,
+                    withOverworld(registry, registry4, makeOverworld(registryAccess, l, NoiseGeneratorSettings.LARGE_BIOMES))
                 );
             default:
-                return new WorldGenSettings(l, bl, false, withOverworld(registry, mappedRegistry, makeDefaultOverworld(registryAccess, l)));
+                return new WorldGenSettings(
+                    l, properties.generateStructures(), false, withOverworld(registry, registry4, makeDefaultOverworld(registryAccess, l))
+                );
         }
     }
 
     public WorldGenSettings withSeed(boolean hardcore, OptionalLong levelSeed) {
         long l = levelSeed.orElse(this.seed);
-        MappedRegistry<LevelStem> mappedRegistry;
+        Registry<LevelStem> registry;
         if (levelSeed.isPresent()) {
-            mappedRegistry = new MappedRegistry<>(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
+            WritableRegistry<LevelStem> writableRegistry = new MappedRegistry<>(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental(), null);
             long m = levelSeed.getAsLong();
 
             for (Entry<ResourceKey<LevelStem>, LevelStem> entry : this.dimensions.entrySet()) {
                 ResourceKey<LevelStem> resourceKey = entry.getKey();
-                mappedRegistry.register(
+                writableRegistry.register(
                     resourceKey,
-                    new LevelStem(entry.getValue().typeSupplier(), entry.getValue().generator().withSeed(m)),
+                    new LevelStem(entry.getValue().typeHolder(), entry.getValue().generator().withSeed(m)),
                     this.dimensions.lifecycle(entry.getValue())
                 );
             }
+
+            registry = writableRegistry;
         } else {
-            mappedRegistry = this.dimensions;
+            registry = this.dimensions;
         }
 
         WorldGenSettings worldGenSettings;
         if (this.isDebug()) {
-            worldGenSettings = new WorldGenSettings(l, false, false, mappedRegistry);
+            worldGenSettings = new WorldGenSettings(l, false, false, registry);
         } else {
-            worldGenSettings = new WorldGenSettings(l, this.generateFeatures(), this.generateBonusChest() && !hardcore, mappedRegistry);
+            worldGenSettings = new WorldGenSettings(l, this.generateFeatures(), this.generateBonusChest() && !hardcore, registry);
         }
 
         return worldGenSettings;
+    }
+
+    public static OptionalLong parseSeed(String string) {
+        string = string.trim();
+        if (StringUtils.isEmpty(string)) {
+            return OptionalLong.empty();
+        }
+
+        try {
+            return OptionalLong.of(Long.parseLong(string));
+        } catch (NumberFormatException numberFormatException) {
+            return OptionalLong.of(string.hashCode());
+        }
     }
 }
 

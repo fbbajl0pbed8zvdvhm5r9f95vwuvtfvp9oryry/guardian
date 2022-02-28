@@ -15,7 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagCollection;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 public class ItemParser {
@@ -27,18 +27,19 @@ public class ItemParser {
     );
     private static final char SYNTAX_START_NBT = '{';
     private static final char SYNTAX_TAG = '#';
-    private static final BiFunction<SuggestionsBuilder, TagCollection<Item>, CompletableFuture<Suggestions>> SUGGEST_NOTHING = (builder, tags) -> builder.buildFuture();
+    private static final BiFunction<SuggestionsBuilder, Registry<Item>, CompletableFuture<Suggestions>> SUGGEST_NOTHING = (suggestionsBuilder, registry) -> suggestionsBuilder.buildFuture();
     private final StringReader reader;
     private final boolean forTesting;
     private Item item;
     @Nullable
     private CompoundTag nbt;
-    private ResourceLocation tag = new ResourceLocation("");
+    @Nullable
+    private TagKey<Item> tag;
     private int tagCursor;
     /**
      * Builder to be used when creating a list of suggestions
      */
-    private BiFunction<SuggestionsBuilder, TagCollection<Item>, CompletableFuture<Suggestions>> suggestions = SUGGEST_NOTHING;
+    private BiFunction<SuggestionsBuilder, Registry<Item>, CompletableFuture<Suggestions>> suggestions = SUGGEST_NOTHING;
 
     public ItemParser(StringReader reader, boolean forTesting) {
         this.reader = reader;
@@ -54,7 +55,7 @@ public class ItemParser {
         return this.nbt;
     }
 
-    public ResourceLocation getTag() {
+    public TagKey<Item> getTag() {
         return this.tag;
     }
 
@@ -75,7 +76,7 @@ public class ItemParser {
         this.suggestions = this::suggestTag;
         this.reader.expect('#');
         this.tagCursor = this.reader.getCursor();
-        this.tag = ResourceLocation.read(this.reader);
+        this.tag = TagKey.create(Registry.ITEM_REGISTRY, ResourceLocation.read(this.reader));
     }
 
     public void readNbt() throws CommandSyntaxException {
@@ -99,10 +100,7 @@ public class ItemParser {
         return this;
     }
 
-    /**
-     * Builds a list of suggestions based on item registry names.
-     */
-    private CompletableFuture<Suggestions> suggestOpenNbt(SuggestionsBuilder builder, TagCollection<Item> tags) {
+    private CompletableFuture<Suggestions> suggestOpenNbt(SuggestionsBuilder builder, Registry<Item> itemRegistry) {
         if (builder.getRemaining().isEmpty()) {
             builder.suggest(String.valueOf('{'));
         }
@@ -110,29 +108,20 @@ public class ItemParser {
         return builder.buildFuture();
     }
 
-    /**
-     * Builds a list of suggestions based on item tags.
-     */
-    private CompletableFuture<Suggestions> suggestTag(SuggestionsBuilder builder, TagCollection<Item> tags) {
-        return SharedSuggestionProvider.suggestResource(tags.getAvailableTags(), builder.createOffset(this.tagCursor));
+    private CompletableFuture<Suggestions> suggestTag(SuggestionsBuilder builder, Registry<Item> itemRegistry) {
+        return SharedSuggestionProvider.suggestResource(itemRegistry.getTagNames().map(TagKey::location), builder.createOffset(this.tagCursor));
     }
 
-    /**
-     * Builds a list of suggestions based on item tags (if the parser is set to allows tags) and item registry names.
-     */
-    private CompletableFuture<Suggestions> suggestItemIdOrTag(SuggestionsBuilder builder, TagCollection<Item> tags) {
+    private CompletableFuture<Suggestions> suggestItemIdOrTag(SuggestionsBuilder builder, Registry<Item> itemRegistry) {
         if (this.forTesting) {
-            SharedSuggestionProvider.suggestResource(tags.getAvailableTags(), builder, String.valueOf('#'));
+            SharedSuggestionProvider.suggestResource(itemRegistry.getTagNames().map(TagKey::location), builder, String.valueOf('#'));
         }
 
         return SharedSuggestionProvider.suggestResource(Registry.ITEM.keySet(), builder);
     }
 
-    /**
-     * Create a list of suggestions for the specified builder.
-     */
-    public CompletableFuture<Suggestions> fillSuggestions(SuggestionsBuilder builder, TagCollection<Item> tags) {
-        return this.suggestions.apply(builder.createOffset(this.reader.getCursor()), tags);
+    public CompletableFuture<Suggestions> fillSuggestions(SuggestionsBuilder builder, Registry<Item> itemRegistry) {
+        return this.suggestions.apply(builder.createOffset(this.reader.getCursor()), itemRegistry);
     }
 }
 

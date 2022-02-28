@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class MinecartSpawner extends AbstractMinecart {
     private final BaseSpawner spawner = new BaseSpawner() {
         @Override
-        public void broadcastEvent(Level level, BlockPos pos, int i) {
-            level.broadcastEntityEvent(MinecartSpawner.this, (byte)i);
+        public void broadcastEvent(Level level, BlockPos pos, int eventId) {
+            level.broadcastEntityEvent(MinecartSpawner.this, (byte)eventId);
         }
     };
     private final Runnable ticker;
@@ -23,8 +23,8 @@ public class MinecartSpawner extends AbstractMinecart {
         this.ticker = this.createTicker(level);
     }
 
-    public MinecartSpawner(Level level, double d, double e, double f) {
-        super(EntityType.SPAWNER_MINECART, level, d, e, f);
+    public MinecartSpawner(Level level, double x, double y, double z) {
+        super(EntityType.SPAWNER_MINECART, level, x, y, z);
         this.ticker = this.createTicker(level);
     }
 
@@ -60,7 +60,7 @@ public class MinecartSpawner extends AbstractMinecart {
     }
 
     /**
-     * Handler for {@link World#setEntityState}
+     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
      */
     @Override
     public void handleEntityEvent(byte id) {

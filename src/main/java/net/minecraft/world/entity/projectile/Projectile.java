@@ -33,10 +33,10 @@ public abstract class Projectile extends Entity {
         super(entityType, level);
     }
 
-    public void setOwner(@Nullable Entity entity) {
-        if (entity != null) {
-            this.ownerUUID = entity.getUUID();
-            this.cachedOwner = entity;
+    public void setOwner(@Nullable Entity owner) {
+        if (owner != null) {
+            this.ownerUUID = owner.getUUID();
+            this.cachedOwner = owner;
         }
     }
 
@@ -139,13 +139,13 @@ public abstract class Projectile extends Entity {
         this.xRotO = this.getXRot();
     }
 
-    public void shootFromRotation(Entity projectile, float x, float y, float z, float velocity, float inaccuracy) {
+    public void shootFromRotation(Entity shooter, float x, float y, float z, float velocity, float inaccuracy) {
         float f = -Mth.sin(y * (float) (Math.PI / 180.0)) * Mth.cos(x * (float) (Math.PI / 180.0));
         float g = -Mth.sin((x + z) * (float) (Math.PI / 180.0));
         float h = Mth.cos(y * (float) (Math.PI / 180.0)) * Mth.cos(x * (float) (Math.PI / 180.0));
         this.shoot(f, g, h, velocity, inaccuracy);
-        Vec3 vec3 = projectile.getDeltaMovement();
-        this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, projectile.isOnGround() ? 0.0 : vec3.y, vec3.z));
+        Vec3 vec3 = shooter.getDeltaMovement();
+        this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, shooter.isOnGround() ? 0.0 : vec3.y, vec3.z));
     }
 
     /**
@@ -170,9 +170,9 @@ public abstract class Projectile extends Entity {
     protected void onHitEntity(EntityHitResult result) {
     }
 
-    protected void onHitBlock(BlockHitResult blockHitResult) {
-        BlockState blockState = this.level.getBlockState(blockHitResult.getBlockPos());
-        blockState.onProjectileHit(this.level, blockState, blockHitResult, this);
+    protected void onHitBlock(BlockHitResult result) {
+        BlockState blockState = this.level.getBlockState(result.getBlockPos());
+        blockState.onProjectileHit(this.level, blockState, result, this);
     }
 
     /**
@@ -191,10 +191,10 @@ public abstract class Projectile extends Entity {
         }
     }
 
-    protected boolean canHitEntity(Entity entity) {
-        if (!entity.isSpectator() && entity.isAlive() && entity.isPickable()) {
-            Entity entity2 = this.getOwner();
-            return entity2 == null || this.leftOwner || !entity2.isPassengerOfSameVehicle(entity);
+    protected boolean canHitEntity(Entity target) {
+        if (!target.isSpectator() && target.isAlive() && target.isPickable()) {
+            Entity entity = this.getOwner();
+            return entity == null || this.leftOwner || !entity.isPassengerOfSameVehicle(target);
         } else {
             return false;
         }
@@ -207,16 +207,16 @@ public abstract class Projectile extends Entity {
         this.setYRot(lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI)));
     }
 
-    protected static float lerpRotation(float f, float g) {
-        while (g - f < -180.0F) {
-            f -= 360.0F;
+    protected static float lerpRotation(float currentRotation, float targetRotation) {
+        while (targetRotation - currentRotation < -180.0F) {
+            currentRotation -= 360.0F;
         }
 
-        while (g - f >= 180.0F) {
-            f += 360.0F;
+        while (targetRotation - currentRotation >= 180.0F) {
+            currentRotation += 360.0F;
         }
 
-        return Mth.lerp(0.2F, f, g);
+        return Mth.lerp(0.2F, currentRotation, targetRotation);
     }
 
     @Override

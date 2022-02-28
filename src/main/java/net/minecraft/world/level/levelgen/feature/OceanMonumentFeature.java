@@ -3,11 +3,9 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 import java.util.Objects;
 import net.minecraft.core.Direction;
-import net.minecraft.util.random.WeightedRandomList;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.RandomSupport;
@@ -22,25 +20,17 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
 public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfiguration> {
-    public static final WeightedRandomList<MobSpawnSettings.SpawnerData> MONUMENT_ENEMIES = WeightedRandomList.create(
-        new MobSpawnSettings.SpawnerData(EntityType.GUARDIAN, 1, 2, 4)
-    );
-
     public OceanMonumentFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec, PieceGeneratorSupplier.simple(OceanMonumentFeature::checkLocation, OceanMonumentFeature::generatePieces));
-    }
-
-    @Override
-    protected boolean linearSeparation() {
-        return false;
     }
 
     private static boolean checkLocation(PieceGeneratorSupplier.Context<NoneFeatureConfiguration> context) {
         int i = context.chunkPos().getBlockX(9);
         int j = context.chunkPos().getBlockZ(9);
 
-        for (Biome biome : context.biomeSource().getBiomesWithin(i, context.chunkGenerator().getSeaLevel(), j, 29, context.chunkGenerator().climateSampler())) {
-            if (biome.getBiomeCategory() != Biome.BiomeCategory.OCEAN && biome.getBiomeCategory() != Biome.BiomeCategory.RIVER) {
+        for (Holder<Biome> holder : context.biomeSource()
+            .getBiomesWithin(i, context.chunkGenerator().getSeaLevel(), j, 29, context.chunkGenerator().climateSampler())) {
+            if (Biome.getBiomeCategory(holder) != Biome.BiomeCategory.OCEAN && Biome.getBiomeCategory(holder) != Biome.BiomeCategory.RIVER) {
                 return false;
             }
         }
@@ -48,25 +38,25 @@ public class OceanMonumentFeature extends StructureFeature<NoneFeatureConfigurat
         return context.validBiomeOnTop(Heightmap.Types.OCEAN_FLOOR_WG);
     }
 
-    private static StructurePiece createTopPiece(ChunkPos chunkPos, WorldgenRandom worldgenRandom) {
+    private static StructurePiece createTopPiece(ChunkPos chunkPos, WorldgenRandom random) {
         int i = chunkPos.getMinBlockX() - 29;
         int j = chunkPos.getMinBlockZ() - 29;
-        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(worldgenRandom);
-        return new OceanMonumentPieces.MonumentBuilding(worldgenRandom, i, j, direction);
+        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        return new OceanMonumentPieces.MonumentBuilding(random, i, j, direction);
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, PieceGenerator.Context<NoneFeatureConfiguration> context) {
-        structurePiecesBuilder.addPiece(createTopPiece(context.chunkPos(), context.random()));
+    private static void generatePieces(StructurePiecesBuilder builder, PieceGenerator.Context<NoneFeatureConfiguration> context) {
+        builder.addPiece(createTopPiece(context.chunkPos(), context.random()));
     }
 
-    public static PiecesContainer regeneratePiecesAfterLoad(ChunkPos chunkPos, long l, PiecesContainer piecesContainer) {
-        if (piecesContainer.isEmpty()) {
-            return piecesContainer;
+    public static PiecesContainer regeneratePiecesAfterLoad(ChunkPos chunkPos, long seed, PiecesContainer container) {
+        if (container.isEmpty()) {
+            return container;
         }
 
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
-        worldgenRandom.setLargeFeatureSeed(l, chunkPos.x, chunkPos.z);
-        StructurePiece structurePiece = piecesContainer.pieces().get(0);
+        worldgenRandom.setLargeFeatureSeed(seed, chunkPos.x, chunkPos.z);
+        StructurePiece structurePiece = container.pieces().get(0);
         BoundingBox boundingBox = structurePiece.getBoundingBox();
         int i = boundingBox.minX();
         int j = boundingBox.minZ();

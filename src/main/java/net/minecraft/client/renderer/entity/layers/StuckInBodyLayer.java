@@ -14,13 +14,15 @@ import net.minecraft.world.entity.LivingEntity;
 
 @Environment(EnvType.CLIENT)
 public abstract class StuckInBodyLayer<T extends LivingEntity, M extends PlayerModel<T>> extends RenderLayer<T, M> {
-    public StuckInBodyLayer(LivingEntityRenderer<T, M> livingEntityRenderer) {
-        super(livingEntityRenderer);
+    public StuckInBodyLayer(LivingEntityRenderer<T, M> renderer) {
+        super(renderer);
     }
 
-    protected abstract int numStuck(T livingEntity);
+    protected abstract int numStuck(T entity);
 
-    protected abstract void renderStuckItem(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Entity entity, float f, float g, float h, float j);
+    protected abstract void renderStuckItem(
+        PoseStack poseStack, MultiBufferSource buffer, int packedLight, Entity entity, float f, float partialTick, float ageInTicks, float g
+    );
 
     public void render(
         PoseStack matrixStack,

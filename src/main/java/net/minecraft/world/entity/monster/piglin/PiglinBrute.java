@@ -105,8 +105,8 @@ public class PiglinBrute extends AbstractPiglin {
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
-        return itemStack.is(Items.GOLDEN_AXE) ? super.wantsToPickUp(itemStack) : false;
+    public boolean wantsToPickUp(ItemStack stack) {
+        return stack.is(Items.GOLDEN_AXE) ? super.wantsToPickUp(stack) : false;
     }
 
     @Override

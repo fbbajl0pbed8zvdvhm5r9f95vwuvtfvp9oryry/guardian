@@ -21,11 +21,11 @@ public class EntityDataAccessor<T> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            EntityDataAccessor<?> entityDataAccessor = (EntityDataAccessor<?>)object;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            EntityDataAccessor<?> entityDataAccessor = (EntityDataAccessor<?>)other;
             return this.id == entityDataAccessor.id;
         } else {
             return false;

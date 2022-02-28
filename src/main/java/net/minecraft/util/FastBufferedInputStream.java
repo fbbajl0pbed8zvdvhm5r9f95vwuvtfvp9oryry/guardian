@@ -10,13 +10,13 @@ public class FastBufferedInputStream extends InputStream {
     private int limit;
     private int position;
 
-    public FastBufferedInputStream(InputStream inputStream) {
-        this(inputStream, 8192);
+    public FastBufferedInputStream(InputStream in) {
+        this(in, 8192);
     }
 
-    public FastBufferedInputStream(InputStream inputStream, int i) {
-        this.in = inputStream;
-        this.buffer = new byte[i];
+    public FastBufferedInputStream(InputStream in, int bufferSize) {
+        this.in = in;
+        this.buffer = new byte[bufferSize];
     }
 
     @Override
@@ -32,27 +32,27 @@ public class FastBufferedInputStream extends InputStream {
     }
 
     @Override
-    public int read(byte[] bs, int i, int j) throws IOException {
-        int k = this.bytesInBuffer();
-        if (k <= 0) {
-            if (j >= this.buffer.length) {
-                return this.in.read(bs, i, j);
+    public int read(byte[] buffer, int offset, int length) throws IOException {
+        int i = this.bytesInBuffer();
+        if (i <= 0) {
+            if (length >= this.buffer.length) {
+                return this.in.read(buffer, offset, length);
             }
 
             this.fill();
-            k = this.bytesInBuffer();
-            if (k <= 0) {
+            i = this.bytesInBuffer();
+            if (i <= 0) {
                 return -1;
             }
         }
 
-        if (j > k) {
-            j = k;
+        if (length > i) {
+            length = i;
         }
 
-        System.arraycopy(this.buffer, this.position, bs, i, j);
-        this.position += j;
-        return j;
+        System.arraycopy(this.buffer, this.position, buffer, offset, length);
+        this.position += length;
+        return length;
     }
 
     @Override

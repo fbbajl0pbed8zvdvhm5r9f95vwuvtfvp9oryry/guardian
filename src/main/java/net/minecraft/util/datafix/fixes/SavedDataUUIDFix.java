@@ -3,10 +3,14 @@ package net.minecraft.util.datafix.fixes;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
+import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
 
 public class SavedDataUUIDFix extends AbstractUUIDFix {
-    public SavedDataUUIDFix(Schema schema) {
-        super(schema, References.SAVED_DATA);
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    public SavedDataUUIDFix(Schema outputSchema) {
+        super(outputSchema, References.SAVED_DATA);
     }
 
     @Override

@@ -1,17 +1,21 @@
 package net.minecraft.world.level.levelgen.synth;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.mojang.serialization.Codec;
 import java.util.stream.IntStream;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.NoiseChunk;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseSamplingSettings;
 import net.minecraft.world.level.levelgen.RandomSource;
+import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 
 /**
  * This class wraps three individual perlin noise octaves samplers.
  * It computes the octaves of the main noise, and then uses that as a linear interpolation value between the minimum and maximum limit noises.
  */
-public class BlendedNoise implements NoiseChunk.NoiseFiller {
+public class BlendedNoise implements DensityFunction.SimpleFunction {
+    public static final BlendedNoise UNSEEDED = new BlendedNoise(new XoroshiroRandomSource(0L), new NoiseSamplingSettings(1.0, 1.0, 80.0, 160.0), 4, 8);
+    public static final Codec<BlendedNoise> CODEC = Codec.unit(UNSEEDED);
     private final PerlinNoise minLimitNoise;
     private final PerlinNoise maxLimitNoise;
     private final PerlinNoise mainNoise;
@@ -21,6 +25,7 @@ public class BlendedNoise implements NoiseChunk.NoiseFiller {
     private final double yMainScale;
     private final int cellWidth;
     private final int cellHeight;
+    private final double maxValue;
 
     private BlendedNoise(
         PerlinNoise minLimitNoise, PerlinNoise maxLimitNoise, PerlinNoise mainNoise, NoiseSamplingSettings noiseSamplingSettings, int cellWidth, int cellHeight
@@ -34,39 +39,40 @@ public class BlendedNoise implements NoiseChunk.NoiseFiller {
         this.yMainScale = this.yScale / noiseSamplingSettings.yFactor();
         this.cellWidth = cellWidth;
         this.cellHeight = cellHeight;
+        this.maxValue = minLimitNoise.maxBrokenValue(this.yScale);
     }
 
-    public BlendedNoise(RandomSource randomSource, NoiseSamplingSettings noiseSamplingSettings, int i, int j) {
+    public BlendedNoise(RandomSource randomSource, NoiseSamplingSettings noiseSamplingSettings, int cellWidth, int cellHeight) {
         this(
             PerlinNoise.createLegacyForBlendedNoise(randomSource, IntStream.rangeClosed(-15, 0)),
             PerlinNoise.createLegacyForBlendedNoise(randomSource, IntStream.rangeClosed(-15, 0)),
             PerlinNoise.createLegacyForBlendedNoise(randomSource, IntStream.rangeClosed(-7, 0)),
             noiseSamplingSettings,
-            i,
-            j
+            cellWidth,
+            cellHeight
         );
     }
 
     @Override
-    public double calculateNoise(int i, int j, int k) {
-        int l = Math.floorDiv(i, this.cellWidth);
-        int m = Math.floorDiv(j, this.cellHeight);
-        int n = Math.floorDiv(k, this.cellWidth);
+    public double compute(DensityFunction.FunctionContext context) {
+        int i = Math.floorDiv(context.blockX(), this.cellWidth);
+        int j = Math.floorDiv(context.blockY(), this.cellHeight);
+        int k = Math.floorDiv(context.blockZ(), this.cellWidth);
         double d = 0.0;
         double e = 0.0;
         double f = 0.0;
         boolean bl = true;
         double g = 1.0;
 
-        for (int o = 0; o < 8; o++) {
-            ImprovedNoise improvedNoise = this.mainNoise.getOctaveNoise(o);
+        for (int l = 0; l < 8; l++) {
+            ImprovedNoise improvedNoise = this.mainNoise.getOctaveNoise(l);
             if (improvedNoise != null) {
                 f += improvedNoise.noise(
-                        PerlinNoise.wrap(l * this.xzMainScale * g),
-                        PerlinNoise.wrap(m * this.yMainScale * g),
-                        PerlinNoise.wrap(n * this.xzMainScale * g),
+                        PerlinNoise.wrap(i * this.xzMainScale * g),
+                        PerlinNoise.wrap(j * this.yMainScale * g),
+                        PerlinNoise.wrap(k * this.xzMainScale * g),
                         this.yMainScale * g,
-                        m * this.yMainScale * g
+                        j * this.yMainScale * g
                     )
                     / g;
             }
@@ -79,22 +85,22 @@ public class BlendedNoise implements NoiseChunk.NoiseFiller {
         boolean bl3 = h <= 0.0;
         g = 1.0;
 
-        for (int p = 0; p < 16; p++) {
-            double q = PerlinNoise.wrap(l * this.xzScale * g);
-            double r = PerlinNoise.wrap(m * this.yScale * g);
-            double s = PerlinNoise.wrap(n * this.xzScale * g);
-            double t = this.yScale * g;
+        for (int m = 0; m < 16; m++) {
+            double n = PerlinNoise.wrap(i * this.xzScale * g);
+            double o = PerlinNoise.wrap(j * this.yScale * g);
+            double p = PerlinNoise.wrap(k * this.xzScale * g);
+            double q = this.yScale * g;
             if (!bl2) {
-                ImprovedNoise improvedNoise2 = this.minLimitNoise.getOctaveNoise(p);
+                ImprovedNoise improvedNoise2 = this.minLimitNoise.getOctaveNoise(m);
                 if (improvedNoise2 != null) {
-                    d += improvedNoise2.noise(q, r, s, t, m * t) / g;
+                    d += improvedNoise2.noise(n, o, p, q, j * q) / g;
                 }
             }
 
             if (!bl3) {
-                ImprovedNoise improvedNoise3 = this.maxLimitNoise.getOctaveNoise(p);
+                ImprovedNoise improvedNoise3 = this.maxLimitNoise.getOctaveNoise(m);
                 if (improvedNoise3 != null) {
-                    e += improvedNoise3.noise(q, r, s, t, m * t) / g;
+                    e += improvedNoise3.noise(n, o, p, q, j * q) / g;
                 }
             }
 
@@ -102,6 +108,16 @@ public class BlendedNoise implements NoiseChunk.NoiseFiller {
         }
 
         return Mth.clampedLerp(d / 512.0, e / 512.0, h) / 128.0;
+    }
+
+    @Override
+    public double minValue() {
+        return -this.maxValue();
+    }
+
+    @Override
+    public double maxValue() {
+        return this.maxValue;
     }
 
     @VisibleForTesting
@@ -124,6 +140,11 @@ public class BlendedNoise implements NoiseChunk.NoiseFiller {
                 )
             )
             .append('}');
+    }
+
+    @Override
+    public Codec<? extends DensityFunction> codec() {
+        return CODEC;
     }
 }
 

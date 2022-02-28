@@ -143,8 +143,8 @@ public class V704 extends Schema {
         }
     };
 
-    public V704(int i, Schema schema) {
-        super(i, schema);
+    public V704(int versionKey, Schema parent) {
+        super(versionKey, parent);
     }
 
     protected static void registerInventory(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
@@ -190,9 +190,9 @@ public class V704 extends Schema {
     }
 
     @Override
-    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
-        super.registerTypes(schema, map, map2);
-        schema.registerType(false, References.BLOCK_ENTITY, () -> DSL.taggedChoiceLazy("id", NamespacedSchema.namespacedString(), map2));
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> entityTypes, Map<String, Supplier<TypeTemplate>> blockEntityTypes) {
+        super.registerTypes(schema, entityTypes, blockEntityTypes);
+        schema.registerType(false, References.BLOCK_ENTITY, () -> DSL.taggedChoiceLazy("id", NamespacedSchema.namespacedString(), blockEntityTypes));
         schema.registerType(
             true,
             References.ITEM_STACK,

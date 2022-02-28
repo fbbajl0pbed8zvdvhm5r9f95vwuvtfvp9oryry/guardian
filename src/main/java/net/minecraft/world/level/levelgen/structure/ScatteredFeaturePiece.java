@@ -5,8 +5,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 public abstract class ScatteredFeaturePiece extends StructurePiece {
     protected final int width;
@@ -22,12 +22,12 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
         this.setOrientation(orientation);
     }
 
-    protected ScatteredFeaturePiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-        super(structurePieceType, compoundTag);
-        this.width = compoundTag.getInt("Width");
-        this.height = compoundTag.getInt("Height");
-        this.depth = compoundTag.getInt("Depth");
-        this.heightPosition = compoundTag.getInt("HPos");
+    protected ScatteredFeaturePiece(StructurePieceType type, CompoundTag tag) {
+        super(type, tag);
+        this.width = tag.getInt("Width");
+        this.height = tag.getInt("Height");
+        this.depth = tag.getInt("Depth");
+        this.heightPosition = tag.getInt("HPos");
     }
 
     @Override
@@ -66,19 +66,19 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
         return true;
     }
 
-    protected boolean updateHeightPositionToLowestGroundHeight(LevelAccessor levelAccessor, int i) {
+    protected boolean updateHeightPositionToLowestGroundHeight(LevelAccessor level, int i) {
         if (this.heightPosition >= 0) {
             return true;
         }
 
-        int j = levelAccessor.getMaxBuildHeight();
+        int j = level.getMaxBuildHeight();
         boolean bl = false;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int k = this.boundingBox.minZ(); k <= this.boundingBox.maxZ(); k++) {
             for (int l = this.boundingBox.minX(); l <= this.boundingBox.maxX(); l++) {
                 mutableBlockPos.set(l, 0, k);
-                j = Math.min(j, levelAccessor.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY());
+                j = Math.min(j, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY());
                 bl = true;
             }
         }

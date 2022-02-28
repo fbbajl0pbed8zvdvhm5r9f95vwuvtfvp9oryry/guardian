@@ -11,9 +11,9 @@ public interface TimerCallback<T> {
         private final ResourceLocation id;
         private final Class<?> cls;
 
-        public Serializer(ResourceLocation resourceLocation, Class<?> class_) {
-            this.id = resourceLocation;
-            this.cls = class_;
+        public Serializer(ResourceLocation id, Class<?> cls) {
+            this.id = id;
+            this.cls = cls;
         }
 
         public ResourceLocation getId() {
@@ -24,9 +24,9 @@ public interface TimerCallback<T> {
             return this.cls;
         }
 
-        public abstract void serialize(CompoundTag compoundTag, C timerCallback);
+        public abstract void serialize(CompoundTag tag, C callback);
 
-        public abstract C deserialize(CompoundTag compoundTag);
+        public abstract C deserialize(CompoundTag tag);
     }
 }
 

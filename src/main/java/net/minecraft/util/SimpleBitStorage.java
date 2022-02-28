@@ -208,58 +208,58 @@ public class SimpleBitStorage implements BitStorage {
     private final int divideAdd;
     private final int divideShift;
 
-    public SimpleBitStorage(int i, int j, int[] is) {
-        this(i, j);
-        int k = 0;
+    public SimpleBitStorage(int bits, int size, int[] is) {
+        this(bits, size);
+        int i = 0;
 
-        int l;
-        for (l = 0; l <= j - this.valuesPerLong; l += this.valuesPerLong) {
-            long m = 0L;
+        int j;
+        for (j = 0; j <= size - this.valuesPerLong; j += this.valuesPerLong) {
+            long l = 0L;
 
-            for (int n = this.valuesPerLong - 1; n >= 0; n--) {
-                m <<= i;
-                m |= is[l + n] & this.mask;
+            for (int k = this.valuesPerLong - 1; k >= 0; k--) {
+                l <<= bits;
+                l |= is[j + k] & this.mask;
             }
 
-            this.data[k++] = m;
+            this.data[i++] = l;
         }
 
-        int o = j - l;
-        if (o > 0) {
-            long p = 0L;
+        int m = size - j;
+        if (m > 0) {
+            long n = 0L;
 
-            for (int q = o - 1; q >= 0; q--) {
-                p <<= i;
-                p |= is[l + q] & this.mask;
+            for (int o = m - 1; o >= 0; o--) {
+                n <<= bits;
+                n |= is[j + o] & this.mask;
             }
 
-            this.data[k] = p;
+            this.data[i] = n;
         }
     }
 
-    public SimpleBitStorage(int i, int j) {
-        this(i, j, (long[])null);
+    public SimpleBitStorage(int bits, int size) {
+        this(bits, size, (long[])null);
     }
 
-    public SimpleBitStorage(int i, int j, @Nullable long[] ls) {
-        Validate.inclusiveBetween(1L, 32L, i);
-        this.size = j;
-        this.bits = i;
-        this.mask = (1L << i) - 1L;
-        this.valuesPerLong = (char)(64 / i);
-        int k = 3 * (this.valuesPerLong - 1);
-        this.divideMul = MAGIC[k + 0];
-        this.divideAdd = MAGIC[k + 1];
-        this.divideShift = MAGIC[k + 2];
-        int l = (j + this.valuesPerLong - 1) / this.valuesPerLong;
-        if (ls != null) {
-            if (ls.length != l) {
-                throw new SimpleBitStorage.InitializationException("Invalid length given for storage, got: " + ls.length + " but expected: " + l);
+    public SimpleBitStorage(int bits, int size, @Nullable long[] data) {
+        Validate.inclusiveBetween(1L, 32L, bits);
+        this.size = size;
+        this.bits = bits;
+        this.mask = (1L << bits) - 1L;
+        this.valuesPerLong = (char)(64 / bits);
+        int i = 3 * (this.valuesPerLong - 1);
+        this.divideMul = MAGIC[i + 0];
+        this.divideAdd = MAGIC[i + 1];
+        this.divideShift = MAGIC[i + 2];
+        int j = (size + this.valuesPerLong - 1) / this.valuesPerLong;
+        if (data != null) {
+            if (data.length != j) {
+                throw new SimpleBitStorage.InitializationException("Invalid length given for storage, got: " + data.length + " but expected: " + j);
             }
 
-            this.data = ls;
+            this.data = data;
         } else {
-            this.data = new long[l];
+            this.data = new long[j];
         }
     }
 
@@ -281,6 +281,9 @@ public class SimpleBitStorage implements BitStorage {
         return k;
     }
 
+    /**
+     * Sets the entry at the given location to the given value
+     */
     @Override
     public void set(int index, int value) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
@@ -291,6 +294,9 @@ public class SimpleBitStorage implements BitStorage {
         this.data[i] = l & ~(this.mask << j) | (value & this.mask) << j;
     }
 
+    /**
+     * Gets the entry at the given index
+     */
     @Override
     public int get(int index) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
@@ -300,6 +306,9 @@ public class SimpleBitStorage implements BitStorage {
         return (int)(l >> j & this.mask);
     }
 
+    /**
+     * Gets the long array that is used to store the data in this BitArray. This is useful for sending packet data.
+     */
     @Override
     public long[] getRaw() {
         return this.data;

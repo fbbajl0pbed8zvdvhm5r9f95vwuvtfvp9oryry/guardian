@@ -368,11 +368,11 @@ public class Style {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof Style style)
+            return !(other instanceof Style style)
                 ? false
                 : this.isBold() == style.isBold()
                     && Objects.equals(this.getColor(), style.getColor())

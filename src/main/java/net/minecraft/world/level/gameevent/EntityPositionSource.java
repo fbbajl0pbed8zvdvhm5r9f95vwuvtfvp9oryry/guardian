@@ -10,8 +10,7 @@ import net.minecraft.world.level.Level;
 
 public class EntityPositionSource implements PositionSource {
     public static final Codec<EntityPositionSource> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(Codec.INT.fieldOf("source_entity_id").forGetter(entityPositionSource -> entityPositionSource.sourceEntityId))
-            .apply(instance, EntityPositionSource::new)
+        codec -> codec.group(Codec.INT.fieldOf("source_entity_id").forGetter(source -> source.sourceEntityId)).apply(codec, EntityPositionSource::new)
     );
     final int sourceEntityId;
     private Optional<Entity> sourceEntity = Optional.empty();

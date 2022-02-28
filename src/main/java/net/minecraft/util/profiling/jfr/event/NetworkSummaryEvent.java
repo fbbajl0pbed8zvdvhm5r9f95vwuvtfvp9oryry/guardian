@@ -39,8 +39,8 @@ public class NetworkSummaryEvent extends Event {
     @Label("Received Packets")
     public int receivedPackets;
 
-    public NetworkSummaryEvent(String string) {
-        this.remoteAddress = string;
+    public NetworkSummaryEvent(String remoteAddress) {
+        this.remoteAddress = remoteAddress;
     }
 
     public static final class Fields {
@@ -61,19 +61,19 @@ public class NetworkSummaryEvent extends Event {
         private final AtomicInteger receivedPackets = new AtomicInteger();
         private final NetworkSummaryEvent event;
 
-        public SumAggregation(String string) {
-            this.event = new NetworkSummaryEvent(string);
+        public SumAggregation(String remoteAddress) {
+            this.event = new NetworkSummaryEvent(remoteAddress);
             this.event.begin();
         }
 
-        public void trackSentPacket(int i) {
+        public void trackSentPacket(int delta) {
             this.sentPackets.incrementAndGet();
-            this.sentBytes.addAndGet(i);
+            this.sentBytes.addAndGet(delta);
         }
 
-        public void trackReceivedPacket(int i) {
+        public void trackReceivedPacket(int delta) {
             this.receivedPackets.incrementAndGet();
-            this.receivedBytes.addAndGet(i);
+            this.receivedBytes.addAndGet(delta);
         }
 
         public void commitEvent() {

@@ -27,8 +27,8 @@ public class SpinAttackEffectLayer<T extends LivingEntity> extends RenderLayer<T
     public static final String BOX = "box";
     private final ModelPart box;
 
-    public SpinAttackEffectLayer(RenderLayerParent<T, PlayerModel<T>> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
+    public SpinAttackEffectLayer(RenderLayerParent<T, PlayerModel<T>> renderer, EntityModelSet entityModelSet) {
+        super(renderer);
         ModelPart modelPart = entityModelSet.bakeLayer(ModelLayers.PLAYER_SPIN_ATTACK);
         this.box = modelPart.getChild("box");
     }

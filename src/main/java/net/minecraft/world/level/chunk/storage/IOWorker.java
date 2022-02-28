@@ -2,6 +2,7 @@ package net.minecraft.world.level.chunk.storage;
 
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Either;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Iterator;
@@ -20,11 +21,10 @@ import net.minecraft.util.Unit;
 import net.minecraft.util.thread.ProcessorMailbox;
 import net.minecraft.util.thread.StrictQueue;
 import net.minecraft.world.level.ChunkPos;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class IOWorker implements ChunkScanAccess, AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final AtomicBoolean shutdownRequested = new AtomicBoolean();
     private final ProcessorMailbox<StrictQueue.IntRunnable> mailbox;
     private final RegionFileStorage storage;
@@ -37,7 +37,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
 
     public CompletableFuture<Void> store(ChunkPos chunkPos, @Nullable CompoundTag chunkData) {
         return this.<CompletableFuture<Void>>submitTask(() -> {
-            IOWorker.PendingStore pendingStore = this.pendingWrites.computeIfAbsent(chunkPos, chunkPosxx -> new IOWorker.PendingStore(chunkData));
+            IOWorker.PendingStore pendingStore = this.pendingWrites.computeIfAbsent(chunkPos, pos -> new IOWorker.PendingStore(chunkData));
             pendingStore.data = chunkData;
             return Either.left(pendingStore.result);
         }).thenCompose(Function.identity());
@@ -77,12 +77,10 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
 
     public CompletableFuture<Void> synchronize(boolean flushStorage) {
         CompletableFuture<Void> completableFuture = this.<CompletableFuture<Void>>submitTask(
-                () -> Either.left(
-                    CompletableFuture.allOf(this.pendingWrites.values().stream().map(pendingStore -> pendingStore.result).toArray(CompletableFuture[]::new))
-                )
+                () -> Either.left(CompletableFuture.allOf(this.pendingWrites.values().stream().map(left -> left.result).toArray(CompletableFuture[]::new)))
             )
             .thenCompose(Function.identity());
-        return flushStorage ? completableFuture.thenCompose(void_ -> this.submitTask(() -> {
+        return flushStorage ? completableFuture.thenCompose(executor -> this.submitTask(() -> {
             try {
                 this.storage.flush();
                 return Either.left(null);
@@ -90,7 +88,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
                 LOGGER.warn("Failed to synchronize chunks", exception);
                 return Either.right(exception);
             }
-        })) : completableFuture.thenCompose(void_ -> this.submitTask(() -> Either.left(null)));
+        })) : completableFuture.thenCompose(executor -> this.submitTask(() -> Either.left(null)));
     }
 
     @Override
@@ -115,9 +113,9 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     }
 
     private <T> CompletableFuture<T> submitTask(Supplier<Either<T, Exception>> task) {
-        return this.mailbox.askEither(processorHandle -> new StrictQueue.IntRunnable(IOWorker.Priority.FOREGROUND.ordinal(), () -> {
+        return this.mailbox.askEither(handle -> new StrictQueue.IntRunnable(IOWorker.Priority.FOREGROUND.ordinal(), () -> {
             if (!this.shutdownRequested.get()) {
-                processorHandle.tell(task.get());
+                handle.tell(task.get());
             }
 
             this.tellStorePending();
@@ -151,9 +149,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     @Override
     public void close() throws IOException {
         if (this.shutdownRequested.compareAndSet(false, true)) {
-            this.mailbox
-                .ask(processorHandle -> new StrictQueue.IntRunnable(IOWorker.Priority.SHUTDOWN.ordinal(), () -> processorHandle.tell(Unit.INSTANCE)))
-                .join();
+            this.mailbox.ask(handle -> new StrictQueue.IntRunnable(IOWorker.Priority.SHUTDOWN.ordinal(), () -> handle.tell(Unit.INSTANCE))).join();
             this.mailbox.close();
 
             try {

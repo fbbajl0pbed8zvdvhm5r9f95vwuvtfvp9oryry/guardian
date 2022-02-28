@@ -5,7 +5,7 @@ import com.google.common.collect.Multimap;
 import com.google.common.collect.ImmutableMultimap.Builder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -19,12 +19,12 @@ public class DiggerItem extends TieredItem implements Vanishable {
     /**
      * Hardcoded set of blocks this tool can properly dig at full speed. Modders see instead.
      */
-    private final Tag<Block> blocks;
+    private final TagKey<Block> blocks;
     protected final float speed;
     private final float attackDamageBaseline;
     private final Multimap<Attribute, AttributeModifier> defaultModifiers;
 
-    protected DiggerItem(float attackDamageModifier, float attackSpeedModifier, Tier tier, Tag<Block> blocks, Item.Properties properties) {
+    protected DiggerItem(float attackDamageModifier, float attackSpeedModifier, Tier tier, TagKey<Block> blocks, Item.Properties properties) {
         super(tier, properties);
         this.blocks = blocks;
         this.speed = tier.getSpeed();
@@ -42,7 +42,7 @@ public class DiggerItem extends TieredItem implements Vanishable {
 
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
-        return this.blocks.contains(state.getBlock()) ? this.speed : 1.0F;
+        return state.is(this.blocks) ? this.speed : 1.0F;
     }
 
     /**

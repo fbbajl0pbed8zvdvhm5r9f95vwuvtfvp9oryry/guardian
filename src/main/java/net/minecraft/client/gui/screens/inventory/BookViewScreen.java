@@ -283,20 +283,20 @@ public class BookViewScreen extends Screen {
         }
     }
 
-    static List<String> loadPages(CompoundTag compoundTag) {
+    static List<String> loadPages(CompoundTag tag) {
         Builder<String> builder = ImmutableList.builder();
-        loadPages(compoundTag, builder::add);
+        loadPages(tag, builder::add);
         return builder.build();
     }
 
-    public static void loadPages(CompoundTag compoundTag, Consumer<String> consumer) {
-        ListTag listTag = compoundTag.getList("pages", 8).copy();
+    public static void loadPages(CompoundTag tag, Consumer<String> consumer) {
+        ListTag listTag = tag.getList("pages", 8).copy();
         IntFunction<String> intFunction;
-        if (Minecraft.getInstance().isTextFilteringEnabled() && compoundTag.contains("filtered_pages", 10)) {
-            CompoundTag compoundTag2 = compoundTag.getCompound("filtered_pages");
+        if (Minecraft.getInstance().isTextFilteringEnabled() && tag.contains("filtered_pages", 10)) {
+            CompoundTag compoundTag = tag.getCompound("filtered_pages");
             intFunction = ix -> {
                 String string = String.valueOf(ix);
-                return compoundTag2.contains(string) ? compoundTag2.getString(string) : listTag.getString(ix);
+                return compoundTag.contains(string) ? compoundTag.getString(string) : listTag.getString(ix);
             };
         } else {
             intFunction = listTag::getString;
@@ -316,8 +316,8 @@ public class BookViewScreen extends Screen {
 
         FormattedText getPageRaw(int index);
 
-        default FormattedText getPage(int i) {
-            return i >= 0 && i < this.getPageCount() ? this.getPageRaw(i) : FormattedText.EMPTY;
+        default FormattedText getPage(int page) {
+            return page >= 0 && page < this.getPageCount() ? this.getPageRaw(page) : FormattedText.EMPTY;
         }
 
         static BookViewScreen.BookAccess fromItem(ItemStack stack) {

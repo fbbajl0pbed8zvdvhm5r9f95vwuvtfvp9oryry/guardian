@@ -20,13 +20,13 @@ public class LlamaSpit extends Projectile {
         super(entityType, level);
     }
 
-    public LlamaSpit(Level level, Llama llama) {
+    public LlamaSpit(Level level, Llama spitter) {
         this(EntityType.LLAMA_SPIT, level);
-        this.setOwner(llama);
+        this.setOwner(spitter);
         this.setPos(
-            llama.getX() - (llama.getBbWidth() + 1.0F) * 0.5 * Mth.sin(llama.yBodyRot * (float) (Math.PI / 180.0)),
-            llama.getEyeY() - 0.1F,
-            llama.getZ() + (llama.getBbWidth() + 1.0F) * 0.5 * Mth.cos(llama.yBodyRot * (float) (Math.PI / 180.0))
+            spitter.getX() - (spitter.getBbWidth() + 1.0F) * 0.5 * Mth.sin(spitter.yBodyRot * (float) (Math.PI / 180.0)),
+            spitter.getEyeY() - 0.1F,
+            spitter.getZ() + (spitter.getBbWidth() + 1.0F) * 0.5 * Mth.cos(spitter.yBodyRot * (float) (Math.PI / 180.0))
         );
     }
 
@@ -72,8 +72,8 @@ public class LlamaSpit extends Projectile {
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult blockHitResult) {
-        super.onHitBlock(blockHitResult);
+    protected void onHitBlock(BlockHitResult result) {
+        super.onHitBlock(result);
         if (!this.level.isClientSide) {
             this.discard();
         }

@@ -5,11 +5,8 @@ import java.util.Random;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.RootSystemConfiguration;
@@ -78,7 +75,7 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
                     return false;
                 }
 
-                if (config.treeFeature.get().place(level, generator, random, mutablePos)) {
+                if (config.treeFeature.value().place(level, generator, random, mutablePos)) {
                     placeDirt(basePos, basePos.getY() + i, level, config, random);
                     return true;
                 }
@@ -88,29 +85,28 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
         return false;
     }
 
-    private static void placeDirt(BlockPos blockPos, int i, WorldGenLevel worldGenLevel, RootSystemConfiguration rootSystemConfiguration, Random random) {
-        int j = blockPos.getX();
-        int k = blockPos.getZ();
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+    private static void placeDirt(BlockPos pos, int maxY, WorldGenLevel level, RootSystemConfiguration config, Random random) {
+        int i = pos.getX();
+        int j = pos.getZ();
+        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
-        for (int l = blockPos.getY(); l < i; l++) {
-            placeRootedDirt(worldGenLevel, rootSystemConfiguration, random, j, k, mutableBlockPos.set(j, l, k));
+        for (int k = pos.getY(); k < maxY; k++) {
+            placeRootedDirt(level, config, random, i, j, mutableBlockPos.set(i, k, j));
         }
     }
 
-    private static void placeRootedDirt(WorldGenLevel level, RootSystemConfiguration config, Random random, int i, int j, BlockPos.MutableBlockPos pos) {
-        int k = config.rootRadius;
-        Tag<Block> tag = BlockTags.getAllTags().getTag(config.rootReplaceable);
-        Predicate<BlockState> predicate = tag == null ? blockState -> true : blockState -> blockState.is(tag);
+    private static void placeRootedDirt(WorldGenLevel level, RootSystemConfiguration config, Random random, int x, int z, BlockPos.MutableBlockPos pos) {
+        int i = config.rootRadius;
+        Predicate<BlockState> predicate = blockState -> blockState.is(config.rootReplaceable);
 
-        for (int l = 0; l < config.rootPlacementAttempts; l++) {
-            pos.setWithOffset(pos, random.nextInt(k) - random.nextInt(k), 0, random.nextInt(k) - random.nextInt(k));
+        for (int j = 0; j < config.rootPlacementAttempts; j++) {
+            pos.setWithOffset(pos, random.nextInt(i) - random.nextInt(i), 0, random.nextInt(i) - random.nextInt(i));
             if (predicate.test(level.getBlockState(pos))) {
                 level.setBlock(pos, config.rootStateProvider.getState(random, pos), 2);
             }
 
-            pos.setX(i);
-            pos.setZ(j);
+            pos.setX(x);
+            pos.setZ(z);
         }
     }
 

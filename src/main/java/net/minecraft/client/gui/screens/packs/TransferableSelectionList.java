@@ -95,8 +95,8 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
             }
         }
 
-        private static MultiLineLabel cacheDescription(Minecraft minecraft, Component component) {
-            return MultiLineLabel.create(minecraft.font, component, 157, 2);
+        private static MultiLineLabel cacheDescription(Minecraft minecraft, Component text) {
+            return MultiLineLabel.create(minecraft.font, text, 157, 2);
         }
 
         @Override
@@ -184,9 +184,9 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                         this.pack.select();
                     } else {
                         Component component = packCompatibility.getConfirmation();
-                        this.minecraft.setScreen(new ConfirmScreen(bl -> {
+                        this.minecraft.setScreen(new ConfirmScreen(confirmed -> {
                             this.minecraft.setScreen(this.screen);
-                            if (bl) {
+                            if (confirmed) {
                                 this.pack.select();
                             }
                         }, TransferableSelectionList.INCOMPATIBLE_CONFIRM_TITLE, component));

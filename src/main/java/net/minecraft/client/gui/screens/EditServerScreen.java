@@ -44,12 +44,12 @@ public class EditServerScreen extends Screen {
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 66, 200, 20, new TranslatableComponent("addServer.enterName"));
         this.nameEdit.setFocus(true);
         this.nameEdit.setValue(this.serverData.name);
-        this.nameEdit.setResponder(string -> this.updateAddButtonStatus());
+        this.nameEdit.setResponder(response -> this.updateAddButtonStatus());
         this.addWidget(this.nameEdit);
         this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 106, 200, 20, new TranslatableComponent("addServer.enterIp"));
         this.ipEdit.setMaxLength(128);
         this.ipEdit.setValue(this.serverData.ip);
-        this.ipEdit.setResponder(string -> this.updateAddButtonStatus());
+        this.ipEdit.setResponder(response -> this.updateAddButtonStatus());
         this.addWidget(this.ipEdit);
         this.addRenderableWidget(
             CycleButton.builder(ServerData.ServerPackStatus::getName)

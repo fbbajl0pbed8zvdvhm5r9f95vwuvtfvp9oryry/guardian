@@ -24,13 +24,13 @@ public class LevelSummary implements Comparable<LevelSummary> {
     @Nullable
     private Component info;
 
-    public LevelSummary(LevelSettings levelSettings, LevelVersion levelVersion, String string, boolean bl, boolean bl2, File file) {
-        this.settings = levelSettings;
+    public LevelSummary(LevelSettings settings, LevelVersion levelVersion, String levelId, boolean requiresManualConversion, boolean locked, File icon) {
+        this.settings = settings;
         this.levelVersion = levelVersion;
-        this.levelId = string;
-        this.locked = bl2;
-        this.icon = file;
-        this.requiresManualConversion = bl;
+        this.levelId = levelId;
+        this.locked = locked;
+        this.icon = icon;
+        this.requiresManualConversion = requiresManualConversion;
     }
 
     /**
@@ -179,10 +179,10 @@ public class LevelSummary implements Comparable<LevelSummary> {
         private final boolean severe;
         private final String translationKey;
 
-        BackupStatus(boolean bl, boolean bl2, String string) {
-            this.shouldBackup = bl;
-            this.severe = bl2;
-            this.translationKey = string;
+        BackupStatus(boolean shouldBackup, boolean severe, String translationKey) {
+            this.shouldBackup = shouldBackup;
+            this.severe = severe;
+            this.translationKey = translationKey;
         }
 
         public boolean shouldBackup() {

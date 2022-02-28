@@ -19,20 +19,20 @@ public class CountOnEveryLayerPlacement extends PlacementModifier {
         .codec();
     private final IntProvider count;
 
-    private CountOnEveryLayerPlacement(IntProvider intProvider) {
-        this.count = intProvider;
+    private CountOnEveryLayerPlacement(IntProvider count) {
+        this.count = count;
     }
 
-    public static CountOnEveryLayerPlacement of(IntProvider intProvider) {
-        return new CountOnEveryLayerPlacement(intProvider);
+    public static CountOnEveryLayerPlacement of(IntProvider count) {
+        return new CountOnEveryLayerPlacement(count);
     }
 
-    public static CountOnEveryLayerPlacement of(int i) {
-        return of(ConstantInt.of(i));
+    public static CountOnEveryLayerPlacement of(int count) {
+        return of(ConstantInt.of(count));
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, Random random, BlockPos blockPos) {
+    public Stream<BlockPos> getPositions(PlacementContext context, Random random, BlockPos pos) {
         Builder<BlockPos> builder = Stream.builder();
         int i = 0;
 
@@ -41,10 +41,10 @@ public class CountOnEveryLayerPlacement extends PlacementModifier {
             bl = false;
 
             for (int j = 0; j < this.count.sample(random); j++) {
-                int k = random.nextInt(16) + blockPos.getX();
-                int l = random.nextInt(16) + blockPos.getZ();
-                int m = placementContext.getHeight(Heightmap.Types.MOTION_BLOCKING, k, l);
-                int n = findOnGroundYPosition(placementContext, k, m, l, i);
+                int k = random.nextInt(16) + pos.getX();
+                int l = random.nextInt(16) + pos.getZ();
+                int m = context.getHeight(Heightmap.Types.MOTION_BLOCKING, k, l);
+                int n = findOnGroundYPosition(context, k, m, l, i);
                 if (n != Integer.MAX_VALUE) {
                     builder.add(new BlockPos(k, n, l));
                     bl = true;
@@ -62,14 +62,14 @@ public class CountOnEveryLayerPlacement extends PlacementModifier {
         return PlacementModifierType.COUNT_ON_EVERY_LAYER;
     }
 
-    private static int findOnGroundYPosition(PlacementContext placementContext, int i, int j, int k, int l) {
+    private static int findOnGroundYPosition(PlacementContext context, int i, int j, int k, int l) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(i, j, k);
         int m = 0;
-        BlockState blockState = placementContext.getBlockState(mutableBlockPos);
+        BlockState blockState = context.getBlockState(mutableBlockPos);
 
-        for (int n = j; n >= placementContext.getMinBuildHeight() + 1; n--) {
+        for (int n = j; n >= context.getMinBuildHeight() + 1; n--) {
             mutableBlockPos.setY(n - 1);
-            BlockState blockState2 = placementContext.getBlockState(mutableBlockPos);
+            BlockState blockState2 = context.getBlockState(mutableBlockPos);
             if (!isEmpty(blockState2) && isEmpty(blockState) && !blockState2.is(Blocks.BEDROCK)) {
                 if (m == l) {
                     return mutableBlockPos.getY() + 1;
@@ -84,8 +84,8 @@ public class CountOnEveryLayerPlacement extends PlacementModifier {
         return Integer.MAX_VALUE;
     }
 
-    private static boolean isEmpty(BlockState blockState) {
-        return blockState.isAir() || blockState.is(Blocks.WATER) || blockState.is(Blocks.LAVA);
+    private static boolean isEmpty(BlockState state) {
+        return state.isAir() || state.is(Blocks.WATER) || state.is(Blocks.LAVA);
     }
 }
 

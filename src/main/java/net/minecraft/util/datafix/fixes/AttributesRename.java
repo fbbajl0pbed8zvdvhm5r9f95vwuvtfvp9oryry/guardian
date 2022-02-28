@@ -34,8 +34,8 @@ public class AttributesRename extends DataFix {
         .put("generic.armorToughness", "generic.armor_toughness")
         .build();
 
-    public AttributesRename(Schema schema) {
-        super(schema, false);
+    public AttributesRename(Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override

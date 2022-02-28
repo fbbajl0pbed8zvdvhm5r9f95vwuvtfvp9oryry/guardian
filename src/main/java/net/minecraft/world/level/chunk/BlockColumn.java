@@ -5,6 +5,6 @@ import net.minecraft.world.level.block.state.BlockState;
 public interface BlockColumn {
     BlockState getBlock(int pos);
 
-    void setBlock(int i, BlockState blockState);
+    void setBlock(int pos, BlockState state);
 }
 

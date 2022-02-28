@@ -17,12 +17,12 @@ public class SpectralArrow extends AbstractArrow {
         super(entityType, level);
     }
 
-    public SpectralArrow(Level level, LivingEntity livingEntity) {
-        super(EntityType.SPECTRAL_ARROW, livingEntity, level);
+    public SpectralArrow(Level level, LivingEntity shooter) {
+        super(EntityType.SPECTRAL_ARROW, shooter, level);
     }
 
-    public SpectralArrow(Level level, double d, double e, double f) {
-        super(EntityType.SPECTRAL_ARROW, d, e, f, level);
+    public SpectralArrow(Level level, double x, double y, double z) {
+        super(EntityType.SPECTRAL_ARROW, x, y, z, level);
     }
 
     /**

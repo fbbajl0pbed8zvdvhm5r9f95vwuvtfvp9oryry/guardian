@@ -12,28 +12,28 @@ import java.util.List;
  */
 public class Varint21FrameDecoder extends ByteToMessageDecoder {
     @Override
-    protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) {
-        byteBuf.markReaderIndex();
+    protected void decode(ChannelHandlerContext context, ByteBuf in, List<Object> out) {
+        in.markReaderIndex();
         byte[] bs = new byte[3];
 
         for (int i = 0; i < bs.length; i++) {
-            if (!byteBuf.isReadable()) {
-                byteBuf.resetReaderIndex();
+            if (!in.isReadable()) {
+                in.resetReaderIndex();
                 return;
             }
 
-            bs[i] = byteBuf.readByte();
+            bs[i] = in.readByte();
             if (bs[i] >= 0) {
                 FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(Unpooled.wrappedBuffer(bs));
 
                 try {
                     int j = friendlyByteBuf.readVarInt();
-                    if (byteBuf.readableBytes() >= j) {
-                        list.add(byteBuf.readBytes(j));
+                    if (in.readableBytes() >= j) {
+                        out.add(in.readBytes(j));
                         return;
                     }
 
-                    byteBuf.resetReaderIndex();
+                    in.resetReaderIndex();
                 } finally {
                     friendlyByteBuf.release();
                 }

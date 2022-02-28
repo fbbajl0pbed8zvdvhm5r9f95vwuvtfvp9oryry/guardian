@@ -27,11 +27,11 @@ public abstract class PacketEvent extends Event {
     @DataAmount
     public final int bytes;
 
-    public PacketEvent(int i, int j, SocketAddress socketAddress, int k) {
-        this.protocolId = i;
-        this.packetId = j;
-        this.remoteAddress = socketAddress.toString();
-        this.bytes = k;
+    public PacketEvent(int protocolId, int packetId, SocketAddress remoteAddress, int bytes) {
+        this.protocolId = protocolId;
+        this.packetId = packetId;
+        this.remoteAddress = remoteAddress.toString();
+        this.bytes = bytes;
     }
 
     public static final class Fields {

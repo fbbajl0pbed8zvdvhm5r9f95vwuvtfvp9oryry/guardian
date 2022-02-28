@@ -16,8 +16,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 public class SetPotionFunction extends LootItemConditionalFunction {
     final Potion potion;
 
-    SetPotionFunction(LootItemCondition[] lootItemConditions, Potion potion) {
-        super(lootItemConditions);
+    SetPotionFunction(LootItemCondition[] conditions, Potion potion) {
+        super(conditions);
         this.potion = potion;
     }
 
@@ -26,6 +26,9 @@ public class SetPotionFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_POTION;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         PotionUtils.setPotion(stack, this.potion);

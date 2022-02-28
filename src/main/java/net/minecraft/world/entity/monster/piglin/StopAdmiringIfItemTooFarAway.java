@@ -11,11 +11,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 public class StopAdmiringIfItemTooFarAway<E extends Piglin> extends Behavior<E> {
     private final int maxDistanceToItem;
 
-    public StopAdmiringIfItemTooFarAway(int i) {
+    public StopAdmiringIfItemTooFarAway(int maxDistanceToItem) {
         super(
             ImmutableMap.of(MemoryModuleType.ADMIRING_ITEM, MemoryStatus.VALUE_PRESENT, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryStatus.REGISTERED)
         );
-        this.maxDistanceToItem = i;
+        this.maxDistanceToItem = maxDistanceToItem;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, E owner) {

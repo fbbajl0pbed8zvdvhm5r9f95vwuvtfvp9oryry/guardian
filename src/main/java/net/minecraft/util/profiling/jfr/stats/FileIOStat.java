@@ -8,15 +8,15 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 
 public record FileIOStat(Duration duration, @Nullable String path, long bytes) {
-    public static FileIOStat.Summary summary(Duration duration, List<FileIOStat> list) {
-        long l = list.stream().mapToLong(fileIOStat -> fileIOStat.bytes).sum();
+    public static FileIOStat.Summary summary(Duration duration, List<FileIOStat> stats) {
+        long l = stats.stream().mapToLong(fileIOStat -> fileIOStat.bytes).sum();
         return new FileIOStat.Summary(
             l,
             (double)l / duration.getSeconds(),
-            list.size(),
-            (double)list.size() / duration.getSeconds(),
-            list.stream().map(FileIOStat::duration).reduce(Duration.ZERO, Duration::plus),
-            list.stream()
+            stats.size(),
+            (double)stats.size() / duration.getSeconds(),
+            stats.stream().map(FileIOStat::duration).reduce(Duration.ZERO, Duration::plus),
+            stats.stream()
                 .filter(fileIOStat -> fileIOStat.path != null)
                 .collect(Collectors.groupingBy(fileIOStat -> fileIOStat.path, Collectors.summingLong(fileIOStat -> fileIOStat.bytes)))
                 .entrySet()

@@ -99,14 +99,14 @@ public class ParrotModel extends HierarchicalModel<Parrot> {
         float limbSwingAmount,
         float netHeadYaw,
         float headPitch,
-        int i
+        int tickCount
     ) {
         this.prepare(ParrotModel.State.ON_SHOULDER);
-        this.setupAnim(ParrotModel.State.ON_SHOULDER, i, limbSwing, limbSwingAmount, 0.0F, netHeadYaw, headPitch);
+        this.setupAnim(ParrotModel.State.ON_SHOULDER, tickCount, limbSwing, limbSwingAmount, 0.0F, netHeadYaw, headPitch);
         this.root.render(poseStack, buffer, packedLight, packedOverlay);
     }
 
-    private void setupAnim(ParrotModel.State state, int i, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    private void setupAnim(ParrotModel.State state, int tickCount, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.head.xRot = headPitch * (float) (Math.PI / 180.0);
         this.head.yRot = netHeadYaw * (float) (Math.PI / 180.0);
         this.head.zRot = 0.0F;
@@ -119,13 +119,13 @@ public class ParrotModel extends HierarchicalModel<Parrot> {
             case SITTING:
                 break;
             case PARTY:
-                float f = Mth.cos(i);
-                float g = Mth.sin(i);
+                float f = Mth.cos(tickCount);
+                float g = Mth.sin(tickCount);
                 this.head.x = f;
                 this.head.y = 15.69F + g;
                 this.head.xRot = 0.0F;
                 this.head.yRot = 0.0F;
-                this.head.zRot = Mth.sin(i) * 0.4F;
+                this.head.zRot = Mth.sin(tickCount) * 0.4F;
                 this.body.x = f;
                 this.body.y = 16.5F + g;
                 this.leftWing.zRot = -0.0873F - ageInTicks;

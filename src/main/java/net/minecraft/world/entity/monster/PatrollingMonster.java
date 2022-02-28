@@ -101,11 +101,9 @@ public abstract class PatrollingMonster extends Monster {
     }
 
     public static boolean checkPatrollingMonsterSpawnRules(
-        EntityType<? extends PatrollingMonster> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+        EntityType<? extends PatrollingMonster> patrollingMonster, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
     ) {
-        return levelAccessor.getBrightness(LightLayer.BLOCK, blockPos) > 8
-            ? false
-            : checkAnyLightMonsterSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, random);
+        return level.getBrightness(LightLayer.BLOCK, pos) > 8 ? false : checkAnyLightMonsterSpawnRules(patrollingMonster, level, spawnType, pos, random);
     }
 
     @Override
@@ -113,8 +111,8 @@ public abstract class PatrollingMonster extends Monster {
         return !this.patrolling || distanceToClosestPlayer > 16384.0;
     }
 
-    public void setPatrolTarget(BlockPos blockPos) {
-        this.patrolTarget = blockPos;
+    public void setPatrolTarget(BlockPos patrolTarget) {
+        this.patrolTarget = patrolTarget;
         this.patrolling = true;
     }
 
@@ -126,8 +124,8 @@ public abstract class PatrollingMonster extends Monster {
         return this.patrolTarget != null;
     }
 
-    public void setPatrolLeader(boolean isLeader) {
-        this.patrolLeader = isLeader;
+    public void setPatrolLeader(boolean patrolLeader) {
+        this.patrolLeader = patrolLeader;
         this.patrolling = true;
     }
 
@@ -148,8 +146,8 @@ public abstract class PatrollingMonster extends Monster {
         return this.patrolling;
     }
 
-    protected void setPatrolling(boolean bl) {
-        this.patrolling = bl;
+    protected void setPatrolling(boolean patrolling) {
+        this.patrolling = patrolling;
     }
 
     public static class LongDistancePatrolGoal<T extends PatrollingMonster> extends Goal {
@@ -159,10 +157,10 @@ public abstract class PatrollingMonster extends Monster {
         private final double leaderSpeedModifier;
         private long cooldownUntil;
 
-        public LongDistancePatrolGoal(T patrollingMonster, double d, double e) {
-            this.mob = patrollingMonster;
-            this.speedModifier = d;
-            this.leaderSpeedModifier = e;
+        public LongDistancePatrolGoal(T mob, double speedModifier, double leaderSpeedModifier) {
+            this.mob = mob;
+            this.speedModifier = speedModifier;
+            this.leaderSpeedModifier = leaderSpeedModifier;
             this.cooldownUntil = -1L;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
@@ -201,7 +199,7 @@ public abstract class PatrollingMonster extends Monster {
                 List<PatrollingMonster> list = this.findPatrolCompanions();
                 if (this.mob.isPatrolling() && list.isEmpty()) {
                     this.mob.setPatrolling(false);
-                } else if (bl && this.mob.getPatrolTarget().closerThan(this.mob.position(), 10.0)) {
+                } else if (bl && this.mob.getPatrolTarget().closerToCenterThan(this.mob.position(), 10.0)) {
                     this.mob.findPatrolTarget();
                 } else {
                     Vec3 vec3 = Vec3.atBottomCenterOf(this.mob.getPatrolTarget());

@@ -8,8 +8,8 @@ import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 
 public class CauldronRenameFix extends DataFix {
-    public CauldronRenameFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public CauldronRenameFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     private static Dynamic<?> fix(Dynamic<?> dynamic) {

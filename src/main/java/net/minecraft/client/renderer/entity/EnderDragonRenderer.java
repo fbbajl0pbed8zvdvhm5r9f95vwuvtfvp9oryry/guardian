@@ -315,25 +315,25 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         private EnderDragon entity;
         private float a;
 
-        public DragonModel(ModelPart modelPart) {
-            this.head = modelPart.getChild("head");
+        public DragonModel(ModelPart root) {
+            this.head = root.getChild("head");
             this.jaw = this.head.getChild("jaw");
-            this.neck = modelPart.getChild("neck");
-            this.body = modelPart.getChild("body");
-            this.leftWing = modelPart.getChild("left_wing");
+            this.neck = root.getChild("neck");
+            this.body = root.getChild("body");
+            this.leftWing = root.getChild("left_wing");
             this.leftWingTip = this.leftWing.getChild("left_wing_tip");
-            this.leftFrontLeg = modelPart.getChild("left_front_leg");
+            this.leftFrontLeg = root.getChild("left_front_leg");
             this.leftFrontLegTip = this.leftFrontLeg.getChild("left_front_leg_tip");
             this.leftFrontFoot = this.leftFrontLegTip.getChild("left_front_foot");
-            this.leftRearLeg = modelPart.getChild("left_hind_leg");
+            this.leftRearLeg = root.getChild("left_hind_leg");
             this.leftRearLegTip = this.leftRearLeg.getChild("left_hind_leg_tip");
             this.leftRearFoot = this.leftRearLegTip.getChild("left_hind_foot");
-            this.rightWing = modelPart.getChild("right_wing");
+            this.rightWing = root.getChild("right_wing");
             this.rightWingTip = this.rightWing.getChild("right_wing_tip");
-            this.rightFrontLeg = modelPart.getChild("right_front_leg");
+            this.rightFrontLeg = root.getChild("right_front_leg");
             this.rightFrontLegTip = this.rightFrontLeg.getChild("right_front_leg_tip");
             this.rightFrontFoot = this.rightFrontLegTip.getChild("right_front_foot");
-            this.rightRearLeg = modelPart.getChild("right_hind_leg");
+            this.rightRearLeg = root.getChild("right_hind_leg");
             this.rightRearLegTip = this.rightRearLeg.getChild("right_hind_leg_tip");
             this.rightRearFoot = this.rightRearLegTip.getChild("right_hind_foot");
         }
@@ -378,9 +378,9 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
                 this.neck.y = i;
                 this.neck.z = j;
                 this.neck.x = h;
-                i = (float)(i + Math.sin(this.neck.xRot) * 10.0);
-                j = (float)(j - Math.cos(this.neck.yRot) * Math.cos(this.neck.xRot) * 10.0);
-                h = (float)(h - Math.sin(this.neck.yRot) * Math.cos(this.neck.xRot) * 10.0);
+                i += Mth.sin(this.neck.xRot) * 10.0F;
+                j -= Mth.cos(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
+                h -= Mth.sin(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
                 this.neck.render(matrixStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
             }
 
@@ -438,7 +438,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
                 alpha
             );
             matrixStack.popPose();
-            float r = -((float)Math.sin(f * (float) (Math.PI * 2))) * 0.0F;
+            float r = -Mth.sin(f * (float) (Math.PI * 2)) * 0.0F;
             n = f * (float) (Math.PI * 2);
             i = 10.0F;
             j = 60.0F;
@@ -447,16 +447,16 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
 
             for (int s = 0; s < 12; s++) {
                 fs = this.entity.getLatencyPos(12 + s, this.a);
-                r = (float)(r + Math.sin(s * 0.45F + n) * 0.05F);
+                r += Mth.sin(s * 0.45F + n) * 0.05F;
                 this.neck.yRot = (Mth.rotWrap(fs[0] - ds[0]) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
                 this.neck.xRot = r + (float)(fs[1] - ds[1]) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
                 this.neck.zRot = Mth.rotWrap(fs[0] - m) * (float) (Math.PI / 180.0) * 1.5F;
                 this.neck.y = i;
                 this.neck.z = j;
                 this.neck.x = h;
-                i = (float)(i + Math.sin(this.neck.xRot) * 10.0);
-                j = (float)(j - Math.cos(this.neck.yRot) * Math.cos(this.neck.xRot) * 10.0);
-                h = (float)(h - Math.sin(this.neck.yRot) * Math.cos(this.neck.xRot) * 10.0);
+                i += Mth.sin(this.neck.xRot) * 10.0F;
+                j -= Mth.cos(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
+                h -= Mth.sin(this.neck.yRot) * Mth.cos(this.neck.xRot) * 10.0F;
                 this.neck.render(matrixStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
             }
 
@@ -465,28 +465,28 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
 
         private void renderSide(
             PoseStack poseStack,
-            VertexConsumer vertexConsumer,
-            int i,
-            int j,
+            VertexConsumer buffer,
+            int packedLight,
+            int packedOverlay,
             float f,
-            ModelPart modelPart,
-            ModelPart modelPart2,
-            ModelPart modelPart3,
-            ModelPart modelPart4,
-            ModelPart modelPart5,
-            ModelPart modelPart6,
-            ModelPart modelPart7,
-            float g
+            ModelPart wing,
+            ModelPart frontLeg,
+            ModelPart frontLegTip,
+            ModelPart frontFoot,
+            ModelPart rearLeg,
+            ModelPart rearLegTip,
+            ModelPart rearFoot,
+            float alpha
         ) {
-            modelPart5.xRot = 1.0F + f * 0.1F;
-            modelPart6.xRot = 0.5F + f * 0.1F;
-            modelPart7.xRot = 0.75F + f * 0.1F;
-            modelPart2.xRot = 1.3F + f * 0.1F;
-            modelPart3.xRot = -0.5F - f * 0.1F;
-            modelPart4.xRot = 0.75F + f * 0.1F;
-            modelPart.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, g);
-            modelPart2.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, g);
-            modelPart5.render(poseStack, vertexConsumer, i, j, 1.0F, 1.0F, 1.0F, g);
+            rearLeg.xRot = 1.0F + f * 0.1F;
+            rearLegTip.xRot = 0.5F + f * 0.1F;
+            rearFoot.xRot = 0.75F + f * 0.1F;
+            frontLeg.xRot = 1.3F + f * 0.1F;
+            frontLegTip.xRot = -0.5F - f * 0.1F;
+            frontFoot.xRot = 0.75F + f * 0.1F;
+            wing.render(poseStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
+            frontLeg.render(poseStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
+            rearLeg.render(poseStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
         }
     }
 }

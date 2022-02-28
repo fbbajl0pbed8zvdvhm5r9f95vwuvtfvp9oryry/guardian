@@ -36,7 +36,7 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
         }
 
         @Override
-        protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int i, int j) {
+        protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int count, int openCount) {
         }
 
         @Override
@@ -50,8 +50,8 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
         }
     };
 
-    public BarrelBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.BARREL, worldPosition, blockState);
+    public BarrelBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.BARREL, pos, blockState);
     }
 
     @Override

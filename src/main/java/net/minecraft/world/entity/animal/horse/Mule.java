@@ -50,8 +50,8 @@ public class Mule extends AbstractChestedHorse {
     }
 
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.MULE.create(serverLevel);
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.MULE.create(level);
     }
 }
 

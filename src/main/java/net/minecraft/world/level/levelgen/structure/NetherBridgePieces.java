@@ -18,8 +18,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
@@ -96,8 +96,8 @@ public class NetherBridgePieces {
             this.setOrientation(orientation);
         }
 
-        protected BridgeCrossing(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
+        protected BridgeCrossing(StructurePieceType type, CompoundTag tag) {
+            super(type, tag);
         }
 
         public BridgeCrossing(CompoundTag tag) {
@@ -1085,12 +1085,12 @@ public class NetherBridgePieces {
     }
 
     abstract static class NetherBridgePiece extends StructurePiece {
-        protected NetherBridgePiece(StructurePieceType structurePieceType, int i, BoundingBox boundingBox) {
-            super(structurePieceType, i, boundingBox);
+        protected NetherBridgePiece(StructurePieceType type, int genDepth, BoundingBox box) {
+            super(type, genDepth, box);
         }
 
-        public NetherBridgePiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
+        public NetherBridgePiece(StructurePieceType type, CompoundTag tag) {
+            super(type, tag);
         }
 
         @Override
@@ -1557,8 +1557,8 @@ public class NetherBridgePieces {
             }
         }
 
-        public StartPiece(CompoundTag compoundTag) {
-            super(StructurePieceType.NETHER_FORTRESS_START, compoundTag);
+        public StartPiece(CompoundTag tag) {
+            super(StructurePieceType.NETHER_FORTRESS_START, tag);
         }
     }
 }

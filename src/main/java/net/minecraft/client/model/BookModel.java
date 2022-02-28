@@ -69,18 +69,18 @@ public class BookModel extends Model {
         this.root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
-    public void setupAnim(float f, float rightPageFlipAmount, float leftPageFlipAmount, float bookOpenAmount) {
-        float g = (Mth.sin(f * 0.02F) * 0.1F + 1.25F) * bookOpenAmount;
-        this.leftLid.yRot = (float) Math.PI + g;
-        this.rightLid.yRot = -g;
-        this.leftPages.yRot = g;
-        this.rightPages.yRot = -g;
-        this.flipPage1.yRot = g - g * 2.0F * rightPageFlipAmount;
-        this.flipPage2.yRot = g - g * 2.0F * leftPageFlipAmount;
-        this.leftPages.x = Mth.sin(g);
-        this.rightPages.x = Mth.sin(g);
-        this.flipPage1.x = Mth.sin(g);
-        this.flipPage2.x = Mth.sin(g);
+    public void setupAnim(float time, float rightPageFlipAmount, float leftPageFlipAmount, float bookOpenAmount) {
+        float f = (Mth.sin(time * 0.02F) * 0.1F + 1.25F) * bookOpenAmount;
+        this.leftLid.yRot = (float) Math.PI + f;
+        this.rightLid.yRot = -f;
+        this.leftPages.yRot = f;
+        this.rightPages.yRot = -f;
+        this.flipPage1.yRot = f - f * 2.0F * rightPageFlipAmount;
+        this.flipPage2.yRot = f - f * 2.0F * leftPageFlipAmount;
+        this.leftPages.x = Mth.sin(f);
+        this.rightPages.x = Mth.sin(f);
+        this.flipPage1.x = Mth.sin(f);
+        this.flipPage2.x = Mth.sin(f);
     }
 }
 

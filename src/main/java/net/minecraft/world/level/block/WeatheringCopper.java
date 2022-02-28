@@ -40,21 +40,21 @@ public interface WeatheringCopper extends ChangeOverTimeBlock<WeatheringCopper.W
         return block2;
     }
 
-    static Optional<BlockState> getPrevious(BlockState blockState) {
-        return getPrevious(blockState.getBlock()).map(block -> block.withPropertiesOf(blockState));
+    static Optional<BlockState> getPrevious(BlockState state) {
+        return getPrevious(state.getBlock()).map(previous -> previous.withPropertiesOf(state));
     }
 
     static Optional<Block> getNext(Block block) {
         return Optional.ofNullable(NEXT_BY_BLOCK.get().get(block));
     }
 
-    static BlockState getFirst(BlockState blockState) {
-        return getFirst(blockState.getBlock()).withPropertiesOf(blockState);
+    static BlockState getFirst(BlockState state) {
+        return getFirst(state.getBlock()).withPropertiesOf(state);
     }
 
     @Override
-    default Optional<BlockState> getNext(BlockState blockState) {
-        return getNext(blockState.getBlock()).map(block -> block.withPropertiesOf(blockState));
+    default Optional<BlockState> getNext(BlockState state) {
+        return getNext(state.getBlock()).map(next -> next.withPropertiesOf(state));
     }
 
     @Override

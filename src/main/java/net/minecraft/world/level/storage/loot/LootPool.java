@@ -49,14 +49,14 @@ public class LootPool {
         this.bonusRolls = bonusRolls;
     }
 
-    private void addRandomItem(Consumer<ItemStack> consumer, LootContext lootContext) {
-        Random random = lootContext.getRandom();
+    private void addRandomItem(Consumer<ItemStack> consumer, LootContext context) {
+        Random random = context.getRandom();
         List<LootPoolEntry> list = Lists.newArrayList();
         MutableInt mutableInt = new MutableInt();
 
         for (LootPoolEntryContainer lootPoolEntryContainer : this.entries) {
-            lootPoolEntryContainer.expand(lootContext, lootPoolEntryx -> {
-                int i = lootPoolEntryx.getWeight(lootContext.getLuck());
+            lootPoolEntryContainer.expand(context, lootPoolEntryx -> {
+                int i = lootPoolEntryx.getWeight(context.getLuck());
                 if (i > 0) {
                     list.add(lootPoolEntryx);
                     mutableInt.add(i);
@@ -67,14 +67,14 @@ public class LootPool {
         int i = list.size();
         if (mutableInt.intValue() != 0 && i != 0) {
             if (i == 1) {
-                list.get(0).createItemStack(consumer, lootContext);
+                list.get(0).createItemStack(consumer, context);
             } else {
                 int j = random.nextInt(mutableInt.intValue());
 
                 for (LootPoolEntry lootPoolEntry : list) {
-                    j -= lootPoolEntry.getWeight(lootContext.getLuck());
+                    j -= lootPoolEntry.getWeight(context.getLuck());
                     if (j < 0) {
-                        lootPoolEntry.createItemStack(consumer, lootContext);
+                        lootPoolEntry.createItemStack(consumer, context);
                         return;
                     }
                 }

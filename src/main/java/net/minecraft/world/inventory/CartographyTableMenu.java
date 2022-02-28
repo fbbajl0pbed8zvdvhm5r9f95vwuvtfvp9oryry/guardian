@@ -43,13 +43,13 @@ public class CartographyTableMenu extends AbstractContainerMenu {
         }
     };
 
-    public CartographyTableMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public CartographyTableMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, ContainerLevelAccess.NULL);
     }
 
-    public CartographyTableMenu(int i, Inventory inventory, final ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.CARTOGRAPHY_TABLE, i);
-        this.access = containerLevelAccess;
+    public CartographyTableMenu(int containerId, Inventory playerInventory, final ContainerLevelAccess access) {
+        super(MenuType.CARTOGRAPHY_TABLE, containerId);
+        this.access = access;
         this.addSlot(new Slot(this.container, 0, 15, 15) {
             /**
              * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
@@ -82,7 +82,7 @@ public class CartographyTableMenu extends AbstractContainerMenu {
                 CartographyTableMenu.this.slots.get(0).remove(1);
                 CartographyTableMenu.this.slots.get(1).remove(1);
                 stack.getItem().onCraftedBy(stack, player.level, player);
-                containerLevelAccess.execute((level, blockPos) -> {
+                access.execute((level, blockPos) -> {
                     long l = level.getGameTime();
                     if (CartographyTableMenu.this.lastSoundTime != l) {
                         level.playSound(null, blockPos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -93,14 +93,14 @@ public class CartographyTableMenu extends AbstractContainerMenu {
             }
         });
 
-        for (int j = 0; j < 3; j++) {
-            for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int l = 0; l < 9; l++) {
-            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
         }
     }
 
@@ -129,34 +129,34 @@ public class CartographyTableMenu extends AbstractContainerMenu {
         }
     }
 
-    private void setupResultSlot(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3) {
+    private void setupResultSlot(ItemStack map, ItemStack firstSlotStack, ItemStack resultOutput) {
         this.access.execute((level, blockPos) -> {
-            MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, level);
+            MapItemSavedData mapItemSavedData = MapItem.getSavedData(map, level);
             if (mapItemSavedData != null) {
                 ItemStack itemStack4;
-                if (itemStack2.is(Items.PAPER) && !mapItemSavedData.locked && mapItemSavedData.scale < 4) {
-                    itemStack4 = itemStack.copy();
+                if (firstSlotStack.is(Items.PAPER) && !mapItemSavedData.locked && mapItemSavedData.scale < 4) {
+                    itemStack4 = map.copy();
                     itemStack4.setCount(1);
                     itemStack4.getOrCreateTag().putInt("map_scale_direction", 1);
                     this.broadcastChanges();
-                } else if (itemStack2.is(Items.GLASS_PANE) && !mapItemSavedData.locked) {
-                    itemStack4 = itemStack.copy();
+                } else if (firstSlotStack.is(Items.GLASS_PANE) && !mapItemSavedData.locked) {
+                    itemStack4 = map.copy();
                     itemStack4.setCount(1);
                     itemStack4.getOrCreateTag().putBoolean("map_to_lock", true);
                     this.broadcastChanges();
                 } else {
-                    if (!itemStack2.is(Items.MAP)) {
+                    if (!firstSlotStack.is(Items.MAP)) {
                         this.resultContainer.removeItemNoUpdate(2);
                         this.broadcastChanges();
                         return;
                     }
 
-                    itemStack4 = itemStack.copy();
+                    itemStack4 = map.copy();
                     itemStack4.setCount(2);
                     this.broadcastChanges();
                 }
 
-                if (!ItemStack.matches(itemStack4, itemStack3)) {
+                if (!ItemStack.matches(itemStack4, resultOutput)) {
                     this.resultContainer.setItem(2, itemStack4);
                     this.broadcastChanges();
                 }

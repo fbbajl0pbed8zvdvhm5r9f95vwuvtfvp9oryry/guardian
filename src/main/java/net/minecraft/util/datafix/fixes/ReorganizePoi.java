@@ -14,8 +14,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 public class ReorganizePoi extends DataFix {
-    public ReorganizePoi(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ReorganizePoi(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

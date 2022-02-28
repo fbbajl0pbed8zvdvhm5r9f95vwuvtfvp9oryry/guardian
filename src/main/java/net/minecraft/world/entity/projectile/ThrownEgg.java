@@ -17,16 +17,16 @@ public class ThrownEgg extends ThrowableItemProjectile {
         super(entityType, level);
     }
 
-    public ThrownEgg(Level level, LivingEntity livingEntity) {
-        super(EntityType.EGG, livingEntity, level);
+    public ThrownEgg(Level level, LivingEntity shooter) {
+        super(EntityType.EGG, shooter, level);
     }
 
-    public ThrownEgg(Level level, double d, double e, double f) {
-        super(EntityType.EGG, d, e, f, level);
+    public ThrownEgg(Level level, double x, double y, double z) {
+        super(EntityType.EGG, x, y, z, level);
     }
 
     /**
-     * Handler for {@link World#setEntityState}
+     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
      */
     @Override
     public void handleEntityEvent(byte id) {

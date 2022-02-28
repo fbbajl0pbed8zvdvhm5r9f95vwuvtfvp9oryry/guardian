@@ -17,8 +17,8 @@ public class SpiderRenderer<T extends Spider> extends MobRenderer<T, SpiderModel
         this(context, ModelLayers.SPIDER);
     }
 
-    public SpiderRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation) {
-        super(context, new SpiderModel<>(context.bakeLayer(modelLayerLocation)), 0.8F);
+    public SpiderRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer) {
+        super(context, new SpiderModel<>(context.bakeLayer(layer)), 0.8F);
         this.addLayer(new SpiderEyesLayer<>(this));
     }
 

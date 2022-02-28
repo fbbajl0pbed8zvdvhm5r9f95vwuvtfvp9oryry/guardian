@@ -19,8 +19,8 @@ public class DragonLandingApproachPhase extends AbstractDragonPhaseInstance {
     @Nullable
     private Vec3 targetLocation;
 
-    public DragonLandingApproachPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public DragonLandingApproachPhase(EnderDragon dragon) {
+        super(dragon);
     }
 
     @Override

@@ -78,8 +78,8 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    public void setFromBucket(boolean bl) {
-        this.entityData.set(FROM_BUCKET, bl);
+    public void setFromBucket(boolean fromBucket) {
+        this.entityData.set(FROM_BUCKET, fromBucket);
     }
 
     @Override
@@ -125,7 +125,7 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -147,13 +147,13 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    public void saveToBucketTag(ItemStack itemStack) {
-        Bucketable.saveDefaultDataToBucketTag(this, itemStack);
+    public void saveToBucketTag(ItemStack bucketStack) {
+        Bucketable.saveDefaultDataToBucketTag(this, bucketStack);
     }
 
     @Override
-    public void loadFromBucketTag(CompoundTag compoundTag) {
-        Bucketable.loadDefaultDataFromBucketTag(this, compoundTag);
+    public void loadFromBucketTag(CompoundTag tag) {
+        Bucketable.loadDefaultDataFromBucketTag(this, tag);
     }
 
     @Override
@@ -179,9 +179,9 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     static class FishMoveControl extends MoveControl {
         private final AbstractFish fish;
 
-        FishMoveControl(AbstractFish abstractFish) {
-            super(abstractFish);
-            this.fish = abstractFish;
+        FishMoveControl(AbstractFish fish) {
+            super(fish);
+            this.fish = fish;
         }
 
         @Override
@@ -215,9 +215,9 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     static class FishSwimGoal extends RandomSwimmingGoal {
         private final AbstractFish fish;
 
-        public FishSwimGoal(AbstractFish abstractFish) {
-            super(abstractFish, 1.0, 40);
-            this.fish = abstractFish;
+        public FishSwimGoal(AbstractFish fish) {
+            super(fish, 1.0, 40);
+            this.fish = fish;
         }
 
         /**

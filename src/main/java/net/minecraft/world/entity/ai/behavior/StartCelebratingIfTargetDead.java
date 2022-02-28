@@ -13,7 +13,7 @@ public class StartCelebratingIfTargetDead extends Behavior<LivingEntity> {
     private final int celebrateDuration;
     private final BiPredicate<LivingEntity, LivingEntity> dancePredicate;
 
-    public StartCelebratingIfTargetDead(int i, BiPredicate<LivingEntity, LivingEntity> biPredicate) {
+    public StartCelebratingIfTargetDead(int celebrateDuration, BiPredicate<LivingEntity, LivingEntity> dancePredicate) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.ATTACK_TARGET,
@@ -26,8 +26,8 @@ public class StartCelebratingIfTargetDead extends Behavior<LivingEntity> {
                 MemoryStatus.REGISTERED
             )
         );
-        this.celebrateDuration = i;
-        this.dancePredicate = biPredicate;
+        this.celebrateDuration = celebrateDuration;
+        this.dancePredicate = dancePredicate;
     }
 
     @Override

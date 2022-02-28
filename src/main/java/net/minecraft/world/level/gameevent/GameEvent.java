@@ -1,6 +1,8 @@
 package net.minecraft.world.level.gameevent;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.tags.TagKey;
 
 /**
  * Describes an in game event or action that can be detected by listeners such as the Sculk Sensor block.
@@ -195,6 +197,7 @@ public class GameEvent {
      * The radius around an event source to broadcast this event. Any listeners within this radius will be notified when the event happens.
      */
     private final int notificationRadius;
+    private final Holder.Reference<GameEvent> builtInRegistryHolder = Registry.GAME_EVENT.createIntrusiveHolder(this);
 
     public GameEvent(String name, int notificationRadius) {
         this.name = name;
@@ -242,6 +245,15 @@ public class GameEvent {
     @Override
     public String toString() {
         return "Game Event{ " + this.name + " , " + this.notificationRadius + "}";
+    }
+
+    @Deprecated
+    public Holder.Reference<GameEvent> builtInRegistryHolder() {
+        return this.builtInRegistryHolder;
+    }
+
+    public boolean is(TagKey<GameEvent> eventTag) {
+        return this.builtInRegistryHolder.is(eventTag);
     }
 }
 

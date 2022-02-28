@@ -1,5 +1,6 @@
 package net.minecraft.client.resources;
 
+import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,9 +14,11 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class DirectAssetIndex extends AssetIndex {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final File assetsDirectory;
 
     public DirectAssetIndex(File assetsDirectory) {
@@ -37,7 +40,7 @@ public class DirectAssetIndex extends AssetIndex {
         Path path2 = this.assetsDirectory.toPath().resolve(namespace);
 
         try (Stream<Path> stream = Files.walk(path2.resolve(path), maxDepth)) {
-            return stream.filter(pathx -> Files.isRegularFile(pathx))
+            return stream.filter(file -> Files.isRegularFile(file))
                 .filter(pathx -> !pathx.endsWith(".mcmeta"))
                 .filter(pathx -> filter.test(pathx.getFileName().toString()))
                 .map(path2x -> new ResourceLocation(namespace, path2.relativize(path2x).toString().replaceAll("\\\\", "/")))

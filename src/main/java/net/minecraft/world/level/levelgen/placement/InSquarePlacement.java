@@ -14,10 +14,10 @@ public class InSquarePlacement extends PlacementModifier {
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, Random random, BlockPos blockPos) {
-        int i = random.nextInt(16) + blockPos.getX();
-        int j = random.nextInt(16) + blockPos.getZ();
-        return Stream.of(new BlockPos(i, blockPos.getY(), j));
+    public Stream<BlockPos> getPositions(PlacementContext context, Random random, BlockPos pos) {
+        int i = random.nextInt(16) + pos.getX();
+        int j = random.nextInt(16) + pos.getZ();
+        return Stream.of(new BlockPos(i, pos.getY(), j));
     }
 
     @Override

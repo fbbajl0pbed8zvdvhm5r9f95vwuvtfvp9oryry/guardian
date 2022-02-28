@@ -22,8 +22,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 
 @Environment(EnvType.CLIENT)
 public abstract class EffectRenderingInventoryScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
-    public EffectRenderingInventoryScreen(T abstractContainerMenu, Inventory inventory, Component component) {
-        super(abstractContainerMenu, inventory, component);
+    public EffectRenderingInventoryScreen(T menu, Inventory playerInventory, Component title) {
+        super(menu, playerInventory, title);
     }
 
     @Override
@@ -38,71 +38,71 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
         return j >= 32;
     }
 
-    private void renderEffects(PoseStack poseStack, int i, int j) {
-        int k = this.leftPos + this.imageWidth + 2;
-        int l = this.width - k;
+    private void renderEffects(PoseStack poseStack, int mouseX, int mouseY) {
+        int i = this.leftPos + this.imageWidth + 2;
+        int j = this.width - i;
         Collection<MobEffectInstance> collection = this.minecraft.player.getActiveEffects();
-        if (!collection.isEmpty() && l >= 32) {
+        if (!collection.isEmpty() && j >= 32) {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            boolean bl = l >= 120;
-            int m = 33;
+            boolean bl = j >= 120;
+            int k = 33;
             if (collection.size() > 5) {
-                m = 132 / (collection.size() - 1);
+                k = 132 / (collection.size() - 1);
             }
 
             Iterable<MobEffectInstance> iterable = Ordering.natural().sortedCopy(collection);
-            this.renderBackgrounds(poseStack, k, m, iterable, bl);
-            this.renderIcons(poseStack, k, m, iterable, bl);
+            this.renderBackgrounds(poseStack, i, k, iterable, bl);
+            this.renderIcons(poseStack, i, k, iterable, bl);
             if (bl) {
-                this.renderLabels(poseStack, k, m, iterable);
-            } else if (i >= k && i <= k + 33) {
-                int n = this.topPos;
+                this.renderLabels(poseStack, i, k, iterable);
+            } else if (mouseX >= i && mouseX <= i + 33) {
+                int l = this.topPos;
                 MobEffectInstance mobEffectInstance = null;
 
                 for (MobEffectInstance mobEffectInstance2 : iterable) {
-                    if (j >= n && j <= n + m) {
+                    if (mouseY >= l && mouseY <= l + k) {
                         mobEffectInstance = mobEffectInstance2;
                     }
 
-                    n += m;
+                    l += k;
                 }
 
                 if (mobEffectInstance != null) {
                     List<Component> list = List.of(
                         this.getEffectName(mobEffectInstance), new TextComponent(MobEffectUtil.formatDuration(mobEffectInstance, 1.0F))
                     );
-                    this.renderTooltip(poseStack, list, Optional.empty(), i, j);
+                    this.renderTooltip(poseStack, list, Optional.empty(), mouseX, mouseY);
                 }
             }
         }
     }
 
-    private void renderBackgrounds(PoseStack poseStack, int i, int j, Iterable<MobEffectInstance> iterable, boolean bl) {
+    private void renderBackgrounds(PoseStack poseStack, int renderX, int yOffset, Iterable<MobEffectInstance> effects, boolean bl) {
         RenderSystem.setShaderTexture(0, INVENTORY_LOCATION);
-        int k = this.topPos;
+        int i = this.topPos;
 
-        for (MobEffectInstance mobEffectInstance : iterable) {
+        for (MobEffectInstance mobEffectInstance : effects) {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             if (bl) {
-                this.blit(poseStack, i, k, 0, 166, 120, 32);
+                this.blit(poseStack, renderX, i, 0, 166, 120, 32);
             } else {
-                this.blit(poseStack, i, k, 0, 198, 32, 32);
+                this.blit(poseStack, renderX, i, 0, 198, 32, 32);
             }
 
-            k += j;
+            i += yOffset;
         }
     }
 
-    private void renderIcons(PoseStack poseStack, int i, int j, Iterable<MobEffectInstance> iterable, boolean bl) {
+    private void renderIcons(PoseStack poseStack, int renderX, int yOffset, Iterable<MobEffectInstance> effects, boolean bl) {
         MobEffectTextureManager mobEffectTextureManager = this.minecraft.getMobEffectTextures();
-        int k = this.topPos;
+        int i = this.topPos;
 
-        for (MobEffectInstance mobEffectInstance : iterable) {
+        for (MobEffectInstance mobEffectInstance : effects) {
             MobEffect mobEffect = mobEffectInstance.getEffect();
             TextureAtlasSprite textureAtlasSprite = mobEffectTextureManager.get(mobEffect);
             RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
-            blit(poseStack, i + (bl ? 6 : 7), k + 7, this.getBlitOffset(), 18, 18, textureAtlasSprite);
-            k += j;
+            blit(poseStack, renderX + (bl ? 6 : 7), i + 7, this.getBlitOffset(), 18, 18, textureAtlasSprite);
+            i += yOffset;
         }
     }
 
@@ -118,10 +118,10 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
         }
     }
 
-    private Component getEffectName(MobEffectInstance mobEffectInstance) {
-        MutableComponent mutableComponent = mobEffectInstance.getEffect().getDisplayName().copy();
-        if (mobEffectInstance.getAmplifier() >= 1 && mobEffectInstance.getAmplifier() <= 9) {
-            mutableComponent.append(" ").append(new TranslatableComponent("enchantment.level." + (mobEffectInstance.getAmplifier() + 1)));
+    private Component getEffectName(MobEffectInstance effect) {
+        MutableComponent mutableComponent = effect.getEffect().getDisplayName().copy();
+        if (effect.getAmplifier() >= 1 && effect.getAmplifier() <= 9) {
+            mutableComponent.append(" ").append(new TranslatableComponent("enchantment.level." + (effect.getAmplifier() + 1)));
         }
 
         return mutableComponent;

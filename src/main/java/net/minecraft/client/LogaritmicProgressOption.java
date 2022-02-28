@@ -10,15 +10,15 @@ import net.minecraft.network.chat.Component;
 @Environment(EnvType.CLIENT)
 public class LogaritmicProgressOption extends ProgressOption {
     public LogaritmicProgressOption(
-        String string,
-        double d,
-        double e,
-        float f,
-        Function<Options, Double> function,
-        BiConsumer<Options, Double> biConsumer,
-        BiFunction<Options, ProgressOption, Component> biFunction
+        String captionKey,
+        double minValue,
+        double maxValue,
+        float steps,
+        Function<Options, Double> getter,
+        BiConsumer<Options, Double> setter,
+        BiFunction<Options, ProgressOption, Component> toString
     ) {
-        super(string, d, e, f, function, biConsumer, biFunction);
+        super(captionKey, minValue, maxValue, steps, getter, setter, toString);
     }
 
     @Override

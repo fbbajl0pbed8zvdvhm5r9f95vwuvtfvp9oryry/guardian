@@ -2,6 +2,7 @@ package net.minecraft.world.level.storage;
 
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.logging.LogUtils;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -17,63 +18,62 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class DimensionDataStorage {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Map<String, SavedData> cache = Maps.newHashMap();
     private final DataFixer fixerUpper;
     private final File dataFolder;
 
-    public DimensionDataStorage(File file, DataFixer dataFixer) {
-        this.fixerUpper = dataFixer;
-        this.dataFolder = file;
+    public DimensionDataStorage(File dataFolder, DataFixer fixerUpper) {
+        this.fixerUpper = fixerUpper;
+        this.dataFolder = dataFolder;
     }
 
     private File getDataFile(String name) {
         return new File(this.dataFolder, name + ".dat");
     }
 
-    public <T extends SavedData> T computeIfAbsent(Function<CompoundTag, T> function, Supplier<T> supplier, String string) {
-        T savedData = this.get(function, string);
+    public <T extends SavedData> T computeIfAbsent(Function<CompoundTag, T> loadFunction, Supplier<T> createFunction, String name) {
+        T savedData = this.get(loadFunction, name);
         if (savedData != null) {
             return savedData;
         }
 
-        T savedData2 = (T)supplier.get();
-        this.set(string, savedData2);
+        T savedData2 = (T)createFunction.get();
+        this.set(name, savedData2);
         return savedData2;
     }
 
     @Nullable
-    public <T extends SavedData> T get(Function<CompoundTag, T> function, String string) {
-        SavedData savedData = this.cache.get(string);
-        if (savedData == null && !this.cache.containsKey(string)) {
-            savedData = this.readSavedData(function, string);
-            this.cache.put(string, savedData);
+    public <T extends SavedData> T get(Function<CompoundTag, T> loadFunction, String name) {
+        SavedData savedData = this.cache.get(name);
+        if (savedData == null && !this.cache.containsKey(name)) {
+            savedData = this.readSavedData(loadFunction, name);
+            this.cache.put(name, savedData);
         }
 
         return (T)savedData;
     }
 
     @Nullable
-    private <T extends SavedData> T readSavedData(Function<CompoundTag, T> function, String string) {
+    private <T extends SavedData> T readSavedData(Function<CompoundTag, T> loadFunction, String name) {
         try {
-            File file = this.getDataFile(string);
+            File file = this.getDataFile(name);
             if (file.exists()) {
-                CompoundTag compoundTag = this.readTagFromDisk(string, SharedConstants.getCurrentVersion().getWorldVersion());
-                return function.apply(compoundTag.getCompound("data"));
+                CompoundTag compoundTag = this.readTagFromDisk(name, SharedConstants.getCurrentVersion().getWorldVersion());
+                return loadFunction.apply(compoundTag.getCompound("data"));
             }
         } catch (Exception exception) {
-            LOGGER.error("Error loading saved data: {}", string, exception);
+            LOGGER.error("Error loading saved data: {}", name, exception);
         }
 
         return null;
     }
 
-    public void set(String string, SavedData savedData) {
-        this.cache.put(string, savedData);
+    public void set(String name, SavedData savedData) {
+        this.cache.put(name, savedData);
     }
 
     public CompoundTag readTagFromDisk(String name, int levelVersion) throws IOException {

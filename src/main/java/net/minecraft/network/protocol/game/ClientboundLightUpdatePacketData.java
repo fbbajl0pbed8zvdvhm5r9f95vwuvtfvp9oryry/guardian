@@ -20,8 +20,10 @@ public class ClientboundLightUpdatePacketData {
     private final List<byte[]> blockUpdates;
     private final boolean trustEdges;
 
-    public ClientboundLightUpdatePacketData(ChunkPos chunkPos, LevelLightEngine levelLightEngine, @Nullable BitSet bitSet, @Nullable BitSet bitSet2, boolean bl) {
-        this.trustEdges = bl;
+    public ClientboundLightUpdatePacketData(
+        ChunkPos chunkPos, LevelLightEngine levelLightEngine, @Nullable BitSet bitSet, @Nullable BitSet bitSet2, boolean trustEdges
+    ) {
+        this.trustEdges = trustEdges;
         this.skyYMask = new BitSet();
         this.blockYMask = new BitSet();
         this.emptySkyYMask = new BitSet();
@@ -40,24 +42,24 @@ public class ClientboundLightUpdatePacketData {
         }
     }
 
-    public ClientboundLightUpdatePacketData(FriendlyByteBuf friendlyByteBuf, int i, int j) {
-        this.trustEdges = friendlyByteBuf.readBoolean();
-        this.skyYMask = friendlyByteBuf.readBitSet();
-        this.blockYMask = friendlyByteBuf.readBitSet();
-        this.emptySkyYMask = friendlyByteBuf.readBitSet();
-        this.emptyBlockYMask = friendlyByteBuf.readBitSet();
-        this.skyUpdates = friendlyByteBuf.readList(friendlyByteBufx -> friendlyByteBufx.readByteArray(2048));
-        this.blockUpdates = friendlyByteBuf.readList(friendlyByteBufx -> friendlyByteBufx.readByteArray(2048));
+    public ClientboundLightUpdatePacketData(FriendlyByteBuf buffer, int i, int j) {
+        this.trustEdges = buffer.readBoolean();
+        this.skyYMask = buffer.readBitSet();
+        this.blockYMask = buffer.readBitSet();
+        this.emptySkyYMask = buffer.readBitSet();
+        this.emptyBlockYMask = buffer.readBitSet();
+        this.skyUpdates = buffer.readList(friendlyByteBuf -> friendlyByteBuf.readByteArray(2048));
+        this.blockUpdates = buffer.readList(friendlyByteBuf -> friendlyByteBuf.readByteArray(2048));
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeBoolean(this.trustEdges);
-        friendlyByteBuf.writeBitSet(this.skyYMask);
-        friendlyByteBuf.writeBitSet(this.blockYMask);
-        friendlyByteBuf.writeBitSet(this.emptySkyYMask);
-        friendlyByteBuf.writeBitSet(this.emptyBlockYMask);
-        friendlyByteBuf.writeCollection(this.skyUpdates, FriendlyByteBuf::writeByteArray);
-        friendlyByteBuf.writeCollection(this.blockUpdates, FriendlyByteBuf::writeByteArray);
+    public void write(FriendlyByteBuf buffer) {
+        buffer.writeBoolean(this.trustEdges);
+        buffer.writeBitSet(this.skyYMask);
+        buffer.writeBitSet(this.blockYMask);
+        buffer.writeBitSet(this.emptySkyYMask);
+        buffer.writeBitSet(this.emptyBlockYMask);
+        buffer.writeCollection(this.skyUpdates, FriendlyByteBuf::writeByteArray);
+        buffer.writeCollection(this.blockUpdates, FriendlyByteBuf::writeByteArray);
     }
 
     private void prepareSectionData(

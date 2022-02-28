@@ -121,8 +121,8 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
     static class DummyBuilder extends LootPoolSingletonContainer.Builder<LootPoolSingletonContainer.DummyBuilder> {
         private final LootPoolSingletonContainer.EntryConstructor constructor;
 
-        public DummyBuilder(LootPoolSingletonContainer.EntryConstructor entryConstructor) {
-            this.constructor = entryConstructor;
+        public DummyBuilder(LootPoolSingletonContainer.EntryConstructor constructor) {
+            this.constructor = constructor;
         }
 
         protected LootPoolSingletonContainer.DummyBuilder getThis() {

@@ -79,8 +79,8 @@ public class Phantom extends FlyingMob implements Enemy {
         this.entityData.define(ID_SIZE, 0);
     }
 
-    public void setPhantomSize(int size) {
-        this.entityData.set(ID_SIZE, Mth.clamp(size, 0, 64));
+    public void setPhantomSize(int phantomSize) {
+        this.entityData.set(ID_SIZE, Mth.clamp(phantomSize, 0, 64));
     }
 
     private void updatePhantomSizeInfo() {
@@ -148,7 +148,7 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -466,18 +466,18 @@ public class Phantom extends FlyingMob implements Enemy {
                 this.speed = 0.1F;
             }
 
-            float f = (float)(Phantom.this.moveTargetPoint.x - Phantom.this.getX());
-            float g = (float)(Phantom.this.moveTargetPoint.y - Phantom.this.getY());
-            float h = (float)(Phantom.this.moveTargetPoint.z - Phantom.this.getZ());
-            double d = Mth.sqrt(f * f + h * h);
-            if (Math.abs(d) > 1.0E-5F) {
-                double e = 1.0 - Mth.abs(g * 0.7F) / d;
-                f = (float)(f * e);
-                h = (float)(h * e);
-                d = Mth.sqrt(f * f + h * h);
-                double i = Mth.sqrt(f * f + h * h + g * g);
+            double d = Phantom.this.moveTargetPoint.x - Phantom.this.getX();
+            double e = Phantom.this.moveTargetPoint.y - Phantom.this.getY();
+            double f = Phantom.this.moveTargetPoint.z - Phantom.this.getZ();
+            double g = Math.sqrt(d * d + f * f);
+            if (Math.abs(g) > 1.0E-5F) {
+                double h = 1.0 - Math.abs(e * 0.7F) / g;
+                d *= h;
+                f *= h;
+                g = Math.sqrt(d * d + f * f);
+                double i = Math.sqrt(d * d + f * f + e * e);
                 float j = Phantom.this.getYRot();
-                float k = (float)Mth.atan2(h, f);
+                float k = (float)Mth.atan2(f, d);
                 float l = Mth.wrapDegrees(Phantom.this.getYRot() + 90.0F);
                 float m = Mth.wrapDegrees(k * (180.0F / (float)Math.PI));
                 Phantom.this.setYRot(Mth.approachDegrees(l, m, 4.0F) - 90.0F);
@@ -488,12 +488,12 @@ public class Phantom extends FlyingMob implements Enemy {
                     this.speed = Mth.approach(this.speed, 0.2F, 0.025F);
                 }
 
-                float n = (float)(-(Mth.atan2(-g, d) * 180.0F / (float)Math.PI));
+                float n = (float)(-(Mth.atan2(-e, g) * 180.0F / (float)Math.PI));
                 Phantom.this.setXRot(n);
                 float o = Phantom.this.getYRot() + 90.0F;
-                double p = this.speed * Mth.cos(o * (float) (Math.PI / 180.0)) * Math.abs(f / i);
-                double q = this.speed * Mth.sin(o * (float) (Math.PI / 180.0)) * Math.abs(h / i);
-                double r = this.speed * Mth.sin(n * (float) (Math.PI / 180.0)) * Math.abs(g / i);
+                double p = this.speed * Mth.cos(o * (float) (Math.PI / 180.0)) * Math.abs(d / i);
+                double q = this.speed * Mth.sin(o * (float) (Math.PI / 180.0)) * Math.abs(f / i);
+                double r = this.speed * Mth.sin(n * (float) (Math.PI / 180.0)) * Math.abs(e / i);
                 Vec3 vec3 = Phantom.this.getDeltaMovement();
                 Phantom.this.setDeltaMovement(vec3.add(new Vec3(p, r, q).subtract(vec3).scale(0.2)));
             }

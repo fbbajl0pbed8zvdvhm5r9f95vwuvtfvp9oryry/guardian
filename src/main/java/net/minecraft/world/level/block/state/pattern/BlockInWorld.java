@@ -56,8 +56,8 @@ public class BlockInWorld {
         return this.pos;
     }
 
-    public static Predicate<BlockInWorld> hasState(Predicate<BlockState> predicate) {
-        return blockInWorld -> blockInWorld != null && predicate.test(blockInWorld.getState());
+    public static Predicate<BlockInWorld> hasState(Predicate<BlockState> state) {
+        return statex -> statex != null && state.test(statex.getState());
     }
 }
 

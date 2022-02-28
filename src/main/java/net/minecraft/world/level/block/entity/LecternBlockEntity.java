@@ -161,8 +161,8 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     int page;
     private int pageCount;
 
-    public LecternBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.LECTERN, worldPosition, blockState);
+    public LecternBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.LECTERN, pos, blockState);
     }
 
     public ItemStack getBook() {
@@ -281,7 +281,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     @Override
-    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
         return new LecternMenu(containerId, this.bookAccess, this.dataAccess);
     }
 

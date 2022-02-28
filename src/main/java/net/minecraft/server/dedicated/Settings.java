@@ -1,6 +1,7 @@
 package net.minecraft.server.dedicated;
 
 import com.google.common.base.MoreObjects;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -14,11 +15,10 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import net.minecraft.core.RegistryAccess;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public abstract class Settings<T extends Settings<T>> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     protected final Properties properties;
 
     public Settings(Properties properties) {
@@ -71,81 +71,81 @@ public abstract class Settings<T extends Settings<T>> {
     }
 
     @Nullable
-    protected <V> V getLegacy(String string, Function<String, V> function) {
-        String string2 = this.getStringRaw(string);
-        if (string2 == null) {
+    protected <V> V getLegacy(String key, Function<String, V> serializer) {
+        String string = this.getStringRaw(key);
+        if (string == null) {
             return null;
         }
 
-        this.properties.remove(string);
-        return function.apply(string2);
+        this.properties.remove(key);
+        return serializer.apply(string);
     }
 
-    protected <V> V get(String string, Function<String, V> function, Function<V, String> function2, V object) {
-        String string2 = this.getStringRaw(string);
-        V object2 = MoreObjects.firstNonNull(string2 != null ? function.apply(string2) : null, object);
-        this.properties.put(string, function2.apply(object2));
-        return object2;
+    protected <V> V get(String key, Function<String, V> deserializer, Function<V, String> serializer, V defaultValue) {
+        String string = this.getStringRaw(key);
+        V object = MoreObjects.firstNonNull(string != null ? deserializer.apply(string) : null, defaultValue);
+        this.properties.put(key, serializer.apply(object));
+        return object;
     }
 
-    protected <V> Settings<T>.MutableValue<V> getMutable(String string, Function<String, V> function, Function<V, String> function2, V object) {
-        String string2 = this.getStringRaw(string);
-        V object2 = MoreObjects.firstNonNull(string2 != null ? function.apply(string2) : null, object);
-        this.properties.put(string, function2.apply(object2));
-        return new Settings.MutableValue<>(string, object2, function2);
+    protected <V> Settings<T>.MutableValue<V> getMutable(String key, Function<String, V> deserializer, Function<V, String> serializer, V defaultValue) {
+        String string = this.getStringRaw(key);
+        V object = MoreObjects.firstNonNull(string != null ? deserializer.apply(string) : null, defaultValue);
+        this.properties.put(key, serializer.apply(object));
+        return new Settings.MutableValue<>(key, object, serializer);
     }
 
-    protected <V> V get(String string, Function<String, V> function, UnaryOperator<V> unaryOperator, Function<V, String> function2, V object) {
-        return this.get(string, stringx -> {
-            V objectx = function.apply(stringx);
-            return objectx != null ? unaryOperator.apply(objectx) : null;
-        }, function2, object);
+    protected <V> V get(String key, Function<String, V> deserializer, UnaryOperator<V> unaryOperator, Function<V, String> serializer, V defaultValue) {
+        return this.get(key, string -> {
+            V object = deserializer.apply(string);
+            return object != null ? unaryOperator.apply(object) : null;
+        }, serializer, defaultValue);
     }
 
-    protected <V> V get(String string, Function<String, V> function, V object) {
-        return this.get(string, function, Objects::toString, object);
+    protected <V> V get(String key, Function<String, V> deserializer, V defaultValue) {
+        return this.get(key, deserializer, Objects::toString, defaultValue);
     }
 
-    protected <V> Settings<T>.MutableValue<V> getMutable(String string, Function<String, V> function, V object) {
-        return this.getMutable(string, function, Objects::toString, object);
+    protected <V> Settings<T>.MutableValue<V> getMutable(String key, Function<String, V> deserializer, V defaultValue) {
+        return this.getMutable(key, deserializer, Objects::toString, defaultValue);
     }
 
-    protected String get(String key, String string) {
-        return this.get(key, Function.identity(), Function.identity(), string);
-    }
-
-    @Nullable
-    protected String getLegacyString(String string) {
-        return this.getLegacy(string, Function.identity());
-    }
-
-    protected int get(String key, int i) {
-        return this.get(key, wrapNumberDeserializer(Integer::parseInt), Integer.valueOf(i));
-    }
-
-    protected Settings<T>.MutableValue<Integer> getMutable(String string, int i) {
-        return this.getMutable(string, wrapNumberDeserializer(Integer::parseInt), i);
-    }
-
-    protected int get(String string, UnaryOperator<Integer> unaryOperator, int i) {
-        return this.get(string, wrapNumberDeserializer(Integer::parseInt), unaryOperator, Objects::toString, i);
-    }
-
-    protected long get(String string, long l) {
-        return this.get(string, wrapNumberDeserializer(Long::parseLong), l);
-    }
-
-    protected boolean get(String key, boolean bl) {
-        return this.get(key, Boolean::valueOf, bl);
-    }
-
-    protected Settings<T>.MutableValue<Boolean> getMutable(String string, boolean bl) {
-        return this.getMutable(string, Boolean::valueOf, bl);
+    protected String get(String key, String defaultValue) {
+        return this.get(key, Function.identity(), Function.identity(), defaultValue);
     }
 
     @Nullable
-    protected Boolean getLegacyBoolean(String string) {
-        return this.getLegacy(string, Boolean::valueOf);
+    protected String getLegacyString(String key) {
+        return this.getLegacy(key, Function.identity());
+    }
+
+    protected int get(String key, int defaultValue) {
+        return this.get(key, wrapNumberDeserializer(Integer::parseInt), Integer.valueOf(defaultValue));
+    }
+
+    protected Settings<T>.MutableValue<Integer> getMutable(String key, int defaultValue) {
+        return this.getMutable(key, wrapNumberDeserializer(Integer::parseInt), defaultValue);
+    }
+
+    protected int get(String key, UnaryOperator<Integer> unaryOperator, int defaultValue) {
+        return this.get(key, wrapNumberDeserializer(Integer::parseInt), unaryOperator, Objects::toString, defaultValue);
+    }
+
+    protected long get(String key, long value) {
+        return this.get(key, wrapNumberDeserializer(Long::parseLong), value);
+    }
+
+    protected boolean get(String key, boolean defaultValue) {
+        return this.get(key, Boolean::valueOf, defaultValue);
+    }
+
+    protected Settings<T>.MutableValue<Boolean> getMutable(String key, boolean defaultValue) {
+        return this.getMutable(key, Boolean::valueOf, defaultValue);
+    }
+
+    @Nullable
+    protected Boolean getLegacyBoolean(String key) {
+        return this.getLegacy(key, Boolean::valueOf);
     }
 
     protected Properties cloneProperties() {
@@ -161,10 +161,10 @@ public abstract class Settings<T extends Settings<T>> {
         private final V value;
         private final Function<V, String> serializer;
 
-        MutableValue(String string, V object, Function<V, String> function) {
-            this.key = string;
-            this.value = object;
-            this.serializer = function;
+        MutableValue(String key, V value, Function<V, String> serializer) {
+            this.key = key;
+            this.value = value;
+            this.serializer = serializer;
         }
 
         @Override
@@ -172,9 +172,9 @@ public abstract class Settings<T extends Settings<T>> {
             return this.value;
         }
 
-        public T update(RegistryAccess registryAccess, V object) {
+        public T update(RegistryAccess registryAccess, V value) {
             Properties properties = Settings.this.cloneProperties();
-            properties.put(this.key, this.serializer.apply(object));
+            properties.put(this.key, this.serializer.apply(value));
             return Settings.this.reload(registryAccess, properties);
         }
     }

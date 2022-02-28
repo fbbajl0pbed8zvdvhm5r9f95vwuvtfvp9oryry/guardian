@@ -10,8 +10,8 @@ import net.minecraft.tags.Tag;
 public class FunctionTagCallback implements TimerCallback<MinecraftServer> {
     final ResourceLocation tagId;
 
-    public FunctionTagCallback(ResourceLocation resourceLocation) {
-        this.tagId = resourceLocation;
+    public FunctionTagCallback(ResourceLocation tagId) {
+        this.tagId = tagId;
     }
 
     public void handle(MinecraftServer obj, TimerQueue<MinecraftServer> manager, long gameTime) {

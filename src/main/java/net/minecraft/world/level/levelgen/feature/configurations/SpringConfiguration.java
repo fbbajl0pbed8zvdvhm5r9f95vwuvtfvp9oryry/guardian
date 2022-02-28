@@ -1,11 +1,10 @@
 package net.minecraft.world.level.levelgen.feature.configurations;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Set;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.FluidState;
 
@@ -16,11 +15,8 @@ public class SpringConfiguration implements FeatureConfiguration {
                 Codec.BOOL.fieldOf("requires_block_below").orElse(true).forGetter(springConfiguration -> springConfiguration.requiresBlockBelow),
                 Codec.INT.fieldOf("rock_count").orElse(4).forGetter(springConfiguration -> springConfiguration.rockCount),
                 Codec.INT.fieldOf("hole_count").orElse(1).forGetter(springConfiguration -> springConfiguration.holeCount),
-                Registry.BLOCK
-                    .byNameCodec()
-                    .listOf()
+                RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY)
                     .fieldOf("valid_blocks")
-                    .xmap(ImmutableSet::copyOf, ImmutableList::copyOf)
                     .forGetter(springConfiguration -> springConfiguration.validBlocks)
             )
             .apply(instance, SpringConfiguration::new)
@@ -29,9 +25,9 @@ public class SpringConfiguration implements FeatureConfiguration {
     public final boolean requiresBlockBelow;
     public final int rockCount;
     public final int holeCount;
-    public final Set<Block> validBlocks;
+    public final HolderSet<Block> validBlocks;
 
-    public SpringConfiguration(FluidState state, boolean requiresBlockBelow, int rockCount, int holeCount, Set<Block> validBlocks) {
+    public SpringConfiguration(FluidState state, boolean requiresBlockBelow, int rockCount, int holeCount, HolderSet<Block> validBlocks) {
         this.state = state;
         this.requiresBlockBelow = requiresBlockBelow;
         this.rockCount = rockCount;

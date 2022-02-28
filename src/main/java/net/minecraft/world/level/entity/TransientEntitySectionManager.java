@@ -1,5 +1,6 @@
 package net.minecraft.world.level.entity;
 
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
@@ -7,42 +8,41 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class TransientEntitySectionManager<T extends EntityAccess> {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     final LevelCallback<T> callbacks;
     final EntityLookup<T> entityStorage;
     final EntitySectionStorage<T> sectionStorage;
     private final LongSet tickingChunks = new LongOpenHashSet();
     private final LevelEntityGetter<T> entityGetter;
 
-    public TransientEntitySectionManager(Class<T> class_, LevelCallback<T> levelCallback) {
+    public TransientEntitySectionManager(Class<T> clazz, LevelCallback<T> callbacks) {
         this.entityStorage = new EntityLookup<>();
-        this.sectionStorage = new EntitySectionStorage<>(class_, l -> this.tickingChunks.contains(l) ? Visibility.TICKING : Visibility.TRACKED);
-        this.callbacks = levelCallback;
+        this.sectionStorage = new EntitySectionStorage<>(clazz, l -> this.tickingChunks.contains(l) ? Visibility.TICKING : Visibility.TRACKED);
+        this.callbacks = callbacks;
         this.entityGetter = new LevelEntityGetterAdapter<>(this.entityStorage, this.sectionStorage);
     }
 
-    public void startTicking(ChunkPos chunkPos) {
-        long l = chunkPos.toLong();
+    public void startTicking(ChunkPos pos) {
+        long l = pos.toLong();
         this.tickingChunks.add(l);
-        this.sectionStorage.getExistingSectionsInChunk(l).forEach(entitySection -> {
-            Visibility visibility = entitySection.updateChunkStatus(Visibility.TICKING);
+        this.sectionStorage.getExistingSectionsInChunk(l).forEach(section -> {
+            Visibility visibility = section.updateChunkStatus(Visibility.TICKING);
             if (!visibility.isTicking()) {
-                entitySection.getEntities().filter(entityAccess -> !entityAccess.isAlwaysTicking()).forEach(this.callbacks::onTickingStart);
+                section.getEntities().filter(entity -> !entity.isAlwaysTicking()).forEach(this.callbacks::onTickingStart);
             }
         });
     }
 
-    public void stopTicking(ChunkPos chunkPos) {
-        long l = chunkPos.toLong();
+    public void stopTicking(ChunkPos pos) {
+        long l = pos.toLong();
         this.tickingChunks.remove(l);
-        this.sectionStorage.getExistingSectionsInChunk(l).forEach(entitySection -> {
-            Visibility visibility = entitySection.updateChunkStatus(Visibility.TRACKED);
+        this.sectionStorage.getExistingSectionsInChunk(l).forEach(section -> {
+            Visibility visibility = section.updateChunkStatus(Visibility.TRACKED);
             if (visibility.isTicking()) {
-                entitySection.getEntities().filter(entityAccess -> !entityAccess.isAlwaysTicking()).forEach(this.callbacks::onTickingEnd);
+                section.getEntities().filter(enttiy -> !enttiy.isAlwaysTicking()).forEach(this.callbacks::onTickingEnd);
             }
         });
     }
@@ -51,16 +51,16 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
         return this.entityGetter;
     }
 
-    public void addEntity(T entityAccess) {
-        this.entityStorage.add(entityAccess);
-        long l = SectionPos.asLong(entityAccess.blockPosition());
+    public void addEntity(T entity) {
+        this.entityStorage.add(entity);
+        long l = SectionPos.asLong(entity.blockPosition());
         EntitySection<T> entitySection = this.sectionStorage.getOrCreateSection(l);
-        entitySection.add(entityAccess);
-        entityAccess.setLevelCallback(new TransientEntitySectionManager.Callback(entityAccess, l, entitySection));
-        this.callbacks.onCreated(entityAccess);
-        this.callbacks.onTrackingStart(entityAccess);
-        if (entityAccess.isAlwaysTicking() || entitySection.getStatus().isTicking()) {
-            this.callbacks.onTickingStart(entityAccess);
+        entitySection.add(entity);
+        entity.setLevelCallback(new TransientEntitySectionManager.Callback(entity, l, entitySection));
+        this.callbacks.onCreated(entity);
+        this.callbacks.onTrackingStart(entity);
+        if (entity.isAlwaysTicking() || entitySection.getStatus().isTicking()) {
+            this.callbacks.onTickingStart(entity);
         }
     }
 
@@ -69,9 +69,9 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
         return this.entityStorage.count();
     }
 
-    void removeSectionIfEmpty(long l, EntitySection<T> entitySection) {
+    void removeSectionIfEmpty(long section, EntitySection<T> entitySection) {
         if (entitySection.isEmpty()) {
-            this.sectionStorage.remove(l);
+            this.sectionStorage.remove(section);
         }
     }
 
@@ -85,10 +85,10 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
         private long currentSectionKey;
         private EntitySection<T> currentSection;
 
-        Callback(T entityAccess, long l, EntitySection<T> entitySection) {
-            this.entity = entityAccess;
-            this.currentSectionKey = l;
-            this.currentSection = entitySection;
+        Callback(T entity, long section, EntitySection<T> currentSection) {
+            this.entity = entity;
+            this.currentSectionKey = section;
+            this.currentSection = currentSection;
         }
 
         @Override

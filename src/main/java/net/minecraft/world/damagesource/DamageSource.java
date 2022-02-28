@@ -183,8 +183,8 @@ public class DamageSource {
         return this.bypassMagic;
     }
 
-    protected DamageSource(String string) {
-        this.msgId = string;
+    protected DamageSource(String messageId) {
+        this.msgId = messageId;
     }
 
     /**

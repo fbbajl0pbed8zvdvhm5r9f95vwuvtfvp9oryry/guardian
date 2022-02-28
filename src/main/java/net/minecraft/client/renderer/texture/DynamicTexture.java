@@ -3,16 +3,16 @@ package net.minecraft.client.renderer.texture;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.packs.resources.ResourceManager;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class DynamicTexture extends AbstractTexture {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     @Nullable
     private NativeImage pixels;
 
@@ -29,14 +29,14 @@ public class DynamicTexture extends AbstractTexture {
         }
     }
 
-    public DynamicTexture(int width, int height, boolean bl) {
+    public DynamicTexture(int width, int height, boolean useCalloc) {
         RenderSystem.assertOnGameThreadOrInit();
-        this.pixels = new NativeImage(width, height, bl);
+        this.pixels = new NativeImage(width, height, useCalloc);
         TextureUtil.prepareImage(this.getId(), this.pixels.getWidth(), this.pixels.getHeight());
     }
 
     @Override
-    public void load(ResourceManager resourceManager) {
+    public void load(ResourceManager manager) {
     }
 
     public void upload() {

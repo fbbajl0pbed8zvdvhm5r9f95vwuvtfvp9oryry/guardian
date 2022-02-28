@@ -55,80 +55,80 @@ public class PlayTagWithOtherKids extends Behavior<PathfinderMob> {
             if (optional.isPresent()) {
                 chaseKid(entity, optional.get());
             } else {
-                this.findSomeoneToChase(entity).ifPresent(livingEntityx -> chaseKid(entity, livingEntityx));
+                this.findSomeoneToChase(entity).ifPresent(target -> chaseKid(entity, target));
             }
         }
     }
 
-    private void fleeFromChaser(ServerLevel serverLevel, PathfinderMob pathfinderMob, LivingEntity livingEntity) {
+    private void fleeFromChaser(ServerLevel level, PathfinderMob pathfinder, LivingEntity entity) {
         for (int i = 0; i < 10; i++) {
-            Vec3 vec3 = LandRandomPos.getPos(pathfinderMob, 20, 8);
-            if (vec3 != null && serverLevel.isVillage(new BlockPos(vec3))) {
-                pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(vec3, 0.6F, 0));
+            Vec3 vec3 = LandRandomPos.getPos(pathfinder, 20, 8);
+            if (vec3 != null && level.isVillage(new BlockPos(vec3))) {
+                pathfinder.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(vec3, 0.6F, 0));
                 return;
             }
         }
     }
 
-    private static void chaseKid(PathfinderMob pathfinderMob, LivingEntity livingEntity) {
-        Brain<?> brain = pathfinderMob.getBrain();
-        brain.setMemory(MemoryModuleType.INTERACTION_TARGET, livingEntity);
-        brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(livingEntity, true));
-        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(livingEntity, false), 0.6F, 1));
+    private static void chaseKid(PathfinderMob entity, LivingEntity interactionTarget) {
+        Brain<?> brain = entity.getBrain();
+        brain.setMemory(MemoryModuleType.INTERACTION_TARGET, interactionTarget);
+        brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(interactionTarget, true));
+        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(interactionTarget, false), 0.6F, 1));
     }
 
-    private Optional<LivingEntity> findSomeoneToChase(PathfinderMob pathfinderMob) {
-        return this.getFriendsNearby(pathfinderMob).stream().findAny();
+    private Optional<LivingEntity> findSomeoneToChase(PathfinderMob pathfinder) {
+        return this.getFriendsNearby(pathfinder).stream().findAny();
     }
 
-    private Optional<LivingEntity> findSomeoneBeingChased(PathfinderMob pathfinderMob) {
-        Map<LivingEntity, Integer> map = this.checkHowManyChasersEachFriendHas(pathfinderMob);
+    private Optional<LivingEntity> findSomeoneBeingChased(PathfinderMob pathfinder) {
+        Map<LivingEntity, Integer> map = this.checkHowManyChasersEachFriendHas(pathfinder);
         return map.entrySet()
             .stream()
             .sorted(Comparator.comparingInt(Entry::getValue))
-            .filter(entry -> entry.getValue() > 0 && entry.getValue() <= 5)
+            .filter(chaserEntry -> chaserEntry.getValue() > 0 && chaserEntry.getValue() <= 5)
             .map(Entry::getKey)
             .findFirst();
     }
 
-    private Map<LivingEntity, Integer> checkHowManyChasersEachFriendHas(PathfinderMob pathfinderMob) {
+    private Map<LivingEntity, Integer> checkHowManyChasersEachFriendHas(PathfinderMob pathfinder) {
         Map<LivingEntity, Integer> map = Maps.newHashMap();
-        this.getFriendsNearby(pathfinderMob)
+        this.getFriendsNearby(pathfinder)
             .stream()
             .filter(this::isChasingSomeone)
-            .forEach(livingEntity -> map.compute(this.whoAreYouChasing(livingEntity), (livingEntityx, integer) -> integer == null ? 1 : integer + 1));
+            .forEach(chaser -> map.compute(this.whoAreYouChasing(chaser), (entity, time) -> time == null ? 1 : time + 1));
         return map;
     }
 
-    private List<LivingEntity> getFriendsNearby(PathfinderMob pathfinderMob) {
-        return pathfinderMob.getBrain().getMemory(MemoryModuleType.VISIBLE_VILLAGER_BABIES).get();
+    private List<LivingEntity> getFriendsNearby(PathfinderMob pathfinder) {
+        return pathfinder.getBrain().getMemory(MemoryModuleType.VISIBLE_VILLAGER_BABIES).get();
     }
 
-    private LivingEntity whoAreYouChasing(LivingEntity livingEntity) {
-        return livingEntity.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).get();
+    private LivingEntity whoAreYouChasing(LivingEntity entity) {
+        return entity.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).get();
     }
 
     @Nullable
-    private LivingEntity seeIfSomeoneIsChasingMe(LivingEntity livingEntity) {
-        return livingEntity.getBrain()
+    private LivingEntity seeIfSomeoneIsChasingMe(LivingEntity entity) {
+        return entity.getBrain()
             .getMemory(MemoryModuleType.VISIBLE_VILLAGER_BABIES)
             .get()
             .stream()
-            .filter(livingEntity2 -> this.isFriendChasingMe(livingEntity, livingEntity2))
+            .filter(chaser -> this.isFriendChasingMe(entity, chaser))
             .findAny()
             .orElse(null);
     }
 
-    private boolean isChasingSomeone(LivingEntity livingEntity) {
-        return livingEntity.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).isPresent();
+    private boolean isChasingSomeone(LivingEntity entity) {
+        return entity.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).isPresent();
     }
 
-    private boolean isFriendChasingMe(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return livingEntity2.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).filter(livingEntity2x -> livingEntity2x == livingEntity).isPresent();
+    private boolean isFriendChasingMe(LivingEntity entity, LivingEntity chaser) {
+        return chaser.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).filter(chased -> chased == entity).isPresent();
     }
 
-    private boolean hasFriendsNearby(PathfinderMob pathfinderMob) {
-        return pathfinderMob.getBrain().hasMemoryValue(MemoryModuleType.VISIBLE_VILLAGER_BABIES);
+    private boolean hasFriendsNearby(PathfinderMob pathfinder) {
+        return pathfinder.getBrain().hasMemoryValue(MemoryModuleType.VISIBLE_VILLAGER_BABIES);
     }
 }
 

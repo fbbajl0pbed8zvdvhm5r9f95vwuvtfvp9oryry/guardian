@@ -10,39 +10,39 @@ public interface HoglinBase {
 
     int getAttackAnimationRemainingTicks();
 
-    static boolean hurtAndThrowTarget(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        float f = (float)livingEntity.getAttributeValue(Attributes.ATTACK_DAMAGE);
+    static boolean hurtAndThrowTarget(LivingEntity hoglin, LivingEntity target) {
+        float f = (float)hoglin.getAttributeValue(Attributes.ATTACK_DAMAGE);
         float g;
-        if (!livingEntity.isBaby() && (int)f > 0) {
-            g = f / 2.0F + livingEntity.level.random.nextInt((int)f);
+        if (!hoglin.isBaby() && (int)f > 0) {
+            g = f / 2.0F + hoglin.level.random.nextInt((int)f);
         } else {
             g = f;
         }
 
-        boolean bl = livingEntity2.hurt(DamageSource.mobAttack(livingEntity), g);
+        boolean bl = target.hurt(DamageSource.mobAttack(hoglin), g);
         if (bl) {
-            livingEntity.doEnchantDamageEffects(livingEntity, livingEntity2);
-            if (!livingEntity.isBaby()) {
-                throwTarget(livingEntity, livingEntity2);
+            hoglin.doEnchantDamageEffects(hoglin, target);
+            if (!hoglin.isBaby()) {
+                throwTarget(hoglin, target);
             }
         }
 
         return bl;
     }
 
-    static void throwTarget(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        double d = livingEntity.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
-        double e = livingEntity2.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+    static void throwTarget(LivingEntity hoglin, LivingEntity target) {
+        double d = hoglin.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
+        double e = target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
         double f = d - e;
         if (!(f <= 0.0)) {
-            double g = livingEntity2.getX() - livingEntity.getX();
-            double h = livingEntity2.getZ() - livingEntity.getZ();
-            float i = livingEntity.level.random.nextInt(21) - 10;
-            double j = f * (livingEntity.level.random.nextFloat() * 0.5F + 0.2F);
+            double g = target.getX() - hoglin.getX();
+            double h = target.getZ() - hoglin.getZ();
+            float i = hoglin.level.random.nextInt(21) - 10;
+            double j = f * (hoglin.level.random.nextFloat() * 0.5F + 0.2F);
             Vec3 vec3 = new Vec3(g, 0.0, h).normalize().scale(j).yRot(i);
-            double k = f * livingEntity.level.random.nextFloat() * 0.5;
-            livingEntity2.push(vec3.x, k, vec3.z);
-            livingEntity2.hurtMarked = true;
+            double k = f * hoglin.level.random.nextFloat() * 0.5;
+            target.push(vec3.x, k, vec3.z);
+            target.hurtMarked = true;
         }
     }
 }

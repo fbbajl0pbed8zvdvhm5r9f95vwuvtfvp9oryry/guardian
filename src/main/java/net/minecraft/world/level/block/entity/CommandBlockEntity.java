@@ -58,8 +58,8 @@ public class CommandBlockEntity extends BlockEntity {
         }
     };
 
-    public CommandBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.COMMAND_BLOCK, worldPosition, blockState);
+    public CommandBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.COMMAND_BLOCK, pos, blockState);
     }
 
     @Override

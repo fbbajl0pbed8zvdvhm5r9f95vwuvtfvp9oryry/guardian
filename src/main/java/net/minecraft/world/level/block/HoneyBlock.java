@@ -41,13 +41,13 @@ public class HoneyBlock extends HalfTransparentBlock {
     }
 
     @Override
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
         entity.playSound(SoundEvents.HONEY_BLOCK_SLIDE, 1.0F, 1.0F);
         if (!level.isClientSide) {
             level.broadcastEntityEvent(entity, (byte)54);
         }
 
-        if (entity.causeFallDamage(f, 0.2F, DamageSource.FALL)) {
+        if (entity.causeFallDamage(fallDistance, 0.2F, DamageSource.FALL)) {
             entity.playSound(this.soundType.getFallSound(), this.soundType.getVolume() * 0.5F, this.soundType.getPitch() * 0.75F);
         }
     }

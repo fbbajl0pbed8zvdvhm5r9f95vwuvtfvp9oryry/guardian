@@ -30,30 +30,30 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
 
     LevelTickAccess<Block> getBlockTicks();
 
-    private <T> ScheduledTick<T> createTick(BlockPos blockPos, T object, int i, TickPriority tickPriority) {
-        return new ScheduledTick<>(object, blockPos, this.getLevelData().getGameTime() + i, tickPriority, this.nextSubTickCount());
+    private <T> ScheduledTick<T> createTick(BlockPos pos, T type, int delay, TickPriority priority) {
+        return new ScheduledTick<>(type, pos, this.getLevelData().getGameTime() + delay, priority, this.nextSubTickCount());
     }
 
-    private <T> ScheduledTick<T> createTick(BlockPos blockPos, T object, int i) {
-        return new ScheduledTick<>(object, blockPos, this.getLevelData().getGameTime() + i, this.nextSubTickCount());
+    private <T> ScheduledTick<T> createTick(BlockPos pos, T type, int delay) {
+        return new ScheduledTick<>(type, pos, this.getLevelData().getGameTime() + delay, this.nextSubTickCount());
     }
 
-    default void scheduleTick(BlockPos blockPos, Block block, int i, TickPriority tickPriority) {
-        this.getBlockTicks().schedule(this.createTick(blockPos, block, i, tickPriority));
+    default void scheduleTick(BlockPos pos, Block block, int delay, TickPriority priority) {
+        this.getBlockTicks().schedule(this.createTick(pos, block, delay, priority));
     }
 
-    default void scheduleTick(BlockPos blockPos, Block block, int i) {
-        this.getBlockTicks().schedule(this.createTick(blockPos, block, i));
+    default void scheduleTick(BlockPos pos, Block block, int delay) {
+        this.getBlockTicks().schedule(this.createTick(pos, block, delay));
     }
 
     LevelTickAccess<Fluid> getFluidTicks();
 
-    default void scheduleTick(BlockPos blockPos, Fluid fluid, int i, TickPriority tickPriority) {
-        this.getFluidTicks().schedule(this.createTick(blockPos, fluid, i, tickPriority));
+    default void scheduleTick(BlockPos pos, Fluid fluid, int delay, TickPriority priority) {
+        this.getFluidTicks().schedule(this.createTick(pos, fluid, delay, priority));
     }
 
-    default void scheduleTick(BlockPos blockPos, Fluid fluid, int i) {
-        this.getFluidTicks().schedule(this.createTick(blockPos, fluid, i));
+    default void scheduleTick(BlockPos pos, Fluid fluid, int delay) {
+        this.getFluidTicks().schedule(this.createTick(pos, fluid, delay));
     }
 
     /**
@@ -108,8 +108,8 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
         this.gameEvent(null, gameEvent, entity.blockPosition());
     }
 
-    default void gameEvent(@Nullable Entity entity, GameEvent gameEvent, Entity entity2) {
-        this.gameEvent(entity, gameEvent, entity2.blockPosition());
+    default void gameEvent(@Nullable Entity entity, GameEvent event, Entity target) {
+        this.gameEvent(entity, event, target.blockPosition());
     }
 }
 

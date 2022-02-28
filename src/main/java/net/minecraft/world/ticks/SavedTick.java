@@ -10,7 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.ChunkPos;
 
-record SavedTick<T>(T type, BlockPos pos, int delay, TickPriority priority) {
+public record SavedTick<T>(T type, BlockPos pos, int delay, TickPriority priority) {
     private static final String TAG_ID = "i";
     private static final String TAG_X = "x";
     private static final String TAG_Y = "y";
@@ -31,45 +31,51 @@ record SavedTick<T>(T type, BlockPos pos, int delay, TickPriority priority) {
         }
     };
 
-    public static <T> void loadTickList(ListTag listTag, Function<String, Optional<T>> function, ChunkPos chunkPos, Consumer<SavedTick<T>> consumer) {
+    public static <T> void loadTickList(ListTag tag, Function<String, Optional<T>> function, ChunkPos chunkPos, Consumer<SavedTick<T>> consumer) {
         long l = chunkPos.toLong();
 
-        for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag = listTag.getCompound(i);
-            function.apply(compoundTag.getString("i")).ifPresent(object -> {
-                BlockPos blockPos = new BlockPos(compoundTag.getInt("x"), compoundTag.getInt("y"), compoundTag.getInt("z"));
-                if (ChunkPos.asLong(blockPos) == l) {
-                    consumer.accept(new SavedTick<>((T)object, blockPos, compoundTag.getInt("t"), TickPriority.byValue(compoundTag.getInt("p"))));
+        for (int i = 0; i < tag.size(); i++) {
+            CompoundTag compoundTag = tag.getCompound(i);
+            loadTick(compoundTag, function).ifPresent(savedTick -> {
+                if (ChunkPos.asLong(savedTick.pos()) == l) {
+                    consumer.accept((SavedTick<T>)savedTick);
                 }
             });
         }
     }
 
-    private static CompoundTag saveTick(String string, BlockPos blockPos, int i, TickPriority tickPriority) {
+    public static <T> Optional<SavedTick<T>> loadTick(CompoundTag tag, Function<String, Optional<T>> function) {
+        return function.apply(tag.getString("i")).map(object -> {
+            BlockPos blockPos = new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
+            return new SavedTick<>((T)object, blockPos, tag.getInt("t"), TickPriority.byValue(tag.getInt("p")));
+        });
+    }
+
+    private static CompoundTag saveTick(String id, BlockPos pos, int delay, TickPriority priority) {
         CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("i", string);
-        compoundTag.putInt("x", blockPos.getX());
-        compoundTag.putInt("y", blockPos.getY());
-        compoundTag.putInt("z", blockPos.getZ());
-        compoundTag.putInt("t", i);
-        compoundTag.putInt("p", tickPriority.getValue());
+        compoundTag.putString("i", id);
+        compoundTag.putInt("x", pos.getX());
+        compoundTag.putInt("y", pos.getY());
+        compoundTag.putInt("z", pos.getZ());
+        compoundTag.putInt("t", delay);
+        compoundTag.putInt("p", priority.getValue());
         return compoundTag;
     }
 
-    public static <T> CompoundTag saveTick(ScheduledTick<T> scheduledTick, Function<T, String> function, long l) {
-        return saveTick(function.apply(scheduledTick.type()), scheduledTick.pos(), (int)(scheduledTick.triggerTick() - l), scheduledTick.priority());
+    public static <T> CompoundTag saveTick(ScheduledTick<T> tick, Function<T, String> function, long l) {
+        return saveTick(function.apply(tick.type()), tick.pos(), (int)(tick.triggerTick() - l), tick.priority());
     }
 
     public CompoundTag save(Function<T, String> function) {
         return saveTick(function.apply(this.type), this.pos, this.delay, this.priority);
     }
 
-    public ScheduledTick<T> unpack(long l, long m) {
-        return new ScheduledTick<>(this.type, this.pos, l + this.delay, this.priority, m);
+    public ScheduledTick<T> unpack(long l, long subTickOrder) {
+        return new ScheduledTick<>(this.type, this.pos, l + this.delay, this.priority, subTickOrder);
     }
 
-    public static <T> SavedTick<T> probe(T object, BlockPos blockPos) {
-        return new SavedTick<>(object, blockPos, 0, TickPriority.NORMAL);
+    public static <T> SavedTick<T> probe(T type, BlockPos pos) {
+        return new SavedTick<>(type, pos, 0, TickPriority.NORMAL);
     }
 }
 

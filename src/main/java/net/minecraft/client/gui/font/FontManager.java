@@ -8,6 +8,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.font.GlyphProvider;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.BufferedReader;
@@ -31,12 +32,11 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class FontManager implements AutoCloseable {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final String FONTS_PATH = "fonts.json";
     public static final ResourceLocation MISSING_FONT = new ResourceLocation("minecraft", "missing");
     private final FontSet missingFontSet;
@@ -52,12 +52,12 @@ public class FontManager implements AutoCloseable {
             Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
             Map<ResourceLocation, List<GlyphProvider>> map = Maps.newHashMap();
 
-            for (ResourceLocation resourceLocation : resourceManager.listResources("font", stringx -> stringx.endsWith(".json"))) {
+            for (ResourceLocation resourceLocation : resourceManager.listResources("font", resourcex -> resourcex.endsWith(".json"))) {
                 String string = resourceLocation.getPath();
                 ResourceLocation resourceLocation2 = new ResourceLocation(
                     resourceLocation.getNamespace(), string.substring("font/".length(), string.length() - ".json".length())
                 );
-                List<GlyphProvider> list = map.computeIfAbsent(resourceLocation2, resourceLocationx -> Lists.newArrayList(new AllMissingGlyphProvider()));
+                List<GlyphProvider> list = map.computeIfAbsent(resourceLocation2, key -> Lists.newArrayList(new AllMissingGlyphProvider()));
                 profiler.push(resourceLocation2::toString);
 
                 try {
@@ -145,10 +145,10 @@ public class FontManager implements AutoCloseable {
             FontManager.this.fontSets.values().forEach(FontSet::close);
             FontManager.this.fontSets.clear();
             profiler.popPush("reloading");
-            object.forEach((resourceLocation, list) -> {
-                FontSet fontSet = new FontSet(FontManager.this.textureManager, resourceLocation);
-                fontSet.reload(Lists.reverse((List<GlyphProvider>)list));
-                FontManager.this.fontSets.put(resourceLocation, fontSet);
+            object.forEach((location, glyphs) -> {
+                FontSet fontSet = new FontSet(FontManager.this.textureManager, location);
+                fontSet.reload(Lists.reverse((List<GlyphProvider>)glyphs));
+                FontManager.this.fontSets.put(location, fontSet);
             });
             profiler.pop();
             profiler.endTick();

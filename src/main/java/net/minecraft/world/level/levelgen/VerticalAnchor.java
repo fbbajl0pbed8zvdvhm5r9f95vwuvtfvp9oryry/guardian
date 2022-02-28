@@ -15,36 +15,31 @@ import net.minecraft.world.level.dimension.DimensionType;
  * <li>A height below the highest valid y value in the level ({@link BelowTop}).</li>
  * </ul>
  */
-public abstract class VerticalAnchor {
-    public static final Codec<VerticalAnchor> CODEC = ExtraCodecs.xor(
+public interface VerticalAnchor {
+    Codec<VerticalAnchor> CODEC = ExtraCodecs.xor(
             VerticalAnchor.Absolute.CODEC, ExtraCodecs.xor(VerticalAnchor.AboveBottom.CODEC, VerticalAnchor.BelowTop.CODEC)
         )
         .xmap(VerticalAnchor::merge, VerticalAnchor::split);
-    private static final VerticalAnchor BOTTOM = aboveBottom(0);
-    private static final VerticalAnchor TOP = belowTop(0);
-    private final int value;
+    VerticalAnchor BOTTOM = aboveBottom(0);
+    VerticalAnchor TOP = belowTop(0);
 
-    protected VerticalAnchor(int value) {
-        this.value = value;
-    }
-
-    public static VerticalAnchor absolute(int value) {
+    static VerticalAnchor absolute(int value) {
         return new VerticalAnchor.Absolute(value);
     }
 
-    public static VerticalAnchor aboveBottom(int value) {
+    static VerticalAnchor aboveBottom(int value) {
         return new VerticalAnchor.AboveBottom(value);
     }
 
-    public static VerticalAnchor belowTop(int value) {
+    static VerticalAnchor belowTop(int value) {
         return new VerticalAnchor.BelowTop(value);
     }
 
-    public static VerticalAnchor bottom() {
+    static VerticalAnchor bottom() {
         return BOTTOM;
     }
 
-    public static VerticalAnchor top() {
+    static VerticalAnchor top() {
         return TOP;
     }
 
@@ -60,72 +55,56 @@ public abstract class VerticalAnchor {
             );
     }
 
-    protected int value() {
-        return this.value;
-    }
+    int resolveY(WorldGenerationContext context);
 
-    public abstract int resolveY(WorldGenerationContext context);
-
-    static final class AboveBottom extends VerticalAnchor {
+    record AboveBottom(int offset) implements VerticalAnchor {
         public static final Codec<VerticalAnchor.AboveBottom> CODEC = Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y)
             .fieldOf("above_bottom")
-            .xmap(VerticalAnchor.AboveBottom::new, VerticalAnchor::value)
+            .xmap(VerticalAnchor.AboveBottom::new, VerticalAnchor.AboveBottom::offset)
             .codec();
-
-        protected AboveBottom(int i) {
-            super(i);
-        }
 
         @Override
         public int resolveY(WorldGenerationContext context) {
-            return context.getMinGenY() + this.value();
+            return context.getMinGenY() + this.offset;
         }
 
         @Override
         public String toString() {
-            return this.value() + " above bottom";
+            return this.offset + " above bottom";
         }
     }
 
-    static final class Absolute extends VerticalAnchor {
+    record Absolute(int y) implements VerticalAnchor {
         public static final Codec<VerticalAnchor.Absolute> CODEC = Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y)
             .fieldOf("absolute")
-            .xmap(VerticalAnchor.Absolute::new, VerticalAnchor::value)
+            .xmap(VerticalAnchor.Absolute::new, VerticalAnchor.Absolute::y)
             .codec();
-
-        protected Absolute(int i) {
-            super(i);
-        }
 
         @Override
         public int resolveY(WorldGenerationContext context) {
-            return this.value();
+            return this.y;
         }
 
         @Override
         public String toString() {
-            return this.value() + " absolute";
+            return this.y + " absolute";
         }
     }
 
-    static final class BelowTop extends VerticalAnchor {
+    record BelowTop(int offset) implements VerticalAnchor {
         public static final Codec<VerticalAnchor.BelowTop> CODEC = Codec.intRange(DimensionType.MIN_Y, DimensionType.MAX_Y)
             .fieldOf("below_top")
-            .xmap(VerticalAnchor.BelowTop::new, VerticalAnchor::value)
+            .xmap(VerticalAnchor.BelowTop::new, VerticalAnchor.BelowTop::offset)
             .codec();
-
-        protected BelowTop(int i) {
-            super(i);
-        }
 
         @Override
         public int resolveY(WorldGenerationContext context) {
-            return context.getGenDepth() - 1 + context.getMinGenY() - this.value();
+            return context.getGenDepth() - 1 + context.getMinGenY() - this.offset;
         }
 
         @Override
         public String toString() {
-            return this.value() + " below top";
+            return this.offset + " below top";
         }
     }
 }

@@ -18,6 +18,12 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
     @VisibleForDebug
     String parityString();
 
+    float min();
+
+    float max();
+
+    CubicSpline<C> mapAll(CubicSpline.CoordinateVisitor<C> coordinateVisitor);
+
     static <C> Codec<CubicSpline<C>> codec(Codec<ToFloatFunction<C>> codec) {
         MutableObject<Codec<CubicSpline<C>>> mutableObject = new MutableObject<>();
 
@@ -33,7 +39,7 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
                 .apply(instance, (f, cubicSpline, g) -> new Point<>(f, cubicSpline, g))
         );
         Codec<CubicSpline.Multipoint<C>> codec3 = RecordCodecBuilder.create(
-            instance -> instance.group(
+            locations -> locations.group(
                     codec.fieldOf("coordinate").forGetter(CubicSpline.Multipoint::coordinate),
                     ExtraCodecs.nonEmptyList(codec2.listOf())
                         .fieldOf("points")
@@ -43,7 +49,7 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
                                 .toList()
                         )
                 )
-                .apply(instance, (toFloatFunction, list) -> {
+                .apply(locations, (coordinate, list) -> {
                     float[] fs = new float[list.size()];
                     ImmutableList.Builder<CubicSpline<C>> builder = ImmutableList.builder();
                     float[] gs = new float[list.size()];
@@ -55,7 +61,7 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
                         gs[i] = point.derivative();
                     }
 
-                    return new CubicSpline.Multipoint<>(toFloatFunction, fs, builder.build(), gs);
+                    return new CubicSpline.Multipoint<>(coordinate, fs, builder.build(), gs);
                 })
         );
         mutableObject.setValue(
@@ -70,16 +76,16 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
         return mutableObject.getValue();
     }
 
-    static <C> CubicSpline<C> constant(float f) {
-        return new CubicSpline.Constant<>(f);
+    static <C> CubicSpline<C> constant(float value) {
+        return new CubicSpline.Constant<>(value);
     }
 
-    static <C> CubicSpline.Builder<C> builder(ToFloatFunction<C> toFloatFunction) {
-        return new CubicSpline.Builder<>(toFloatFunction);
+    static <C> CubicSpline.Builder<C> builder(ToFloatFunction<C> coordinate) {
+        return new CubicSpline.Builder<>(coordinate);
     }
 
-    static <C> CubicSpline.Builder<C> builder(ToFloatFunction<C> toFloatFunction, ToFloatFunction<Float> toFloatFunction2) {
-        return new CubicSpline.Builder<>(toFloatFunction, toFloatFunction2);
+    static <C> CubicSpline.Builder<C> builder(ToFloatFunction<C> coordinate, ToFloatFunction<Float> valueTransformer) {
+        return new CubicSpline.Builder<>(coordinate, valueTransformer);
     }
 
     final class Builder<C> {
@@ -89,27 +95,27 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
         private final List<CubicSpline<C>> values = Lists.newArrayList();
         private final FloatList derivatives = new FloatArrayList();
 
-        protected Builder(ToFloatFunction<C> toFloatFunction) {
-            this(toFloatFunction, float_ -> float_);
+        protected Builder(ToFloatFunction<C> coordinate) {
+            this(coordinate, float_ -> float_);
         }
 
-        protected Builder(ToFloatFunction<C> toFloatFunction, ToFloatFunction<Float> toFloatFunction2) {
-            this.coordinate = toFloatFunction;
-            this.valueTransformer = toFloatFunction2;
+        protected Builder(ToFloatFunction<C> coordinate, ToFloatFunction<Float> valueTransformer) {
+            this.coordinate = coordinate;
+            this.valueTransformer = valueTransformer;
         }
 
-        public CubicSpline.Builder<C> addPoint(float f, float g, float h) {
-            return this.addPoint(f, new CubicSpline.Constant<>(this.valueTransformer.apply(g)), h);
+        public CubicSpline.Builder<C> addPoint(float location, float value, float derivative) {
+            return this.addPoint(location, new CubicSpline.Constant<>(this.valueTransformer.apply(value)), derivative);
         }
 
-        public CubicSpline.Builder<C> addPoint(float f, CubicSpline<C> cubicSpline, float g) {
-            if (!this.locations.isEmpty() && f <= this.locations.getFloat(this.locations.size() - 1)) {
+        public CubicSpline.Builder<C> addPoint(float location, CubicSpline<C> value, float derivative) {
+            if (!this.locations.isEmpty() && location <= this.locations.getFloat(this.locations.size() - 1)) {
                 throw new IllegalArgumentException("Please register points in ascending order");
             }
 
-            this.locations.add(f);
-            this.values.add(cubicSpline);
-            this.derivatives.add(g);
+            this.locations.add(location);
+            this.values.add(value);
+            this.derivatives.add(derivative);
             return this;
         }
 
@@ -135,6 +141,25 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
         public String parityString() {
             return String.format("k=%.3f", this.value);
         }
+
+        @Override
+        public float min() {
+            return this.value;
+        }
+
+        @Override
+        public float max() {
+            return this.value;
+        }
+
+        @Override
+        public CubicSpline<C> mapAll(CubicSpline.CoordinateVisitor<C> coordinateVisitor) {
+            return this;
+        }
+    }
+
+    interface CoordinateVisitor<C> {
+        ToFloatFunction<C> visit(ToFloatFunction<C> toFloatFunction);
     }
 
     @VisibleForDebug
@@ -195,6 +220,26 @@ public interface CubicSpline<C> extends ToFloatFunction<C> {
             return "["
                 + IntStream.range(0, fs.length).mapToDouble(i -> fs[i]).mapToObj(d -> String.format(Locale.ROOT, "%.3f", d)).collect(Collectors.joining(", "))
                 + "]";
+        }
+
+        @Override
+        public float min() {
+            return (float)this.values().stream().mapToDouble(CubicSpline::min).min().orElseThrow();
+        }
+
+        @Override
+        public float max() {
+            return (float)this.values().stream().mapToDouble(CubicSpline::max).max().orElseThrow();
+        }
+
+        @Override
+        public CubicSpline<C> mapAll(CubicSpline.CoordinateVisitor<C> coordinateVisitor) {
+            return new CubicSpline.Multipoint<>(
+                coordinateVisitor.visit(this.coordinate),
+                this.locations,
+                this.values().stream().map(cubicSpline -> cubicSpline.mapAll(coordinateVisitor)).toList(),
+                this.derivatives
+            );
         }
     }
 }

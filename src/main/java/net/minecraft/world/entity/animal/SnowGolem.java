@@ -55,7 +55,7 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 1.0, 1.0000001E-5F));
         this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false, livingEntity -> livingEntity instanceof Enemy));
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false, entity -> entity instanceof Enemy));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -91,7 +91,7 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -101,7 +101,7 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
             int j = Mth.floor(this.getY());
             int k = Mth.floor(this.getZ());
             BlockPos blockPos = new BlockPos(i, j, k);
-            Biome biome = this.level.getBiome(blockPos);
+            Biome biome = this.level.getBiome(blockPos).value();
             if (biome.shouldSnowGolemBurn(blockPos)) {
                 this.hurt(DamageSource.ON_FIRE, 1.0F);
             }
@@ -152,7 +152,7 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
             this.shear(SoundSource.PLAYERS);
             this.gameEvent(GameEvent.SHEAR, player);
             if (!this.level.isClientSide) {
-                itemStack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
             }
 
             return InteractionResult.sidedSuccess(this.level.isClientSide);

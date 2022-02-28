@@ -8,40 +8,40 @@ import net.minecraft.world.level.ChunkPos;
 public class CarvingMask {
     private final int minY;
     private final BitSet mask;
-    private CarvingMask.Mask additionalMask = (ix, jx, k) -> false;
+    private CarvingMask.Mask additionalMask = (x, y, z) -> false;
 
-    public CarvingMask(int i, int j) {
-        this.minY = j;
-        this.mask = new BitSet(256 * i);
+    public CarvingMask(int mask, int minY) {
+        this.minY = minY;
+        this.mask = new BitSet(256 * mask);
     }
 
-    public void setAdditionalMask(CarvingMask.Mask mask) {
-        this.additionalMask = mask;
+    public void setAdditionalMask(CarvingMask.Mask additionalMask) {
+        this.additionalMask = additionalMask;
     }
 
-    public CarvingMask(long[] ls, int i) {
-        this.minY = i;
-        this.mask = BitSet.valueOf(ls);
+    public CarvingMask(long[] mask, int minY) {
+        this.minY = minY;
+        this.mask = BitSet.valueOf(mask);
     }
 
-    private int getIndex(int i, int j, int k) {
-        return i & 15 | (k & 15) << 4 | j - this.minY << 8;
+    private int getIndex(int x, int y, int z) {
+        return x & 15 | (z & 15) << 4 | y - this.minY << 8;
     }
 
-    public void set(int i, int j, int k) {
-        this.mask.set(this.getIndex(i, j, k));
+    public void set(int x, int y, int z) {
+        this.mask.set(this.getIndex(x, y, z));
     }
 
-    public boolean get(int i, int j, int k) {
-        return this.additionalMask.test(i, j, k) || this.mask.get(this.getIndex(i, j, k));
+    public boolean get(int x, int y, int z) {
+        return this.additionalMask.test(x, y, z) || this.mask.get(this.getIndex(x, y, z));
     }
 
-    public Stream<BlockPos> stream(ChunkPos chunkPos) {
-        return this.mask.stream().mapToObj(i -> {
-            int j = i & 15;
-            int k = i >> 4 & 15;
-            int l = i >> 8;
-            return chunkPos.getBlockAt(j, l + this.minY, k);
+    public Stream<BlockPos> stream(ChunkPos pos) {
+        return this.mask.stream().mapToObj(longPosition -> {
+            int i = longPosition & 15;
+            int j = longPosition >> 4 & 15;
+            int k = longPosition >> 8;
+            return pos.getBlockAt(i, k + this.minY, j);
         });
     }
 
@@ -50,7 +50,7 @@ public class CarvingMask {
     }
 
     public interface Mask {
-        boolean test(int i, int j, int k);
+        boolean test(int x, int y, int z);
     }
 }
 

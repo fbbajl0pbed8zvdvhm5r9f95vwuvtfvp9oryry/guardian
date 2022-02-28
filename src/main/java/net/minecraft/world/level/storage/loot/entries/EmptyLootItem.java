@@ -12,8 +12,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * A loot pool entry that does not generate any items.
  */
 public class EmptyLootItem extends LootPoolSingletonContainer {
-    EmptyLootItem(int i, int j, LootItemCondition[] lootItemConditions, LootItemFunction[] lootItemFunctions) {
-        super(i, j, lootItemConditions, lootItemFunctions);
+    EmptyLootItem(int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions) {
+        super(weight, quality, conditions, functions);
     }
 
     @Override

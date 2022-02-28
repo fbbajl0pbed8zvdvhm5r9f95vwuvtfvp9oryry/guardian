@@ -38,8 +38,8 @@ public class FireworkParticles {
 
     @Environment(EnvType.CLIENT)
     public static class OverlayParticle extends TextureSheetParticle {
-        OverlayParticle(ClientLevel clientLevel, double d, double e, double f) {
-            super(clientLevel, d, e, f);
+        OverlayParticle(ClientLevel level, double x, double y, double z) {
+            super(level, x, y, z);
             this.lifetime = 4;
         }
 

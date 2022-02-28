@@ -9,8 +9,8 @@ import com.mojang.serialization.Dynamic;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class ItemStackUUIDFix extends AbstractUUIDFix {
-    public ItemStackUUIDFix(Schema schema) {
-        super(schema, References.ITEM_STACK);
+    public ItemStackUUIDFix(Schema outputSchema) {
+        super(outputSchema, References.ITEM_STACK);
     }
 
     @Override

@@ -11,8 +11,8 @@ import java.util.Objects;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class BlockNameFlatteningFix extends DataFix {
-    public BlockNameFlatteningFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public BlockNameFlatteningFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

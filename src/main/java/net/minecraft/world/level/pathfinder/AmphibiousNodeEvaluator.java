@@ -12,13 +12,13 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
     private float oldWalkableCost;
     private float oldWaterBorderCost;
 
-    public AmphibiousNodeEvaluator(boolean bl) {
-        this.prefersShallowSwimming = bl;
+    public AmphibiousNodeEvaluator(boolean prefersShallowSwimming) {
+        this.prefersShallowSwimming = prefersShallowSwimming;
     }
 
     @Override
-    public void prepare(PathNavigationRegion pathNavigationRegion, Mob mob) {
-        super.prepare(pathNavigationRegion, mob);
+    public void prepare(PathNavigationRegion level, Mob mob) {
+        super.prepare(level, mob);
         mob.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
         this.oldWalkableCost = mob.getPathfindingMalus(BlockPathTypes.WALKABLE);
         mob.setPathfindingMalus(BlockPathTypes.WALKABLE, 6.0F);
@@ -26,6 +26,10 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
         mob.setPathfindingMalus(BlockPathTypes.WATER_BORDER, 4.0F);
     }
 
+    /**
+     * This method is called when all nodes have been processed and PathEntity is created.
+     * {@link net.minecraft.world.pathfinder.WalkNodeProcessor WalkNodeProcessor} uses this to change its field {@link net.minecraft.world.pathfinder.WalkNodeProcessor#avoidsWater avoidsWater}
+     */
     @Override
     public void done() {
         this.mob.setPathfindingMalus(BlockPathTypes.WALKABLE, this.oldWalkableCost);
@@ -41,8 +45,8 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public Target getGoal(double d, double e, double f) {
-        return new Target(this.getNode(Mth.floor(d), Mth.floor(e + 0.5), Mth.floor(f)));
+    public Target getGoal(double x, double y, double z) {
+        return new Target(this.getNode(Mth.floor(x), Mth.floor(y + 0.5), Mth.floor(z)));
     }
 
     @Override
@@ -79,8 +83,8 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    protected double getFloorLevel(BlockPos blockPos) {
-        return this.mob.isInWater() ? blockPos.getY() + 0.5 : super.getFloorLevel(blockPos);
+    protected double getFloorLevel(BlockPos pos) {
+        return this.mob.isInWater() ? pos.getY() + 0.5 : super.getFloorLevel(pos);
     }
 
     @Override
@@ -88,6 +92,9 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
         return true;
     }
 
+    /**
+     * Returns the node type at the specified postion taking the block below into account
+     */
     @Override
     public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();

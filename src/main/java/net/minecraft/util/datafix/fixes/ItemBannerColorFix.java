@@ -16,8 +16,8 @@ import java.util.stream.Stream;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class ItemBannerColorFix extends DataFix {
-    public ItemBannerColorFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ItemBannerColorFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

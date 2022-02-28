@@ -94,11 +94,11 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal> {
         super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
     }
 
-    public static float getY(EndCrystal endCrystal, float f) {
-        float g = endCrystal.time + f;
-        float h = Mth.sin(g * 0.2F) / 2.0F + 0.5F;
-        h = (h * h + h) * 0.4F;
-        return h - 1.4F;
+    public static float getY(EndCrystal endCrystal, float partialTick) {
+        float f = endCrystal.time + partialTick;
+        float g = Mth.sin(f * 0.2F) / 2.0F + 0.5F;
+        g = (g * g + g) * 0.4F;
+        return g - 1.4F;
     }
 
     /**

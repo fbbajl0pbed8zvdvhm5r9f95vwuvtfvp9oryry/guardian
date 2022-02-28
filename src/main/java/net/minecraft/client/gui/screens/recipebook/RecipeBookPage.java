@@ -54,9 +54,9 @@ public class RecipeBookPage {
         this.backButton.initTextureValues(1, 208, 13, 18, RecipeBookComponent.RECIPE_BOOK_LOCATION);
     }
 
-    public void addListener(RecipeBookComponent recipeBookComponent) {
-        this.showListeners.remove(recipeBookComponent);
-        this.showListeners.add(recipeBookComponent);
+    public void addListener(RecipeBookComponent listener) {
+        this.showListeners.remove(listener);
+        this.showListeners.add(listener);
     }
 
     public void updateCollections(List<RecipeCollection> recipeCollections, boolean bl) {
@@ -132,11 +132,11 @@ public class RecipeBookPage {
         this.overlay.setVisible(false);
     }
 
-    public boolean mouseClicked(double d, double e, int i, int j, int k, int l, int m) {
+    public boolean mouseClicked(double mouseX, double mouseY, int button, int i, int j, int k, int l) {
         this.lastClickedRecipe = null;
         this.lastClickedRecipeCollection = null;
         if (this.overlay.isVisible()) {
-            if (this.overlay.mouseClicked(d, e, i)) {
+            if (this.overlay.mouseClicked(mouseX, mouseY, button)) {
                 this.lastClickedRecipe = this.overlay.getLastRecipeClicked();
                 this.lastClickedRecipeCollection = this.overlay.getRecipeCollection();
             } else {
@@ -145,32 +145,32 @@ public class RecipeBookPage {
 
             return true;
         } else {
-            if (this.forwardButton.mouseClicked(d, e, i)) {
+            if (this.forwardButton.mouseClicked(mouseX, mouseY, button)) {
                 this.currentPage++;
                 this.updateButtonsForPage();
                 return true;
             }
 
-            if (this.backButton.mouseClicked(d, e, i)) {
+            if (this.backButton.mouseClicked(mouseX, mouseY, button)) {
                 this.currentPage--;
                 this.updateButtonsForPage();
                 return true;
             }
 
             for (RecipeButton recipeButton : this.buttons) {
-                if (recipeButton.mouseClicked(d, e, i)) {
-                    if (i == 0) {
+                if (recipeButton.mouseClicked(mouseX, mouseY, button)) {
+                    if (button == 0) {
                         this.lastClickedRecipe = recipeButton.getRecipe();
                         this.lastClickedRecipeCollection = recipeButton.getCollection();
-                    } else if (i == 1 && !this.overlay.isVisible() && !recipeButton.isOnlyOption()) {
+                    } else if (button == 1 && !this.overlay.isVisible() && !recipeButton.isOnlyOption()) {
                         this.overlay
                             .init(
                                 this.minecraft,
                                 recipeButton.getCollection(),
                                 recipeButton.x,
                                 recipeButton.y,
-                                j + l / 2,
-                                k + 13 + m / 2,
+                                i + k / 2,
+                                j + 13 + l / 2,
                                 recipeButton.getWidth()
                             );
                     }

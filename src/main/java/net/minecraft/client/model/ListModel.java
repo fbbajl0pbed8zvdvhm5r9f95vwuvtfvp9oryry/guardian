@@ -16,8 +16,8 @@ public abstract class ListModel<E extends Entity> extends EntityModel<E> {
         this(RenderType::entityCutoutNoCull);
     }
 
-    public ListModel(Function<ResourceLocation, RenderType> function) {
-        super(function);
+    public ListModel(Function<ResourceLocation, RenderType> renderType) {
+        super(renderType);
     }
 
     @Override

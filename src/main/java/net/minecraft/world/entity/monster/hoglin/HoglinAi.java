@@ -140,42 +140,42 @@ public class HoglinAi {
         hoglin.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
     }
 
-    protected static void onHitTarget(Hoglin hoglin, LivingEntity livingEntity) {
+    protected static void onHitTarget(Hoglin hoglin, LivingEntity target) {
         if (!hoglin.isBaby()) {
-            if (livingEntity.getType() == EntityType.PIGLIN && piglinsOutnumberHoglins(hoglin)) {
-                setAvoidTarget(hoglin, livingEntity);
-                broadcastRetreat(hoglin, livingEntity);
+            if (target.getType() == EntityType.PIGLIN && piglinsOutnumberHoglins(hoglin)) {
+                setAvoidTarget(hoglin, target);
+                broadcastRetreat(hoglin, target);
             } else {
-                broadcastAttackTarget(hoglin, livingEntity);
+                broadcastAttackTarget(hoglin, target);
             }
         }
     }
 
-    private static void broadcastRetreat(Hoglin hoglin, LivingEntity livingEntity) {
-        getVisibleAdultHoglins(hoglin).forEach(hoglinx -> retreatFromNearestTarget(hoglinx, livingEntity));
+    private static void broadcastRetreat(Hoglin hoglin, LivingEntity target) {
+        getVisibleAdultHoglins(hoglin).forEach(adults -> retreatFromNearestTarget(adults, target));
     }
 
-    private static void retreatFromNearestTarget(Hoglin hoglin, LivingEntity livingEntity) {
-        LivingEntity livingEntity2 = livingEntity;
+    private static void retreatFromNearestTarget(Hoglin hoglin, LivingEntity target) {
+        LivingEntity livingEntity = target;
         Brain<Hoglin> brain = hoglin.getBrain();
-        livingEntity2 = BehaviorUtils.getNearestTarget(hoglin, brain.getMemory(MemoryModuleType.AVOID_TARGET), livingEntity2);
-        livingEntity2 = BehaviorUtils.getNearestTarget(hoglin, brain.getMemory(MemoryModuleType.ATTACK_TARGET), livingEntity2);
-        setAvoidTarget(hoglin, livingEntity2);
+        livingEntity = BehaviorUtils.getNearestTarget(hoglin, brain.getMemory(MemoryModuleType.AVOID_TARGET), livingEntity);
+        livingEntity = BehaviorUtils.getNearestTarget(hoglin, brain.getMemory(MemoryModuleType.ATTACK_TARGET), livingEntity);
+        setAvoidTarget(hoglin, livingEntity);
     }
 
-    private static void setAvoidTarget(Hoglin hoglin, LivingEntity livingEntity) {
+    private static void setAvoidTarget(Hoglin hoglin, LivingEntity target) {
         hoglin.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
         hoglin.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-        hoglin.getBrain().setMemoryWithExpiry(MemoryModuleType.AVOID_TARGET, livingEntity, RETREAT_DURATION.sample(hoglin.level.random));
+        hoglin.getBrain().setMemoryWithExpiry(MemoryModuleType.AVOID_TARGET, target, RETREAT_DURATION.sample(hoglin.level.random));
     }
 
     private static Optional<? extends LivingEntity> findNearestValidAttackTarget(Hoglin hoglin) {
         return !isPacified(hoglin) && !isBreeding(hoglin) ? hoglin.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER) : Optional.empty();
     }
 
-    static boolean isPosNearNearestRepellent(Hoglin hoglin, BlockPos blockPos) {
+    static boolean isPosNearNearestRepellent(Hoglin hoglin, BlockPos pos) {
         Optional<BlockPos> optional = hoglin.getBrain().getMemory(MemoryModuleType.NEAREST_REPELLENT);
-        return optional.isPresent() && optional.get().closerThan(blockPos, 8.0);
+        return optional.isPresent() && optional.get().closerThan(pos, 8.0);
     }
 
     private static boolean wantsToStopFleeing(Hoglin hoglin) {
@@ -216,22 +216,22 @@ public class HoglinAi {
         }
     }
 
-    private static void setAttackTarget(Hoglin hoglin, LivingEntity livingEntity) {
+    private static void setAttackTarget(Hoglin hoglin, LivingEntity target) {
         Brain<Hoglin> brain = hoglin.getBrain();
         brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
         brain.eraseMemory(MemoryModuleType.BREED_TARGET);
-        brain.setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET, livingEntity, 200L);
+        brain.setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET, target, 200L);
     }
 
-    private static void broadcastAttackTarget(Hoglin hoglin, LivingEntity livingEntity) {
-        getVisibleAdultHoglins(hoglin).forEach(hoglinx -> setAttackTargetIfCloserThanCurrent(hoglinx, livingEntity));
+    private static void broadcastAttackTarget(Hoglin hoglin, LivingEntity target) {
+        getVisibleAdultHoglins(hoglin).forEach(adults -> setAttackTargetIfCloserThanCurrent(adults, target));
     }
 
-    private static void setAttackTargetIfCloserThanCurrent(Hoglin hoglin, LivingEntity livingEntity) {
+    private static void setAttackTargetIfCloserThanCurrent(Hoglin hoglin, LivingEntity target) {
         if (!isPacified(hoglin)) {
             Optional<LivingEntity> optional = hoglin.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
-            LivingEntity livingEntity2 = BehaviorUtils.getNearestTarget(hoglin, optional, livingEntity);
-            setAttackTarget(hoglin, livingEntity2);
+            LivingEntity livingEntity = BehaviorUtils.getNearestTarget(hoglin, optional, target);
+            setAttackTarget(hoglin, livingEntity);
         }
     }
 

@@ -10,8 +10,8 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class FurnaceBlockEntity extends AbstractFurnaceBlockEntity {
-    public FurnaceBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.FURNACE, worldPosition, blockState, RecipeType.SMELTING);
+    public FurnaceBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.FURNACE, pos, blockState, RecipeType.SMELTING);
     }
 
     @Override

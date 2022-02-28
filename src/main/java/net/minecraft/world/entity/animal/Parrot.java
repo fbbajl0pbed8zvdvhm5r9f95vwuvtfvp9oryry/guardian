@@ -75,40 +75,40 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     private static final Item POISONOUS_FOOD = Items.COOKIE;
     private static final Set<Item> TAME_FOOD = Sets.newHashSet(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS);
     private static final int VARIANTS = 5;
-    static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put(EntityType.BLAZE, SoundEvents.PARROT_IMITATE_BLAZE);
-        hashMap.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
-        hashMap.put(EntityType.CREEPER, SoundEvents.PARROT_IMITATE_CREEPER);
-        hashMap.put(EntityType.DROWNED, SoundEvents.PARROT_IMITATE_DROWNED);
-        hashMap.put(EntityType.ELDER_GUARDIAN, SoundEvents.PARROT_IMITATE_ELDER_GUARDIAN);
-        hashMap.put(EntityType.ENDER_DRAGON, SoundEvents.PARROT_IMITATE_ENDER_DRAGON);
-        hashMap.put(EntityType.ENDERMITE, SoundEvents.PARROT_IMITATE_ENDERMITE);
-        hashMap.put(EntityType.EVOKER, SoundEvents.PARROT_IMITATE_EVOKER);
-        hashMap.put(EntityType.GHAST, SoundEvents.PARROT_IMITATE_GHAST);
-        hashMap.put(EntityType.GUARDIAN, SoundEvents.PARROT_IMITATE_GUARDIAN);
-        hashMap.put(EntityType.HOGLIN, SoundEvents.PARROT_IMITATE_HOGLIN);
-        hashMap.put(EntityType.HUSK, SoundEvents.PARROT_IMITATE_HUSK);
-        hashMap.put(EntityType.ILLUSIONER, SoundEvents.PARROT_IMITATE_ILLUSIONER);
-        hashMap.put(EntityType.MAGMA_CUBE, SoundEvents.PARROT_IMITATE_MAGMA_CUBE);
-        hashMap.put(EntityType.PHANTOM, SoundEvents.PARROT_IMITATE_PHANTOM);
-        hashMap.put(EntityType.PIGLIN, SoundEvents.PARROT_IMITATE_PIGLIN);
-        hashMap.put(EntityType.PIGLIN_BRUTE, SoundEvents.PARROT_IMITATE_PIGLIN_BRUTE);
-        hashMap.put(EntityType.PILLAGER, SoundEvents.PARROT_IMITATE_PILLAGER);
-        hashMap.put(EntityType.RAVAGER, SoundEvents.PARROT_IMITATE_RAVAGER);
-        hashMap.put(EntityType.SHULKER, SoundEvents.PARROT_IMITATE_SHULKER);
-        hashMap.put(EntityType.SILVERFISH, SoundEvents.PARROT_IMITATE_SILVERFISH);
-        hashMap.put(EntityType.SKELETON, SoundEvents.PARROT_IMITATE_SKELETON);
-        hashMap.put(EntityType.SLIME, SoundEvents.PARROT_IMITATE_SLIME);
-        hashMap.put(EntityType.SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
-        hashMap.put(EntityType.STRAY, SoundEvents.PARROT_IMITATE_STRAY);
-        hashMap.put(EntityType.VEX, SoundEvents.PARROT_IMITATE_VEX);
-        hashMap.put(EntityType.VINDICATOR, SoundEvents.PARROT_IMITATE_VINDICATOR);
-        hashMap.put(EntityType.WITCH, SoundEvents.PARROT_IMITATE_WITCH);
-        hashMap.put(EntityType.WITHER, SoundEvents.PARROT_IMITATE_WITHER);
-        hashMap.put(EntityType.WITHER_SKELETON, SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
-        hashMap.put(EntityType.ZOGLIN, SoundEvents.PARROT_IMITATE_ZOGLIN);
-        hashMap.put(EntityType.ZOMBIE, SoundEvents.PARROT_IMITATE_ZOMBIE);
-        hashMap.put(EntityType.ZOMBIE_VILLAGER, SoundEvents.PARROT_IMITATE_ZOMBIE_VILLAGER);
+    static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP = Util.make(Maps.newHashMap(), map -> {
+        map.put(EntityType.BLAZE, SoundEvents.PARROT_IMITATE_BLAZE);
+        map.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
+        map.put(EntityType.CREEPER, SoundEvents.PARROT_IMITATE_CREEPER);
+        map.put(EntityType.DROWNED, SoundEvents.PARROT_IMITATE_DROWNED);
+        map.put(EntityType.ELDER_GUARDIAN, SoundEvents.PARROT_IMITATE_ELDER_GUARDIAN);
+        map.put(EntityType.ENDER_DRAGON, SoundEvents.PARROT_IMITATE_ENDER_DRAGON);
+        map.put(EntityType.ENDERMITE, SoundEvents.PARROT_IMITATE_ENDERMITE);
+        map.put(EntityType.EVOKER, SoundEvents.PARROT_IMITATE_EVOKER);
+        map.put(EntityType.GHAST, SoundEvents.PARROT_IMITATE_GHAST);
+        map.put(EntityType.GUARDIAN, SoundEvents.PARROT_IMITATE_GUARDIAN);
+        map.put(EntityType.HOGLIN, SoundEvents.PARROT_IMITATE_HOGLIN);
+        map.put(EntityType.HUSK, SoundEvents.PARROT_IMITATE_HUSK);
+        map.put(EntityType.ILLUSIONER, SoundEvents.PARROT_IMITATE_ILLUSIONER);
+        map.put(EntityType.MAGMA_CUBE, SoundEvents.PARROT_IMITATE_MAGMA_CUBE);
+        map.put(EntityType.PHANTOM, SoundEvents.PARROT_IMITATE_PHANTOM);
+        map.put(EntityType.PIGLIN, SoundEvents.PARROT_IMITATE_PIGLIN);
+        map.put(EntityType.PIGLIN_BRUTE, SoundEvents.PARROT_IMITATE_PIGLIN_BRUTE);
+        map.put(EntityType.PILLAGER, SoundEvents.PARROT_IMITATE_PILLAGER);
+        map.put(EntityType.RAVAGER, SoundEvents.PARROT_IMITATE_RAVAGER);
+        map.put(EntityType.SHULKER, SoundEvents.PARROT_IMITATE_SHULKER);
+        map.put(EntityType.SILVERFISH, SoundEvents.PARROT_IMITATE_SILVERFISH);
+        map.put(EntityType.SKELETON, SoundEvents.PARROT_IMITATE_SKELETON);
+        map.put(EntityType.SLIME, SoundEvents.PARROT_IMITATE_SLIME);
+        map.put(EntityType.SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
+        map.put(EntityType.STRAY, SoundEvents.PARROT_IMITATE_STRAY);
+        map.put(EntityType.VEX, SoundEvents.PARROT_IMITATE_VEX);
+        map.put(EntityType.VINDICATOR, SoundEvents.PARROT_IMITATE_VINDICATOR);
+        map.put(EntityType.WITCH, SoundEvents.PARROT_IMITATE_WITCH);
+        map.put(EntityType.WITHER, SoundEvents.PARROT_IMITATE_WITHER);
+        map.put(EntityType.WITHER_SKELETON, SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
+        map.put(EntityType.ZOGLIN, SoundEvents.PARROT_IMITATE_ZOGLIN);
+        map.put(EntityType.ZOMBIE, SoundEvents.PARROT_IMITATE_ZOMBIE);
+        map.put(EntityType.ZOMBIE_VILLAGER, SoundEvents.PARROT_IMITATE_ZOMBIE_VILLAGER);
     });
     public float flap;
     public float flapSpeed;
@@ -180,11 +180,11 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
-        if (this.jukebox == null || !this.jukebox.closerThan(this.position(), 3.46) || !this.level.getBlockState(this.jukebox).is(Blocks.JUKEBOX)) {
+        if (this.jukebox == null || !this.jukebox.closerToCenterThan(this.position(), 3.46) || !this.level.getBlockState(this.jukebox).is(Blocks.JUKEBOX)) {
             this.partyParrot = false;
             this.jukebox = null;
         }
@@ -213,13 +213,13 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     private void calculateFlapping() {
         this.oFlap = this.flap;
         this.oFlapSpeed = this.flapSpeed;
-        this.flapSpeed = (float)(this.flapSpeed + (!this.onGround && !this.isPassenger() ? 4 : -1) * 0.3);
+        this.flapSpeed = this.flapSpeed + (!this.onGround && !this.isPassenger() ? 4 : -1) * 0.3F;
         this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
         if (!this.onGround && this.flapping < 1.0F) {
             this.flapping = 1.0F;
         }
 
-        this.flapping = (float)(this.flapping * 0.9);
+        this.flapping *= 0.9F;
         Vec3 vec3 = this.getDeltaMovement();
         if (!this.onGround && vec3.y < 0.0) {
             this.setDeltaMovement(vec3.multiply(1.0, 0.6, 1.0));
@@ -308,10 +308,8 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return false;
     }
 
-    public static boolean checkParrotSpawnRules(
-        EntityType<Parrot> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.PARROTS_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+    public static boolean checkParrotSpawnRules(EntityType<Parrot> parrot, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        return level.getBlockState(pos.below()).is(BlockTags.PARROTS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
     @Override
@@ -333,7 +331,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
 
     @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         return null;
     }
 
@@ -428,7 +426,10 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
             return false;
         }
 
-        this.setOrderedToSit(false);
+        if (!this.level.isClientSide) {
+            this.setOrderedToSit(false);
+        }
+
         return super.hurt(source, amount);
     }
 

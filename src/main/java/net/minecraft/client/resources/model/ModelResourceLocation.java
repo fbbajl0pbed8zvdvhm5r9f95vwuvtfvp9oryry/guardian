@@ -12,25 +12,25 @@ public class ModelResourceLocation extends ResourceLocation {
     static final char VARIANT_SEPARATOR = '#';
     private final String variant;
 
-    protected ModelResourceLocation(String[] strings) {
-        super(strings);
-        this.variant = strings[2].toLowerCase(Locale.ROOT);
+    protected ModelResourceLocation(String[] decomposedLocation) {
+        super(decomposedLocation);
+        this.variant = decomposedLocation[2].toLowerCase(Locale.ROOT);
     }
 
-    public ModelResourceLocation(String string, String string2, String string3) {
-        this(new String[]{string, string2, string3});
+    public ModelResourceLocation(String namespace, String location, String path) {
+        this(new String[]{namespace, location, path});
     }
 
-    public ModelResourceLocation(String string) {
-        this(decompose(string));
+    public ModelResourceLocation(String location) {
+        this(decompose(location));
     }
 
-    public ModelResourceLocation(ResourceLocation resourceLocation, String string) {
-        this(resourceLocation.toString(), string);
+    public ModelResourceLocation(ResourceLocation namespace, String path) {
+        this(namespace.toString(), path);
     }
 
-    public ModelResourceLocation(String string, String string2) {
-        this(decompose(string + "#" + string2));
+    public ModelResourceLocation(String namespace, String path) {
+        this(decompose(namespace + "#" + path));
     }
 
     protected static String[] decompose(String path) {

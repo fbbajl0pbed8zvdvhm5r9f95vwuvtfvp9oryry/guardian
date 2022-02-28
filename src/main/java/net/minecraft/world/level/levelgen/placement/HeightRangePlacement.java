@@ -17,25 +17,25 @@ public class HeightRangePlacement extends PlacementModifier {
     );
     private final HeightProvider height;
 
-    private HeightRangePlacement(HeightProvider heightProvider) {
-        this.height = heightProvider;
+    private HeightRangePlacement(HeightProvider height) {
+        this.height = height;
     }
 
-    public static HeightRangePlacement of(HeightProvider heightProvider) {
-        return new HeightRangePlacement(heightProvider);
+    public static HeightRangePlacement of(HeightProvider height) {
+        return new HeightRangePlacement(height);
     }
 
-    public static HeightRangePlacement uniform(VerticalAnchor verticalAnchor, VerticalAnchor verticalAnchor2) {
-        return of(UniformHeight.of(verticalAnchor, verticalAnchor2));
+    public static HeightRangePlacement uniform(VerticalAnchor minInclusive, VerticalAnchor maxInclusive) {
+        return of(UniformHeight.of(minInclusive, maxInclusive));
     }
 
-    public static HeightRangePlacement triangle(VerticalAnchor verticalAnchor, VerticalAnchor verticalAnchor2) {
-        return of(TrapezoidHeight.of(verticalAnchor, verticalAnchor2));
+    public static HeightRangePlacement triangle(VerticalAnchor minInclusive, VerticalAnchor maxInclusive) {
+        return of(TrapezoidHeight.of(minInclusive, maxInclusive));
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, Random random, BlockPos blockPos) {
-        return Stream.of(blockPos.atY(this.height.sample(random, placementContext)));
+    public Stream<BlockPos> getPositions(PlacementContext context, Random random, BlockPos pos) {
+        return Stream.of(pos.atY(this.height.sample(random, context)));
     }
 
     @Override

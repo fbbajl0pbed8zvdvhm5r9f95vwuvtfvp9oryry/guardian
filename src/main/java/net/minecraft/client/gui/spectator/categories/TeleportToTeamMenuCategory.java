@@ -57,7 +57,7 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
     }
 
     @Override
-    public void renderIcon(PoseStack poseStack, float f, int i) {
+    public void renderIcon(PoseStack poseStack, float shadeColor, int alpha) {
         RenderSystem.setShaderTexture(0, SpectatorGui.SPECTATOR_LOCATION);
         GuiComponent.blit(poseStack, 0, 0, 16.0F, 0.0F, 16, 16, 256, 256);
     }
@@ -110,17 +110,17 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
         }
 
         @Override
-        public void renderIcon(PoseStack poseStack, float f, int i) {
+        public void renderIcon(PoseStack poseStack, float shadeColor, int alpha) {
             Integer integer = this.team.getColor().getColor();
             if (integer != null) {
-                float g = (integer >> 16 & 0xFF) / 255.0F;
-                float h = (integer >> 8 & 0xFF) / 255.0F;
-                float j = (integer & 0xFF) / 255.0F;
-                GuiComponent.fill(poseStack, 1, 1, 15, 15, Mth.color(g * f, h * f, j * f) | i << 24);
+                float f = (integer >> 16 & 0xFF) / 255.0F;
+                float g = (integer >> 8 & 0xFF) / 255.0F;
+                float h = (integer & 0xFF) / 255.0F;
+                GuiComponent.fill(poseStack, 1, 1, 15, 15, Mth.color(f * shadeColor, g * shadeColor, h * shadeColor) | alpha << 24);
             }
 
             RenderSystem.setShaderTexture(0, this.location);
-            RenderSystem.setShaderColor(f, f, f, i / 255.0F);
+            RenderSystem.setShaderColor(shadeColor, shadeColor, shadeColor, alpha / 255.0F);
             GuiComponent.blit(poseStack, 2, 2, 12, 12, 8.0F, 8.0F, 8, 8, 64, 64);
             GuiComponent.blit(poseStack, 2, 2, 12, 12, 40.0F, 8.0F, 8, 8, 64, 64);
         }

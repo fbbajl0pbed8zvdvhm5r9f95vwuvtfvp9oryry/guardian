@@ -11,15 +11,15 @@ public class RunSometimes<E extends LivingEntity> extends Behavior<E> {
     private final Behavior<? super E> wrappedBehavior;
     private int ticksUntilNextStart;
 
-    public RunSometimes(Behavior<? super E> behavior, UniformInt uniformInt) {
-        this(behavior, false, uniformInt);
+    public RunSometimes(Behavior<? super E> wrappedBehavior, UniformInt interval) {
+        this(wrappedBehavior, false, interval);
     }
 
-    public RunSometimes(Behavior<? super E> behavior, boolean bl, UniformInt uniformInt) {
-        super(behavior.entryCondition);
-        this.wrappedBehavior = behavior;
-        this.resetTicks = !bl;
-        this.interval = uniformInt;
+    public RunSometimes(Behavior<? super E> wrappedBehavior, boolean keepTicks, UniformInt interval) {
+        super(wrappedBehavior.entryCondition);
+        this.wrappedBehavior = wrappedBehavior;
+        this.resetTicks = !keepTicks;
+        this.interval = interval;
     }
 
     @Override
@@ -62,8 +62,8 @@ public class RunSometimes<E extends LivingEntity> extends Behavior<E> {
         this.wrappedBehavior.stop(level, entity, gameTime);
     }
 
-    private void resetTicksUntilNextStart(ServerLevel serverLevel) {
-        this.ticksUntilNextStart = this.interval.sample(serverLevel.random);
+    private void resetTicksUntilNextStart(ServerLevel level) {
+        this.ticksUntilNextStart = this.interval.sample(level.random);
     }
 
     @Override

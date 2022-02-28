@@ -16,8 +16,8 @@ public class ChestedHorseModel<T extends AbstractChestedHorse> extends HorseMode
     private final ModelPart leftChest = this.body.getChild("left_chest");
     private final ModelPart rightChest = this.body.getChild("right_chest");
 
-    public ChestedHorseModel(ModelPart modelPart) {
-        super(modelPart);
+    public ChestedHorseModel(ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer() {

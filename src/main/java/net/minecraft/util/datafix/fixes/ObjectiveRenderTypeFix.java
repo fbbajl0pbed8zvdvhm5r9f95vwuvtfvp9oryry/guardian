@@ -9,8 +9,8 @@ import java.util.Optional;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 public class ObjectiveRenderTypeFix extends DataFix {
-    public ObjectiveRenderTypeFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ObjectiveRenderTypeFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     private static ObjectiveCriteria.RenderType getRenderType(String string) {

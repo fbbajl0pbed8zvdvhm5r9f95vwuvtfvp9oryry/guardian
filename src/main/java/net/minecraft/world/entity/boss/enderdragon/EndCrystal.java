@@ -34,9 +34,9 @@ public class EndCrystal extends Entity {
         this.time = this.random.nextInt(100000);
     }
 
-    public EndCrystal(Level level, double d, double e, double f) {
+    public EndCrystal(Level level, double x, double y, double z) {
         this(EntityType.END_CRYSTAL, level);
-        this.setPos(d, e, f);
+        this.setPos(x, y, z);
     }
 
     @Override

@@ -133,9 +133,9 @@ public class Explosion {
             int i = 0;
             int j = 0;
 
-            for (float k = 0.0F; k <= 1.0F; k = (float)(k + d)) {
-                for (float l = 0.0F; l <= 1.0F; l = (float)(l + e)) {
-                    for (float m = 0.0F; m <= 1.0F; m = (float)(m + f)) {
+            for (double k = 0.0; k <= 1.0; k += d) {
+                for (double l = 0.0; l <= 1.0; l += e) {
+                    for (double m = 0.0; m <= 1.0; m += f) {
                         double n = Mth.lerp(k, aABB.minX, aABB.maxX);
                         double o = Mth.lerp(l, aABB.minY, aABB.maxY);
                         double p = Mth.lerp(m, aABB.minZ, aABB.maxZ);
@@ -299,7 +299,7 @@ public class Explosion {
                             builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
-                        blockState.getDrops(builder).forEach(itemStack -> addBlockDrops(objectArrayList, itemStack, blockPos2));
+                        blockState.getDrops(builder).forEach(stack -> addBlockDrops(objectArrayList, stack, blockPos2));
                     }
 
                     this.level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 3);

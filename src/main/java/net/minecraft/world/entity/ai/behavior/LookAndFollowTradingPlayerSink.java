@@ -12,9 +12,9 @@ import net.minecraft.world.entity.player.Player;
 public class LookAndFollowTradingPlayerSink extends Behavior<Villager> {
     private final float speedModifier;
 
-    public LookAndFollowTradingPlayerSink(float f) {
+    public LookAndFollowTradingPlayerSink(float speedModifier) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED), Integer.MAX_VALUE);
-        this.speedModifier = f;
+        this.speedModifier = speedModifier;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {

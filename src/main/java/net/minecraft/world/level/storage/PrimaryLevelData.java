@@ -3,7 +3,9 @@ package net.minecraft.world.level.storage;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import java.util.Set;
 import java.util.UUID;
@@ -21,7 +23,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.Difficulty;
@@ -34,11 +36,11 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.timers.TimerCallbacks;
 import net.minecraft.world.level.timers.TimerQueue;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class PrimaryLevelData implements ServerLevelData, WorldData {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
+    protected static final String PLAYER = "Player";
     protected static final String WORLD_GEN_SETTINGS = "WorldGenSettings";
     private LevelSettings settings;
     private final WorldGenSettings worldGenSettings;
@@ -76,68 +78,68 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private final TimerQueue<MinecraftServer> scheduledEvents;
 
     private PrimaryLevelData(
-        @Nullable DataFixer dataFixer,
-        int i,
-        @Nullable CompoundTag compoundTag,
-        boolean bl,
-        int j,
-        int k,
-        int l,
-        float f,
-        long m,
-        long n,
-        int o,
-        int p,
-        int q,
-        boolean bl2,
-        int r,
-        boolean bl3,
-        boolean bl4,
-        boolean bl5,
-        WorldBorder.Settings settings,
-        int s,
-        int t,
-        @Nullable UUID uUID,
-        Set<String> set,
-        TimerQueue<MinecraftServer> timerQueue,
-        @Nullable CompoundTag compoundTag2,
-        CompoundTag compoundTag3,
-        LevelSettings levelSettings,
+        @Nullable DataFixer fixerUpper,
+        int playerDataVersion,
+        @Nullable CompoundTag loadedPlayerTag,
+        boolean wasModded,
+        int xSpawn,
+        int ySpawn,
+        int zSpawn,
+        float spawnAngle,
+        long gameTime,
+        long dayTime,
+        int version,
+        int clearWeatherTime,
+        int rainTime,
+        boolean raining,
+        int thunderTime,
+        boolean thundering,
+        boolean initialized,
+        boolean difficultyLocked,
+        WorldBorder.Settings worldBorder,
+        int wanderingTraderSpawnDelay,
+        int wanderingTraderSpawnChance,
+        @Nullable UUID wanderingTraderId,
+        Set<String> knownServerBrands,
+        TimerQueue<MinecraftServer> scheduledEvents,
+        @Nullable CompoundTag customBossEvents,
+        CompoundTag endDragonFightData,
+        LevelSettings settings,
         WorldGenSettings worldGenSettings,
-        Lifecycle lifecycle
+        Lifecycle worldGenSettingsLifecycle
     ) {
-        this.fixerUpper = dataFixer;
-        this.wasModded = bl;
-        this.xSpawn = j;
-        this.ySpawn = k;
-        this.zSpawn = l;
-        this.spawnAngle = f;
-        this.gameTime = m;
-        this.dayTime = n;
-        this.version = o;
-        this.clearWeatherTime = p;
-        this.rainTime = q;
-        this.raining = bl2;
-        this.thunderTime = r;
-        this.thundering = bl3;
-        this.initialized = bl4;
-        this.difficultyLocked = bl5;
-        this.worldBorder = settings;
-        this.wanderingTraderSpawnDelay = s;
-        this.wanderingTraderSpawnChance = t;
-        this.wanderingTraderId = uUID;
-        this.knownServerBrands = set;
-        this.loadedPlayerTag = compoundTag;
-        this.playerDataVersion = i;
-        this.scheduledEvents = timerQueue;
-        this.customBossEvents = compoundTag2;
-        this.endDragonFightData = compoundTag3;
-        this.settings = levelSettings;
+        this.fixerUpper = fixerUpper;
+        this.wasModded = wasModded;
+        this.xSpawn = xSpawn;
+        this.ySpawn = ySpawn;
+        this.zSpawn = zSpawn;
+        this.spawnAngle = spawnAngle;
+        this.gameTime = gameTime;
+        this.dayTime = dayTime;
+        this.version = version;
+        this.clearWeatherTime = clearWeatherTime;
+        this.rainTime = rainTime;
+        this.raining = raining;
+        this.thunderTime = thunderTime;
+        this.thundering = thundering;
+        this.initialized = initialized;
+        this.difficultyLocked = difficultyLocked;
+        this.worldBorder = worldBorder;
+        this.wanderingTraderSpawnDelay = wanderingTraderSpawnDelay;
+        this.wanderingTraderSpawnChance = wanderingTraderSpawnChance;
+        this.wanderingTraderId = wanderingTraderId;
+        this.knownServerBrands = knownServerBrands;
+        this.loadedPlayerTag = loadedPlayerTag;
+        this.playerDataVersion = playerDataVersion;
+        this.scheduledEvents = scheduledEvents;
+        this.customBossEvents = customBossEvents;
+        this.endDragonFightData = endDragonFightData;
+        this.settings = settings;
         this.worldGenSettings = worldGenSettings;
-        this.worldGenSettingsLifecycle = lifecycle;
+        this.worldGenSettingsLifecycle = worldGenSettingsLifecycle;
     }
 
-    public PrimaryLevelData(LevelSettings levelSettings, WorldGenSettings worldGenSettings, Lifecycle lifecycle) {
+    public PrimaryLevelData(LevelSettings levelSettings, WorldGenSettings worldGenSettings, Lifecycle worldGenSettingsLifecycle) {
         this(
             null,
             SharedConstants.getCurrentVersion().getWorldVersion(),
@@ -167,7 +169,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             new CompoundTag(),
             levelSettings.copy(),
             worldGenSettings,
-            lifecycle
+            worldGenSettingsLifecycle
         );
     }
 
@@ -211,7 +213,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             dynamic.get("WanderingTraderId").read(SerializableUUID.CODEC).result().orElse(null),
             dynamic.get("ServerBrands")
                 .asStream()
-                .flatMap(dynamicx -> Util.toStream(dynamicx.asString().result()))
+                .flatMap(dynamicx -> dynamicx.asString().result().stream())
                 .collect(Collectors.toCollection(Sets::newLinkedHashSet)),
             new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream()),
             (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(),
@@ -246,9 +248,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag.putString("Series", SharedConstants.getCurrentVersion().getDataVersion().getSeries());
         nbt.put("Version", compoundTag);
         nbt.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
-        RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, registry);
+        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, registry);
         WorldGenSettings.CODEC
-            .encodeStart(registryWriteOps, this.worldGenSettings)
+            .encodeStart(dynamicOps, this.worldGenSettings)
             .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))
             .ifPresent(tag -> nbt.put("WorldGenSettings", tag));
         nbt.putInt("GameType", this.settings.gameType().getId());

@@ -15,14 +15,12 @@ public class CopyMemoryWithExpiry<E extends Mob, T> extends Behavior<E> {
     private final MemoryModuleType<T> targetMemory;
     private final UniformInt durationOfCopy;
 
-    public CopyMemoryWithExpiry(
-        Predicate<E> predicate, MemoryModuleType<? extends T> memoryModuleType, MemoryModuleType<T> memoryModuleType2, UniformInt uniformInt
-    ) {
-        super(ImmutableMap.of(memoryModuleType, MemoryStatus.VALUE_PRESENT, memoryModuleType2, MemoryStatus.VALUE_ABSENT));
+    public CopyMemoryWithExpiry(Predicate<E> predicate, MemoryModuleType<? extends T> sourceMemory, MemoryModuleType<T> targetMemory, UniformInt durationOfCopy) {
+        super(ImmutableMap.of(sourceMemory, MemoryStatus.VALUE_PRESENT, targetMemory, MemoryStatus.VALUE_ABSENT));
         this.predicate = predicate;
-        this.sourceMemory = memoryModuleType;
-        this.targetMemory = memoryModuleType2;
-        this.durationOfCopy = uniformInt;
+        this.sourceMemory = sourceMemory;
+        this.targetMemory = targetMemory;
+        this.durationOfCopy = durationOfCopy;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, E owner) {

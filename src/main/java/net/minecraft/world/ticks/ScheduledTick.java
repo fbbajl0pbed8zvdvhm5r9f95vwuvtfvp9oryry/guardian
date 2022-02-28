@@ -35,16 +35,16 @@ public record ScheduledTick<T>(T type, BlockPos pos, long triggerTick, TickPrior
         }
     };
 
-    public ScheduledTick(T object, BlockPos blockPos, long l, long m) {
-        this(object, blockPos, l, TickPriority.NORMAL, m);
+    public ScheduledTick(T type, BlockPos pos, long triggerTick, long subTickOrder) {
+        this(type, pos, triggerTick, TickPriority.NORMAL, subTickOrder);
     }
 
     public ScheduledTick {
         pos = pos.immutable();
     }
 
-    public static <T> ScheduledTick<T> probe(T object, BlockPos blockPos) {
-        return new ScheduledTick<>(object, blockPos, 0L, TickPriority.NORMAL, 0L);
+    public static <T> ScheduledTick<T> probe(T type, BlockPos pos) {
+        return new ScheduledTick<>(type, pos, 0L, TickPriority.NORMAL, 0L);
     }
 }
 

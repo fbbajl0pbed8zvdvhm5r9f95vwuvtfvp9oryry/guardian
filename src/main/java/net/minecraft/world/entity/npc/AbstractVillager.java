@@ -66,8 +66,8 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
         return this.entityData.get(DATA_UNHAPPY_COUNTER);
     }
 
-    public void setUnhappyCounter(int ticks) {
-        this.entityData.set(DATA_UNHAPPY_COUNTER, ticks);
+    public void setUnhappyCounter(int unhappyCounter) {
+        this.entityData.set(DATA_UNHAPPY_COUNTER, unhappyCounter);
     }
 
     @Override
@@ -152,8 +152,8 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
         return SoundEvents.VILLAGER_YES;
     }
 
-    protected SoundEvent getTradeUpdatedSound(boolean getYesSound) {
-        return getYesSound ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO;
+    protected SoundEvent getTradeUpdatedSound(boolean isYesSound) {
+        return isYesSound ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO;
     }
 
     public void playCelebrateSound() {
@@ -204,12 +204,12 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
         this.stopTrading();
     }
 
-    protected void addParticlesAroundSelf(ParticleOptions particleData) {
+    protected void addParticlesAroundSelf(ParticleOptions particleOption) {
         for (int i = 0; i < 5; i++) {
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
-            this.level.addParticle(particleData, this.getRandomX(1.0), this.getRandomY() + 1.0, this.getRandomZ(1.0), d, e, f);
+            this.level.addParticle(particleOption, this.getRandomX(1.0), this.getRandomY() + 1.0, this.getRandomZ(1.0), d, e, f);
         }
     }
 

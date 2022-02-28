@@ -18,7 +18,7 @@ public class ClientboundRemoveMobEffectPacket implements Packet<ClientGamePacket
 
     public ClientboundRemoveMobEffectPacket(FriendlyByteBuf buffer) {
         this.entityId = buffer.readVarInt();
-        this.effect = MobEffect.byId(buffer.readUnsignedByte());
+        this.effect = MobEffect.byId(buffer.readVarInt());
     }
 
     /**
@@ -27,7 +27,7 @@ public class ClientboundRemoveMobEffectPacket implements Packet<ClientGamePacket
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
-        buffer.writeByte(MobEffect.getId(this.effect));
+        buffer.writeVarInt(MobEffect.getId(this.effect));
     }
 
     /**

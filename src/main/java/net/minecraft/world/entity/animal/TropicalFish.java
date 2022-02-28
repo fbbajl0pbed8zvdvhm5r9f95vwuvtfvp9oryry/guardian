@@ -1,8 +1,6 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.Locale;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
@@ -27,6 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
 
 public class TropicalFish extends AbstractSchoolingFish {
     public static final String BUCKET_VARIANT_TAG = "BucketVariantTag";
@@ -81,30 +80,30 @@ public class TropicalFish extends AbstractSchoolingFish {
     };
     private boolean isSchool = true;
 
-    private static int calculateVariant(TropicalFish.Pattern type, DyeColor pattern, DyeColor bodyColor) {
-        return type.getBase() & 0xFF | (type.getIndex() & 0xFF) << 8 | (pattern.getId() & 0xFF) << 16 | (bodyColor.getId() & 0xFF) << 24;
+    private static int calculateVariant(TropicalFish.Pattern pattern, DyeColor baseColor, DyeColor patternColor) {
+        return pattern.getBase() & 0xFF | (pattern.getIndex() & 0xFF) << 8 | (baseColor.getId() & 0xFF) << 16 | (patternColor.getId() & 0xFF) << 24;
     }
 
     public TropicalFish(EntityType<? extends TropicalFish> entityType, Level level) {
         super(entityType, level);
     }
 
-    public static String getPredefinedName(int i) {
-        return "entity.minecraft.tropical_fish.predefined." + i;
+    public static String getPredefinedName(int variantId) {
+        return "entity.minecraft.tropical_fish.predefined." + variantId;
     }
 
-    public static DyeColor getBaseColor(int i) {
-        return DyeColor.byId(getBaseColorIdx(i));
+    public static DyeColor getBaseColor(int variantId) {
+        return DyeColor.byId(getBaseColorIdx(variantId));
     }
 
-    public static DyeColor getPatternColor(int i) {
-        return DyeColor.byId(getPatternColorIdx(i));
+    public static DyeColor getPatternColor(int variantId) {
+        return DyeColor.byId(getPatternColorIdx(variantId));
     }
 
-    public static String getFishTypeName(int i) {
-        int j = getBaseVariant(i);
-        int k = getPatternVariant(i);
-        return "entity.minecraft.tropical_fish.type." + TropicalFish.Pattern.getPatternName(j, k);
+    public static String getFishTypeName(int variantId) {
+        int i = getBaseVariant(variantId);
+        int j = getPatternVariant(variantId);
+        return "entity.minecraft.tropical_fish.type." + TropicalFish.Pattern.getPatternName(i, j);
     }
 
     @Override
@@ -128,8 +127,8 @@ public class TropicalFish extends AbstractSchoolingFish {
         this.setVariant(compound.getInt("Variant"));
     }
 
-    public void setVariant(int i) {
-        this.entityData.set(DATA_ID_TYPE_VARIANT, i);
+    public void setVariant(int variantId) {
+        this.entityData.set(DATA_ID_TYPE_VARIANT, variantId);
     }
 
     @Override
@@ -142,9 +141,9 @@ public class TropicalFish extends AbstractSchoolingFish {
     }
 
     @Override
-    public void saveToBucketTag(ItemStack itemStack) {
-        super.saveToBucketTag(itemStack);
-        CompoundTag compoundTag = itemStack.getOrCreateTag();
+    public void saveToBucketTag(ItemStack bucketStack) {
+        super.saveToBucketTag(bucketStack);
+        CompoundTag compoundTag = bucketStack.getOrCreateTag();
         compoundTag.putInt("BucketVariantTag", this.getVariant());
     }
 
@@ -173,32 +172,32 @@ public class TropicalFish extends AbstractSchoolingFish {
         return SoundEvents.TROPICAL_FISH_FLOP;
     }
 
-    private static int getBaseColorIdx(int i) {
-        return (i & 0xFF0000) >> 16;
+    private static int getBaseColorIdx(int variantId) {
+        return (variantId & 0xFF0000) >> 16;
     }
 
     public float[] getBaseColor() {
         return DyeColor.byId(getBaseColorIdx(this.getVariant())).getTextureDiffuseColors();
     }
 
-    private static int getPatternColorIdx(int i) {
-        return (i & 0xFF000000) >> 24;
+    private static int getPatternColorIdx(int variantId) {
+        return (variantId & 0xFF000000) >> 24;
     }
 
     public float[] getPatternColor() {
         return DyeColor.byId(getPatternColorIdx(this.getVariant())).getTextureDiffuseColors();
     }
 
-    public static int getBaseVariant(int i) {
-        return Math.min(i & 0xFF, 1);
+    public static int getBaseVariant(int variantId) {
+        return Math.min(variantId & 0xFF, 1);
     }
 
     public int getBaseVariant() {
         return getBaseVariant(this.getVariant());
     }
 
-    private static int getPatternVariant(int i) {
-        return Math.min((i & 0xFF00) >> 8, 5);
+    private static int getPatternVariant(int variantId) {
+        return Math.min((variantId & 0xFF00) >> 8, 5);
     }
 
     public ResourceLocation getPatternTextureLocation() {
@@ -251,13 +250,11 @@ public class TropicalFish extends AbstractSchoolingFish {
     }
 
     public static boolean checkTropicalFishSpawnRules(
-        EntityType<TropicalFish> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+        EntityType<TropicalFish> entityType, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
     ) {
-        return levelAccessor.getFluidState(blockPos.below()).is(FluidTags.WATER)
-            && (
-                Objects.equals(levelAccessor.getBiomeName(blockPos), Optional.of(Biomes.LUSH_CAVES))
-                    || WaterAnimal.checkSurfaceWaterAnimalSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, random)
-            );
+        return level.getFluidState(pos.below()).is(FluidTags.WATER)
+            && level.getBlockState(pos.above()).is(Blocks.WATER)
+            && (level.getBiome(pos).is(Biomes.LUSH_CAVES) || WaterAnimal.checkSurfaceWaterAnimalSpawnRules(entityType, level, spawnType, pos, random));
     }
 
     enum Pattern {
@@ -278,9 +275,9 @@ public class TropicalFish extends AbstractSchoolingFish {
         private final int index;
         private static final TropicalFish.Pattern[] VALUES = values();
 
-        Pattern(int i, int j) {
-            this.base = i;
-            this.index = j;
+        Pattern(int base, int index) {
+            this.base = base;
+            this.index = index;
         }
 
         public int getBase() {
@@ -291,8 +288,8 @@ public class TropicalFish extends AbstractSchoolingFish {
             return this.index;
         }
 
-        public static String getPatternName(int i, int j) {
-            return VALUES[j + 6 * i].getName();
+        public static String getPatternName(int baseVariant, int patternVariant) {
+            return VALUES[patternVariant + 6 * baseVariant].getName();
         }
 
         public String getName() {
@@ -306,12 +303,12 @@ public class TropicalFish extends AbstractSchoolingFish {
         final int baseColor;
         final int patternColor;
 
-        TropicalFishGroupData(TropicalFish tropicalFish, int i, int j, int k, int l) {
-            super(tropicalFish);
-            this.base = i;
-            this.pattern = j;
-            this.baseColor = k;
-            this.patternColor = l;
+        TropicalFishGroupData(TropicalFish fish, int base, int pattern, int baseColor, int patternColor) {
+            super(fish);
+            this.base = base;
+            this.pattern = pattern;
+            this.baseColor = baseColor;
+            this.patternColor = patternColor;
         }
     }
 }

@@ -12,9 +12,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class AbstractChestBlock<E extends BlockEntity> extends BaseEntityBlock {
     protected final Supplier<BlockEntityType<? extends E>> blockEntityType;
 
-    protected AbstractChestBlock(BlockBehaviour.Properties properties, Supplier<BlockEntityType<? extends E>> blockEntityFactory) {
+    protected AbstractChestBlock(BlockBehaviour.Properties properties, Supplier<BlockEntityType<? extends E>> blockEntityType) {
         super(properties);
-        this.blockEntityType = blockEntityFactory;
+        this.blockEntityType = blockEntityType;
     }
 
     public abstract DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combine(BlockState state, Level level, BlockPos pos, boolean override);

@@ -10,13 +10,13 @@ public class ProcessorChunkProgressListener implements ChunkProgressListener {
     private final ChunkProgressListener delegate;
     private final ProcessorMailbox<Runnable> mailbox;
 
-    private ProcessorChunkProgressListener(ChunkProgressListener chunkProgressListener, Executor executor) {
-        this.delegate = chunkProgressListener;
-        this.mailbox = ProcessorMailbox.create(executor, "progressListener");
+    private ProcessorChunkProgressListener(ChunkProgressListener delegate, Executor dispatcher) {
+        this.delegate = delegate;
+        this.mailbox = ProcessorMailbox.create(dispatcher, "progressListener");
     }
 
-    public static ProcessorChunkProgressListener createStarted(ChunkProgressListener chunkProgressListener, Executor executor) {
-        ProcessorChunkProgressListener processorChunkProgressListener = new ProcessorChunkProgressListener(chunkProgressListener, executor);
+    public static ProcessorChunkProgressListener createStarted(ChunkProgressListener delegate, Executor dispatcher) {
+        ProcessorChunkProgressListener processorChunkProgressListener = new ProcessorChunkProgressListener(delegate, dispatcher);
         processorChunkProgressListener.start();
         return processorChunkProgressListener;
     }

@@ -298,8 +298,8 @@ public class Vex extends Monster {
     class VexCopyOwnerTargetGoal extends TargetGoal {
         private final TargetingConditions copyOwnerTargeting = TargetingConditions.forNonCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 
-        public VexCopyOwnerTargetGoal(PathfinderMob pathfinderMob) {
-            super(pathfinderMob, false);
+        public VexCopyOwnerTargetGoal(PathfinderMob mob) {
+            super(mob, false);
         }
 
         /**

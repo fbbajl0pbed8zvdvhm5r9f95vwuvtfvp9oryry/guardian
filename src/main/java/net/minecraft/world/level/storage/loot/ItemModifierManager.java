@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
+import com.mojang.logging.LogUtils;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
@@ -18,8 +19,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 /**
  * DataPack reload listener that reads loot functions from the ResourceManager and stores them.
@@ -27,7 +27,7 @@ import org.apache.logging.log4j.Logger;
  * @see LootItemFunction
  */
 public class ItemModifierManager extends SimpleJsonResourceReloadListener {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = Deserializers.createFunctionSerializer().create();
     private final PredicateManager predicateManager;
     private final LootTables lootTables;
@@ -87,9 +87,9 @@ public class ItemModifierManager extends SimpleJsonResourceReloadListener {
         protected final LootItemFunction[] functions;
         private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
 
-        public FunctionSequence(LootItemFunction[] lootItemFunctions) {
-            this.functions = lootItemFunctions;
-            this.compositeFunction = LootItemFunctions.compose(lootItemFunctions);
+        public FunctionSequence(LootItemFunction[] functions) {
+            this.functions = functions;
+            this.compositeFunction = LootItemFunctions.compose(functions);
         }
 
         public ItemStack apply(ItemStack itemStack, LootContext lootContext) {

@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class V700 extends Schema {
-    public V700(int i, Schema schema) {
-        super(i, schema);
+    public V700(int versionKey, Schema parent) {
+        super(versionKey, parent);
     }
 
     protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {

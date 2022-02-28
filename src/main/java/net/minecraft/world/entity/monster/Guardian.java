@@ -126,8 +126,8 @@ public class Guardian extends Monster {
         return 80;
     }
 
-    void setActiveAttackTarget(int entityId) {
-        this.entityData.set(DATA_ID_ATTACK_TARGET, entityId);
+    void setActiveAttackTarget(int activeAttackTargetId) {
+        this.entityData.set(DATA_ID_ATTACK_TARGET, activeAttackTargetId);
     }
 
     public boolean hasActiveAttackTarget() {
@@ -307,16 +307,16 @@ public class Guardian extends Monster {
         return SoundEvents.GUARDIAN_FLOP;
     }
 
-    public float getTailAnimation(float f) {
-        return Mth.lerp(f, this.clientSideTailAnimationO, this.clientSideTailAnimation);
+    public float getTailAnimation(float partialTick) {
+        return Mth.lerp(partialTick, this.clientSideTailAnimationO, this.clientSideTailAnimation);
     }
 
-    public float getSpikesAnimation(float f) {
-        return Mth.lerp(f, this.clientSideSpikesAnimationO, this.clientSideSpikesAnimation);
+    public float getSpikesAnimation(float partialTick) {
+        return Mth.lerp(partialTick, this.clientSideSpikesAnimationO, this.clientSideSpikesAnimation);
     }
 
-    public float getAttackAnimationScale(float f) {
-        return (this.clientSideAttackTime + f) / this.getAttackDuration();
+    public float getAttackAnimationScale(float partialTick) {
+        return (this.clientSideAttackTime + partialTick) / this.getAttackDuration();
     }
 
     @Override
@@ -325,12 +325,12 @@ public class Guardian extends Monster {
     }
 
     public static boolean checkGuardianSpawnRules(
-        EntityType<? extends Guardian> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+        EntityType<? extends Guardian> guardian, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
     ) {
-        return (random.nextInt(20) == 0 || !levelAccessor.canSeeSkyFromBelowWater(blockPos))
-            && levelAccessor.getDifficulty() != Difficulty.PEACEFUL
-            && (mobSpawnType == MobSpawnType.SPAWNER || levelAccessor.getFluidState(blockPos).is(FluidTags.WATER))
-            && levelAccessor.getFluidState(blockPos.below()).is(FluidTags.WATER);
+        return (random.nextInt(20) == 0 || !level.canSeeSkyFromBelowWater(pos))
+            && level.getDifficulty() != Difficulty.PEACEFUL
+            && (spawnType == MobSpawnType.SPAWNER || level.getFluidState(pos).is(FluidTags.WATER))
+            && level.getFluidState(pos.below()).is(FluidTags.WATER);
     }
 
     /**
@@ -479,9 +479,8 @@ public class Guardian extends Monster {
             this.guardian = guardian;
         }
 
-        public boolean test(@Nullable LivingEntity livingEntity) {
-            return (livingEntity instanceof Player || livingEntity instanceof Squid || livingEntity instanceof Axolotl)
-                && livingEntity.distanceToSqr(this.guardian) > 9.0;
+        public boolean test(@Nullable LivingEntity entity) {
+            return (entity instanceof Player || entity instanceof Squid || entity instanceof Axolotl) && entity.distanceToSqr(this.guardian) > 9.0;
         }
     }
 

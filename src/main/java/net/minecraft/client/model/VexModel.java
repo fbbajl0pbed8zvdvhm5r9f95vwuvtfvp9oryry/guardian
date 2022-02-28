@@ -20,12 +20,12 @@ public class VexModel extends HumanoidModel<Vex> {
     private final ModelPart leftWing;
     private final ModelPart rightWing;
 
-    public VexModel(ModelPart modelPart) {
-        super(modelPart);
+    public VexModel(ModelPart root) {
+        super(root);
         this.leftLeg.visible = false;
         this.hat.visible = false;
-        this.rightWing = modelPart.getChild("right_wing");
-        this.leftWing = modelPart.getChild("left_wing");
+        this.rightWing = root.getChild("right_wing");
+        this.leftWing = root.getChild("left_wing");
     }
 
     public static LayerDefinition createBodyLayer() {

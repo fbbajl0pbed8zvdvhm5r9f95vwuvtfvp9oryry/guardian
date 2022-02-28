@@ -13,6 +13,12 @@ public class PointedDripstoneFeature extends Feature<PointedDripstoneConfigurati
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
     public boolean place(FeaturePlaceContext<PointedDripstoneConfiguration> context) {
         LevelAccessor levelAccessor = context.level();
@@ -34,9 +40,9 @@ public class PointedDripstoneFeature extends Feature<PointedDripstoneConfigurati
         return true;
     }
 
-    private static Optional<Direction> getTipDirection(LevelAccessor levelAccessor, BlockPos blockPos, Random random) {
-        boolean bl = DripstoneUtils.isDripstoneBase(levelAccessor.getBlockState(blockPos.above()));
-        boolean bl2 = DripstoneUtils.isDripstoneBase(levelAccessor.getBlockState(blockPos.below()));
+    private static Optional<Direction> getTipDirection(LevelAccessor level, BlockPos pos, Random random) {
+        boolean bl = DripstoneUtils.isDripstoneBase(level.getBlockState(pos.above()));
+        boolean bl2 = DripstoneUtils.isDripstoneBase(level.getBlockState(pos.below()));
         if (bl && bl2) {
             return Optional.of(random.nextBoolean() ? Direction.DOWN : Direction.UP);
         } else if (bl) {
@@ -46,21 +52,19 @@ public class PointedDripstoneFeature extends Feature<PointedDripstoneConfigurati
         }
     }
 
-    private static void createPatchOfDripstoneBlocks(
-        LevelAccessor levelAccessor, Random random, BlockPos blockPos, PointedDripstoneConfiguration pointedDripstoneConfiguration
-    ) {
-        DripstoneUtils.placeDripstoneBlockIfPossible(levelAccessor, blockPos);
+    private static void createPatchOfDripstoneBlocks(LevelAccessor level, Random random, BlockPos pos, PointedDripstoneConfiguration config) {
+        DripstoneUtils.placeDripstoneBlockIfPossible(level, pos);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (!(random.nextFloat() > pointedDripstoneConfiguration.chanceOfDirectionalSpread)) {
-                BlockPos blockPos2 = blockPos.relative(direction);
-                DripstoneUtils.placeDripstoneBlockIfPossible(levelAccessor, blockPos2);
-                if (!(random.nextFloat() > pointedDripstoneConfiguration.chanceOfSpreadRadius2)) {
-                    BlockPos blockPos3 = blockPos2.relative(Direction.getRandom(random));
-                    DripstoneUtils.placeDripstoneBlockIfPossible(levelAccessor, blockPos3);
-                    if (!(random.nextFloat() > pointedDripstoneConfiguration.chanceOfSpreadRadius3)) {
-                        BlockPos blockPos4 = blockPos3.relative(Direction.getRandom(random));
-                        DripstoneUtils.placeDripstoneBlockIfPossible(levelAccessor, blockPos4);
+            if (!(random.nextFloat() > config.chanceOfDirectionalSpread)) {
+                BlockPos blockPos = pos.relative(direction);
+                DripstoneUtils.placeDripstoneBlockIfPossible(level, blockPos);
+                if (!(random.nextFloat() > config.chanceOfSpreadRadius2)) {
+                    BlockPos blockPos2 = blockPos.relative(Direction.getRandom(random));
+                    DripstoneUtils.placeDripstoneBlockIfPossible(level, blockPos2);
+                    if (!(random.nextFloat() > config.chanceOfSpreadRadius3)) {
+                        BlockPos blockPos3 = blockPos2.relative(Direction.getRandom(random));
+                        DripstoneUtils.placeDripstoneBlockIfPossible(level, blockPos3);
                     }
                 }
             }

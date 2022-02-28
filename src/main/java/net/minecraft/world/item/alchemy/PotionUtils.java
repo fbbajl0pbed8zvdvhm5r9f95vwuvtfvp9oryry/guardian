@@ -165,20 +165,20 @@ public class PotionUtils {
     }
 
     /**
-     * Attempts to get the {@code Potion} from an {@code ItemStack}
-     * If it fails, returns the default one : {@code Potions.WATER}
+     * Attempts to get the {@link net.minecraft.world.item.alchemy.Potion Potion} from an {@link net.minecraft.world.item.ItemStack ItemStack}.
+     * If it fails, returns {@link net.minecraft.world.item.alchemy.Potions#EMPTY Potions#EMPTY}.
      * 
-     * @param stack the passed {@code ItemStack}
+     * @param stack the passed {@link net.minecraft.world.item.ItemStack ItemStack}
      */
     public static Potion getPotion(ItemStack stack) {
         return getPotion(stack.getTag());
     }
 
     /**
-     * Attempts to get the {@code Potion} type of the passed {@code CompoundTag}
-     * If no correct potion is found, returns the default one : {@code Potions.WATER}
+     * Attempts to get the {@link net.minecraft.world.item.alchemy.Potion Potion} from a {@link net.minecraft.nbt.CompoundTag CompoundTag}.
+     * If it fails, returns {@code net.minecraft.world.item.alchemy.Potions#EMPTY Potions#EMPTY}.
      * 
-     * @param compoundTag the passed {@code CompoundTag}
+     * @param compoundTag the passed {@code net.minecraft.nbt.CompoundTag CompoundTag}
      */
     public static Potion getPotion(@Nullable CompoundTag compoundTag) {
         return compoundTag == null ? Potions.EMPTY : Potion.byName(compoundTag.getString("Potion"));

@@ -3,8 +3,10 @@ package net.minecraft.world.item;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
+import com.google.common.collect.Streams;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.text.DecimalFormat;
@@ -17,15 +19,18 @@ import java.util.Random;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
@@ -37,9 +42,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stats;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
-import net.minecraft.tags.TagContainer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -67,8 +70,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public final class ItemStack {
     public static final Codec<ItemStack> CODEC = RecordCodecBuilder.create(
@@ -79,7 +81,7 @@ public final class ItemStack {
             )
             .apply(instance, ItemStack::new)
     );
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final ItemStack EMPTY = new ItemStack((Item)null);
     public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = Util.make(
         new DecimalFormat("#.##"), format -> format.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
@@ -120,6 +122,10 @@ public final class ItemStack {
 
     public ItemStack(ItemLike item) {
         this(item, 1);
+    }
+
+    public ItemStack(Holder<Item> tag) {
+        this(tag.value(), 1);
     }
 
     private ItemStack(ItemLike item, int count, Optional<CompoundTag> optionalTag) {
@@ -192,19 +198,25 @@ public final class ItemStack {
         return this.emptyCacheFlag ? Items.AIR : this.item;
     }
 
-    public boolean is(Tag<Item> tag) {
-        return tag.contains(this.getItem());
+    public boolean is(TagKey<Item> tag) {
+        return this.getItem().builtInRegistryHolder().is(tag);
     }
 
     public boolean is(Item item) {
         return this.getItem() == item;
     }
 
+    public Stream<TagKey<Item>> getTags() {
+        return this.getItem().builtInRegistryHolder().tags();
+    }
+
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
         BlockPos blockPos = context.getClickedPos();
         BlockInWorld blockInWorld = new BlockInWorld(context.getLevel(), blockPos, false);
-        if (player != null && !player.getAbilities().mayBuild && !this.hasAdventureModePlaceTagForBlock(context.getLevel().getTagManager(), blockInWorld)) {
+        if (player != null
+            && !player.getAbilities().mayBuild
+            && !this.hasAdventureModePlaceTagForBlock(context.getLevel().registryAccess().registryOrThrow(Registry.BLOCK_REGISTRY), blockInWorld)) {
             return InteractionResult.PASS;
         }
 
@@ -844,23 +856,23 @@ public final class ItemStack {
         try {
             BlockStateParser blockStateParser = new BlockStateParser(new StringReader(stateString), true).parse(true);
             BlockState blockState = blockStateParser.getState();
-            ResourceLocation resourceLocation = blockStateParser.getTag();
+            TagKey<Block> tagKey = blockStateParser.getTag();
             boolean bl = blockState != null;
-            boolean bl2 = resourceLocation != null;
-            if (bl || bl2) {
-                if (bl) {
-                    return Lists.newArrayList(blockState.getBlock().getName().withStyle(ChatFormatting.DARK_GRAY));
-                }
+            boolean bl2 = tagKey != null;
+            if (bl) {
+                return Lists.newArrayList(blockState.getBlock().getName().withStyle(ChatFormatting.DARK_GRAY));
+            }
 
-                Tag<Block> tag = BlockTags.getAllTags().getTag(resourceLocation);
-                if (tag != null) {
-                    Collection<Block> collection = tag.getValues();
-                    if (!collection.isEmpty()) {
-                        return collection.stream().map(Block::getName).map(tooltip -> tooltip.withStyle(ChatFormatting.DARK_GRAY)).collect(Collectors.toList());
-                    }
+            if (bl2) {
+                List<Component> list = Streams.stream(Registry.BLOCK.getTagOrEmpty(tagKey))
+                    .map(holder -> holder.value().getName())
+                    .map(mutableComponent -> mutableComponent.withStyle(ChatFormatting.DARK_GRAY))
+                    .collect(Collectors.toList());
+                if (!list.isEmpty()) {
+                    return list;
                 }
             }
-        } catch (CommandSyntaxException var8) {
+        } catch (CommandSyntaxException var7) {
         }
 
         return Lists.newArrayList(new TextComponent("missingno").withStyle(ChatFormatting.DARK_GRAY));
@@ -901,7 +913,7 @@ public final class ItemStack {
         return this.tag != null && this.tag.contains("Enchantments", 9) ? !this.tag.getList("Enchantments", 10).isEmpty() : false;
     }
 
-    public void addTagElement(String key, net.minecraft.nbt.Tag tag) {
+    public void addTagElement(String key, Tag tag) {
         this.getOrCreateTag().put(key, tag);
     }
 
@@ -1011,20 +1023,20 @@ public final class ItemStack {
         return mutableComponent2;
     }
 
-    public boolean hasAdventureModePlaceTagForBlock(TagContainer tagContainer, BlockInWorld block) {
+    public boolean hasAdventureModePlaceTagForBlock(Registry<Block> blockRegistry, BlockInWorld block) {
         if (this.adventurePlaceCheck == null) {
             this.adventurePlaceCheck = new AdventureModeCheck("CanPlaceOn");
         }
 
-        return this.adventurePlaceCheck.test(this, tagContainer, block);
+        return this.adventurePlaceCheck.test(this, blockRegistry, block);
     }
 
-    public boolean hasAdventureModeBreakTagForBlock(TagContainer tagContainer, BlockInWorld block) {
+    public boolean hasAdventureModeBreakTagForBlock(Registry<Block> blockRegistry, BlockInWorld block) {
         if (this.adventureBreakCheck == null) {
             this.adventureBreakCheck = new AdventureModeCheck("CanDestroy");
         }
 
-        return this.adventureBreakCheck.test(this, tagContainer, block);
+        return this.adventureBreakCheck.test(this, blockRegistry, block);
     }
 
     public int getPopTime() {

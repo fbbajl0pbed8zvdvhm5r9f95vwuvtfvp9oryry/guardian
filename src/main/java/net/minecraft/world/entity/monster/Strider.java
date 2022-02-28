@@ -58,7 +58,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.pathfinder.PathFinder;
@@ -91,16 +91,14 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, 0.0F);
     }
 
-    public static boolean checkStriderSpawnRules(
-        EntityType<Strider> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+    public static boolean checkStriderSpawnRules(EntityType<Strider> strider, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
         do {
             mutableBlockPos.move(Direction.UP);
-        } while (levelAccessor.getFluidState(mutableBlockPos).is(FluidTags.LAVA));
+        } while (level.getFluidState(mutableBlockPos).is(FluidTags.LAVA));
 
-        return levelAccessor.getBlockState(mutableBlockPos).isAir();
+        return level.getBlockState(mutableBlockPos).isAir();
     }
 
     @Override
@@ -146,10 +144,10 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     @Override
-    public void equipSaddle(@Nullable SoundSource soundSource) {
+    public void equipSaddle(@Nullable SoundSource source) {
         this.steering.setSaddle(true);
-        if (soundSource != null) {
-            this.level.playSound(null, this, SoundEvents.STRIDER_SADDLE, soundSource, 0.5F, 1.0F);
+        if (source != null) {
+            this.level.playSound(null, this, SoundEvents.STRIDER_SADDLE, source, 0.5F, 1.0F);
         }
     }
 
@@ -168,8 +166,8 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Strider.class, 8.0F));
     }
 
-    public void setSuffocating(boolean bl) {
-        this.entityData.set(DATA_SUFFOCATING, bl);
+    public void setSuffocating(boolean suffocating) {
+        this.entityData.set(DATA_SUFFOCATING, suffocating);
     }
 
     public boolean isSuffocating() {
@@ -177,8 +175,8 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     @Override
-    public boolean canStandOnFluid(Fluid fluid) {
-        return fluid.is(FluidTags.LAVA);
+    public boolean canStandOnFluid(FluidState fluidState) {
+        return fluidState.is(FluidTags.LAVA);
     }
 
     /**
@@ -399,8 +397,8 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         }
     }
 
-    public Strider getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.STRIDER.create(serverLevel);
+    public Strider getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.STRIDER.create(level);
     }
 
     /**
@@ -483,20 +481,18 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    private SpawnGroupData spawnJockey(
-        ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, Mob mob, @Nullable SpawnGroupData spawnGroupData
-    ) {
-        mob.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-        mob.finalizeSpawn(serverLevelAccessor, difficultyInstance, MobSpawnType.JOCKEY, spawnGroupData, null);
-        mob.startRiding(this, true);
+    private SpawnGroupData spawnJockey(ServerLevelAccessor serverLevel, DifficultyInstance difficulty, Mob jockey, @Nullable SpawnGroupData spawnData) {
+        jockey.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+        jockey.finalizeSpawn(serverLevel, difficulty, MobSpawnType.JOCKEY, spawnData, null);
+        jockey.startRiding(this, true);
         return new AgeableMob.AgeableMobGroupData(0.0F);
     }
 
     static class StriderGoToLavaGoal extends MoveToBlockGoal {
         private final Strider strider;
 
-        StriderGoToLavaGoal(Strider strider, double d) {
-            super(strider, d, 8, 2);
+        StriderGoToLavaGoal(Strider strider, double speedModifier) {
+            super(strider, speedModifier, 8, 2);
             this.strider = strider;
         }
 
@@ -541,15 +537,15 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         }
 
         @Override
-        protected PathFinder createPathFinder(int i) {
+        protected PathFinder createPathFinder(int maxVisitedNodes) {
             this.nodeEvaluator = new WalkNodeEvaluator();
-            return new PathFinder(this.nodeEvaluator, i);
+            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
         }
 
         @Override
-        protected boolean hasValidPathType(BlockPathTypes blockPathTypes) {
-            return blockPathTypes != BlockPathTypes.LAVA && blockPathTypes != BlockPathTypes.DAMAGE_FIRE && blockPathTypes != BlockPathTypes.DANGER_FIRE
-                ? super.hasValidPathType(blockPathTypes)
+        protected boolean hasValidPathType(BlockPathTypes pathType) {
+            return pathType != BlockPathTypes.LAVA && pathType != BlockPathTypes.DAMAGE_FIRE && pathType != BlockPathTypes.DANGER_FIRE
+                ? super.hasValidPathType(pathType)
                 : true;
         }
 

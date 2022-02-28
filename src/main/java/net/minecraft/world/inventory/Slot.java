@@ -15,9 +15,9 @@ public class Slot {
     public final int x;
     public final int y;
 
-    public Slot(Container container, int index, int x, int y) {
+    public Slot(Container container, int slot, int x, int y) {
         this.container = container;
-        this.slot = index;
+        this.slot = slot;
         this.x = x;
         this.y = y;
     }
@@ -124,17 +124,17 @@ public class Slot {
         return true;
     }
 
-    public Optional<ItemStack> tryRemove(int i, int j, Player player) {
+    public Optional<ItemStack> tryRemove(int count, int decrement, Player player) {
         if (!this.mayPickup(player)) {
             return Optional.empty();
         }
 
-        if (!this.allowModification(player) && j < this.getItem().getCount()) {
+        if (!this.allowModification(player) && decrement < this.getItem().getCount()) {
             return Optional.empty();
         }
 
-        i = Math.min(i, j);
-        ItemStack itemStack = this.remove(i);
+        count = Math.min(count, decrement);
+        ItemStack itemStack = this.remove(count);
         if (itemStack.isEmpty()) {
             return Optional.empty();
         }
@@ -146,31 +146,31 @@ public class Slot {
         return Optional.of(itemStack);
     }
 
-    public ItemStack safeTake(int i, int j, Player player) {
-        Optional<ItemStack> optional = this.tryRemove(i, j, player);
-        optional.ifPresent(itemStack -> this.onTake(player, itemStack));
+    public ItemStack safeTake(int count, int decrement, Player player) {
+        Optional<ItemStack> optional = this.tryRemove(count, decrement, player);
+        optional.ifPresent(stack -> this.onTake(player, stack));
         return optional.orElse(ItemStack.EMPTY);
     }
 
-    public ItemStack safeInsert(ItemStack itemStack) {
-        return this.safeInsert(itemStack, itemStack.getCount());
+    public ItemStack safeInsert(ItemStack stack) {
+        return this.safeInsert(stack, stack.getCount());
     }
 
-    public ItemStack safeInsert(ItemStack itemStack, int i) {
-        if (!itemStack.isEmpty() && this.mayPlace(itemStack)) {
-            ItemStack itemStack2 = this.getItem();
-            int j = Math.min(Math.min(i, itemStack.getCount()), this.getMaxStackSize(itemStack) - itemStack2.getCount());
-            if (itemStack2.isEmpty()) {
-                this.set(itemStack.split(j));
-            } else if (ItemStack.isSameItemSameTags(itemStack2, itemStack)) {
-                itemStack.shrink(j);
-                itemStack2.grow(j);
-                this.set(itemStack2);
+    public ItemStack safeInsert(ItemStack stack, int increment) {
+        if (!stack.isEmpty() && this.mayPlace(stack)) {
+            ItemStack itemStack = this.getItem();
+            int i = Math.min(Math.min(increment, stack.getCount()), this.getMaxStackSize(stack) - itemStack.getCount());
+            if (itemStack.isEmpty()) {
+                this.set(stack.split(i));
+            } else if (ItemStack.isSameItemSameTags(itemStack, stack)) {
+                stack.shrink(i);
+                itemStack.grow(i);
+                this.set(itemStack);
             }
 
-            return itemStack;
+            return stack;
         } else {
-            return itemStack;
+            return stack;
         }
     }
 

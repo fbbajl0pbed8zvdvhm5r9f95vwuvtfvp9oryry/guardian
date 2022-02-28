@@ -3,6 +3,7 @@ package com.mojang.realmsclient.gui.screens;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
@@ -26,12 +27,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsConfigureWorldScreen extends RealmsScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation ON_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/on_icon.png");
     private static final ResourceLocation OFF_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/off_icon.png");
     private static final ResourceLocation EXPIRED_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/expired_icon.png");
@@ -197,7 +197,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         int j = this.frame(i);
         int k = row(5) + 5;
         RealmsWorldSlotButton realmsWorldSlotButton = new RealmsWorldSlotButton(
-            j, k, 80, 80, () -> this.serverData, component -> this.toolTip = component, i, button -> {
+            j, k, 80, 80, () -> this.serverData, toolTip -> this.toolTip = toolTip, i, button -> {
                 RealmsWorldSlotButton.State state = ((RealmsWorldSlotButton)button).getState();
                 if (state != null) {
                     switch (state.action) {
@@ -416,75 +416,75 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             );
     }
 
-    protected void renderMousehoverTooltip(PoseStack poseStack, @Nullable Component component, int i, int j) {
-        int k = i + 12;
-        int l = j - 12;
-        int m = this.font.width(component);
-        if (k + m + 3 > this.rightX) {
-            k = k - m - 20;
+    protected void renderMousehoverTooltip(PoseStack poseStack, @Nullable Component tooltip, int mouseX, int mouseY) {
+        int i = mouseX + 12;
+        int j = mouseY - 12;
+        int k = this.font.width(tooltip);
+        if (i + k + 3 > this.rightX) {
+            i = i - k - 20;
         }
 
-        this.fillGradient(poseStack, k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
-        this.font.drawShadow(poseStack, component, k, l, 16777215);
+        this.fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+        this.font.drawShadow(poseStack, tooltip, i, j, 16777215);
     }
 
-    private void drawServerStatus(PoseStack poseStack, int i, int j, int k, int l) {
+    private void drawServerStatus(PoseStack poseStack, int x, int y, int i, int j) {
         if (this.serverData.expired) {
-            this.drawExpired(poseStack, i, j, k, l);
+            this.drawExpired(poseStack, x, y, i, j);
         } else if (this.serverData.state == RealmsServer.State.CLOSED) {
-            this.drawClose(poseStack, i, j, k, l);
+            this.drawClose(poseStack, x, y, i, j);
         } else if (this.serverData.state == RealmsServer.State.OPEN) {
             if (this.serverData.daysLeft < 7) {
-                this.drawExpiring(poseStack, i, j, k, l, this.serverData.daysLeft);
+                this.drawExpiring(poseStack, x, y, i, j, this.serverData.daysLeft);
             } else {
-                this.drawOpen(poseStack, i, j, k, l);
+                this.drawOpen(poseStack, x, y, i, j);
             }
         }
     }
 
-    private void drawExpired(PoseStack poseStack, int i, int j, int k, int l) {
+    private void drawExpired(PoseStack poseStack, int x, int y, int i, int j) {
         RenderSystem.setShaderTexture(0, EXPIRED_ICON_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 10, 28, 10, 28);
-        if (k >= i && k <= i + 9 && l >= j && l <= j + 27) {
+        GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
+        if (i >= x && i <= x + 9 && j >= y && j <= y + 27) {
             this.toolTip = SERVER_EXPIRED_TOOLTIP;
         }
     }
 
-    private void drawExpiring(PoseStack poseStack, int i, int j, int k, int l, int m) {
+    private void drawExpiring(PoseStack poseStack, int x, int y, int i, int j, int k) {
         RenderSystem.setShaderTexture(0, EXPIRES_SOON_ICON_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.animTick % 20 < 10) {
-            GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 10, 28, 20, 28);
+            GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 20, 28);
         } else {
-            GuiComponent.blit(poseStack, i, j, 10.0F, 0.0F, 10, 28, 20, 28);
+            GuiComponent.blit(poseStack, x, y, 10.0F, 0.0F, 10, 28, 20, 28);
         }
 
-        if (k >= i && k <= i + 9 && l >= j && l <= j + 27) {
-            if (m <= 0) {
+        if (i >= x && i <= x + 9 && j >= y && j <= y + 27) {
+            if (k <= 0) {
                 this.toolTip = SERVER_EXPIRING_SOON_TOOLTIP;
-            } else if (m == 1) {
+            } else if (k == 1) {
                 this.toolTip = SERVER_EXPIRING_IN_DAY_TOOLTIP;
             } else {
-                this.toolTip = new TranslatableComponent("mco.selectServer.expires.days", m);
+                this.toolTip = new TranslatableComponent("mco.selectServer.expires.days", k);
             }
         }
     }
 
-    private void drawOpen(PoseStack poseStack, int i, int j, int k, int l) {
+    private void drawOpen(PoseStack poseStack, int x, int y, int i, int j) {
         RenderSystem.setShaderTexture(0, ON_ICON_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 10, 28, 10, 28);
-        if (k >= i && k <= i + 9 && l >= j && l <= j + 27) {
+        GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
+        if (i >= x && i <= x + 9 && j >= y && j <= y + 27) {
             this.toolTip = SERVER_OPEN_TOOLTIP;
         }
     }
 
-    private void drawClose(PoseStack poseStack, int i, int j, int k, int l) {
+    private void drawClose(PoseStack poseStack, int x, int y, int i, int j) {
         RenderSystem.setShaderTexture(0, OFF_ICON_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 10, 28, 10, 28);
-        if (k >= i && k <= i + 9 && l >= j && l <= j + 27) {
+        GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
+        if (i >= x && i <= x + 9 && j >= y && j <= y + 27) {
             this.toolTip = SERVER_CLOSED_TOOLTIP;
         }
     }
@@ -531,14 +531,14 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.minecraft.setScreen(this);
     }
 
-    public void saveSettings(String string, String string2) {
-        String string3 = string2.trim().isEmpty() ? null : string2;
+    public void saveSettings(String key, String value) {
+        String string = value.trim().isEmpty() ? null : value;
         RealmsClient realmsClient = RealmsClient.create();
 
         try {
-            realmsClient.update(this.serverData.id, string, string3);
-            this.serverData.setName(string);
-            this.serverData.setDescription(string3);
+            realmsClient.update(this.serverData.id, key, string);
+            this.serverData.setName(key);
+            this.serverData.setDescription(string);
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't save settings");
             this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this));

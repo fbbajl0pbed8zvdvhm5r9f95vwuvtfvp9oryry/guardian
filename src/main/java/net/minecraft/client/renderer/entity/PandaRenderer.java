@@ -16,14 +16,14 @@ import net.minecraft.world.entity.animal.Panda;
 
 @Environment(EnvType.CLIENT)
 public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
-    private static final Map<Panda.Gene, ResourceLocation> TEXTURES = Util.make(Maps.newEnumMap(Panda.Gene.class), enumMap -> {
-        enumMap.put(Panda.Gene.NORMAL, new ResourceLocation("textures/entity/panda/panda.png"));
-        enumMap.put(Panda.Gene.LAZY, new ResourceLocation("textures/entity/panda/lazy_panda.png"));
-        enumMap.put(Panda.Gene.WORRIED, new ResourceLocation("textures/entity/panda/worried_panda.png"));
-        enumMap.put(Panda.Gene.PLAYFUL, new ResourceLocation("textures/entity/panda/playful_panda.png"));
-        enumMap.put(Panda.Gene.BROWN, new ResourceLocation("textures/entity/panda/brown_panda.png"));
-        enumMap.put(Panda.Gene.WEAK, new ResourceLocation("textures/entity/panda/weak_panda.png"));
-        enumMap.put(Panda.Gene.AGGRESSIVE, new ResourceLocation("textures/entity/panda/aggressive_panda.png"));
+    private static final Map<Panda.Gene, ResourceLocation> TEXTURES = Util.make(Maps.newEnumMap(Panda.Gene.class), map -> {
+        map.put(Panda.Gene.NORMAL, new ResourceLocation("textures/entity/panda/panda.png"));
+        map.put(Panda.Gene.LAZY, new ResourceLocation("textures/entity/panda/lazy_panda.png"));
+        map.put(Panda.Gene.WORRIED, new ResourceLocation("textures/entity/panda/worried_panda.png"));
+        map.put(Panda.Gene.PLAYFUL, new ResourceLocation("textures/entity/panda/playful_panda.png"));
+        map.put(Panda.Gene.BROWN, new ResourceLocation("textures/entity/panda/brown_panda.png"));
+        map.put(Panda.Gene.WEAK, new ResourceLocation("textures/entity/panda/weak_panda.png"));
+        map.put(Panda.Gene.AGGRESSIVE, new ResourceLocation("textures/entity/panda/aggressive_panda.png"));
     });
 
     public PandaRenderer(EntityRendererProvider.Context context) {
@@ -97,8 +97,8 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
         }
     }
 
-    private float getAngle(float f, float g, int i, float h, float j) {
-        return i < j ? Mth.lerp(h, f, g) : f;
+    private float getAngle(float f, float g, int i, float partialTick, float h) {
+        return i < h ? Mth.lerp(partialTick, f, g) : f;
     }
 }
 

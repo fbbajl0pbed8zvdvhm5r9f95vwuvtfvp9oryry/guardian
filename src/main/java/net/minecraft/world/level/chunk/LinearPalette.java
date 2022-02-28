@@ -13,30 +13,30 @@ public class LinearPalette<T> implements Palette<T> {
     private final int bits;
     private int size;
 
-    private LinearPalette(IdMap<T> registry, int bits, PaletteResize<T> resizeHandler, List<T> list) {
+    private LinearPalette(IdMap<T> registry, int bits, PaletteResize<T> resizeHandler, List<T> values) {
         this.registry = registry;
         this.values = (T[])(new Object[1 << bits]);
         this.bits = bits;
         this.resizeHandler = resizeHandler;
-        Validate.isTrue(list.size() <= this.values.length, "Can't initialize LinearPalette of size %d with %d entries", this.values.length, list.size());
+        Validate.isTrue(values.size() <= this.values.length, "Can't initialize LinearPalette of size %d with %d entries", this.values.length, values.size());
 
-        for (int i = 0; i < list.size(); i++) {
-            this.values[i] = list.get(i);
+        for (int i = 0; i < values.size(); i++) {
+            this.values[i] = values.get(i);
         }
 
-        this.size = list.size();
+        this.size = values.size();
     }
 
-    private LinearPalette(IdMap<T> idMap, T[] objects, PaletteResize<T> paletteResize, int i, int j) {
-        this.registry = idMap;
-        this.values = objects;
-        this.resizeHandler = paletteResize;
-        this.bits = i;
-        this.size = j;
+    private LinearPalette(IdMap<T> registry, T[] values, PaletteResize<T> resizeHandler, int bits, int size) {
+        this.registry = registry;
+        this.values = values;
+        this.resizeHandler = resizeHandler;
+        this.bits = bits;
+        this.size = size;
     }
 
-    public static <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list) {
-        return new LinearPalette<>(idMap, i, paletteResize, list);
+    public static <A> Palette<A> create(int bits, IdMap<A> registry, PaletteResize<A> resizeHandler, List<A> values) {
+        return new LinearPalette<>(registry, bits, resizeHandler, values);
     }
 
     @Override

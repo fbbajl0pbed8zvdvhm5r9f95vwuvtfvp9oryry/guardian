@@ -29,11 +29,11 @@ public class FormattedBidiReorder {
         return FormattedCharSequence.composite(list);
     }
 
-    private static String shape(String string) {
+    private static String shape(String text) {
         try {
-            return new ArabicShaping(8).shape(string);
+            return new ArabicShaping(8).shape(text);
         } catch (Exception exception) {
-            return string;
+            return text;
         }
     }
 }

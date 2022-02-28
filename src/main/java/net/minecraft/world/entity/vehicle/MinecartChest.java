@@ -17,8 +17,8 @@ public class MinecartChest extends AbstractMinecartContainer {
         super(entityType, level);
     }
 
-    public MinecartChest(Level level, double d, double e, double f) {
-        super(EntityType.CHEST_MINECART, d, e, f, level);
+    public MinecartChest(Level level, double x, double y, double z) {
+        super(EntityType.CHEST_MINECART, x, y, z, level);
     }
 
     @Override

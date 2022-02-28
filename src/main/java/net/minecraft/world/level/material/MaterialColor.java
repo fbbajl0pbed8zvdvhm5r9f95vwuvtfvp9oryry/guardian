@@ -94,19 +94,19 @@ public class MaterialColor {
         return 0xFF000000 | l << 16 | k << 8 | j;
     }
 
-    public static MaterialColor byId(int i) {
-        Preconditions.checkPositionIndex(i, MATERIAL_COLORS.length, "material id");
-        return byIdUnsafe(i);
+    public static MaterialColor byId(int id) {
+        Preconditions.checkPositionIndex(id, MATERIAL_COLORS.length, "material id");
+        return byIdUnsafe(id);
     }
 
-    private static MaterialColor byIdUnsafe(int i) {
-        MaterialColor materialColor = MATERIAL_COLORS[i];
+    private static MaterialColor byIdUnsafe(int id) {
+        MaterialColor materialColor = MATERIAL_COLORS[id];
         return materialColor != null ? materialColor : NONE;
     }
 
-    public static int getColorFromPackedId(int i) {
-        int j = i & 0xFF;
-        return byIdUnsafe(j >> 2).calculateRGBColor(MaterialColor.Brightness.byIdUnsafe(j & 3));
+    public static int getColorFromPackedId(int packetId) {
+        int i = packetId & 0xFF;
+        return byIdUnsafe(i >> 2).calculateRGBColor(MaterialColor.Brightness.byIdUnsafe(i & 3));
     }
 
     public byte getPackedId(MaterialColor.Brightness brightness) {
@@ -123,18 +123,18 @@ public class MaterialColor {
         public final int id;
         public final int modifier;
 
-        Brightness(int i, int j) {
-            this.id = i;
-            this.modifier = j;
+        Brightness(int id, int modifier) {
+            this.id = id;
+            this.modifier = modifier;
         }
 
-        public static MaterialColor.Brightness byId(int i) {
-            Preconditions.checkPositionIndex(i, VALUES.length, "brightness id");
-            return byIdUnsafe(i);
+        public static MaterialColor.Brightness byId(int id) {
+            Preconditions.checkPositionIndex(id, VALUES.length, "brightness id");
+            return byIdUnsafe(id);
         }
 
-        static MaterialColor.Brightness byIdUnsafe(int i) {
-            return VALUES[i];
+        static MaterialColor.Brightness byIdUnsafe(int id) {
+            return VALUES[id];
         }
     }
 }

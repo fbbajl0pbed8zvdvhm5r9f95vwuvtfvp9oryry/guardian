@@ -20,8 +20,8 @@ import net.minecraft.world.entity.player.Player;
 public class ParrotOnShoulderLayer<T extends Player> extends RenderLayer<T, PlayerModel<T>> {
     private final ParrotModel model;
 
-    public ParrotOnShoulderLayer(RenderLayerParent<T, PlayerModel<T>> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
+    public ParrotOnShoulderLayer(RenderLayerParent<T, PlayerModel<T>> renderer, EntityModelSet entityModelSet) {
+        super(renderer);
         this.model = new ParrotModel(entityModelSet.bakeLayer(ModelLayers.PARROT));
     }
 

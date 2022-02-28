@@ -11,8 +11,8 @@ public class CatModel<T extends Cat> extends OcelotModel<T> {
     private float lieDownAmountTail;
     private float relaxStateOneAmount;
 
-    public CatModel(ModelPart modelPart) {
-        super(modelPart);
+    public CatModel(ModelPart root) {
+        super(root);
     }
 
     public void prepareMobModel(T entity, float limbSwing, float limbSwingAmount, float partialTick) {

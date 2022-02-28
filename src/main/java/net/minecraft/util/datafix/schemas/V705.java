@@ -19,8 +19,8 @@ public class V705 extends NamespacedSchema {
         }
     };
 
-    public V705(int i, Schema schema) {
-        super(i, schema);
+    public V705(int versionKey, Schema parent) {
+        super(versionKey, parent);
     }
 
     protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
@@ -184,9 +184,9 @@ public class V705 extends NamespacedSchema {
     }
 
     @Override
-    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
-        super.registerTypes(schema, map, map2);
-        schema.registerType(true, References.ENTITY, () -> DSL.taggedChoiceLazy("id", namespacedString(), map));
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> entityTypes, Map<String, Supplier<TypeTemplate>> blockEntityTypes) {
+        super.registerTypes(schema, entityTypes, blockEntityTypes);
+        schema.registerType(true, References.ENTITY, () -> DSL.taggedChoiceLazy("id", namespacedString(), entityTypes));
         schema.registerType(
             true,
             References.ITEM_STACK,

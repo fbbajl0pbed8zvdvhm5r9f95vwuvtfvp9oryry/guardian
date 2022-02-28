@@ -30,8 +30,8 @@ public interface ContainerLevelAccess {
     }
 
     default void execute(BiConsumer<Level, BlockPos> levelPosConsumer) {
-        this.evaluate((level, blockPos) -> {
-            levelPosConsumer.accept(level, blockPos);
+        this.evaluate((level, pos) -> {
+            levelPosConsumer.accept(level, pos);
             return Optional.empty();
         });
     }

@@ -11,8 +11,8 @@ import net.minecraft.world.phys.Vec3;
 public abstract class AbstractDragonPhaseInstance implements DragonPhaseInstance {
     protected final EnderDragon dragon;
 
-    public AbstractDragonPhaseInstance(EnderDragon enderDragon) {
-        this.dragon = enderDragon;
+    public AbstractDragonPhaseInstance(EnderDragon dragon) {
+        this.dragon = dragon;
     }
 
     @Override
@@ -69,8 +69,8 @@ public abstract class AbstractDragonPhaseInstance implements DragonPhaseInstance
     }
 
     @Override
-    public float onHurt(DamageSource damageSource, float f) {
-        return f;
+    public float onHurt(DamageSource damageSource, float amount) {
+        return amount;
     }
 
     @Override

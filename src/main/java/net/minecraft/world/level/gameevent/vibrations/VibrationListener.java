@@ -24,10 +24,10 @@ public class VibrationListener implements GameEventListener {
     protected int receivingDistance;
     protected int travelTimeInTicks = 0;
 
-    public VibrationListener(PositionSource positionSource, int i, VibrationListener.VibrationListenerConfig vibrationListenerConfig) {
-        this.listenerSource = positionSource;
-        this.listenerRange = i;
-        this.config = vibrationListenerConfig;
+    public VibrationListener(PositionSource listenerSource, int listenerRange, VibrationListener.VibrationListenerConfig config) {
+        this.listenerSource = listenerSource;
+        this.listenerRange = listenerRange;
+        this.config = config;
     }
 
     public void tick(Level level) {
@@ -41,16 +41,30 @@ public class VibrationListener implements GameEventListener {
         }
     }
 
+    /**
+     * Gets the position of the listener itself.
+     */
     @Override
     public PositionSource getListenerSource() {
         return this.listenerSource;
     }
 
+    /**
+     * Gets the listening radius of the listener. Events within this radius will notify the listener when broadcasted.
+     */
     @Override
     public int getListenerRadius() {
         return this.listenerRange;
     }
 
+    /**
+     * Called when a game event within range of the listener has been broadcasted.
+     * 
+     * @param level The level where the event was broadcasted.
+     * @param event The event being detected.
+     * @param entity The entity that caused the event to happen.
+     * @param pos The originating position of the event.
+     */
     @Override
     public boolean handleGameEvent(Level level, GameEvent event, @Nullable Entity entity, BlockPos pos) {
         if (!this.isValidVibration(event, entity)) {
@@ -75,17 +89,17 @@ public class VibrationListener implements GameEventListener {
         return true;
     }
 
-    private boolean isValidVibration(GameEvent gameEvent, @Nullable Entity entity) {
+    private boolean isValidVibration(GameEvent event, @Nullable Entity entity) {
         if (this.receivingEvent.isPresent()) {
             return false;
         }
 
-        if (!GameEventTags.VIBRATIONS.contains(gameEvent)) {
+        if (!event.is(GameEventTags.VIBRATIONS)) {
             return false;
         }
 
         if (entity != null) {
-            if (GameEventTags.IGNORE_VIBRATIONS_SNEAKING.contains(gameEvent) && entity.isSteppingCarefully()) {
+            if (event.is(GameEventTags.IGNORE_VIBRATIONS_SNEAKING) && entity.isSteppingCarefully()) {
                 return false;
             }
 
@@ -97,29 +111,27 @@ public class VibrationListener implements GameEventListener {
         return entity == null || !entity.isSpectator();
     }
 
-    private void sendSignal(Level level, GameEvent gameEvent, BlockPos blockPos, BlockPos blockPos2) {
-        this.receivingEvent = Optional.of(gameEvent);
+    private void sendSignal(Level level, GameEvent event, BlockPos origin, BlockPos destination) {
+        this.receivingEvent = Optional.of(event);
         if (level instanceof ServerLevel) {
-            this.receivingDistance = Mth.floor(Math.sqrt(blockPos.distSqr(blockPos2, false)));
+            this.receivingDistance = Mth.floor(Math.sqrt(origin.distSqr(destination)));
             this.travelTimeInTicks = this.receivingDistance;
-            ((ServerLevel)level).sendVibrationParticle(new VibrationPath(blockPos, this.listenerSource, this.travelTimeInTicks));
+            ((ServerLevel)level).sendVibrationParticle(new VibrationPath(origin, this.listenerSource, this.travelTimeInTicks));
         }
     }
 
-    private boolean isOccluded(Level level, BlockPos blockPos, BlockPos blockPos2) {
+    private boolean isOccluded(Level level, BlockPos from, BlockPos to) {
         return level.isBlockInLine(
-                    new ClipBlockStateContext(
-                        Vec3.atCenterOf(blockPos), Vec3.atCenterOf(blockPos2), blockState -> blockState.is(BlockTags.OCCLUDES_VIBRATION_SIGNALS)
-                    )
+                    new ClipBlockStateContext(Vec3.atCenterOf(from), Vec3.atCenterOf(to), block -> block.is(BlockTags.OCCLUDES_VIBRATION_SIGNALS))
                 )
                 .getType()
             == HitResult.Type.BLOCK;
     }
 
     public interface VibrationListenerConfig {
-        boolean shouldListen(Level level, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity);
+        boolean shouldListen(Level level, GameEventListener listener, BlockPos pos, GameEvent gameEvent, @Nullable Entity entity);
 
-        void onSignalReceive(Level level, GameEventListener gameEventListener, GameEvent gameEvent, int i);
+        void onSignalReceive(Level level, GameEventListener listener, GameEvent gameEvent, int distance);
     }
 }
 

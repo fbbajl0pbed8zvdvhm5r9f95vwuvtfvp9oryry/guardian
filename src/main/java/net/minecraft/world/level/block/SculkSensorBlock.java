@@ -185,11 +185,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return !level.isClientSide
-            ? createTickerHelper(
-                blockEntityType,
-                BlockEntityType.SCULK_SENSOR,
-                (levelx, blockPos, blockState, sculkSensorBlockEntity) -> sculkSensorBlockEntity.getListener().tick(levelx)
-            )
+            ? createTickerHelper(blockEntityType, BlockEntityType.SCULK_SENSOR, (levelx, pos, statex, blockEntity) -> blockEntity.getListener().tick(levelx))
             : null;
     }
 

@@ -57,7 +57,7 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
         Node node2 = path.getNextNode();
         BlockPos blockPos = node.asBlockPos();
         BlockState blockState = level.getBlockState(blockPos);
-        if (blockState.is(BlockTags.WOODEN_DOORS)) {
+        if (blockState.is(BlockTags.WOODEN_DOORS, blockStateBase -> blockStateBase.getBlock() instanceof DoorBlock)) {
             DoorBlock doorBlock = (DoorBlock)blockState.getBlock();
             if (!doorBlock.isOpen(blockState)) {
                 doorBlock.setOpen(entity, level, blockState, blockPos, true);
@@ -68,7 +68,7 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
 
         BlockPos blockPos2 = node2.asBlockPos();
         BlockState blockState2 = level.getBlockState(blockPos2);
-        if (blockState2.is(BlockTags.WOODEN_DOORS)) {
+        if (blockState2.is(BlockTags.WOODEN_DOORS, blockStateBase -> blockStateBase.getBlock() instanceof DoorBlock)) {
             DoorBlock doorBlock2 = (DoorBlock)blockState2.getBlock();
             if (!doorBlock2.isOpen(blockState2)) {
                 doorBlock2.setOpen(entity, level, blockState2, blockPos2, true);
@@ -92,7 +92,7 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
                         iterator.remove();
                     } else {
                         BlockState blockState = serverLevel.getBlockState(blockPos);
-                        if (!blockState.is(BlockTags.WOODEN_DOORS)) {
+                        if (!blockState.is(BlockTags.WOODEN_DOORS, blockStateBase -> blockStateBase.getBlock() instanceof DoorBlock)) {
                             iterator.remove();
                         } else {
                             DoorBlock doorBlock = (DoorBlock)blockState.getBlock();
@@ -111,24 +111,24 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
         }
     }
 
-    private static boolean areOtherMobsComingThroughDoor(ServerLevel serverLevel, LivingEntity livingEntity, BlockPos blockPos) {
-        Brain<?> brain = livingEntity.getBrain();
+    private static boolean areOtherMobsComingThroughDoor(ServerLevel level, LivingEntity entity, BlockPos pos) {
+        Brain<?> brain = entity.getBrain();
         return !brain.hasMemoryValue(MemoryModuleType.NEAREST_LIVING_ENTITIES)
             ? false
             : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES)
                 .get()
                 .stream()
-                .filter(livingEntity2 -> livingEntity2.getType() == livingEntity.getType())
-                .filter(livingEntityx -> blockPos.closerThan(livingEntityx.position(), 2.0))
-                .anyMatch(livingEntityx -> isMobComingThroughDoor(serverLevel, livingEntityx, blockPos));
+                .filter(livingEntity2 -> livingEntity2.getType() == entity.getType())
+                .filter(livingEntity -> pos.closerToCenterThan(livingEntity.position(), 2.0))
+                .anyMatch(livingEntity -> isMobComingThroughDoor(level, livingEntity, pos));
     }
 
-    private static boolean isMobComingThroughDoor(ServerLevel serverLevel, LivingEntity livingEntity, BlockPos blockPos) {
-        if (!livingEntity.getBrain().hasMemoryValue(MemoryModuleType.PATH)) {
+    private static boolean isMobComingThroughDoor(ServerLevel level, LivingEntity entity, BlockPos pos) {
+        if (!entity.getBrain().hasMemoryValue(MemoryModuleType.PATH)) {
             return false;
         }
 
-        Path path = livingEntity.getBrain().getMemory(MemoryModuleType.PATH).get();
+        Path path = entity.getBrain().getMemory(MemoryModuleType.PATH).get();
         if (path.isDone()) {
             return false;
         }
@@ -139,11 +139,11 @@ public class InteractWithDoor extends Behavior<LivingEntity> {
         }
 
         Node node2 = path.getNextNode();
-        return blockPos.equals(node.asBlockPos()) || blockPos.equals(node2.asBlockPos());
+        return pos.equals(node.asBlockPos()) || pos.equals(node2.asBlockPos());
     }
 
-    private static boolean isDoorTooFarAway(ServerLevel serverLevel, LivingEntity livingEntity, GlobalPos globalPos) {
-        return globalPos.dimension() != serverLevel.dimension() || !globalPos.pos().closerThan(livingEntity.position(), 2.0);
+    private static boolean isDoorTooFarAway(ServerLevel level, LivingEntity entity, GlobalPos pos) {
+        return pos.dimension() != level.dimension() || !pos.pos().closerToCenterThan(entity.position(), 2.0);
     }
 
     private void rememberDoorToClose(ServerLevel serverLevel, LivingEntity livingEntity, BlockPos blockPos) {

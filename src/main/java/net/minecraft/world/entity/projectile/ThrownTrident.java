@@ -34,11 +34,11 @@ public class ThrownTrident extends AbstractArrow {
         super(entityType, level);
     }
 
-    public ThrownTrident(Level level, LivingEntity livingEntity, ItemStack itemStack) {
-        super(EntityType.TRIDENT, livingEntity, level);
-        this.tridentItem = itemStack.copy();
-        this.entityData.set(ID_LOYALTY, (byte)EnchantmentHelper.getLoyalty(itemStack));
-        this.entityData.set(ID_FOIL, itemStack.hasFoil());
+    public ThrownTrident(Level level, LivingEntity shooter, ItemStack stack) {
+        super(EntityType.TRIDENT, shooter, level);
+        this.tridentItem = stack.copy();
+        this.entityData.set(ID_LOYALTY, (byte)EnchantmentHelper.getLoyalty(stack));
+        this.entityData.set(ID_FOIL, stack.hasFoil());
     }
 
     @Override
@@ -102,7 +102,7 @@ public class ThrownTrident extends AbstractArrow {
     }
 
     /**
-     * Gets the EntityRayTraceResult representing the entity hit
+     * Gets the EntityHitResult representing the entity hit
      */
     @Nullable
     @Override

@@ -13,11 +13,11 @@ public enum EquipmentSlot {
     private final int filterFlag;
     private final String name;
 
-    EquipmentSlot(EquipmentSlot.Type type, int i, int j, String string) {
+    EquipmentSlot(EquipmentSlot.Type type, int index, int filterFlag, String name) {
         this.type = type;
-        this.index = i;
-        this.filterFlag = j;
-        this.name = string;
+        this.index = index;
+        this.filterFlag = filterFlag;
+        this.name = name;
     }
 
     public EquipmentSlot.Type getType() {
@@ -28,8 +28,8 @@ public enum EquipmentSlot {
         return this.index;
     }
 
-    public int getIndex(int i) {
-        return i + this.index;
+    public int getIndex(int baseIndex) {
+        return baseIndex + this.index;
     }
 
     /**

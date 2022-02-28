@@ -14,9 +14,9 @@ import net.minecraft.util.datafix.schemas.NamespacedSchema;
 public abstract class BlockRenameFix extends DataFix {
     private final String name;
 
-    public BlockRenameFix(Schema schema, String string) {
-        super(schema, false);
-        this.name = string;
+    public BlockRenameFix(Schema outputSchema, String name) {
+        super(outputSchema, false);
+        this.name = name;
     }
 
     @Override

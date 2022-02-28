@@ -23,9 +23,9 @@ public class CustomBossEvent extends ServerBossEvent {
     private int value;
     private int max = 100;
 
-    public CustomBossEvent(ResourceLocation resourceLocation, Component component) {
-        super(component, BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
-        this.id = resourceLocation;
+    public CustomBossEvent(ResourceLocation id, Component name) {
+        super(name, BossEvent.BossBarColor.WHITE, BossEvent.BossBarOverlay.PROGRESS);
+        this.id = id;
         this.setProgress(0.0F);
     }
 

@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
 
 public class BlockStatePredicate implements Predicate<BlockState> {
-    public static final Predicate<BlockState> ANY = blockState -> true;
+    public static final Predicate<BlockState> ANY = state -> true;
     private final StateDefinition<Block, BlockState> definition;
     private final Map<Property<?>, Predicate<Object>> properties = Maps.newHashMap();
 
@@ -23,14 +23,14 @@ public class BlockStatePredicate implements Predicate<BlockState> {
         return new BlockStatePredicate(block.getStateDefinition());
     }
 
-    public boolean test(@Nullable BlockState blockState) {
-        if (blockState != null && blockState.getBlock().equals(this.definition.getOwner())) {
+    public boolean test(@Nullable BlockState state) {
+        if (state != null && state.getBlock().equals(this.definition.getOwner())) {
             if (this.properties.isEmpty()) {
                 return true;
             }
 
             for (Entry<Property<?>, Predicate<Object>> entry : this.properties.entrySet()) {
-                if (!this.applies(blockState, entry.getKey(), entry.getValue())) {
+                if (!this.applies(state, entry.getKey(), entry.getValue())) {
                     return false;
                 }
             }

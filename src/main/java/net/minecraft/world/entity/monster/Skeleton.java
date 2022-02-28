@@ -31,8 +31,8 @@ public class Skeleton extends AbstractSkeleton {
         return this.getEntityData().get(DATA_STRAY_CONVERSION_ID);
     }
 
-    public void setFreezeConverting(boolean bl) {
-        this.entityData.set(DATA_STRAY_CONVERSION_ID, bl);
+    public void setFreezeConverting(boolean isFrozen) {
+        this.entityData.set(DATA_STRAY_CONVERSION_ID, isFrozen);
     }
 
     @Override
@@ -81,8 +81,8 @@ public class Skeleton extends AbstractSkeleton {
         }
     }
 
-    private void startFreezeConversion(int i) {
-        this.conversionTime = i;
+    private void startFreezeConversion(int conversionTime) {
+        this.conversionTime = conversionTime;
         this.entityData.set(DATA_STRAY_CONVERSION_ID, true);
     }
 

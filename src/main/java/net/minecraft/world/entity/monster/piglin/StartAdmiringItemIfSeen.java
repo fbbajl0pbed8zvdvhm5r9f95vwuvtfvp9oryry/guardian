@@ -10,7 +10,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 public class StartAdmiringItemIfSeen<E extends Piglin> extends Behavior<E> {
     private final int admireDuration;
 
-    public StartAdmiringItemIfSeen(int i) {
+    public StartAdmiringItemIfSeen(int admireDuration) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM,
@@ -23,7 +23,7 @@ public class StartAdmiringItemIfSeen<E extends Piglin> extends Behavior<E> {
                 MemoryStatus.VALUE_ABSENT
             )
         );
-        this.admireDuration = i;
+        this.admireDuration = admireDuration;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, E owner) {

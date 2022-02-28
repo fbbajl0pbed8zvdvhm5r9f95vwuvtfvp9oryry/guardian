@@ -21,7 +21,7 @@ public class SimpleRandomSelectorFeature extends Feature<SimpleRandomFeatureConf
         BlockPos blockPos = context.origin();
         ChunkGenerator chunkGenerator = context.chunkGenerator();
         int i = random.nextInt(simpleRandomFeatureConfiguration.features.size());
-        PlacedFeature placedFeature = simpleRandomFeatureConfiguration.features.get(i).get();
+        PlacedFeature placedFeature = simpleRandomFeatureConfiguration.features.get(i).value();
         return placedFeature.place(worldGenLevel, chunkGenerator, random, blockPos);
     }
 }

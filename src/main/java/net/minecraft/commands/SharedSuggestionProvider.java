@@ -16,9 +16,11 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 
 public interface SharedSuggestionProvider {
@@ -34,7 +36,7 @@ public interface SharedSuggestionProvider {
 
     Stream<ResourceLocation> getRecipeNames();
 
-    CompletableFuture<Suggestions> customSuggestion(CommandContext<SharedSuggestionProvider> context, SuggestionsBuilder builder);
+    CompletableFuture<Suggestions> customSuggestion(CommandContext<?> context);
 
     default Collection<SharedSuggestionProvider.TextCoordinates> getRelevantCoordinates() {
         return Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_GLOBAL);
@@ -47,6 +49,23 @@ public interface SharedSuggestionProvider {
     Set<ResourceKey<Level>> levels();
 
     RegistryAccess registryAccess();
+
+    default void suggestRegistryElements(Registry<?> registry, SharedSuggestionProvider.ElementSuggestionType type, SuggestionsBuilder builder) {
+        if (type.shouldSuggestTags()) {
+            suggestResource(registry.getTagNames().map(TagKey::location), builder, "#");
+        }
+
+        if (type.shouldSuggestElements()) {
+            suggestResource(registry.keySet(), builder);
+        }
+    }
+
+    CompletableFuture<Suggestions> suggestRegistryElements(
+        ResourceKey<? extends Registry<?>> resourceKey,
+        SharedSuggestionProvider.ElementSuggestionType registryKey,
+        SuggestionsBuilder builder,
+        CommandContext<?> context
+    );
 
     boolean hasPermission(int permissionLevel);
 
@@ -85,6 +104,10 @@ public interface SharedSuggestionProvider {
         String string = builder.getRemaining().toLowerCase(Locale.ROOT);
         filterResources(resources, string, prefix, resourceLocation -> resourceLocation, resourceLocation -> builder.suggest(prefix + resourceLocation));
         return builder.buildFuture();
+    }
+
+    static CompletableFuture<Suggestions> suggestResource(Stream<ResourceLocation> stream, SuggestionsBuilder suggestionsBuilder, String string) {
+        return suggestResource(stream::iterator, suggestionsBuilder, string);
     }
 
     static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> resources, SuggestionsBuilder builder) {
@@ -230,6 +253,20 @@ public interface SharedSuggestionProvider {
         }
 
         return true;
+    }
+
+    enum ElementSuggestionType {
+        TAGS,
+        ELEMENTS,
+        ALL;
+
+        public boolean shouldSuggestTags() {
+            return this == TAGS || this == ALL;
+        }
+
+        public boolean shouldSuggestElements() {
+            return this == ELEMENTS || this == ALL;
+        }
     }
 
     class TextCoordinates {

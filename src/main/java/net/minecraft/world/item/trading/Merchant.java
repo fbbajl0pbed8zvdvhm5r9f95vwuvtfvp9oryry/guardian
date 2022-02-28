@@ -10,7 +10,7 @@ import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
 
 public interface Merchant {
-    void setTradingPlayer(@Nullable Player player);
+    void setTradingPlayer(@Nullable Player tradingPlayer);
 
     @Nullable
     Player getTradingPlayer();

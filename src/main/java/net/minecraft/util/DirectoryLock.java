@@ -45,9 +45,9 @@ public class DirectoryLock implements AutoCloseable {
         }
     }
 
-    private DirectoryLock(FileChannel fileChannel, FileLock fileLock) {
-        this.lockFile = fileChannel;
-        this.lock = fileLock;
+    private DirectoryLock(FileChannel lockFile, FileLock lock) {
+        this.lockFile = lockFile;
+        this.lock = lock;
     }
 
     @Override
@@ -90,8 +90,8 @@ public class DirectoryLock implements AutoCloseable {
     }
 
     public static class LockException extends IOException {
-        private LockException(Path path, String string) {
-            super(path.toAbsolutePath() + ": " + string);
+        private LockException(Path path, String message) {
+            super(path.toAbsolutePath() + ": " + message);
         }
 
         public static DirectoryLock.LockException alreadyLocked(Path path) {

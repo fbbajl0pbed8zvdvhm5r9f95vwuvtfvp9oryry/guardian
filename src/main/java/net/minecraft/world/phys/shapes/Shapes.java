@@ -121,8 +121,8 @@ public final class Shapes {
         return join(shape1, shape2, BooleanOp.OR);
     }
 
-    public static VoxelShape or(VoxelShape voxelShape, VoxelShape... voxelShapes) {
-        return Arrays.stream(voxelShapes).reduce(voxelShape, Shapes::or);
+    public static VoxelShape or(VoxelShape shape1, VoxelShape... others) {
+        return Arrays.stream(others).reduce(shape1, Shapes::or);
     }
 
     public static VoxelShape join(VoxelShape shape1, VoxelShape shape2, BooleanOp function) {

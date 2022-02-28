@@ -49,9 +49,9 @@ public class BlockDataAccessor implements DataAccessor {
     private final BlockEntity entity;
     private final BlockPos pos;
 
-    public BlockDataAccessor(BlockEntity blockEntity, BlockPos blockPos) {
-        this.entity = blockEntity;
-        this.pos = blockPos;
+    public BlockDataAccessor(BlockEntity entity, BlockPos pos) {
+        this.entity = entity;
+        this.pos = pos;
     }
 
     @Override

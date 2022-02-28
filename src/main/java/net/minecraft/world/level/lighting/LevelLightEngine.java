@@ -25,20 +25,20 @@ public class LevelLightEngine implements LightEventListener {
     }
 
     @Override
-    public void checkBlock(BlockPos blockPos) {
+    public void checkBlock(BlockPos pos) {
         if (this.blockEngine != null) {
-            this.blockEngine.checkBlock(blockPos);
+            this.blockEngine.checkBlock(pos);
         }
 
         if (this.skyEngine != null) {
-            this.skyEngine.checkBlock(blockPos);
+            this.skyEngine.checkBlock(pos);
         }
     }
 
     @Override
-    public void onBlockEmissionIncrease(BlockPos blockPos, int i) {
+    public void onBlockEmissionIncrease(BlockPos pos, int emissionLevel) {
         if (this.blockEngine != null) {
-            this.blockEngine.onBlockEmissionIncrease(blockPos, i);
+            this.blockEngine.onBlockEmissionIncrease(pos, emissionLevel);
         }
     }
 
@@ -48,17 +48,17 @@ public class LevelLightEngine implements LightEventListener {
     }
 
     @Override
-    public int runUpdates(int i, boolean bl, boolean bl2) {
+    public int runUpdates(int pos, boolean isQueueEmpty, boolean updateBlockLight) {
         if (this.blockEngine != null && this.skyEngine != null) {
-            int j = i / 2;
-            int k = this.blockEngine.runUpdates(j, bl, bl2);
-            int l = i - j + k;
-            int m = this.skyEngine.runUpdates(l, bl, bl2);
-            return k == 0 && m > 0 ? this.blockEngine.runUpdates(m, bl, bl2) : m;
+            int i = pos / 2;
+            int j = this.blockEngine.runUpdates(i, isQueueEmpty, updateBlockLight);
+            int k = pos - i + j;
+            int l = this.skyEngine.runUpdates(k, isQueueEmpty, updateBlockLight);
+            return j == 0 && l > 0 ? this.blockEngine.runUpdates(l, isQueueEmpty, updateBlockLight) : l;
         } else if (this.blockEngine != null) {
-            return this.blockEngine.runUpdates(i, bl, bl2);
+            return this.blockEngine.runUpdates(pos, isQueueEmpty, updateBlockLight);
         } else {
-            return this.skyEngine != null ? this.skyEngine.runUpdates(i, bl, bl2) : i;
+            return this.skyEngine != null ? this.skyEngine.runUpdates(pos, isQueueEmpty, updateBlockLight) : pos;
         }
     }
 
@@ -74,13 +74,13 @@ public class LevelLightEngine implements LightEventListener {
     }
 
     @Override
-    public void enableLightSources(ChunkPos chunkPos, boolean bl) {
+    public void enableLightSources(ChunkPos chunkPos, boolean isQueueEmpty) {
         if (this.blockEngine != null) {
-            this.blockEngine.enableLightSources(chunkPos, bl);
+            this.blockEngine.enableLightSources(chunkPos, isQueueEmpty);
         }
 
         if (this.skyEngine != null) {
-            this.skyEngine.enableLightSources(chunkPos, bl);
+            this.skyEngine.enableLightSources(chunkPos, isQueueEmpty);
         }
     }
 

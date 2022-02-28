@@ -50,19 +50,19 @@ public abstract class AbstractCandleBlock extends Block {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
         if (state.getValue(LIT)) {
-            this.getParticleOffsets(state).forEach(vec3 -> addParticlesAndSound(level, vec3.add(pos.getX(), pos.getY(), pos.getZ()), random));
+            this.getParticleOffsets(state).forEach(offsets -> addParticlesAndSound(level, offsets.add(pos.getX(), pos.getY(), pos.getZ()), random));
         }
     }
 
-    private static void addParticlesAndSound(Level level, Vec3 vec3, Random random) {
+    private static void addParticlesAndSound(Level level, Vec3 offset, Random random) {
         float f = random.nextFloat();
         if (f < 0.3F) {
-            level.addParticle(ParticleTypes.SMOKE, vec3.x, vec3.y, vec3.z, 0.0, 0.0, 0.0);
+            level.addParticle(ParticleTypes.SMOKE, offset.x, offset.y, offset.z, 0.0, 0.0, 0.0);
             if (f < 0.17F) {
                 level.playLocalSound(
-                    vec3.x + 0.5,
-                    vec3.y + 0.5,
-                    vec3.z + 0.5,
+                    offset.x + 0.5,
+                    offset.y + 0.5,
+                    offset.z + 0.5,
                     SoundEvents.CANDLE_AMBIENT,
                     SoundSource.BLOCKS,
                     1.0F + random.nextFloat(),
@@ -72,23 +72,21 @@ public abstract class AbstractCandleBlock extends Block {
             }
         }
 
-        level.addParticle(ParticleTypes.SMALL_FLAME, vec3.x, vec3.y, vec3.z, 0.0, 0.0, 0.0);
+        level.addParticle(ParticleTypes.SMALL_FLAME, offset.x, offset.y, offset.z, 0.0, 0.0, 0.0);
     }
 
-    public static void extinguish(@Nullable Player player, BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
-        setLit(levelAccessor, blockState, blockPos, false);
-        if (blockState.getBlock() instanceof AbstractCandleBlock) {
-            ((AbstractCandleBlock)blockState.getBlock())
-                .getParticleOffsets(blockState)
+    public static void extinguish(@Nullable Player player, BlockState state, LevelAccessor level, BlockPos pos) {
+        setLit(level, state, pos, false);
+        if (state.getBlock() instanceof AbstractCandleBlock) {
+            ((AbstractCandleBlock)state.getBlock())
+                .getParticleOffsets(state)
                 .forEach(
-                    vec3 -> levelAccessor.addParticle(
-                        ParticleTypes.SMOKE, blockPos.getX() + vec3.x(), blockPos.getY() + vec3.y(), blockPos.getZ() + vec3.z(), 0.0, 0.1F, 0.0
-                    )
+                    offset -> level.addParticle(ParticleTypes.SMOKE, pos.getX() + offset.x(), pos.getY() + offset.y(), pos.getZ() + offset.z(), 0.0, 0.1F, 0.0)
                 );
         }
 
-        levelAccessor.playSound(null, blockPos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
-        levelAccessor.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
+        level.playSound(null, pos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
     }
 
     private static void setLit(LevelAccessor level, BlockState state, BlockPos pos, boolean lit) {

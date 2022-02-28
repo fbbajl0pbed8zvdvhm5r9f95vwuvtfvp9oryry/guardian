@@ -50,8 +50,8 @@ public class ThornsEnchantment extends Enchantment {
     /**
      * Whenever an entity that has this enchantment on one of its associated items is damaged this method will be called.
      * 
-     * @param user The user of the enchantment.
-     * @param attacker The entity that attacked the user.
+     * @param user The target with the enchantment.
+     * @param attacker The entity that attacked the target.
      * @param level The level of the enchantment.
      */
     @Override
@@ -64,7 +64,7 @@ public class ThornsEnchantment extends Enchantment {
             }
 
             if (entry != null) {
-                entry.getValue().hurtAndBreak(2, user, livingEntity -> livingEntity.broadcastBreakEvent(entry.getKey()));
+                entry.getValue().hurtAndBreak(2, user, player -> player.broadcastBreakEvent(entry.getKey()));
             }
         }
     }

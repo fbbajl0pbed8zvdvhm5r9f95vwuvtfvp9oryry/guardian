@@ -12,13 +12,13 @@ public interface PostPlacementProcessor {
     PostPlacementProcessor NONE = (worldGenLevel, structureFeatureManager, chunkGenerator, random, boundingBox, chunkPos, piecesContainer) -> {};
 
     void afterPlace(
-        WorldGenLevel worldGenLevel,
-        StructureFeatureManager structureFeatureManager,
-        ChunkGenerator chunkGenerator,
+        WorldGenLevel level,
+        StructureFeatureManager manager,
+        ChunkGenerator generator,
         Random random,
         BoundingBox boundingBox,
         ChunkPos chunkPos,
-        PiecesContainer piecesContainer
+        PiecesContainer container
     );
 }
 

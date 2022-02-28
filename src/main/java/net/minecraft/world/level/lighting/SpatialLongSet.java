@@ -9,19 +9,19 @@ import net.minecraft.util.Mth;
 public class SpatialLongSet extends LongLinkedOpenHashSet {
     private final SpatialLongSet.InternalMap map;
 
-    public SpatialLongSet(int i, float f) {
-        super(i, f);
-        this.map = new SpatialLongSet.InternalMap(i / 64, f);
+    public SpatialLongSet(int expectedSize, float loadFactor) {
+        super(expectedSize, loadFactor);
+        this.map = new SpatialLongSet.InternalMap(expectedSize / 64, loadFactor);
     }
 
     @Override
-    public boolean add(long l) {
-        return this.map.addBit(l);
+    public boolean add(long value) {
+        return this.map.addBit(value);
     }
 
     @Override
-    public boolean rem(long l) {
-        return this.map.removeBit(l);
+    public boolean rem(long value) {
+        return this.map.removeBit(value);
     }
 
     @Override
@@ -51,9 +51,9 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
         private long lastOuterKey;
         private final int minSize;
 
-        public InternalMap(int i, float f) {
-            super(i, f);
-            this.minSize = i;
+        public InternalMap(int minSize, float loadFactor) {
+            super(minSize, loadFactor);
+            this.minSize = minSize;
         }
 
         static long getOuterKey(long l) {
@@ -215,9 +215,9 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
         }
 
         @Override
-        protected void rehash(int i) {
-            if (i > this.minSize) {
-                super.rehash(i);
+        protected void rehash(int newSize) {
+            if (newSize > this.minSize) {
+                super.rehash(newSize);
             }
         }
     }

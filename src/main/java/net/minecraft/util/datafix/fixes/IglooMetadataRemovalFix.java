@@ -7,8 +7,8 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 
 public class IglooMetadataRemovalFix extends DataFix {
-    public IglooMetadataRemovalFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public IglooMetadataRemovalFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

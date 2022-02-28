@@ -31,8 +31,8 @@ public class ChunkProtoTickListFix extends DataFix {
         "minecraft:bubble_column", "minecraft:kelp", "minecraft:kelp_plant", "minecraft:seagrass", "minecraft:tall_seagrass"
     );
 
-    public ChunkProtoTickListFix(Schema schema) {
-        super(schema, false);
+    public ChunkProtoTickListFix(Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override

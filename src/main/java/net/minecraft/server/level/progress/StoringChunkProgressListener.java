@@ -14,10 +14,10 @@ public class StoringChunkProgressListener implements ChunkProgressListener {
     private final int diameter;
     private boolean started;
 
-    public StoringChunkProgressListener(int i) {
-        this.delegate = new LoggerChunkProgressListener(i);
-        this.fullDiameter = i * 2 + 1;
-        this.radius = i + ChunkStatus.maxDistance();
+    public StoringChunkProgressListener(int radius) {
+        this.delegate = new LoggerChunkProgressListener(radius);
+        this.fullDiameter = radius * 2 + 1;
+        this.radius = radius + ChunkStatus.maxDistance();
         this.diameter = this.radius * 2 + 1;
         this.statuses = new Long2ObjectOpenHashMap<>();
     }

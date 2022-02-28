@@ -4,8 +4,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 
 public class HealthBoostMobEffect extends MobEffect {
-    public HealthBoostMobEffect(MobEffectCategory mobEffectCategory, int i) {
-        super(mobEffectCategory, i);
+    public HealthBoostMobEffect(MobEffectCategory category, int color) {
+        super(category, color);
     }
 
     @Override

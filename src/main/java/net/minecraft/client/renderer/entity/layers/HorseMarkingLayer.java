@@ -18,16 +18,16 @@ import net.minecraft.world.entity.animal.horse.Markings;
 
 @Environment(EnvType.CLIENT)
 public class HorseMarkingLayer extends RenderLayer<Horse, HorseModel<Horse>> {
-    private static final Map<Markings, ResourceLocation> LOCATION_BY_MARKINGS = Util.make(Maps.newEnumMap(Markings.class), enumMap -> {
-        enumMap.put(Markings.NONE, null);
-        enumMap.put(Markings.WHITE, new ResourceLocation("textures/entity/horse/horse_markings_white.png"));
-        enumMap.put(Markings.WHITE_FIELD, new ResourceLocation("textures/entity/horse/horse_markings_whitefield.png"));
-        enumMap.put(Markings.WHITE_DOTS, new ResourceLocation("textures/entity/horse/horse_markings_whitedots.png"));
-        enumMap.put(Markings.BLACK_DOTS, new ResourceLocation("textures/entity/horse/horse_markings_blackdots.png"));
+    private static final Map<Markings, ResourceLocation> LOCATION_BY_MARKINGS = Util.make(Maps.newEnumMap(Markings.class), map -> {
+        map.put(Markings.NONE, null);
+        map.put(Markings.WHITE, new ResourceLocation("textures/entity/horse/horse_markings_white.png"));
+        map.put(Markings.WHITE_FIELD, new ResourceLocation("textures/entity/horse/horse_markings_whitefield.png"));
+        map.put(Markings.WHITE_DOTS, new ResourceLocation("textures/entity/horse/horse_markings_whitedots.png"));
+        map.put(Markings.BLACK_DOTS, new ResourceLocation("textures/entity/horse/horse_markings_blackdots.png"));
     });
 
-    public HorseMarkingLayer(RenderLayerParent<Horse, HorseModel<Horse>> renderLayerParent) {
-        super(renderLayerParent);
+    public HorseMarkingLayer(RenderLayerParent<Horse, HorseModel<Horse>> renderer) {
+        super(renderer);
     }
 
     public void render(

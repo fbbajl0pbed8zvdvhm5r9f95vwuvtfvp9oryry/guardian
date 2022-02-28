@@ -9,8 +9,8 @@ import net.minecraft.world.entity.monster.AbstractIllager;
 
 @Environment(EnvType.CLIENT)
 public abstract class IllagerRenderer<T extends AbstractIllager> extends MobRenderer<T, IllagerModel<T>> {
-    protected IllagerRenderer(EntityRendererProvider.Context context, IllagerModel<T> illagerModel, float f) {
-        super(context, illagerModel, f);
+    protected IllagerRenderer(EntityRendererProvider.Context context, IllagerModel<T> model, float shadowRadius) {
+        super(context, model, shadowRadius);
         this.addLayer(new CustomHeadLayer<>(this, context.getModelSet()));
     }
 

@@ -628,8 +628,8 @@ public class ExecuteCommand {
         };
     }
 
-    private static int checkMatchingData(DataAccessor dataAccessor, NbtPathArgument.NbtPath nbtPath) throws CommandSyntaxException {
-        return nbtPath.countMatching(dataAccessor.getData());
+    private static int checkMatchingData(DataAccessor accessor, NbtPathArgument.NbtPath path) throws CommandSyntaxException {
+        return path.countMatching(accessor.getData());
     }
 
     private static boolean checkScore(CommandContext<CommandSourceStack> context, BiPredicate<Integer, Integer> comparison) throws CommandSyntaxException {
@@ -654,12 +654,12 @@ public class ExecuteCommand {
         return !scoreboard.hasPlayerScore(string, objective) ? false : bounds.matches(scoreboard.getOrCreatePlayerScore(string, objective).getScore());
     }
 
-    private static boolean checkCustomPredicate(CommandSourceStack commandSourceStack, LootItemCondition lootItemCondition) {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
+    private static boolean checkCustomPredicate(CommandSourceStack source, LootItemCondition predicate) {
+        ServerLevel serverLevel = source.getLevel();
         LootContext.Builder builder = new LootContext.Builder(serverLevel)
-            .withParameter(LootContextParams.ORIGIN, commandSourceStack.getPosition())
-            .withOptionalParameter(LootContextParams.THIS_ENTITY, commandSourceStack.getEntity());
-        return lootItemCondition.test(builder.create(LootContextParamSets.COMMAND));
+            .withParameter(LootContextParams.ORIGIN, source.getPosition())
+            .withOptionalParameter(LootContextParams.THIS_ENTITY, source.getEntity());
+        return predicate.test(builder.create(LootContextParamSets.COMMAND));
     }
 
     /**
@@ -772,12 +772,12 @@ public class ExecuteCommand {
 
     @FunctionalInterface
     interface CommandNumericPredicate {
-        int test(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
+        int test(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
     }
 
     @FunctionalInterface
     interface CommandPredicate {
-        boolean test(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
+        boolean test(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
     }
 }
 

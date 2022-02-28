@@ -7,8 +7,8 @@ public class TimeUtil {
     public static final long NANOSECONDS_PER_SECOND = TimeUnit.SECONDS.toNanos(1L);
     public static final long NANOSECONDS_PER_MILLISECOND = TimeUnit.MILLISECONDS.toNanos(1L);
 
-    public static UniformInt rangeOfSeconds(int i, int j) {
-        return UniformInt.of(i * 20, j * 20);
+    public static UniformInt rangeOfSeconds(int minInclusive, int maxInclusive) {
+        return UniformInt.of(minInclusive * 20, maxInclusive * 20);
     }
 }
 

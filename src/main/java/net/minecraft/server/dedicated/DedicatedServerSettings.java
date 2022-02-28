@@ -7,9 +7,9 @@ public class DedicatedServerSettings {
     private final Path source;
     private DedicatedServerProperties properties;
 
-    public DedicatedServerSettings(Path path) {
-        this.source = path;
-        this.properties = DedicatedServerProperties.fromFile(path);
+    public DedicatedServerSettings(Path source) {
+        this.source = source;
+        this.properties = DedicatedServerProperties.fromFile(source);
     }
 
     public DedicatedServerProperties getProperties() {

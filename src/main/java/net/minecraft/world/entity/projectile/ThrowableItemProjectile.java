@@ -20,12 +20,12 @@ public abstract class ThrowableItemProjectile extends ThrowableProjectile implem
         super(entityType, level);
     }
 
-    public ThrowableItemProjectile(EntityType<? extends ThrowableItemProjectile> entityType, double d, double e, double f, Level level) {
-        super(entityType, d, e, f, level);
+    public ThrowableItemProjectile(EntityType<? extends ThrowableItemProjectile> entityType, double x, double y, double z, Level level) {
+        super(entityType, x, y, z, level);
     }
 
-    public ThrowableItemProjectile(EntityType<? extends ThrowableItemProjectile> entityType, LivingEntity livingEntity, Level level) {
-        super(entityType, livingEntity, level);
+    public ThrowableItemProjectile(EntityType<? extends ThrowableItemProjectile> entityType, LivingEntity shooter, Level level) {
+        super(entityType, shooter, level);
     }
 
     public void setItem(ItemStack stack) {

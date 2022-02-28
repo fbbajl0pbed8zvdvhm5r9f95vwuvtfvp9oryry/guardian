@@ -2,6 +2,7 @@ package com.mojang.realmsclient.gui.screens;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.PendingInvite;
@@ -26,12 +27,11 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsPendingInvitesScreen extends RealmsScreen {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     static final ResourceLocation ACCEPT_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/accept_icon.png");
     static final ResourceLocation REJECT_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/reject_icon.png");
     private static final Component NO_PENDING_INVITES_TEXT = new TranslatableComponent("mco.invites.nopending");
@@ -113,21 +113,21 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
     }
 
-    void updateList(int i) {
-        this.pendingInvitationSelectionList.removeAtIndex(i);
+    void updateList(int index) {
+        this.pendingInvitationSelectionList.removeAtIndex(index);
     }
 
-    void reject(final int i) {
-        if (i < this.pendingInvitationSelectionList.getItemCount()) {
+    void reject(final int index) {
+        if (index < this.pendingInvitationSelectionList.getItemCount()) {
             (new Thread("Realms-reject-invitation") {
                     @Override
                     public void run() {
                         try {
                             RealmsClient realmsClient = RealmsClient.create();
                             realmsClient.rejectInvitation(
-                                RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.children().get(i).pendingInvite.invitationId
+                                RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.children().get(index).pendingInvite.invitationId
                             );
-                            RealmsPendingInvitesScreen.this.minecraft.execute(() -> RealmsPendingInvitesScreen.this.updateList(i));
+                            RealmsPendingInvitesScreen.this.minecraft.execute(() -> RealmsPendingInvitesScreen.this.updateList(index));
                         } catch (RealmsServiceException realmsServiceException) {
                             RealmsPendingInvitesScreen.LOGGER.error("Couldn't reject invite");
                         }
@@ -137,17 +137,17 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
     }
 
-    void accept(final int i) {
-        if (i < this.pendingInvitationSelectionList.getItemCount()) {
+    void accept(final int index) {
+        if (index < this.pendingInvitationSelectionList.getItemCount()) {
             (new Thread("Realms-accept-invitation") {
                     @Override
                     public void run() {
                         try {
                             RealmsClient realmsClient = RealmsClient.create();
                             realmsClient.acceptInvitation(
-                                RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.children().get(i).pendingInvite.invitationId
+                                RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.children().get(index).pendingInvite.invitationId
                             );
-                            RealmsPendingInvitesScreen.this.minecraft.execute(() -> RealmsPendingInvitesScreen.this.updateList(i));
+                            RealmsPendingInvitesScreen.this.minecraft.execute(() -> RealmsPendingInvitesScreen.this.updateList(index));
                         } catch (RealmsServiceException realmsServiceException) {
                             RealmsPendingInvitesScreen.LOGGER.error("Couldn't accept invite");
                         }
@@ -217,15 +217,15 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             return true;
         }
 
-        private void renderPendingInvitationItem(PoseStack poseStack, PendingInvite pendingInvite, int i, int j, int k, int l) {
-            RealmsPendingInvitesScreen.this.font.draw(poseStack, pendingInvite.worldName, i + 38, j + 1, 16777215);
-            RealmsPendingInvitesScreen.this.font.draw(poseStack, pendingInvite.worldOwnerName, i + 38, j + 12, 7105644);
-            RealmsPendingInvitesScreen.this.font.draw(poseStack, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), i + 38, j + 24, 7105644);
-            RowButton.drawButtonsInRow(poseStack, this.rowButtons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, i, j, k, l);
+        private void renderPendingInvitationItem(PoseStack poseStack, PendingInvite pendingInvite, int x, int y, int i, int j) {
+            RealmsPendingInvitesScreen.this.font.draw(poseStack, pendingInvite.worldName, x + 38, y + 1, 16777215);
+            RealmsPendingInvitesScreen.this.font.draw(poseStack, pendingInvite.worldOwnerName, x + 38, y + 12, 7105644);
+            RealmsPendingInvitesScreen.this.font.draw(poseStack, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), x + 38, y + 24, 7105644);
+            RowButton.drawButtonsInRow(poseStack, this.rowButtons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, x, y, i, j);
             RealmsTextureManager.withBoundFace(pendingInvite.worldOwnerUuid, () -> {
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                GuiComponent.blit(poseStack, i, j, 32, 32, 8.0F, 8.0F, 8, 8, 64, 64);
-                GuiComponent.blit(poseStack, i, j, 32, 32, 40.0F, 8.0F, 8, 8, 64, 64);
+                GuiComponent.blit(poseStack, x, y, 32, 32, 8.0F, 8.0F, 8, 8, 64, 64);
+                GuiComponent.blit(poseStack, x, y, 32, 32, 40.0F, 8.0F, 8, 8, 64, 64);
             });
         }
 
@@ -246,12 +246,12 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             }
 
             @Override
-            protected void draw(PoseStack poseStack, int i, int j, boolean bl) {
+            protected void draw(PoseStack poseStack, int x, int y, boolean showTooltip) {
                 RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.ACCEPT_ICON_LOCATION);
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                float f = bl ? 19.0F : 0.0F;
-                GuiComponent.blit(poseStack, i, j, f, 0.0F, 18, 18, 37, 18);
-                if (bl) {
+                float f = showTooltip ? 19.0F : 0.0F;
+                GuiComponent.blit(poseStack, x, y, f, 0.0F, 18, 18, 37, 18);
+                if (showTooltip) {
                     RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.ACCEPT_INVITE_TOOLTIP;
                 }
             }
@@ -269,12 +269,12 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             }
 
             @Override
-            protected void draw(PoseStack poseStack, int i, int j, boolean bl) {
+            protected void draw(PoseStack poseStack, int x, int y, boolean showTooltip) {
                 RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.REJECT_ICON_LOCATION);
                 RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                float f = bl ? 19.0F : 0.0F;
-                GuiComponent.blit(poseStack, i, j, f, 0.0F, 18, 18, 37, 18);
-                if (bl) {
+                float f = showTooltip ? 19.0F : 0.0F;
+                GuiComponent.blit(poseStack, x, y, f, 0.0F, 18, 18, 37, 18);
+                if (showTooltip) {
                     RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.REJECT_INVITE_TOOLTIP;
                 }
             }
@@ -292,8 +292,8 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             super(RealmsPendingInvitesScreen.this.width, RealmsPendingInvitesScreen.this.height, 32, RealmsPendingInvitesScreen.this.height - 40, 36);
         }
 
-        public void removeAtIndex(int i) {
-            this.remove(i);
+        public void removeAtIndex(int index) {
+            this.remove(index);
         }
 
         @Override
@@ -327,9 +327,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             RealmsPendingInvitesScreen.this.updateButtonStates();
         }
 
-        public void setSelected(@Nullable RealmsPendingInvitesScreen.Entry entry) {
-            super.setSelected(entry);
-            RealmsPendingInvitesScreen.this.selectedInvite = this.children().indexOf(entry);
+        public void setSelected(@Nullable RealmsPendingInvitesScreen.Entry selected) {
+            super.setSelected(selected);
+            RealmsPendingInvitesScreen.this.selectedInvite = this.children().indexOf(selected);
             RealmsPendingInvitesScreen.this.updateButtonStates();
         }
     }

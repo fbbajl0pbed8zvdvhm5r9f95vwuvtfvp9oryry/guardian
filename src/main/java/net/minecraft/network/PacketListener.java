@@ -15,5 +15,9 @@ public interface PacketListener {
      * Returns this the Connection instance registered with this PacketListener
      */
     Connection getConnection();
+
+    default boolean shouldPropagateHandlingExceptions() {
+        return true;
+    }
 }
 

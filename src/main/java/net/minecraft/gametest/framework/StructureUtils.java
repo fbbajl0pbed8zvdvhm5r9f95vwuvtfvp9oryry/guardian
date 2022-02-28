@@ -2,6 +2,7 @@ package net.minecraft.gametest.framework;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -42,11 +43,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class StructureUtils {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String DEFAULT_TEST_STRUCTURES_DIR = "gameteststructures";
     public static String testStructuresDir = "gameteststructures";
     private static final int HOW_MANY_CHUNKS_TO_LOAD_IN_EACH_DIRECTION_OF_STRUCTURE = 4;
@@ -278,7 +278,8 @@ public class StructureUtils {
     private static void clearBlock(int i, BlockPos pos, ServerLevel serverLevel) {
         BlockState blockState = null;
         FlatLevelGeneratorSettings flatLevelGeneratorSettings = FlatLevelGeneratorSettings.getDefault(
-            serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY)
+            serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY),
+            serverLevel.registryAccess().registryOrThrow(Registry.STRUCTURE_SET_REGISTRY)
         );
         List<BlockState> list = flatLevelGeneratorSettings.getLayers();
         int j = pos.getY() - serverLevel.getMinBuildHeight();

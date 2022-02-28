@@ -11,8 +11,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class ShieldDecorationRecipe extends CustomRecipe {
-    public ShieldDecorationRecipe(ResourceLocation resourceLocation) {
-        super(resourceLocation);
+    public ShieldDecorationRecipe(ResourceLocation id) {
+        super(id);
     }
 
     /**

@@ -1,6 +1,7 @@
 package net.minecraft.server.chase;
 
 import com.google.common.base.Charsets;
+import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -24,11 +25,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ChaseClient {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int RECONNECT_INTERVAL_SECONDS = 5;
     private final String serverHost;
     private final int serverPort;
@@ -39,10 +39,10 @@ public class ChaseClient {
     @Nullable
     private Thread thread;
 
-    public ChaseClient(String string, int i, MinecraftServer minecraftServer) {
-        this.serverHost = string;
-        this.serverPort = i;
-        this.server = minecraftServer;
+    public ChaseClient(String serverHost, int serverPort, MinecraftServer server) {
+        this.serverHost = serverHost;
+        this.serverPort = serverPort;
+        this.server = server;
     }
 
     public void start() {
@@ -98,17 +98,17 @@ public class ChaseClient {
         }
     }
 
-    private void handleMessage(String string) {
-        try (Scanner scanner = new Scanner(new StringReader(string))) {
+    private void handleMessage(String message) {
+        try (Scanner scanner = new Scanner(new StringReader(message))) {
             scanner.useLocale(Locale.ROOT);
-            String string2 = scanner.next();
-            if ("t".equals(string2)) {
+            String string = scanner.next();
+            if ("t".equals(string)) {
                 this.handleTeleport(scanner);
             } else {
-                LOGGER.warn("Unknown message type '{}'", string2);
+                LOGGER.warn("Unknown message type '{}'", string);
             }
         } catch (NoSuchElementException noSuchElementException) {
-            LOGGER.warn("Could not parse message '{}', ignoring", string);
+            LOGGER.warn("Could not parse message '{}', ignoring", message);
         }
     }
 

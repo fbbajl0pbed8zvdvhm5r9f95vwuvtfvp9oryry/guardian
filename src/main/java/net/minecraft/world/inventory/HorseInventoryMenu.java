@@ -12,13 +12,13 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
     private final Container horseContainer;
     private final AbstractHorse horse;
 
-    public HorseInventoryMenu(int i, Inventory inventory, Container container, final AbstractHorse abstractHorse) {
-        super(null, i);
+    public HorseInventoryMenu(int containerId, Inventory playerInventory, Container container, final AbstractHorse horse) {
+        super(null, containerId);
         this.horseContainer = container;
-        this.horse = abstractHorse;
-        int j = 3;
-        container.startOpen(inventory.player);
-        int k = -18;
+        this.horse = horse;
+        int i = 3;
+        container.startOpen(playerInventory.player);
+        int j = -18;
         this.addSlot(
             new Slot(container, 0, 8, 18) {
                 /**
@@ -26,7 +26,7 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
                  */
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return stack.is(Items.SADDLE) && !this.hasItem() && abstractHorse.isSaddleable();
+                    return stack.is(Items.SADDLE) && !this.hasItem() && horse.isSaddleable();
                 }
 
                 /**
@@ -34,7 +34,7 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
                  */
                 @Override
                 public boolean isActive() {
-                    return abstractHorse.isSaddleable();
+                    return horse.isSaddleable();
                 }
             }
         );
@@ -45,7 +45,7 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
                  */
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return abstractHorse.isArmor(stack);
+                    return horse.isArmor(stack);
                 }
 
                 /**
@@ -53,7 +53,7 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
                  */
                 @Override
                 public boolean isActive() {
-                    return abstractHorse.canWearArmor();
+                    return horse.canWearArmor();
                 }
 
                 /**
@@ -65,22 +65,22 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
                 }
             }
         );
-        if (this.hasChest(abstractHorse)) {
-            for (int l = 0; l < 3; l++) {
-                for (int m = 0; m < ((AbstractChestedHorse)abstractHorse).getInventoryColumns(); m++) {
-                    this.addSlot(new Slot(container, 2 + m + l * ((AbstractChestedHorse)abstractHorse).getInventoryColumns(), 80 + m * 18, 18 + l * 18));
+        if (this.hasChest(horse)) {
+            for (int k = 0; k < 3; k++) {
+                for (int l = 0; l < ((AbstractChestedHorse)horse).getInventoryColumns(); l++) {
+                    this.addSlot(new Slot(container, 2 + l + k * ((AbstractChestedHorse)horse).getInventoryColumns(), 80 + l * 18, 18 + k * 18));
                 }
             }
         }
 
-        for (int n = 0; n < 3; n++) {
-            for (int o = 0; o < 9; o++) {
-                this.addSlot(new Slot(inventory, o + n * 9 + 9, 8 + o * 18, 102 + n * 18 + -18));
+        for (int m = 0; m < 3; m++) {
+            for (int n = 0; n < 9; n++) {
+                this.addSlot(new Slot(playerInventory, n + m * 9 + 9, 8 + n * 18, 102 + m * 18 + -18));
             }
         }
 
-        for (int p = 0; p < 9; p++) {
-            this.addSlot(new Slot(inventory, p, 8 + p * 18, 142));
+        for (int o = 0; o < 9; o++) {
+            this.addSlot(new Slot(playerInventory, o, 8 + o * 18, 142));
         }
     }
 
@@ -95,8 +95,8 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
             && this.horse.distanceTo(player) < 8.0F;
     }
 
-    private boolean hasChest(AbstractHorse abstractHorse) {
-        return abstractHorse instanceof AbstractChestedHorse && ((AbstractChestedHorse)abstractHorse).hasChest();
+    private boolean hasChest(AbstractHorse horse) {
+        return horse instanceof AbstractChestedHorse && ((AbstractChestedHorse)horse).hasChest();
     }
 
     /**

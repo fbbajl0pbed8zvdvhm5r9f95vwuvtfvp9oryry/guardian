@@ -10,12 +10,12 @@ public class DebugBuffer<T> {
     private final AtomicReferenceArray<T> data;
     private final AtomicInteger index;
 
-    public DebugBuffer(int i) {
-        this.data = new AtomicReferenceArray<>(i);
+    public DebugBuffer(int length) {
+        this.data = new AtomicReferenceArray<>(length);
         this.index = new AtomicInteger(0);
     }
 
-    public void push(T object) {
+    public void push(T value) {
         int i = this.data.length();
 
         int j;
@@ -25,7 +25,7 @@ public class DebugBuffer<T> {
             k = (j + 1) % i;
         } while (!this.index.compareAndSet(j, k));
 
-        this.data.set(k, object);
+        this.data.set(k, value);
     }
 
     public List<T> dump() {

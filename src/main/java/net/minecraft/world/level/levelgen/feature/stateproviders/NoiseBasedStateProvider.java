@@ -24,15 +24,15 @@ public abstract class NoiseBasedStateProvider extends BlockStateProvider {
         );
     }
 
-    protected NoiseBasedStateProvider(long l, NormalNoise.NoiseParameters noiseParameters, float f) {
-        this.seed = l;
-        this.parameters = noiseParameters;
-        this.scale = f;
-        this.noise = NormalNoise.create(new WorldgenRandom(new LegacyRandomSource(l)), noiseParameters);
+    protected NoiseBasedStateProvider(long seed, NormalNoise.NoiseParameters paramaters, float scale) {
+        this.seed = seed;
+        this.parameters = paramaters;
+        this.scale = scale;
+        this.noise = NormalNoise.create(new WorldgenRandom(new LegacyRandomSource(seed)), paramaters);
     }
 
-    protected double getNoiseValue(BlockPos blockPos, double d) {
-        return this.noise.getValue(blockPos.getX() * d, blockPos.getY() * d, blockPos.getZ() * d);
+    protected double getNoiseValue(BlockPos pos, double multiplier) {
+        return this.noise.getValue(pos.getX() * multiplier, pos.getY() * multiplier, pos.getZ() * multiplier);
     }
 }
 

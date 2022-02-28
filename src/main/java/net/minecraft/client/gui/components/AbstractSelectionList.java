@@ -567,8 +567,8 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     class TrackedList extends AbstractList<E> {
         private final List<E> delegate = Lists.newArrayList();
 
-        public E get(int i) {
-            return this.delegate.get(i);
+        public E get(int index) {
+            return this.delegate.get(index);
         }
 
         @Override
@@ -576,19 +576,19 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
             return this.delegate.size();
         }
 
-        public E set(int i, E entry) {
-            E entry2 = this.delegate.set(i, entry);
+        public E set(int index, E entry) {
+            E entry2 = this.delegate.set(index, entry);
             AbstractSelectionList.this.bindEntryToSelf(entry);
             return entry2;
         }
 
-        public void add(int i, E entry) {
-            this.delegate.add(i, entry);
+        public void add(int index, E entry) {
+            this.delegate.add(index, entry);
             AbstractSelectionList.this.bindEntryToSelf(entry);
         }
 
-        public E remove(int i) {
-            return this.delegate.remove(i);
+        public E remove(int index) {
+            return this.delegate.remove(index);
         }
     }
 }

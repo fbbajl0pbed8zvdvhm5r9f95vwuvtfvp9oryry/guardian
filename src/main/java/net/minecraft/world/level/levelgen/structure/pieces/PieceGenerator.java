@@ -9,7 +9,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureMana
 
 @FunctionalInterface
 public interface PieceGenerator<C extends FeatureConfiguration> {
-    void generatePieces(StructurePiecesBuilder structurePiecesBuilder, PieceGenerator.Context<C> context);
+    void generatePieces(StructurePiecesBuilder builder, PieceGenerator.Context<C> context);
 
     record Context<C extends FeatureConfiguration>(
         C config,

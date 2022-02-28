@@ -15,8 +15,8 @@ import net.minecraft.world.entity.monster.Shulker;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerHeadLayer extends RenderLayer<Shulker, ShulkerModel<Shulker>> {
-    public ShulkerHeadLayer(RenderLayerParent<Shulker, ShulkerModel<Shulker>> renderLayerParent) {
-        super(renderLayerParent);
+    public ShulkerHeadLayer(RenderLayerParent<Shulker, ShulkerModel<Shulker>> renderer) {
+        super(renderer);
     }
 
     public void render(

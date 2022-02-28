@@ -13,20 +13,20 @@ public class CountPlacement extends RepeatingPlacement {
         .codec();
     private final IntProvider count;
 
-    private CountPlacement(IntProvider intProvider) {
-        this.count = intProvider;
+    private CountPlacement(IntProvider count) {
+        this.count = count;
     }
 
-    public static CountPlacement of(IntProvider intProvider) {
-        return new CountPlacement(intProvider);
+    public static CountPlacement of(IntProvider count) {
+        return new CountPlacement(count);
     }
 
-    public static CountPlacement of(int i) {
-        return of(ConstantInt.of(i));
+    public static CountPlacement of(int count) {
+        return of(ConstantInt.of(count));
     }
 
     @Override
-    protected int count(Random random, BlockPos blockPos) {
+    protected int count(Random random, BlockPos pos) {
         return this.count.sample(random);
     }
 

@@ -20,8 +20,8 @@ import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class SkeletonModel<T extends Mob & RangedAttackMob> extends HumanoidModel<T> {
-    public SkeletonModel(ModelPart modelPart) {
-        super(modelPart);
+    public SkeletonModel(ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer() {

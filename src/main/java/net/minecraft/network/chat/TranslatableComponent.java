@@ -173,13 +173,13 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof TranslatableComponent translatableComponent)
+            return !(other instanceof TranslatableComponent translatableComponent)
                 ? false
-                : Arrays.equals(this.args, translatableComponent.args) && this.key.equals(translatableComponent.key) && super.equals(object);
+                : Arrays.equals(this.args, translatableComponent.args) && this.key.equals(translatableComponent.key) && super.equals(other);
         }
     }
 

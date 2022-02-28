@@ -1,6 +1,7 @@
 package net.minecraft.server.rcon.thread;
 
 import com.google.common.collect.Maps;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -18,11 +19,10 @@ import net.minecraft.Util;
 import net.minecraft.server.ServerInterface;
 import net.minecraft.server.rcon.NetworkDataOutputStream;
 import net.minecraft.server.rcon.PktUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class QueryThreadGs4 extends GenericThread {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String GAME_TYPE = "SMP";
     private static final String GAME_ID = "MINECRAFT";
     private static final long CHALLENGE_CHECK_INTERVAL = 30000L;
@@ -42,10 +42,10 @@ public class QueryThreadGs4 extends GenericThread {
     private long lastRulesResponse;
     private final ServerInterface serverInterface;
 
-    private QueryThreadGs4(ServerInterface serverInterface, int i) {
+    private QueryThreadGs4(ServerInterface serverInterface, int port) {
         super("Query Listener");
         this.serverInterface = serverInterface;
-        this.port = i;
+        this.port = port;
         this.serverIp = serverInterface.getServerIp();
         this.serverPort = serverInterface.getServerPort();
         this.serverName = serverInterface.getServerName();

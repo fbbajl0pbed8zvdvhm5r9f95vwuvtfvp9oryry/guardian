@@ -201,11 +201,11 @@ public abstract class Enchantment {
     /**
      * A hook that is called every time an entity with this enchantment is attacked by another entity.
      * 
-     * @param user The user of the enchantment.
-     * @param attacker The entity that attacked the user.
+     * @param target The target with the enchantment.
+     * @param attacker The entity that attacked the target.
      * @param level The level of the enchantment.
      */
-    public void doPostHurt(LivingEntity user, Entity attacker, int level) {
+    public void doPostHurt(LivingEntity target, Entity attacker, int level) {
     }
 
     /**

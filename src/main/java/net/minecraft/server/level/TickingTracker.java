@@ -20,39 +20,39 @@ public class TickingTracker extends ChunkTracker {
         this.chunks.defaultReturnValue((byte)33);
     }
 
-    private SortedArraySet<Ticket<?>> getTickets(long l) {
-        return this.tickets.computeIfAbsent(l, lx -> SortedArraySet.create(4));
+    private SortedArraySet<Ticket<?>> getTickets(long chunkPos) {
+        return this.tickets.computeIfAbsent(chunkPos, l -> SortedArraySet.create(4));
     }
 
     private int getTicketLevelAt(SortedArraySet<Ticket<?>> sortedArraySet) {
         return sortedArraySet.isEmpty() ? 34 : sortedArraySet.first().getTicketLevel();
     }
 
-    public void addTicket(long l, Ticket<?> ticket) {
-        SortedArraySet<Ticket<?>> sortedArraySet = this.getTickets(l);
+    public void addTicket(long chunkPos, Ticket<?> ticket) {
+        SortedArraySet<Ticket<?>> sortedArraySet = this.getTickets(chunkPos);
         int i = this.getTicketLevelAt(sortedArraySet);
         sortedArraySet.add(ticket);
         if (ticket.getTicketLevel() < i) {
-            this.update(l, ticket.getTicketLevel(), true);
+            this.update(chunkPos, ticket.getTicketLevel(), true);
         }
     }
 
-    public void removeTicket(long l, Ticket<?> ticket) {
-        SortedArraySet<Ticket<?>> sortedArraySet = this.getTickets(l);
+    public void removeTicket(long chunkPos, Ticket<?> ticket) {
+        SortedArraySet<Ticket<?>> sortedArraySet = this.getTickets(chunkPos);
         sortedArraySet.remove(ticket);
         if (sortedArraySet.isEmpty()) {
-            this.tickets.remove(l);
+            this.tickets.remove(chunkPos);
         }
 
-        this.update(l, this.getTicketLevelAt(sortedArraySet), false);
+        this.update(chunkPos, this.getTicketLevelAt(sortedArraySet), false);
     }
 
-    public <T> void addTicket(TicketType<T> ticketType, ChunkPos chunkPos, int i, T object) {
-        this.addTicket(chunkPos.toLong(), new Ticket<>(ticketType, i, object));
+    public <T> void addTicket(TicketType<T> type, ChunkPos chunkPos, int ticketLevel, T key) {
+        this.addTicket(chunkPos.toLong(), new Ticket<>(type, ticketLevel, key));
     }
 
-    public <T> void removeTicket(TicketType<T> ticketType, ChunkPos chunkPos, int i, T object) {
-        Ticket<T> ticket = new Ticket<>(ticketType, i, object);
+    public <T> void removeTicket(TicketType<T> type, ChunkPos chunkPos, int ticketLevel, T key) {
+        Ticket<T> ticket = new Ticket<>(type, ticketLevel, key);
         this.removeTicket(chunkPos.toLong(), ticket);
     }
 
@@ -88,16 +88,16 @@ public class TickingTracker extends ChunkTracker {
     }
 
     @Override
-    protected int getLevel(long sectionPos) {
-        return this.chunks.get(sectionPos);
+    protected int getLevel(long chunkPos) {
+        return this.chunks.get(chunkPos);
     }
 
     @Override
-    protected void setLevel(long sectionPos, int level) {
+    protected void setLevel(long chunkPos, int level) {
         if (level > 33) {
-            this.chunks.remove(sectionPos);
+            this.chunks.remove(chunkPos);
         } else {
-            this.chunks.put(sectionPos, (byte)level);
+            this.chunks.put(chunkPos, (byte)level);
         }
     }
 

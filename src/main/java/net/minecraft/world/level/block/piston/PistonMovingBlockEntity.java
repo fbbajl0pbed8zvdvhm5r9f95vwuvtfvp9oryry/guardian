@@ -32,7 +32,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
     private BlockState movedState = Blocks.AIR.defaultBlockState();
     private Direction direction;
     /**
-     * Whether this piston is extending
+     * Whether this piston is extending.
      */
     private boolean extending;
     private boolean isSourcePiston;
@@ -45,14 +45,12 @@ public class PistonMovingBlockEntity extends BlockEntity {
     private long lastTicked;
     private int deathTicks;
 
-    public PistonMovingBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.PISTON, worldPosition, blockState);
+    public PistonMovingBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.PISTON, pos, blockState);
     }
 
-    public PistonMovingBlockEntity(
-        BlockPos worldPosition, BlockState blockState, BlockState movedState, Direction direction, boolean extending, boolean isSourcePiston
-    ) {
-        this(worldPosition, blockState);
+    public PistonMovingBlockEntity(BlockPos pos, BlockState blockState, BlockState movedState, Direction direction, boolean extending, boolean isSourcePiston) {
+        this(pos, blockState);
         this.movedState = movedState;
         this.direction = direction;
         this.extending = extending;
@@ -116,16 +114,16 @@ public class PistonMovingBlockEntity extends BlockEntity {
             : this.movedState;
     }
 
-    private static void moveCollidedEntities(Level level, BlockPos blockPos, float f, PistonMovingBlockEntity pistonMovingBlockEntity) {
-        Direction direction = pistonMovingBlockEntity.getMovementDirection();
-        double d = f - pistonMovingBlockEntity.progress;
-        VoxelShape voxelShape = pistonMovingBlockEntity.getCollisionRelatedBlockState().getCollisionShape(level, blockPos);
+    private static void moveCollidedEntities(Level level, BlockPos pos, float f, PistonMovingBlockEntity piston) {
+        Direction direction = piston.getMovementDirection();
+        double d = f - piston.progress;
+        VoxelShape voxelShape = piston.getCollisionRelatedBlockState().getCollisionShape(level, pos);
         if (!voxelShape.isEmpty()) {
-            AABB aABB = moveByPositionAndProgress(blockPos, voxelShape.bounds(), pistonMovingBlockEntity);
+            AABB aABB = moveByPositionAndProgress(pos, voxelShape.bounds(), piston);
             List<Entity> list = level.getEntities(null, PistonMath.getMovementArea(aABB, direction, d).minmax(aABB));
             if (!list.isEmpty()) {
                 List<AABB> list2 = voxelShape.toAabbs();
-                boolean bl = pistonMovingBlockEntity.movedState.is(Blocks.SLIME_BLOCK);
+                boolean bl = piston.movedState.is(Blocks.SLIME_BLOCK);
                 Iterator var12 = list.iterator();
 
                 while (true) {
@@ -166,7 +164,7 @@ public class PistonMovingBlockEntity extends BlockEntity {
                     double i = 0.0;
 
                     for (AABB aABB2 : list2) {
-                        AABB aABB3 = PistonMath.getMovementArea(moveByPositionAndProgress(blockPos, aABB2, pistonMovingBlockEntity), direction, d);
+                        AABB aABB3 = PistonMath.getMovementArea(moveByPositionAndProgress(pos, aABB2, piston), direction, d);
                         AABB aABB4 = entity.getBoundingBox();
                         if (aABB3.intersects(aABB4)) {
                             i = Math.max(i, getMovement(aABB3, direction, aABB4));
@@ -179,8 +177,8 @@ public class PistonMovingBlockEntity extends BlockEntity {
                     if (!(i <= 0.0)) {
                         i = Math.min(i, d) + 0.01;
                         moveEntityByPiston(direction, entity, i, direction);
-                        if (!pistonMovingBlockEntity.extending && pistonMovingBlockEntity.isSourcePiston) {
-                            fixEntityWithinPistonBase(blockPos, entity, direction, d);
+                        if (!piston.extending && piston.isSourcePiston) {
+                            fixEntityWithinPistonBase(pos, entity, direction, d);
                         }
                     }
                 }
@@ -194,13 +192,13 @@ public class PistonMovingBlockEntity extends BlockEntity {
         NOCLIP.set(null);
     }
 
-    private static void moveStuckEntities(Level level, BlockPos blockPos, float f, PistonMovingBlockEntity pistonMovingBlockEntity) {
-        if (pistonMovingBlockEntity.isStickyForEntities()) {
-            Direction direction = pistonMovingBlockEntity.getMovementDirection();
+    private static void moveStuckEntities(Level level, BlockPos pos, float f, PistonMovingBlockEntity piston) {
+        if (piston.isStickyForEntities()) {
+            Direction direction = piston.getMovementDirection();
             if (direction.getAxis().isHorizontal()) {
-                double d = pistonMovingBlockEntity.movedState.getCollisionShape(level, blockPos).max(Direction.Axis.Y);
-                AABB aABB = moveByPositionAndProgress(blockPos, new AABB(0.0, d, 0.0, 1.0, 1.5000000999999998, 1.0), pistonMovingBlockEntity);
-                double e = f - pistonMovingBlockEntity.progress;
+                double d = piston.movedState.getCollisionShape(level, pos).max(Direction.Axis.Y);
+                AABB aABB = moveByPositionAndProgress(pos, new AABB(0.0, d, 0.0, 1.0, 1.5000000999999998, 1.0), piston);
+                double e = f - piston.progress;
 
                 for (Entity entity : level.getEntities((Entity)null, aABB, entityx -> matchesStickyCritera(aABB, entityx))) {
                     moveEntityByPiston(direction, entity, e, direction);
@@ -253,16 +251,16 @@ public class PistonMovingBlockEntity extends BlockEntity {
         );
     }
 
-    private static void fixEntityWithinPistonBase(BlockPos blockPos, Entity entity, Direction direction, double d) {
+    private static void fixEntityWithinPistonBase(BlockPos pos, Entity entity, Direction dir, double progress) {
         AABB aABB = entity.getBoundingBox();
-        AABB aABB2 = Shapes.block().bounds().move(blockPos);
+        AABB aABB2 = Shapes.block().bounds().move(pos);
         if (aABB.intersects(aABB2)) {
-            Direction direction2 = direction.getOpposite();
-            double e = getMovement(aABB2, direction2, aABB) + 0.01;
-            double f = getMovement(aABB2, direction2, aABB.intersect(aABB2)) + 0.01;
-            if (Math.abs(e - f) < 0.01) {
-                e = Math.min(e, d) + 0.01;
-                moveEntityByPiston(direction, entity, e, direction2);
+            Direction direction = dir.getOpposite();
+            double d = getMovement(aABB2, direction, aABB) + 0.01;
+            double e = getMovement(aABB2, direction, aABB.intersect(aABB2)) + 0.01;
+            if (Math.abs(d - e) < 0.01) {
+                d = Math.min(d, progress) + 0.01;
+                moveEntityByPiston(dir, entity, d, direction);
             }
         }
     }

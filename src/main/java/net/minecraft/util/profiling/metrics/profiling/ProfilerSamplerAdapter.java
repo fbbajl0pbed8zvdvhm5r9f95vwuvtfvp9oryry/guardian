@@ -28,9 +28,9 @@ public class ProfilerSamplerAdapter {
         return set;
     }
 
-    private static MetricSampler samplerForProfilingPath(Supplier<ProfileCollector> supplier, String string, MetricCategory metricCategory) {
-        return MetricSampler.create(string, metricCategory, () -> {
-            ActiveProfiler.PathEntry pathEntry = supplier.get().getEntry(string);
+    private static MetricSampler samplerForProfilingPath(Supplier<ProfileCollector> supplier, String name, MetricCategory category) {
+        return MetricSampler.create(name, category, () -> {
+            ActiveProfiler.PathEntry pathEntry = supplier.get().getEntry(name);
             return pathEntry == null ? 0.0 : (double)pathEntry.getMaxDuration() / TimeUtil.NANOSECONDS_PER_MILLISECOND;
         });
     }

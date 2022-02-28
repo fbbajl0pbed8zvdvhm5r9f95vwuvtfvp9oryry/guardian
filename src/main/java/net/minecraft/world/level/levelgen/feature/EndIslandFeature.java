@@ -18,7 +18,7 @@ public class EndIslandFeature extends Feature<NoneFeatureConfiguration> {
         WorldGenLevel worldGenLevel = context.level();
         Random random = context.random();
         BlockPos blockPos = context.origin();
-        float f = random.nextInt(3) + 4;
+        float f = random.nextInt(3) + 4.0F;
 
         for (int i = 0; f > 0.5F; i--) {
             for (int j = Mth.floor(-f); j <= Mth.ceil(f); j++) {
@@ -29,7 +29,7 @@ public class EndIslandFeature extends Feature<NoneFeatureConfiguration> {
                 }
             }
 
-            f = (float)(f - (random.nextInt(2) + 0.5));
+            f -= random.nextInt(2) + 0.5F;
         }
 
         return true;

@@ -61,10 +61,10 @@ public class SpawnPlacements {
     }
 
     public static <T extends Entity> boolean checkSpawnRules(
-        EntityType<T> entityType, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, Random rand
+        EntityType<T> entityType, ServerLevelAccessor serverLevel, MobSpawnType spawnType, BlockPos pos, Random random
     ) {
         SpawnPlacements.Data data = DATA_BY_TYPE.get(entityType);
-        return data == null || data.predicate.test(entityType, level, reason, pos, rand);
+        return data == null || data.predicate.test(entityType, serverLevel, spawnType, pos, random);
     }
 
     static {
@@ -154,16 +154,16 @@ public class SpawnPlacements {
         final SpawnPlacements.Type placement;
         final SpawnPlacements.SpawnPredicate<?> predicate;
 
-        public Data(Heightmap.Types types, SpawnPlacements.Type type, SpawnPlacements.SpawnPredicate<?> spawnPredicate) {
-            this.heightMap = types;
-            this.placement = type;
-            this.predicate = spawnPredicate;
+        public Data(Heightmap.Types heightMap, SpawnPlacements.Type placement, SpawnPlacements.SpawnPredicate<?> predicate) {
+            this.heightMap = heightMap;
+            this.placement = placement;
+            this.predicate = predicate;
         }
     }
 
     @FunctionalInterface
     public interface SpawnPredicate<T extends Entity> {
-        boolean test(EntityType<T> entityType, ServerLevelAccessor serverLevelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random);
+        boolean test(EntityType<T> entityType, ServerLevelAccessor serverLevel, MobSpawnType spawnType, BlockPos pos, Random random);
     }
 
     public enum Type {

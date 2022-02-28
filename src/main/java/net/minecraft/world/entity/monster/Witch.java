@@ -58,7 +58,7 @@ public class Witch extends Raider implements RangedAttackMob {
     protected void registerGoals() {
         super.registerGoals();
         this.healRaidersGoal = new NearestHealableRaiderTargetGoal<>(
-            this, Raider.class, true, livingEntity -> livingEntity != null && this.hasActiveRaid() && livingEntity.getType() != EntityType.WITCH
+            this, Raider.class, true, entity -> entity != null && this.hasActiveRaid() && entity.getType() != EntityType.WITCH
         );
         this.attackPlayersGoal = new NearestAttackableWitchTargetGoal<>(this, Player.class, 10, true, false, null);
         this.goalSelector.addGoal(1, new FloatGoal(this));
@@ -95,8 +95,8 @@ public class Witch extends Raider implements RangedAttackMob {
     /**
      * Set whether this witch is aggressive at an entity.
      */
-    public void setUsingItem(boolean drinkingPotion) {
-        this.getEntityData().set(DATA_USING_ITEM, drinkingPotion);
+    public void setUsingItem(boolean usingItem) {
+        this.getEntityData().set(DATA_USING_ITEM, usingItem);
     }
 
     public boolean isDrinkingPotion() {
@@ -108,7 +108,7 @@ public class Witch extends Raider implements RangedAttackMob {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -224,7 +224,7 @@ public class Witch extends Raider implements RangedAttackMob {
         }
 
         if (source.isMagic()) {
-            damage = (float)(damage * 0.15);
+            damage *= 0.15F;
         }
 
         return damage;
@@ -286,7 +286,7 @@ public class Witch extends Raider implements RangedAttackMob {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean bl) {
+    public void applyRaidBuffs(int wave, boolean unusedFalse) {
     }
 
     @Override

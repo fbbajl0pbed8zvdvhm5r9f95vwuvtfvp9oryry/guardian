@@ -34,11 +34,11 @@ public class TextComponent extends BaseComponent {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof TextComponent textComponent) ? false : this.text.equals(textComponent.getText()) && super.equals(object);
+            return !(other instanceof TextComponent textComponent) ? false : this.text.equals(textComponent.getText()) && super.equals(other);
         }
     }
 

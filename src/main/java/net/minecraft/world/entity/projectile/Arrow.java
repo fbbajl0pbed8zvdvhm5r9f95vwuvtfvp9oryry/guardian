@@ -34,12 +34,12 @@ public class Arrow extends AbstractArrow {
         super(entityType, level);
     }
 
-    public Arrow(Level level, double d, double e, double f) {
-        super(EntityType.ARROW, d, e, f, level);
+    public Arrow(Level level, double x, double y, double z) {
+        super(EntityType.ARROW, x, y, z, level);
     }
 
-    public Arrow(Level level, LivingEntity livingEntity) {
-        super(EntityType.ARROW, livingEntity, level);
+    public Arrow(Level level, LivingEntity shooter) {
+        super(EntityType.ARROW, shooter, level);
     }
 
     public void setEffectsFromItem(ItemStack stack) {
@@ -65,8 +65,8 @@ public class Arrow extends AbstractArrow {
         }
     }
 
-    public static int getCustomColor(ItemStack itemStack) {
-        CompoundTag compoundTag = itemStack.getTag();
+    public static int getCustomColor(ItemStack stack) {
+        CompoundTag compoundTag = stack.getTag();
         return compoundTag != null && compoundTag.contains("CustomPotionColor", 99) ? compoundTag.getInt("CustomPotionColor") : -1;
     }
 
@@ -79,8 +79,8 @@ public class Arrow extends AbstractArrow {
         }
     }
 
-    public void addEffect(MobEffectInstance effect) {
-        this.effects.add(effect);
+    public void addEffect(MobEffectInstance effectInstance) {
+        this.effects.add(effectInstance);
         this.getEntityData().set(ID_EFFECT_COLOR, PotionUtils.getColor(PotionUtils.getAllEffects(this.potion, this.effects)));
     }
 
@@ -112,14 +112,14 @@ public class Arrow extends AbstractArrow {
         }
     }
 
-    private void makeParticle(int particleCount) {
+    private void makeParticle(int particleAmount) {
         int i = this.getColor();
-        if (i != -1 && particleCount > 0) {
+        if (i != -1 && particleAmount > 0) {
             double d = (i >> 16 & 0xFF) / 255.0;
             double e = (i >> 8 & 0xFF) / 255.0;
             double f = (i >> 0 & 0xFF) / 255.0;
 
-            for (int j = 0; j < particleCount; j++) {
+            for (int j = 0; j < particleAmount; j++) {
                 this.level.addParticle(ParticleTypes.ENTITY_EFFECT, this.getRandomX(0.5), this.getRandomY(), this.getRandomZ(0.5), d, e, f);
             }
         }
@@ -129,9 +129,9 @@ public class Arrow extends AbstractArrow {
         return this.entityData.get(ID_EFFECT_COLOR);
     }
 
-    private void setFixedColor(int i) {
+    private void setFixedColor(int fixedColor) {
         this.fixedColor = true;
-        this.entityData.set(ID_EFFECT_COLOR, i);
+        this.entityData.set(ID_EFFECT_COLOR, fixedColor);
     }
 
     @Override
@@ -219,7 +219,7 @@ public class Arrow extends AbstractArrow {
     }
 
     /**
-     * Handler for {@link World#setEntityState}
+     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
      */
     @Override
     public void handleEntityEvent(byte id) {

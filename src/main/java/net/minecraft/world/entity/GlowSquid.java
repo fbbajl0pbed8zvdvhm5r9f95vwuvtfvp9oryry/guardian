@@ -60,12 +60,18 @@ public class GlowSquid extends Squid {
         compound.putInt("DarkTicksRemaining", this.getDarkTicksRemaining());
     }
 
+    /**
+     * (abstract) Protected helper method to read subclass entity data from NBT.
+     */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setDarkTicks(compound.getInt("DarkTicksRemaining"));
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -77,6 +83,9 @@ public class GlowSquid extends Squid {
         this.level.addParticle(ParticleTypes.GLOW, this.getRandomX(0.6), this.getRandomY(), this.getRandomZ(0.6), 0.0, 0.0, 0.0);
     }
 
+    /**
+     * Called when the entity is attacked.
+     */
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean bl = super.hurt(source, amount);
@@ -87,8 +96,8 @@ public class GlowSquid extends Squid {
         return bl;
     }
 
-    private void setDarkTicks(int i) {
-        this.entityData.set(DATA_DARK_TICKS_REMAINING, i);
+    private void setDarkTicks(int darkTicks) {
+        this.entityData.set(DATA_DARK_TICKS_REMAINING, darkTicks);
     }
 
     public int getDarkTicksRemaining() {
@@ -96,9 +105,9 @@ public class GlowSquid extends Squid {
     }
 
     public static boolean checkGlowSquideSpawnRules(
-        EntityType<? extends LivingEntity> entityType, ServerLevelAccessor serverLevelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+        EntityType<? extends LivingEntity> entityType, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random rand
     ) {
-        return serverLevelAccessor.getBlockState(blockPos).is(Blocks.WATER) && blockPos.getY() <= serverLevelAccessor.getSeaLevel() - 33;
+        return pos.getY() <= level.getSeaLevel() - 33 && level.getRawBrightness(pos, 0) == 0 && level.getBlockState(pos).is(Blocks.WATER);
     }
 }
 

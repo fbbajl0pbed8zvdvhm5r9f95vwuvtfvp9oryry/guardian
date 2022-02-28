@@ -1,14 +1,14 @@
 package net.minecraft.world.effect;
 
 import com.google.common.collect.ComparisonChain;
+import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class MobEffectInstance implements Comparable<MobEffectInstance> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final MobEffect effect;
     private int duration;
     private int amplifier;
@@ -145,7 +145,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         return this.showIcon;
     }
 
-    public boolean tick(LivingEntity entity, Runnable runnable) {
+    public boolean tick(LivingEntity entity, Runnable onExpirationRunnable) {
         if (this.duration > 0) {
             if (this.effect.isDurationEffectTick(this.duration, this.amplifier)) {
                 this.applyEffect(entity);
@@ -155,7 +155,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             if (this.duration == 0 && this.hiddenEffect != null) {
                 this.setDetailsFrom(this.hiddenEffect);
                 this.hiddenEffect = this.hiddenEffect.hiddenEffect;
-                runnable.run();
+                onExpirationRunnable.run();
             }
         }
 
@@ -290,18 +290,15 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         return this.noCounter;
     }
 
-    public int compareTo(MobEffectInstance mobEffectInstance) {
+    public int compareTo(MobEffectInstance other) {
         int i = 32147;
-        return (this.getDuration() <= 32147 || mobEffectInstance.getDuration() <= 32147) && (!this.isAmbient() || !mobEffectInstance.isAmbient())
+        return (this.getDuration() <= 32147 || other.getDuration() <= 32147) && (!this.isAmbient() || !other.isAmbient())
             ? ComparisonChain.start()
-                .compare(this.isAmbient(), mobEffectInstance.isAmbient())
-                .compare(this.getDuration(), mobEffectInstance.getDuration())
-                .compare(this.getEffect().getColor(), mobEffectInstance.getEffect().getColor())
+                .compare(this.isAmbient(), other.isAmbient())
+                .compare(this.getDuration(), other.getDuration())
+                .compare(this.getEffect().getColor(), other.getEffect().getColor())
                 .result()
-            : ComparisonChain.start()
-                .compare(this.isAmbient(), mobEffectInstance.isAmbient())
-                .compare(this.getEffect().getColor(), mobEffectInstance.getEffect().getColor())
-                .result();
+            : ComparisonChain.start().compare(this.isAmbient(), other.isAmbient()).compare(this.getEffect().getColor(), other.getEffect().getColor()).result();
     }
 }
 

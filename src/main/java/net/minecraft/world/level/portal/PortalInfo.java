@@ -8,11 +8,11 @@ public class PortalInfo {
     public final float yRot;
     public final float xRot;
 
-    public PortalInfo(Vec3 vec3, Vec3 vec32, float f, float g) {
-        this.pos = vec3;
-        this.speed = vec32;
-        this.yRot = f;
-        this.xRot = g;
+    public PortalInfo(Vec3 pos, Vec3 speed, float yRot, float xRot) {
+        this.pos = pos;
+        this.speed = speed;
+        this.yRot = yRot;
+        this.xRot = xRot;
     }
 }
 

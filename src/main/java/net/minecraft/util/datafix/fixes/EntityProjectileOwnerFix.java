@@ -12,8 +12,8 @@ import java.util.Arrays;
 import java.util.function.Function;
 
 public class EntityProjectileOwnerFix extends DataFix {
-    public EntityProjectileOwnerFix(Schema schema) {
-        super(schema, false);
+    public EntityProjectileOwnerFix(Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override

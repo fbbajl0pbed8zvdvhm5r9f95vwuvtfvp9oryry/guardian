@@ -17,8 +17,8 @@ public class LlamaRenderer extends MobRenderer<Llama, LlamaModel<Llama>> {
         new ResourceLocation("textures/entity/llama/gray.png")
     };
 
-    public LlamaRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation) {
-        super(context, new LlamaModel<>(context.bakeLayer(modelLayerLocation)), 0.7F);
+    public LlamaRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer) {
+        super(context, new LlamaModel<>(context.bakeLayer(layer)), 0.7F);
         this.addLayer(new LlamaDecorLayer(this, context.getModelSet()));
     }
 

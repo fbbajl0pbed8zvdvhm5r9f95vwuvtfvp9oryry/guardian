@@ -15,15 +15,15 @@ public class SetWalkTargetFromLookTarget extends Behavior<LivingEntity> {
     private final int closeEnoughDistance;
     private final Predicate<LivingEntity> canSetWalkTargetPredicate;
 
-    public SetWalkTargetFromLookTarget(float f, int i) {
-        this(livingEntity -> true, livingEntity -> f, i);
+    public SetWalkTargetFromLookTarget(float speedModifier, int closeEnoughDistance) {
+        this(target -> true, entity -> speedModifier, closeEnoughDistance);
     }
 
-    public SetWalkTargetFromLookTarget(Predicate<LivingEntity> predicate, Function<LivingEntity, Float> function, int i) {
+    public SetWalkTargetFromLookTarget(Predicate<LivingEntity> canSetWalkTargetPredicate, Function<LivingEntity, Float> speedModifier, int closeEnoughDistance) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_PRESENT));
-        this.speedModifier = function;
-        this.closeEnoughDistance = i;
-        this.canSetWalkTargetPredicate = predicate;
+        this.speedModifier = speedModifier;
+        this.closeEnoughDistance = closeEnoughDistance;
+        this.canSetWalkTargetPredicate = canSetWalkTargetPredicate;
     }
 
     @Override

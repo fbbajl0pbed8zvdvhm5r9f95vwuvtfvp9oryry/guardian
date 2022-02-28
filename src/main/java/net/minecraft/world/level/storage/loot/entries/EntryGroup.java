@@ -9,8 +9,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * This container always succeeds.
  */
 public class EntryGroup extends CompositeEntryBase {
-    EntryGroup(LootPoolEntryContainer[] lootPoolEntryContainers, LootItemCondition[] lootItemConditions) {
-        super(lootPoolEntryContainers, lootItemConditions);
+    EntryGroup(LootPoolEntryContainer[] children, LootItemCondition[] conditions) {
+        super(children, conditions);
     }
 
     @Override

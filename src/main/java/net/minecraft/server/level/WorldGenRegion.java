@@ -1,5 +1,6 @@
 package net.minecraft.server.level;
 
+import com.mojang.logging.LogUtils;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -10,6 +11,7 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -41,8 +43,6 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -50,11 +50,10 @@ import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.WorldGenTickAccess;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class WorldGenRegion implements WorldGenLevel {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final List<ChunkAccess> cache;
     private final ChunkAccess center;
     private final int size;
@@ -75,26 +74,26 @@ public class WorldGenRegion implements WorldGenLevel {
     private Supplier<String> currentlyGenerating;
     private final AtomicLong subTickCount = new AtomicLong();
 
-    public WorldGenRegion(ServerLevel serverLevel, List<ChunkAccess> list, ChunkStatus chunkStatus, int i) {
-        this.generatingStatus = chunkStatus;
-        this.writeRadiusCutoff = i;
-        int j = Mth.floor(Math.sqrt(list.size()));
-        if (j * j != list.size()) {
+    public WorldGenRegion(ServerLevel level, List<ChunkAccess> cache, ChunkStatus generatingStatus, int writeRadiusCutoff) {
+        this.generatingStatus = generatingStatus;
+        this.writeRadiusCutoff = writeRadiusCutoff;
+        int i = Mth.floor(Math.sqrt(cache.size()));
+        if (i * i != cache.size()) {
             throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Cache size is not a square."));
         }
 
-        this.cache = list;
-        this.center = list.get(list.size() / 2);
-        this.size = j;
-        this.level = serverLevel;
-        this.seed = serverLevel.getSeed();
-        this.levelData = serverLevel.getLevelData();
-        this.random = serverLevel.getRandom();
-        this.dimensionType = serverLevel.dimensionType();
+        this.cache = cache;
+        this.center = cache.get(cache.size() / 2);
+        this.size = i;
+        this.level = level;
+        this.seed = level.getSeed();
+        this.levelData = level.getLevelData();
+        this.random = level.getRandom();
+        this.dimensionType = level.dimensionType();
         this.biomeManager = new BiomeManager(this, BiomeManager.obfuscateSeed(this.seed));
-        this.firstPos = list.get(0).getPos();
-        this.lastPos = list.get(list.size() - 1).getPos();
-        this.structureFeatureManager = serverLevel.structureFeatureManager().forWorldGenRegion(this);
+        this.firstPos = cache.get(0).getPos();
+        this.lastPos = cache.get(cache.size() - 1).getPos();
+        this.structureFeatureManager = level.structureFeatureManager().forWorldGenRegion(this);
     }
 
     public ChunkPos getCenter() {
@@ -102,8 +101,8 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public void setCurrentlyGenerating(@Nullable Supplier<String> supplier) {
-        this.currentlyGenerating = supplier;
+    public void setCurrentlyGenerating(@Nullable Supplier<String> currentlyGenerating) {
+        this.currentlyGenerating = currentlyGenerating;
     }
 
     @Override
@@ -175,7 +174,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public Biome getUncachedNoiseBiome(int x, int y, int z) {
+    public Holder<Biome> getUncachedNoiseBiome(int x, int y, int z) {
         return this.level.getUncachedNoiseBiome(x, y, z);
     }
 
@@ -462,11 +461,6 @@ public class WorldGenRegion implements WorldGenLevel {
     @Override
     public List<Player> players() {
         return Collections.emptyList();
-    }
-
-    @Override
-    public List<? extends StructureStart<?>> startsForFeature(SectionPos pos, StructureFeature<?> structure) {
-        return this.structureFeatureManager.startsForFeature(pos, structure);
     }
 
     @Override

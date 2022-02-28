@@ -22,8 +22,8 @@ public class HoglinRenderer extends MobRenderer<Hoglin, HoglinModel<Hoglin>> {
         return HOGLIN_LOCATION;
     }
 
-    protected boolean isShaking(Hoglin hoglin) {
-        return super.isShaking(hoglin) || hoglin.isConverting();
+    protected boolean isShaking(Hoglin entity) {
+        return super.isShaking(entity) || entity.isConverting();
     }
 }
 

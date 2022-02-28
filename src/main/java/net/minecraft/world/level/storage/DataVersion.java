@@ -5,13 +5,13 @@ public class DataVersion {
     private final String series;
     public static String MAIN_SERIES = "main";
 
-    public DataVersion(int i) {
-        this(i, MAIN_SERIES);
+    public DataVersion(int version) {
+        this(version, MAIN_SERIES);
     }
 
-    public DataVersion(int i, String string) {
-        this.version = i;
-        this.series = string;
+    public DataVersion(int version, String series) {
+        this.version = version;
+        this.series = series;
     }
 
     public boolean isSideSeries() {

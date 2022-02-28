@@ -86,10 +86,10 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
-        if (!(f < 4.0) && entity instanceof LivingEntity livingEntity) {
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+        if (!(fallDistance < 4.0) && entity instanceof LivingEntity livingEntity) {
             LivingEntity.Fallsounds fallsounds = livingEntity.getFallSounds();
-            SoundEvent soundEvent = f < 7.0 ? fallsounds.small() : fallsounds.big();
+            SoundEvent soundEvent = fallDistance < 7.0 ? fallsounds.small() : fallsounds.big();
             entity.playSound(soundEvent, 1.0F, 1.0F);
         }
     }

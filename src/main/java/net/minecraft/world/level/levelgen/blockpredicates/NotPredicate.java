@@ -12,8 +12,8 @@ class NotPredicate implements BlockPredicate {
     );
     private final BlockPredicate predicate;
 
-    public NotPredicate(BlockPredicate blockPredicate) {
-        this.predicate = blockPredicate;
+    public NotPredicate(BlockPredicate predicate) {
+        this.predicate = predicate;
     }
 
     public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {

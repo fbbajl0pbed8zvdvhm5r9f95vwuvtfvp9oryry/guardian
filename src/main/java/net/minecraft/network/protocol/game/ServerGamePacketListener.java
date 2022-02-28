@@ -1,11 +1,9 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.network.PacketListener;
-
 /**
  * PacketListener for the server side of the PLAY protocol.
  */
-public interface ServerGamePacketListener extends PacketListener {
+public interface ServerGamePacketListener extends ServerPacketListener {
     void handleAnimate(ServerboundSwingPacket packet);
 
     /**
@@ -60,7 +58,7 @@ public interface ServerGamePacketListener extends PacketListener {
      */
     void handleMovePlayer(ServerboundMovePlayerPacket packet);
 
-    void handlePong(ServerboundPongPacket serverboundPongPacket);
+    void handlePong(ServerboundPongPacket packet);
 
     /**
      * Processes a player starting/stopping flying

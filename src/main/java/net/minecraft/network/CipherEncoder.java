@@ -17,8 +17,8 @@ public class CipherEncoder extends MessageToByteEncoder<ByteBuf> {
         this.cipher = new CipherBase(cipher);
     }
 
-    protected void encode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, ByteBuf byteBuf2) throws Exception {
-        this.cipher.encipher(byteBuf, byteBuf2);
+    protected void encode(ChannelHandlerContext context, ByteBuf message, ByteBuf out) throws Exception {
+        this.cipher.encipher(message, out);
     }
 }
 

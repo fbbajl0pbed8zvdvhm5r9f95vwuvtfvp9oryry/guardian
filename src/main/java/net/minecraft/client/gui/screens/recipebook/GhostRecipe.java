@@ -50,29 +50,29 @@ public class GhostRecipe {
         this.recipe = recipe;
     }
 
-    public void render(PoseStack poseStack, Minecraft minecraft, int i, int j, boolean bl, float partialTick) {
+    public void render(PoseStack poseStack, Minecraft minecraft, int leftPos, int topPos, boolean bl, float partialTick) {
         if (!Screen.hasControlDown()) {
             this.time += partialTick;
         }
 
-        for (int k = 0; k < this.ingredients.size(); k++) {
-            GhostRecipe.GhostIngredient ghostIngredient = this.ingredients.get(k);
-            int l = ghostIngredient.getX() + i;
-            int m = ghostIngredient.getY() + j;
-            if (k == 0 && bl) {
-                GuiComponent.fill(poseStack, l - 4, m - 4, l + 20, m + 20, 822018048);
+        for (int i = 0; i < this.ingredients.size(); i++) {
+            GhostRecipe.GhostIngredient ghostIngredient = this.ingredients.get(i);
+            int j = ghostIngredient.getX() + leftPos;
+            int k = ghostIngredient.getY() + topPos;
+            if (i == 0 && bl) {
+                GuiComponent.fill(poseStack, j - 4, k - 4, j + 20, k + 20, 822018048);
             } else {
-                GuiComponent.fill(poseStack, l, m, l + 16, m + 16, 822018048);
+                GuiComponent.fill(poseStack, j, k, j + 16, k + 16, 822018048);
             }
 
             ItemStack itemStack = ghostIngredient.getItem();
             ItemRenderer itemRenderer = minecraft.getItemRenderer();
-            itemRenderer.renderAndDecorateFakeItem(itemStack, l, m);
+            itemRenderer.renderAndDecorateFakeItem(itemStack, j, k);
             RenderSystem.depthFunc(516);
-            GuiComponent.fill(poseStack, l, m, l + 16, m + 16, 822083583);
+            GuiComponent.fill(poseStack, j, k, j + 16, k + 16, 822083583);
             RenderSystem.depthFunc(515);
-            if (k == 0) {
-                itemRenderer.renderGuiItemDecorations(minecraft.font, itemStack, l, m);
+            if (i == 0) {
+                itemRenderer.renderGuiItemDecorations(minecraft.font, itemStack, j, k);
             }
         }
     }

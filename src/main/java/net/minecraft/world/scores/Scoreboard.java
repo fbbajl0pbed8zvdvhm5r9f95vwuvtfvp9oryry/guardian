@@ -2,6 +2,7 @@ package net.minecraft.world.scores;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -15,11 +16,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class Scoreboard {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int DISPLAY_SLOT_LIST = 0;
     public static final int DISPLAY_SLOT_SIDEBAR = 1;
     public static final int DISPLAY_SLOT_BELOW_NAME = 2;
@@ -35,12 +35,12 @@ public class Scoreboard {
     @Nullable
     private static String[] displaySlotNames;
 
-    public boolean hasObjective(String string) {
-        return this.objectivesByName.containsKey(string);
+    public boolean hasObjective(String objective) {
+        return this.objectivesByName.containsKey(objective);
     }
 
-    public Objective getOrCreateObjective(String string) {
-        return this.objectivesByName.get(string);
+    public Objective getOrCreateObjective(String objective) {
+        return this.objectivesByName.get(objective);
     }
 
     /**
@@ -51,22 +51,22 @@ public class Scoreboard {
         return this.objectivesByName.get(name);
     }
 
-    public Objective addObjective(String string, ObjectiveCriteria objectiveCriteria, Component component, ObjectiveCriteria.RenderType renderType) {
-        if (this.objectivesByName.containsKey(string)) {
-            throw new IllegalArgumentException("An objective with the name '" + string + "' already exists!");
+    public Objective addObjective(String name, ObjectiveCriteria criteria, Component displayName, ObjectiveCriteria.RenderType renderType) {
+        if (this.objectivesByName.containsKey(name)) {
+            throw new IllegalArgumentException("An objective with the name '" + name + "' already exists!");
         }
 
-        Objective objective = new Objective(this, string, objectiveCriteria, component, renderType);
-        this.objectivesByCriteria.computeIfAbsent(objectiveCriteria, objectiveCriteriax -> Lists.newArrayList()).add(objective);
-        this.objectivesByName.put(string, objective);
+        Objective objective = new Objective(this, name, criteria, displayName, renderType);
+        this.objectivesByCriteria.computeIfAbsent(criteria, objectiveCriteria -> Lists.newArrayList()).add(objective);
+        this.objectivesByName.put(name, objective);
         this.onObjectiveAdded(objective);
         return objective;
     }
 
-    public final void forAllObjectives(ObjectiveCriteria objectiveCriteria, String string, Consumer<Score> consumer) {
+    public final void forAllObjectives(ObjectiveCriteria criteria, String scoreboardName, Consumer<Score> points) {
         this.objectivesByCriteria
-            .getOrDefault(objectiveCriteria, Collections.emptyList())
-            .forEach(objective -> consumer.accept(this.getOrCreatePlayerScore(string, objective)));
+            .getOrDefault(criteria, Collections.emptyList())
+            .forEach(objective -> points.accept(this.getOrCreatePlayerScore(scoreboardName, objective)));
     }
 
     /**
@@ -230,13 +230,13 @@ public class Scoreboard {
         this.onTeamRemoved(playerTeam);
     }
 
-    public boolean addPlayerToTeam(String string, PlayerTeam playerTeam) {
-        if (this.getPlayersTeam(string) != null) {
-            this.removePlayerFromTeam(string);
+    public boolean addPlayerToTeam(String playerName, PlayerTeam team) {
+        if (this.getPlayersTeam(playerName) != null) {
+            this.removePlayerFromTeam(playerName);
         }
 
-        this.teamsByPlayer.put(string, playerTeam);
-        return playerTeam.getPlayers().add(string);
+        this.teamsByPlayer.put(playerName, team);
+        return team.getPlayers().add(playerName);
     }
 
     public boolean removePlayerFromTeam(String playerName) {
@@ -397,9 +397,9 @@ public class Scoreboard {
         return listTag;
     }
 
-    protected void loadPlayerScores(ListTag listTag) {
-        for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag = listTag.getCompound(i);
+    protected void loadPlayerScores(ListTag tag) {
+        for (int i = 0; i < tag.size(); i++) {
+            CompoundTag compoundTag = tag.getCompound(i);
             Objective objective = this.getOrCreateObjective(compoundTag.getString("Objective"));
             String string = compoundTag.getString("Name");
             Score score = this.getOrCreatePlayerScore(string, objective);

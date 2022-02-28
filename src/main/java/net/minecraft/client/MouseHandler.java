@@ -136,21 +136,21 @@ public class MouseHandler {
                     }
 
                     this.accumulatedScroll += d;
-                    float g = (int)this.accumulatedScroll;
-                    if (g == 0.0F) {
+                    int i = (int)this.accumulatedScroll;
+                    if (i == 0) {
                         return;
                     }
 
-                    this.accumulatedScroll -= g;
+                    this.accumulatedScroll -= i;
                     if (this.minecraft.player.isSpectator()) {
                         if (this.minecraft.gui.getSpectatorGui().isMenuActive()) {
-                            this.minecraft.gui.getSpectatorGui().onMouseScrolled(-g);
+                            this.minecraft.gui.getSpectatorGui().onMouseScrolled(-i);
                         } else {
-                            float h = Mth.clamp(this.minecraft.player.getAbilities().getFlyingSpeed() + g * 0.005F, 0.0F, 0.2F);
-                            this.minecraft.player.getAbilities().setFlyingSpeed(h);
+                            float g = Mth.clamp(this.minecraft.player.getAbilities().getFlyingSpeed() + i * 0.005F, 0.0F, 0.2F);
+                            this.minecraft.player.getAbilities().setFlyingSpeed(g);
                         }
                     } else {
-                        this.minecraft.player.getInventory().swapPaint(g);
+                        this.minecraft.player.getInventory().swapPaint(i);
                     }
                 }
             }

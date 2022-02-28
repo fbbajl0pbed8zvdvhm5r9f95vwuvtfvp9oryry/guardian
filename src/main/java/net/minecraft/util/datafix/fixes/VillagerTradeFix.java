@@ -12,8 +12,8 @@ import java.util.function.Function;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class VillagerTradeFix extends NamedEntityFix {
-    public VillagerTradeFix(Schema schema, boolean bl) {
-        super(schema, bl, "Villager trade fix", References.ENTITY, "minecraft:villager");
+    public VillagerTradeFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "Villager trade fix", References.ENTITY, "minecraft:villager");
     }
 
     @Override

@@ -24,20 +24,20 @@ public class IntArrayTag extends CollectionTag<IntTag> {
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
-            int i = dataInput.readInt();
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
+            int i = input.readInt();
             int[] is = new int[i];
 
             for (int j = 0; j < i; j++) {
-                is[j] = dataInput.readInt();
+                is[j] = input.readInt();
             }
 
-            return streamTagVisitor.visit(is);
+            return visitor.visit(is);
         }
 
         @Override
-        public void skip(DataInput dataInput) throws IOException {
-            dataInput.skipBytes(dataInput.readInt() * 4);
+        public void skip(DataInput input) throws IOException {
+            input.skipBytes(input.readInt() * 4);
         }
 
         @Override
@@ -179,8 +179,8 @@ public class IntArrayTag extends CollectionTag<IntTag> {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.data);
+    public StreamTagVisitor.ValueResult accept(StreamTagVisitor visitor) {
+        return visitor.visit(this.data);
     }
 }
 

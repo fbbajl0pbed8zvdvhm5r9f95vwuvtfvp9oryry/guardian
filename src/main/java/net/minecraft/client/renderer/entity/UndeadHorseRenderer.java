@@ -22,8 +22,8 @@ public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, Ho
         )
     );
 
-    public UndeadHorseRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation) {
-        super(context, new HorseModel<>(context.bakeLayer(modelLayerLocation)), 1.0F);
+    public UndeadHorseRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer) {
+        super(context, new HorseModel<>(context.bakeLayer(layer)), 1.0F);
     }
 
     /**

@@ -43,33 +43,33 @@ public class ClientboundLevelChunkPacketData {
         }
     }
 
-    public ClientboundLevelChunkPacketData(FriendlyByteBuf friendlyByteBuf, int i, int j) {
-        this.heightmaps = friendlyByteBuf.readNbt();
+    public ClientboundLevelChunkPacketData(FriendlyByteBuf heightmaps, int chunkX, int chunkZ) {
+        this.heightmaps = heightmaps.readNbt();
         if (this.heightmaps == null) {
-            throw new RuntimeException("Can't read heightmap in packet for [" + i + ", " + j + "]");
+            throw new RuntimeException("Can't read heightmap in packet for [" + chunkX + ", " + chunkZ + "]");
         }
 
-        int k = friendlyByteBuf.readVarInt();
-        if (k > 2097152) {
+        int i = heightmaps.readVarInt();
+        if (i > 2097152) {
             throw new RuntimeException("Chunk Packet trying to allocate too much memory on read.");
         }
 
-        this.buffer = new byte[k];
-        friendlyByteBuf.readBytes(this.buffer);
-        this.blockEntitiesData = friendlyByteBuf.readList(ClientboundLevelChunkPacketData.BlockEntityInfo::new);
+        this.buffer = new byte[i];
+        heightmaps.readBytes(this.buffer);
+        this.blockEntitiesData = heightmaps.readList(ClientboundLevelChunkPacketData.BlockEntityInfo::new);
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeNbt(this.heightmaps);
-        friendlyByteBuf.writeVarInt(this.buffer.length);
-        friendlyByteBuf.writeBytes(this.buffer);
-        friendlyByteBuf.writeCollection(this.blockEntitiesData, (friendlyByteBufx, blockEntityInfo) -> blockEntityInfo.write(friendlyByteBufx));
+    public void write(FriendlyByteBuf buffer) {
+        buffer.writeNbt(this.heightmaps);
+        buffer.writeVarInt(this.buffer.length);
+        buffer.writeBytes(this.buffer);
+        buffer.writeCollection(this.blockEntitiesData, (friendlyByteBuf, blockEntityInfo) -> blockEntityInfo.write(friendlyByteBuf));
     }
 
-    private static int calculateChunkSize(LevelChunk levelChunk) {
+    private static int calculateChunkSize(LevelChunk chunk) {
         int i = 0;
 
-        for (LevelChunkSection levelChunkSection : levelChunk.getSections()) {
+        for (LevelChunkSection levelChunkSection : chunk.getSections()) {
             i += levelChunkSection.getSerializedSize();
         }
 
@@ -82,26 +82,26 @@ public class ClientboundLevelChunkPacketData {
         return byteBuf;
     }
 
-    public static void extractChunkData(FriendlyByteBuf friendlyByteBuf, LevelChunk levelChunk) {
-        for (LevelChunkSection levelChunkSection : levelChunk.getSections()) {
-            levelChunkSection.write(friendlyByteBuf);
+    public static void extractChunkData(FriendlyByteBuf buffer, LevelChunk chunk) {
+        for (LevelChunkSection levelChunkSection : chunk.getSections()) {
+            levelChunkSection.write(buffer);
         }
     }
 
-    public Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> getBlockEntitiesTagsConsumer(int i, int j) {
-        return blockEntityTagOutput -> this.getBlockEntitiesTags(blockEntityTagOutput, i, j);
+    public Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> getBlockEntitiesTagsConsumer(int chunkX, int chunkZ) {
+        return blockEntityTagOutput -> this.getBlockEntitiesTags(blockEntityTagOutput, chunkX, chunkZ);
     }
 
-    private void getBlockEntitiesTags(ClientboundLevelChunkPacketData.BlockEntityTagOutput blockEntityTagOutput, int i, int j) {
-        int k = 16 * i;
-        int l = 16 * j;
+    private void getBlockEntitiesTags(ClientboundLevelChunkPacketData.BlockEntityTagOutput output, int chunkX, int chunkZ) {
+        int i = 16 * chunkX;
+        int j = 16 * chunkZ;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (ClientboundLevelChunkPacketData.BlockEntityInfo blockEntityInfo : this.blockEntitiesData) {
-            int m = k + SectionPos.sectionRelative(blockEntityInfo.packedXZ >> 4);
-            int n = l + SectionPos.sectionRelative(blockEntityInfo.packedXZ);
-            mutableBlockPos.set(m, blockEntityInfo.y, n);
-            blockEntityTagOutput.accept(mutableBlockPos, blockEntityInfo.type, blockEntityInfo.tag);
+            int k = i + SectionPos.sectionRelative(blockEntityInfo.packedXZ >> 4);
+            int l = j + SectionPos.sectionRelative(blockEntityInfo.packedXZ);
+            mutableBlockPos.set(k, blockEntityInfo.y, l);
+            output.accept(mutableBlockPos, blockEntityInfo.type, blockEntityInfo.tag);
         }
     }
 
@@ -120,26 +120,26 @@ public class ClientboundLevelChunkPacketData {
         @Nullable
         final CompoundTag tag;
 
-        private BlockEntityInfo(int i, int j, BlockEntityType<?> blockEntityType, @Nullable CompoundTag compoundTag) {
-            this.packedXZ = i;
-            this.y = j;
-            this.type = blockEntityType;
-            this.tag = compoundTag;
+        private BlockEntityInfo(int packedXZ, int y, BlockEntityType<?> type, @Nullable CompoundTag tag) {
+            this.packedXZ = packedXZ;
+            this.y = y;
+            this.type = type;
+            this.tag = tag;
         }
 
-        private BlockEntityInfo(FriendlyByteBuf friendlyByteBuf) {
-            this.packedXZ = friendlyByteBuf.readByte();
-            this.y = friendlyByteBuf.readShort();
-            int i = friendlyByteBuf.readVarInt();
+        private BlockEntityInfo(FriendlyByteBuf buffer) {
+            this.packedXZ = buffer.readByte();
+            this.y = buffer.readShort();
+            int i = buffer.readVarInt();
             this.type = Registry.BLOCK_ENTITY_TYPE.byId(i);
-            this.tag = friendlyByteBuf.readNbt();
+            this.tag = buffer.readNbt();
         }
 
-        void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeByte(this.packedXZ);
-            friendlyByteBuf.writeShort(this.y);
-            friendlyByteBuf.writeVarInt(Registry.BLOCK_ENTITY_TYPE.getId(this.type));
-            friendlyByteBuf.writeNbt(this.tag);
+        void write(FriendlyByteBuf buffer) {
+            buffer.writeByte(this.packedXZ);
+            buffer.writeShort(this.y);
+            buffer.writeVarInt(Registry.BLOCK_ENTITY_TYPE.getId(this.type));
+            buffer.writeNbt(this.tag);
         }
 
         static ClientboundLevelChunkPacketData.BlockEntityInfo create(BlockEntity blockEntity) {

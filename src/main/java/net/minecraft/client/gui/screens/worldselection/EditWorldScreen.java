@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
@@ -25,24 +26,23 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.WorldStem;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.io.FileUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class EditWorldScreen extends Screen {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson WORLD_GEN_SETTINGS_GSON = new GsonBuilder().setPrettyPrinting().serializeNulls().disableHtmlEscaping().create();
     private static final Component NAME_LABEL = new TranslatableComponent("selectWorld.enterName");
     private Button renameButton;
@@ -124,13 +124,10 @@ public class EditWorldScreen extends Screen {
                 20,
                 new TranslatableComponent("selectWorld.edit.export_worldgen_settings"),
                 buttonx -> {
-                    RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
-
                     DataResult<String> dataResult2;
-                    try (Minecraft.ServerStem serverStem = this.minecraft
-                            .makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, this.levelAccess)) {
-                        DynamicOps<JsonElement> dynamicOps = RegistryWriteOps.create(JsonOps.INSTANCE, registryHolder);
-                        DataResult<JsonElement> dataResult = WorldGenSettings.CODEC.encodeStart(dynamicOps, serverStem.worldData().worldGenSettings());
+                    try (WorldStem worldStem = this.minecraft.makeWorldStem(this.levelAccess, false)) {
+                        DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, worldStem.registryAccess());
+                        DataResult<JsonElement> dataResult = WorldGenSettings.CODEC.encodeStart(dynamicOps, worldStem.worldData().worldGenSettings());
                         dataResult2 = dataResult.flatMap(jsonElement -> {
                             Path path = this.levelAccess.getLevelPath(LevelResource.ROOT).resolve("worldgen_settings_export.json");
 
@@ -171,7 +168,7 @@ public class EditWorldScreen extends Screen {
         String string = levelSummary == null ? "" : levelSummary.getLevelName();
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 38, 200, 20, new TranslatableComponent("selectWorld.enterName"));
         this.nameEdit.setValue(string);
-        this.nameEdit.setResponder(stringx -> this.renameButton.active = !stringx.trim().isEmpty());
+        this.nameEdit.setResponder(icon -> this.renameButton.active = !icon.trim().isEmpty());
         this.addWidget(this.nameEdit);
         this.setInitialFocus(this.nameEdit);
     }
@@ -207,27 +204,27 @@ public class EditWorldScreen extends Screen {
         }
     }
 
-    public static void makeBackupAndShowToast(LevelStorageSource levelStorageSource, String string) {
+    public static void makeBackupAndShowToast(LevelStorageSource levelSource, String levelName) {
         boolean bl = false;
 
-        try (LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess(string)) {
+        try (LevelStorageSource.LevelStorageAccess levelStorageAccess = levelSource.createAccess(levelName)) {
             bl = true;
             makeBackupAndShowToast(levelStorageAccess);
         } catch (IOException iOException) {
             if (!bl) {
-                SystemToast.onWorldAccessFailure(Minecraft.getInstance(), string);
+                SystemToast.onWorldAccessFailure(Minecraft.getInstance(), levelName);
             }
 
-            LOGGER.warn("Failed to create backup of level {}", string, iOException);
+            LOGGER.warn("Failed to create backup of level {}", levelName, iOException);
         }
     }
 
-    public static boolean makeBackupAndShowToast(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
+    public static boolean makeBackupAndShowToast(LevelStorageSource.LevelStorageAccess levelAccess) {
         long l = 0L;
         IOException iOException = null;
 
         try {
-            l = levelStorageAccess.makeWorldBackup();
+            l = levelAccess.makeWorldBackup();
         } catch (IOException iOException2) {
             iOException = iOException2;
         }
@@ -238,7 +235,7 @@ public class EditWorldScreen extends Screen {
             Minecraft.getInstance().getToasts().addToast(new SystemToast(SystemToast.SystemToastIds.WORLD_BACKUP, component, component2));
             return false;
         } else {
-            Component component3 = new TranslatableComponent("selectWorld.edit.backupCreated", levelStorageAccess.getLevelId());
+            Component component3 = new TranslatableComponent("selectWorld.edit.backupCreated", levelAccess.getLevelId());
             Component component4 = new TranslatableComponent("selectWorld.edit.backupSize", Mth.ceil(l / 1048576.0));
             Minecraft.getInstance().getToasts().addToast(new SystemToast(SystemToast.SystemToastIds.WORLD_BACKUP, component3, component4));
             return true;

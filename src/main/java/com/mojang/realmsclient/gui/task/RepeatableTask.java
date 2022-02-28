@@ -15,10 +15,10 @@ public class RepeatableTask implements Runnable {
     private final Duration interval;
     private final Runnable runnable;
 
-    private RepeatableTask(Runnable runnable, Duration duration, BooleanSupplier booleanSupplier, RestartDelayCalculator restartDelayCalculator) {
+    private RepeatableTask(Runnable runnable, Duration interval, BooleanSupplier isActive, RestartDelayCalculator restartDelayCalculator) {
         this.runnable = runnable;
-        this.interval = duration;
-        this.isActive = booleanSupplier;
+        this.interval = interval;
+        this.isActive = isActive;
         this.restartDelayCalculator = restartDelayCalculator;
     }
 
@@ -34,12 +34,12 @@ public class RepeatableTask implements Runnable {
         return scheduledExecutorService.scheduleAtFixedRate(this, this.restartDelayCalculator.getNextDelayMs(), this.interval.toMillis(), TimeUnit.MILLISECONDS);
     }
 
-    public static RepeatableTask withRestartDelayAccountingForInterval(Runnable runnable, Duration duration, BooleanSupplier booleanSupplier) {
-        return new RepeatableTask(runnable, duration, booleanSupplier, new IntervalBasedStartupDelay(duration));
+    public static RepeatableTask withRestartDelayAccountingForInterval(Runnable runnable, Duration interval, BooleanSupplier isActive) {
+        return new RepeatableTask(runnable, interval, isActive, new IntervalBasedStartupDelay(interval));
     }
 
-    public static RepeatableTask withImmediateRestart(Runnable runnable, Duration duration, BooleanSupplier booleanSupplier) {
-        return new RepeatableTask(runnable, duration, booleanSupplier, new NoStartupDelay());
+    public static RepeatableTask withImmediateRestart(Runnable runnable, Duration interval, BooleanSupplier isActive) {
+        return new RepeatableTask(runnable, interval, isActive, new NoStartupDelay());
     }
 }
 

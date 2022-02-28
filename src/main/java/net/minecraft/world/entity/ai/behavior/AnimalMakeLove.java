@@ -17,7 +17,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
     private final float speedModifier;
     private long spawnChildAtTime;
 
-    public AnimalMakeLove(EntityType<? extends Animal> entityType, float f) {
+    public AnimalMakeLove(EntityType<? extends Animal> partnerType, float speedModifier) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
@@ -31,8 +31,8 @@ public class AnimalMakeLove extends Behavior<Animal> {
             ),
             110
         );
-        this.partnerType = entityType;
-        this.speedModifier = f;
+        this.partnerType = partnerType;
+        this.speedModifier = speedModifier;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Animal owner) {
@@ -89,7 +89,7 @@ public class AnimalMakeLove extends Behavior<Animal> {
         return animal.getBrain()
             .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .get()
-            .findClosest(livingEntity -> livingEntity.getType() == this.partnerType && livingEntity instanceof Animal animal2 && animal.canMate(animal2))
+            .findClosest(entity -> entity.getType() == this.partnerType && entity instanceof Animal animal2 && animal.canMate(animal2))
             .map(Animal.class::cast);
     }
 }

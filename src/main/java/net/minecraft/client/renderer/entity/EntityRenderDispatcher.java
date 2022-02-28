@@ -73,12 +73,12 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         return this.getRenderer(entity).getPackedLightCoords(entity, partialTicks);
     }
 
-    public EntityRenderDispatcher(TextureManager textureManager, ItemRenderer itemRenderer, Font font, Options options, EntityModelSet entityModelSet) {
+    public EntityRenderDispatcher(TextureManager textureManager, ItemRenderer itemRenderer, Font font, Options options, EntityModelSet entityModels) {
         this.textureManager = textureManager;
         this.itemRenderer = itemRenderer;
         this.font = font;
         this.options = options;
-        this.entityModels = entityModelSet;
+        this.entityModels = entityModels;
     }
 
     public <T extends Entity> EntityRenderer<? super T> getRenderer(T entity) {

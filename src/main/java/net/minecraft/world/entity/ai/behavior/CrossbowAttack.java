@@ -47,23 +47,23 @@ public class CrossbowAttack<E extends Mob & CrossbowAttackMob, T extends LivingE
         }
     }
 
-    private void crossbowAttack(E mob, LivingEntity livingEntity) {
+    private void crossbowAttack(E shooter, LivingEntity target) {
         if (this.crossbowState == CrossbowAttack.CrossbowState.UNCHARGED) {
-            mob.startUsingItem(ProjectileUtil.getWeaponHoldingHand(mob, Items.CROSSBOW));
+            shooter.startUsingItem(ProjectileUtil.getWeaponHoldingHand(shooter, Items.CROSSBOW));
             this.crossbowState = CrossbowAttack.CrossbowState.CHARGING;
-            mob.setChargingCrossbow(true);
+            shooter.setChargingCrossbow(true);
         } else if (this.crossbowState == CrossbowAttack.CrossbowState.CHARGING) {
-            if (!mob.isUsingItem()) {
+            if (!shooter.isUsingItem()) {
                 this.crossbowState = CrossbowAttack.CrossbowState.UNCHARGED;
             }
 
-            int i = mob.getTicksUsingItem();
-            ItemStack itemStack = mob.getUseItem();
+            int i = shooter.getTicksUsingItem();
+            ItemStack itemStack = shooter.getUseItem();
             if (i >= CrossbowItem.getChargeDuration(itemStack)) {
-                mob.releaseUsingItem();
+                shooter.releaseUsingItem();
                 this.crossbowState = CrossbowAttack.CrossbowState.CHARGED;
-                this.attackDelay = 20 + mob.getRandom().nextInt(20);
-                mob.setChargingCrossbow(false);
+                this.attackDelay = 20 + shooter.getRandom().nextInt(20);
+                shooter.setChargingCrossbow(false);
             }
         } else if (this.crossbowState == CrossbowAttack.CrossbowState.CHARGED) {
             this.attackDelay--;
@@ -71,19 +71,19 @@ public class CrossbowAttack<E extends Mob & CrossbowAttackMob, T extends LivingE
                 this.crossbowState = CrossbowAttack.CrossbowState.READY_TO_ATTACK;
             }
         } else if (this.crossbowState == CrossbowAttack.CrossbowState.READY_TO_ATTACK) {
-            mob.performRangedAttack(livingEntity, 1.0F);
-            ItemStack itemStack2 = mob.getItemInHand(ProjectileUtil.getWeaponHoldingHand(mob, Items.CROSSBOW));
+            shooter.performRangedAttack(target, 1.0F);
+            ItemStack itemStack2 = shooter.getItemInHand(ProjectileUtil.getWeaponHoldingHand(shooter, Items.CROSSBOW));
             CrossbowItem.setCharged(itemStack2, false);
             this.crossbowState = CrossbowAttack.CrossbowState.UNCHARGED;
         }
     }
 
-    private void lookAtTarget(Mob mob, LivingEntity livingEntity) {
-        mob.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(livingEntity, true));
+    private void lookAtTarget(Mob shooter, LivingEntity target) {
+        shooter.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(target, true));
     }
 
-    private static LivingEntity getAttackTarget(LivingEntity livingEntity) {
-        return livingEntity.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
+    private static LivingEntity getAttackTarget(LivingEntity shooter) {
+        return shooter.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
     }
 
     enum CrossbowState {

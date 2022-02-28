@@ -9,15 +9,15 @@ public class LevelEntityGetterAdapter<T extends EntityAccess> implements LevelEn
     private final EntityLookup<T> visibleEntities;
     private final EntitySectionStorage<T> sectionStorage;
 
-    public LevelEntityGetterAdapter(EntityLookup<T> entityLookup, EntitySectionStorage<T> entitySectionStorage) {
-        this.visibleEntities = entityLookup;
-        this.sectionStorage = entitySectionStorage;
+    public LevelEntityGetterAdapter(EntityLookup<T> visibleEntities, EntitySectionStorage<T> sectionStorage) {
+        this.visibleEntities = visibleEntities;
+        this.sectionStorage = sectionStorage;
     }
 
     @Nullable
     @Override
-    public T get(int i) {
-        return this.visibleEntities.getEntity(i);
+    public T get(int id) {
+        return this.visibleEntities.getEntity(id);
     }
 
     @Nullable
@@ -32,8 +32,8 @@ public class LevelEntityGetterAdapter<T extends EntityAccess> implements LevelEn
     }
 
     @Override
-    public <U extends T> void get(EntityTypeTest<T, U> entityTypeTest, Consumer<U> consumer) {
-        this.visibleEntities.getEntities(entityTypeTest, consumer);
+    public <U extends T> void get(EntityTypeTest<T, U> test, Consumer<U> consumer) {
+        this.visibleEntities.getEntities(test, consumer);
     }
 
     @Override
@@ -42,8 +42,8 @@ public class LevelEntityGetterAdapter<T extends EntityAccess> implements LevelEn
     }
 
     @Override
-    public <U extends T> void get(EntityTypeTest<T, U> entityTypeTest, AABB aABB, Consumer<U> consumer) {
-        this.sectionStorage.getEntities(entityTypeTest, aABB, consumer);
+    public <U extends T> void get(EntityTypeTest<T, U> test, AABB bounds, Consumer<U> consumer) {
+        this.sectionStorage.getEntities(test, bounds, consumer);
     }
 }
 

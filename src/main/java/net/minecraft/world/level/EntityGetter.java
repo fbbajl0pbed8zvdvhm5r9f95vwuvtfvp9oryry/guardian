@@ -141,7 +141,7 @@ public interface EntityGetter {
     default <T extends LivingEntity> T getNearestEntity(
         Class<? extends T> entityClazz, TargetingConditions conditions, @Nullable LivingEntity target, double x, double y, double z, AABB boundingBox
     ) {
-        return this.getNearestEntity(this.getEntitiesOfClass(entityClazz, boundingBox, livingEntity -> true), conditions, target, x, y, z);
+        return this.getNearestEntity(this.getEntitiesOfClass(entityClazz, boundingBox, entity -> true), conditions, target, x, y, z);
     }
 
     @Nullable
@@ -177,7 +177,7 @@ public interface EntityGetter {
     }
 
     default <T extends LivingEntity> List<T> getNearbyEntities(Class<T> entityClazz, TargetingConditions entityPredicate, LivingEntity entity, AABB area) {
-        List<T> list = this.getEntitiesOfClass(entityClazz, area, livingEntityx -> true);
+        List<T> list = this.getEntitiesOfClass(entityClazz, area, entityx -> true);
         List<T> list2 = Lists.newArrayList();
 
         for (T livingEntity : list) {

@@ -3,6 +3,7 @@ package net.minecraft.data.info;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Encoder;
 import com.mojang.serialization.JsonOps;
@@ -10,45 +11,46 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Map.Entry;
-import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
-import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class WorldgenRegistryDumpReport implements DataProvider {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private final DataGenerator generator;
 
-    public WorldgenRegistryDumpReport(DataGenerator dataGenerator) {
-        this.generator = dataGenerator;
+    public WorldgenRegistryDumpReport(DataGenerator generator) {
+        this.generator = generator;
     }
 
+    /**
+     * Performs this provider's action.
+     */
     @Override
     public void run(HashCache cache) {
         Path path = this.generator.getOutputFolder();
-        RegistryAccess registryAccess = RegistryAccess.builtin();
+        RegistryAccess registryAccess = RegistryAccess.BUILTIN.get();
         int i = 0;
-        MappedRegistry<LevelStem> mappedRegistry = DimensionType.defaultDimensions(registryAccess, 0L, false);
+        Registry<LevelStem> registry = DimensionType.defaultDimensions(registryAccess, 0L, false);
         ChunkGenerator chunkGenerator = WorldGenSettings.makeDefaultOverworld(registryAccess, 0L, false);
-        MappedRegistry<LevelStem> mappedRegistry2 = WorldGenSettings.withOverworld(
-            registryAccess.ownedRegistryOrThrow(Registry.DIMENSION_TYPE_REGISTRY), mappedRegistry, chunkGenerator
+        Registry<LevelStem> registry2 = WorldGenSettings.withOverworld(
+            registryAccess.ownedRegistryOrThrow(Registry.DIMENSION_TYPE_REGISTRY), registry, chunkGenerator
         );
-        DynamicOps<JsonElement> dynamicOps = RegistryWriteOps.create(JsonOps.INSTANCE, registryAccess);
+        DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
         RegistryAccess.knownRegistries()
             .forEach(registryData -> dumpRegistryCap(cache, path, registryAccess, dynamicOps, (RegistryAccess.RegistryData<?>)registryData));
-        dumpRegistry(path, cache, dynamicOps, Registry.LEVEL_STEM_REGISTRY, mappedRegistry2, LevelStem.CODEC);
+        dumpRegistry(path, cache, dynamicOps, Registry.LEVEL_STEM_REGISTRY, registry2, LevelStem.CODEC);
     }
 
     private static <T> void dumpRegistryCap(
@@ -68,11 +70,10 @@ public class WorldgenRegistryDumpReport implements DataProvider {
 
     private static <E> void dumpValue(Path path, HashCache hashCache, DynamicOps<JsonElement> dynamicOps, Encoder<E> encoder, E object) {
         try {
-            Optional<JsonElement> optional = encoder.encodeStart(dynamicOps, object).result();
+            Optional<JsonElement> optional = encoder.encodeStart(dynamicOps, object)
+                .resultOrPartial(string -> LOGGER.error("Couldn't serialize element {}: {}", path, string));
             if (optional.isPresent()) {
                 DataProvider.save(GSON, hashCache, optional.get(), path);
-            } else {
-                LOGGER.error("Couldn't serialize element {}", path);
             }
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save element {}", path, iOException);
@@ -90,6 +91,9 @@ public class WorldgenRegistryDumpReport implements DataProvider {
         return path.resolve("reports").resolve("worldgen");
     }
 
+    /**
+     * Gets a name for this provider, to use in logging.
+     */
     @Override
     public String getName() {
         return "Worldgen";

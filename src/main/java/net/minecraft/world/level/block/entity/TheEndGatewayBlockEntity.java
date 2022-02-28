@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -27,11 +28,10 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SPAWN_TIME = 200;
     private static final int COOLDOWN_TIME = 40;
     private static final int ATTENTION_INTERVAL = 2400;
@@ -43,8 +43,8 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     private BlockPos exitPortal;
     private boolean exactTeleport;
 
-    public TheEndGatewayBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.END_GATEWAY, blockPos, blockState);
+    public TheEndGatewayBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.END_GATEWAY, pos, blockState);
     }
 
     @Override
@@ -208,7 +208,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         if (blockPos == null) {
             blockPos = new BlockPos(vec3.x + 0.5, 75.0, vec3.z + 0.5);
             LOGGER.debug("Failed to find a suitable block to teleport to, spawning an island on {}", blockPos);
-            EndFeatures.END_ISLAND.place(level, level.getChunkSource().getGenerator(), new Random(blockPos.asLong()), blockPos);
+            EndFeatures.END_ISLAND.value().place(level, level.getChunkSource().getGenerator(), new Random(blockPos.asLong()), blockPos);
         } else {
             LOGGER.debug("Found suitable block to teleport to: {}", blockPos);
         }
@@ -233,8 +233,8 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return vec32;
     }
 
-    private static boolean isChunkEmpty(ServerLevel level, Vec3 vec3) {
-        return getChunk(level, vec3).getHighestSectionPosition() <= level.getMinBuildHeight();
+    private static boolean isChunkEmpty(ServerLevel level, Vec3 pos) {
+        return getChunk(level, pos).getHighestSectionPosition() <= level.getMinBuildHeight();
     }
 
     private static BlockPos findTallestBlock(BlockGetter level, BlockPos pos, int radius, boolean allowBedrock) {
@@ -258,8 +258,8 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return blockPos == null ? pos : blockPos;
     }
 
-    private static LevelChunk getChunk(Level level, Vec3 vec3) {
-        return level.getChunk(Mth.floor(vec3.x / 16.0), Mth.floor(vec3.z / 16.0));
+    private static LevelChunk getChunk(Level level, Vec3 pos) {
+        return level.getChunk(Mth.floor(pos.x / 16.0), Mth.floor(pos.z / 16.0));
     }
 
     @Nullable
@@ -278,7 +278,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
             if (blockState.is(Blocks.END_STONE)
                 && !chunk.getBlockState(blockPos5).isCollisionShapeFullBlock(chunk, blockPos5)
                 && !chunk.getBlockState(blockPos6).isCollisionShapeFullBlock(chunk, blockPos6)) {
-                double e = blockPos4.distSqr(0.0, 0.0, 0.0, true);
+                double e = blockPos4.distToCenterSqr(0.0, 0.0, 0.0);
                 if (blockPos3 == null || e < d) {
                     blockPos3 = blockPos4;
                     d = e;
@@ -289,8 +289,8 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return blockPos3;
     }
 
-    private static void spawnGatewayPortal(ServerLevel level, BlockPos pos, EndGatewayConfiguration endGatewayConfiguration) {
-        Feature.END_GATEWAY.configured(endGatewayConfiguration).place(level, level.getChunkSource().getGenerator(), new Random(), pos);
+    private static void spawnGatewayPortal(ServerLevel level, BlockPos pos, EndGatewayConfiguration config) {
+        Feature.END_GATEWAY.place(config, level, level.getChunkSource().getGenerator(), new Random(), pos);
     }
 
     @Override
@@ -308,8 +308,8 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return i;
     }
 
-    public void setExitPosition(BlockPos exitPortal, boolean bl) {
-        this.exactTeleport = bl;
+    public void setExitPosition(BlockPos exitPortal, boolean exactTeleport) {
+        this.exactTeleport = exactTeleport;
         this.exitPortal = exitPortal;
     }
 }

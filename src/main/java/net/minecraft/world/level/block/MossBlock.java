@@ -26,7 +26,7 @@ public class MossBlock extends Block implements BonemealableBlock {
 
     @Override
     public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
-        CaveFeatures.MOSS_PATCH_BONEMEAL.place(level, level.getChunkSource().getGenerator(), random, pos.above());
+        CaveFeatures.MOSS_PATCH_BONEMEAL.value().place(level, level.getChunkSource().getGenerator(), random, pos.above());
     }
 }
 

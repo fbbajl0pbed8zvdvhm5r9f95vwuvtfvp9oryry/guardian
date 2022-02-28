@@ -20,10 +20,10 @@ public class OceanRuinFeature extends StructureFeature<OceanRuinConfiguration> {
         super(codec, PieceGeneratorSupplier.simple(PieceGeneratorSupplier.checkForBiomeOnTop(Heightmap.Types.OCEAN_FLOOR_WG), OceanRuinFeature::generatePieces));
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, PieceGenerator.Context<OceanRuinConfiguration> context) {
+    private static void generatePieces(StructurePiecesBuilder builder, PieceGenerator.Context<OceanRuinConfiguration> context) {
         BlockPos blockPos = new BlockPos(context.chunkPos().getMinBlockX(), 90, context.chunkPos().getMinBlockZ());
         Rotation rotation = Rotation.getRandom(context.random());
-        OceanRuinPieces.addPieces(context.structureManager(), blockPos, rotation, structurePiecesBuilder, context.random(), context.config());
+        OceanRuinPieces.addPieces(context.structureManager(), blockPos, rotation, builder, context.random(), context.config());
     }
 
     public enum Type implements StringRepresentable {

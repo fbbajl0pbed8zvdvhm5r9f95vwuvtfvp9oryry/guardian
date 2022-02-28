@@ -1,6 +1,7 @@
 package net.minecraft.server.packs.resources;
 
 import com.google.common.base.Stopwatch;
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -10,28 +11,31 @@ import net.minecraft.Util;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.ActiveProfiler;
 import net.minecraft.util.profiling.ProfileResults;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadInstance.State> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Stopwatch total = Stopwatch.createUnstarted();
 
     public ProfiledReloadInstance(
-        ResourceManager resourceManager, List<PreparableReloadListener> list, Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture
+        ResourceManager resourceManager,
+        List<PreparableReloadListener> listeners,
+        Executor backgroundExecutor,
+        Executor gameExecutor,
+        CompletableFuture<Unit> alsoWaitedFor
     ) {
         super(
-            executor,
-            executor2,
+            backgroundExecutor,
+            gameExecutor,
             resourceManager,
-            list,
-            (preparationBarrier, resourceManagerx, preparableReloadListener, executor2x, executor3) -> {
+            listeners,
+            (preparationBarrier, resourceManagerx, preparableReloadListener, executor2, executor3) -> {
                 AtomicLong atomicLong = new AtomicLong();
                 AtomicLong atomicLong2 = new AtomicLong();
                 ActiveProfiler activeProfiler = new ActiveProfiler(Util.timeSource, () -> 0, false);
                 ActiveProfiler activeProfiler2 = new ActiveProfiler(Util.timeSource, () -> 0, false);
-                CompletableFuture<Void> completableFuturex = preparableReloadListener.reload(
-                    preparationBarrier, resourceManagerx, activeProfiler, activeProfiler2, runnable -> executor2x.execute(() -> {
+                CompletableFuture<Void> completableFuture = preparableReloadListener.reload(
+                    preparationBarrier, resourceManagerx, activeProfiler, activeProfiler2, runnable -> executor2.execute(() -> {
                         long l = Util.getNanos();
                         runnable.run();
                         atomicLong.addAndGet(Util.getNanos() - l);
@@ -41,20 +45,20 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadI
                         atomicLong2.addAndGet(Util.getNanos() - l);
                     })
                 );
-                return completableFuturex.thenApplyAsync(
+                return completableFuture.thenApplyAsync(
                     void_ -> {
                         LOGGER.debug("Finished reloading " + preparableReloadListener.getName());
                         return new ProfiledReloadInstance.State(
                             preparableReloadListener.getName(), activeProfiler.getResults(), activeProfiler2.getResults(), atomicLong, atomicLong2
                         );
                     },
-                    executor2
+                    gameExecutor
                 );
             },
-            completableFuture
+            alsoWaitedFor
         );
         this.total.start();
-        this.allDone.thenAcceptAsync(this::finish, executor2);
+        this.allDone.thenAcceptAsync(this::finish, gameExecutor);
     }
 
     private void finish(List<ProfiledReloadInstance.State> datapoints) {
@@ -83,12 +87,12 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadI
         final AtomicLong preparationNanos;
         final AtomicLong reloadNanos;
 
-        State(String string, ProfileResults profileResults, ProfileResults profileResults2, AtomicLong atomicLong, AtomicLong atomicLong2) {
-            this.name = string;
-            this.preparationResult = profileResults;
-            this.reloadResult = profileResults2;
-            this.preparationNanos = atomicLong;
-            this.reloadNanos = atomicLong2;
+        State(String name, ProfileResults preparationResult, ProfileResults reloadResult, AtomicLong preparationNanos, AtomicLong reloadNanos) {
+            this.name = name;
+            this.preparationResult = preparationResult;
+            this.reloadResult = reloadResult;
+            this.preparationNanos = preparationNanos;
+            this.reloadNanos = reloadNanos;
         }
     }
 }

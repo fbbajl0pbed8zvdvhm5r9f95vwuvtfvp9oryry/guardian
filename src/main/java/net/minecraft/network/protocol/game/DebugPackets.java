@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.Collection;
@@ -13,7 +14,6 @@ import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
@@ -52,11 +52,10 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.pathfinder.Path;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class DebugPackets {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     public static void sendGameTestAddMarker(ServerLevel level, BlockPos pos, String text, int color, int lifetimeMillis) {
         FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(Unpooled.buffer());
@@ -96,7 +95,7 @@ public class DebugPackets {
     public static void sendNeighborsUpdatePacket(Level level, BlockPos pos) {
     }
 
-    public static void sendStructurePacket(WorldGenLevel level, StructureStart<?> structureStart) {
+    public static void sendStructurePacket(WorldGenLevel level, StructureStart structureStart) {
     }
 
     public static void sendGoalSelector(Level level, Mob mob, GoalSelector goalSelector) {
@@ -158,7 +157,7 @@ public class DebugPackets {
         if (livingEntity instanceof Villager) {
             Set<BlockPos> set2 = Stream.of(MemoryModuleType.JOB_SITE, MemoryModuleType.HOME, MemoryModuleType.MEETING_POINT)
                 .map(brain::getMemory)
-                .flatMap(Util::toStream)
+                .flatMap(Optional::stream)
                 .map(GlobalPos::pos)
                 .collect(Collectors.toSet());
             buffer.writeCollection(set2, FriendlyByteBuf::writeBlockPos);
@@ -169,7 +168,7 @@ public class DebugPackets {
         if (livingEntity instanceof Villager) {
             Set<BlockPos> set3 = Stream.of(MemoryModuleType.POTENTIAL_JOB_SITE)
                 .map(brain::getMemory)
-                .flatMap(Util::toStream)
+                .flatMap(Optional::stream)
                 .map(GlobalPos::pos)
                 .collect(Collectors.toSet());
             buffer.writeCollection(set3, FriendlyByteBuf::writeBlockPos);
@@ -220,13 +219,13 @@ public class DebugPackets {
         return list;
     }
 
-    private static String getShortDescription(ServerLevel serverLevel, @Nullable Object object) {
+    private static String getShortDescription(ServerLevel level, @Nullable Object object) {
         if (object == null) {
             return "-";
         }
 
         if (object instanceof UUID) {
-            return getShortDescription(serverLevel, serverLevel.getEntity((UUID)object));
+            return getShortDescription(level, level.getEntity((UUID)object));
         }
 
         if (object instanceof LivingEntity) {
@@ -239,24 +238,24 @@ public class DebugPackets {
         }
 
         if (object instanceof WalkTarget) {
-            return getShortDescription(serverLevel, ((WalkTarget)object).getTarget());
+            return getShortDescription(level, ((WalkTarget)object).getTarget());
         }
 
         if (object instanceof EntityTracker) {
-            return getShortDescription(serverLevel, ((EntityTracker)object).getEntity());
+            return getShortDescription(level, ((EntityTracker)object).getEntity());
         }
 
         if (object instanceof GlobalPos) {
-            return getShortDescription(serverLevel, ((GlobalPos)object).pos());
+            return getShortDescription(level, ((GlobalPos)object).pos());
         }
 
         if (object instanceof BlockPosTracker) {
-            return getShortDescription(serverLevel, ((BlockPosTracker)object).currentBlockPosition());
+            return getShortDescription(level, ((BlockPosTracker)object).currentBlockPosition());
         }
 
         if (object instanceof EntityDamageSource) {
             Entity entity2 = ((EntityDamageSource)object).getEntity();
-            return entity2 == null ? object.toString() : getShortDescription(serverLevel, entity2);
+            return entity2 == null ? object.toString() : getShortDescription(level, entity2);
         }
 
         if (!(object instanceof Collection)) {
@@ -266,16 +265,16 @@ public class DebugPackets {
         List<String> list = Lists.newArrayList();
 
         for (Object object2 : (Iterable)object) {
-            list.add(getShortDescription(serverLevel, object2));
+            list.add(getShortDescription(level, object2));
         }
 
         return list.toString();
     }
 
-    private static void sendPacketToAllPlayers(ServerLevel serverLevel, FriendlyByteBuf friendlyByteBuf, ResourceLocation resourceLocation) {
-        Packet<?> packet = new ClientboundCustomPayloadPacket(resourceLocation, friendlyByteBuf);
+    private static void sendPacketToAllPlayers(ServerLevel level, FriendlyByteBuf buffer, ResourceLocation identifier) {
+        Packet<?> packet = new ClientboundCustomPayloadPacket(identifier, buffer);
 
-        for (Player player : serverLevel.getLevel().players()) {
+        for (Player player : level.getLevel().players()) {
             ((ServerPlayer)player).connection.send(packet);
         }
     }

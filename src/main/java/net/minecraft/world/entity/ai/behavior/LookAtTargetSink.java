@@ -7,8 +7,8 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
 public class LookAtTargetSink extends Behavior<Mob> {
-    public LookAtTargetSink(int i, int j) {
-        super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_PRESENT), i, j);
+    public LookAtTargetSink(int minDuration, int maxDuration) {
+        super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_PRESENT), minDuration, maxDuration);
     }
 
     protected boolean canStillUse(ServerLevel level, Mob entity, long gameTime) {

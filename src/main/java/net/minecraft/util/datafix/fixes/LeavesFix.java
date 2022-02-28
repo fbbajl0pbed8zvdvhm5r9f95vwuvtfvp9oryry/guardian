@@ -45,13 +45,13 @@ public class LeavesFix extends DataFix {
     private static final int DECAY_DISTANCE = 7;
     private static final int SIZE_BITS = 12;
     private static final int SIZE = 4096;
-    static final Object2IntMap<String> LEAVES = DataFixUtils.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
-        object2IntOpenHashMap.put("minecraft:acacia_leaves", 0);
-        object2IntOpenHashMap.put("minecraft:birch_leaves", 1);
-        object2IntOpenHashMap.put("minecraft:dark_oak_leaves", 2);
-        object2IntOpenHashMap.put("minecraft:jungle_leaves", 3);
-        object2IntOpenHashMap.put("minecraft:oak_leaves", 4);
-        object2IntOpenHashMap.put("minecraft:spruce_leaves", 5);
+    static final Object2IntMap<String> LEAVES = DataFixUtils.make(new Object2IntOpenHashMap<>(), map -> {
+        map.put("minecraft:acacia_leaves", 0);
+        map.put("minecraft:birch_leaves", 1);
+        map.put("minecraft:dark_oak_leaves", 2);
+        map.put("minecraft:jungle_leaves", 3);
+        map.put("minecraft:oak_leaves", 4);
+        map.put("minecraft:spruce_leaves", 5);
     });
     static final Set<String> LOGS = ImmutableSet.of(
         "minecraft:acacia_bark",
@@ -74,8 +74,8 @@ public class LeavesFix extends DataFix {
         "minecraft:stripped_spruce_log"
     );
 
-    public LeavesFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public LeavesFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

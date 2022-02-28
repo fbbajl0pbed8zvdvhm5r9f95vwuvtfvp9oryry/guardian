@@ -6,8 +6,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class BlockEntityKeepPacked extends NamedEntityFix {
-    public BlockEntityKeepPacked(Schema schema, boolean bl) {
-        super(schema, bl, "BlockEntityKeepPacked", References.BLOCK_ENTITY, "DUMMY");
+    public BlockEntityKeepPacked(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "BlockEntityKeepPacked", References.BLOCK_ENTITY, "DUMMY");
     }
 
     private static Dynamic<?> fixTag(Dynamic<?> dynamic) {

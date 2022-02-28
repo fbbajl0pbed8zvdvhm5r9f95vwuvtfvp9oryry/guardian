@@ -40,8 +40,8 @@ public class CaveVinesBlock extends GrowingPlantHeadBlock implements Bonemealabl
     }
 
     @Override
-    protected BlockState updateBodyAfterConvertedFromHead(BlockState blockState, BlockState blockState2) {
-        return blockState2.setValue(BERRIES, blockState.getValue(BERRIES));
+    protected BlockState updateBodyAfterConvertedFromHead(BlockState head, BlockState body) {
+        return body.setValue(BERRIES, head.getValue(BERRIES));
     }
 
     @Override

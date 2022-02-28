@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public interface ChangeOverTimeBlock<T extends Enum<T>> {
     int SCAN_DISTANCE = 4;
 
-    Optional<BlockState> getNext(BlockState blockState);
+    Optional<BlockState> getNext(BlockState state);
 
     float getChanceModifier();
 
@@ -57,7 +57,7 @@ public interface ChangeOverTimeBlock<T extends Enum<T>> {
         float f = (float)(k + 1) / (k + j + 1);
         float g = f * f * this.getChanceModifier();
         if (random.nextFloat() < g) {
-            this.getNext(state).ifPresent(blockStatex -> level.setBlockAndUpdate(pos, blockStatex));
+            this.getNext(state).ifPresent(next -> level.setBlockAndUpdate(pos, next));
         }
     }
 }

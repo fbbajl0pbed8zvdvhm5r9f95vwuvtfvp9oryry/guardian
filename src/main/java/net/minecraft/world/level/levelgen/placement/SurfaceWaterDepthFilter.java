@@ -13,18 +13,18 @@ public class SurfaceWaterDepthFilter extends PlacementFilter {
     );
     private final int maxWaterDepth;
 
-    private SurfaceWaterDepthFilter(int i) {
-        this.maxWaterDepth = i;
+    private SurfaceWaterDepthFilter(int maxWaterDepth) {
+        this.maxWaterDepth = maxWaterDepth;
     }
 
-    public static SurfaceWaterDepthFilter forMaxDepth(int i) {
-        return new SurfaceWaterDepthFilter(i);
+    public static SurfaceWaterDepthFilter forMaxDepth(int maxWaterDepth) {
+        return new SurfaceWaterDepthFilter(maxWaterDepth);
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext placementContext, Random random, BlockPos blockPos) {
-        int i = placementContext.getHeight(Heightmap.Types.OCEAN_FLOOR, blockPos.getX(), blockPos.getZ());
-        int j = placementContext.getHeight(Heightmap.Types.WORLD_SURFACE, blockPos.getX(), blockPos.getZ());
+    protected boolean shouldPlace(PlacementContext context, Random random, BlockPos pos) {
+        int i = context.getHeight(Heightmap.Types.OCEAN_FLOOR, pos.getX(), pos.getZ());
+        int j = context.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ());
         return j - i <= this.maxWaterDepth;
     }
 

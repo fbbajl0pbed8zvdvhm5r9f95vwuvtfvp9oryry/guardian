@@ -13,14 +13,14 @@ public class ColumnPos {
     public final int x;
     public final int z;
 
-    public ColumnPos(int i, int j) {
-        this.x = i;
-        this.z = j;
+    public ColumnPos(int x, int z) {
+        this.x = x;
+        this.z = z;
     }
 
-    public ColumnPos(BlockPos blockPos) {
-        this.x = blockPos.getX();
-        this.z = blockPos.getZ();
+    public ColumnPos(BlockPos pos) {
+        this.x = pos.getX();
+        this.z = pos.getZ();
     }
 
     public ChunkPos toChunkPos() {
@@ -31,8 +31,8 @@ public class ColumnPos {
         return asLong(this.x, this.z);
     }
 
-    public static long asLong(int i, int j) {
-        return i & 4294967295L | (j & 4294967295L) << 32;
+    public static long asLong(int x, int z) {
+        return x & 4294967295L | (z & 4294967295L) << 32;
     }
 
     @Override
@@ -48,11 +48,11 @@ public class ColumnPos {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof ColumnPos columnPos) ? false : this.x == columnPos.x && this.z == columnPos.z;
+            return !(other instanceof ColumnPos columnPos) ? false : this.x == columnPos.x && this.z == columnPos.z;
         }
     }
 }

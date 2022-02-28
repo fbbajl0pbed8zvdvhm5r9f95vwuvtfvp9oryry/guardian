@@ -11,7 +11,7 @@ public class Mount<E extends LivingEntity> extends Behavior<E> {
     private static final int CLOSE_ENOUGH_TO_START_RIDING_DIST = 1;
     private final float speedModifier;
 
-    public Mount(float f) {
+    public Mount(float speedModifier) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.LOOK_TARGET,
@@ -22,7 +22,7 @@ public class Mount<E extends LivingEntity> extends Behavior<E> {
                 MemoryStatus.VALUE_PRESENT
             )
         );
-        this.speedModifier = f;
+        this.speedModifier = speedModifier;
     }
 
     @Override

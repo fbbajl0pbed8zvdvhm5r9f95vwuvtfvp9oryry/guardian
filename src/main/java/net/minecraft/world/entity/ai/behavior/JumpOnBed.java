@@ -23,9 +23,9 @@ public class JumpOnBed extends Behavior<Mob> {
     private int remainingJumps;
     private int remainingCooldownUntilNextJump;
 
-    public JumpOnBed(float f) {
+    public JumpOnBed(float speedModifier) {
         super(ImmutableMap.of(MemoryModuleType.NEAREST_BED, MemoryStatus.VALUE_PRESENT, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
-        this.speedModifier = f;
+        this.speedModifier = speedModifier;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Mob owner) {
@@ -34,12 +34,12 @@ public class JumpOnBed extends Behavior<Mob> {
 
     protected void start(ServerLevel level, Mob entity, long gameTime) {
         super.start(level, entity, gameTime);
-        this.getNearestBed(entity).ifPresent(blockPos -> {
-            this.targetBed = blockPos;
+        this.getNearestBed(entity).ifPresent(targetBed -> {
+            this.targetBed = targetBed;
             this.remainingTimeToReachBed = 100;
             this.remainingJumps = 3 + level.random.nextInt(4);
             this.remainingCooldownUntilNextJump = 0;
-            this.startWalkingTowardsBed(entity, blockPos);
+            this.startWalkingTowardsBed(entity, targetBed);
         });
     }
 

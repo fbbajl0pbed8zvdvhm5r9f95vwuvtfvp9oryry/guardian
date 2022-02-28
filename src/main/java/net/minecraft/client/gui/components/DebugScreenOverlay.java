@@ -41,10 +41,10 @@ import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.Connection;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.FrameTimer;
@@ -56,6 +56,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.state.BlockState;
@@ -250,16 +251,27 @@ public class DebugScreenOverlay extends GuiComponent {
                 this.minecraft.getCameraEntity().getZ()
             )
         );
-        list.add(String.format("Block: %d %d %d", blockPos.getX(), blockPos.getY(), blockPos.getZ()));
         list.add(
             String.format(
-                "Chunk: %d %d %d in %d %d %d",
+                "Block: %d %d %d [%d %d %d]",
+                blockPos.getX(),
+                blockPos.getY(),
+                blockPos.getZ(),
                 blockPos.getX() & 15,
                 blockPos.getY() & 15,
-                blockPos.getZ() & 15,
-                SectionPos.blockToSectionCoord(blockPos.getX()),
+                blockPos.getZ() & 15
+            )
+        );
+        list.add(
+            String.format(
+                "Chunk: %d %d %d [%d %d in r.%d.%d.mca]",
+                chunkPos.x,
                 SectionPos.blockToSectionCoord(blockPos.getY()),
-                SectionPos.blockToSectionCoord(blockPos.getZ())
+                chunkPos.z,
+                chunkPos.getRegionLocalX(),
+                chunkPos.getRegionLocalZ(),
+                chunkPos.getRegionX(),
+                chunkPos.getRegionZ()
             )
         );
         list.add(
@@ -304,9 +316,7 @@ public class DebugScreenOverlay extends GuiComponent {
 
             list.add(stringBuilder.toString());
             if (blockPos.getY() >= this.minecraft.level.getMinBuildHeight() && blockPos.getY() < this.minecraft.level.getMaxBuildHeight()) {
-                list.add(
-                    "Biome: " + this.minecraft.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getKey(this.minecraft.level.getBiome(blockPos))
-                );
+                list.add("Biome: " + printBiome(this.minecraft.level.getBiome(blockPos)));
                 long l = 0L;
                 float h = 0.0F;
                 if (levelChunk2 != null) {
@@ -331,9 +341,10 @@ public class DebugScreenOverlay extends GuiComponent {
         if (serverLevel != null) {
             ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
             ChunkGenerator chunkGenerator = serverChunkCache.getGenerator();
+            chunkGenerator.addDebugScreenInfo(list, blockPos);
             Climate.Sampler sampler = chunkGenerator.climateSampler();
             BiomeSource biomeSource = chunkGenerator.getBiomeSource();
-            biomeSource.addMultinoiseDebugInfo(list, blockPos, sampler);
+            biomeSource.addDebugInfo(list, blockPos, sampler);
             NaturalSpawner.SpawnState spawnState = serverChunkCache.getLastSpawnState();
             if (spawnState != null) {
                 Object2IntMap<MobCategory> object2IntMap = spawnState.getMobCategoryCounts();
@@ -358,6 +369,10 @@ public class DebugScreenOverlay extends GuiComponent {
 
         list.add(this.minecraft.getSoundManager().getDebugString() + String.format(" (Mood %d%%)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F)));
         return list;
+    }
+
+    private static String printBiome(Holder<Biome> biomeHolder) {
+        return biomeHolder.unwrap().map(biomeKey -> biomeKey.location().toString(), biome -> "[unregistered " + biome + "]");
     }
 
     @Nullable
@@ -439,13 +454,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 list.add(this.getPropertyValueString(entry));
             }
 
-            for (ResourceLocation resourceLocation : this.minecraft
-                .getConnection()
-                .getTags()
-                .getOrEmpty(Registry.BLOCK_REGISTRY)
-                .getMatchingTags(blockState.getBlock())) {
-                list.add("#" + resourceLocation);
-            }
+            blockState.getTags().map(tagKey -> "#" + tagKey.location()).forEach(list::add);
         }
 
         if (this.liquid.getType() == HitResult.Type.BLOCK) {
@@ -459,13 +468,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 list.add(this.getPropertyValueString(entry2));
             }
 
-            for (ResourceLocation resourceLocation2 : this.minecraft
-                .getConnection()
-                .getTags()
-                .getOrEmpty(Registry.FLUID_REGISTRY)
-                .getMatchingTags(fluidState.getType())) {
-                list.add("#" + resourceLocation2);
-            }
+            fluidState.getTags().map(tagKey -> "#" + tagKey.location()).forEach(list::add);
         }
 
         Entity entity = this.minecraft.crosshairPickEntity;
@@ -491,7 +494,10 @@ public class DebugScreenOverlay extends GuiComponent {
         return property.getName() + ": " + string;
     }
 
-    private void drawChart(PoseStack poseStack, FrameTimer frameTimer, int i, int j, boolean bl) {
+    /**
+     * @param drawForFps If set to true, will draw debugChart for FPS. If set to false, will draw for TPS.
+     */
+    private void drawChart(PoseStack poseStack, FrameTimer frameTimer, int i, int j, boolean drawForFps) {
         RenderSystem.disableDepthTest();
         int k = frameTimer.getLogStart();
         int l = frameTimer.getLogEnd();
@@ -523,8 +529,8 @@ public class DebugScreenOverlay extends GuiComponent {
         Matrix4f matrix4f = Transformation.identity().getMatrix();
 
         while (m != l) {
-            int w = frameTimer.scaleSampleTo(ls[m], bl ? 30 : 60, bl ? 60 : 20);
-            int x = bl ? 100 : 60;
+            int w = frameTimer.scaleSampleTo(ls[m], drawForFps ? 30 : 60, drawForFps ? 60 : 20);
+            int x = drawForFps ? 100 : 60;
             int y = this.getSampleColor(Mth.clamp(w, 0, x), 0, x / 2, x);
             int z = y >> 24 & 0xFF;
             int ab = y >> 16 & 0xFF;
@@ -542,7 +548,7 @@ public class DebugScreenOverlay extends GuiComponent {
         BufferUploader.end(bufferBuilder);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
-        if (bl) {
+        if (drawForFps) {
             fill(poseStack, i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
             this.font.draw(poseStack, "60 FPS", i + 2, v - 30 + 2, 14737632);
             this.hLine(poseStack, i, i + p - 1, v - 30, -1);
@@ -558,7 +564,7 @@ public class DebugScreenOverlay extends GuiComponent {
         this.hLine(poseStack, i, i + p - 1, v - 1, -1);
         this.vLine(poseStack, i, v - 60, v, -1);
         this.vLine(poseStack, i + p - 1, v - 60, v, -1);
-        if (bl && this.minecraft.options.framerateLimit > 0 && this.minecraft.options.framerateLimit <= 250) {
+        if (drawForFps && this.minecraft.options.framerateLimit > 0 && this.minecraft.options.framerateLimit <= 250) {
             this.hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / this.minecraft.options.framerateLimit), -16711681);
         }
 

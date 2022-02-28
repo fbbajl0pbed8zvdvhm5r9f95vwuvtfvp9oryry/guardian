@@ -85,8 +85,8 @@ public class VertexFormatElement {
         return 31 * i + this.count;
     }
 
-    public void setupBufferState(int offset, long vertexSize, int elementIndex) {
-        this.usage.setupBufferState(this.count, this.type.getGlType(), elementIndex, vertexSize, this.index, offset);
+    public void setupBufferState(int stateIndex, long offset, int stride) {
+        this.usage.setupBufferState(this.count, this.type.getGlType(), stride, offset, this.index, stateIndex);
     }
 
     public void clearBufferState(int elementIndex) {
@@ -164,8 +164,8 @@ public class VertexFormatElement {
             this.clearState = clearState;
         }
 
-        void setupBufferState(int count, int glType, int vertexSize, long offset, int index, int stateIndex) {
-            this.setupState.setupBufferState(count, glType, vertexSize, offset, index, stateIndex);
+        void setupBufferState(int count, int glType, int stride, long offset, int index, int stateIndex) {
+            this.setupState.setupBufferState(count, glType, stride, offset, index, stateIndex);
         }
 
         public void clearBufferState(int index, int elementIndex) {
@@ -185,7 +185,7 @@ public class VertexFormatElement {
         @FunctionalInterface
         @Environment(EnvType.CLIENT)
         interface SetupState {
-            void setupBufferState(int count, int glType, int vertexSize, long offset, int index, int stateIndex);
+            void setupBufferState(int count, int glType, int stride, long offset, int index, int stateIndex);
         }
     }
 }

@@ -70,26 +70,26 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
-    Component checkForSpecificMetadata(String string, String string2) {
-        String string3 = string.toLowerCase(Locale.ROOT);
-        if (string3.contains("game") && string3.contains("mode")) {
-            return this.gameModeMetadata(string2);
+    Component checkForSpecificMetadata(String key, String value) {
+        String string = key.toLowerCase(Locale.ROOT);
+        if (string.contains("game") && string.contains("mode")) {
+            return this.gameModeMetadata(value);
         } else {
-            return string3.contains("game") && string3.contains("difficulty") ? this.gameDifficultyMetadata(string2) : new TextComponent(string2);
+            return string.contains("game") && string.contains("difficulty") ? this.gameDifficultyMetadata(value) : new TextComponent(value);
         }
     }
 
-    private Component gameDifficultyMetadata(String string) {
+    private Component gameDifficultyMetadata(String value) {
         try {
-            return RealmsSlotOptionsScreen.DIFFICULTIES.get(Integer.parseInt(string)).getDisplayName();
+            return RealmsSlotOptionsScreen.DIFFICULTIES.get(Integer.parseInt(value)).getDisplayName();
         } catch (Exception exception) {
             return TEXT_UNKNOWN;
         }
     }
 
-    private Component gameModeMetadata(String string) {
+    private Component gameModeMetadata(String value) {
         try {
-            return RealmsSlotOptionsScreen.GAME_MODES.get(Integer.parseInt(string)).getShortDisplayName();
+            return RealmsSlotOptionsScreen.GAME_MODES.get(Integer.parseInt(value)).getShortDisplayName();
         } catch (Exception exception) {
             return TEXT_UNKNOWN;
         }

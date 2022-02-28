@@ -9,15 +9,17 @@ import java.util.Random;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -761,12 +763,20 @@ public abstract class BlockBehaviour {
             return this.getBlock().getMenuProvider(this.asState(), level, pos);
         }
 
-        public boolean is(Tag<Block> tag) {
-            return tag.contains(this.getBlock());
+        public boolean is(TagKey<Block> tag) {
+            return this.getBlock().builtInRegistryHolder().is(tag);
         }
 
-        public boolean is(Tag<Block> tag, Predicate<BlockBehaviour.BlockStateBase> predicate) {
+        public boolean is(TagKey<Block> tag, Predicate<BlockBehaviour.BlockStateBase> predicate) {
             return this.is(tag) && predicate.test(this);
+        }
+
+        public boolean is(HolderSet<Block> holder) {
+            return holder.contains(this.getBlock().builtInRegistryHolder());
+        }
+
+        public Stream<TagKey<Block>> getTags() {
+            return this.getBlock().builtInRegistryHolder().tags();
         }
 
         public boolean hasBlockEntity() {
@@ -833,23 +843,23 @@ public abstract class BlockBehaviour {
             private final boolean[] faceSturdy;
             protected final boolean isCollisionShapeFullBlock;
 
-            Cache(BlockState blockState) {
-                Block block = blockState.getBlock();
-                this.solidRender = blockState.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-                this.propagatesSkylightDown = block.propagatesSkylightDown(blockState, EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-                this.lightBlock = block.getLightBlock(blockState, EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-                if (!blockState.canOcclude()) {
+            Cache(BlockState state) {
+                Block block = state.getBlock();
+                this.solidRender = state.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+                this.propagatesSkylightDown = block.propagatesSkylightDown(state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+                this.lightBlock = block.getLightBlock(state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+                if (!state.canOcclude()) {
                     this.occlusionShapes = null;
                 } else {
                     this.occlusionShapes = new VoxelShape[DIRECTIONS.length];
-                    VoxelShape voxelShape = block.getOcclusionShape(blockState, EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+                    VoxelShape voxelShape = block.getOcclusionShape(state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
 
                     for (Direction direction : DIRECTIONS) {
                         this.occlusionShapes[direction.ordinal()] = Shapes.getFaceShape(voxelShape, direction);
                     }
                 }
 
-                this.collisionShape = block.getCollisionShape(blockState, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
+                this.collisionShape = block.getCollisionShape(state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
                 if (!this.collisionShape.isEmpty() && block.getOffsetType() != BlockBehaviour.OffsetType.NONE) {
                     throw new IllegalStateException(
                         String.format(
@@ -859,18 +869,18 @@ public abstract class BlockBehaviour {
                 }
 
                 this.largeCollisionShape = Arrays.stream(Direction.Axis.values())
-                    .anyMatch(axis -> this.collisionShape.min(axis) < 0.0 || this.collisionShape.max(axis) > 1.0);
+                    .anyMatch(dir -> this.collisionShape.min(dir) < 0.0 || this.collisionShape.max(dir) > 1.0);
                 this.faceSturdy = new boolean[DIRECTIONS.length * SUPPORT_TYPE_COUNT];
 
                 for (Direction direction2 : DIRECTIONS) {
                     for (SupportType supportType : SupportType.values()) {
                         this.faceSturdy[getFaceSupportIndex(direction2, supportType)] = supportType.isSupporting(
-                            blockState, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, direction2
+                            state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, direction2
                         );
                     }
                 }
 
-                this.isCollisionShapeFullBlock = Block.isShapeFullBlock(blockState.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+                this.isCollisionShapeFullBlock = Block.isShapeFullBlock(state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
             }
 
             public boolean isFaceSturdy(Direction direction, SupportType supportType) {
@@ -894,7 +904,7 @@ public abstract class BlockBehaviour {
         Function<BlockState, MaterialColor> materialColor;
         boolean hasCollision = true;
         SoundType soundType = SoundType.STONE;
-        ToIntFunction<BlockState> lightEmission = blockState -> 0;
+        ToIntFunction<BlockState> lightEmission = state -> 0;
         float explosionResistance;
         float destroyTime;
         boolean requiresCorrectToolForDrops;
@@ -908,24 +918,21 @@ public abstract class BlockBehaviour {
         ResourceLocation drops;
         boolean canOcclude = true;
         boolean isAir;
-        BlockBehaviour.StateArgumentPredicate<EntityType<?>> isValidSpawn = (blockState, blockGetter, blockPos, entityType) -> blockState.isFaceSturdy(
-                blockGetter, blockPos, Direction.UP
-            )
-            && blockState.getLightEmission() < 14;
-        BlockBehaviour.StatePredicate isRedstoneConductor = (blockState, blockGetter, blockPos) -> blockState.getMaterial().isSolidBlocking()
-            && blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
-        BlockBehaviour.StatePredicate isSuffocating = (blockState, blockGetter, blockPos) -> this.material.blocksMotion()
-            && blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
+        BlockBehaviour.StateArgumentPredicate<EntityType<?>> isValidSpawn = (state, level, pos, type) -> state.isFaceSturdy(level, pos, Direction.UP)
+            && state.getLightEmission() < 14;
+        BlockBehaviour.StatePredicate isRedstoneConductor = (state, level, pos) -> state.getMaterial().isSolidBlocking()
+            && state.isCollisionShapeFullBlock(level, pos);
+        BlockBehaviour.StatePredicate isSuffocating = (state, level, pos) -> this.material.blocksMotion() && state.isCollisionShapeFullBlock(level, pos);
         /**
          * If it blocks vision on the client side.
          */
         BlockBehaviour.StatePredicate isViewBlocking = this.isSuffocating;
-        BlockBehaviour.StatePredicate hasPostProcess = (blockState, blockGetter, blockPos) -> false;
-        BlockBehaviour.StatePredicate emissiveRendering = (blockState, blockGetter, blockPos) -> false;
+        BlockBehaviour.StatePredicate hasPostProcess = (state, level, pos) -> false;
+        BlockBehaviour.StatePredicate emissiveRendering = (state, level, pos) -> false;
         boolean dynamicShape;
 
         private Properties(Material material, MaterialColor materialColor) {
-            this(material, blockState -> materialColor);
+            this(material, state -> materialColor);
         }
 
         private Properties(Material material, Function<BlockState, MaterialColor> materialColor) {
@@ -1097,11 +1104,11 @@ public abstract class BlockBehaviour {
     }
 
     public interface StateArgumentPredicate<A> {
-        boolean test(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, A object);
+        boolean test(BlockState state, BlockGetter level, BlockPos pos, A value);
     }
 
     public interface StatePredicate {
-        boolean test(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos);
+        boolean test(BlockState state, BlockGetter level, BlockPos pos);
     }
 }
 

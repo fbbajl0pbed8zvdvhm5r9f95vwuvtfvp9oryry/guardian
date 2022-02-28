@@ -14,18 +14,18 @@ public interface StatFormatter {
         new DecimalFormat("########0.00"), format -> format.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
     );
     StatFormatter DEFAULT = NumberFormat.getIntegerInstance(Locale.US)::format;
-    StatFormatter DIVIDE_BY_TEN = value -> DECIMAL_FORMAT.format(value * 0.1);
-    StatFormatter DISTANCE = value -> {
-        double d = value / 100.0;
+    StatFormatter DIVIDE_BY_TEN = decimal -> DECIMAL_FORMAT.format(decimal * 0.1);
+    StatFormatter DISTANCE = distance -> {
+        double d = distance / 100.0;
         double e = d / 1000.0;
         if (e > 0.5) {
             return DECIMAL_FORMAT.format(e) + " km";
         } else {
-            return d > 0.5 ? DECIMAL_FORMAT.format(d) + " m" : value + " cm";
+            return d > 0.5 ? DECIMAL_FORMAT.format(d) + " m" : distance + " cm";
         }
     };
-    StatFormatter TIME = value -> {
-        double d = value / 20.0;
+    StatFormatter TIME = time -> {
+        double d = time / 20.0;
         double e = d / 60.0;
         double f = e / 60.0;
         double g = f / 24.0;

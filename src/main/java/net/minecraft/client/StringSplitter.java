@@ -361,24 +361,30 @@ public class StringSplitter {
             this.maxWidth = Math.max(maxWidth, 1.0F);
         }
 
+        /**
+         * Accepts a single code point from from a {@link net.minecraft.util.FormattedCharSequence}.
+         * @return {@code true} to accept more characters, {@code false} to stop traversing the sequence.
+         * 
+         * @param positionInCurrentSequence Contains the relative position of the character in the current sub-sequence. If multiple formatted char sequences have been combined, this value will reset to {@code 0} after each sequence has been fully consumed.
+         */
         @Override
-        public boolean accept(int i, Style lastSpaceStyle, int codePoint) {
-            int j = i + this.offset;
+        public boolean accept(int positionInCurrentSequence, Style style, int codePoint) {
+            int i = positionInCurrentSequence + this.offset;
             switch (codePoint) {
                 case 10:
-                    return this.finishIteration(j, lastSpaceStyle);
+                    return this.finishIteration(i, style);
                 case 32:
-                    this.lastSpace = j;
-                    this.lastSpaceStyle = lastSpaceStyle;
+                    this.lastSpace = i;
+                    this.lastSpaceStyle = style;
                 default:
-                    float f = StringSplitter.this.widthProvider.getWidth(codePoint, lastSpaceStyle);
+                    float f = StringSplitter.this.widthProvider.getWidth(codePoint, style);
                     this.width += f;
                     if (!this.hadNonZeroWidthChar || !(this.width > this.maxWidth)) {
                         this.hadNonZeroWidthChar |= f != 0.0F;
-                        this.nextChar = j + Character.charCount(codePoint);
+                        this.nextChar = i + Character.charCount(codePoint);
                         return true;
                     } else {
-                        return this.lastSpace != -1 ? this.finishIteration(this.lastSpace, this.lastSpaceStyle) : this.finishIteration(j, lastSpaceStyle);
+                        return this.lastSpace != -1 ? this.finishIteration(this.lastSpace, this.lastSpaceStyle) : this.finishIteration(i, style);
                     }
             }
         }
@@ -442,11 +448,17 @@ public class StringSplitter {
             this.maxWidth = maxWidth;
         }
 
+        /**
+         * Accepts a single code point from from a {@link net.minecraft.util.FormattedCharSequence}.
+         * @return {@code true} to accept more characters, {@code false} to stop traversing the sequence.
+         * 
+         * @param positionInCurrentSequence Contains the relative position of the character in the current sub-sequence. If multiple formatted char sequences have been combined, this value will reset to {@code 0} after each sequence has been fully consumed.
+         */
         @Override
-        public boolean accept(int i, Style lastSpaceStyle, int codePoint) {
-            this.maxWidth = this.maxWidth - StringSplitter.this.widthProvider.getWidth(codePoint, lastSpaceStyle);
+        public boolean accept(int positionInCurrentSequence, Style style, int codePoint) {
+            this.maxWidth = this.maxWidth - StringSplitter.this.widthProvider.getWidth(codePoint, style);
             if (this.maxWidth >= 0.0F) {
-                this.position = i + Character.charCount(codePoint);
+                this.position = positionInCurrentSequence + Character.charCount(codePoint);
                 return true;
             } else {
                 return false;

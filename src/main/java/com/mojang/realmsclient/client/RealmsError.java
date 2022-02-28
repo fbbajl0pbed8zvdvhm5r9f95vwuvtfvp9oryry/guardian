@@ -3,38 +3,38 @@ package com.mojang.realmsclient.client;
 import com.google.common.base.Strings;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsError {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final String errorMessage;
     private final int errorCode;
 
-    private RealmsError(String string, int i) {
-        this.errorMessage = string;
-        this.errorCode = i;
+    private RealmsError(String errorMessage, int errorCode) {
+        this.errorMessage = errorMessage;
+        this.errorCode = errorCode;
     }
 
     @Nullable
-    public static RealmsError parse(String string) {
-        if (Strings.isNullOrEmpty(string)) {
+    public static RealmsError parse(String error) {
+        if (Strings.isNullOrEmpty(error)) {
             return null;
         }
 
         try {
-            JsonObject jsonObject = JsonParser.parseString(string).getAsJsonObject();
-            String string2 = JsonUtils.getStringOr("errorMsg", jsonObject, "");
+            JsonObject jsonObject = JsonParser.parseString(error).getAsJsonObject();
+            String string = JsonUtils.getStringOr("errorMsg", jsonObject, "");
             int i = JsonUtils.getIntOr("errorCode", jsonObject, -1);
-            return new RealmsError(string2, i);
+            return new RealmsError(string, i);
         } catch (Exception exception) {
             LOGGER.error("Could not parse RealmsError: {}", exception.getMessage());
-            LOGGER.error("The error was: {}", string);
+            LOGGER.error("The error was: {}", error);
             return null;
         }
     }

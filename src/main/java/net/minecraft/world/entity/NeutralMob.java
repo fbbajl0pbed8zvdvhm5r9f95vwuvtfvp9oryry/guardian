@@ -15,12 +15,12 @@ public interface NeutralMob {
 
     int getRemainingPersistentAngerTime();
 
-    void setRemainingPersistentAngerTime(int time);
+    void setRemainingPersistentAngerTime(int remainingPersistentAngerTime);
 
     @Nullable
     UUID getPersistentAngerTarget();
 
-    void setPersistentAngerTarget(@Nullable UUID target);
+    void setPersistentAngerTarget(@Nullable UUID persistentAngerTarget);
 
     void startPersistentAngerTimer();
 
@@ -31,13 +31,13 @@ public interface NeutralMob {
         }
     }
 
-    default void readPersistentAngerSaveData(Level level, CompoundTag compoundTag) {
-        this.setRemainingPersistentAngerTime(compoundTag.getInt("AngerTime"));
+    default void readPersistentAngerSaveData(Level level, CompoundTag tag) {
+        this.setRemainingPersistentAngerTime(tag.getInt("AngerTime"));
         if (level instanceof ServerLevel) {
-            if (!compoundTag.hasUUID("AngryAt")) {
+            if (!tag.hasUUID("AngryAt")) {
                 this.setPersistentAngerTarget(null);
             } else {
-                UUID uUID = compoundTag.getUUID("AngryAt");
+                UUID uUID = tag.getUUID("AngryAt");
                 this.setPersistentAngerTarget(uUID);
                 Entity entity = ((ServerLevel)level).getEntity(uUID);
                 if (entity != null) {
@@ -53,7 +53,7 @@ public interface NeutralMob {
         }
     }
 
-    default void updatePersistentAnger(ServerLevel serverLevel, boolean bl) {
+    default void updatePersistentAnger(ServerLevel serverLevel, boolean updateAnger) {
         LivingEntity livingEntity = this.getTarget();
         UUID uUID = this.getPersistentAngerTarget();
         if ((livingEntity == null || livingEntity.isDeadOrDying()) && uUID != null && serverLevel.getEntity(uUID) instanceof Mob) {
@@ -64,7 +64,7 @@ public interface NeutralMob {
                 this.startPersistentAngerTimer();
             }
 
-            if (this.getRemainingPersistentAngerTime() > 0 && (livingEntity == null || livingEntity.getType() != EntityType.PLAYER || !bl)) {
+            if (this.getRemainingPersistentAngerTime() > 0 && (livingEntity == null || livingEntity.getType() != EntityType.PLAYER || !updateAnger)) {
                 this.setRemainingPersistentAngerTime(this.getRemainingPersistentAngerTime() - 1);
                 if (this.getRemainingPersistentAngerTime() == 0) {
                     this.stopBeingAngry();
@@ -73,13 +73,13 @@ public interface NeutralMob {
         }
     }
 
-    default boolean isAngryAt(LivingEntity livingEntity) {
-        if (!this.canAttack(livingEntity)) {
+    default boolean isAngryAt(LivingEntity target) {
+        if (!this.canAttack(target)) {
             return false;
         } else {
-            return livingEntity.getType() == EntityType.PLAYER && this.isAngryAtAllPlayers(livingEntity.level)
+            return target.getType() == EntityType.PLAYER && this.isAngryAtAllPlayers(target.level)
                 ? true
-                : livingEntity.getUUID().equals(this.getPersistentAngerTarget());
+                : target.getUUID().equals(this.getPersistentAngerTarget());
         }
     }
 
@@ -117,7 +117,7 @@ public interface NeutralMob {
     /**
      * Hint to AI tasks that we were attacked by the passed EntityLivingBase and should retaliate. Is not guaranteed to change our actual active target (for example if we are currently busy attacking someone else)
      */
-    void setLastHurtByMob(@Nullable LivingEntity livingBase);
+    void setLastHurtByMob(@Nullable LivingEntity livingEntity);
 
     void setLastHurtByPlayer(@Nullable Player player);
 
@@ -126,7 +126,7 @@ public interface NeutralMob {
      */
     void setTarget(@Nullable LivingEntity livingEntity);
 
-    boolean canAttack(LivingEntity livingEntity);
+    boolean canAttack(LivingEntity entity);
 
     /**
      * Gets the active target the Task system uses for tracking

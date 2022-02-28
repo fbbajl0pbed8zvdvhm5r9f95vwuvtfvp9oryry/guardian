@@ -39,8 +39,8 @@ public class PiglinRenderer extends HumanoidMobRenderer<Mob, PiglinModel<Mob>> {
         );
     }
 
-    private static PiglinModel<Mob> createModel(EntityModelSet entityModelSet, ModelLayerLocation modelLayerLocation, boolean bl) {
-        PiglinModel<Mob> piglinModel = new PiglinModel<>(entityModelSet.bakeLayer(modelLayerLocation));
+    private static PiglinModel<Mob> createModel(EntityModelSet entityModelSet, ModelLayerLocation layer, boolean bl) {
+        PiglinModel<Mob> piglinModel = new PiglinModel<>(entityModelSet.bakeLayer(layer));
         if (bl) {
             piglinModel.rightEar.visible = false;
         }
@@ -61,8 +61,8 @@ public class PiglinRenderer extends HumanoidMobRenderer<Mob, PiglinModel<Mob>> {
         }
     }
 
-    protected boolean isShaking(Mob mob) {
-        return super.isShaking(mob) || mob instanceof AbstractPiglin && ((AbstractPiglin)mob).isConverting();
+    protected boolean isShaking(Mob entity) {
+        return super.isShaking(entity) || entity instanceof AbstractPiglin && ((AbstractPiglin)entity).isConverting();
     }
 }
 

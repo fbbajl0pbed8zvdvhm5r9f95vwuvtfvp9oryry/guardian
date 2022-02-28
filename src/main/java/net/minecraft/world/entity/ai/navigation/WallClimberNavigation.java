@@ -31,9 +31,9 @@ public class WallClimberNavigation extends GroundPathNavigation {
      * Returns a path to the given entity or null
      */
     @Override
-    public Path createPath(Entity entity, int i) {
+    public Path createPath(Entity entity, int accuracy) {
         this.pathToPosition = entity.blockPosition();
-        return super.createPath(entity, i);
+        return super.createPath(entity, accuracy);
     }
 
     /**
@@ -57,11 +57,11 @@ public class WallClimberNavigation extends GroundPathNavigation {
             super.tick();
         } else {
             if (this.pathToPosition != null) {
-                if (!this.pathToPosition.closerThan(this.mob.position(), this.mob.getBbWidth())
+                if (!this.pathToPosition.closerToCenterThan(this.mob.position(), this.mob.getBbWidth())
                     && (
                         !(this.mob.getY() > this.pathToPosition.getY())
                             || !new BlockPos(this.pathToPosition.getX(), this.mob.getY(), this.pathToPosition.getZ())
-                                .closerThan(this.mob.position(), this.mob.getBbWidth())
+                                .closerToCenterThan(this.mob.position(), this.mob.getBbWidth())
                     )) {
                     this.mob
                         .getMoveControl()

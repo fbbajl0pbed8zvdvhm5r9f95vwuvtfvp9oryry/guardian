@@ -123,7 +123,7 @@ public class ItemInHandRenderer {
         ItemStack itemStack,
         ItemTransforms.TransformType transformType,
         boolean leftHand,
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int combinedLight
     ) {
@@ -134,7 +134,7 @@ public class ItemInHandRenderer {
                     itemStack,
                     transformType,
                     leftHand,
-                    matrixStack,
+                    poseStack,
                     buffer,
                     livingEntity.level,
                     combinedLight,

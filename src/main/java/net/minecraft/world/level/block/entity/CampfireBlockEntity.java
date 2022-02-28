@@ -28,8 +28,8 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     private final int[] cookingProgress = new int[4];
     private final int[] cookingTime = new int[4];
 
-    public CampfireBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.CAMPFIRE, worldPosition, blockState);
+    public CampfireBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.CAMPFIRE, pos, blockState);
     }
 
     public static void cookTick(Level level, BlockPos pos, BlockState state, CampfireBlockEntity blockEntity) {
@@ -44,7 +44,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
                     Container container = new SimpleContainer(itemStack);
                     ItemStack itemStack2 = level.getRecipeManager()
                         .getRecipeFor(RecipeType.CAMPFIRE_COOKING, container, level)
-                        .map(campfireCookingRecipe -> campfireCookingRecipe.assemble(container))
+                        .map(recipe -> recipe.assemble(container))
                         .orElse(itemStack);
                     Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), itemStack2);
                     blockEntity.items.set(i, ItemStack.EMPTY);

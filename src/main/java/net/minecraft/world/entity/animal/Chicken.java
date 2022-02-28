@@ -71,20 +71,20 @@ public class Chicken extends Animal {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
         super.aiStep();
         this.oFlap = this.flap;
         this.oFlapSpeed = this.flapSpeed;
-        this.flapSpeed = (float)(this.flapSpeed + (this.onGround ? -1 : 4) * 0.3);
+        this.flapSpeed = this.flapSpeed + (this.onGround ? -1.0F : 4.0F) * 0.3F;
         this.flapSpeed = Mth.clamp(this.flapSpeed, 0.0F, 1.0F);
         if (!this.onGround && this.flapping < 1.0F) {
             this.flapping = 1.0F;
         }
 
-        this.flapping = (float)(this.flapping * 0.9);
+        this.flapping *= 0.9F;
         Vec3 vec3 = this.getDeltaMovement();
         if (!this.onGround && vec3.y < 0.0) {
             this.setDeltaMovement(vec3.multiply(1.0, 0.6, 1.0));
@@ -133,8 +133,8 @@ public class Chicken extends Animal {
         this.playSound(SoundEvents.CHICKEN_STEP, 0.15F, 1.0F);
     }
 
-    public Chicken getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.CHICKEN.create(serverLevel);
+    public Chicken getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.CHICKEN.create(level);
     }
 
     /**
@@ -200,8 +200,8 @@ public class Chicken extends Animal {
     /**
      * Sets whether this chicken is a jockey or not.
      */
-    public void setChickenJockey(boolean jockey) {
-        this.isChickenJockey = jockey;
+    public void setChickenJockey(boolean isChickenJockey) {
+        this.isChickenJockey = isChickenJockey;
     }
 }
 

@@ -6,8 +6,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class EntityArmorStandSilentFix extends NamedEntityFix {
-    public EntityArmorStandSilentFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityArmorStandSilentFix", References.ENTITY, "ArmorStand");
+    public EntityArmorStandSilentFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "EntityArmorStandSilentFix", References.ENTITY, "ArmorStand");
     }
 
     public Dynamic<?> fixTag(Dynamic<?> dynamic) {

@@ -25,9 +25,9 @@ public class LegacyPackResourcesAdapter implements PackResources {
     private final Map<ResourceLocation, ResourceLocation> patches;
     public static final Map<ResourceLocation, ResourceLocation> V3 = Util.make(() -> {
         Builder<ResourceLocation, ResourceLocation> builder = ImmutableMap.builder();
-        BiConsumer<String, String> biConsumer = (string, string2) -> {
-            ResourceLocation resourceLocation = new ResourceLocation(string);
-            ResourceLocation resourceLocation2 = new ResourceLocation(string2);
+        BiConsumer<String, String> biConsumer = (from, to) -> {
+            ResourceLocation resourceLocation = new ResourceLocation(from);
+            ResourceLocation resourceLocation2 = new ResourceLocation(to);
             builder.put(resourceLocation, resourceLocation2);
             builder.put(toMetaLocation(resourceLocation), toMetaLocation(resourceLocation2));
         };
@@ -888,8 +888,8 @@ public class LegacyPackResourcesAdapter implements PackResources {
         return builder.build();
     });
 
-    private static ResourceLocation toMetaLocation(ResourceLocation resourceLocation) {
-        return new ResourceLocation(resourceLocation.getNamespace(), resourceLocation.getPath() + ".mcmeta");
+    private static ResourceLocation toMetaLocation(ResourceLocation location) {
+        return new ResourceLocation(location.getNamespace(), location.getPath() + ".mcmeta");
     }
 
     public LegacyPackResourcesAdapter(PackResources source, Map<ResourceLocation, ResourceLocation> patches) {
@@ -897,8 +897,8 @@ public class LegacyPackResourcesAdapter implements PackResources {
         this.patches = patches;
     }
 
-    private ResourceLocation map(ResourceLocation resourceLocation) {
-        return this.patches.getOrDefault(resourceLocation, resourceLocation);
+    private ResourceLocation map(ResourceLocation location) {
+        return this.patches.getOrDefault(location, location);
     }
 
     @Override

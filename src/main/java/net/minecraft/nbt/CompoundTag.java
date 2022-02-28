@@ -49,35 +49,35 @@ public class CompoundTag implements Tag {
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
             byte b;
             label33:
-            while ((b = dataInput.readByte()) != 0) {
+            while ((b = input.readByte()) != 0) {
                 TagType<?> tagType = TagTypes.getType(b);
-                switch (streamTagVisitor.visitEntry(tagType)) {
+                switch (visitor.visitEntry(tagType)) {
                     case HALT:
                         return StreamTagVisitor.ValueResult.HALT;
                     case BREAK:
-                        StringTag.skipString(dataInput);
-                        tagType.skip(dataInput);
+                        StringTag.skipString(input);
+                        tagType.skip(input);
                         break label33;
                     case SKIP:
-                        StringTag.skipString(dataInput);
-                        tagType.skip(dataInput);
+                        StringTag.skipString(input);
+                        tagType.skip(input);
                         break;
                     default:
-                        String string = dataInput.readUTF();
-                        switch (streamTagVisitor.visitEntry(tagType, string)) {
+                        String string = input.readUTF();
+                        switch (visitor.visitEntry(tagType, string)) {
                             case HALT:
                                 return StreamTagVisitor.ValueResult.HALT;
                             case BREAK:
-                                tagType.skip(dataInput);
+                                tagType.skip(input);
                                 break label33;
                             case SKIP:
-                                tagType.skip(dataInput);
+                                tagType.skip(input);
                                 break;
                             default:
-                                switch (tagType.parse(dataInput, streamTagVisitor)) {
+                                switch (tagType.parse(input, visitor)) {
                                     case HALT:
                                         return StreamTagVisitor.ValueResult.HALT;
                                     case BREAK:
@@ -87,21 +87,21 @@ public class CompoundTag implements Tag {
             }
 
             if (b != 0) {
-                while ((b = dataInput.readByte()) != 0) {
-                    StringTag.skipString(dataInput);
-                    TagTypes.getType(b).skip(dataInput);
+                while ((b = input.readByte()) != 0) {
+                    StringTag.skipString(input);
+                    TagTypes.getType(b).skip(input);
                 }
             }
 
-            return streamTagVisitor.visitContainerEnd();
+            return visitor.visitContainerEnd();
         }
 
         @Override
-        public void skip(DataInput dataInput) throws IOException {
+        public void skip(DataInput input) throws IOException {
             byte b;
-            while ((b = dataInput.readByte()) != 0) {
-                StringTag.skipString(dataInput);
-                TagTypes.getType(b).skip(dataInput);
+            while ((b = input.readByte()) != 0) {
+                StringTag.skipString(input);
+                TagTypes.getType(b).skip(input);
             }
         }
 
@@ -502,40 +502,40 @@ public class CompoundTag implements Tag {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
+    public StreamTagVisitor.ValueResult accept(StreamTagVisitor visitor) {
         for (Entry<String, Tag> entry : this.tags.entrySet()) {
             Tag tag = entry.getValue();
             TagType<?> tagType = tag.getType();
-            StreamTagVisitor.EntryResult entryResult = streamTagVisitor.visitEntry(tagType);
+            StreamTagVisitor.EntryResult entryResult = visitor.visitEntry(tagType);
             switch (entryResult) {
                 case HALT:
                     return StreamTagVisitor.ValueResult.HALT;
                 case BREAK:
-                    return streamTagVisitor.visitContainerEnd();
+                    return visitor.visitContainerEnd();
                 case SKIP:
                     break;
                 default:
-                    entryResult = streamTagVisitor.visitEntry(tagType, entry.getKey());
+                    entryResult = visitor.visitEntry(tagType, entry.getKey());
                     switch (entryResult) {
                         case HALT:
                             return StreamTagVisitor.ValueResult.HALT;
                         case BREAK:
-                            return streamTagVisitor.visitContainerEnd();
+                            return visitor.visitContainerEnd();
                         case SKIP:
                             break;
                         default:
-                            StreamTagVisitor.ValueResult valueResult = tag.accept(streamTagVisitor);
+                            StreamTagVisitor.ValueResult valueResult = tag.accept(visitor);
                             switch (valueResult) {
                                 case HALT:
                                     return StreamTagVisitor.ValueResult.HALT;
                                 case BREAK:
-                                    return streamTagVisitor.visitContainerEnd();
+                                    return visitor.visitContainerEnd();
                             }
                     }
             }
         }
 
-        return streamTagVisitor.visitContainerEnd();
+        return visitor.visitContainerEnd();
     }
 }
 

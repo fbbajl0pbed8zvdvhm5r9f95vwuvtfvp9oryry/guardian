@@ -36,16 +36,16 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
     private final float scaleZ;
     private final Map<SkullBlock.Type, SkullModelBase> skullModels;
 
-    public CustomHeadLayer(RenderLayerParent<T, M> renderLayerParent, EntityModelSet entityModelSet) {
-        this(renderLayerParent, entityModelSet, 1.0F, 1.0F, 1.0F);
+    public CustomHeadLayer(RenderLayerParent<T, M> renderer, EntityModelSet skullModels) {
+        this(renderer, skullModels, 1.0F, 1.0F, 1.0F);
     }
 
-    public CustomHeadLayer(RenderLayerParent<T, M> renderLayerParent, EntityModelSet entityModelSet, float f, float g, float h) {
-        super(renderLayerParent);
-        this.scaleX = f;
-        this.scaleY = g;
-        this.scaleZ = h;
-        this.skullModels = SkullBlockRenderer.createSkullRenderers(entityModelSet);
+    public CustomHeadLayer(RenderLayerParent<T, M> renderer, EntityModelSet skullModels, float scaleX, float scaleY, float scaleZ) {
+        super(renderer);
+        this.scaleX = scaleX;
+        this.scaleY = scaleY;
+        this.scaleZ = scaleZ;
+        this.skullModels = SkullBlockRenderer.createSkullRenderers(skullModels);
     }
 
     public void render(

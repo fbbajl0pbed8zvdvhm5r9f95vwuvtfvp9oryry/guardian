@@ -173,10 +173,10 @@ public class Vec3 implements Position {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (!(object instanceof Vec3 vec3)) {
+        } else if (!(other instanceof Vec3 vec3)) {
             return false;
         } else if (Double.compare(vec3.x, this.x) != 0) {
             return false;
@@ -264,11 +264,11 @@ public class Vec3 implements Position {
         return axis.choose(this.x, this.y, this.z);
     }
 
-    public Vec3 with(Direction.Axis axis, double d) {
-        double e = axis == Direction.Axis.X ? d : this.x;
-        double f = axis == Direction.Axis.Y ? d : this.y;
-        double g = axis == Direction.Axis.Z ? d : this.z;
-        return new Vec3(e, f, g);
+    public Vec3 with(Direction.Axis axis, double length) {
+        double d = axis == Direction.Axis.X ? length : this.x;
+        double e = axis == Direction.Axis.Y ? length : this.y;
+        double f = axis == Direction.Axis.Z ? length : this.z;
+        return new Vec3(d, e, f);
     }
 
     @Override

@@ -16,8 +16,8 @@ public class WitherArmorLayer extends EnergySwirlLayer<WitherBoss, WitherBossMod
     private static final ResourceLocation WITHER_ARMOR_LOCATION = new ResourceLocation("textures/entity/wither/wither_armor.png");
     private final WitherBossModel<WitherBoss> model;
 
-    public WitherArmorLayer(RenderLayerParent<WitherBoss, WitherBossModel<WitherBoss>> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
+    public WitherArmorLayer(RenderLayerParent<WitherBoss, WitherBossModel<WitherBoss>> renderer, EntityModelSet entityModelSet) {
+        super(renderer);
         this.model = new WitherBossModel<>(entityModelSet.bakeLayer(ModelLayers.WITHER_ARMOR));
     }
 

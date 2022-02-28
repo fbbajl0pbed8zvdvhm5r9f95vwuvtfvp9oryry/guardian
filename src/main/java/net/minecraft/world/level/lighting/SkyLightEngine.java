@@ -15,8 +15,8 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final Direction[] HORIZONTALS = new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
 
-    public SkyLightEngine(LightChunkGetter lightChunkGetter) {
-        super(lightChunkGetter, LightLayer.SKY, new SkyLightSectionStorage(lightChunkGetter));
+    public SkyLightEngine(LightChunkGetter chunkSource) {
+        super(chunkSource, LightLayer.SKY, new SkyLightSectionStorage(chunkSource));
     }
 
     /**

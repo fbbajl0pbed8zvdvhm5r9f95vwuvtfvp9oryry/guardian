@@ -24,8 +24,8 @@ public class FancyTrunkPlacer extends TrunkPlacer {
     private static final double BRANCH_SLOPE = 0.381;
     private static final double BRANCH_LENGTH_MAGIC = 0.328;
 
-    public FancyTrunkPlacer(int i, int j, int k) {
-        super(i, j, k);
+    public FancyTrunkPlacer(int baseHeight, int heightRandA, int heightRandB) {
+        super(baseHeight, heightRandA, heightRandB);
     }
 
     @Override

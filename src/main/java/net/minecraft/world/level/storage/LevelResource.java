@@ -12,8 +12,8 @@ public class LevelResource {
     public static final LevelResource ROOT = new LevelResource(".");
     private final String id;
 
-    private LevelResource(String string) {
-        this.id = string;
+    private LevelResource(String id) {
+        this.id = id;
     }
 
     public String getId() {

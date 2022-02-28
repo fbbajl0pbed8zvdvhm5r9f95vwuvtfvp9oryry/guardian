@@ -11,8 +11,8 @@ public class Minecart extends AbstractMinecart {
         super(entityType, level);
     }
 
-    public Minecart(Level level, double d, double e, double f) {
-        super(EntityType.MINECART, level, d, e, f);
+    public Minecart(Level level, double x, double y, double z) {
+        super(EntityType.MINECART, level, x, y, z);
     }
 
     @Override

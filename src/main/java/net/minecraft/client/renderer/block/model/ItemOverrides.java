@@ -49,9 +49,9 @@ public class ItemOverrides {
         for (int j = overrides.size() - 1; j >= 0; j--) {
             ItemOverride itemOverride = overrides.get(j);
             BakedModel bakedModel = this.bakeModel(bakery, model, modelGetter, itemOverride);
-            ItemOverrides.PropertyMatcher[] propertyMatchers = itemOverride.getPredicates().map(predicate2 -> {
-                int i = object2IntMap.getInt(predicate2.getProperty());
-                return new ItemOverrides.PropertyMatcher(i, predicate2.getValue());
+            ItemOverrides.PropertyMatcher[] propertyMatchers = itemOverride.getPredicates().map(override -> {
+                int i = object2IntMap.getInt(override.getProperty());
+                return new ItemOverrides.PropertyMatcher(i, override.getValue());
             }).toArray(ItemOverrides.PropertyMatcher[]::new);
             list.add(new ItemOverrides.BakedOverride(propertyMatchers, bakedModel));
         }

@@ -7,8 +7,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class RedstoneWireConnectionsFix extends DataFix {
-    public RedstoneWireConnectionsFix(Schema schema) {
-        super(schema, false);
+    public RedstoneWireConnectionsFix(Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override

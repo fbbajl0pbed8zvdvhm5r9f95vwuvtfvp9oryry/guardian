@@ -3,6 +3,7 @@ package net.minecraft.world.level.timers;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import com.google.common.primitives.UnsignedLong;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import java.util.Collection;
 import java.util.Collections;
@@ -14,11 +15,10 @@ import java.util.stream.Stream;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class TimerQueue<T> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String CALLBACK_DATA_TAG = "Callback";
     private static final String TIMER_NAME_TAG = "Name";
     private static final String TIMER_TRIGGER_TIME_TAG = "TriggerTime";
@@ -31,8 +31,8 @@ public class TimerQueue<T> {
         return Comparator.<TimerQueue.Event<T>>comparingLong(event -> event.triggerTime).thenComparing(event -> event.sequentialId);
     }
 
-    public TimerQueue(TimerCallbacks<T> timerCallbacks, Stream<Dynamic<Tag>> stream) {
-        this(timerCallbacks);
+    public TimerQueue(TimerCallbacks<T> callbacksRegistry, Stream<Dynamic<Tag>> stream) {
+        this(callbacksRegistry);
         this.queue.clear();
         this.events.clear();
         this.sequentialId = UnsignedLong.ZERO;
@@ -45,8 +45,8 @@ public class TimerQueue<T> {
         });
     }
 
-    public TimerQueue(TimerCallbacks<T> timerCallbacks) {
-        this.callbacksRegistry = timerCallbacks;
+    public TimerQueue(TimerCallbacks<T> callbacksRegistry) {
+        this.callbacksRegistry = callbacksRegistry;
     }
 
     public void tick(T object, long gameTime) {
@@ -62,11 +62,11 @@ public class TimerQueue<T> {
         }
     }
 
-    public void schedule(String string, long l, TimerCallback<T> timerCallback) {
-        if (!this.events.contains(string, l)) {
+    public void schedule(String id, long triggerTime, TimerCallback<T> callback) {
+        if (!this.events.contains(id, triggerTime)) {
             this.sequentialId = this.sequentialId.plus(UnsignedLong.ONE);
-            TimerQueue.Event<T> event = new TimerQueue.Event<>(l, this.sequentialId, string, timerCallback);
-            this.events.put(string, l, event);
+            TimerQueue.Event<T> event = new TimerQueue.Event<>(triggerTime, this.sequentialId, id, callback);
+            this.events.put(id, triggerTime, event);
             this.queue.add(event);
         }
     }
@@ -83,12 +83,12 @@ public class TimerQueue<T> {
         return Collections.unmodifiableSet(this.events.rowKeySet());
     }
 
-    private void loadEvent(CompoundTag compoundTag) {
-        CompoundTag compoundTag2 = compoundTag.getCompound("Callback");
-        TimerCallback<T> timerCallback = this.callbacksRegistry.deserialize(compoundTag2);
+    private void loadEvent(CompoundTag tag) {
+        CompoundTag compoundTag = tag.getCompound("Callback");
+        TimerCallback<T> timerCallback = this.callbacksRegistry.deserialize(compoundTag);
         if (timerCallback != null) {
-            String string = compoundTag.getString("Name");
-            long l = compoundTag.getLong("TriggerTime");
+            String string = tag.getString("Name");
+            long l = tag.getLong("TriggerTime");
             this.schedule(string, l, timerCallback);
         }
     }
@@ -113,11 +113,11 @@ public class TimerQueue<T> {
         public final String id;
         public final TimerCallback<T> callback;
 
-        Event(long l, UnsignedLong unsignedLong, String string, TimerCallback<T> timerCallback) {
-            this.triggerTime = l;
-            this.sequentialId = unsignedLong;
-            this.id = string;
-            this.callback = timerCallback;
+        Event(long triggerTime, UnsignedLong sequentialId, String id, TimerCallback<T> callback) {
+            this.triggerTime = triggerTime;
+            this.sequentialId = sequentialId;
+            this.id = id;
+            this.callback = callback;
         }
     }
 }

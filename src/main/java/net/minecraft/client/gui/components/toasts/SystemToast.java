@@ -26,7 +26,12 @@ public class SystemToast implements Toast {
     private final int width;
 
     public SystemToast(SystemToast.SystemToastIds id, Component title, @Nullable Component message) {
-        this(id, title, nullToEmpty(message), 160);
+        this(
+            id,
+            title,
+            nullToEmpty(message),
+            Math.max(160, 30 + Math.max(Minecraft.getInstance().font.width(title), message == null ? 0 : Minecraft.getInstance().font.width(message)))
+        );
     }
 
     public static SystemToast multiline(Minecraft minecraft, SystemToast.SystemToastIds id, Component title, Component message) {
@@ -159,7 +164,8 @@ public class SystemToast implements Toast {
         WORLD_GEN_SETTINGS_TRANSFER,
         PACK_LOAD_FAILURE,
         WORLD_ACCESS_FAILURE,
-        PACK_COPY_FAILURE;
+        PACK_COPY_FAILURE,
+        PERIODIC_NOTIFICATION;
     }
 }
 

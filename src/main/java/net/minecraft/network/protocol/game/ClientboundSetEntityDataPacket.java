@@ -21,9 +21,9 @@ public class ClientboundSetEntityDataPacket implements Packet<ClientGamePacketLi
         }
     }
 
-    public ClientboundSetEntityDataPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readVarInt();
-        this.packedItems = SynchedEntityData.unpack(friendlyByteBuf);
+    public ClientboundSetEntityDataPacket(FriendlyByteBuf buffer) {
+        this.id = buffer.readVarInt();
+        this.packedItems = SynchedEntityData.unpack(buffer);
     }
 
     /**

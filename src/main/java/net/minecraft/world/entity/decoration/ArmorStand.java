@@ -92,9 +92,9 @@ public class ArmorStand extends LivingEntity {
         this.maxUpStep = 0.0F;
     }
 
-    public ArmorStand(Level level, double d, double e, double f) {
+    public ArmorStand(Level level, double x, double y, double z) {
         this(EntityType.ARMOR_STAND, level);
-        this.setPos(d, e, f);
+        this.setPos(x, y, z);
     }
 
     @Override
@@ -244,18 +244,18 @@ public class ArmorStand extends LivingEntity {
         this.readPose(compoundTag);
     }
 
-    private void readPose(CompoundTag tagCompound) {
-        ListTag listTag = tagCompound.getList("Head", 5);
+    private void readPose(CompoundTag compound) {
+        ListTag listTag = compound.getList("Head", 5);
         this.setHeadPose(listTag.isEmpty() ? DEFAULT_HEAD_POSE : new Rotations(listTag));
-        ListTag listTag2 = tagCompound.getList("Body", 5);
+        ListTag listTag2 = compound.getList("Body", 5);
         this.setBodyPose(listTag2.isEmpty() ? DEFAULT_BODY_POSE : new Rotations(listTag2));
-        ListTag listTag3 = tagCompound.getList("LeftArm", 5);
+        ListTag listTag3 = compound.getList("LeftArm", 5);
         this.setLeftArmPose(listTag3.isEmpty() ? DEFAULT_LEFT_ARM_POSE : new Rotations(listTag3));
-        ListTag listTag4 = tagCompound.getList("RightArm", 5);
+        ListTag listTag4 = compound.getList("RightArm", 5);
         this.setRightArmPose(listTag4.isEmpty() ? DEFAULT_RIGHT_ARM_POSE : new Rotations(listTag4));
-        ListTag listTag5 = tagCompound.getList("LeftLeg", 5);
+        ListTag listTag5 = compound.getList("LeftLeg", 5);
         this.setLeftLegPose(listTag5.isEmpty() ? DEFAULT_LEFT_LEG_POSE : new Rotations(listTag5));
-        ListTag listTag6 = tagCompound.getList("RightLeg", 5);
+        ListTag listTag6 = compound.getList("RightLeg", 5);
         this.setRightLegPose(listTag6.isEmpty() ? DEFAULT_RIGHT_LEG_POSE : new Rotations(listTag6));
     }
 
@@ -354,10 +354,10 @@ public class ArmorStand extends LivingEntity {
         return InteractionResult.PASS;
     }
 
-    private EquipmentSlot getClickedSlot(Vec3 vec3) {
+    private EquipmentSlot getClickedSlot(Vec3 vector) {
         EquipmentSlot equipmentSlot = EquipmentSlot.MAINHAND;
         boolean bl = this.isSmall();
-        double d = bl ? vec3.y * 2.0 : vec3.y;
+        double d = bl ? vector.y * 2.0 : vector.y;
         EquipmentSlot equipmentSlot2 = EquipmentSlot.FEET;
         if (d >= 0.1 && d < 0.1 + (bl ? 0.8 : 0.45) && this.hasItemInSlot(equipmentSlot2)) {
             equipmentSlot = EquipmentSlot.FEET;
@@ -529,21 +529,21 @@ public class ArmorStand extends LivingEntity {
         }
     }
 
-    private void causeDamage(DamageSource source, float f) {
-        float g = this.getHealth();
-        g -= f;
-        if (g <= 0.5F) {
-            this.brokenByAnything(source);
+    private void causeDamage(DamageSource damageSource, float amount) {
+        float f = this.getHealth();
+        f -= amount;
+        if (f <= 0.5F) {
+            this.brokenByAnything(damageSource);
             this.kill();
         } else {
-            this.setHealth(g);
-            this.gameEvent(GameEvent.ENTITY_DAMAGED, source.getEntity());
+            this.setHealth(f);
+            this.gameEvent(GameEvent.ENTITY_DAMAGED, damageSource.getEntity());
         }
     }
 
-    private void brokenByPlayer(DamageSource source) {
+    private void brokenByPlayer(DamageSource damageSource) {
         Block.popResource(this.level, this.blockPosition(), new ItemStack(Items.ARMOR_STAND));
-        this.brokenByAnything(source);
+        this.brokenByAnything(damageSource);
     }
 
     private void brokenByAnything(DamageSource damageSource) {
@@ -572,7 +572,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    protected float tickHeadTurn(float f, float g) {
+    protected float tickHeadTurn(float yRot, float animStep) {
         this.yBodyRotO = this.yRotO;
         this.yBodyRot = this.getYRot();
         return 0.0F;
@@ -599,7 +599,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     /**
-     * Set the render yaw offset
+     * Set the body Y rotation of the entity.
      */
     @Override
     public void setYBodyRot(float offset) {
@@ -608,7 +608,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     /**
-     * Sets the head's yaw rotation of the entity.
+     * Sets the head's Y rotation of the entity.
      */
     @Override
     public void setYHeadRot(float rotation) {
@@ -731,44 +731,44 @@ public class ArmorStand extends LivingEntity {
         return (this.entityData.get(DATA_CLIENT_FLAGS) & 16) != 0;
     }
 
-    private byte setBit(byte b, int i, boolean bl) {
-        if (bl) {
-            b = (byte)(b | i);
+    private byte setBit(byte oldBit, int offset, boolean value) {
+        if (value) {
+            oldBit = (byte)(oldBit | offset);
         } else {
-            b = (byte)(b & ~i);
+            oldBit = (byte)(oldBit & ~offset);
         }
 
-        return b;
+        return oldBit;
     }
 
-    public void setHeadPose(Rotations vec) {
-        this.headPose = vec;
-        this.entityData.set(DATA_HEAD_POSE, vec);
+    public void setHeadPose(Rotations headPose) {
+        this.headPose = headPose;
+        this.entityData.set(DATA_HEAD_POSE, headPose);
     }
 
-    public void setBodyPose(Rotations vec) {
-        this.bodyPose = vec;
-        this.entityData.set(DATA_BODY_POSE, vec);
+    public void setBodyPose(Rotations bodyPose) {
+        this.bodyPose = bodyPose;
+        this.entityData.set(DATA_BODY_POSE, bodyPose);
     }
 
-    public void setLeftArmPose(Rotations vec) {
-        this.leftArmPose = vec;
-        this.entityData.set(DATA_LEFT_ARM_POSE, vec);
+    public void setLeftArmPose(Rotations leftArmPose) {
+        this.leftArmPose = leftArmPose;
+        this.entityData.set(DATA_LEFT_ARM_POSE, leftArmPose);
     }
 
-    public void setRightArmPose(Rotations vec) {
-        this.rightArmPose = vec;
-        this.entityData.set(DATA_RIGHT_ARM_POSE, vec);
+    public void setRightArmPose(Rotations rightArmPose) {
+        this.rightArmPose = rightArmPose;
+        this.entityData.set(DATA_RIGHT_ARM_POSE, rightArmPose);
     }
 
-    public void setLeftLegPose(Rotations vec) {
-        this.leftLegPose = vec;
-        this.entityData.set(DATA_LEFT_LEG_POSE, vec);
+    public void setLeftLegPose(Rotations leftLegPose) {
+        this.leftLegPose = leftLegPose;
+        this.entityData.set(DATA_LEFT_LEG_POSE, leftLegPose);
     }
 
-    public void setRightLegPose(Rotations vec) {
-        this.rightLegPose = vec;
-        this.entityData.set(DATA_RIGHT_LEG_POSE, vec);
+    public void setRightLegPose(Rotations rightLegPose) {
+        this.rightLegPose = rightLegPose;
+        this.entityData.set(DATA_RIGHT_LEG_POSE, rightLegPose);
     }
 
     public Rotations getHeadPose() {
@@ -865,8 +865,8 @@ public class ArmorStand extends LivingEntity {
         return this.getDimensionsMarker(this.isMarker());
     }
 
-    private EntityDimensions getDimensionsMarker(boolean bl) {
-        if (bl) {
+    private EntityDimensions getDimensionsMarker(boolean isMarker) {
+        if (isMarker) {
             return MARKER_DIMENSIONS;
         } else {
             return this.isBaby() ? BABY_DIMENSIONS : this.getType().getDimensions();

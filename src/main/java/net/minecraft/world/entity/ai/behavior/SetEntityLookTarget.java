@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
@@ -17,38 +17,36 @@ public class SetEntityLookTarget extends Behavior<LivingEntity> {
     private final float maxDistSqr;
     private Optional<LivingEntity> nearestEntityMatchingTest = Optional.empty();
 
-    public SetEntityLookTarget(Tag<EntityType<?>> tag, float f) {
-        this(livingEntity -> livingEntity.getType().is(tag), f);
+    public SetEntityLookTarget(TagKey<EntityType<?>> predicateTag, float maxDist) {
+        this(entity -> entity.getType().is(predicateTag), maxDist);
     }
 
-    public SetEntityLookTarget(MobCategory mobCategory, float f) {
-        this(livingEntity -> mobCategory.equals(livingEntity.getType().getCategory()), f);
+    public SetEntityLookTarget(MobCategory predicateCategory, float maxDist) {
+        this(entity -> predicateCategory.equals(entity.getType().getCategory()), maxDist);
     }
 
-    public SetEntityLookTarget(EntityType<?> entityType, float f) {
-        this(livingEntity -> entityType.equals(livingEntity.getType()), f);
+    public SetEntityLookTarget(EntityType<?> predicateType, float maxDist) {
+        this(entity -> predicateType.equals(entity.getType()), maxDist);
     }
 
-    public SetEntityLookTarget(float f) {
-        this(livingEntity -> true, f);
+    public SetEntityLookTarget(float maxDist) {
+        this(entity -> true, maxDist);
     }
 
-    public SetEntityLookTarget(Predicate<LivingEntity> predicate, float f) {
+    public SetEntityLookTarget(Predicate<LivingEntity> predicate, float maxDist) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT
             )
         );
         this.predicate = predicate;
-        this.maxDistSqr = f * f;
+        this.maxDistSqr = maxDist * maxDist;
     }
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, LivingEntity owner) {
         NearestVisibleLivingEntities nearestVisibleLivingEntities = owner.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get();
-        this.nearestEntityMatchingTest = nearestVisibleLivingEntities.findClosest(
-            this.predicate.and(livingEntity2 -> livingEntity2.distanceToSqr(owner) <= this.maxDistSqr)
-        );
+        this.nearestEntityMatchingTest = nearestVisibleLivingEntities.findClosest(this.predicate.and(entity -> entity.distanceToSqr(owner) <= this.maxDistSqr));
         return this.nearestEntityMatchingTest.isPresent();
     }
 

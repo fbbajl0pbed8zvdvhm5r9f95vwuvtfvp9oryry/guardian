@@ -16,8 +16,8 @@ public enum Rotation {
 
     private final OctahedralGroup rotation;
 
-    Rotation(OctahedralGroup octahedralGroup) {
-        this.rotation = octahedralGroup;
+    Rotation(OctahedralGroup rotation) {
+        this.rotation = rotation;
     }
 
     public Rotation getRotated(Rotation rotation) {

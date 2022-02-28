@@ -146,7 +146,7 @@ public class Evoker extends SpellcasterIllager {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean bl) {
+    public void applyRaidBuffs(int wave, boolean unusedFalse) {
     }
 
     class EvokerAttackSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
@@ -185,10 +185,10 @@ public class Evoker extends SpellcasterIllager {
             }
         }
 
-        private void createSpellEntity(double d, double e, double f, double g, float h, int i) {
-            BlockPos blockPos = new BlockPos(d, g, e);
+        private void createSpellEntity(double x, double z, double minY, double maxY, float yRot, int warmupDelay) {
+            BlockPos blockPos = new BlockPos(x, maxY, z);
             boolean bl = false;
-            double j = 0.0;
+            double d = 0.0;
 
             do {
                 BlockPos blockPos2 = blockPos.below();
@@ -198,7 +198,7 @@ public class Evoker extends SpellcasterIllager {
                         BlockState blockState2 = Evoker.this.level.getBlockState(blockPos);
                         VoxelShape voxelShape = blockState2.getCollisionShape(Evoker.this.level, blockPos);
                         if (!voxelShape.isEmpty()) {
-                            j = voxelShape.max(Direction.Axis.Y);
+                            d = voxelShape.max(Direction.Axis.Y);
                         }
                     }
 
@@ -207,10 +207,10 @@ public class Evoker extends SpellcasterIllager {
                 }
 
                 blockPos = blockPos.below();
-            } while (blockPos.getY() >= Mth.floor(f) - 1);
+            } while (blockPos.getY() >= Mth.floor(minY) - 1);
 
             if (bl) {
-                Evoker.this.level.addFreshEntity(new EvokerFangs(Evoker.this.level, d, blockPos.getY() + j, e, h, i, Evoker.this));
+                Evoker.this.level.addFreshEntity(new EvokerFangs(Evoker.this.level, x, blockPos.getY() + d, z, yRot, warmupDelay, Evoker.this));
             }
         }
 
@@ -295,7 +295,7 @@ public class Evoker extends SpellcasterIllager {
     public class EvokerWololoSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
         private final TargetingConditions wololoTargeting = TargetingConditions.forNonCombat()
             .range(16.0)
-            .selector(livingEntity -> ((Sheep)livingEntity).getColor() == DyeColor.BLUE);
+            .selector(entity -> ((Sheep)entity).getColor() == DyeColor.BLUE);
 
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.

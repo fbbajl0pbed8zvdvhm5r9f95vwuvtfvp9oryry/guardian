@@ -133,7 +133,7 @@ public class RespawnAnchorBlock extends Block {
 
     private void explode(BlockState state, Level level, final BlockPos pos2) {
         level.removeBlock(pos2, false);
-        boolean bl = Direction.Plane.HORIZONTAL.stream().map(pos2::relative).anyMatch(blockPos -> isWaterThatWouldFlow(blockPos, level));
+        boolean bl = Direction.Plane.HORIZONTAL.stream().map(pos2::relative).anyMatch(pos -> isWaterThatWouldFlow(pos, level));
         final boolean bl2 = bl || level.getFluidState(pos2.above()).is(FluidTags.WATER);
         ExplosionDamageCalculator explosionDamageCalculator = new ExplosionDamageCalculator() {
             @Override
@@ -213,12 +213,12 @@ public class RespawnAnchorBlock extends Block {
         return optional.isPresent() ? optional : findStandUpPosition(entityType, level, pos, false);
     }
 
-    private static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos, boolean bl) {
+    private static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos, boolean simulate) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (Vec3i vec3i : RESPAWN_OFFSETS) {
             mutableBlockPos.set(pos).move(vec3i);
-            Vec3 vec3 = DismountHelper.findSafeDismountLocation(entityType, level, mutableBlockPos, bl);
+            Vec3 vec3 = DismountHelper.findSafeDismountLocation(entityType, level, mutableBlockPos, simulate);
             if (vec3 != null) {
                 return Optional.of(vec3);
             }

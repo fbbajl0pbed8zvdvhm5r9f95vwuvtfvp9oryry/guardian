@@ -13,8 +13,8 @@ import net.minecraft.world.entity.animal.Wolf;
 public class WolfCollarLayer extends RenderLayer<Wolf, WolfModel<Wolf>> {
     private static final ResourceLocation WOLF_COLLAR_LOCATION = new ResourceLocation("textures/entity/wolf/wolf_collar.png");
 
-    public WolfCollarLayer(RenderLayerParent<Wolf, WolfModel<Wolf>> renderLayerParent) {
-        super(renderLayerParent);
+    public WolfCollarLayer(RenderLayerParent<Wolf, WolfModel<Wolf>> renderer) {
+        super(renderer);
     }
 
     public void render(

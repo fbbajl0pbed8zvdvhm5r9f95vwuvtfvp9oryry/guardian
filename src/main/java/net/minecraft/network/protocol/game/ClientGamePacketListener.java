@@ -169,7 +169,7 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handlePlayerInfo(ClientboundPlayerInfoPacket packet);
 
-    void handleRemoveEntities(ClientboundRemoveEntitiesPacket clientboundRemoveEntitiesPacket);
+    void handleRemoveEntities(ClientboundRemoveEntitiesPacket packet);
 
     void handleRemoveMobEffect(ClientboundRemoveMobEffectPacket packet);
 
@@ -305,7 +305,7 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handleSetChunkCacheRadius(ClientboundSetChunkCacheRadiusPacket packet);
 
-    void handleSetSimulationDistance(ClientboundSetSimulationDistancePacket clientboundSetSimulationDistancePacket);
+    void handleSetSimulationDistance(ClientboundSetSimulationDistancePacket packet);
 
     void handleSetChunkCacheCenter(ClientboundSetChunkCacheCenterPacket packet);
 

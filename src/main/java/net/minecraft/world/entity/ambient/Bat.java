@@ -108,9 +108,9 @@ public class Bat extends AmbientCreature {
         return (this.entityData.get(DATA_ID_FLAGS) & 1) != 0;
     }
 
-    public void setResting(boolean isHanging) {
+    public void setResting(boolean isResting) {
         byte b = this.entityData.get(DATA_ID_FLAGS);
-        if (isHanging) {
+        if (isResting) {
             this.entityData.set(DATA_ID_FLAGS, (byte)(b | 1));
         } else {
             this.entityData.set(DATA_ID_FLAGS, (byte)(b & -2));
@@ -160,7 +160,7 @@ public class Bat extends AmbientCreature {
                 this.targetPosition = null;
             }
 
-            if (this.targetPosition == null || this.random.nextInt(30) == 0 || this.targetPosition.closerThan(this.position(), 2.0)) {
+            if (this.targetPosition == null || this.random.nextInt(30) == 0 || this.targetPosition.closerToCenterThan(this.position(), 2.0)) {
                 this.targetPosition = new BlockPos(
                     this.getX() + this.random.nextInt(7) - this.random.nextInt(7),
                     this.getY() + this.random.nextInt(6) - 2.0,
@@ -237,7 +237,7 @@ public class Bat extends AmbientCreature {
         compound.putByte("BatFlags", this.entityData.get(DATA_ID_FLAGS));
     }
 
-    public static boolean checkBatSpawnRules(EntityType<Bat> bat, LevelAccessor level, MobSpawnType reason, BlockPos pos, Random random) {
+    public static boolean checkBatSpawnRules(EntityType<Bat> bat, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
         if (pos.getY() >= level.getSeaLevel()) {
             return false;
         }
@@ -250,7 +250,7 @@ public class Bat extends AmbientCreature {
             return false;
         }
 
-        return i > random.nextInt(j) ? false : checkMobSpawnRules(bat, level, reason, pos, random);
+        return i > random.nextInt(j) ? false : checkMobSpawnRules(bat, level, spawnType, pos, random);
     }
 
     private static boolean isHalloween() {

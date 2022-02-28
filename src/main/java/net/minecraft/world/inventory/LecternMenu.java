@@ -15,17 +15,17 @@ public class LecternMenu extends AbstractContainerMenu {
     private final Container lectern;
     private final ContainerData lecternData;
 
-    public LecternMenu(int i) {
-        this(i, new SimpleContainer(1), new SimpleContainerData(1));
+    public LecternMenu(int containerId) {
+        this(containerId, new SimpleContainer(1), new SimpleContainerData(1));
     }
 
-    public LecternMenu(int i, Container container, ContainerData containerData) {
-        super(MenuType.LECTERN, i);
-        checkContainerSize(container, 1);
-        checkContainerDataCount(containerData, 1);
-        this.lectern = container;
-        this.lecternData = containerData;
-        this.addSlot(new Slot(container, 0, 0, 0) {
+    public LecternMenu(int containerId, Container lectern, ContainerData lecternData) {
+        super(MenuType.LECTERN, containerId);
+        checkContainerSize(lectern, 1);
+        checkContainerDataCount(lecternData, 1);
+        this.lectern = lectern;
+        this.lecternData = lecternData;
+        this.addSlot(new Slot(lectern, 0, 0, 0) {
             /**
              * Called when the stack in a Slot changes
              */
@@ -35,7 +35,7 @@ public class LecternMenu extends AbstractContainerMenu {
                 LecternMenu.this.slotsChanged(this.container);
             }
         });
-        this.addDataSlots(containerData);
+        this.addDataSlots(lecternData);
     }
 
     /**

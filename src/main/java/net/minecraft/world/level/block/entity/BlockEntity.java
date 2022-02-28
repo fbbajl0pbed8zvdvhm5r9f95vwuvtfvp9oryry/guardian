@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
@@ -12,11 +13,10 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public abstract class BlockEntity {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockEntityType<?> type;
     @Nullable
     protected Level level;
@@ -24,14 +24,14 @@ public abstract class BlockEntity {
     protected boolean remove;
     private BlockState blockState;
 
-    public BlockEntity(BlockEntityType<?> type, BlockPos worldPosition, BlockState blockState) {
+    public BlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         this.type = type;
-        this.worldPosition = worldPosition.immutable();
+        this.worldPosition = pos.immutable();
         this.blockState = blockState;
     }
 
-    public static BlockPos getPosFromTag(CompoundTag compoundTag) {
-        return new BlockPos(compoundTag.getInt("x"), compoundTag.getInt("y"), compoundTag.getInt("z"));
+    public static BlockPos getPosFromTag(CompoundTag tag) {
+        return new BlockPos(tag.getInt("x"), tag.getInt("y"), tag.getInt("z"));
     }
 
     @Nullable
@@ -74,28 +74,28 @@ public abstract class BlockEntity {
         return compoundTag;
     }
 
-    private void saveId(CompoundTag compoundTag) {
+    private void saveId(CompoundTag tag) {
         ResourceLocation resourceLocation = BlockEntityType.getKey(this.getType());
         if (resourceLocation == null) {
             throw new RuntimeException(this.getClass() + " is missing a mapping! This is a bug!");
         }
 
-        compoundTag.putString("id", resourceLocation.toString());
+        tag.putString("id", resourceLocation.toString());
     }
 
-    public static void addEntityType(CompoundTag compoundTag, BlockEntityType<?> blockEntityType) {
-        compoundTag.putString("id", BlockEntityType.getKey(blockEntityType).toString());
+    public static void addEntityType(CompoundTag tag, BlockEntityType<?> entityType) {
+        tag.putString("id", BlockEntityType.getKey(entityType).toString());
     }
 
-    public void saveToItem(ItemStack itemStack) {
-        BlockItem.setBlockEntityData(itemStack, this.getType(), this.saveWithoutMetadata());
+    public void saveToItem(ItemStack stack) {
+        BlockItem.setBlockEntityData(stack, this.getType(), this.saveWithoutMetadata());
     }
 
-    private void saveMetadata(CompoundTag compoundTag) {
-        this.saveId(compoundTag);
-        compoundTag.putInt("x", this.worldPosition.getX());
-        compoundTag.putInt("y", this.worldPosition.getY());
-        compoundTag.putInt("z", this.worldPosition.getZ());
+    private void saveMetadata(CompoundTag tag) {
+        this.saveId(tag);
+        tag.putInt("x", this.worldPosition.getX());
+        tag.putInt("y", this.worldPosition.getY());
+        tag.putInt("z", this.worldPosition.getZ());
     }
 
     @Nullable

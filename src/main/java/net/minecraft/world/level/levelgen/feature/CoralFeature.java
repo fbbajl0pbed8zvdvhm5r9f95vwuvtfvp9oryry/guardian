@@ -1,13 +1,17 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import java.util.Optional;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BaseCoralWallFanBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,8 +33,8 @@ public abstract class CoralFeature extends Feature<NoneFeatureConfiguration> {
         Random random = context.random();
         WorldGenLevel worldGenLevel = context.level();
         BlockPos blockPos = context.origin();
-        BlockState blockState = BlockTags.CORAL_BLOCKS.getRandomElement(random).defaultBlockState();
-        return this.placeFeature(worldGenLevel, random, blockPos, blockState);
+        Optional<Block> optional = Registry.BLOCK.getTag(BlockTags.CORAL_BLOCKS).flatMap(named -> named.getRandomElement(random)).map(Holder::value);
+        return optional.isEmpty() ? false : this.placeFeature(worldGenLevel, random, blockPos, optional.get().defaultBlockState());
     }
 
     protected abstract boolean placeFeature(LevelAccessor level, Random random, BlockPos pos, BlockState state);
@@ -41,7 +45,11 @@ public abstract class CoralFeature extends Feature<NoneFeatureConfiguration> {
         if ((blockState.is(Blocks.WATER) || blockState.is(BlockTags.CORALS)) && level.getBlockState(blockPos).is(Blocks.WATER)) {
             level.setBlock(pos, state, 3);
             if (random.nextFloat() < 0.25F) {
-                level.setBlock(blockPos, BlockTags.CORALS.getRandomElement(random).defaultBlockState(), 2);
+                Registry.BLOCK
+                    .getTag(BlockTags.CORALS)
+                    .flatMap(named -> named.getRandomElement(random))
+                    .map(Holder::value)
+                    .ifPresent(block -> level.setBlock(blockPos, block.defaultBlockState(), 2));
             } else if (random.nextFloat() < 0.05F) {
                 level.setBlock(blockPos, Blocks.SEA_PICKLE.defaultBlockState().setValue(SeaPickleBlock.PICKLES, random.nextInt(4) + 1), 2);
             }
@@ -50,12 +58,14 @@ public abstract class CoralFeature extends Feature<NoneFeatureConfiguration> {
                 if (random.nextFloat() < 0.2F) {
                     BlockPos blockPos2 = pos.relative(direction);
                     if (level.getBlockState(blockPos2).is(Blocks.WATER)) {
-                        BlockState blockState2 = BlockTags.WALL_CORALS.getRandomElement(random).defaultBlockState();
-                        if (blockState2.hasProperty(BaseCoralWallFanBlock.FACING)) {
-                            blockState2 = blockState2.setValue(BaseCoralWallFanBlock.FACING, direction);
-                        }
+                        Registry.BLOCK.getTag(BlockTags.WALL_CORALS).flatMap(named -> named.getRandomElement(random)).map(Holder::value).ifPresent(block -> {
+                            BlockState blockStatex = block.defaultBlockState();
+                            if (blockStatex.hasProperty(BaseCoralWallFanBlock.FACING)) {
+                                blockStatex = blockStatex.setValue(BaseCoralWallFanBlock.FACING, direction);
+                            }
 
-                        level.setBlock(blockPos2, blockState2, 2);
+                            level.setBlock(blockPos2, blockStatex, 2);
+                        });
                     }
                 }
             }

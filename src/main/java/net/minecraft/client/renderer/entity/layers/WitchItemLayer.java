@@ -13,8 +13,8 @@ import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class WitchItemLayer<T extends LivingEntity> extends CrossedArmsItemLayer<T, WitchModel<T>> {
-    public WitchItemLayer(RenderLayerParent<T, WitchModel<T>> renderLayerParent) {
-        super(renderLayerParent);
+    public WitchItemLayer(RenderLayerParent<T, WitchModel<T>> renderer) {
+        super(renderer);
     }
 
     @Override

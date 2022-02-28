@@ -138,21 +138,19 @@ public class TitleCommand {
     }
 
     private static int showTitle(
-        CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Component component, String string, Function<Component, Packet<?>> function
+        CommandSourceStack source, Collection<ServerPlayer> targets, Component title, String string, Function<Component, Packet<?>> function
     ) throws CommandSyntaxException {
-        for (ServerPlayer serverPlayer : collection) {
-            serverPlayer.connection.send(function.apply(ComponentUtils.updateForEntity(commandSourceStack, component, serverPlayer, 0)));
+        for (ServerPlayer serverPlayer : targets) {
+            serverPlayer.connection.send(function.apply(ComponentUtils.updateForEntity(source, title, serverPlayer, 0)));
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
-                new TranslatableComponent("commands.title.show." + string + ".single", collection.iterator().next().getDisplayName()), true
-            );
+        if (targets.size() == 1) {
+            source.sendSuccess(new TranslatableComponent("commands.title.show." + string + ".single", targets.iterator().next().getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.title.show." + string + ".multiple", collection.size()), true);
+            source.sendSuccess(new TranslatableComponent("commands.title.show." + string + ".multiple", targets.size()), true);
         }
 
-        return collection.size();
+        return targets.size();
     }
 
     private static int setTimes(CommandSourceStack source, Collection<ServerPlayer> target, int fade, int stay, int fadeOut) {

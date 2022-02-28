@@ -3786,7 +3786,7 @@ public class Blocks {
     );
 
     private static ToIntFunction<BlockState> litBlockEmission(int lightValue) {
-        return blockState -> blockState.getValue(BlockStateProperties.LIT) ? lightValue : 0;
+        return state -> state.getValue(BlockStateProperties.LIT) ? lightValue : 0;
     }
 
     private static Boolean never(BlockState state, BlockGetter blockGetter, BlockPos pos, EntityType<?> entity) {
@@ -3804,9 +3804,7 @@ public class Blocks {
     private static BedBlock bed(DyeColor color) {
         return new BedBlock(
             color,
-            BlockBehaviour.Properties.of(
-                    Material.WOOL, blockState -> blockState.getValue(BedBlock.PART) == BedPart.FOOT ? color.getMaterialColor() : MaterialColor.WOOL
-                )
+            BlockBehaviour.Properties.of(Material.WOOL, state -> state.getValue(BedBlock.PART) == BedPart.FOOT ? color.getMaterialColor() : MaterialColor.WOOL)
                 .sound(SoundType.WOOD)
                 .strength(0.2F)
                 .noOcclusion()
@@ -3815,14 +3813,14 @@ public class Blocks {
 
     private static RotatedPillarBlock log(MaterialColor topColor, MaterialColor barkColor) {
         return new RotatedPillarBlock(
-            BlockBehaviour.Properties.of(Material.WOOD, blockState -> blockState.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? topColor : barkColor)
+            BlockBehaviour.Properties.of(Material.WOOD, state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? topColor : barkColor)
                 .strength(2.0F)
                 .sound(SoundType.WOOD)
         );
     }
 
     private static Block netherStem(MaterialColor materialColor) {
-        return new RotatedPillarBlock(BlockBehaviour.Properties.of(Material.NETHER_WOOD, blockState -> materialColor).strength(2.0F).sound(SoundType.STEM));
+        return new RotatedPillarBlock(BlockBehaviour.Properties.of(Material.NETHER_WOOD, state -> materialColor).strength(2.0F).sound(SoundType.STEM));
     }
 
     private static boolean always(BlockState state, BlockGetter blockGetter, BlockPos pos) {
@@ -3847,12 +3845,12 @@ public class Blocks {
         );
     }
 
-    private static LeavesBlock leaves(SoundType soundType) {
+    private static LeavesBlock leaves(SoundType type) {
         return new LeavesBlock(
             BlockBehaviour.Properties.of(Material.LEAVES)
                 .strength(0.2F)
                 .randomTicks()
-                .sound(soundType)
+                .sound(type)
                 .noOcclusion()
                 .isValidSpawn(Blocks::ocelotOrParrot)
                 .isSuffocating(Blocks::never)
@@ -3861,8 +3859,8 @@ public class Blocks {
     }
 
     private static ShulkerBoxBlock shulkerBox(DyeColor color, BlockBehaviour.Properties properties) {
-        BlockBehaviour.StatePredicate statePredicate = (blockState, blockGetter, blockPos) -> !(
-                blockGetter.getBlockEntity(blockPos) instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity
+        BlockBehaviour.StatePredicate statePredicate = (state, level, pos) -> !(
+                level.getBlockEntity(pos) instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity
             )
             ? true
             : shulkerBoxBlockEntity.isClosed();
@@ -3870,7 +3868,7 @@ public class Blocks {
     }
 
     private static PistonBaseBlock pistonBase(boolean sticky) {
-        BlockBehaviour.StatePredicate statePredicate = (blockState, blockGetter, blockPos) -> !blockState.getValue(PistonBaseBlock.EXTENDED);
+        BlockBehaviour.StatePredicate statePredicate = (state, level, pos) -> !state.getValue(PistonBaseBlock.EXTENDED);
         return new PistonBaseBlock(
             sticky,
             BlockBehaviour.Properties.of(Material.PISTON)

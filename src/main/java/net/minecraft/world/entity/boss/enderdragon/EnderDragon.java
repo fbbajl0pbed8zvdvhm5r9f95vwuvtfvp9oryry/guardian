@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.boss.enderdragon;
 
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -47,11 +48,10 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class EnderDragon extends Mob implements Enemy {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final EntityDataAccessor<Integer> DATA_PHASE = SynchedEntityData.defineId(EnderDragon.class, EntityDataSerializers.INT);
     private static final TargetingConditions CRYSTAL_DESTROY_TARGETING = TargetingConditions.forCombat().range(64.0);
     private static final int GROWL_INTERVAL_MIN = 200;
@@ -81,7 +81,7 @@ public class EnderDragon extends Mob implements Enemy {
     private final EndDragonFight dragonFight;
     private final EnderDragonPhaseManager phaseManager;
     private int growlTime = 100;
-    private int sittingDamageReceived;
+    private float sittingDamageReceived;
     private final Node[] nodes = new Node[24];
     private final int[] nodeAdjacency = new int[24];
     private final BinaryHeap openSet = new BinaryHeap();
@@ -146,27 +146,27 @@ public class EnderDragon extends Mob implements Enemy {
     /**
      * Returns a double[3] array with movement offsets, used to calculate trailing tail/neck positions. [0] = yaw offset, [1] = y offset, [2] = unused, always 0. Parameters: buffer index offset, partial ticks.
      */
-    public double[] getLatencyPos(int i, float partialTicks) {
+    public double[] getLatencyPos(int bufferIndexOffset, float partialTicks) {
         if (this.isDeadOrDying()) {
             partialTicks = 0.0F;
         }
 
         partialTicks = 1.0F - partialTicks;
-        int j = this.posPointer - i & 63;
-        int k = this.posPointer - i - 1 & 63;
+        int i = this.posPointer - bufferIndexOffset & 63;
+        int j = this.posPointer - bufferIndexOffset - 1 & 63;
         double[] ds = new double[3];
-        double d = this.positions[j][0];
-        double e = Mth.wrapDegrees(this.positions[k][0] - d);
+        double d = this.positions[i][0];
+        double e = Mth.wrapDegrees(this.positions[j][0] - d);
         ds[0] = d + e * partialTicks;
-        d = this.positions[j][1];
-        e = this.positions[k][1] - d;
+        d = this.positions[i][1];
+        e = this.positions[j][1] - d;
         ds[1] = d + e * partialTicks;
-        ds[2] = Mth.lerp(partialTicks, this.positions[j][2], this.positions[k][2]);
+        ds[2] = Mth.lerp(partialTicks, this.positions[i][2], this.positions[j][2]);
         return ds;
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -270,9 +270,9 @@ public class EnderDragon extends Mob implements Enemy {
                             .normalize();
                         float s = Math.max(((float)vec34.dot(vec33) + 0.5F) / 1.5F, 0.0F);
                         if (Math.abs(m) > 1.0E-5F || Math.abs(o) > 1.0E-5F) {
-                            double t = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(m, o) * 180.0F / (float)Math.PI - this.getYRot()), -50.0, 50.0);
+                            float t = Mth.clamp(Mth.wrapDegrees(180.0F - (float)Mth.atan2(m, o) * (180.0F / (float)Math.PI) - this.getYRot()), -50.0F, 50.0F);
                             this.yRotA *= 0.8F;
-                            this.yRotA = (float)(this.yRotA + t * dragonPhaseInstance.getTurnSpeed());
+                            this.yRotA = this.yRotA + t * dragonPhaseInstance.getTurnSpeed();
                             this.setYRot(this.getYRot() + this.yRotA * 0.1F);
                         }
 
@@ -514,9 +514,9 @@ public class EnderDragon extends Mob implements Enemy {
             }
 
             if (this.phaseManager.getCurrentPhase().isSitting()) {
-                this.sittingDamageReceived = (int)(this.sittingDamageReceived + (f - this.getHealth()));
+                this.sittingDamageReceived = this.sittingDamageReceived + f - this.getHealth();
                 if (this.sittingDamageReceived > 0.25F * this.getMaxHealth()) {
-                    this.sittingDamageReceived = 0;
+                    this.sittingDamageReceived = 0.0F;
                     this.phaseManager.setPhase(EnderDragonPhase.TAKEOFF);
                 }
             }
@@ -530,7 +530,7 @@ public class EnderDragon extends Mob implements Enemy {
      */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (source instanceof EntityDamageSource && ((EntityDamageSource)source).isThorns()) {
+        if (source instanceof EntityDamageSource && ((EntityDamageSource)source).isThorns() && !this.level.isClientSide) {
             this.hurt(this.body, source, amount);
         }
 
@@ -540,8 +540,8 @@ public class EnderDragon extends Mob implements Enemy {
     /**
      * Provides a way to cause damage to an ender dragon.
      */
-    protected boolean reallyHurt(DamageSource source, float amount) {
-        return super.hurt(source, amount);
+    protected boolean reallyHurt(DamageSource damageSource, float amount) {
+        return super.hurt(damageSource, amount);
     }
 
     /**
@@ -695,7 +695,7 @@ public class EnderDragon extends Mob implements Enemy {
      * Starting with pathPoint[startIdx], it searches the neighboring points (and their neighboring points, and so on) until it reaches pathPoint[finishIdx], at which point it calls makePath to seal the deal.
      */
     @Nullable
-    public Path findPath(int startIdx, int finishIdx, @Nullable Node andThen) {
+    public Path findPath(int startIndex, int finishIndex, @Nullable Node andThen) {
         for (int i = 0; i < 24; i++) {
             Node node = this.nodes[i];
             node.closed = false;
@@ -706,8 +706,8 @@ public class EnderDragon extends Mob implements Enemy {
             node.heapIdx = -1;
         }
 
-        Node node2 = this.nodes[startIdx];
-        Node node3 = this.nodes[finishIdx];
+        Node node2 = this.nodes[startIndex];
+        Node node3 = this.nodes[finishIndex];
         node2.g = 0.0F;
         node2.h = node2.distanceTo(node3);
         node2.f = node2.h;
@@ -769,7 +769,7 @@ public class EnderDragon extends Mob implements Enemy {
             return null;
         }
 
-        LOGGER.debug("Failed to find path from {} to {}", startIdx, finishIdx);
+        LOGGER.debug("Failed to find path from {} to {}", startIndex, finishIndex);
         if (andThen != null) {
             andThen.cameFrom = node4;
             node4 = andThen;
@@ -858,17 +858,17 @@ public class EnderDragon extends Mob implements Enemy {
         return 5.0F;
     }
 
-    public float getHeadPartYOffset(int i, double[] spineEndOffsets, double[] headPartOffsets) {
+    public float getHeadPartYOffset(int partIndex, double[] spineEndOffsets, double[] headPartOffsets) {
         DragonPhaseInstance dragonPhaseInstance = this.phaseManager.getCurrentPhase();
         EnderDragonPhase<? extends DragonPhaseInstance> enderDragonPhase = dragonPhaseInstance.getPhase();
         double e;
         if (enderDragonPhase == EnderDragonPhase.LANDING || enderDragonPhase == EnderDragonPhase.TAKEOFF) {
             BlockPos blockPos = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.END_PODIUM_LOCATION);
-            double d = Math.max(Math.sqrt(blockPos.distSqr(this.position(), true)) / 4.0, 1.0);
-            e = i / d;
+            double d = Math.max(Math.sqrt(blockPos.distToCenterSqr(this.position())) / 4.0, 1.0);
+            e = partIndex / d;
         } else if (dragonPhaseInstance.isSitting()) {
-            e = i;
-        } else if (i == 6) {
+            e = partIndex;
+        } else if (partIndex == 6) {
             e = 0.0;
         } else {
             e = headPartOffsets[1] - spineEndOffsets[1];
@@ -883,7 +883,7 @@ public class EnderDragon extends Mob implements Enemy {
         Vec3 vec3;
         if (enderDragonPhase == EnderDragonPhase.LANDING || enderDragonPhase == EnderDragonPhase.TAKEOFF) {
             BlockPos blockPos = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.END_PODIUM_LOCATION);
-            float f = Math.max((float)Math.sqrt(blockPos.distSqr(this.position(), true)) / 4.0F, 1.0F);
+            float f = Math.max((float)Math.sqrt(blockPos.distToCenterSqr(this.position())) / 4.0F, 1.0F);
             float g = 6.0F / f;
             float h = this.getXRot();
             float i = 1.5F;
@@ -903,10 +903,10 @@ public class EnderDragon extends Mob implements Enemy {
         return vec3;
     }
 
-    public void onCrystalDestroyed(EndCrystal crystal, BlockPos pos, DamageSource dmgSrc) {
+    public void onCrystalDestroyed(EndCrystal crystal, BlockPos pos, DamageSource damageSource) {
         Player player;
-        if (dmgSrc.getEntity() instanceof Player) {
-            player = (Player)dmgSrc.getEntity();
+        if (damageSource.getEntity() instanceof Player) {
+            player = (Player)damageSource.getEntity();
         } else {
             player = this.level.getNearestPlayer(CRYSTAL_DESTROY_TARGETING, pos.getX(), pos.getY(), pos.getZ());
         }
@@ -915,7 +915,7 @@ public class EnderDragon extends Mob implements Enemy {
             this.hurt(this.head, DamageSource.explosion(player), 10.0F);
         }
 
-        this.phaseManager.getCurrentPhase().onCrystalDestroyed(crystal, pos, dmgSrc, player);
+        this.phaseManager.getCurrentPhase().onCrystalDestroyed(crystal, pos, damageSource, player);
     }
 
     @Override
@@ -955,12 +955,12 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddMobPacket clientboundAddMobPacket) {
-        super.recreateFromPacket(clientboundAddMobPacket);
+    public void recreateFromPacket(ClientboundAddMobPacket packet) {
+        super.recreateFromPacket(packet);
         EnderDragonPart[] enderDragonParts = this.getSubEntities();
 
         for (int i = 0; i < enderDragonParts.length; i++) {
-            enderDragonParts[i].setId(i + clientboundAddMobPacket.getId());
+            enderDragonParts[i].setId(i + packet.getId());
         }
     }
 

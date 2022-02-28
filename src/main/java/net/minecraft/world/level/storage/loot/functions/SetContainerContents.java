@@ -83,16 +83,16 @@ public class SetContainerContents extends LootItemConditionalFunction {
         }
     }
 
-    public static SetContainerContents.Builder setContents(BlockEntityType<?> blockEntityType) {
-        return new SetContainerContents.Builder(blockEntityType);
+    public static SetContainerContents.Builder setContents(BlockEntityType<?> type) {
+        return new SetContainerContents.Builder(type);
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetContainerContents.Builder> {
         private final List<LootPoolEntryContainer> entries = Lists.newArrayList();
         private final BlockEntityType<?> type;
 
-        public Builder(BlockEntityType<?> blockEntityType) {
-            this.type = blockEntityType;
+        public Builder(BlockEntityType<?> type) {
+            this.type = type;
         }
 
         protected SetContainerContents.Builder getThis() {

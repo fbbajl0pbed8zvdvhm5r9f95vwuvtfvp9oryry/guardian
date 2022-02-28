@@ -27,11 +27,6 @@ public class WoodlandMansionFeature extends StructureFeature<NoneFeatureConfigur
         super(codec, WoodlandMansionFeature::pieceGeneratorSupplier, WoodlandMansionFeature::afterPlace);
     }
 
-    @Override
-    protected boolean linearSeparation() {
-        return false;
-    }
-
     private static Optional<PieceGenerator<NoneFeatureConfiguration>> pieceGeneratorSupplier(PieceGeneratorSupplier.Context<NoneFeatureConfiguration> context) {
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
         worldgenRandom.setLargeFeatureSeed(context.seed(), context.chunkPos().x, context.chunkPos().z);
@@ -68,30 +63,30 @@ public class WoodlandMansionFeature extends StructureFeature<NoneFeatureConfigur
     }
 
     private static void afterPlace(
-        WorldGenLevel worldGenLevel,
-        StructureFeatureManager structureFeatureManager,
-        ChunkGenerator chunkGenerator,
+        WorldGenLevel level,
+        StructureFeatureManager featureManager,
+        ChunkGenerator generator,
         Random random,
         BoundingBox boundingBox,
         ChunkPos chunkPos,
-        PiecesContainer piecesContainer
+        PiecesContainer container
     ) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int i = worldGenLevel.getMinBuildHeight();
-        BoundingBox boundingBox2 = piecesContainer.calculateBoundingBox();
+        int i = level.getMinBuildHeight();
+        BoundingBox boundingBox2 = container.calculateBoundingBox();
         int j = boundingBox2.minY();
 
         for (int k = boundingBox.minX(); k <= boundingBox.maxX(); k++) {
             for (int l = boundingBox.minZ(); l <= boundingBox.maxZ(); l++) {
                 mutableBlockPos.set(k, j, l);
-                if (!worldGenLevel.isEmptyBlock(mutableBlockPos) && boundingBox2.isInside(mutableBlockPos) && piecesContainer.isInsidePiece(mutableBlockPos)) {
+                if (!level.isEmptyBlock(mutableBlockPos) && boundingBox2.isInside(mutableBlockPos) && container.isInsidePiece(mutableBlockPos)) {
                     for (int m = j - 1; m > i; m--) {
                         mutableBlockPos.setY(m);
-                        if (!worldGenLevel.isEmptyBlock(mutableBlockPos) && !worldGenLevel.getBlockState(mutableBlockPos).getMaterial().isLiquid()) {
+                        if (!level.isEmptyBlock(mutableBlockPos) && !level.getBlockState(mutableBlockPos).getMaterial().isLiquid()) {
                             break;
                         }
 
-                        worldGenLevel.setBlock(mutableBlockPos, Blocks.COBBLESTONE.defaultBlockState(), 2);
+                        level.setBlock(mutableBlockPos, Blocks.COBBLESTONE.defaultBlockState(), 2);
                     }
                 }
             }

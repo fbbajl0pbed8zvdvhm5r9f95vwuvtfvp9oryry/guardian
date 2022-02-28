@@ -4,6 +4,7 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -31,6 +32,7 @@ import net.minecraft.world.entity.ai.control.JumpControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
+import net.minecraft.world.entity.ai.goal.ClimbOnTopOfPowderSnowGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -92,6 +94,7 @@ public class Rabbit extends Animal {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new ClimbOnTopOfPowderSnowGoal(this, this.level));
         this.goalSelector.addGoal(1, new Rabbit.RabbitPanicGoal(this, 2.2));
         this.goalSelector.addGoal(2, new BreedGoal(this, 0.8));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, Ingredient.of(Items.CARROT, Items.GOLDEN_CARROT, Blocks.DANDELION), false));
@@ -139,13 +142,13 @@ public class Rabbit extends Animal {
         }
     }
 
-    public float getJumpCompletion(float f) {
-        return this.jumpDuration == 0 ? 0.0F : (this.jumpTicks + f) / this.jumpDuration;
+    public float getJumpCompletion(float partialTick) {
+        return this.jumpDuration == 0 ? 0.0F : (this.jumpTicks + partialTick) / this.jumpDuration;
     }
 
-    public void setSpeedModifier(double newSpeed) {
-        this.getNavigation().setSpeedModifier(newSpeed);
-        this.moveControl.setWantedPosition(this.moveControl.getWantedX(), this.moveControl.getWantedY(), this.moveControl.getWantedZ(), newSpeed);
+    public void setSpeedModifier(double speedModifier) {
+        this.getNavigation().setSpeedModifier(speedModifier);
+        this.moveControl.setWantedPosition(this.moveControl.getWantedX(), this.moveControl.getWantedY(), this.moveControl.getWantedZ(), speedModifier);
     }
 
     @Override
@@ -317,16 +320,16 @@ public class Rabbit extends Animal {
         return this.getRabbitType() == 99 ? SoundSource.HOSTILE : SoundSource.NEUTRAL;
     }
 
-    private static boolean isTemptingItem(ItemStack itemStack) {
-        return itemStack.is(Items.CARROT) || itemStack.is(Items.GOLDEN_CARROT) || itemStack.is(Blocks.DANDELION.asItem());
+    private static boolean isTemptingItem(ItemStack stack) {
+        return stack.is(Items.CARROT) || stack.is(Items.GOLDEN_CARROT) || stack.is(Blocks.DANDELION.asItem());
     }
 
-    public Rabbit getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Rabbit rabbit = EntityType.RABBIT.create(serverLevel);
-        int i = this.getRandomRabbitType(serverLevel);
+    public Rabbit getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Rabbit rabbit = EntityType.RABBIT.create(level);
+        int i = this.getRandomRabbitType(level);
         if (this.random.nextInt(20) != 0) {
-            if (ageableMob instanceof Rabbit && this.random.nextBoolean()) {
-                i = ((Rabbit)ageableMob).getRabbitType();
+            if (otherParent instanceof Rabbit && this.random.nextBoolean()) {
+                i = ((Rabbit)otherParent).getRabbitType();
             } else {
                 i = this.getRabbitType();
             }
@@ -379,22 +382,20 @@ public class Rabbit extends Animal {
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    private int getRandomRabbitType(LevelAccessor levelAccessor) {
-        Biome biome = levelAccessor.getBiome(this.blockPosition());
+    private int getRandomRabbitType(LevelAccessor level) {
+        Holder<Biome> holder = level.getBiome(this.blockPosition());
         int i = this.random.nextInt(100);
-        if (biome.getPrecipitation() == Biome.Precipitation.SNOW) {
+        if (holder.value().getPrecipitation() == Biome.Precipitation.SNOW) {
             return i < 80 ? 1 : 3;
-        } else if (biome.getBiomeCategory() == Biome.BiomeCategory.DESERT) {
+        } else if (Biome.getBiomeCategory(holder) == Biome.BiomeCategory.DESERT) {
             return 4;
         } else {
             return i < 50 ? 0 : (i < 90 ? 5 : 2);
         }
     }
 
-    public static boolean checkRabbitSpawnRules(
-        EntityType<Rabbit> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.RABBITS_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+    public static boolean checkRabbitSpawnRules(EntityType<Rabbit> rabbit, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        return level.getBlockState(pos.below()).is(BlockTags.RABBITS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
     /**
@@ -437,8 +438,8 @@ public class Rabbit extends Animal {
     static class RabbitAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Rabbit rabbit;
 
-        public RabbitAvoidEntityGoal(Rabbit rabbit, Class<T> class_, float f, double d, double e) {
-            super(rabbit, class_, f, d, e);
+        public RabbitAvoidEntityGoal(Rabbit rabbit, Class<T> entityClassToAvoid, float maxDist, double walkSpeedModifier, double sprintSpeedModifier) {
+            super(rabbit, entityClassToAvoid, maxDist, walkSpeedModifier, sprintSpeedModifier);
             this.rabbit = rabbit;
         }
 
@@ -454,9 +455,9 @@ public class Rabbit extends Animal {
     public static class RabbitGroupData extends AgeableMob.AgeableMobGroupData {
         public final int rabbitType;
 
-        public RabbitGroupData(int i) {
+        public RabbitGroupData(int rabbitType) {
             super(1.0F);
-            this.rabbitType = i;
+            this.rabbitType = rabbitType;
         }
     }
 
@@ -532,8 +533,8 @@ public class Rabbit extends Animal {
     static class RabbitPanicGoal extends PanicGoal {
         private final Rabbit rabbit;
 
-        public RabbitPanicGoal(Rabbit rabbit, double d) {
-            super(rabbit, d);
+        public RabbitPanicGoal(Rabbit rabbit, double speedModifier) {
+            super(rabbit, speedModifier);
             this.rabbit = rabbit;
         }
 

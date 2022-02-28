@@ -10,10 +10,10 @@ public class AddNewChoices extends DataFix {
     private final String name;
     private final TypeReference type;
 
-    public AddNewChoices(Schema schema, String string, TypeReference typeReference) {
-        super(schema, true);
-        this.name = string;
-        this.type = typeReference;
+    public AddNewChoices(Schema outputSchema, String name, TypeReference type) {
+        super(outputSchema, true);
+        this.name = name;
+        this.type = type;
     }
 
     @Override

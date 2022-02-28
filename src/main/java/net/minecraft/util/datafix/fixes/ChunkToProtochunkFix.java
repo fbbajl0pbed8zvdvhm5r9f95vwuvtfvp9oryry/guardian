@@ -15,8 +15,8 @@ import java.util.stream.IntStream;
 public class ChunkToProtochunkFix extends DataFix {
     private static final int NUM_SECTIONS = 16;
 
-    public ChunkToProtochunkFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkToProtochunkFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

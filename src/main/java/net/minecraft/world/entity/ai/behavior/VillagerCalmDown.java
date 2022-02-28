@@ -22,7 +22,7 @@ public class VillagerCalmDown extends Behavior<Villager> {
     }
 
     private static boolean isCloseToEntityThatHurtMe(Villager villager) {
-        return villager.getBrain().getMemory(MemoryModuleType.HURT_BY_ENTITY).filter(livingEntity -> livingEntity.distanceToSqr(villager) <= 36.0).isPresent();
+        return villager.getBrain().getMemory(MemoryModuleType.HURT_BY_ENTITY).filter(entity -> entity.distanceToSqr(villager) <= 36.0).isPresent();
     }
 }
 

@@ -16,7 +16,7 @@ import net.minecraft.world.level.pathfinder.Path;
 public class YieldJobSite extends Behavior<Villager> {
     private final float speedModifier;
 
-    public YieldJobSite(float f) {
+    public YieldJobSite(float speedModifier) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.POTENTIAL_JOB_SITE,
@@ -27,7 +27,7 @@ public class YieldJobSite extends Behavior<Villager> {
                 MemoryStatus.VALUE_PRESENT
             )
         );
-        this.speedModifier = f;
+        this.speedModifier = speedModifier;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {
@@ -41,12 +41,12 @@ public class YieldJobSite extends Behavior<Villager> {
             BehaviorUtils.getNearbyVillagersWithCondition(entity, villager -> this.nearbyWantsJobsite(optional.get(), villager, blockPos))
                 .findFirst()
                 .ifPresent(
-                    villager2 -> this.yieldJobSite(level, entity, villager2, blockPos, villager2.getBrain().getMemory(MemoryModuleType.JOB_SITE).isPresent())
+                    villager -> this.yieldJobSite(level, entity, villager, blockPos, villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).isPresent())
                 );
         }
     }
 
-    private boolean nearbyWantsJobsite(PoiType poiType, Villager villager, BlockPos blockPos) {
+    private boolean nearbyWantsJobsite(PoiType poiType, Villager villager, BlockPos potentialJobSitePos) {
         boolean bl = villager.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).isPresent();
         if (bl) {
             return false;
@@ -56,22 +56,22 @@ public class YieldJobSite extends Behavior<Villager> {
             if (villager.getVillagerData().getProfession() == VillagerProfession.NONE || !villagerProfession.getJobPoiType().getPredicate().test(poiType)) {
                 return false;
             } else {
-                return !optional.isPresent() ? this.canReachPos(villager, blockPos, poiType) : optional.get().pos().equals(blockPos);
+                return !optional.isPresent() ? this.canReachPos(villager, potentialJobSitePos, poiType) : optional.get().pos().equals(potentialJobSitePos);
             }
         }
     }
 
-    private void yieldJobSite(ServerLevel serverLevel, Villager villager, Villager villager2, BlockPos blockPos, boolean bl) {
-        this.eraseMemories(villager);
-        if (!bl) {
-            BehaviorUtils.setWalkAndLookTargetMemories(villager2, blockPos, this.speedModifier, 1);
-            villager2.getBrain().setMemory(MemoryModuleType.POTENTIAL_JOB_SITE, GlobalPos.of(serverLevel.dimension(), blockPos));
-            DebugPackets.sendPoiTicketCountPacket(serverLevel, blockPos);
+    private void yieldJobSite(ServerLevel level, Villager jobSiteLoser, Villager jobSiteWinner, BlockPos potentialJobSitePos, boolean hasJobSite) {
+        this.eraseMemories(jobSiteLoser);
+        if (!hasJobSite) {
+            BehaviorUtils.setWalkAndLookTargetMemories(jobSiteWinner, potentialJobSitePos, this.speedModifier, 1);
+            jobSiteWinner.getBrain().setMemory(MemoryModuleType.POTENTIAL_JOB_SITE, GlobalPos.of(level.dimension(), potentialJobSitePos));
+            DebugPackets.sendPoiTicketCountPacket(level, potentialJobSitePos);
         }
     }
 
-    private boolean canReachPos(Villager villager, BlockPos blockPos, PoiType poiType) {
-        Path path = villager.getNavigation().createPath(blockPos, poiType.getValidRange());
+    private boolean canReachPos(Villager villager, BlockPos pos, PoiType poiType) {
+        Path path = villager.getNavigation().createPath(pos, poiType.getValidRange());
         return path != null && path.canReach();
     }
 

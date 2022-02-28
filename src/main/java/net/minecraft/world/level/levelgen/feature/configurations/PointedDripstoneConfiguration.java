@@ -30,11 +30,13 @@ public class PointedDripstoneConfiguration implements FeatureConfiguration {
     public final float chanceOfSpreadRadius2;
     public final float chanceOfSpreadRadius3;
 
-    public PointedDripstoneConfiguration(float f, float g, float h, float i) {
-        this.chanceOfTallerDripstone = f;
-        this.chanceOfDirectionalSpread = g;
-        this.chanceOfSpreadRadius2 = h;
-        this.chanceOfSpreadRadius3 = i;
+    public PointedDripstoneConfiguration(
+        float chanceOfTallerDripstone, float chanceOfDirectionalSpread, float chanceOfSpreadRadius2, float chanceOfSpreadRadius3
+    ) {
+        this.chanceOfTallerDripstone = chanceOfTallerDripstone;
+        this.chanceOfDirectionalSpread = chanceOfDirectionalSpread;
+        this.chanceOfSpreadRadius2 = chanceOfSpreadRadius2;
+        this.chanceOfSpreadRadius3 = chanceOfSpreadRadius3;
     }
 }
 

@@ -26,7 +26,7 @@ public class BulkSectionAccess implements AutoCloseable {
         if (i >= 0 && i < this.level.getSectionsCount()) {
             long l = SectionPos.asLong(pos);
             if (this.lastSection == null || this.lastSectionKey != l) {
-                this.lastSection = this.acquiredSections.computeIfAbsent(l, lx -> {
+                this.lastSection = this.acquiredSections.computeIfAbsent(l, section -> {
                     ChunkAccess chunkAccess = this.level.getChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
                     LevelChunkSection levelChunkSection = chunkAccess.getSection(i);
                     levelChunkSection.acquire();

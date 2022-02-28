@@ -12,9 +12,9 @@ import net.minecraft.world.entity.animal.axolotl.Axolotl;
 
 @Environment(EnvType.CLIENT)
 public class AxolotlRenderer extends MobRenderer<Axolotl, AxolotlModel<Axolotl>> {
-    private static final Map<Axolotl.Variant, ResourceLocation> TEXTURE_BY_TYPE = Util.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<Axolotl.Variant, ResourceLocation> TEXTURE_BY_TYPE = Util.make(Maps.newHashMap(), map -> {
         for (Axolotl.Variant variant : Axolotl.Variant.BY_ID) {
-            hashMap.put(variant, new ResourceLocation(String.format("textures/entity/axolotl/axolotl_%s.png", variant.getName())));
+            map.put(variant, new ResourceLocation(String.format("textures/entity/axolotl/axolotl_%s.png", variant.getName())));
         }
     });
 
@@ -22,8 +22,11 @@ public class AxolotlRenderer extends MobRenderer<Axolotl, AxolotlModel<Axolotl>>
         super(context, new AxolotlModel<>(context.bakeLayer(ModelLayers.AXOLOTL)), 0.5F);
     }
 
-    public ResourceLocation getTextureLocation(Axolotl axolotl) {
-        return TEXTURE_BY_TYPE.get(axolotl.getVariant());
+    /**
+     * Returns the location of an entity's texture.
+     */
+    public ResourceLocation getTextureLocation(Axolotl entity) {
+        return TEXTURE_BY_TYPE.get(entity.getVariant());
     }
 }
 

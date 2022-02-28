@@ -31,8 +31,8 @@ public class DustParticleOptions extends DustParticleOptionsBase {
         }
     };
 
-    public DustParticleOptions(Vector3f vector3f, float f) {
-        super(vector3f, f);
+    public DustParticleOptions(Vector3f color, float scale) {
+        super(color, scale);
     }
 
     @Override

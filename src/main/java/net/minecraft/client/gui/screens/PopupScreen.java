@@ -25,10 +25,10 @@ public class PopupScreen extends Screen {
     private int contentTop;
     private int buttonWidth;
 
-    protected PopupScreen(Component title, List<Component> list, ImmutableList<PopupScreen.ButtonOption> buttonOptions) {
+    protected PopupScreen(Component title, List<Component> message, ImmutableList<PopupScreen.ButtonOption> buttonOptions) {
         super(title);
-        this.message = FormattedText.composite(list);
-        this.narrationMessage = CommonComponents.joinForNarration(title, ComponentUtils.formatList(list, TextComponent.EMPTY));
+        this.message = FormattedText.composite(message);
+        this.narrationMessage = CommonComponents.joinForNarration(title, ComponentUtils.formatList(message, TextComponent.EMPTY));
         this.buttonOptions = buttonOptions;
     }
 

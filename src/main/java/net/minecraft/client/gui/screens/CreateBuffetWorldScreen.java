@@ -1,7 +1,9 @@
 package net.minecraft.client.gui.screens;
 
+import com.ibm.icu.text.Collator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Comparator;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -10,6 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.locale.Language;
@@ -24,13 +27,13 @@ import net.minecraft.world.level.biome.Biome;
 public class CreateBuffetWorldScreen extends Screen {
     private static final Component BIOME_SELECT_INFO = new TranslatableComponent("createWorld.customize.buffet.biome");
     private final Screen parent;
-    private final Consumer<Biome> applySettings;
+    private final Consumer<Holder<Biome>> applySettings;
     final Registry<Biome> biomes;
     private CreateBuffetWorldScreen.BiomeList list;
-    Biome biome;
+    Holder<Biome> biome;
     private Button doneButton;
 
-    public CreateBuffetWorldScreen(Screen parent, RegistryAccess registryAccess, Consumer<Biome> applySettings, Biome biome) {
+    public CreateBuffetWorldScreen(Screen parent, RegistryAccess registryAccess, Consumer<Holder<Biome>> applySettings, Holder<Biome> biome) {
         super(new TranslatableComponent("createWorld.customize.buffet.title"));
         this.parent = parent;
         this.applySettings = applySettings;
@@ -82,11 +85,12 @@ public class CreateBuffetWorldScreen extends Screen {
                 CreateBuffetWorldScreen.this.height - 37,
                 16
             );
+            Collator collator = Collator.getInstance(Locale.getDefault());
             CreateBuffetWorldScreen.this.biomes
-                .entrySet()
-                .stream()
-                .sorted(Comparator.comparing(entry -> entry.getKey().location().toString()))
-                .forEach(entry -> this.addEntry(new CreateBuffetWorldScreen.BiomeList.Entry(entry.getValue())));
+                .holders()
+                .map(reference -> new CreateBuffetWorldScreen.BiomeList.Entry((Holder.Reference<Biome>)reference))
+                .sorted(Comparator.comparing(entry -> entry.name.getString(), collator))
+                .forEach(entry -> this.addEntry(entry));
         }
 
         @Override
@@ -105,12 +109,12 @@ public class CreateBuffetWorldScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         class Entry extends ObjectSelectionList.Entry<CreateBuffetWorldScreen.BiomeList.Entry> {
-            final Biome biome;
-            private final Component name;
+            final Holder.Reference<Biome> biome;
+            final Component name;
 
-            public Entry(Biome biome) {
+            public Entry(Holder.Reference<Biome> biome) {
                 this.biome = biome;
-                ResourceLocation resourceLocation = CreateBuffetWorldScreen.this.biomes.getKey(biome);
+                ResourceLocation resourceLocation = biome.key().location();
                 String string = "biome." + resourceLocation.getNamespace() + "." + resourceLocation.getPath();
                 if (Language.getInstance().has(string)) {
                     this.name = new TranslatableComponent(string);

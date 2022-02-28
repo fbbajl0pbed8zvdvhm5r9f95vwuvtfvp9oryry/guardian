@@ -72,7 +72,7 @@ public class EnumProperty<T extends Enum<T> & StringRepresentable> extends Prope
      * Create a new EnumProperty with all Enum constants of the given class.
      */
     public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String name, Class<T> clazz) {
-        return create(name, clazz, enum_ -> true);
+        return create(name, clazz, type -> true);
     }
 
     /**

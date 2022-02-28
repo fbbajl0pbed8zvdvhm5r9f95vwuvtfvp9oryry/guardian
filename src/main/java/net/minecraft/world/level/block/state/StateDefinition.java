@@ -30,10 +30,12 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
     private final ImmutableSortedMap<String, Property<?>> propertiesByName;
     private final ImmutableList<S> states;
 
-    protected StateDefinition(Function<O, S> function, O owner, StateDefinition.Factory<O, S> factory, Map<String, Property<?>> propertiesByName) {
+    protected StateDefinition(
+        Function<O, S> stateValueFunction, O owner, StateDefinition.Factory<O, S> valueFunction, Map<String, Property<?>> propertiesByName
+    ) {
         this.owner = owner;
         this.propertiesByName = ImmutableSortedMap.copyOf(propertiesByName);
-        Supplier<S> supplier = () -> function.apply(owner);
+        Supplier<S> supplier = () -> stateValueFunction.apply(owner);
         MapCodec<S> mapCodec = MapCodec.of(Encoder.empty(), Decoder.unit(supplier));
 
         for (Entry<String, Property<?>> entry : this.propertiesByName.entrySet()) {
@@ -46,16 +48,16 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
         Stream<List<Pair<Property<?>, Comparable<?>>>> stream = Stream.of(Collections.emptyList());
 
         for (Property<?> property : this.propertiesByName.values()) {
-            stream = stream.flatMap(listx -> property.getPossibleValues().stream().map(comparable -> {
+            stream = stream.flatMap(listx -> property.getPossibleValues().stream().map(value -> {
                 List<Pair<Property<?>, Comparable<?>>> list2 = Lists.newArrayList(listx);
-                list2.add(Pair.of(property, comparable));
+                list2.add(Pair.of(property, value));
                 return list2;
             }));
         }
 
-        stream.forEach(list2 -> {
-            ImmutableMap<Property<?>, Comparable<?>> immutableMap = list2.stream().collect(ImmutableMap.toImmutableMap(Pair::getFirst, Pair::getSecond));
-            S stateHolderx = factory.create(owner, immutableMap, mapCodec2);
+        stream.forEach(listx -> {
+            ImmutableMap<Property<?>, Comparable<?>> immutableMap = listx.stream().collect(ImmutableMap.toImmutableMap(Pair::getFirst, Pair::getSecond));
+            S stateHolderx = valueFunction.create(owner, immutableMap, mapCodec2);
             map.put(immutableMap, stateHolderx);
             list.add(stateHolderx);
         });
@@ -68,10 +70,10 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
     }
 
     private static <S extends StateHolder<?, S>, T extends Comparable<T>> MapCodec<S> appendPropertyCodec(
-        MapCodec<S> mapCodec, Supplier<S> supplier, String string, Property<T> property
+        MapCodec<S> propertyCodec, Supplier<S> holderSupplier, String value, Property<T> property
     ) {
-        return Codec.mapPair(mapCodec, property.valueCodec().fieldOf(string).orElseGet(stringx -> {}, () -> property.value(supplier.get())))
-            .xmap(pair -> pair.getFirst().setValue(property, pair.getSecond().value()), stateHolder -> Pair.of((S)stateHolder, property.value(stateHolder)));
+        return Codec.mapPair(propertyCodec, property.valueCodec().fieldOf(value).orElseGet(elseValue -> {}, () -> property.value(holderSupplier.get())))
+            .xmap(holder -> holder.getFirst().setValue(property, holder.getSecond().value()), holder -> Pair.of((S)holder, property.value(holder)));
     }
 
     public ImmutableList<S> getPossibleStates() {
@@ -143,13 +145,13 @@ public class StateDefinition<O, S extends StateHolder<O, S>> {
             }
         }
 
-        public StateDefinition<O, S> create(Function<O, S> function, StateDefinition.Factory<O, S> factory) {
-            return new StateDefinition<>(function, this.owner, factory, this.properties);
+        public StateDefinition<O, S> create(Function<O, S> stateValueFunction, StateDefinition.Factory<O, S> stateFunction) {
+            return new StateDefinition<>(stateValueFunction, this.owner, stateFunction, this.properties);
         }
     }
 
     public interface Factory<O, S> {
-        S create(O object, ImmutableMap<Property<?>, Comparable<?>> immutableMap, MapCodec<S> mapCodec);
+        S create(O property, ImmutableMap<Property<?>, Comparable<?>> propToValueMap, MapCodec<S> propCodec);
     }
 }
 

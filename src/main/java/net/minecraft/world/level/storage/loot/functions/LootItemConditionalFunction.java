@@ -28,8 +28,8 @@ public abstract class LootItemConditionalFunction implements LootItemFunction {
         this.compositePredicates = LootItemConditions.andConditions(conditions);
     }
 
-    public final ItemStack apply(ItemStack itemStack, LootContext lootContext) {
-        return this.compositePredicates.test(lootContext) ? this.run(itemStack, lootContext) : itemStack;
+    public final ItemStack apply(ItemStack stack, LootContext context) {
+        return this.compositePredicates.test(context) ? this.run(stack, context) : stack;
     }
 
     /**

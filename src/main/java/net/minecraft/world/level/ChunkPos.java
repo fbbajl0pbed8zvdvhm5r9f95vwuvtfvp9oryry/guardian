@@ -35,9 +35,9 @@ public class ChunkPos {
         this.z = SectionPos.blockToSectionCoord(pos.getZ());
     }
 
-    public ChunkPos(long l) {
-        this.x = (int)l;
-        this.z = (int)(l >> 32);
+    public ChunkPos(long packedPos) {
+        this.x = (int)packedPos;
+        this.z = (int)(packedPos >> 32);
     }
 
     public long toLong() {

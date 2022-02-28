@@ -13,13 +13,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 public class PlayerRespawnLogic {
     @Nullable
-    protected static BlockPos getOverworldRespawnPos(ServerLevel serverLevel, int i, int j) {
-        boolean bl = serverLevel.dimensionType().hasCeiling();
-        LevelChunk levelChunk = serverLevel.getChunk(SectionPos.blockToSectionCoord(i), SectionPos.blockToSectionCoord(j));
-        int k = bl
-            ? serverLevel.getChunkSource().getGenerator().getSpawnHeight(serverLevel)
-            : levelChunk.getHeight(Heightmap.Types.MOTION_BLOCKING, i & 15, j & 15);
-        if (k < serverLevel.getMinBuildHeight()) {
+    protected static BlockPos getOverworldRespawnPos(ServerLevel level, int i, int j) {
+        boolean bl = level.dimensionType().hasCeiling();
+        LevelChunk levelChunk = level.getChunk(SectionPos.blockToSectionCoord(i), SectionPos.blockToSectionCoord(j));
+        int k = bl ? level.getChunkSource().getGenerator().getSpawnHeight(level) : levelChunk.getHeight(Heightmap.Types.MOTION_BLOCKING, i & 15, j & 15);
+        if (k < level.getMinBuildHeight()) {
             return null;
         }
 
@@ -30,14 +28,14 @@ public class PlayerRespawnLogic {
 
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (int m = k + 1; m >= serverLevel.getMinBuildHeight(); m--) {
+        for (int m = k + 1; m >= level.getMinBuildHeight(); m--) {
             mutableBlockPos.set(i, m, j);
-            BlockState blockState = serverLevel.getBlockState(mutableBlockPos);
+            BlockState blockState = level.getBlockState(mutableBlockPos);
             if (!blockState.getFluidState().isEmpty()) {
                 break;
             }
 
-            if (Block.isFaceFull(blockState.getCollisionShape(serverLevel, mutableBlockPos), Direction.UP)) {
+            if (Block.isFaceFull(blockState.getCollisionShape(level, mutableBlockPos), Direction.UP)) {
                 return mutableBlockPos.above().immutable();
             }
         }
@@ -46,14 +44,14 @@ public class PlayerRespawnLogic {
     }
 
     @Nullable
-    public static BlockPos getSpawnPosInChunk(ServerLevel serverLevel, ChunkPos chunkPos) {
+    public static BlockPos getSpawnPosInChunk(ServerLevel level, ChunkPos chunkPos) {
         if (SharedConstants.debugVoidTerrain(chunkPos)) {
             return null;
         }
 
         for (int i = chunkPos.getMinBlockX(); i <= chunkPos.getMaxBlockX(); i++) {
             for (int j = chunkPos.getMinBlockZ(); j <= chunkPos.getMaxBlockZ(); j++) {
-                BlockPos blockPos = getOverworldRespawnPos(serverLevel, i, j);
+                BlockPos blockPos = getOverworldRespawnPos(level, i, j);
                 if (blockPos != null) {
                     return blockPos;
                 }

@@ -112,8 +112,8 @@ public class ClientboundPlayerPositionPacket implements Packet<ClientGamePacketL
 
         private final int bit;
 
-        RelativeArgument(int i) {
-            this.bit = i;
+        RelativeArgument(int bit) {
+            this.bit = bit;
         }
 
         private int getMask() {

@@ -1,5 +1,6 @@
 package net.minecraft.util.monitoring.jmx;
 
+import com.mojang.logging.LogUtils;
 import java.lang.management.ManagementFactory;
 import java.util.Arrays;
 import java.util.List;
@@ -22,11 +23,10 @@ import javax.management.MalformedObjectNameException;
 import javax.management.NotCompliantMBeanException;
 import javax.management.ObjectName;
 import net.minecraft.server.MinecraftServer;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public final class MinecraftServerStatistics implements DynamicMBean {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final MinecraftServer server;
     private final MBeanInfo mBeanInfo;
     private final Map<String, MinecraftServerStatistics.AttributeDescription> attributeDescriptionByName = Stream.of(
@@ -35,8 +35,8 @@ public final class MinecraftServerStatistics implements DynamicMBean {
         )
         .collect(Collectors.toMap(attributeDescription -> attributeDescription.name, Function.identity()));
 
-    private MinecraftServerStatistics(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
+    private MinecraftServerStatistics(MinecraftServer server) {
+        this.server = server;
         MBeanAttributeInfo[] mBeanAttributeInfos = this.attributeDescriptionByName
             .values()
             .stream()
@@ -47,10 +47,9 @@ public final class MinecraftServerStatistics implements DynamicMBean {
         );
     }
 
-    public static void registerJmxMonitoring(MinecraftServer minecraftServer) {
+    public static void registerJmxMonitoring(MinecraftServer server) {
         try {
-            ManagementFactory.getPlatformMBeanServer()
-                .registerMBean(new MinecraftServerStatistics(minecraftServer), new ObjectName("net.minecraft.server:type=Server"));
+            ManagementFactory.getPlatformMBeanServer().registerMBean(new MinecraftServerStatistics(server), new ObjectName("net.minecraft.server:type=Server"));
         } catch (MalformedObjectNameException | InstanceAlreadyExistsException | MBeanRegistrationException | NotCompliantMBeanException jMException) {
             LOGGER.warn("Failed to initialise server as JMX bean", jMException);
         }
@@ -66,8 +65,8 @@ public final class MinecraftServerStatistics implements DynamicMBean {
 
     @Nullable
     @Override
-    public Object getAttribute(String string) {
-        MinecraftServerStatistics.AttributeDescription attributeDescription = this.attributeDescriptionByName.get(string);
+    public Object getAttribute(String name) {
+        MinecraftServerStatistics.AttributeDescription attributeDescription = this.attributeDescriptionByName.get(name);
         return attributeDescription == null ? null : attributeDescription.getter.get();
     }
 
@@ -86,7 +85,7 @@ public final class MinecraftServerStatistics implements DynamicMBean {
     }
 
     @Override
-    public AttributeList setAttributes(AttributeList attributeList) {
+    public AttributeList setAttributes(AttributeList attributes) {
         return new AttributeList();
     }
 
@@ -107,11 +106,11 @@ public final class MinecraftServerStatistics implements DynamicMBean {
         private final String description;
         private final Class<?> type;
 
-        AttributeDescription(String string, Supplier<Object> supplier, String string2, Class<?> class_) {
-            this.name = string;
-            this.getter = supplier;
-            this.description = string2;
-            this.type = class_;
+        AttributeDescription(String name, Supplier<Object> getter, String description, Class<?> type) {
+            this.name = name;
+            this.getter = getter;
+            this.description = description;
+            this.type = type;
         }
 
         private MBeanAttributeInfo asMBeanAttributeInfo() {

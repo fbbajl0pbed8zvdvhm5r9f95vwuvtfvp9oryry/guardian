@@ -10,8 +10,8 @@ import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 
 public class ChunkStatusFix extends DataFix {
-    public ChunkStatusFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkStatusFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

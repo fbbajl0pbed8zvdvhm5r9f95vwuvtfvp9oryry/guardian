@@ -39,7 +39,7 @@ public class CartographyTableBlock extends Block {
     @Override
     public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
         return new SimpleMenuProvider(
-            (i, inventory, player) -> new CartographyTableMenu(i, inventory, ContainerLevelAccess.create(level, pos)), CONTAINER_TITLE
+            (containerId, inventory, player) -> new CartographyTableMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)), CONTAINER_TITLE
         );
     }
 }

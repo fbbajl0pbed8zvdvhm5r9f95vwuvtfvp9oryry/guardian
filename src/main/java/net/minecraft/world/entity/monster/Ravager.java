@@ -74,7 +74,7 @@ public class Ravager extends Raider {
         this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Mob.class, 8.0F));
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this, Raider.class).setAlertOthers());
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, livingEntity -> !livingEntity.isBaby()));
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, entity -> !entity.isBaby()));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
     }
 
@@ -161,7 +161,7 @@ public class Ravager extends Raider {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -346,7 +346,7 @@ public class Ravager extends Raider {
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean bl) {
+    public void applyRaidBuffs(int wave, boolean unusedFalse) {
     }
 
     @Override
@@ -372,9 +372,9 @@ public class Ravager extends Raider {
         }
 
         @Override
-        protected PathFinder createPathFinder(int i) {
+        protected PathFinder createPathFinder(int maxVisitedNodes) {
             this.nodeEvaluator = new Ravager.RavagerNodeEvaluator();
-            return new PathFinder(this.nodeEvaluator, i);
+            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
         }
     }
 

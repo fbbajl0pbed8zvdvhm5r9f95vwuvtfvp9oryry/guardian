@@ -18,9 +18,9 @@ public enum PrioritizeChunkUpdates {
     private final int id;
     private final String key;
 
-    PrioritizeChunkUpdates(int i, String string) {
-        this.id = i;
-        this.key = string;
+    PrioritizeChunkUpdates(int id, String key) {
+        this.id = id;
+        this.key = key;
     }
 
     public int getId() {
@@ -31,8 +31,8 @@ public enum PrioritizeChunkUpdates {
         return this.key;
     }
 
-    public static PrioritizeChunkUpdates byId(int i) {
-        return BY_ID[Mth.positiveModulo(i, BY_ID.length)];
+    public static PrioritizeChunkUpdates byId(int id) {
+        return BY_ID[Mth.positiveModulo(id, BY_ID.length)];
     }
 }
 

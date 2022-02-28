@@ -16,8 +16,8 @@ public class CatCollarLayer extends RenderLayer<Cat, CatModel<Cat>> {
     private static final ResourceLocation CAT_COLLAR_LOCATION = new ResourceLocation("textures/entity/cat/cat_collar.png");
     private final CatModel<Cat> catModel;
 
-    public CatCollarLayer(RenderLayerParent<Cat, CatModel<Cat>> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
+    public CatCollarLayer(RenderLayerParent<Cat, CatModel<Cat>> renderer, EntityModelSet entityModelSet) {
+        super(renderer);
         this.catModel = new CatModel<>(entityModelSet.bakeLayer(ModelLayers.CAT_COLLAR));
     }
 

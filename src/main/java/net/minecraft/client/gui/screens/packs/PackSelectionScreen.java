@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -42,12 +43,11 @@ import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import org.apache.commons.lang3.mutable.MutableBoolean;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class PackSelectionScreen extends Screen {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final int LIST_WIDTH = 200;
     private static final Component DRAG_AND_DROP = new TranslatableComponent("pack.dropInfo").withStyle(ChatFormatting.GRAY);
     static final Component DIRECTORY_BUTTON_TOOLTIP = new TranslatableComponent("pack.folderInfo");
@@ -109,8 +109,8 @@ public class PackSelectionScreen extends Screen {
                     }
 
                     @Override
-                    public void narrateTooltip(Consumer<Component> consumer) {
-                        consumer.accept(PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP);
+                    public void narrateTooltip(Consumer<Component> contents) {
+                        contents.accept(PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP);
                     }
                 }
             )
@@ -148,11 +148,9 @@ public class PackSelectionScreen extends Screen {
         this.doneButton.active = !this.selectedPackList.children().isEmpty();
     }
 
-    private void updateList(TransferableSelectionList transferableSelectionList, Stream<PackSelectionModel.Entry> stream) {
-        transferableSelectionList.children().clear();
-        stream.forEach(
-            entry -> transferableSelectionList.children().add(new TransferableSelectionList.PackEntry(this.minecraft, transferableSelectionList, this, entry))
-        );
+    private void updateList(TransferableSelectionList selection, Stream<PackSelectionModel.Entry> models) {
+        selection.children().clear();
+        models.forEach(model -> selection.children().add(new TransferableSelectionList.PackEntry(this.minecraft, selection, this, model)));
     }
 
     private void reload() {
@@ -172,33 +170,33 @@ public class PackSelectionScreen extends Screen {
         super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
-    protected static void copyPacks(Minecraft minecraft, List<Path> list, Path path) {
+    protected static void copyPacks(Minecraft minecraft, List<Path> packs, Path outDir) {
         MutableBoolean mutableBoolean = new MutableBoolean();
-        list.forEach(path2 -> {
-            try (Stream<Path> stream = Files.walk(path2)) {
-                stream.forEach(path3 -> {
+        packs.forEach(packPath -> {
+            try (Stream<Path> stream = Files.walk(packPath)) {
+                stream.forEach(filePath -> {
                     try {
-                        Util.copyBetweenDirs(path2.getParent(), path, path3);
+                        Util.copyBetweenDirs(packPath.getParent(), outDir, filePath);
                     } catch (IOException iOException) {
-                        LOGGER.warn("Failed to copy datapack file  from {} to {}", path3, path, iOExceptionx);
+                        LOGGER.warn("Failed to copy datapack file  from {} to {}", filePath, outDir, iOExceptionx);
                         mutableBoolean.setTrue();
                     }
                 });
             } catch (IOException iOException) {
-                LOGGER.warn("Failed to copy datapack file from {} to {}", path2, path);
+                LOGGER.warn("Failed to copy datapack file from {} to {}", packPath, outDir);
                 mutableBoolean.setTrue();
             }
         });
         if (mutableBoolean.isTrue()) {
-            SystemToast.onPackCopyFailure(minecraft, path.toString());
+            SystemToast.onPackCopyFailure(minecraft, outDir.toString());
         }
     }
 
     @Override
     public void onFilesDrop(List<Path> packs) {
         String string = packs.stream().map(Path::getFileName).map(Path::toString).collect(Collectors.joining(", "));
-        this.minecraft.setScreen(new ConfirmScreen(bl -> {
-            if (bl) {
+        this.minecraft.setScreen(new ConfirmScreen(confirmed -> {
+            if (confirmed) {
                 copyPacks(this.minecraft, packs, this.packDir.toPath());
                 this.reload();
             }
@@ -241,8 +239,8 @@ public class PackSelectionScreen extends Screen {
         private final WatchService watcher;
         private final Path packPath;
 
-        public Watcher(File file) throws IOException {
-            this.packPath = file.toPath();
+        public Watcher(File packPath) throws IOException {
+            this.packPath = packPath.toPath();
             this.watcher = this.packPath.getFileSystem().newWatchService();
 
             try {
@@ -262,11 +260,11 @@ public class PackSelectionScreen extends Screen {
         }
 
         @Nullable
-        public static PackSelectionScreen.Watcher create(File file) {
+        public static PackSelectionScreen.Watcher create(File packPath) {
             try {
-                return new PackSelectionScreen.Watcher(file);
+                return new PackSelectionScreen.Watcher(packPath);
             } catch (IOException iOException) {
-                PackSelectionScreen.LOGGER.warn("Failed to initialize pack directory {} monitoring", file, iOException);
+                PackSelectionScreen.LOGGER.warn("Failed to initialize pack directory {} monitoring", packPath, iOException);
                 return null;
             }
         }

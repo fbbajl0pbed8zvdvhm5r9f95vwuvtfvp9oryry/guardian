@@ -16,8 +16,8 @@ public class EntityDamageSource extends DamageSource {
      */
     private boolean isThorns;
 
-    public EntityDamageSource(String string, Entity entity) {
-        super(string);
+    public EntityDamageSource(String damageTypeId, Entity entity) {
+        super(damageTypeId);
         this.entity = entity;
     }
 

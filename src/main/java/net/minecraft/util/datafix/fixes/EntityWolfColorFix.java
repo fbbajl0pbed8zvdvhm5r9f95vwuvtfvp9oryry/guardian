@@ -6,8 +6,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class EntityWolfColorFix extends NamedEntityFix {
-    public EntityWolfColorFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityWolfColorFix", References.ENTITY, "minecraft:wolf");
+    public EntityWolfColorFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "EntityWolfColorFix", References.ENTITY, "minecraft:wolf");
     }
 
     public Dynamic<?> fixTag(Dynamic<?> dynamic) {

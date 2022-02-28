@@ -1,5 +1,6 @@
 package net.minecraft.server.rcon.thread;
 
+import com.mojang.logging.LogUtils;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
@@ -8,11 +9,10 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import net.minecraft.server.ServerInterface;
 import net.minecraft.server.rcon.PktUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class RconClient extends GenericThread {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SERVERDATA_AUTH = 3;
     private static final int SERVERDATA_EXECCOMMAND = 2;
     private static final int SERVERDATA_RESPONSE_VALUE = 0;
@@ -24,10 +24,10 @@ public class RconClient extends GenericThread {
     private final String rconPassword;
     private final ServerInterface serverInterface;
 
-    RconClient(ServerInterface serverInterface, String string, Socket socket) {
-        super("RCON Client " + socket.getInetAddress());
+    RconClient(ServerInterface serverInterface, String rconPassword, Socket client) {
+        super("RCON Client " + client.getInetAddress());
         this.serverInterface = serverInterface;
-        this.client = socket;
+        this.client = client;
 
         try {
             this.client.setSoTimeout(0);
@@ -35,7 +35,7 @@ public class RconClient extends GenericThread {
             this.running = false;
         }
 
-        this.rconPassword = string;
+        this.rconPassword = rconPassword;
     }
 
     @Override
@@ -130,15 +130,15 @@ public class RconClient extends GenericThread {
     /**
      * Splits the response message into individual packets and sends each one
      */
-    private void sendCmdResponse(int i, String string) throws IOException {
-        int j = string.length();
+    private void sendCmdResponse(int id, String string) throws IOException {
+        int i = string.length();
 
         do {
-            int k = 4096 <= j ? 4096 : j;
-            this.send(i, 0, string.substring(0, k));
-            string = string.substring(k);
-            j = string.length();
-        } while (0 != j);
+            int j = 4096 <= i ? 4096 : i;
+            this.send(id, 0, string.substring(0, j));
+            string = string.substring(j);
+            i = string.length();
+        } while (0 != i);
     }
 
     @Override

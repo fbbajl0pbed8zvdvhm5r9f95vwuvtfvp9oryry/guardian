@@ -118,14 +118,23 @@ public final class Material {
     private final boolean replaceable;
     private final boolean solid;
 
-    public Material(MaterialColor materialColor, boolean bl, boolean bl2, boolean bl3, boolean bl4, boolean bl5, boolean bl6, PushReaction pushReaction) {
-        this.color = materialColor;
-        this.liquid = bl;
-        this.solid = bl2;
-        this.blocksMotion = bl3;
-        this.solidBlocking = bl4;
-        this.flammable = bl5;
-        this.replaceable = bl6;
+    public Material(
+        MaterialColor color,
+        boolean liquid,
+        boolean solid,
+        boolean blocksMotion,
+        boolean solidBlocking,
+        boolean flammable,
+        boolean replaceable,
+        PushReaction pushReaction
+    ) {
+        this.color = color;
+        this.liquid = liquid;
+        this.solid = solid;
+        this.blocksMotion = blocksMotion;
+        this.solidBlocking = solidBlocking;
+        this.flammable = flammable;
+        this.replaceable = replaceable;
         this.pushReaction = pushReaction;
     }
 
@@ -192,8 +201,8 @@ public final class Material {
         private final MaterialColor color;
         private boolean solidBlocking = true;
 
-        public Builder(MaterialColor materialColor) {
-            this.color = materialColor;
+        public Builder(MaterialColor color) {
+            this.color = color;
         }
 
         public Material.Builder liquid() {

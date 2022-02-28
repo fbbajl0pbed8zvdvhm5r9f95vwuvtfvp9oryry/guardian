@@ -52,8 +52,8 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerModel<Shulker>>
         return getTextureLocation(entity.getColor());
     }
 
-    public static ResourceLocation getTextureLocation(@Nullable DyeColor dyeColor) {
-        return dyeColor == null ? DEFAULT_TEXTURE_LOCATION : TEXTURE_LOCATION[dyeColor.getId()];
+    public static ResourceLocation getTextureLocation(@Nullable DyeColor color) {
+        return color == null ? DEFAULT_TEXTURE_LOCATION : TEXTURE_LOCATION[color.getId()];
     }
 
     protected void setupRotations(Shulker entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {

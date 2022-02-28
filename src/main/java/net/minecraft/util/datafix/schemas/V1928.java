@@ -8,16 +8,16 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V1928 extends NamespacedSchema {
-    public V1928(int i, Schema schema) {
-        super(i, schema);
+    public V1928(int versionKey, Schema parent) {
+        super(versionKey, parent);
     }
 
     protected static TypeTemplate equipment(Schema schema) {
         return DSL.optionalFields("ArmorItems", DSL.list(References.ITEM_STACK.in(schema)), "HandItems", DSL.list(References.ITEM_STACK.in(schema)));
     }
 
-    protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
-        schema.register(map, string, () -> equipment(schema));
+    protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
+        schema.register(map, name, () -> equipment(schema));
     }
 
     @Override

@@ -143,15 +143,15 @@ public class LoadingOverlay extends Overlay {
         }
     }
 
-    private void drawProgressBar(PoseStack poseStack, int i, int j, int k, int l, float f) {
-        int m = Mth.ceil((k - i - 2) * this.currentProgress);
-        int n = Math.round(f * 255.0F);
-        int o = FastColor.ARGB32.color(n, 255, 255, 255);
-        fill(poseStack, i + 2, j + 2, i + m, l - 2, o);
-        fill(poseStack, i + 1, j, k - 1, j + 1, o);
-        fill(poseStack, i + 1, l, k - 1, l - 1, o);
-        fill(poseStack, i, j, i + 1, l, o);
-        fill(poseStack, k, j, k - 1, l, o);
+    private void drawProgressBar(PoseStack poseStack, int minX, int minY, int maxX, int maxY, float partialTick) {
+        int i = Mth.ceil((maxX - minX - 2) * this.currentProgress);
+        int j = Math.round(partialTick * 255.0F);
+        int k = FastColor.ARGB32.color(j, 255, 255, 255);
+        fill(poseStack, minX + 2, minY + 2, minX + i, maxY - 2, k);
+        fill(poseStack, minX + 1, minY, maxX - 1, minY + 1, k);
+        fill(poseStack, minX + 1, maxY, maxX - 1, maxY - 1, k);
+        fill(poseStack, minX, minY, minX + 1, maxY, k);
+        fill(poseStack, maxX, minY, maxX - 1, maxY, k);
     }
 
     @Override

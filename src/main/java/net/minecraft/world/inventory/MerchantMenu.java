@@ -29,31 +29,31 @@ public class MerchantMenu extends AbstractContainerMenu {
     private boolean showProgressBar;
     private boolean canRestock;
 
-    public MerchantMenu(int i, Inventory inventory) {
-        this(i, inventory, new ClientSideMerchant(inventory.player));
+    public MerchantMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, new ClientSideMerchant(playerInventory.player));
     }
 
-    public MerchantMenu(int i, Inventory inventory, Merchant merchant) {
-        super(MenuType.MERCHANT, i);
-        this.trader = merchant;
-        this.tradeContainer = new MerchantContainer(merchant);
+    public MerchantMenu(int containerId, Inventory playerInventory, Merchant trader) {
+        super(MenuType.MERCHANT, containerId);
+        this.trader = trader;
+        this.tradeContainer = new MerchantContainer(trader);
         this.addSlot(new Slot(this.tradeContainer, 0, 136, 37));
         this.addSlot(new Slot(this.tradeContainer, 1, 162, 37));
-        this.addSlot(new MerchantResultSlot(inventory.player, merchant, this.tradeContainer, 2, 220, 37));
+        this.addSlot(new MerchantResultSlot(playerInventory.player, trader, this.tradeContainer, 2, 220, 37));
 
-        for (int j = 0; j < 3; j++) {
-            for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(inventory, k + j * 9 + 9, 108 + k * 18, 84 + j * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 108 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int l = 0; l < 9; l++) {
-            this.addSlot(new Slot(inventory, l, 108 + l * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 108 + k * 18, 142));
         }
     }
 
-    public void setShowProgressBar(boolean bl) {
-        this.showProgressBar = bl;
+    public void setShowProgressBar(boolean showProgressBar) {
+        this.showProgressBar = showProgressBar;
     }
 
     /**
@@ -97,8 +97,8 @@ public class MerchantMenu extends AbstractContainerMenu {
         this.merchantLevel = level;
     }
 
-    public void setCanRestock(boolean bl) {
-        this.canRestock = bl;
+    public void setCanRestock(boolean canRestock) {
+        this.canRestock = canRestock;
     }
 
     public boolean canRestock() {
@@ -191,8 +191,8 @@ public class MerchantMenu extends AbstractContainerMenu {
         }
     }
 
-    public void tryMoveItems(int i) {
-        if (this.getOffers().size() > i) {
+    public void tryMoveItems(int selectedMerchantRecipe) {
+        if (this.getOffers().size() > selectedMerchantRecipe) {
             ItemStack itemStack = this.tradeContainer.getItem(0);
             if (!itemStack.isEmpty()) {
                 if (!this.moveItemStackTo(itemStack, 3, 39, true)) {
@@ -212,28 +212,28 @@ public class MerchantMenu extends AbstractContainerMenu {
             }
 
             if (this.tradeContainer.getItem(0).isEmpty() && this.tradeContainer.getItem(1).isEmpty()) {
-                ItemStack itemStack3 = this.getOffers().get(i).getCostA();
+                ItemStack itemStack3 = this.getOffers().get(selectedMerchantRecipe).getCostA();
                 this.moveFromInventoryToPaymentSlot(0, itemStack3);
-                ItemStack itemStack4 = this.getOffers().get(i).getCostB();
+                ItemStack itemStack4 = this.getOffers().get(selectedMerchantRecipe).getCostB();
                 this.moveFromInventoryToPaymentSlot(1, itemStack4);
             }
         }
     }
 
-    private void moveFromInventoryToPaymentSlot(int i, ItemStack itemStack) {
-        if (!itemStack.isEmpty()) {
-            for (int j = 3; j < 39; j++) {
-                ItemStack itemStack2 = this.slots.get(j).getItem();
-                if (!itemStack2.isEmpty() && ItemStack.isSameItemSameTags(itemStack, itemStack2)) {
-                    ItemStack itemStack3 = this.tradeContainer.getItem(i);
-                    int k = itemStack3.isEmpty() ? 0 : itemStack3.getCount();
-                    int l = Math.min(itemStack.getMaxStackSize() - k, itemStack2.getCount());
-                    ItemStack itemStack4 = itemStack2.copy();
-                    int m = k + l;
-                    itemStack2.shrink(l);
-                    itemStack4.setCount(m);
-                    this.tradeContainer.setItem(i, itemStack4);
-                    if (m >= itemStack.getMaxStackSize()) {
+    private void moveFromInventoryToPaymentSlot(int paymentSlotIndex, ItemStack paymentSlot) {
+        if (!paymentSlot.isEmpty()) {
+            for (int i = 3; i < 39; i++) {
+                ItemStack itemStack = this.slots.get(i).getItem();
+                if (!itemStack.isEmpty() && ItemStack.isSameItemSameTags(paymentSlot, itemStack)) {
+                    ItemStack itemStack2 = this.tradeContainer.getItem(paymentSlotIndex);
+                    int j = itemStack2.isEmpty() ? 0 : itemStack2.getCount();
+                    int k = Math.min(paymentSlot.getMaxStackSize() - j, itemStack.getCount());
+                    ItemStack itemStack3 = itemStack.copy();
+                    int l = j + k;
+                    itemStack.shrink(k);
+                    itemStack3.setCount(l);
+                    this.tradeContainer.setItem(paymentSlotIndex, itemStack3);
+                    if (l >= paymentSlot.getMaxStackSize()) {
                         break;
                     }
                 }

@@ -16,9 +16,9 @@ public class GoToPotentialJobSite extends Behavior<Villager> {
     private static final int TICKS_UNTIL_TIMEOUT = 1200;
     final float speedModifier;
 
-    public GoToPotentialJobSite(float f) {
+    public GoToPotentialJobSite(float speedModifier) {
         super(ImmutableMap.of(MemoryModuleType.POTENTIAL_JOB_SITE, MemoryStatus.VALUE_PRESENT), 1200);
-        this.speedModifier = f;
+        this.speedModifier = speedModifier;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {

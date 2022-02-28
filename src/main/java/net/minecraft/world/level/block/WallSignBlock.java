@@ -38,8 +38,8 @@ public class WallSignBlock extends SignBlock {
         )
     );
 
-    public WallSignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
-        super(properties, woodType);
+    public WallSignBlock(BlockBehaviour.Properties properties, WoodType type) {
+        super(properties, type);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 

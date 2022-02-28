@@ -1,8 +1,10 @@
 package net.minecraft.server.level;
 
 import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
 import it.unimi.dsi.fastutil.shorts.ShortSet;
+import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
@@ -42,6 +44,7 @@ public class ChunkHolder {
         UNLOADED_CHUNK
     );
     public static final Either<LevelChunk, ChunkHolder.ChunkLoadingFailure> UNLOADED_LEVEL_CHUNK = Either.right(ChunkHolder.ChunkLoadingFailure.UNLOADED);
+    private static final Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> NOT_DONE_YET = Either.right(ChunkHolder.ChunkLoadingFailure.UNLOADED);
     private static final CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> UNLOADED_LEVEL_CHUNK_FUTURE = CompletableFuture.completedFuture(
         UNLOADED_LEVEL_CHUNK
     );
@@ -83,22 +86,22 @@ public class ChunkHolder {
     private CompletableFuture<Void> pendingFullStateConfirmation = CompletableFuture.completedFuture(null);
 
     public ChunkHolder(
-        ChunkPos chunkPos,
-        int i,
+        ChunkPos pos,
+        int ticketLevel,
         LevelHeightAccessor levelHeightAccessor,
-        LevelLightEngine levelLightEngine,
-        ChunkHolder.LevelChangeListener levelChangeListener,
+        LevelLightEngine lightEngine,
+        ChunkHolder.LevelChangeListener onLevelChange,
         ChunkHolder.PlayerProvider playerProvider
     ) {
-        this.pos = chunkPos;
+        this.pos = pos;
         this.levelHeightAccessor = levelHeightAccessor;
-        this.lightEngine = levelLightEngine;
-        this.onLevelChange = levelChangeListener;
+        this.lightEngine = lightEngine;
+        this.onLevelChange = onLevelChange;
         this.playerProvider = playerProvider;
         this.oldTicketLevel = ChunkMap.MAX_CHUNK_DISTANCE + 1;
         this.ticketLevel = this.oldTicketLevel;
         this.queueLevel = this.oldTicketLevel;
-        this.setTicketLevel(i);
+        this.setTicketLevel(ticketLevel);
         this.changedBlocksPerSection = new ShortSet[levelHeightAccessor.getSectionsCount()];
     }
 
@@ -126,6 +129,13 @@ public class ChunkHolder {
     @Nullable
     public LevelChunk getTickingChunk() {
         CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.getTickingChunkFuture();
+        Either<LevelChunk, ChunkHolder.ChunkLoadingFailure> either = completableFuture.getNow(null);
+        return either == null ? null : either.left().orElse(null);
+    }
+
+    @Nullable
+    public LevelChunk getFullChunk() {
+        CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.getFullChunkFuture();
         Either<LevelChunk, ChunkHolder.ChunkLoadingFailure> either = completableFuture.getNow(null);
         return either == null ? null : either.left().orElse(null);
     }
@@ -163,31 +173,34 @@ public class ChunkHolder {
         return this.chunkToSave;
     }
 
-    public void blockChanged(BlockPos blockPos) {
+    public void blockChanged(BlockPos pos) {
         LevelChunk levelChunk = this.getTickingChunk();
         if (levelChunk != null) {
-            int i = this.levelHeightAccessor.getSectionIndex(blockPos.getY());
+            int i = this.levelHeightAccessor.getSectionIndex(pos.getY());
             if (this.changedBlocksPerSection[i] == null) {
                 this.hasChangedSections = true;
                 this.changedBlocksPerSection[i] = new ShortOpenHashSet();
             }
 
-            this.changedBlocksPerSection[i].add(SectionPos.sectionRelativePos(blockPos));
+            this.changedBlocksPerSection[i].add(SectionPos.sectionRelativePos(pos));
         }
     }
 
     public void sectionLightChanged(LightLayer type, int sectionY) {
-        LevelChunk levelChunk = this.getTickingChunk();
+        LevelChunk levelChunk = this.getFullChunk();
         if (levelChunk != null) {
             levelChunk.setUnsaved(true);
-            int i = this.lightEngine.getMinLightSection();
-            int j = this.lightEngine.getMaxLightSection();
-            if (sectionY >= i && sectionY <= j) {
-                int k = sectionY - i;
-                if (type == LightLayer.SKY) {
-                    this.skyChangedLightSectionFilter.set(k);
-                } else {
-                    this.blockChangedLightSectionFilter.set(k);
+            LevelChunk levelChunk2 = this.getTickingChunk();
+            if (levelChunk2 != null) {
+                int i = this.lightEngine.getMinLightSection();
+                int j = this.lightEngine.getMaxLightSection();
+                if (sectionY >= i && sectionY <= j) {
+                    int k = sectionY - i;
+                    if (type == LightLayer.SKY) {
+                        this.skyChangedLightSectionFilter.set(k);
+                    } else {
+                        this.blockChangedLightSectionFilter.set(k);
+                    }
                 }
             }
         }
@@ -243,9 +256,9 @@ public class ChunkHolder {
         }
     }
 
-    private void broadcastBlockEntityIfNeeded(Level level, BlockPos blockPos, BlockState blockState) {
-        if (blockState.hasBlockEntity()) {
-            this.broadcastBlockEntity(level, blockPos);
+    private void broadcastBlockEntityIfNeeded(Level level, BlockPos pos, BlockState state) {
+        if (state.hasBlockEntity()) {
+            this.broadcastBlockEntity(level, pos);
         }
     }
 
@@ -267,9 +280,13 @@ public class ChunkHolder {
         int i = chunkStatus.getIndex();
         CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.futures.get(i);
         if (completableFuture != null) {
-            Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either = completableFuture.getNow(null);
-            boolean bl = either != null && either.right().isPresent();
-            if (!bl) {
+            Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either = completableFuture.getNow(NOT_DONE_YET);
+            if (either == null) {
+                String string = "value in future for status: " + chunkStatus + " was incorrectly set to null at chunk: " + this.pos;
+                throw chunkMap.debugFuturesAndCreateReportedException(new IllegalStateException("null value previously set for chunk status"), string);
+            }
+
+            if (either == NOT_DONE_YET || either.right().isEmpty()) {
                 return completableFuture;
             }
         }
@@ -318,8 +335,8 @@ public class ChunkHolder {
         return this.queueLevel;
     }
 
-    private void setQueueLevel(int i) {
-        this.queueLevel = i;
+    private void setQueueLevel(int queueLevel) {
+        this.queueLevel = queueLevel;
     }
 
     public void setTicketLevel(int level) {
@@ -440,13 +457,23 @@ public class ChunkHolder {
             CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.futures.get(i);
             if (completableFuture != null) {
                 Optional<ChunkAccess> optional = completableFuture.getNow(UNLOADED_CHUNK).left();
-                if (optional.isPresent() && optional.get() instanceof ProtoChunk) {
+                if (!optional.isEmpty() && optional.get() instanceof ProtoChunk) {
                     this.futures.set(i, CompletableFuture.completedFuture(Either.left(imposterProtoChunk)));
                 }
             }
         }
 
         this.updateChunkToSave(CompletableFuture.completedFuture(Either.left(imposterProtoChunk.getWrapped())), "replaceProto");
+    }
+
+    public List<Pair<ChunkStatus, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>>> getAllFutures() {
+        List<Pair<ChunkStatus, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>>> list = new ArrayList<>();
+
+        for (int i = 0; i < CHUNK_STATUSES.size(); i++) {
+            list.add(Pair.of(CHUNK_STATUSES.get(i), this.futures.get(i)));
+        }
+
+        return list;
     }
 
     public interface ChunkLoadingFailure {
@@ -463,10 +490,10 @@ public class ChunkHolder {
         private final CompletableFuture<?> future;
         private final String source;
 
-        ChunkSaveDebug(Thread thread, CompletableFuture<?> completableFuture, String string) {
+        ChunkSaveDebug(Thread thread, CompletableFuture<?> future, String source) {
             this.thread = thread;
-            this.future = completableFuture;
-            this.source = string;
+            this.future = future;
+            this.source = source;
         }
     }
 

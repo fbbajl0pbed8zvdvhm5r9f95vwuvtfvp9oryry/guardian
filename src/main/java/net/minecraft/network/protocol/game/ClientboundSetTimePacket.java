@@ -20,9 +20,9 @@ public class ClientboundSetTimePacket implements Packet<ClientGamePacketListener
         this.dayTime = l;
     }
 
-    public ClientboundSetTimePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.gameTime = friendlyByteBuf.readLong();
-        this.dayTime = friendlyByteBuf.readLong();
+    public ClientboundSetTimePacket(FriendlyByteBuf buffer) {
+        this.gameTime = buffer.readLong();
+        this.dayTime = buffer.readLong();
     }
 
     /**

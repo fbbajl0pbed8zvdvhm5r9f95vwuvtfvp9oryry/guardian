@@ -13,11 +13,11 @@ public abstract class NamedEntityFix extends DataFix {
     private final String entityName;
     private final TypeReference type;
 
-    public NamedEntityFix(Schema schema, boolean bl, String string, TypeReference typeReference, String string2) {
-        super(schema, bl);
-        this.name = string;
-        this.type = typeReference;
-        this.entityName = string2;
+    public NamedEntityFix(Schema outputSchema, boolean changesType, String name, TypeReference type, String entityName) {
+        super(outputSchema, changesType);
+        this.name = name;
+        this.type = type;
+        this.entityName = entityName;
     }
 
     @Override

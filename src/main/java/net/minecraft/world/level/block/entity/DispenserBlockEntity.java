@@ -18,12 +18,12 @@ public class DispenserBlockEntity extends RandomizableContainerBlockEntity {
     public static final int CONTAINER_SIZE = 9;
     private NonNullList<ItemStack> items = NonNullList.withSize(9, ItemStack.EMPTY);
 
-    protected DispenserBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    protected DispenserBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
+        super(type, pos, blockState);
     }
 
-    public DispenserBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        this(BlockEntityType.DISPENSER, worldPosition, blockState);
+    public DispenserBlockEntity(BlockPos pos, BlockState blockState) {
+        this(BlockEntityType.DISPENSER, pos, blockState);
     }
 
     /**

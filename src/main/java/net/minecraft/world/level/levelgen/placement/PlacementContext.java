@@ -17,11 +17,11 @@ public class PlacementContext extends WorldGenerationContext {
     private final ChunkGenerator generator;
     private final Optional<PlacedFeature> topFeature;
 
-    public PlacementContext(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Optional<PlacedFeature> optional) {
-        super(chunkGenerator, worldGenLevel);
-        this.level = worldGenLevel;
-        this.generator = chunkGenerator;
-        this.topFeature = optional;
+    public PlacementContext(WorldGenLevel level, ChunkGenerator generator, Optional<PlacedFeature> topFeature) {
+        super(generator, level);
+        this.level = level;
+        this.generator = generator;
+        this.topFeature = topFeature;
     }
 
     public int getHeight(Heightmap.Types types, int i, int j) {

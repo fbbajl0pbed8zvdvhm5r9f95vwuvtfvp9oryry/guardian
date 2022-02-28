@@ -14,6 +14,7 @@ import com.mojang.authlib.Agent;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.ProfileLookupCallback;
+import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -40,11 +41,10 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.world.entity.player.Player;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class GameProfileCache {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int GAMEPROFILES_MRU_LIMIT = 1000;
     private static final int GAMEPROFILES_EXPIRATION_MONTHS = 1;
     private static boolean usesAuthentication;
@@ -64,8 +64,8 @@ public class GameProfileCache {
     @Nullable
     private Executor executor;
 
-    public GameProfileCache(GameProfileRepository gameProfileRepository, File file) {
-        this.profileRepository = gameProfileRepository;
+    public GameProfileCache(GameProfileRepository profileRepository, File file) {
+        this.profileRepository = profileRepository;
         this.file = file;
         Lists.reverse(this.load()).forEach(this::safeAdd);
     }
@@ -244,11 +244,11 @@ public class GameProfileCache {
         }
     }
 
-    private Stream<GameProfileCache.GameProfileInfo> getTopMRUProfiles(int i) {
+    private Stream<GameProfileCache.GameProfileInfo> getTopMRUProfiles(int limit) {
         return ImmutableList.copyOf(this.profilesByUUID.values())
             .stream()
             .sorted(Comparator.comparing(GameProfileCache.GameProfileInfo::getLastAccess).reversed())
-            .limit(i);
+            .limit(limit);
     }
 
     private static JsonElement writeGameProfile(GameProfileCache.GameProfileInfo gameProfileInfo, DateFormat dateFormat) {
@@ -308,9 +308,9 @@ public class GameProfileCache {
         final Date expirationDate;
         private volatile long lastAccess;
 
-        GameProfileInfo(GameProfile gameProfile, Date date) {
-            this.profile = gameProfile;
-            this.expirationDate = date;
+        GameProfileInfo(GameProfile profile, Date expirationDate) {
+            this.profile = profile;
+            this.expirationDate = expirationDate;
         }
 
         /**
@@ -327,8 +327,8 @@ public class GameProfileCache {
             return this.expirationDate;
         }
 
-        public void setLastAccess(long l) {
-            this.lastAccess = l;
+        public void setLastAccess(long lastAccess) {
+            this.lastAccess = lastAccess;
         }
 
         public long getLastAccess() {

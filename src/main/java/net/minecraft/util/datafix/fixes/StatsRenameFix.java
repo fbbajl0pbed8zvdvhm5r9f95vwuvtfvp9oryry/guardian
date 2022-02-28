@@ -14,10 +14,10 @@ public class StatsRenameFix extends DataFix {
     private final String name;
     private final Map<String, String> renames;
 
-    public StatsRenameFix(Schema schema, String string, Map<String, String> map) {
-        super(schema, false);
-        this.name = string;
-        this.renames = map;
+    public StatsRenameFix(Schema outputSchema, String name, Map<String, String> renames) {
+        super(outputSchema, false);
+        this.name = name;
+        this.renames = renames;
     }
 
     @Override

@@ -93,8 +93,8 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
         level.levelEvent(3002, pos, state.getValue(FACING).getAxis().ordinal());
     }
 
-    private void updateNeighbours(BlockState blockState, Level level, BlockPos blockPos) {
-        level.updateNeighborsAt(blockPos.relative(blockState.getValue(FACING).getOpposite()), this);
+    private void updateNeighbours(BlockState state, Level level, BlockPos pos) {
+        level.updateNeighborsAt(pos.relative(state.getValue(FACING).getOpposite()), this);
     }
 
     @Override

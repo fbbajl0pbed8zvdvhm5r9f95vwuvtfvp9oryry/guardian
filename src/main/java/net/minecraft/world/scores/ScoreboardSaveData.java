@@ -16,15 +16,15 @@ public class ScoreboardSaveData extends SavedData {
         this.scoreboard = scoreboard;
     }
 
-    public ScoreboardSaveData load(CompoundTag compoundTag) {
-        this.loadObjectives(compoundTag.getList("Objectives", 10));
-        this.scoreboard.loadPlayerScores(compoundTag.getList("PlayerScores", 10));
-        if (compoundTag.contains("DisplaySlots", 10)) {
-            this.loadDisplaySlots(compoundTag.getCompound("DisplaySlots"));
+    public ScoreboardSaveData load(CompoundTag tag) {
+        this.loadObjectives(tag.getList("Objectives", 10));
+        this.scoreboard.loadPlayerScores(tag.getList("PlayerScores", 10));
+        if (tag.contains("DisplaySlots", 10)) {
+            this.loadDisplaySlots(tag.getCompound("DisplaySlots"));
         }
 
-        if (compoundTag.contains("Teams", 9)) {
-            this.loadTeams(compoundTag.getList("Teams", 10));
+        if (tag.contains("Teams", 9)) {
+            this.loadTeams(tag.getList("Teams", 10));
         }
 
         return this;
@@ -107,9 +107,9 @@ public class ScoreboardSaveData extends SavedData {
         }
     }
 
-    private void loadObjectives(ListTag nbt) {
-        for (int i = 0; i < nbt.size(); i++) {
-            CompoundTag compoundTag = nbt.getCompound(i);
+    private void loadObjectives(ListTag tag) {
+        for (int i = 0; i < tag.size(); i++) {
+            CompoundTag compoundTag = tag.getCompound(i);
             ObjectiveCriteria.byName(compoundTag.getString("CriteriaName")).ifPresent(objectiveCriteria -> {
                 String string = compoundTag.getString("Name");
                 Component component = Component.Serializer.fromJson(compoundTag.getString("DisplayName"));

@@ -2,8 +2,8 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.Supplier;
-import net.minecraft.world.level.levelgen.feature.structures.StructureTemplatePool;
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public class JigsawConfiguration implements FeatureConfiguration {
     public static final Codec<JigsawConfiguration> CODEC = RecordCodecBuilder.create(
@@ -13,10 +13,10 @@ public class JigsawConfiguration implements FeatureConfiguration {
             )
             .apply(instance, JigsawConfiguration::new)
     );
-    private final Supplier<StructureTemplatePool> startPool;
+    private final Holder<StructureTemplatePool> startPool;
     private final int maxDepth;
 
-    public JigsawConfiguration(Supplier<StructureTemplatePool> startPool, int maxDepth) {
+    public JigsawConfiguration(Holder<StructureTemplatePool> startPool, int maxDepth) {
         this.startPool = startPool;
         this.maxDepth = maxDepth;
     }
@@ -25,7 +25,7 @@ public class JigsawConfiguration implements FeatureConfiguration {
         return this.maxDepth;
     }
 
-    public Supplier<StructureTemplatePool> startPool() {
+    public Holder<StructureTemplatePool> startPool() {
         return this.startPool;
     }
 }

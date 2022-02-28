@@ -67,7 +67,9 @@ public class AnvilBlock extends FallingBlock {
     @Nullable
     @Override
     public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
-        return new SimpleMenuProvider((i, inventory, player) -> new AnvilMenu(i, inventory, ContainerLevelAccess.create(level, pos)), CONTAINER_TITLE);
+        return new SimpleMenuProvider(
+            (containerId, inventory, player) -> new AnvilMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)), CONTAINER_TITLE
+        );
     }
 
     @Override
@@ -82,7 +84,7 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public void onLand(Level level, BlockPos pos, BlockState blockState, BlockState blockState2, FallingBlockEntity fallingBlock) {
+    public void onLand(Level level, BlockPos pos, BlockState state, BlockState replaceableState, FallingBlockEntity fallingBlock) {
         if (!fallingBlock.isSilent()) {
             level.levelEvent(1031, pos, 0);
         }

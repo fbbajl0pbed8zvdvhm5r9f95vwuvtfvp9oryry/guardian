@@ -93,8 +93,8 @@ public class DeathScreen extends Screen {
         return false;
     }
 
-    private void confirmResult(boolean bl) {
-        if (bl) {
+    private void confirmResult(boolean confirmed) {
+        if (confirmed) {
             this.exitToTitleScreen();
         } else {
             this.minecraft.player.respawn();

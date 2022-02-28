@@ -13,24 +13,24 @@ public class HashMapPalette<T> implements Palette<T> {
     private final PaletteResize<T> resizeHandler;
     private final int bits;
 
-    public HashMapPalette(IdMap<T> idMap, int i, PaletteResize<T> paletteResize, List<T> list) {
-        this(idMap, i, paletteResize);
-        list.forEach(this.values::add);
+    public HashMapPalette(IdMap<T> registry, int bits, PaletteResize<T> resizeHandler, List<T> values) {
+        this(registry, bits, resizeHandler);
+        values.forEach(this.values::add);
     }
 
-    public HashMapPalette(IdMap<T> idMap, int i, PaletteResize<T> paletteResize) {
-        this(idMap, i, paletteResize, CrudeIncrementalIntIdentityHashBiMap.create(1 << i));
+    public HashMapPalette(IdMap<T> registry, int bits, PaletteResize<T> resizeHandler) {
+        this(registry, bits, resizeHandler, CrudeIncrementalIntIdentityHashBiMap.create(1 << bits));
     }
 
-    private HashMapPalette(IdMap<T> idMap, int i, PaletteResize<T> paletteResize, CrudeIncrementalIntIdentityHashBiMap<T> crudeIncrementalIntIdentityHashBiMap) {
-        this.registry = idMap;
-        this.bits = i;
-        this.resizeHandler = paletteResize;
-        this.values = crudeIncrementalIntIdentityHashBiMap;
+    private HashMapPalette(IdMap<T> registry, int bits, PaletteResize<T> resizeHandler, CrudeIncrementalIntIdentityHashBiMap<T> values) {
+        this.registry = registry;
+        this.bits = bits;
+        this.resizeHandler = resizeHandler;
+        this.values = values;
     }
 
-    public static <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list) {
-        return new HashMapPalette<>(idMap, i, paletteResize, list);
+    public static <A> Palette<A> create(int bits, IdMap<A> registry, PaletteResize<A> resizeHandler, List<A> values) {
+        return new HashMapPalette<>(registry, bits, resizeHandler, values);
     }
 
     @Override

@@ -10,7 +10,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.NaturalSpawner;
 
 public class DebugMobSpawningCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("debugmobspawning")
             .requires(commandSourceStack -> commandSourceStack.hasPermission(2));
 
@@ -26,11 +26,11 @@ public class DebugMobSpawningCommand {
             );
         }
 
-        commandDispatcher.register(literalArgumentBuilder);
+        dispatcher.register(literalArgumentBuilder);
     }
 
-    private static int spawnMobs(CommandSourceStack commandSourceStack, MobCategory mobCategory, BlockPos blockPos) {
-        NaturalSpawner.spawnCategoryForPosition(mobCategory, commandSourceStack.getLevel(), blockPos);
+    private static int spawnMobs(CommandSourceStack source, MobCategory mobCategory, BlockPos pos) {
+        NaturalSpawner.spawnCategoryForPosition(mobCategory, source.getLevel(), pos);
         return 1;
     }
 }

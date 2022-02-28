@@ -20,18 +20,18 @@ public class RandomSwim extends RandomStroll {
 
     @Nullable
     @Override
-    protected Vec3 getTargetPos(PathfinderMob pathfinderMob) {
+    protected Vec3 getTargetPos(PathfinderMob pathfinder) {
         Vec3 vec3 = null;
         Vec3 vec32 = null;
 
         for (int[] is : XY_DISTANCE_TIERS) {
             if (vec3 == null) {
-                vec32 = BehaviorUtils.getRandomSwimmablePos(pathfinderMob, is[0], is[1]);
+                vec32 = BehaviorUtils.getRandomSwimmablePos(pathfinder, is[0], is[1]);
             } else {
-                vec32 = pathfinderMob.position().add(pathfinderMob.position().vectorTo(vec3).normalize().multiply(is[0], is[1], is[0]));
+                vec32 = pathfinder.position().add(pathfinder.position().vectorTo(vec3).normalize().multiply(is[0], is[1], is[0]));
             }
 
-            if (vec32 == null || pathfinderMob.level.getFluidState(new BlockPos(vec32)).isEmpty()) {
+            if (vec32 == null || pathfinder.level.getFluidState(new BlockPos(vec32)).isEmpty()) {
                 return vec3;
             }
 

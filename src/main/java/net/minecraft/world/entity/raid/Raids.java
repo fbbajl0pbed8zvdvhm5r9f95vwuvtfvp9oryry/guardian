@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
@@ -31,8 +32,8 @@ public class Raids extends SavedData {
     private int nextAvailableID;
     private int tick;
 
-    public Raids(ServerLevel serverLevel) {
-        this.level = serverLevel;
+    public Raids(ServerLevel level) {
+        this.level = level;
         this.nextAvailableID = 1;
         this.setDirty();
     }
@@ -73,8 +74,8 @@ public class Raids extends SavedData {
     }
 
     @Nullable
-    public Raid createOrExtendRaid(ServerPlayer player) {
-        if (player.isSpectator()) {
+    public Raid createOrExtendRaid(ServerPlayer serverPlayer) {
+        if (serverPlayer.isSpectator()) {
             return null;
         }
 
@@ -82,12 +83,12 @@ public class Raids extends SavedData {
             return null;
         }
 
-        DimensionType dimensionType = player.level.dimensionType();
+        DimensionType dimensionType = serverPlayer.level.dimensionType();
         if (!dimensionType.hasRaids()) {
             return null;
         }
 
-        BlockPos blockPos = player.blockPosition();
+        BlockPos blockPos = serverPlayer.blockPosition();
         List<PoiRecord> list = this.level.getPoiManager().getInRange(PoiType.ALL, blockPos, 64, PoiManager.Occupancy.IS_OCCUPIED).collect(Collectors.toList());
         int i = 0;
         Vec3 vec3 = Vec3.ZERO;
@@ -106,7 +107,7 @@ public class Raids extends SavedData {
             blockPos3 = blockPos;
         }
 
-        Raid raid = this.getOrCreateRaid(player.getLevel(), blockPos3);
+        Raid raid = this.getOrCreateRaid(serverPlayer.getLevel(), blockPos3);
         boolean bl = false;
         if (!raid.isStarted()) {
             if (!this.raidMap.containsKey(raid.getId())) {
@@ -117,16 +118,16 @@ public class Raids extends SavedData {
         } else if (raid.getBadOmenLevel() < raid.getMaxBadOmenLevel()) {
             bl = true;
         } else {
-            player.removeEffect(MobEffects.BAD_OMEN);
-            player.connection.send(new ClientboundEntityEventPacket(player, (byte)43));
+            serverPlayer.removeEffect(MobEffects.BAD_OMEN);
+            serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, (byte)43));
         }
 
         if (bl) {
-            raid.absorbBadOmen(player);
-            player.connection.send(new ClientboundEntityEventPacket(player, (byte)43));
+            raid.absorbBadOmen(serverPlayer);
+            serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, (byte)43));
             if (!raid.hasFirstWaveSpawned()) {
-                player.awardStat(Stats.RAID_TRIGGER);
-                CriteriaTriggers.BAD_OMEN.trigger(player);
+                serverPlayer.awardStat(Stats.RAID_TRIGGER);
+                CriteriaTriggers.BAD_OMEN.trigger(serverPlayer);
             }
         }
 
@@ -134,9 +135,9 @@ public class Raids extends SavedData {
         return raid;
     }
 
-    private Raid getOrCreateRaid(ServerLevel level, BlockPos pos) {
-        Raid raid = level.getRaidAt(pos);
-        return raid != null ? raid : new Raid(this.getUniqueId(), level, pos);
+    private Raid getOrCreateRaid(ServerLevel serverLevel, BlockPos pos) {
+        Raid raid = serverLevel.getRaidAt(pos);
+        return raid != null ? raid : new Raid(this.getUniqueId(), serverLevel, pos);
     }
 
     public static Raids load(ServerLevel serverLevel, CompoundTag compoundTag) {
@@ -175,8 +176,8 @@ public class Raids extends SavedData {
         return compound;
     }
 
-    public static String getFileId(DimensionType dimensionType) {
-        return "raids" + dimensionType.getFileSuffix();
+    public static String getFileId(Holder<DimensionType> holder) {
+        return holder.is(DimensionType.END_LOCATION) ? "raids_end" : "raids";
     }
 
     private int getUniqueId() {

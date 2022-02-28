@@ -18,21 +18,21 @@ import net.minecraft.world.level.Level;
 public interface Bucketable {
     boolean fromBucket();
 
-    void setFromBucket(boolean bl);
+    void setFromBucket(boolean fromBucket);
 
-    void saveToBucketTag(ItemStack itemStack);
+    void saveToBucketTag(ItemStack bucket);
 
-    void loadFromBucketTag(CompoundTag compoundTag);
+    void loadFromBucketTag(CompoundTag tag);
 
     ItemStack getBucketItemStack();
 
     SoundEvent getPickupSound();
 
     @Deprecated
-    static void saveDefaultDataToBucketTag(Mob mob, ItemStack itemStack) {
-        CompoundTag compoundTag = itemStack.getOrCreateTag();
+    static void saveDefaultDataToBucketTag(Mob mob, ItemStack bucket) {
+        CompoundTag compoundTag = bucket.getOrCreateTag();
         if (mob.hasCustomName()) {
-            itemStack.setHoverName(mob.getCustomName());
+            bucket.setHoverName(mob.getCustomName());
         }
 
         if (mob.isNoAi()) {
@@ -59,46 +59,46 @@ public interface Bucketable {
     }
 
     @Deprecated
-    static void loadDefaultDataFromBucketTag(Mob mob, CompoundTag compoundTag) {
-        if (compoundTag.contains("NoAI")) {
-            mob.setNoAi(compoundTag.getBoolean("NoAI"));
+    static void loadDefaultDataFromBucketTag(Mob mob, CompoundTag tag) {
+        if (tag.contains("NoAI")) {
+            mob.setNoAi(tag.getBoolean("NoAI"));
         }
 
-        if (compoundTag.contains("Silent")) {
-            mob.setSilent(compoundTag.getBoolean("Silent"));
+        if (tag.contains("Silent")) {
+            mob.setSilent(tag.getBoolean("Silent"));
         }
 
-        if (compoundTag.contains("NoGravity")) {
-            mob.setNoGravity(compoundTag.getBoolean("NoGravity"));
+        if (tag.contains("NoGravity")) {
+            mob.setNoGravity(tag.getBoolean("NoGravity"));
         }
 
-        if (compoundTag.contains("Glowing")) {
-            mob.setGlowingTag(compoundTag.getBoolean("Glowing"));
+        if (tag.contains("Glowing")) {
+            mob.setGlowingTag(tag.getBoolean("Glowing"));
         }
 
-        if (compoundTag.contains("Invulnerable")) {
-            mob.setInvulnerable(compoundTag.getBoolean("Invulnerable"));
+        if (tag.contains("Invulnerable")) {
+            mob.setInvulnerable(tag.getBoolean("Invulnerable"));
         }
 
-        if (compoundTag.contains("Health", 99)) {
-            mob.setHealth(compoundTag.getFloat("Health"));
+        if (tag.contains("Health", 99)) {
+            mob.setHealth(tag.getFloat("Health"));
         }
     }
 
-    static <T extends LivingEntity & Bucketable> Optional<InteractionResult> bucketMobPickup(Player player, InteractionHand interactionHand, T livingEntity) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (itemStack.getItem() == Items.WATER_BUCKET && livingEntity.isAlive()) {
-            livingEntity.playSound(livingEntity.getPickupSound(), 1.0F, 1.0F);
-            ItemStack itemStack2 = livingEntity.getBucketItemStack();
-            livingEntity.saveToBucketTag(itemStack2);
+    static <T extends LivingEntity & Bucketable> Optional<InteractionResult> bucketMobPickup(Player player, InteractionHand hand, T entity) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        if (itemStack.getItem() == Items.WATER_BUCKET && entity.isAlive()) {
+            entity.playSound(entity.getPickupSound(), 1.0F, 1.0F);
+            ItemStack itemStack2 = entity.getBucketItemStack();
+            entity.saveToBucketTag(itemStack2);
             ItemStack itemStack3 = ItemUtils.createFilledResult(itemStack, player, itemStack2, false);
-            player.setItemInHand(interactionHand, itemStack3);
-            Level level = livingEntity.level;
+            player.setItemInHand(hand, itemStack3);
+            Level level = entity.level;
             if (!level.isClientSide) {
                 CriteriaTriggers.FILLED_BUCKET.trigger((ServerPlayer)player, itemStack2);
             }
 
-            livingEntity.discard();
+            entity.discard();
             return Optional.of(InteractionResult.sidedSuccess(level.isClientSide));
         } else {
             return Optional.empty();

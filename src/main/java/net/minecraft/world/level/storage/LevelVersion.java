@@ -11,12 +11,12 @@ public class LevelVersion {
     private final DataVersion minecraftVersion;
     private final boolean snapshot;
 
-    private LevelVersion(int i, long l, String string, int j, String string2, boolean bl) {
-        this.levelDataVersion = i;
-        this.lastPlayed = l;
-        this.minecraftVersionName = string;
-        this.minecraftVersion = new DataVersion(j, string2);
-        this.snapshot = bl;
+    private LevelVersion(int levelDataVersion, long lastPlayed, String minecraftVersionName, int minecraftVersion, String series, boolean snapshot) {
+        this.levelDataVersion = levelDataVersion;
+        this.lastPlayed = lastPlayed;
+        this.minecraftVersionName = minecraftVersionName;
+        this.minecraftVersion = new DataVersion(minecraftVersion, series);
+        this.snapshot = snapshot;
     }
 
     public static LevelVersion parse(Dynamic<?> nbt) {

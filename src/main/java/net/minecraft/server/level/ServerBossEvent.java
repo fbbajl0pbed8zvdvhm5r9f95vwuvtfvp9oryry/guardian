@@ -17,8 +17,8 @@ public class ServerBossEvent extends BossEvent {
     private final Set<ServerPlayer> unmodifiablePlayers = Collections.unmodifiableSet(this.players);
     private boolean visible = true;
 
-    public ServerBossEvent(Component component, BossEvent.BossBarColor bossBarColor, BossEvent.BossBarOverlay bossBarOverlay) {
-        super(Mth.createInsecureUUID(), component, bossBarColor, bossBarOverlay);
+    public ServerBossEvent(Component name, BossEvent.BossBarColor color, BossEvent.BossBarOverlay overlay) {
+        super(Mth.createInsecureUUID(), name, color, overlay);
     }
 
     @Override

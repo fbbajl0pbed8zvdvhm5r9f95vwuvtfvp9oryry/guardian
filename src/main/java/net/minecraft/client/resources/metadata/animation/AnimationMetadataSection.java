@@ -76,9 +76,9 @@ public class AnimationMetadataSection {
         return this.interpolatedFrames;
     }
 
-    public void forEachFrame(AnimationMetadataSection.FrameOutput frameOutput) {
+    public void forEachFrame(AnimationMetadataSection.FrameOutput output) {
         for (AnimationFrame animationFrame : this.frames) {
-            frameOutput.accept(animationFrame.getIndex(), animationFrame.getTime(this.defaultFrameTime));
+            output.accept(animationFrame.getIndex(), animationFrame.getTime(this.defaultFrameTime));
         }
     }
 

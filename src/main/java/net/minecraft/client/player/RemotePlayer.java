@@ -50,7 +50,7 @@ public class RemotePlayer extends AbstractClientPlayer {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -66,7 +66,7 @@ public class RemotePlayer extends AbstractClientPlayer {
         }
 
         if (this.lerpHeadSteps > 0) {
-            this.yHeadRot = (float)(this.yHeadRot + Mth.wrapDegrees(this.lyHeadRot - this.yHeadRot) / this.lerpHeadSteps);
+            this.yHeadRot = this.yHeadRot + (float)(Mth.wrapDegrees(this.lyHeadRot - this.yHeadRot) / this.lerpHeadSteps);
             this.lerpHeadSteps--;
         }
 

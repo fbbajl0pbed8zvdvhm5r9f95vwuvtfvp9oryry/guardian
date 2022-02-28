@@ -17,9 +17,7 @@ public abstract class Property<T extends Comparable<T>> {
     private Integer hashCode;
     private final Codec<T> codec = Codec.STRING
         .comapFlatMap(
-            string -> this.getValue(string)
-                .map(DataResult::success)
-                .orElseGet(() -> DataResult.error("Unable to read property: " + this + " with value: " + string)),
+            key -> this.getValue(key).map(DataResult::success).orElseGet(() -> DataResult.error("Unable to read property: " + this + " with value: " + key)),
             this::getName
         );
     private final Codec<Property.Value<T>> valueCodec = this.codec.xmap(this::value, Property.Value::value);
@@ -96,9 +94,9 @@ public abstract class Property<T extends Comparable<T>> {
         return 31 * this.clazz.hashCode() + this.name.hashCode();
     }
 
-    public <U, S extends StateHolder<?, S>> DataResult<S> parseValue(DynamicOps<U> dynamicOps, S stateHolder, U object) {
-        DataResult<T> dataResult = this.codec.parse(dynamicOps, object);
-        return dataResult.<S>map(comparable -> stateHolder.setValue(this, comparable)).setPartial(stateHolder);
+    public <U, S extends StateHolder<?, S>> DataResult<S> parseValue(DynamicOps<U> ops, S property, U value) {
+        DataResult<T> dataResult = this.codec.parse(ops, value);
+        return dataResult.<S>map(comparable -> property.setValue(this, comparable)).setPartial(property);
     }
 
     public record Value<T extends Comparable<T>>(Property<T> property, T value) {

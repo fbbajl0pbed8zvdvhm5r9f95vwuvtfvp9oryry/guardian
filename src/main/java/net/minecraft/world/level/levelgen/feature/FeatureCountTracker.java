@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.feature;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -14,35 +15,34 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.apache.commons.lang3.mutable.MutableInt;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class FeatureCountTracker {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final LoadingCache<ServerLevel, FeatureCountTracker.LevelData> data = CacheBuilder.newBuilder()
         .weakKeys()
         .expireAfterAccess(5L, TimeUnit.MINUTES)
         .build(new CacheLoader<ServerLevel, FeatureCountTracker.LevelData>() {
-            public FeatureCountTracker.LevelData load(ServerLevel serverLevel) {
+            public FeatureCountTracker.LevelData load(ServerLevel level) {
                 return new FeatureCountTracker.LevelData(Object2IntMaps.synchronize(new Object2IntOpenHashMap<>()), new MutableInt(0));
             }
         });
 
-    public static void chunkDecorated(ServerLevel serverLevel) {
+    public static void chunkDecorated(ServerLevel level) {
         try {
-            data.get(serverLevel).chunksWithFeatures().increment();
+            data.get(level).chunksWithFeatures().increment();
         } catch (Exception exception) {
-            LOGGER.error(exception);
+            LOGGER.error("Failed to increment chunk count", exception);
         }
     }
 
-    public static void featurePlaced(ServerLevel serverLevel, ConfiguredFeature<?, ?> configuredFeature, Optional<PlacedFeature> optional) {
+    public static void featurePlaced(ServerLevel level, ConfiguredFeature<?, ?> configuredFeature, Optional<PlacedFeature> placedFeature) {
         try {
-            data.get(serverLevel)
+            data.get(level)
                 .featureData()
-                .computeInt(new FeatureCountTracker.FeatureData(configuredFeature, optional), (featureData, integer) -> integer == null ? 1 : integer + 1);
+                .computeInt(new FeatureCountTracker.FeatureData(configuredFeature, placedFeature), (featureData, integer) -> integer == null ? 1 : integer + 1);
         } catch (Exception exception) {
-            LOGGER.error(exception);
+            LOGGER.error("Failed to increment feature count", exception);
         }
     }
 
@@ -55,14 +55,14 @@ public class FeatureCountTracker {
         LOGGER.debug("Logging feature counts:");
         data.asMap()
             .forEach(
-                (serverLevel, levelData) -> {
-                    String string = serverLevel.dimension().location().toString();
-                    boolean bl = serverLevel.getServer().isRunning();
-                    Registry<PlacedFeature> registry = serverLevel.registryAccess().registryOrThrow(Registry.PLACED_FEATURE_REGISTRY);
+                (key, value) -> {
+                    String string = key.dimension().location().toString();
+                    boolean bl = key.getServer().isRunning();
+                    Registry<PlacedFeature> registry = key.registryAccess().registryOrThrow(Registry.PLACED_FEATURE_REGISTRY);
                     String string2 = (bl ? "running" : "dead") + " " + string;
-                    Integer integer = levelData.chunksWithFeatures().getValue();
+                    Integer integer = value.chunksWithFeatures().getValue();
                     LOGGER.debug(string2 + " total_chunks: " + integer);
-                    levelData.featureData()
+                    value.featureData()
                         .forEach(
                             (featureData, integer2) -> LOGGER.debug(
                                 string2

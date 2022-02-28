@@ -115,9 +115,9 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         return itemFrame.getType() == EntityType.GLOW_ITEM_FRAME ? i : j;
     }
 
-    private ModelResourceLocation getFrameModelResourceLoc(T itemFrame, ItemStack itemStack) {
-        boolean bl = itemFrame.getType() == EntityType.GLOW_ITEM_FRAME;
-        if (itemStack.is(Items.FILLED_MAP)) {
+    private ModelResourceLocation getFrameModelResourceLoc(T entity, ItemStack item) {
+        boolean bl = entity.getType() == EntityType.GLOW_ITEM_FRAME;
+        if (item.is(Items.FILLED_MAP)) {
             return bl ? GLOW_MAP_FRAME_LOCATION : MAP_FRAME_LOCATION;
         } else {
             return bl ? GLOW_FRAME_LOCATION : FRAME_LOCATION;

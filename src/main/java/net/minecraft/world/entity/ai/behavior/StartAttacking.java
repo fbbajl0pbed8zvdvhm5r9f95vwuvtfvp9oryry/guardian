@@ -14,16 +14,16 @@ public class StartAttacking<E extends Mob> extends Behavior<E> {
     private final Predicate<E> canAttackPredicate;
     private final Function<E, Optional<? extends LivingEntity>> targetFinderFunction;
 
-    public StartAttacking(Predicate<E> predicate, Function<E, Optional<? extends LivingEntity>> function) {
+    public StartAttacking(Predicate<E> canAttackPredicate, Function<E, Optional<? extends LivingEntity>> targetFinderFunction) {
         super(
             ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryStatus.REGISTERED)
         );
-        this.canAttackPredicate = predicate;
-        this.targetFinderFunction = function;
+        this.canAttackPredicate = canAttackPredicate;
+        this.targetFinderFunction = targetFinderFunction;
     }
 
-    public StartAttacking(Function<E, Optional<? extends LivingEntity>> function) {
-        this(mob -> true, function);
+    public StartAttacking(Function<E, Optional<? extends LivingEntity>> targetFinderFunction) {
+        this(target -> true, targetFinderFunction);
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
@@ -36,12 +36,12 @@ public class StartAttacking<E extends Mob> extends Behavior<E> {
     }
 
     protected void start(ServerLevel level, E entity, long gameTime) {
-        this.targetFinderFunction.apply(entity).ifPresent(livingEntity -> this.setAttackTarget(entity, livingEntity));
+        this.targetFinderFunction.apply(entity).ifPresent(target -> this.setAttackTarget(entity, target));
     }
 
-    private void setAttackTarget(E mob, LivingEntity livingEntity) {
-        mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, livingEntity);
-        mob.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+    private void setAttackTarget(E attackTarget, LivingEntity owner) {
+        attackTarget.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, owner);
+        attackTarget.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
     }
 }
 

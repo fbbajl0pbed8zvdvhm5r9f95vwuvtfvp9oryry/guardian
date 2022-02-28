@@ -30,22 +30,22 @@ public class LowerCaseEnumTypeAdapterFactory implements TypeAdapterFactory {
 
         return new TypeAdapter<T>() {
             @Override
-            public void write(JsonWriter jsonWriter, T object) throws IOException {
-                if (object == null) {
-                    jsonWriter.nullValue();
+            public void write(JsonWriter writer, T value) throws IOException {
+                if (value == null) {
+                    writer.nullValue();
                 } else {
-                    jsonWriter.value(LowerCaseEnumTypeAdapterFactory.this.toLowercase(object));
+                    writer.value(LowerCaseEnumTypeAdapterFactory.this.toLowercase(value));
                 }
             }
 
             @Nullable
             @Override
-            public T read(JsonReader jsonReader) throws IOException {
-                if (jsonReader.peek() == JsonToken.NULL) {
-                    jsonReader.nextNull();
+            public T read(JsonReader reader) throws IOException {
+                if (reader.peek() == JsonToken.NULL) {
+                    reader.nextNull();
                     return null;
                 } else {
-                    return map.get(jsonReader.nextString());
+                    return map.get(reader.nextString());
                 }
             }
         };

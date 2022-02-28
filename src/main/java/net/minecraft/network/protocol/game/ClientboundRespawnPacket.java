@@ -1,6 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -10,7 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 
 public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener> {
-    private final DimensionType dimensionType;
+    private final Holder<DimensionType> dimensionType;
     private final ResourceKey<Level> dimension;
     /**
      * First 8 bytes of the SHA-256 hash of the world's seed
@@ -24,7 +25,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
     private final boolean keepAllPlayerData;
 
     public ClientboundRespawnPacket(
-        DimensionType dimensionType,
+        Holder<DimensionType> dimensionType,
         ResourceKey<Level> dimension,
         long seed,
         GameType playerGameType,
@@ -44,7 +45,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
     }
 
     public ClientboundRespawnPacket(FriendlyByteBuf buffer) {
-        this.dimensionType = buffer.readWithCodec(DimensionType.CODEC).get();
+        this.dimensionType = buffer.readWithCodec(DimensionType.CODEC);
         this.dimension = ResourceKey.create(Registry.DIMENSION_REGISTRY, buffer.readResourceLocation());
         this.seed = buffer.readLong();
         this.playerGameType = GameType.byId(buffer.readUnsignedByte());
@@ -59,7 +60,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeWithCodec(DimensionType.CODEC, () -> this.dimensionType);
+        buffer.writeWithCodec(DimensionType.CODEC, this.dimensionType);
         buffer.writeResourceLocation(this.dimension.location());
         buffer.writeLong(this.seed);
         buffer.writeByte(this.playerGameType.getId());
@@ -76,7 +77,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         handler.handleRespawn(this);
     }
 
-    public DimensionType getDimensionType() {
+    public Holder<DimensionType> getDimensionType() {
         return this.dimensionType;
     }
 

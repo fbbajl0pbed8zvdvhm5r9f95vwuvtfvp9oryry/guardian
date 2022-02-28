@@ -3,6 +3,7 @@ package net.minecraft.world.level.entity;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -26,11 +27,10 @@ import net.minecraft.util.CsvOutput;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class PersistentEntitySectionManager<T extends EntityAccess> implements AutoCloseable {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     final Set<UUID> knownUuids = Sets.newHashSet();
     final LevelCallback<T> callbacks;
     private final EntityPersistentStorage<T> permanentStorage;
@@ -42,9 +42,9 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
     private final LongSet chunksToUnload = new LongOpenHashSet();
     private final Queue<ChunkEntities<T>> loadingInbox = Queues.newConcurrentLinkedQueue();
 
-    public PersistentEntitySectionManager(Class<T> class_, LevelCallback<T> callbacks, EntityPersistentStorage<T> permanentStorage) {
+    public PersistentEntitySectionManager(Class<T> entityClass, LevelCallback<T> callbacks, EntityPersistentStorage<T> permanentStorage) {
         this.visibleEntityStorage = new EntityLookup<>();
-        this.sectionStorage = new EntitySectionStorage<>(class_, this.chunkVisibility);
+        this.sectionStorage = new EntitySectionStorage<>(entityClass, this.chunkVisibility);
         this.chunkVisibility.defaultReturnValue(Visibility.HIDDEN);
         this.chunkLoadStatuses.defaultReturnValue(PersistentEntitySectionManager.ChunkLoadStatus.FRESH);
         this.callbacks = callbacks;
@@ -71,7 +71,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         return this.addEntity(entity, false);
     }
 
-    private boolean addEntity(T entity, boolean bl) {
+    private boolean addEntity(T entity, boolean worldGenSpawned) {
         if (!this.addEntityUuid(entity)) {
             return false;
         }
@@ -80,7 +80,7 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         EntitySection<T> entitySection = this.sectionStorage.getOrCreateSection(l);
         entitySection.add(entity);
         entity.setLevelCallback(new PersistentEntitySectionManager.Callback(entity, l, entitySection));
-        if (!bl) {
+        if (!worldGenSpawned) {
             this.callbacks.onCreated(entity);
         }
 
@@ -101,11 +101,11 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
     }
 
     public void addLegacyChunkEntities(Stream<T> entities) {
-        entities.forEach(entityAccess -> this.addEntity((T)entityAccess, true));
+        entities.forEach(entity -> this.addEntity((T)entity, true));
     }
 
     public void addWorldGenChunkEntities(Stream<T> entities) {
-        entities.forEach(entityAccess -> this.addEntity((T)entityAccess, false));
+        entities.forEach(entity -> this.addEntity((T)entity, false));
     }
 
     void startTicking(T entity) {
@@ -290,11 +290,11 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         return this.entityGetter;
     }
 
-    public boolean isPositionTicking(BlockPos blockPos) {
+    public boolean canPositionTick(BlockPos blockPos) {
         return this.chunkVisibility.get(ChunkPos.asLong(blockPos)).isTicking();
     }
 
-    public boolean isPositionTicking(ChunkPos chunkPos) {
+    public boolean canPositionTick(ChunkPos chunkPos) {
         return this.chunkVisibility.get(chunkPos.toLong()).isTicking();
     }
 
@@ -363,10 +363,10 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         private long currentSectionKey;
         private EntitySection<T> currentSection;
 
-        Callback(T entityAccess, long l, EntitySection<T> entitySection) {
-            this.entity = entityAccess;
+        Callback(T entity, long l, EntitySection<T> currentSection) {
+            this.entity = entity;
             this.currentSectionKey = l;
-            this.currentSection = entitySection;
+            this.currentSection = currentSection;
         }
 
         @Override

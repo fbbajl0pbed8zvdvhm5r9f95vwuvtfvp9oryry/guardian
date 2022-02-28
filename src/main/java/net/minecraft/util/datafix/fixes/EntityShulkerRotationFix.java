@@ -7,8 +7,8 @@ import com.mojang.serialization.Dynamic;
 import java.util.List;
 
 public class EntityShulkerRotationFix extends NamedEntityFix {
-    public EntityShulkerRotationFix(Schema schema) {
-        super(schema, false, "EntityShulkerRotationFix", References.ENTITY, "minecraft:shulker");
+    public EntityShulkerRotationFix(Schema outputSchema) {
+        super(outputSchema, false, "EntityShulkerRotationFix", References.ENTITY, "minecraft:shulker");
     }
 
     public Dynamic<?> fixTag(Dynamic<?> dynamic) {

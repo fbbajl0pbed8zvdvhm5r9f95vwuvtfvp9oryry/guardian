@@ -3,8 +3,8 @@ package net.minecraft.world.item.enchantment;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class LootBonusEnchantment extends Enchantment {
-    protected LootBonusEnchantment(Enchantment.Rarity rarity, EnchantmentCategory enchantmentCategory, EquipmentSlot... equipmentSlots) {
-        super(rarity, enchantmentCategory, equipmentSlots);
+    protected LootBonusEnchantment(Enchantment.Rarity rarity, EnchantmentCategory category, EquipmentSlot... applicableSlots) {
+        super(rarity, category, applicableSlots);
     }
 
     /**

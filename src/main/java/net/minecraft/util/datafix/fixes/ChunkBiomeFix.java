@@ -11,8 +11,8 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 
 public class ChunkBiomeFix extends DataFix {
-    public ChunkBiomeFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkBiomeFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

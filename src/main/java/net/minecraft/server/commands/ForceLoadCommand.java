@@ -112,39 +112,39 @@ public class ForceLoadCommand {
         }
     }
 
-    private static int listForceLoad(CommandSourceStack commandSourceStack) {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
+    private static int listForceLoad(CommandSourceStack source) {
+        ServerLevel serverLevel = source.getLevel();
         ResourceKey<Level> resourceKey = serverLevel.dimension();
         LongSet longSet = serverLevel.getForcedChunks();
         int i = longSet.size();
         if (i > 0) {
             String string = Joiner.on(", ").join(longSet.stream().sorted().map(ChunkPos::new).map(ChunkPos::toString).iterator());
             if (i == 1) {
-                commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload.list.single", resourceKey.location(), string), false);
+                source.sendSuccess(new TranslatableComponent("commands.forceload.list.single", resourceKey.location(), string), false);
             } else {
-                commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload.list.multiple", i, resourceKey.location(), string), false);
+                source.sendSuccess(new TranslatableComponent("commands.forceload.list.multiple", i, resourceKey.location(), string), false);
             }
         } else {
-            commandSourceStack.sendFailure(new TranslatableComponent("commands.forceload.added.none", resourceKey.location()));
+            source.sendFailure(new TranslatableComponent("commands.forceload.added.none", resourceKey.location()));
         }
 
         return i;
     }
 
-    private static int removeAll(CommandSourceStack commandSourceStack) {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
+    private static int removeAll(CommandSourceStack source) {
+        ServerLevel serverLevel = source.getLevel();
         ResourceKey<Level> resourceKey = serverLevel.dimension();
         LongSet longSet = serverLevel.getForcedChunks();
         longSet.forEach(l -> serverLevel.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false));
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.forceload.removed.all", resourceKey.location()), true);
+        source.sendSuccess(new TranslatableComponent("commands.forceload.removed.all", resourceKey.location()), true);
         return 0;
     }
 
-    private static int changeForceLoad(CommandSourceStack commandSourceStack, ColumnPos columnPos, ColumnPos columnPos2, boolean bl) throws CommandSyntaxException {
-        int i = Math.min(columnPos.x, columnPos2.x);
-        int j = Math.min(columnPos.z, columnPos2.z);
-        int k = Math.max(columnPos.x, columnPos2.x);
-        int l = Math.max(columnPos.z, columnPos2.z);
+    private static int changeForceLoad(CommandSourceStack source, ColumnPos from, ColumnPos to, boolean add) throws CommandSyntaxException {
+        int i = Math.min(from.x, to.x);
+        int j = Math.min(from.z, to.z);
+        int k = Math.max(from.x, to.x);
+        int l = Math.max(from.z, to.z);
         if (i >= -30000000 && j >= -30000000 && k < 30000000 && l < 30000000) {
             int m = SectionPos.blockToSectionCoord(i);
             int n = SectionPos.blockToSectionCoord(j);
@@ -155,15 +155,15 @@ public class ForceLoadCommand {
                 throw ERROR_TOO_MANY_CHUNKS.create(256, q);
             }
 
-            ServerLevel serverLevel = commandSourceStack.getLevel();
+            ServerLevel serverLevel = source.getLevel();
             ResourceKey<Level> resourceKey = serverLevel.dimension();
             ChunkPos chunkPos = null;
             int r = 0;
 
             for (int s = m; s <= o; s++) {
                 for (int t = n; t <= p; t++) {
-                    boolean bl2 = serverLevel.setChunkForced(s, t, bl);
-                    if (bl2) {
+                    boolean bl = serverLevel.setChunkForced(s, t, add);
+                    if (bl) {
                         r++;
                         if (chunkPos == null) {
                             chunkPos = new ChunkPos(s, t);
@@ -173,18 +173,20 @@ public class ForceLoadCommand {
             }
 
             if (r == 0) {
-                throw (bl ? ERROR_ALL_ADDED : ERROR_NONE_REMOVED).create();
+                throw (add ? ERROR_ALL_ADDED : ERROR_NONE_REMOVED).create();
             }
 
             if (r == 1) {
-                commandSourceStack.sendSuccess(
-                    new TranslatableComponent("commands.forceload." + (bl ? "added" : "removed") + ".single", chunkPos, resourceKey.location()), true
+                source.sendSuccess(
+                    new TranslatableComponent("commands.forceload." + (add ? "added" : "removed") + ".single", chunkPos, resourceKey.location()), true
                 );
             } else {
                 ChunkPos chunkPos2 = new ChunkPos(m, n);
                 ChunkPos chunkPos3 = new ChunkPos(o, p);
-                commandSourceStack.sendSuccess(
-                    new TranslatableComponent("commands.forceload." + (bl ? "added" : "removed") + ".multiple", r, resourceKey.location(), chunkPos2, chunkPos3),
+                source.sendSuccess(
+                    new TranslatableComponent(
+                        "commands.forceload." + (add ? "added" : "removed") + ".multiple", r, resourceKey.location(), chunkPos2, chunkPos3
+                    ),
                     true
                 );
             }

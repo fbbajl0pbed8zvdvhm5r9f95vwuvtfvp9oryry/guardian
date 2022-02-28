@@ -136,8 +136,8 @@ public class StatsCounterFix extends DataFix {
         .build();
     private static final String NEW_CUSTOM_KEY = "minecraft:custom";
 
-    public StatsCounterFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public StatsCounterFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

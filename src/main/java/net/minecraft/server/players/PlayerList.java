@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import io.netty.buffer.Unpooled;
 import java.io.File;
@@ -68,6 +69,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagNetworkSerialization;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -88,15 +90,14 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public abstract class PlayerList {
     public static final File USERBANLIST_FILE = new File("banned-players.json");
     public static final File IPBANLIST_FILE = new File("banned-ips.json");
     public static final File OPLIST_FILE = new File("ops.json");
     public static final File WHITELIST_FILE = new File("whitelist.json");
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SEND_PLAYER_INFO_INTERVAL = 600;
     private static final SimpleDateFormat BAN_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd 'at' HH:mm:ss z");
     private final MinecraftServer server;
@@ -113,7 +114,7 @@ public abstract class PlayerList {
     private final Map<UUID, PlayerAdvancements> advancements = Maps.newHashMap();
     private final PlayerDataStorage playerIo;
     private boolean doWhiteList;
-    private final RegistryAccess.RegistryHolder registryHolder;
+    private final RegistryAccess.Frozen registryHolder;
     protected final int maxPlayers;
     private int viewDistance;
     private int simulationDistance;
@@ -121,9 +122,9 @@ public abstract class PlayerList {
     private static final boolean ALLOW_LOGOUTIVATOR = false;
     private int sendAllPlayerInfoIn;
 
-    public PlayerList(MinecraftServer server, RegistryAccess.RegistryHolder registryHolder, PlayerDataStorage playerIo, int maxPlayers) {
+    public PlayerList(MinecraftServer server, RegistryAccess.Frozen frozen, PlayerDataStorage playerIo, int maxPlayers) {
         this.server = server;
-        this.registryHolder = registryHolder;
+        this.registryHolder = frozen;
         this.maxPlayers = maxPlayers;
         this.playerIo = playerIo;
     }
@@ -176,7 +177,7 @@ public abstract class PlayerList {
                 player.gameMode.getPreviousGameModeForPlayer(),
                 this.server.levelKeys(),
                 this.registryHolder,
-                serverLevel2.dimensionType(),
+                serverLevel2.dimensionTypeRegistration(),
                 serverLevel2.dimension(),
                 BiomeManager.obfuscateSeed(serverLevel2.getSeed()),
                 this.getMaxPlayers(),
@@ -197,7 +198,7 @@ public abstract class PlayerList {
         serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
         serverGamePacketListenerImpl.send(new ClientboundSetCarriedItemPacket(player.getInventory().selected));
         serverGamePacketListenerImpl.send(new ClientboundUpdateRecipesPacket(this.server.getRecipeManager().getRecipes()));
-        serverGamePacketListenerImpl.send(new ClientboundUpdateTagsPacket(this.server.getTags().serializeToNetwork(this.registryHolder)));
+        serverGamePacketListenerImpl.send(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(this.registryHolder)));
         this.sendPlayerPermissionLevel(player);
         player.getStats().markAllDirty();
         player.getRecipeBook().sendInitialRecipeBook(player);
@@ -290,8 +291,8 @@ public abstract class PlayerList {
         }
     }
 
-    public void addWorldborderListener(ServerLevel serverLevel) {
-        serverLevel.getWorldBorder().addListener(new BorderChangeListener() {
+    public void addWorldborderListener(ServerLevel level) {
+        level.getWorldBorder().addListener(new BorderChangeListener() {
             @Override
             public void onBorderSizeSet(WorldBorder border, double newSize) {
                 PlayerList.this.broadcastAll(new ClientboundSetBorderSizePacket(border));
@@ -507,7 +508,7 @@ public abstract class PlayerList {
         serverPlayer.connection
             .send(
                 new ClientboundRespawnPacket(
-                    serverPlayer.level.dimensionType(),
+                    serverPlayer.level.dimensionTypeRegistration(),
                     serverPlayer.level.dimension(),
                     BiomeManager.obfuscateSeed(serverPlayer.getLevel().getSeed()),
                     serverPlayer.gameMode.getGameModeForPlayer(),
@@ -822,13 +823,13 @@ public abstract class PlayerList {
         }
     }
 
-    public void broadcastMessage(Component component, Function<ServerPlayer, Component> function, ChatType chatType, UUID uUID) {
-        this.server.sendMessage(component, uUID);
+    public void broadcastMessage(Component message, Function<ServerPlayer, Component> filter, ChatType chatType, UUID senderUuid) {
+        this.server.sendMessage(message, senderUuid);
 
         for (ServerPlayer serverPlayer : this.players) {
-            Component component2 = function.apply(serverPlayer);
-            if (component2 != null) {
-                serverPlayer.sendMessage(component2, chatType, uUID);
+            Component component = filter.apply(serverPlayer);
+            if (component != null) {
+                serverPlayer.sendMessage(component, chatType, senderUuid);
             }
         }
     }
@@ -854,17 +855,17 @@ public abstract class PlayerList {
         return serverStatsCounter;
     }
 
-    public PlayerAdvancements getPlayerAdvancements(ServerPlayer serverPlayer) {
-        UUID uUID = serverPlayer.getUUID();
+    public PlayerAdvancements getPlayerAdvancements(ServerPlayer player) {
+        UUID uUID = player.getUUID();
         PlayerAdvancements playerAdvancements = this.advancements.get(uUID);
         if (playerAdvancements == null) {
             File file = this.server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).toFile();
             File file2 = new File(file, uUID + ".json");
-            playerAdvancements = new PlayerAdvancements(this.server.getFixerUpper(), this, this.server.getAdvancements(), file2, serverPlayer);
+            playerAdvancements = new PlayerAdvancements(this.server.getFixerUpper(), this, this.server.getAdvancements(), file2, player);
             this.advancements.put(uUID, playerAdvancements);
         }
 
-        playerAdvancements.setPlayer(serverPlayer);
+        playerAdvancements.setPlayer(player);
         return playerAdvancements;
     }
 
@@ -911,7 +912,7 @@ public abstract class PlayerList {
             playerAdvancements.reload(this.server.getAdvancements());
         }
 
-        this.broadcastAll(new ClientboundUpdateTagsPacket(this.server.getTags().serializeToNetwork(this.registryHolder)));
+        this.broadcastAll(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(this.registryHolder)));
         ClientboundUpdateRecipesPacket clientboundUpdateRecipesPacket = new ClientboundUpdateRecipesPacket(this.server.getRecipeManager().getRecipes());
 
         for (ServerPlayer serverPlayer : this.players) {

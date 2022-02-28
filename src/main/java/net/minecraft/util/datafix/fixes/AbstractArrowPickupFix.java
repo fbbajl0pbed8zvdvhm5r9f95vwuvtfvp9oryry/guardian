@@ -10,8 +10,8 @@ import com.mojang.serialization.Dynamic;
 import java.util.function.Function;
 
 public class AbstractArrowPickupFix extends DataFix {
-    public AbstractArrowPickupFix(Schema schema) {
-        super(schema, false);
+    public AbstractArrowPickupFix(Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override

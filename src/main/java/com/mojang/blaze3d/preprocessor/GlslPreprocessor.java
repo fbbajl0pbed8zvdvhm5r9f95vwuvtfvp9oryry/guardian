@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.preprocessor;
 
+import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Locale;
@@ -11,7 +12,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.FileUtil;
 import net.minecraft.util.StringUtil;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.logging.log4j.util.Strings;
 
 @Environment(EnvType.CLIENT)
 public abstract class GlslPreprocessor {
@@ -51,7 +51,7 @@ public abstract class GlslPreprocessor {
                     String string3 = shaderData.substring(j, matcher.start(1));
                     String string4 = includeDirectory + string2;
                     String string5 = this.applyImport(bl, string4);
-                    if (!Strings.isEmpty(string5)) {
+                    if (!Strings.isNullOrEmpty(string5)) {
                         if (!StringUtil.endsWithNewLine(string5)) {
                             string5 = string5 + System.lineSeparator();
                         }

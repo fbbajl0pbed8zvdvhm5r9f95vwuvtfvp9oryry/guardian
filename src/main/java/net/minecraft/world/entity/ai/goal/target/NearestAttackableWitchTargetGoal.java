@@ -8,8 +8,10 @@ import net.minecraft.world.entity.raid.Raider;
 public class NearestAttackableWitchTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
     private boolean canAttack = true;
 
-    public NearestAttackableWitchTargetGoal(Raider raider, Class<T> class_, int i, boolean bl, boolean bl2, @Nullable Predicate<LivingEntity> predicate) {
-        super(raider, class_, i, bl, bl2, predicate);
+    public NearestAttackableWitchTargetGoal(
+        Raider mob, Class<T> targetType, int randomInterval, boolean mustSee, boolean mustReach, @Nullable Predicate<LivingEntity> targetPredicate
+    ) {
+        super(mob, targetType, randomInterval, mustSee, mustReach, targetPredicate);
     }
 
     public void setCanAttack(boolean active) {

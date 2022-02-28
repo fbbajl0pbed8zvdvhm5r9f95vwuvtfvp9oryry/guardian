@@ -29,16 +29,16 @@ public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickCon
     public LevelChunkTicks() {
     }
 
-    public LevelChunkTicks(List<SavedTick<T>> list) {
-        this.pendingTicks = list;
+    public LevelChunkTicks(List<SavedTick<T>> pendingTicks) {
+        this.pendingTicks = pendingTicks;
 
-        for (SavedTick<T> savedTick : list) {
+        for (SavedTick<T> savedTick : pendingTicks) {
             this.ticksPerPosition.add(ScheduledTick.probe(savedTick.type(), savedTick.pos()));
         }
     }
 
-    public void setOnTickAdded(@Nullable BiConsumer<LevelChunkTicks<T>, ScheduledTick<T>> biConsumer) {
-        this.onTickAdded = biConsumer;
+    public void setOnTickAdded(@Nullable BiConsumer<LevelChunkTicks<T>, ScheduledTick<T>> onTickAdded) {
+        this.onTickAdded = onTickAdded;
     }
 
     @Nullable
@@ -57,9 +57,9 @@ public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickCon
     }
 
     @Override
-    public void schedule(ScheduledTick<T> scheduledTick) {
-        if (this.ticksPerPosition.add(scheduledTick)) {
-            this.scheduleUnchecked(scheduledTick);
+    public void schedule(ScheduledTick<T> tick) {
+        if (this.ticksPerPosition.add(tick)) {
+            this.scheduleUnchecked(tick);
         }
     }
 
@@ -71,8 +71,8 @@ public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickCon
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos blockPos, T object) {
-        return this.ticksPerPosition.contains(ScheduledTick.probe(object, blockPos));
+    public boolean hasScheduledTick(BlockPos pos, T type) {
+        return this.ticksPerPosition.contains(ScheduledTick.probe(type, pos));
     }
 
     public void removeIf(Predicate<ScheduledTick<T>> predicate) {

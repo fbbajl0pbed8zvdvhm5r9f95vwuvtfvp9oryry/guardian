@@ -4,8 +4,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 
 public class AbsoptionMobEffect extends MobEffect {
-    protected AbsoptionMobEffect(MobEffectCategory mobEffectCategory, int i) {
-        super(mobEffectCategory, i);
+    protected AbsoptionMobEffect(MobEffectCategory category, int color) {
+        super(category, color);
     }
 
     @Override

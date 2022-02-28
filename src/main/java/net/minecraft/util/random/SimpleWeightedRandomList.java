@@ -16,8 +16,8 @@ public class SimpleWeightedRandomList<E> extends WeightedRandomList<WeightedEntr
         return ExtraCodecs.nonEmptyList(WeightedEntry.Wrapper.codec(elementCodec).listOf()).xmap(SimpleWeightedRandomList::new, WeightedRandomList::unwrap);
     }
 
-    SimpleWeightedRandomList(List<? extends WeightedEntry.Wrapper<E>> list) {
-        super(list);
+    SimpleWeightedRandomList(List<? extends WeightedEntry.Wrapper<E>> items) {
+        super(items);
     }
 
     public static <E> SimpleWeightedRandomList.Builder<E> builder() {
@@ -28,8 +28,8 @@ public class SimpleWeightedRandomList<E> extends WeightedRandomList<WeightedEntr
         return new SimpleWeightedRandomList<>(List.of());
     }
 
-    public static <E> SimpleWeightedRandomList<E> single(E object) {
-        return new SimpleWeightedRandomList<>(List.of(WeightedEntry.wrap(object, 1)));
+    public static <E> SimpleWeightedRandomList<E> single(E data) {
+        return new SimpleWeightedRandomList<>(List.of(WeightedEntry.wrap(data, 1)));
     }
 
     public Optional<E> getRandomValue(Random random) {

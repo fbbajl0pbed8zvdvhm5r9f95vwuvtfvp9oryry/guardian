@@ -12,8 +12,8 @@ public class ScoreboardNameProviders {
     public static final LootScoreProviderType FIXED = register("fixed", new FixedScoreboardNameProvider.Serializer());
     public static final LootScoreProviderType CONTEXT = register("context", new ContextScoreboardNameProvider.Serializer());
 
-    private static LootScoreProviderType register(String string, Serializer<? extends ScoreboardNameProvider> serializer) {
-        return Registry.register(Registry.LOOT_SCORE_PROVIDER_TYPE, new ResourceLocation(string), new LootScoreProviderType(serializer));
+    private static LootScoreProviderType register(String name, Serializer<? extends ScoreboardNameProvider> serializer) {
+        return Registry.register(Registry.LOOT_SCORE_PROVIDER_TYPE, new ResourceLocation(name), new LootScoreProviderType(serializer));
     }
 
     public static Object createGsonAdapter() {

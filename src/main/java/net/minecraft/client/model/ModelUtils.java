@@ -5,18 +5,18 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class ModelUtils {
-    public static float rotlerpRad(float f, float g, float h) {
-        float i = g - f;
+    public static float rotlerpRad(float min, float max, float delta) {
+        float f = max - min;
 
-        while (i < (float) -Math.PI) {
-            i += (float) (Math.PI * 2);
+        while (f < (float) -Math.PI) {
+            f += (float) (Math.PI * 2);
         }
 
-        while (i >= (float) Math.PI) {
-            i -= (float) (Math.PI * 2);
+        while (f >= (float) Math.PI) {
+            f -= (float) (Math.PI * 2);
         }
 
-        return f + h * i;
+        return min + delta * f;
     }
 }
 

@@ -43,7 +43,7 @@ public abstract class Sensor<E extends LivingEntity> {
         }
     }
 
-    protected abstract void doTick(ServerLevel level, E attacker);
+    protected abstract void doTick(ServerLevel level, E entity);
 
     public abstract Set<MemoryModuleType<?>> requires();
 

@@ -49,9 +49,9 @@ public class MovingPistonBlock extends BaseEntityBlock {
     }
 
     public static BlockEntity newMovingBlockEntity(
-        BlockPos blockPos, BlockState blockState, BlockState blockState2, Direction direction, boolean bl, boolean bl2
+        BlockPos pos, BlockState blockState, BlockState movedState, Direction direction, boolean extending, boolean isSourcePiston
     ) {
-        return new PistonMovingBlockEntity(blockPos, blockState, blockState2, direction, bl, bl2);
+        return new PistonMovingBlockEntity(pos, blockState, movedState, direction, extending, isSourcePiston);
     }
 
     @Nullable

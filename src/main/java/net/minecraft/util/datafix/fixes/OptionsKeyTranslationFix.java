@@ -8,8 +8,8 @@ import com.mojang.datafixers.util.Pair;
 import java.util.stream.Collectors;
 
 public class OptionsKeyTranslationFix extends DataFix {
-    public OptionsKeyTranslationFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public OptionsKeyTranslationFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

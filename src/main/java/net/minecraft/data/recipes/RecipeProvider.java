@@ -6,6 +6,7 @@ import com.google.common.collect.Sets;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -33,7 +34,7 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.HashCache;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -43,11 +44,10 @@ import net.minecraft.world.item.crafting.SimpleCookingSerializer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class RecipeProvider implements DataProvider {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final ImmutableList<ItemLike> COAL_SMELTABLES = ImmutableList.of(Items.COAL_ORE, Items.DEEPSLATE_COAL_ORE);
     private static final ImmutableList<ItemLike> IRON_SMELTABLES = ImmutableList.of(Items.IRON_ORE, Items.DEEPSLATE_IRON_ORE, Items.RAW_IRON);
@@ -2695,11 +2695,11 @@ public class RecipeProvider implements DataProvider {
             .save(finishedRecipeConsumer, getItemName(resultItem) + "_smithing");
     }
 
-    private static void planksFromLog(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike planks, Tag<Item> log) {
-        ShapelessRecipeBuilder.shapeless(planks, 4).requires(log).group("planks").unlockedBy("has_log", has(log)).save(finishedRecipeConsumer);
+    private static void planksFromLog(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike planks, TagKey<Item> logs) {
+        ShapelessRecipeBuilder.shapeless(planks, 4).requires(logs).group("planks").unlockedBy("has_log", has(logs)).save(finishedRecipeConsumer);
     }
 
-    private static void planksFromLogs(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike planks, Tag<Item> logs) {
+    private static void planksFromLogs(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike planks, TagKey<Item> logs) {
         ShapelessRecipeBuilder.shapeless(planks, 4).requires(logs).group("planks").unlockedBy("has_logs", has(logs)).save(finishedRecipeConsumer);
     }
 
@@ -3082,7 +3082,7 @@ public class RecipeProvider implements DataProvider {
     /**
      * Creates a new {@link InventoryChangeTrigger} that checks for a player having an item within the given tag.
      */
-    private static InventoryChangeTrigger.TriggerInstance has(Tag<Item> tag) {
+    private static InventoryChangeTrigger.TriggerInstance has(TagKey<Item> tag) {
         return inventoryTrigger(ItemPredicate.Builder.item().of(tag).build());
     }
 

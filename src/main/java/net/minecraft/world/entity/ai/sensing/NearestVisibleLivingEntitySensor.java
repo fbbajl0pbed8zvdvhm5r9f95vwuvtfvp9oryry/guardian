@@ -19,13 +19,12 @@ public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEnti
     }
 
     @Override
-    protected void doTick(ServerLevel level, LivingEntity attacker) {
-        attacker.getBrain().setMemory(this.getMemory(), this.getNearestEntity(attacker));
+    protected void doTick(ServerLevel level, LivingEntity entity) {
+        entity.getBrain().setMemory(this.getMemory(), this.getNearestEntity(entity));
     }
 
     private Optional<LivingEntity> getNearestEntity(LivingEntity entity) {
-        return this.getVisibleEntities(entity)
-            .flatMap(nearestVisibleLivingEntities -> nearestVisibleLivingEntities.findClosest(otherEntity -> this.isMatchingEntity(entity, otherEntity)));
+        return this.getVisibleEntities(entity).flatMap(visible -> visible.findClosest(otherEntity -> this.isMatchingEntity(entity, otherEntity)));
     }
 
     protected Optional<NearestVisibleLivingEntities> getVisibleEntities(LivingEntity entity) {

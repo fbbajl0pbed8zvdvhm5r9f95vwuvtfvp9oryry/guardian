@@ -166,8 +166,8 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (this.isScrollBarActive()) {
             int i = this.getOffscreenRows();
-            this.scrollOffs = (float)(this.scrollOffs - delta / i);
-            this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
+            float f = (float)delta / i;
+            this.scrollOffs = Mth.clamp(this.scrollOffs - f, 0.0F, 1.0F);
             this.startIndex = (int)(this.scrollOffs * i + 0.5) * 4;
         }
 

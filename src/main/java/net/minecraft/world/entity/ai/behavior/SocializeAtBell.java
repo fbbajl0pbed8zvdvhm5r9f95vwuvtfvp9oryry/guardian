@@ -38,7 +38,7 @@ public class SocializeAtBell extends Behavior<LivingEntity> {
         return level.getRandom().nextInt(100) == 0
             && optional.isPresent()
             && level.dimension() == optional.get().dimension()
-            && optional.get().pos().closerThan(owner.position(), 4.0)
+            && optional.get().pos().closerToCenterThan(owner.position(), 4.0)
             && brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
                 .get()
                 .contains(livingEntity -> EntityType.VILLAGER.equals(livingEntity.getType()));
@@ -48,15 +48,11 @@ public class SocializeAtBell extends Behavior<LivingEntity> {
     protected void start(ServerLevel level, LivingEntity entity, long gameTime) {
         Brain<?> brain = entity.getBrain();
         brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
-            .flatMap(
-                nearestVisibleLivingEntities -> nearestVisibleLivingEntities.findClosest(
-                    livingEntity2 -> EntityType.VILLAGER.equals(livingEntity2.getType()) && livingEntity2.distanceToSqr(entity) <= 32.0
-                )
-            )
-            .ifPresent(livingEntity -> {
-                brain.setMemory(MemoryModuleType.INTERACTION_TARGET, livingEntity);
-                brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(livingEntity, true));
-                brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(livingEntity, false), 0.3F, 1));
+            .flatMap(visible -> visible.findClosest(entityx -> EntityType.VILLAGER.equals(entityx.getType()) && entityx.distanceToSqr(entity) <= 32.0))
+            .ifPresent(matched -> {
+                brain.setMemory(MemoryModuleType.INTERACTION_TARGET, matched);
+                brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(matched, true));
+                brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(matched, false), 0.3F, 1));
             });
     }
 }

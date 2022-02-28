@@ -8,8 +8,8 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 
 public class BlockEntityBlockStateFix extends NamedEntityFix {
-    public BlockEntityBlockStateFix(Schema schema, boolean bl) {
-        super(schema, bl, "BlockEntityBlockStateFix", References.BLOCK_ENTITY, "minecraft:piston");
+    public BlockEntityBlockStateFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "BlockEntityBlockStateFix", References.BLOCK_ENTITY, "minecraft:piston");
     }
 
     @Override

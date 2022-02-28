@@ -20,8 +20,8 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     private LockCode lockKey = LockCode.NO_LOCK;
     private Component name;
 
-    protected BaseContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    protected BaseContainerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
+        super(type, pos, blockState);
     }
 
     @Override
@@ -68,9 +68,9 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
         return canUnlock(player, this.lockKey, this.getDisplayName());
     }
 
-    public static boolean canUnlock(Player player, LockCode code, Component component) {
+    public static boolean canUnlock(Player player, LockCode code, Component displayName) {
         if (!player.isSpectator() && !code.unlocksWith(player.getMainHandItem())) {
-            player.displayClientMessage(new TranslatableComponent("container.isLocked", component), true);
+            player.displayClientMessage(new TranslatableComponent("container.isLocked", displayName), true);
             player.playNotifySound(SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1.0F, 1.0F);
             return false;
         } else {
@@ -80,8 +80,8 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
 
     @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return this.canOpen(player) ? this.createMenu(containerId, inventory) : null;
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        return this.canOpen(player) ? this.createMenu(containerId, playerInventory) : null;
     }
 
     protected abstract AbstractContainerMenu createMenu(int containerId, Inventory inventory);

@@ -6,6 +6,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -29,12 +30,11 @@ import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.ConsoleInput;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerInterface;
-import net.minecraft.server.ServerResources;
+import net.minecraft.server.WorldStem;
 import net.minecraft.server.gui.MinecraftServerGui;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -57,12 +57,10 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.storage.LevelStorageSource;
-import net.minecraft.world.level.storage.WorldData;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class DedicatedServer extends MinecraftServer implements ServerInterface {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final int CONVERSION_RETRY_DELAY_MS = 5000;
     private static final int CONVERSION_RETRIES = 2;
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
@@ -81,37 +79,33 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     private final Component resourcePackPrompt;
 
     public DedicatedServer(
-        Thread thread,
-        RegistryAccess.RegistryHolder registryHolder,
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
+        Thread serverThread,
+        LevelStorageSource.LevelStorageAccess storageSource,
         PackRepository packRepository,
-        ServerResources serverResources,
-        WorldData worldData,
-        DedicatedServerSettings dedicatedServerSettings,
-        DataFixer dataFixer,
-        MinecraftSessionService minecraftSessionService,
-        GameProfileRepository gameProfileRepository,
-        GameProfileCache gameProfileCache,
-        ChunkProgressListenerFactory chunkProgressListenerFactory
+        WorldStem worldStem,
+        DedicatedServerSettings settings,
+        DataFixer fixerUpper,
+        MinecraftSessionService sessionService,
+        GameProfileRepository profileRepository,
+        GameProfileCache profileCache,
+        ChunkProgressListenerFactory progressListenerFactory
     ) {
         super(
-            thread,
-            registryHolder,
-            levelStorageAccess,
-            worldData,
+            serverThread,
+            storageSource,
             packRepository,
+            worldStem,
             Proxy.NO_PROXY,
-            dataFixer,
-            serverResources,
-            minecraftSessionService,
-            gameProfileRepository,
-            gameProfileCache,
-            chunkProgressListenerFactory
+            fixerUpper,
+            sessionService,
+            profileRepository,
+            profileCache,
+            progressListenerFactory
         );
-        this.settings = dedicatedServerSettings;
+        this.settings = settings;
         this.rconConsoleSource = new RconConsoleSource(this);
-        this.textFilterClient = TextFilterClient.createFromConfig(dedicatedServerSettings.getProperties().textFilteringConfig);
-        this.resourcePackPrompt = parseResourcePackPrompt(dedicatedServerSettings);
+        this.textFilterClient = TextFilterClient.createFromConfig(settings.getProperties().textFilteringConfig);
+        this.resourcePackPrompt = parseResourcePackPrompt(settings);
     }
 
     /**
@@ -198,7 +192,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             return false;
         }
 
-        this.setPlayerList(new DedicatedPlayerList(this, this.registryHolder, this.playerDataStorage));
+        this.setPlayerList(new DedicatedPlayerList(this, this.registryAccess(), this.playerDataStorage));
         long l = Util.getNanos();
         SkullBlockEntity.setup(this.getProfileCache(), this.getSessionService(), this);
         GameProfileCache.setUsesAuthentication(this.usesAuthentication());
@@ -320,7 +314,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             writer.write(String.format("view-distance=%d%n", dedicatedServerProperties.viewDistance));
             writer.write(String.format("simulation-distance=%d%n", dedicatedServerProperties.simulationDistance));
             writer.write(String.format("spawn-animals=%s%n", dedicatedServerProperties.spawnAnimals));
-            writer.write(String.format("generate-structures=%s%n", dedicatedServerProperties.getWorldGenSettings(this.registryHolder).generateFeatures()));
+            writer.write(String.format("generate-structures=%s%n", dedicatedServerProperties.getWorldGenSettings(this.registryAccess()).generateFeatures()));
             writer.write(String.format("use-native=%s%n", dedicatedServerProperties.useNativeTransport));
             writer.write(String.format("rate-limit=%d%n", dedicatedServerProperties.rateLimitPacketsPerSecond));
         }
@@ -359,8 +353,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.getProperties().allowNether;
     }
 
-    public void handleConsoleInput(String string, CommandSourceStack commandSourceStack) {
-        this.consoleInput.add(new ConsoleInput(string, commandSourceStack));
+    public void handleConsoleInput(String msg, CommandSourceStack source) {
+        this.consoleInput.add(new ConsoleInput(msg, source));
     }
 
     public void handleConsoleInputs() {
@@ -613,8 +607,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.rconConsoleSource.getCommandResponse();
     }
 
-    public void storeUsingWhiteList(boolean bl) {
-        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(this.registryAccess(), bl));
+    public void storeUsingWhiteList(boolean value) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(this.registryAccess(), value));
     }
 
     /**
@@ -648,8 +642,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
-    public TextFilter createTextFilterForPlayer(ServerPlayer serverPlayer) {
-        return this.textFilterClient != null ? this.textFilterClient.createContext(serverPlayer.getGameProfile()) : TextFilter.DUMMY;
+    public TextFilter createTextFilterForPlayer(ServerPlayer player) {
+        return this.textFilterClient != null ? this.textFilterClient.createContext(player.getGameProfile()) : TextFilter.DUMMY;
     }
 
     @Override
@@ -664,8 +658,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Nullable
-    private static Component parseResourcePackPrompt(DedicatedServerSettings dedicatedServerSettings) {
-        String string = dedicatedServerSettings.getProperties().resourcePackPrompt;
+    private static Component parseResourcePackPrompt(DedicatedServerSettings settings) {
+        String string = settings.getProperties().resourcePackPrompt;
         if (!Strings.isNullOrEmpty(string)) {
             try {
                 return Component.Serializer.fromJson(string);

@@ -11,10 +11,10 @@ public class EraseMemoryIf<E extends LivingEntity> extends Behavior<E> {
     private final Predicate<E> predicate;
     private final MemoryModuleType<?> memoryType;
 
-    public EraseMemoryIf(Predicate<E> predicate, MemoryModuleType<?> memoryModuleType) {
-        super(ImmutableMap.of(memoryModuleType, MemoryStatus.VALUE_PRESENT));
+    public EraseMemoryIf(Predicate<E> predicate, MemoryModuleType<?> memoryType) {
+        super(ImmutableMap.of(memoryType, MemoryStatus.VALUE_PRESENT));
         this.predicate = predicate;
-        this.memoryType = memoryModuleType;
+        this.memoryType = memoryType;
     }
 
     @Override

@@ -7,8 +7,8 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 
 public record StructurePieceSerializationContext(ResourceManager resourceManager, RegistryAccess registryAccess, StructureManager structureManager) {
-    public static StructurePieceSerializationContext fromLevel(ServerLevel serverLevel) {
-        MinecraftServer minecraftServer = serverLevel.getServer();
+    public static StructurePieceSerializationContext fromLevel(ServerLevel level) {
+        MinecraftServer minecraftServer = level.getServer();
         return new StructurePieceSerializationContext(
             minecraftServer.getResourceManager(), minecraftServer.registryAccess(), minecraftServer.getStructureManager()
         );

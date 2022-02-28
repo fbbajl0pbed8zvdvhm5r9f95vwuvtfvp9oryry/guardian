@@ -13,17 +13,17 @@ public class BlockPredicateFilter extends PlacementFilter {
     );
     private final BlockPredicate predicate;
 
-    private BlockPredicateFilter(BlockPredicate blockPredicate) {
-        this.predicate = blockPredicate;
+    private BlockPredicateFilter(BlockPredicate predicate) {
+        this.predicate = predicate;
     }
 
-    public static BlockPredicateFilter forPredicate(BlockPredicate blockPredicate) {
-        return new BlockPredicateFilter(blockPredicate);
+    public static BlockPredicateFilter forPredicate(BlockPredicate predicate) {
+        return new BlockPredicateFilter(predicate);
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext placementContext, Random random, BlockPos blockPos) {
-        return this.predicate.test(placementContext.getLevel(), blockPos);
+    protected boolean shouldPlace(PlacementContext context, Random random, BlockPos pos) {
+        return this.predicate.test(context.getLevel(), pos);
     }
 
     @Override

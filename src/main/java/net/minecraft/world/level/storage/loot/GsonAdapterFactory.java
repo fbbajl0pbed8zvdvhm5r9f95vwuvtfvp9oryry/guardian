@@ -102,9 +102,9 @@ public class GsonAdapterFactory {
         }
 
         @Override
-        public E deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            if (jsonElement.isJsonObject()) {
-                JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, this.elementName);
+        public E deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
+            if (json.isJsonObject()) {
+                JsonObject jsonObject = GsonHelper.convertToJsonObject(json, this.elementName);
                 String string = GsonHelper.getAsString(jsonObject, this.typeKey, "");
                 T serializerType;
                 if (string.isEmpty()) {
@@ -117,29 +117,29 @@ public class GsonAdapterFactory {
                 if (serializerType == null) {
                     throw new JsonSyntaxException("Unknown type '" + string + "'");
                 } else {
-                    return (E)serializerType.getSerializer().deserialize(jsonObject, jsonDeserializationContext);
+                    return (E)serializerType.getSerializer().deserialize(jsonObject, context);
                 }
             } else if (this.inlineType == null) {
-                throw new UnsupportedOperationException("Object " + jsonElement + " can't be deserialized");
+                throw new UnsupportedOperationException("Object " + json + " can't be deserialized");
             } else {
-                return (E)this.inlineType.getSecond().deserialize(jsonElement, jsonDeserializationContext);
+                return (E)this.inlineType.getSecond().deserialize(json, context);
             }
         }
 
         @Override
-        public JsonElement serialize(E object, Type type, JsonSerializationContext jsonSerializationContext) {
-            T serializerType = this.typeGetter.apply(object);
+        public JsonElement serialize(E src, Type typeOfSrc, JsonSerializationContext context) {
+            T serializerType = this.typeGetter.apply(src);
             if (this.inlineType != null && this.inlineType.getFirst() == serializerType) {
-                return this.inlineType.getSecond().serialize(object, jsonSerializationContext);
+                return this.inlineType.getSecond().serialize(src, context);
             }
 
             if (serializerType == null) {
-                throw new JsonSyntaxException("Unknown type: " + object);
+                throw new JsonSyntaxException("Unknown type: " + src);
             }
 
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty(this.typeKey, this.registry.getKey(serializerType).toString());
-            serializerType.getSerializer().serialize(jsonObject, object, jsonSerializationContext);
+            serializerType.getSerializer().serialize(jsonObject, src, context);
             return jsonObject;
         }
     }

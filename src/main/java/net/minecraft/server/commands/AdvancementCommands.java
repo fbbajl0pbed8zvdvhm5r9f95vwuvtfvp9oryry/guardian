@@ -460,8 +460,8 @@ public class AdvancementCommands {
 
         private final String key;
 
-        Action(String string) {
-            this.key = "commands.advancement." + string;
+        Action(String key) {
+            this.key = "commands.advancement." + key;
         }
 
         /**
@@ -510,9 +510,9 @@ public class AdvancementCommands {
         final boolean parents;
         final boolean children;
 
-        Mode(boolean bl, boolean bl2) {
-            this.parents = bl;
-            this.children = bl2;
+        Mode(boolean parents, boolean children) {
+            this.parents = parents;
+            this.children = children;
         }
     }
 }

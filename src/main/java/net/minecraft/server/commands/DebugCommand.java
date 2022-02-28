@@ -3,6 +3,7 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.UncheckedIOException;
@@ -28,11 +29,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.profiling.ProfileResults;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class DebugCommand {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final SimpleCommandExceptionType ERROR_NOT_RUNNING = new SimpleCommandExceptionType(new TranslatableComponent("commands.debug.notRunning"));
     private static final SimpleCommandExceptionType ERROR_ALREADY_RUNNING = new SimpleCommandExceptionType(
         new TranslatableComponent("commands.debug.alreadyRunning")
@@ -85,9 +85,9 @@ public class DebugCommand {
         return (int)e;
     }
 
-    private static int traceFunction(CommandSourceStack commandSourceStack, Collection<CommandFunction> collection) {
+    private static int traceFunction(CommandSourceStack source, Collection<CommandFunction> functions) {
         int i = 0;
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
+        MinecraftServer minecraftServer = source.getServer();
         String string = "debug-trace-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".txt";
 
         try {
@@ -97,25 +97,21 @@ public class DebugCommand {
             try (Writer writer = Files.newBufferedWriter(path.resolve(string), StandardCharsets.UTF_8)) {
                 PrintWriter printWriter = new PrintWriter(writer);
 
-                for (CommandFunction commandFunction : collection) {
+                for (CommandFunction commandFunction : functions) {
                     printWriter.println(commandFunction.getId());
                     DebugCommand.Tracer tracer = new DebugCommand.Tracer(printWriter);
-                    i += commandSourceStack.getServer()
-                        .getFunctions()
-                        .execute(commandFunction, commandSourceStack.withSource(tracer).withMaximumPermission(2), tracer);
+                    i += source.getServer().getFunctions().execute(commandFunction, source.withSource(tracer).withMaximumPermission(2), tracer);
                 }
             }
         } catch (UncheckedIOException | IOException exception) {
             LOGGER.warn("Tracing failed", exception);
-            commandSourceStack.sendFailure(new TranslatableComponent("commands.debug.function.traceFailed"));
+            source.sendFailure(new TranslatableComponent("commands.debug.function.traceFailed"));
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
-                new TranslatableComponent("commands.debug.function.success.single", i, collection.iterator().next().getId(), string), true
-            );
+        if (functions.size() == 1) {
+            source.sendSuccess(new TranslatableComponent("commands.debug.function.success.single", i, functions.iterator().next().getId(), string), true);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.debug.function.success.multiple", i, collection.size(), string), true);
+            source.sendSuccess(new TranslatableComponent("commands.debug.function.success.multiple", i, functions.size(), string), true);
         }
 
         return i;
@@ -127,17 +123,17 @@ public class DebugCommand {
         private int lastIndent;
         private boolean waitingForResult;
 
-        Tracer(PrintWriter printWriter) {
-            this.output = printWriter;
+        Tracer(PrintWriter output) {
+            this.output = output;
         }
 
-        private void indentAndSave(int i) {
-            this.printIndent(i);
-            this.lastIndent = i;
+        private void indentAndSave(int indent) {
+            this.printIndent(indent);
+            this.lastIndent = indent;
         }
 
-        private void printIndent(int i) {
-            for (int j = 0; j < i + 1; j++) {
+        private void printIndent(int indent) {
+            for (int i = 0; i < indent + 1; i++) {
                 this.output.write("    ");
             }
         }
@@ -191,6 +187,9 @@ public class DebugCommand {
             this.output.print(string);
         }
 
+        /**
+         * Send a chat message to the CommandSender
+         */
         @Override
         public void sendMessage(Component component, UUID senderUUID) {
             this.newLine();

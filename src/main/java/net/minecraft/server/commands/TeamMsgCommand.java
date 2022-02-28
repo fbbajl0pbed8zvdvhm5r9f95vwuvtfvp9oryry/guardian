@@ -25,36 +25,32 @@ public class TeamMsgCommand {
         new TranslatableComponent("commands.teammsg.failed.noteam")
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(
             Commands.literal("teammsg")
                 .then(
                     Commands.argument("message", MessageArgument.message())
                         .executes(commandContext -> sendMessage(commandContext.getSource(), MessageArgument.getMessage(commandContext, "message")))
                 )
         );
-        commandDispatcher.register(Commands.literal("tm").redirect(literalCommandNode));
+        dispatcher.register(Commands.literal("tm").redirect(literalCommandNode));
     }
 
-    private static int sendMessage(CommandSourceStack commandSourceStack, Component component) throws CommandSyntaxException {
-        Entity entity = commandSourceStack.getEntityOrException();
+    private static int sendMessage(CommandSourceStack source, Component message) throws CommandSyntaxException {
+        Entity entity = source.getEntityOrException();
         PlayerTeam playerTeam = (PlayerTeam)entity.getTeam();
         if (playerTeam == null) {
             throw ERROR_NOT_ON_TEAM.create();
         }
 
-        Component component2 = playerTeam.getFormattedDisplayName().withStyle(SUGGEST_STYLE);
-        List<ServerPlayer> list = commandSourceStack.getServer().getPlayerList().getPlayers();
+        Component component = playerTeam.getFormattedDisplayName().withStyle(SUGGEST_STYLE);
+        List<ServerPlayer> list = source.getServer().getPlayerList().getPlayers();
 
         for (ServerPlayer serverPlayer : list) {
             if (serverPlayer == entity) {
-                serverPlayer.sendMessage(
-                    new TranslatableComponent("chat.type.team.sent", component2, commandSourceStack.getDisplayName(), component), entity.getUUID()
-                );
+                serverPlayer.sendMessage(new TranslatableComponent("chat.type.team.sent", component, source.getDisplayName(), message), entity.getUUID());
             } else if (serverPlayer.getTeam() == playerTeam) {
-                serverPlayer.sendMessage(
-                    new TranslatableComponent("chat.type.team.text", component2, commandSourceStack.getDisplayName(), component), entity.getUUID()
-                );
+                serverPlayer.sendMessage(new TranslatableComponent("chat.type.team.text", component, source.getDisplayName(), message), entity.getUUID());
             }
         }
 

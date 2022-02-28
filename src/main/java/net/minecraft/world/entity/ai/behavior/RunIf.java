@@ -14,30 +14,32 @@ public class RunIf<E extends LivingEntity> extends Behavior<E> {
     private final Behavior<? super E> wrappedBehavior;
     private final boolean checkWhileRunningAlso;
 
-    public RunIf(Map<MemoryModuleType<?>, MemoryStatus> map, Predicate<E> predicate, Behavior<? super E> behavior, boolean bl) {
-        super(mergeMaps(map, behavior.entryCondition));
+    public RunIf(
+        Map<MemoryModuleType<?>, MemoryStatus> behaviorConditions, Predicate<E> predicate, Behavior<? super E> wrappedBehavior, boolean checkWhileRunningAlso
+    ) {
+        super(mergeMaps(behaviorConditions, wrappedBehavior.entryCondition));
         this.predicate = predicate;
-        this.wrappedBehavior = behavior;
-        this.checkWhileRunningAlso = bl;
+        this.wrappedBehavior = wrappedBehavior;
+        this.checkWhileRunningAlso = checkWhileRunningAlso;
     }
 
-    private static Map<MemoryModuleType<?>, MemoryStatus> mergeMaps(Map<MemoryModuleType<?>, MemoryStatus> map, Map<MemoryModuleType<?>, MemoryStatus> map2) {
-        Map<MemoryModuleType<?>, MemoryStatus> map3 = Maps.newHashMap();
-        map3.putAll(map);
-        map3.putAll(map2);
-        return map3;
+    private static Map<MemoryModuleType<?>, MemoryStatus> mergeMaps(Map<MemoryModuleType<?>, MemoryStatus> map, Map<MemoryModuleType<?>, MemoryStatus> other) {
+        Map<MemoryModuleType<?>, MemoryStatus> map2 = Maps.newHashMap();
+        map2.putAll(map);
+        map2.putAll(other);
+        return map2;
     }
 
-    public RunIf(Predicate<E> predicate, Behavior<? super E> behavior, boolean bl) {
-        this(ImmutableMap.of(), predicate, behavior, bl);
+    public RunIf(Predicate<E> predicate, Behavior<? super E> wrappedBehavior, boolean checkWhileRunningAlso) {
+        this(ImmutableMap.of(), predicate, wrappedBehavior, checkWhileRunningAlso);
     }
 
-    public RunIf(Predicate<E> predicate, Behavior<? super E> behavior) {
-        this(ImmutableMap.of(), predicate, behavior, false);
+    public RunIf(Predicate<E> predicate, Behavior<? super E> wrappedBehavior) {
+        this(ImmutableMap.of(), predicate, wrappedBehavior, false);
     }
 
-    public RunIf(Map<MemoryModuleType<?>, MemoryStatus> map, Behavior<? super E> behavior) {
-        this(map, livingEntity -> true, behavior, false);
+    public RunIf(Map<MemoryModuleType<?>, MemoryStatus> entryConditions, Behavior<? super E> wrappedBehavior) {
+        this(entryConditions, pred -> true, wrappedBehavior, false);
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,11 +28,10 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class AreaEffectCloud extends Entity {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int TIME_BETWEEN_APPLICATIONS = 5;
     private static final EntityDataAccessor<Float> DATA_RADIUS = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_COLOR = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.INT);
@@ -59,9 +59,9 @@ public class AreaEffectCloud extends Entity {
         this.setRadius(3.0F);
     }
 
-    public AreaEffectCloud(Level level, double d, double e, double f) {
+    public AreaEffectCloud(Level level, double x, double y, double z) {
         this(EntityType.AREA_EFFECT_CLOUD, level);
-        this.setPos(d, e, f);
+        this.setPos(x, y, z);
     }
 
     @Override
@@ -106,8 +106,8 @@ public class AreaEffectCloud extends Entity {
         }
     }
 
-    public void addEffect(MobEffectInstance effect) {
-        this.effects.add(effect);
+    public void addEffect(MobEffectInstance effectInstance) {
+        this.effects.add(effectInstance);
         if (!this.fixedColor) {
             this.updateColor();
         }
@@ -126,19 +126,19 @@ public class AreaEffectCloud extends Entity {
         return this.getEntityData().get(DATA_PARTICLE);
     }
 
-    public void setParticle(ParticleOptions particleData) {
-        this.getEntityData().set(DATA_PARTICLE, particleData);
+    public void setParticle(ParticleOptions particleOption) {
+        this.getEntityData().set(DATA_PARTICLE, particleOption);
     }
 
     /**
-     * Sets if the radius should be ignored, and the effect should be shown in a single point instead of an area
+     * Sets if the cloud is waiting. While waiting, the radius is ignored and the cloud shows less particles in its area.
      */
-    protected void setWaiting(boolean ignoreRadius) {
-        this.getEntityData().set(DATA_WAITING, ignoreRadius);
+    protected void setWaiting(boolean waiting) {
+        this.getEntityData().set(DATA_WAITING, waiting);
     }
 
     /**
-     * Returns true if the radius should be ignored, and the effect should be shown in a single point instead of an area
+     * Returns true if the cloud is waiting. While waiting, the radius is ignored and the cloud shows less particles in its area.
      */
     public boolean isWaiting() {
         return this.getEntityData().get(DATA_WAITING);
@@ -228,7 +228,7 @@ public class AreaEffectCloud extends Entity {
             }
 
             if (this.tickCount % 5 == 0) {
-                this.victims.entrySet().removeIf(entry -> this.tickCount >= entry.getValue());
+                this.victims.entrySet().removeIf(victim -> this.tickCount >= victim.getValue());
                 List<MobEffectInstance> list = Lists.newArrayList();
 
                 for (MobEffectInstance mobEffectInstance : this.potion.getEffects()) {
@@ -312,8 +312,8 @@ public class AreaEffectCloud extends Entity {
         return this.durationOnUse;
     }
 
-    public void setDurationOnUse(int i) {
-        this.durationOnUse = i;
+    public void setDurationOnUse(int durationOnUse) {
+        this.durationOnUse = durationOnUse;
     }
 
     public int getWaitTime() {

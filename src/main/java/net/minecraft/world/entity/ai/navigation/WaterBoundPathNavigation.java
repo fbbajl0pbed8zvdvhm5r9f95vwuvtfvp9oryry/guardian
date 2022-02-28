@@ -18,10 +18,10 @@ public class WaterBoundPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected PathFinder createPathFinder(int i) {
+    protected PathFinder createPathFinder(int maxVisitedNodes) {
         this.allowBreaching = this.mob.getType() == EntityType.DOLPHIN;
         this.nodeEvaluator = new SwimNodeEvaluator(this.allowBreaching);
-        return new PathFinder(this.nodeEvaluator, i);
+        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
     /**
@@ -38,10 +38,13 @@ public class WaterBoundPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected double getGroundY(Vec3 vec3) {
-        return vec3.y;
+    protected double getGroundY(Vec3 vec) {
+        return vec.y;
     }
 
+    /**
+     * Checks if the specified entity can safely walk to the specified location.
+     */
     @Override
     protected boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32) {
         Vec3 vec3 = new Vec3(posVec32.x, posVec32.y + this.mob.getBbHeight() * 0.5, posVec32.z);

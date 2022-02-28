@@ -8,8 +8,8 @@ import net.minecraft.world.level.material.Material;
 public class BlockMaterialPredicate implements Predicate<BlockState> {
     private static final BlockMaterialPredicate AIR = new BlockMaterialPredicate(Material.AIR) {
         @Override
-        public boolean test(@Nullable BlockState blockState) {
-            return blockState != null && blockState.isAir();
+        public boolean test(@Nullable BlockState state) {
+            return state != null && state.isAir();
         }
     };
     private final Material material;
@@ -22,8 +22,8 @@ public class BlockMaterialPredicate implements Predicate<BlockState> {
         return material == Material.AIR ? AIR : new BlockMaterialPredicate(material);
     }
 
-    public boolean test(@Nullable BlockState blockState) {
-        return blockState != null && blockState.getMaterial() == this.material;
+    public boolean test(@Nullable BlockState state) {
+        return state != null && state.getMaterial() == this.material;
     }
 }
 

@@ -34,8 +34,8 @@ public interface CaveVines {
         return state.hasProperty(BERRIES) && state.getValue(BERRIES);
     }
 
-    static ToIntFunction<BlockState> emission(int i) {
-        return blockState -> blockState.getValue(BlockStateProperties.BERRIES) ? i : 0;
+    static ToIntFunction<BlockState> emission(int berries) {
+        return state -> state.getValue(BlockStateProperties.BERRIES) ? berries : 0;
     }
 }
 

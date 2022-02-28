@@ -188,9 +188,9 @@ public class DataCommands {
         dispatcher.register(literalArgumentBuilder);
     }
 
-    private static int insertAtIndex(int i, CompoundTag compoundTag, NbtPathArgument.NbtPath nbtPath, List<Tag> list) throws CommandSyntaxException {
-        Collection<Tag> collection = nbtPath.getOrCreate(compoundTag, ListTag::new);
-        int j = 0;
+    private static int insertAtIndex(int index, CompoundTag compoundTag, NbtPathArgument.NbtPath path, List<Tag> list) throws CommandSyntaxException {
+        Collection<Tag> collection = path.getOrCreate(compoundTag, ListTag::new);
+        int i = 0;
 
         for (Tag tag : collection) {
             if (!(tag instanceof CollectionTag)) {
@@ -199,23 +199,23 @@ public class DataCommands {
 
             boolean bl = false;
             CollectionTag<?> collectionTag = (CollectionTag<?>)tag;
-            int k = i < 0 ? collectionTag.size() + i + 1 : i;
+            int j = index < 0 ? collectionTag.size() + index + 1 : index;
 
             for (Tag tag2 : list) {
                 try {
-                    if (collectionTag.addTag(k, tag2.copy())) {
-                        k++;
+                    if (collectionTag.addTag(j, tag2.copy())) {
+                        j++;
                         bl = true;
                     }
                 } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
-                    throw ERROR_INVALID_INDEX.create(k);
+                    throw ERROR_INVALID_INDEX.create(j);
                 }
             }
 
-            j += bl ? 1 : 0;
+            i += bl ? 1 : 0;
         }
 
-        return j;
+        return i;
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> decorateModification(
@@ -260,18 +260,18 @@ public class DataCommands {
     }
 
     private static int manipulateData(
-        CommandContext<CommandSourceStack> commandContext, DataCommands.DataProvider dataProvider, DataCommands.DataManipulator dataManipulator, List<Tag> list
+        CommandContext<CommandSourceStack> source, DataCommands.DataProvider dataProvider, DataCommands.DataManipulator dataManipulator, List<Tag> list
     ) throws CommandSyntaxException {
-        DataAccessor dataAccessor = dataProvider.access(commandContext);
-        NbtPathArgument.NbtPath nbtPath = NbtPathArgument.getPath(commandContext, "targetPath");
+        DataAccessor dataAccessor = dataProvider.access(source);
+        NbtPathArgument.NbtPath nbtPath = NbtPathArgument.getPath(source, "targetPath");
         CompoundTag compoundTag = dataAccessor.getData();
-        int i = dataManipulator.modify(commandContext, compoundTag, nbtPath, list);
+        int i = dataManipulator.modify(source, compoundTag, nbtPath, list);
         if (i == 0) {
             throw ERROR_MERGE_UNCHANGED.create();
         }
 
         dataAccessor.setData(compoundTag);
-        commandContext.getSource().sendSuccess(dataAccessor.getModifiedSuccess(), true);
+        source.getSource().sendSuccess(dataAccessor.getModifiedSuccess(), true);
         return i;
     }
 
@@ -292,8 +292,8 @@ public class DataCommands {
         return i;
     }
 
-    private static Tag getSingleTag(NbtPathArgument.NbtPath nbtPath, DataAccessor dataAccessor) throws CommandSyntaxException {
-        Collection<Tag> collection = nbtPath.get(dataAccessor.getData());
+    private static Tag getSingleTag(NbtPathArgument.NbtPath path, DataAccessor accessor) throws CommandSyntaxException {
+        Collection<Tag> collection = path.get(accessor.getData());
         Iterator<Tag> iterator = collection.iterator();
         Tag tag = iterator.next();
         if (iterator.hasNext()) {
@@ -373,7 +373,7 @@ public class DataCommands {
     }
 
     interface DataManipulator {
-        int modify(CommandContext<CommandSourceStack> commandContext, CompoundTag compoundTag, NbtPathArgument.NbtPath nbtPath, List<Tag> list) throws CommandSyntaxException;
+        int modify(CommandContext<CommandSourceStack> context, CompoundTag compoundTag, NbtPathArgument.NbtPath nbtPath, List<Tag> list) throws CommandSyntaxException;
     }
 
     interface DataManipulatorDecorator {

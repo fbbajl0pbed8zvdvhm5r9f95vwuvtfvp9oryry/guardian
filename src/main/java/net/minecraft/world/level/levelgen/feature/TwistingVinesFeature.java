@@ -71,10 +71,10 @@ public class TwistingVinesFeature extends Feature<TwistingVinesConfig> {
         return true;
     }
 
-    public static void placeWeepingVinesColumn(LevelAccessor level, Random random, BlockPos.MutableBlockPos pos, int i, int minAge, int maxAge) {
-        for (int j = 1; j <= i; j++) {
+    public static void placeWeepingVinesColumn(LevelAccessor level, Random random, BlockPos.MutableBlockPos pos, int length, int minAge, int maxAge) {
+        for (int i = 1; i <= length; i++) {
             if (level.isEmptyBlock(pos)) {
-                if (j == i || !level.isEmptyBlock(pos.above())) {
+                if (i == length || !level.isEmptyBlock(pos.above())) {
                     level.setBlock(pos, Blocks.TWISTING_VINES.defaultBlockState().setValue(GrowingPlantHeadBlock.AGE, Mth.nextInt(random, minAge, maxAge)), 2);
                     break;
                 }

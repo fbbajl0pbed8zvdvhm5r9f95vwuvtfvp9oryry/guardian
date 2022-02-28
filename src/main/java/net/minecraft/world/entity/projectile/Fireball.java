@@ -18,17 +18,17 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
         super(entityType, level);
     }
 
-    public Fireball(EntityType<? extends Fireball> entityType, double d, double e, double f, double g, double h, double i, Level level) {
-        super(entityType, d, e, f, g, h, i, level);
+    public Fireball(EntityType<? extends Fireball> entityType, double x, double y, double z, double offsetX, double offsetY, double offsetZ, Level level) {
+        super(entityType, x, y, z, offsetX, offsetY, offsetZ, level);
     }
 
-    public Fireball(EntityType<? extends Fireball> entityType, LivingEntity livingEntity, double d, double e, double f, Level level) {
-        super(entityType, livingEntity, d, e, f, level);
+    public Fireball(EntityType<? extends Fireball> entityType, LivingEntity shooter, double offsetX, double offsetY, double offsetZ, Level level) {
+        super(entityType, shooter, offsetX, offsetY, offsetZ, level);
     }
 
-    public void setItem(ItemStack itemStack) {
-        if (!itemStack.is(Items.FIRE_CHARGE) || itemStack.hasTag()) {
-            this.getEntityData().set(DATA_ITEM_STACK, Util.make(itemStack.copy(), itemStackx -> itemStackx.setCount(1)));
+    public void setItem(ItemStack stack) {
+        if (!stack.is(Items.FIRE_CHARGE) || stack.hasTag()) {
+            this.getEntityData().set(DATA_ITEM_STACK, Util.make(stack.copy(), copy -> copy.setCount(1)));
         }
     }
 

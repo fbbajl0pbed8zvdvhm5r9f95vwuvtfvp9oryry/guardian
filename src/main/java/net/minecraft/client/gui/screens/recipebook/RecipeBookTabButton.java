@@ -96,8 +96,8 @@ public class RecipeBookTabButton extends StateSwitchingButton {
         return this.category;
     }
 
-    public boolean updateVisibility(ClientRecipeBook clientRecipeBook) {
-        List<RecipeCollection> list = clientRecipeBook.getCollection(this.category);
+    public boolean updateVisibility(ClientRecipeBook recipeBook) {
+        List<RecipeCollection> list = recipeBook.getCollection(this.category);
         this.visible = false;
         if (list != null) {
             for (RecipeCollection recipeCollection : list) {

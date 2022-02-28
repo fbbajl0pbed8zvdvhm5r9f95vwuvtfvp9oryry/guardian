@@ -27,31 +27,31 @@ public class BrewingStandMenu extends AbstractContainerMenu {
     private final ContainerData brewingStandData;
     private final Slot ingredientSlot;
 
-    public BrewingStandMenu(int i, Inventory inventory) {
-        this(i, inventory, new SimpleContainer(5), new SimpleContainerData(2));
+    public BrewingStandMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, new SimpleContainer(5), new SimpleContainerData(2));
     }
 
-    public BrewingStandMenu(int i, Inventory inventory, Container container, ContainerData containerData) {
-        super(MenuType.BREWING_STAND, i);
-        checkContainerSize(container, 5);
-        checkContainerDataCount(containerData, 2);
-        this.brewingStand = container;
-        this.brewingStandData = containerData;
-        this.addSlot(new BrewingStandMenu.PotionSlot(container, 0, 56, 51));
-        this.addSlot(new BrewingStandMenu.PotionSlot(container, 1, 79, 58));
-        this.addSlot(new BrewingStandMenu.PotionSlot(container, 2, 102, 51));
-        this.ingredientSlot = this.addSlot(new BrewingStandMenu.IngredientsSlot(container, 3, 79, 17));
-        this.addSlot(new BrewingStandMenu.FuelSlot(container, 4, 17, 17));
-        this.addDataSlots(containerData);
+    public BrewingStandMenu(int containerId, Inventory playerInventory, Container brewingStandContainer, ContainerData brewingStandData) {
+        super(MenuType.BREWING_STAND, containerId);
+        checkContainerSize(brewingStandContainer, 5);
+        checkContainerDataCount(brewingStandData, 2);
+        this.brewingStand = brewingStandContainer;
+        this.brewingStandData = brewingStandData;
+        this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 0, 56, 51));
+        this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 1, 79, 58));
+        this.addSlot(new BrewingStandMenu.PotionSlot(brewingStandContainer, 2, 102, 51));
+        this.ingredientSlot = this.addSlot(new BrewingStandMenu.IngredientsSlot(brewingStandContainer, 3, 79, 17));
+        this.addSlot(new BrewingStandMenu.FuelSlot(brewingStandContainer, 4, 17, 17));
+        this.addDataSlots(brewingStandData);
 
-        for (int j = 0; j < 3; j++) {
-            for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int l = 0; l < 9; l++) {
-            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
         }
     }
 
@@ -131,8 +131,8 @@ public class BrewingStandMenu extends AbstractContainerMenu {
     }
 
     static class FuelSlot extends Slot {
-        public FuelSlot(Container container, int i, int j, int k) {
-            super(container, i, j, k);
+        public FuelSlot(Container container, int slot, int x, int y) {
+            super(container, slot, x, y);
         }
 
         /**
@@ -160,8 +160,8 @@ public class BrewingStandMenu extends AbstractContainerMenu {
     }
 
     static class IngredientsSlot extends Slot {
-        public IngredientsSlot(Container container, int i, int j, int k) {
-            super(container, i, j, k);
+        public IngredientsSlot(Container container, int slot, int x, int y) {
+            super(container, slot, x, y);
         }
 
         /**
@@ -182,8 +182,8 @@ public class BrewingStandMenu extends AbstractContainerMenu {
     }
 
     static class PotionSlot extends Slot {
-        public PotionSlot(Container container, int i, int j, int k) {
-            super(container, i, j, k);
+        public PotionSlot(Container container, int slot, int x, int y) {
+            super(container, slot, x, y);
         }
 
         /**

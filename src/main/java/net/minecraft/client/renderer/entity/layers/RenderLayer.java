@@ -71,13 +71,13 @@ public abstract class RenderLayer<T extends Entity, M extends EntityModel<T>> {
     }
 
     public abstract void render(
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int packedLight,
         T livingEntity,
         float limbSwing,
         float limbSwingAmount,
-        float partialTicks,
+        float partialTick,
         float ageInTicks,
         float netHeadYaw,
         float headPitch

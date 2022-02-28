@@ -108,7 +108,7 @@ public class SetBlockCommand {
 
     public interface Filter {
         @Nullable
-        BlockInput filter(BoundingBox boundingBox, BlockPos blockPos, BlockInput blockInput, ServerLevel serverLevel);
+        BlockInput filter(BoundingBox boundingBox, BlockPos pos, BlockInput blockInput, ServerLevel level);
     }
 
     public enum Mode {

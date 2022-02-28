@@ -19,8 +19,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 public class OceanMonumentPieces {
     private OceanMonumentPieces() {
@@ -1437,11 +1437,11 @@ public class OceanMonumentPieces {
         }
 
         protected OceanMonumentPiece(
-            StructurePieceType type, int genDepth, Direction orientation, OceanMonumentPieces.RoomDefinition definition, int x, int y, int z
+            StructurePieceType type, int genDepth, Direction orientation, OceanMonumentPieces.RoomDefinition roomDefinition, int x, int y, int z
         ) {
-            super(type, genDepth, makeBoundingBox(orientation, definition, x, y, z));
+            super(type, genDepth, makeBoundingBox(orientation, roomDefinition, x, y, z));
             this.setOrientation(orientation);
-            this.roomDefinition = definition;
+            this.roomDefinition = roomDefinition;
         }
 
         private static BoundingBox makeBoundingBox(Direction direction, OceanMonumentPieces.RoomDefinition definition, int x, int y, int z) {
@@ -1468,8 +1468,8 @@ public class OceanMonumentPieces {
             return boundingBox;
         }
 
-        public OceanMonumentPiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
+        public OceanMonumentPiece(StructurePieceType type, CompoundTag tag) {
+            super(type, tag);
         }
 
         @Override

@@ -30,14 +30,14 @@ public class SkullBlockEntity extends BlockEntity {
     private int mouthTickCount;
     private boolean isMovingMouth;
 
-    public SkullBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.SKULL, worldPosition, blockState);
+    public SkullBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.SKULL, pos, blockState);
     }
 
-    public static void setup(GameProfileCache gameProfileCache, MinecraftSessionService minecraftSessionService, Executor executor) {
-        profileCache = gameProfileCache;
-        sessionService = minecraftSessionService;
-        mainThreadExecutor = executor;
+    public static void setup(GameProfileCache profileCache, MinecraftSessionService sessionService, Executor mainThreadExecutor) {
+        SkullBlockEntity.profileCache = profileCache;
+        SkullBlockEntity.sessionService = sessionService;
+        SkullBlockEntity.mainThreadExecutor = mainThreadExecutor;
     }
 
     public static void clear() {
@@ -105,32 +105,32 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     private void updateOwnerProfile() {
-        updateGameprofile(this.owner, gameProfile -> {
-            this.owner = gameProfile;
+        updateGameprofile(this.owner, owner -> {
+            this.owner = owner;
             this.setChanged();
         });
     }
 
-    public static void updateGameprofile(@Nullable GameProfile gameProfile, Consumer<GameProfile> consumer) {
-        if (gameProfile != null
-            && !StringUtil.isNullOrEmpty(gameProfile.getName())
-            && (!gameProfile.isComplete() || !gameProfile.getProperties().containsKey("textures"))
+    public static void updateGameprofile(@Nullable GameProfile profile, Consumer<GameProfile> profileConsumer) {
+        if (profile != null
+            && !StringUtil.isNullOrEmpty(profile.getName())
+            && (!profile.isComplete() || !profile.getProperties().containsKey("textures"))
             && profileCache != null
             && sessionService != null) {
-            profileCache.getAsync(gameProfile.getName(), optional -> Util.backgroundExecutor().execute(() -> Util.ifElse(optional, gameProfilexxx -> {
-                Property property = Iterables.getFirst(gameProfilexxx.getProperties().get("textures"), null);
+            profileCache.getAsync(profile.getName(), optional -> Util.backgroundExecutor().execute(() -> Util.ifElse(optional, optionalProfile -> {
+                Property property = Iterables.getFirst(optionalProfile.getProperties().get("textures"), null);
                 if (property == null) {
-                    gameProfilexxx = sessionService.fillProfileProperties(gameProfilexxx, true);
+                    optionalProfile = sessionService.fillProfileProperties(optionalProfile, true);
                 }
 
-                GameProfile gameProfile2 = gameProfilexxx;
+                GameProfile gameProfile = optionalProfile;
                 mainThreadExecutor.execute(() -> {
-                    profileCache.add(gameProfile2);
-                    consumer.accept(gameProfile2);
+                    profileCache.add(gameProfile);
+                    profileConsumer.accept(gameProfile);
                 });
-            }, () -> mainThreadExecutor.execute(() -> consumer.accept(gameProfile)))));
+            }, () -> mainThreadExecutor.execute(() -> profileConsumer.accept(profile)))));
         } else {
-            consumer.accept(gameProfile);
+            profileConsumer.accept(profile);
         }
     }
 }

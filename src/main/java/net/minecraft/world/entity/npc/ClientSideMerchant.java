@@ -14,8 +14,8 @@ public class ClientSideMerchant implements Merchant {
     private MerchantOffers offers = new MerchantOffers();
     private int xp;
 
-    public ClientSideMerchant(Player player) {
-        this.source = player;
+    public ClientSideMerchant(Player source) {
+        this.source = source;
     }
 
     @Override

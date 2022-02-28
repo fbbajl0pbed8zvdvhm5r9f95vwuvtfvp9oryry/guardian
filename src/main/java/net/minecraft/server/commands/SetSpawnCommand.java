@@ -63,24 +63,24 @@ public class SetSpawnCommand {
         );
     }
 
-    private static int setSpawn(CommandSourceStack source, Collection<ServerPlayer> targets, BlockPos pos, float f) {
+    private static int setSpawn(CommandSourceStack source, Collection<ServerPlayer> targets, BlockPos pos, float angle) {
         ResourceKey<Level> resourceKey = source.getLevel().dimension();
 
         for (ServerPlayer serverPlayer : targets) {
-            serverPlayer.setRespawnPosition(resourceKey, pos, f, true, false);
+            serverPlayer.setRespawnPosition(resourceKey, pos, angle, true, false);
         }
 
         String string = resourceKey.location().toString();
         if (targets.size() == 1) {
             source.sendSuccess(
                 new TranslatableComponent(
-                    "commands.spawnpoint.success.single", pos.getX(), pos.getY(), pos.getZ(), f, string, targets.iterator().next().getDisplayName()
+                    "commands.spawnpoint.success.single", pos.getX(), pos.getY(), pos.getZ(), angle, string, targets.iterator().next().getDisplayName()
                 ),
                 true
             );
         } else {
             source.sendSuccess(
-                new TranslatableComponent("commands.spawnpoint.success.multiple", pos.getX(), pos.getY(), pos.getZ(), f, string, targets.size()), true
+                new TranslatableComponent("commands.spawnpoint.success.multiple", pos.getX(), pos.getY(), pos.getZ(), angle, string, targets.size()), true
             );
         }
 

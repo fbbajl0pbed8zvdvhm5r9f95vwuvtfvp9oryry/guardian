@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.worldselection;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
@@ -12,10 +13,10 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.WorldStem;
 import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
@@ -23,20 +24,17 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class OptimizeWorldScreen extends Screen {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final Object2IntMap<ResourceKey<Level>> DIMENSION_COLORS = Util.make(
-        new Object2IntOpenCustomHashMap<>(Util.identityStrategy()), object2IntOpenCustomHashMap -> {
-            object2IntOpenCustomHashMap.put(Level.OVERWORLD, -13408734);
-            object2IntOpenCustomHashMap.put(Level.NETHER, -10075085);
-            object2IntOpenCustomHashMap.put(Level.END, -8943531);
-            object2IntOpenCustomHashMap.defaultReturnValue(-2236963);
-        }
-    );
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Object2IntMap<ResourceKey<Level>> DIMENSION_COLORS = Util.make(new Object2IntOpenCustomHashMap<>(Util.identityStrategy()), map -> {
+        map.put(Level.OVERWORLD, -13408734);
+        map.put(Level.NETHER, -10075085);
+        map.put(Level.END, -8943531);
+        map.defaultReturnValue(-2236963);
+    });
     private final BooleanConsumer callback;
     private final WorldUpgrader upgrader;
 
@@ -44,11 +42,9 @@ public class OptimizeWorldScreen extends Screen {
     public static OptimizeWorldScreen create(
         Minecraft minecraft, BooleanConsumer callback, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorage, boolean eraseCache
     ) {
-        RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
-
-        try (Minecraft.ServerStem serverStem = minecraft.makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, levelStorage)) {
-            WorldData worldData = serverStem.worldData();
-            levelStorage.saveDataTag(registryHolder, worldData);
+        try (WorldStem worldStem = minecraft.makeWorldStem(levelStorage, false)) {
+            WorldData worldData = worldStem.worldData();
+            levelStorage.saveDataTag(worldStem.registryAccess(), worldData);
             return new OptimizeWorldScreen(callback, dataFixer, levelStorage, worldData.getLevelSettings(), eraseCache, worldData.worldGenSettings());
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);

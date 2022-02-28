@@ -8,10 +8,10 @@ public final class Ticket<T> implements Comparable<Ticket<?>> {
     private final T key;
     private long createdTick;
 
-    protected Ticket(TicketType<T> ticketType, int i, T object) {
-        this.type = ticketType;
-        this.ticketLevel = i;
-        this.key = object;
+    protected Ticket(TicketType<T> type, int ticketLevel, T key) {
+        this.type = type;
+        this.ticketLevel = ticketLevel;
+        this.key = key;
     }
 
     public int compareTo(Ticket<?> ticket) {
@@ -25,11 +25,11 @@ public final class Ticket<T> implements Comparable<Ticket<?>> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof Ticket<?> ticket)
+            return !(other instanceof Ticket<?> ticket)
                 ? false
                 : this.ticketLevel == ticket.ticketLevel && Objects.equals(this.type, ticket.type) && Objects.equals(this.key, ticket.key);
         }

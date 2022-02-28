@@ -23,10 +23,10 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
     private static final ResourceLocation MINECART_LOCATION = new ResourceLocation("textures/entity/minecart.png");
     protected final EntityModel<T> model;
 
-    public MinecartRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation) {
+    public MinecartRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer) {
         super(context);
         this.shadowRadius = 0.7F;
-        this.model = new MinecartModel<>(context.bakeLayer(modelLayerLocation));
+        this.model = new MinecartModel<>(context.bakeLayer(layer));
     }
 
     public void render(T entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {

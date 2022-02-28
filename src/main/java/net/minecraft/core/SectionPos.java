@@ -29,8 +29,8 @@ public class SectionPos extends Vec3i {
     private static final int RELATIVE_Y_SHIFT = 0;
     private static final int RELATIVE_Z_SHIFT = 4;
 
-    SectionPos(int i, int j, int k) {
-        super(i, j, k);
+    SectionPos(int x, int y, int z) {
+        super(x, y, z);
     }
 
     public static SectionPos of(int chunkX, int chunkY, int chunkZ) {
@@ -53,71 +53,71 @@ public class SectionPos extends Vec3i {
         return new SectionPos(x(packed), y(packed), z(packed));
     }
 
-    public static SectionPos bottomOf(ChunkAccess chunkAccess) {
-        return of(chunkAccess.getPos(), chunkAccess.getMinSection());
+    public static SectionPos bottomOf(ChunkAccess chunk) {
+        return of(chunk.getPos(), chunk.getMinSection());
     }
 
-    public static long offset(long l, Direction direction) {
-        return offset(l, direction.getStepX(), direction.getStepY(), direction.getStepZ());
+    public static long offset(long packed, Direction direction) {
+        return offset(packed, direction.getStepX(), direction.getStepY(), direction.getStepZ());
     }
 
-    public static long offset(long l, int dx, int dy, int dz) {
-        return asLong(x(l) + dx, y(l) + dy, z(l) + dz);
+    public static long offset(long packed, int dx, int dy, int dz) {
+        return asLong(x(packed) + dx, y(packed) + dy, z(packed) + dz);
     }
 
-    public static int posToSectionCoord(double d) {
-        return blockToSectionCoord(Mth.floor(d));
+    public static int posToSectionCoord(double pos) {
+        return blockToSectionCoord(Mth.floor(pos));
     }
 
     public static int blockToSectionCoord(int blockCoord) {
         return blockCoord >> 4;
     }
 
-    public static int sectionRelative(int i) {
-        return i & 15;
+    public static int sectionRelative(int rel) {
+        return rel & 15;
     }
 
-    public static short sectionRelativePos(BlockPos blockPos) {
-        int i = sectionRelative(blockPos.getX());
-        int j = sectionRelative(blockPos.getY());
-        int k = sectionRelative(blockPos.getZ());
+    public static short sectionRelativePos(BlockPos pos) {
+        int i = sectionRelative(pos.getX());
+        int j = sectionRelative(pos.getY());
+        int k = sectionRelative(pos.getZ());
         return (short)(i << 8 | k << 4 | j << 0);
     }
 
-    public static int sectionRelativeX(short s) {
-        return s >>> 8 & 15;
+    public static int sectionRelativeX(short x) {
+        return x >>> 8 & 15;
     }
 
-    public static int sectionRelativeY(short s) {
-        return s >>> 0 & 15;
+    public static int sectionRelativeY(short y) {
+        return y >>> 0 & 15;
     }
 
-    public static int sectionRelativeZ(short s) {
-        return s >>> 4 & 15;
+    public static int sectionRelativeZ(short z) {
+        return z >>> 4 & 15;
     }
 
-    public int relativeToBlockX(short s) {
-        return this.minBlockX() + sectionRelativeX(s);
+    public int relativeToBlockX(short x) {
+        return this.minBlockX() + sectionRelativeX(x);
     }
 
-    public int relativeToBlockY(short s) {
-        return this.minBlockY() + sectionRelativeY(s);
+    public int relativeToBlockY(short y) {
+        return this.minBlockY() + sectionRelativeY(y);
     }
 
-    public int relativeToBlockZ(short s) {
-        return this.minBlockZ() + sectionRelativeZ(s);
+    public int relativeToBlockZ(short z) {
+        return this.minBlockZ() + sectionRelativeZ(z);
     }
 
-    public BlockPos relativeToBlockPos(short s) {
-        return new BlockPos(this.relativeToBlockX(s), this.relativeToBlockY(s), this.relativeToBlockZ(s));
+    public BlockPos relativeToBlockPos(short pos) {
+        return new BlockPos(this.relativeToBlockX(pos), this.relativeToBlockY(pos), this.relativeToBlockZ(pos));
     }
 
     public static int sectionToBlockCoord(int sectionCoord) {
         return sectionCoord << 4;
     }
 
-    public static int sectionToBlockCoord(int i, int j) {
-        return sectionToBlockCoord(i) + j;
+    public static int sectionToBlockCoord(int pos, int offset) {
+        return sectionToBlockCoord(pos) + offset;
     }
 
     public static int x(long packed) {
@@ -172,8 +172,8 @@ public class SectionPos extends Vec3i {
         return asLong(blockToSectionCoord(BlockPos.getX(levelPos)), blockToSectionCoord(BlockPos.getY(levelPos)), blockToSectionCoord(BlockPos.getZ(levelPos)));
     }
 
-    public static long getZeroNode(long l) {
-        return l & -1048576L;
+    public static long getZeroNode(long pos) {
+        return pos & -1048576L;
     }
 
     public BlockPos origin() {
@@ -219,15 +219,15 @@ public class SectionPos extends Vec3i {
         return betweenClosedStream(i - radius, j - radius, k - radius, i + radius, j + radius, k + radius);
     }
 
-    public static Stream<SectionPos> aroundChunk(ChunkPos chunkPos, int i, int j, int k) {
-        int l = chunkPos.x;
-        int m = chunkPos.z;
-        return betweenClosedStream(l - i, j, m - i, l + i, k - 1, m + i);
+    public static Stream<SectionPos> aroundChunk(ChunkPos chunkPos, int x, int y, int z) {
+        int i = chunkPos.x;
+        int j = chunkPos.z;
+        return betweenClosedStream(i - x, y, j - x, i + x, z - 1, j + x);
     }
 
-    public static Stream<SectionPos> betweenClosedStream(final int i, final int j, final int k, final int l, final int m, final int n) {
-        return StreamSupport.stream(new AbstractSpliterator<SectionPos>((l - i + 1) * (m - j + 1) * (n - k + 1), 64) {
-            final Cursor3D cursor = new Cursor3D(i, j, k, l, m, n);
+    public static Stream<SectionPos> betweenClosedStream(final int x1, final int y1, final int z1, final int x2, final int y2, final int z2) {
+        return StreamSupport.stream(new AbstractSpliterator<SectionPos>((x2 - x1 + 1) * (y2 - y1 + 1) * (z2 - z1 + 1), 64) {
+            final Cursor3D cursor = new Cursor3D(x1, y1, z1, x2, y2, z2);
 
             @Override
             public boolean tryAdvance(Consumer<? super SectionPos> consumer) {
@@ -241,28 +241,28 @@ public class SectionPos extends Vec3i {
         }, false);
     }
 
-    public static void aroundAndAtBlockPos(BlockPos blockPos, LongConsumer longConsumer) {
-        aroundAndAtBlockPos(blockPos.getX(), blockPos.getY(), blockPos.getZ(), longConsumer);
+    public static void aroundAndAtBlockPos(BlockPos pos, LongConsumer consumer) {
+        aroundAndAtBlockPos(pos.getX(), pos.getY(), pos.getZ(), consumer);
     }
 
-    public static void aroundAndAtBlockPos(long l, LongConsumer longConsumer) {
-        aroundAndAtBlockPos(BlockPos.getX(l), BlockPos.getY(l), BlockPos.getZ(l), longConsumer);
+    public static void aroundAndAtBlockPos(long pos, LongConsumer consumer) {
+        aroundAndAtBlockPos(BlockPos.getX(pos), BlockPos.getY(pos), BlockPos.getZ(pos), consumer);
     }
 
-    public static void aroundAndAtBlockPos(int i, int j, int k, LongConsumer longConsumer) {
-        int l = blockToSectionCoord(i - 1);
-        int m = blockToSectionCoord(i + 1);
-        int n = blockToSectionCoord(j - 1);
-        int o = blockToSectionCoord(j + 1);
-        int p = blockToSectionCoord(k - 1);
-        int q = blockToSectionCoord(k + 1);
-        if (l == m && n == o && p == q) {
-            longConsumer.accept(asLong(l, n, p));
+    public static void aroundAndAtBlockPos(int x, int y, int z, LongConsumer consumer) {
+        int i = blockToSectionCoord(x - 1);
+        int j = blockToSectionCoord(x + 1);
+        int k = blockToSectionCoord(y - 1);
+        int l = blockToSectionCoord(y + 1);
+        int m = blockToSectionCoord(z - 1);
+        int n = blockToSectionCoord(z + 1);
+        if (i == j && k == l && m == n) {
+            consumer.accept(asLong(i, k, m));
         } else {
-            for (int r = l; r <= m; r++) {
-                for (int s = n; s <= o; s++) {
-                    for (int t = p; t <= q; t++) {
-                        longConsumer.accept(asLong(r, s, t));
+            for (int o = i; o <= j; o++) {
+                for (int p = k; p <= l; p++) {
+                    for (int q = m; q <= n; q++) {
+                        consumer.accept(asLong(o, p, q));
                     }
                 }
             }

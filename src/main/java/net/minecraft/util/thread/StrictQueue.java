@@ -19,11 +19,11 @@ public interface StrictQueue<T, F> {
         private final Queue<Runnable>[] queues;
         private final AtomicInteger size = new AtomicInteger();
 
-        public FixedPriorityQueue(int i) {
-            this.queues = new Queue[i];
+        public FixedPriorityQueue(int size) {
+            this.queues = new Queue[size];
 
-            for (int j = 0; j < i; j++) {
-                this.queues[j] = Queues.newConcurrentLinkedQueue();
+            for (int i = 0; i < size; i++) {
+                this.queues[i] = Queues.newConcurrentLinkedQueue();
             }
         }
 

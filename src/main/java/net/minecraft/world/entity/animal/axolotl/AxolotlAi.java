@@ -132,12 +132,12 @@ public class AxolotlAi {
         );
     }
 
-    private static boolean canSetWalkTargetFromLookTarget(LivingEntity livingEntity) {
-        Level level = livingEntity.level;
-        Optional<PositionTracker> optional = livingEntity.getBrain().getMemory(MemoryModuleType.LOOK_TARGET);
+    private static boolean canSetWalkTargetFromLookTarget(LivingEntity entity) {
+        Level level = entity.level;
+        Optional<PositionTracker> optional = entity.getBrain().getMemory(MemoryModuleType.LOOK_TARGET);
         if (optional.isPresent()) {
             BlockPos blockPos = optional.get().currentBlockPosition();
-            return level.isWaterAt(blockPos) == livingEntity.isInWaterOrBubble();
+            return level.isWaterAt(blockPos) == entity.isInWaterOrBubble();
         } else {
             return false;
         }
@@ -154,16 +154,16 @@ public class AxolotlAi {
         }
     }
 
-    private static float getSpeedModifierChasing(LivingEntity livingEntity) {
-        return livingEntity.isInWaterOrBubble() ? 0.6F : 0.15F;
+    private static float getSpeedModifierChasing(LivingEntity entity) {
+        return entity.isInWaterOrBubble() ? 0.6F : 0.15F;
     }
 
-    private static float getSpeedModifierFollowingAdult(LivingEntity livingEntity) {
-        return livingEntity.isInWaterOrBubble() ? 0.6F : 0.15F;
+    private static float getSpeedModifierFollowingAdult(LivingEntity entity) {
+        return entity.isInWaterOrBubble() ? 0.6F : 0.15F;
     }
 
-    private static float getSpeedModifier(LivingEntity livingEntity) {
-        return livingEntity.isInWaterOrBubble() ? 0.5F : 0.15F;
+    private static float getSpeedModifier(LivingEntity entity) {
+        return entity.isInWaterOrBubble() ? 0.5F : 0.15F;
     }
 
     private static Optional<? extends LivingEntity> findNearestValidAttackTarget(Axolotl axolotl) {

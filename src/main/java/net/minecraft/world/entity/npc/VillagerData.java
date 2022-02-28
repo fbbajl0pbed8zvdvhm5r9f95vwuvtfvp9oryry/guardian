@@ -9,7 +9,7 @@ public class VillagerData {
     public static final int MAX_VILLAGER_LEVEL = 5;
     private static final int[] NEXT_LEVEL_XP_THRESHOLDS = new int[]{0, 10, 70, 150, 250};
     public static final Codec<VillagerData> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        codecInstance -> codecInstance.group(
                 Registry.VILLAGER_TYPE.byNameCodec().fieldOf("type").orElseGet(() -> VillagerType.PLAINS).forGetter(villagerData -> villagerData.type),
                 Registry.VILLAGER_PROFESSION
                     .byNameCodec()
@@ -18,16 +18,16 @@ public class VillagerData {
                     .forGetter(villagerData -> villagerData.profession),
                 Codec.INT.fieldOf("level").orElse(1).forGetter(villagerData -> villagerData.level)
             )
-            .apply(instance, VillagerData::new)
+            .apply(codecInstance, VillagerData::new)
     );
     private final VillagerType type;
     private final VillagerProfession profession;
     private final int level;
 
-    public VillagerData(VillagerType villagerType, VillagerProfession villagerProfession, int i) {
-        this.type = villagerType;
-        this.profession = villagerProfession;
-        this.level = Math.max(1, i);
+    public VillagerData(VillagerType type, VillagerProfession profession, int level) {
+        this.type = type;
+        this.profession = profession;
+        this.level = Math.max(1, level);
     }
 
     public VillagerType getType() {

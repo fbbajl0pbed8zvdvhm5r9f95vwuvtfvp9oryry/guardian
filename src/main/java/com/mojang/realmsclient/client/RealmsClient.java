@@ -1,5 +1,6 @@
 package com.mojang.realmsclient.client;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.dto.BackupList;
 import com.mojang.realmsclient.dto.GuardedSerializer;
 import com.mojang.realmsclient.dto.Ops;
@@ -32,14 +33,13 @@ import net.fabricmc.api.EnvType;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @net.fabricmc.api.Environment(EnvType.CLIENT)
 public class RealmsClient {
     public static RealmsClient.Environment currentEnvironment = RealmsClient.Environment.PRODUCTION;
     private static boolean initialized;
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final String sessionId;
     private final String username;
     private final Minecraft minecraft;
@@ -195,12 +195,12 @@ public class RealmsClient {
         this.execute(Request.delete(string));
     }
 
-    public RealmsServer invite(long worldId, String string) throws RealmsServiceException {
+    public RealmsServer invite(long worldId, String playerName) throws RealmsServiceException {
         PlayerInfo playerInfo = new PlayerInfo();
-        playerInfo.setName(string);
-        String string2 = this.url("invites" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(worldId)));
-        String string3 = this.execute(Request.post(string2, GSON.toJson(playerInfo)));
-        return RealmsServer.parse(string3);
+        playerInfo.setName(playerName);
+        String string = this.url("invites" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(worldId)));
+        String string2 = this.execute(Request.post(string, GSON.toJson(playerInfo)));
+        return RealmsServer.parse(string2);
     }
 
     public BackupList backupsFor(long worldId) throws RealmsServiceException {
@@ -368,15 +368,15 @@ public class RealmsClient {
         this.execute(Request.delete(string));
     }
 
-    private String url(String string) {
-        return this.url(string, null);
+    private String url(String path) {
+        return this.url(path, null);
     }
 
-    private String url(String string, @Nullable String string2) {
+    private String url(String path, @Nullable String query) {
         try {
-            return new URI(currentEnvironment.protocol, currentEnvironment.baseUrl, "/" + string, string2, null).toASCIIString();
+            return new URI(currentEnvironment.protocol, currentEnvironment.baseUrl, "/" + path, query, null).toASCIIString();
         } catch (URISyntaxException uRISyntaxException) {
-            throw new IllegalArgumentException(string, uRISyntaxException);
+            throw new IllegalArgumentException(path, uRISyntaxException);
         }
     }
 
@@ -421,8 +421,8 @@ public class RealmsClient {
         }
     }
 
-    private static String getHttpCodeDescription(int i) {
-        return switch (i) {
+    private static String getHttpCodeDescription(int httpCode) {
+        return switch (httpCode) {
             case 429 -> I18n.get("mco.errorMessage.serviceBusy");
             default -> "Unknown error";
         };

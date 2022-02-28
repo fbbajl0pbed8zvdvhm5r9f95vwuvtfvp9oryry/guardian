@@ -10,13 +10,13 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 public class CountDownCooldownTicks extends Behavior<LivingEntity> {
     private final MemoryModuleType<Integer> cooldownTicks;
 
-    public CountDownCooldownTicks(MemoryModuleType<Integer> memoryModuleType) {
-        super(ImmutableMap.of(memoryModuleType, MemoryStatus.VALUE_PRESENT));
-        this.cooldownTicks = memoryModuleType;
+    public CountDownCooldownTicks(MemoryModuleType<Integer> cooldownTicks) {
+        super(ImmutableMap.of(cooldownTicks, MemoryStatus.VALUE_PRESENT));
+        this.cooldownTicks = cooldownTicks;
     }
 
-    private Optional<Integer> getCooldownTickMemory(LivingEntity livingEntity) {
-        return livingEntity.getBrain().getMemory(this.cooldownTicks);
+    private Optional<Integer> getCooldownTickMemory(LivingEntity entity) {
+        return entity.getBrain().getMemory(this.cooldownTicks);
     }
 
     @Override

@@ -91,7 +91,7 @@ public class BackupConfirmScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public interface Listener {
-        void proceed(boolean bl, boolean bl2);
+        void proceed(boolean confirmed, boolean eraseCache);
     }
 }
 

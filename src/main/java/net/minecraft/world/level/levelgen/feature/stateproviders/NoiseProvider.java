@@ -20,9 +20,9 @@ public class NoiseProvider extends NoiseBasedStateProvider {
         return noiseCodec(instance).and(Codec.list(BlockState.CODEC).fieldOf("states").forGetter(noiseProvider -> noiseProvider.states));
     }
 
-    public NoiseProvider(long l, NormalNoise.NoiseParameters noiseParameters, float f, List<BlockState> list) {
-        super(l, noiseParameters, f);
-        this.states = list;
+    public NoiseProvider(long seed, NormalNoise.NoiseParameters paramaters, float scale, List<BlockState> states) {
+        super(seed, paramaters, scale);
+        this.states = states;
     }
 
     @Override
@@ -35,14 +35,14 @@ public class NoiseProvider extends NoiseBasedStateProvider {
         return this.getRandomState(this.states, pos, this.scale);
     }
 
-    protected BlockState getRandomState(List<BlockState> list, BlockPos blockPos, double d) {
-        double e = this.getNoiseValue(blockPos, d);
-        return this.getRandomState(list, e);
+    protected BlockState getRandomState(List<BlockState> states, BlockPos pos, double multiplier) {
+        double d = this.getNoiseValue(pos, multiplier);
+        return this.getRandomState(states, d);
     }
 
-    protected BlockState getRandomState(List<BlockState> list, double d) {
+    protected BlockState getRandomState(List<BlockState> states, double d) {
         double e = Mth.clamp((1.0 + d) / 2.0, 0.0, 0.9999);
-        return list.get((int)(e * list.size()));
+        return states.get((int)(e * states.size()));
     }
 }
 

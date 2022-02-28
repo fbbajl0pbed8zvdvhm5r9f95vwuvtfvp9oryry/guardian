@@ -40,15 +40,15 @@ public class ToastComponent extends GuiComponent {
     }
 
     @Nullable
-    public <T extends Toast> T getToast(Class<? extends T> class_, Object object) {
+    public <T extends Toast> T getToast(Class<? extends T> toastClass, Object token) {
         for (ToastComponent.ToastInstance<?> toastInstance : this.visible) {
-            if (toastInstance != null && class_.isAssignableFrom(toastInstance.getToast().getClass()) && toastInstance.getToast().getToken().equals(object)) {
+            if (toastInstance != null && toastClass.isAssignableFrom(toastInstance.getToast().getClass()) && toastInstance.getToast().getToken().equals(token)) {
                 return (T)toastInstance.getToast();
             }
         }
 
         for (Toast toast : this.queued) {
-            if (class_.isAssignableFrom(toast.getClass()) && toast.getToken().equals(object)) {
+            if (toastClass.isAssignableFrom(toast.getClass()) && toast.getToken().equals(token)) {
                 return (T)toast;
             }
         }
@@ -85,13 +85,13 @@ public class ToastComponent extends GuiComponent {
             return this.toast;
         }
 
-        private float getVisibility(long l) {
-            float f = Mth.clamp((float)(l - this.animationTime) / 600.0F, 0.0F, 1.0F);
+        private float getVisibility(long time) {
+            float f = Mth.clamp((float)(time - this.animationTime) / 600.0F, 0.0F, 1.0F);
             f *= f;
             return this.visibility == Toast.Visibility.HIDE ? 1.0F - f : f;
         }
 
-        public boolean render(int i, int j, PoseStack poseStack) {
+        public boolean render(int width, int i, PoseStack poseStack) {
             long l = Util.getMillis();
             if (this.animationTime == -1L) {
                 this.animationTime = l;
@@ -104,7 +104,7 @@ public class ToastComponent extends GuiComponent {
 
             PoseStack poseStack2 = RenderSystem.getModelViewStack();
             poseStack2.pushPose();
-            poseStack2.translate(i - this.toast.width() * this.getVisibility(l), j * this.toast.height(), 800 + j);
+            poseStack2.translate(width - this.toast.width() * this.getVisibility(l), i * this.toast.height(), 800 + i);
             RenderSystem.applyModelViewMatrix();
             Toast.Visibility visibility = this.toast.render(poseStack, ToastComponent.this, l - this.visibleTime);
             poseStack2.popPose();

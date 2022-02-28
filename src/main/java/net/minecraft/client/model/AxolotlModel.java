@@ -172,16 +172,16 @@ public class AxolotlModel<T extends Axolotl & LerpingModel> extends AgeableListM
         }
     }
 
-    private float lerpTo(float f, float g) {
-        return this.lerpTo(0.05F, f, g);
+    private float lerpTo(float start, float end) {
+        return this.lerpTo(0.05F, start, end);
     }
 
-    private float lerpTo(float f, float g, float h) {
-        return Mth.rotLerp(f, g, h);
+    private float lerpTo(float delta, float start, float end) {
+        return Mth.rotLerp(delta, start, end);
     }
 
-    private void lerpPart(ModelPart modelPart, float f, float g, float h) {
-        modelPart.setRotation(this.lerpTo(modelPart.xRot, f), this.lerpTo(modelPart.yRot, g), this.lerpTo(modelPart.zRot, h));
+    private void lerpPart(ModelPart part, float xDelta, float yDelta, float zDelta) {
+        part.setRotation(this.lerpTo(part.xRot, xDelta), this.lerpTo(part.yRot, yDelta), this.lerpTo(part.zRot, zDelta));
     }
 
     private void setupLayStillOnGroundAnimation(float f, float g) {

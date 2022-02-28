@@ -14,20 +14,20 @@ public class HeightmapPlacement extends PlacementModifier {
     );
     private final Heightmap.Types heightmap;
 
-    private HeightmapPlacement(Heightmap.Types types) {
-        this.heightmap = types;
+    private HeightmapPlacement(Heightmap.Types heightmap) {
+        this.heightmap = heightmap;
     }
 
-    public static HeightmapPlacement onHeightmap(Heightmap.Types types) {
-        return new HeightmapPlacement(types);
+    public static HeightmapPlacement onHeightmap(Heightmap.Types heightmap) {
+        return new HeightmapPlacement(heightmap);
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, Random random, BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getZ();
-        int k = placementContext.getHeight(this.heightmap, i, j);
-        return k > placementContext.getMinBuildHeight() ? Stream.of(new BlockPos(i, k, j)) : Stream.of();
+    public Stream<BlockPos> getPositions(PlacementContext context, Random random, BlockPos pos) {
+        int i = pos.getX();
+        int j = pos.getZ();
+        int k = context.getHeight(this.heightmap, i, j);
+        return k > context.getMinBuildHeight() ? Stream.of(new BlockPos(i, k, j)) : Stream.of();
     }
 
     @Override

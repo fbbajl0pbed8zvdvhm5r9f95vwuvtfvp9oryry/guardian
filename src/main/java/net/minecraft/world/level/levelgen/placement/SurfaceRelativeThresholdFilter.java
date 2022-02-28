@@ -23,22 +23,22 @@ public class SurfaceRelativeThresholdFilter extends PlacementFilter {
     private final int minInclusive;
     private final int maxInclusive;
 
-    private SurfaceRelativeThresholdFilter(Heightmap.Types types, int i, int j) {
-        this.heightmap = types;
-        this.minInclusive = i;
-        this.maxInclusive = j;
+    private SurfaceRelativeThresholdFilter(Heightmap.Types heightmap, int minInclusive, int maxInclusive) {
+        this.heightmap = heightmap;
+        this.minInclusive = minInclusive;
+        this.maxInclusive = maxInclusive;
     }
 
-    public static SurfaceRelativeThresholdFilter of(Heightmap.Types types, int i, int j) {
-        return new SurfaceRelativeThresholdFilter(types, i, j);
+    public static SurfaceRelativeThresholdFilter of(Heightmap.Types heightmap, int minInclusive, int maxInclusive) {
+        return new SurfaceRelativeThresholdFilter(heightmap, minInclusive, maxInclusive);
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext placementContext, Random random, BlockPos blockPos) {
-        long l = placementContext.getHeight(this.heightmap, blockPos.getX(), blockPos.getZ());
+    protected boolean shouldPlace(PlacementContext context, Random random, BlockPos pos) {
+        long l = context.getHeight(this.heightmap, pos.getX(), pos.getZ());
         long m = l + this.minInclusive;
         long n = l + this.maxInclusive;
-        return m <= blockPos.getY() && blockPos.getY() <= n;
+        return m <= pos.getY() && pos.getY() <= n;
     }
 
     @Override

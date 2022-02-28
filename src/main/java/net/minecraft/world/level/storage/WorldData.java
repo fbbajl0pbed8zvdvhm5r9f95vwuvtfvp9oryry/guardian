@@ -27,10 +27,10 @@ public interface WorldData {
 
     void setModdedInfo(String name, boolean isModded);
 
-    default void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
-        crashReportCategory.setDetail("Known server brands", () -> String.join(", ", this.getKnownServerBrands()));
-        crashReportCategory.setDetail("Level was modded", () -> Boolean.toString(this.wasModded()));
-        crashReportCategory.setDetail("Level storage version", () -> {
+    default void fillCrashReportCategory(CrashReportCategory category) {
+        category.setDetail("Known server brands", () -> String.join(", ", this.getKnownServerBrands()));
+        category.setDetail("Level was modded", () -> Boolean.toString(this.wasModded()));
+        category.setDetail("Level storage version", () -> {
             int i = this.getVersion();
             return String.format("0x%05X - %s", i, this.getStorageVersionName(i));
         });

@@ -16,9 +16,9 @@ import net.minecraft.world.level.material.FluidState;
 public class CoralBlock extends Block {
     private final Block deadBlock;
 
-    public CoralBlock(Block block, BlockBehaviour.Properties properties) {
+    public CoralBlock(Block deadBlock, BlockBehaviour.Properties properties) {
         super(properties);
-        this.deadBlock = block;
+        this.deadBlock = deadBlock;
     }
 
     @Override

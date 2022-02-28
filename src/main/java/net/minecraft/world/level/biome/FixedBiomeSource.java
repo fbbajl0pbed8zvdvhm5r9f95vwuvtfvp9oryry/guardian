@@ -2,28 +2,21 @@ package net.minecraft.world.level.biome;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 
 public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseBiomeSource {
-    public static final Codec<FixedBiomeSource> CODEC = Biome.CODEC
-        .fieldOf("biome")
-        .xmap(FixedBiomeSource::new, fixedBiomeSource -> fixedBiomeSource.biome)
-        .stable()
-        .codec();
-    private final Supplier<Biome> biome;
+    public static final Codec<FixedBiomeSource> CODEC = Biome.CODEC.fieldOf("biome").xmap(FixedBiomeSource::new, fixed -> fixed.biome).stable().codec();
+    private final Holder<Biome> biome;
 
-    public FixedBiomeSource(Biome biome) {
-        this(() -> biome);
-    }
-
-    public FixedBiomeSource(Supplier<Biome> biome) {
-        super(ImmutableList.of(biome.get()));
+    public FixedBiomeSource(Holder<Biome> biome) {
+        super(ImmutableList.of(biome));
         this.biome = biome;
     }
 
@@ -38,8 +31,8 @@ public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseB
     }
 
     @Override
-    public Biome getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
-        return this.biome.get();
+    public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
+        return this.biome;
     }
 
     /**
@@ -47,27 +40,27 @@ public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseB
      * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
      */
     @Override
-    public Biome getNoiseBiome(int x, int y, int z) {
-        return this.biome.get();
+    public Holder<Biome> getNoiseBiome(int x, int y, int z) {
+        return this.biome;
     }
 
     @Nullable
     @Override
-    public BlockPos findBiomeHorizontal(
-        int x, int y, int z, int radius, int increment, Predicate<Biome> biomes, Random random, boolean findClosest, Climate.Sampler sampler
+    public Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
+        int x, int y, int z, int radius, int increment, Predicate<Holder<Biome>> biomePredicate, Random random, boolean findClosest, Climate.Sampler sampler
     ) {
-        if (biomes.test(this.biome.get())) {
+        if (biomePredicate.test(this.biome)) {
             return findClosest
-                ? new BlockPos(x, y, z)
-                : new BlockPos(x - radius + random.nextInt(radius * 2 + 1), y, z - radius + random.nextInt(radius * 2 + 1));
+                ? Pair.of(new BlockPos(x, y, z), this.biome)
+                : Pair.of(new BlockPos(x - radius + random.nextInt(radius * 2 + 1), y, z - radius + random.nextInt(radius * 2 + 1)), this.biome);
         } else {
             return null;
         }
     }
 
     @Override
-    public Set<Biome> getBiomesWithin(int x, int y, int z, int radius, Climate.Sampler sampler) {
-        return Sets.newHashSet(this.biome.get());
+    public Set<Holder<Biome>> getBiomesWithin(int x, int y, int z, int radius, Climate.Sampler sampler) {
+        return Sets.newHashSet(Set.of(this.biome));
     }
 }
 

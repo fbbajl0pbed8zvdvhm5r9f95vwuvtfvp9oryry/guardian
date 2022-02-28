@@ -225,9 +225,9 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
         }
     }
 
-    private void setAttackTarget(LivingEntity livingEntity) {
+    private void setAttackTarget(LivingEntity target) {
         this.brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        this.brain.setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET, livingEntity, 200L);
+        this.brain.setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET, target, 200L);
     }
 
     @Override
@@ -274,7 +274,7 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {

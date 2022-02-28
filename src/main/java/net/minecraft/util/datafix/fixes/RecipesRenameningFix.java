@@ -14,8 +14,8 @@ public class RecipesRenameningFix extends RecipesRenameFix {
         .put("minecraft:spruce_bark", "minecraft:spruce_wood")
         .build();
 
-    public RecipesRenameningFix(Schema schema, boolean bl) {
-        super(schema, bl, "Recipes renamening fix", string -> RECIPES.getOrDefault(string, string));
+    public RecipesRenameningFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "Recipes renamening fix", string -> RECIPES.getOrDefault(string, string));
     }
 }
 

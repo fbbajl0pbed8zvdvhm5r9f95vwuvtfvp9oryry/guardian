@@ -84,14 +84,14 @@ public class VillagerMakeLove extends Behavior<Villager> {
 
     private boolean isBreedingPossible(Villager villager) {
         Brain<Villager> brain = villager.getBrain();
-        Optional<AgeableMob> optional = brain.getMemory(MemoryModuleType.BREED_TARGET).filter(ageableMob -> ageableMob.getType() == EntityType.VILLAGER);
+        Optional<AgeableMob> optional = brain.getMemory(MemoryModuleType.BREED_TARGET).filter(entity -> entity.getType() == EntityType.VILLAGER);
         return !optional.isPresent()
             ? false
             : BehaviorUtils.targetIsValid(brain, MemoryModuleType.BREED_TARGET, EntityType.VILLAGER) && villager.canBreed() && optional.get().canBreed();
     }
 
     private Optional<BlockPos> takeVacantBed(ServerLevel level, Villager villager) {
-        return level.getPoiManager().take(PoiType.HOME.getPredicate(), blockPos -> this.canReach(villager, blockPos), villager.blockPosition(), 48);
+        return level.getPoiManager().take(PoiType.HOME.getPredicate(), pos -> this.canReach(villager, pos), villager.blockPosition(), 48);
     }
 
     private boolean canReach(Villager villager, BlockPos pos) {

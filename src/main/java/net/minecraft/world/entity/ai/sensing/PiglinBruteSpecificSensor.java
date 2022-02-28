@@ -30,9 +30,7 @@ public class PiglinBruteSpecificSensor extends Sensor<LivingEntity> {
         List<AbstractPiglin> list = Lists.newArrayList();
         NearestVisibleLivingEntities nearestVisibleLivingEntities = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .orElse(NearestVisibleLivingEntities.empty());
-        Optional<Mob> optional = nearestVisibleLivingEntities.findClosest(
-                livingEntityx -> livingEntityx instanceof WitherSkeleton || livingEntityx instanceof WitherBoss
-            )
+        Optional<Mob> optional = nearestVisibleLivingEntities.findClosest(closest -> closest instanceof WitherSkeleton || closest instanceof WitherBoss)
             .map(Mob.class::cast);
 
         for (LivingEntity livingEntity : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of())) {

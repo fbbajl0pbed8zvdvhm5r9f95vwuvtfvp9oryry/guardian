@@ -7,6 +7,7 @@ import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.RawGlyph;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -20,12 +21,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BitmapProvider implements GlyphProvider {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private final NativeImage image;
     private final Int2ObjectMap<BitmapProvider.Glyph> glyphs;
 
@@ -57,11 +57,11 @@ public class BitmapProvider implements GlyphProvider {
         private final int height;
         private final int ascent;
 
-        public Builder(ResourceLocation resourceLocation, int i, int j, List<int[]> list) {
-            this.texture = new ResourceLocation(resourceLocation.getNamespace(), "textures/" + resourceLocation.getPath());
-            this.chars = list;
-            this.height = i;
-            this.ascent = j;
+        public Builder(ResourceLocation texture, int height, int ascent, List<int[]> chars) {
+            this.texture = new ResourceLocation(texture.getNamespace(), "textures/" + texture.getPath());
+            this.chars = chars;
+            this.height = height;
+            this.ascent = ascent;
         }
 
         public static BitmapProvider.Builder fromJson(JsonObject json) {
@@ -159,15 +159,15 @@ public class BitmapProvider implements GlyphProvider {
         private final int advance;
         private final int ascent;
 
-        Glyph(float f, NativeImage nativeImage, int i, int j, int k, int l, int m, int n) {
-            this.scale = f;
-            this.image = nativeImage;
-            this.offsetX = i;
-            this.offsetY = j;
-            this.width = k;
-            this.height = l;
-            this.advance = m;
-            this.ascent = n;
+        Glyph(float sacle, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) {
+            this.scale = sacle;
+            this.image = image;
+            this.offsetX = offsetX;
+            this.offsetY = offsetY;
+            this.width = width;
+            this.height = height;
+            this.advance = advance;
+            this.ascent = ascent;
         }
 
         @Override

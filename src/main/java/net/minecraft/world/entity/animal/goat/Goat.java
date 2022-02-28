@@ -5,7 +5,6 @@ import com.mojang.serialization.Dynamic;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -32,8 +31,6 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
@@ -41,14 +38,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.level.pathfinder.PathFinder;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 
 public class Goat extends Animal {
     public static final EntityDimensions LONG_JUMPING_DIMENSIONS = EntityDimensions.scalable(0.9F, 1.3F).scale(0.7F);
@@ -88,6 +82,8 @@ public class Goat extends Animal {
     public Goat(EntityType<? extends Goat> entityType, Level level) {
         super(entityType, level);
         this.getNavigation().setCanFloat(true);
+        this.setPathfindingMalus(BlockPathTypes.POWDER_SNOW, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.DANGER_POWDER_SNOW, -1.0F);
     }
 
     @Override
@@ -114,8 +110,8 @@ public class Goat extends Animal {
     }
 
     @Override
-    protected int calculateFallDamage(float distance, float damageMultiplier) {
-        return super.calculateFallDamage(distance, damageMultiplier) - 10;
+    protected int calculateFallDamage(float fallDistance, float damageMultiplier) {
+        return super.calculateFallDamage(fallDistance, damageMultiplier) - 10;
     }
 
     @Override
@@ -134,7 +130,7 @@ public class Goat extends Animal {
     }
 
     @Override
-    protected void playStepSound(BlockPos pos, BlockState block) {
+    protected void playStepSound(BlockPos pos, BlockState state) {
         this.playSound(SoundEvents.GOAT_STEP, 0.15F, 1.0F);
     }
 
@@ -142,12 +138,12 @@ public class Goat extends Animal {
         return this.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_MILK : SoundEvents.GOAT_MILK;
     }
 
-    public Goat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Goat goat = EntityType.GOAT.create(serverLevel);
+    public Goat getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Goat goat = EntityType.GOAT.create(level);
         if (goat != null) {
             GoatAi.initMemories(goat);
-            boolean bl = ageableMob instanceof Goat && ((Goat)ageableMob).isScreamingGoat();
-            goat.setScreamingGoat(bl || serverLevel.getRandom().nextDouble() < 0.02);
+            boolean bl = otherParent instanceof Goat && ((Goat)otherParent).isScreamingGoat();
+            goat.setScreamingGoat(bl || level.getRandom().nextDouble() < 0.02);
         }
 
         return goat;
@@ -174,6 +170,9 @@ public class Goat extends Animal {
         return 15;
     }
 
+    /**
+     * Sets the head's yaw rotation of the entity.
+     */
     @Override
     public void setYHeadRot(float rotation) {
         int i = this.getMaxHeadYRot();
@@ -183,7 +182,7 @@ public class Goat extends Animal {
     }
 
     @Override
-    public SoundEvent getEatingSound(ItemStack itemStack) {
+    public SoundEvent getEatingSound(ItemStack stack) {
         return this.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_EAT : SoundEvents.GOAT_EAT;
     }
 
@@ -231,12 +230,18 @@ public class Goat extends Animal {
         compound.putBoolean("IsScreamingGoat", this.isScreamingGoat());
     }
 
+    /**
+     * (abstract) Protected helper method to read subclass entity data from NBT.
+     */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setScreamingGoat(compound.getBoolean("IsScreamingGoat"));
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 58) {
@@ -248,6 +253,9 @@ public class Goat extends Animal {
         }
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.isLoweringHead) {
@@ -270,46 +278,16 @@ public class Goat extends Animal {
         return this.entityData.get(DATA_IS_SCREAMING_GOAT);
     }
 
-    public void setScreamingGoat(boolean bl) {
-        this.entityData.set(DATA_IS_SCREAMING_GOAT, bl);
+    public void setScreamingGoat(boolean isScreamingGoat) {
+        this.entityData.set(DATA_IS_SCREAMING_GOAT, isScreamingGoat);
     }
 
     public float getRammingXHeadRot() {
         return this.lowerHeadTick / 20.0F * 30.0F * (float) (Math.PI / 180.0);
     }
 
-    @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new Goat.GoatPathNavigation(this, level);
-    }
-
-    public static boolean checkGoatSpawnRules(
-        EntityType<? extends Animal> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.GOATS_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
-    }
-
-    static class GoatNodeEvaluator extends WalkNodeEvaluator {
-        private final BlockPos.MutableBlockPos belowPos = new BlockPos.MutableBlockPos();
-
-        @Override
-        public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z) {
-            this.belowPos.set(x, y - 1, z);
-            BlockPathTypes blockPathTypes = getBlockPathTypeRaw(level, this.belowPos);
-            return blockPathTypes == BlockPathTypes.POWDER_SNOW ? BlockPathTypes.BLOCKED : getBlockPathTypeStatic(level, this.belowPos.move(Direction.UP));
-        }
-    }
-
-    static class GoatPathNavigation extends GroundPathNavigation {
-        GoatPathNavigation(Goat goat, Level level) {
-            super(goat, level);
-        }
-
-        @Override
-        protected PathFinder createPathFinder(int i) {
-            this.nodeEvaluator = new Goat.GoatNodeEvaluator();
-            return new PathFinder(this.nodeEvaluator, i);
-        }
+    public static boolean checkGoatSpawnRules(EntityType<? extends Animal> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        return level.getBlockState(pos.below()).is(BlockTags.GOATS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 }
 

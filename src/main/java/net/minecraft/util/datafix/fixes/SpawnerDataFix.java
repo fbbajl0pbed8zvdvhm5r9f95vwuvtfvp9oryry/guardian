@@ -12,8 +12,8 @@ import com.mojang.serialization.DynamicOps;
 import java.util.List;
 
 public class SpawnerDataFix extends DataFix {
-    public SpawnerDataFix(Schema schema) {
-        super(schema, true);
+    public SpawnerDataFix(Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override

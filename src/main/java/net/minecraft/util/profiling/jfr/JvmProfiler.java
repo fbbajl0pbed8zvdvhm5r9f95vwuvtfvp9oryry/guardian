@@ -1,5 +1,6 @@
 package net.minecraft.util.profiling.jfr;
 
+import com.mojang.logging.LogUtils;
 import java.net.SocketAddress;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
@@ -7,13 +8,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public interface JvmProfiler {
     JvmProfiler INSTANCE = Runtime.class.getModule().getLayer().findModule("jdk.jfr").isPresent() ? JfrProfiler.getInstance() : new JvmProfiler.NoOpProfiler();
 
-    boolean start(Environment environment);
+    boolean start(Environment enviroment);
 
     Path stop();
 
@@ -21,24 +21,24 @@ public interface JvmProfiler {
 
     boolean isAvailable();
 
-    void onServerTick(float f);
+    void onServerTick(float currentAverageTickTime);
 
-    void onPacketReceived(int i, int j, SocketAddress socketAddress, int k);
+    void onPacketReceived(int protocolId, int packetId, SocketAddress remoteAddress, int bytes);
 
-    void onPacketSent(int i, int j, SocketAddress socketAddress, int k);
+    void onPacketSent(int protocolId, int packetId, SocketAddress remoteAddress, int bytes);
 
     @Nullable
     ProfiledDuration onWorldLoadedStarted();
 
     @Nullable
-    ProfiledDuration onChunkGenerate(ChunkPos chunkPos, ResourceKey<Level> resourceKey, String string);
+    ProfiledDuration onChunkGenerate(ChunkPos chunkPos, ResourceKey<Level> level, String name);
 
     class NoOpProfiler implements JvmProfiler {
-        static final Logger LOGGER = LogManager.getLogger();
+        private static final Logger LOGGER = LogUtils.getLogger();
         static final ProfiledDuration noOpCommit = () -> {};
 
         @Override
-        public boolean start(Environment environment) {
+        public boolean start(Environment enviroment) {
             LOGGER.warn("Attempted to start Flight Recorder, but it's not supported on this JVM");
             return false;
         }
@@ -59,15 +59,15 @@ public interface JvmProfiler {
         }
 
         @Override
-        public void onPacketReceived(int i, int j, SocketAddress socketAddress, int k) {
+        public void onPacketReceived(int protocolId, int packetId, SocketAddress remoteAddress, int bytes) {
         }
 
         @Override
-        public void onPacketSent(int i, int j, SocketAddress socketAddress, int k) {
+        public void onPacketSent(int protocolId, int packetId, SocketAddress remoteAddress, int bytes) {
         }
 
         @Override
-        public void onServerTick(float f) {
+        public void onServerTick(float currentAverageTickTime) {
         }
 
         @Override
@@ -77,7 +77,7 @@ public interface JvmProfiler {
 
         @Nullable
         @Override
-        public ProfiledDuration onChunkGenerate(ChunkPos chunkPos, ResourceKey<Level> resourceKey, String string) {
+        public ProfiledDuration onChunkGenerate(ChunkPos chunkPos, ResourceKey<Level> level, String name) {
             return null;
         }
     }

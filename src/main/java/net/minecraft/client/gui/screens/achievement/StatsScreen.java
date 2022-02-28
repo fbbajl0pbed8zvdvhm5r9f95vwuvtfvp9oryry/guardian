@@ -167,8 +167,8 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         return "stat." + stat.getValue().toString().replace(':', '.');
     }
 
-    int getColumnX(int i) {
-        return 115 + 40 * i;
+    int getColumnX(int index) {
+        return 115 + 40 * index;
     }
 
     void blitSlot(PoseStack poseStack, int x, int y, Item item) {
@@ -346,8 +346,8 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             }
         }
 
-        private StatType<?> getColumn(int i) {
-            return i < this.blockColumns.size() ? this.blockColumns.get(i) : this.itemColumns.get(i - this.blockColumns.size());
+        private StatType<?> getColumn(int index) {
+            return index < this.blockColumns.size() ? this.blockColumns.get(index) : this.itemColumns.get(index - this.blockColumns.size());
         }
 
         private int getColumnIndex(StatType<?> statType) {
@@ -389,15 +389,15 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             }
         }
 
-        protected void renderMousehoverTooltip(PoseStack poseStack, @Nullable Component component, int i, int j) {
+        protected void renderMousehoverTooltip(PoseStack poseStack, @Nullable Component component, int mouseX, int mouseY) {
             if (component != null) {
-                int k = i + 12;
-                int l = j - 12;
-                int m = StatsScreen.this.font.width(component);
-                this.fillGradient(poseStack, k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
+                int i = mouseX + 12;
+                int j = mouseY - 12;
+                int k = StatsScreen.this.font.width(component);
+                this.fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
                 poseStack.pushPose();
                 poseStack.translate(0.0, 0.0, 400.0);
-                StatsScreen.this.font.drawShadow(poseStack, component, k, l, -1);
+                StatsScreen.this.font.drawShadow(poseStack, component, i, j, -1);
                 poseStack.popPose();
             }
         }
@@ -473,9 +473,9 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
         @Environment(EnvType.CLIENT)
         class ItemRowComparator implements Comparator<StatsScreen.ItemStatisticsList.ItemRow> {
-            public int compare(StatsScreen.ItemStatisticsList.ItemRow itemRow, StatsScreen.ItemStatisticsList.ItemRow itemRow2) {
-                Item item = itemRow.getItem();
-                Item item2 = itemRow2.getItem();
+            public int compare(StatsScreen.ItemStatisticsList.ItemRow row1, StatsScreen.ItemStatisticsList.ItemRow row2) {
+                Item item = row1.getItem();
+                Item item2 = row2.getItem();
                 int i;
                 int j;
                 if (ItemStatisticsList.this.sortColumn == null) {

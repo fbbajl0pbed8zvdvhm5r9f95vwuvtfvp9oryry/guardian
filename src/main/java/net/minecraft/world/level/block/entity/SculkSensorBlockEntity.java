@@ -17,8 +17,8 @@ public class SculkSensorBlockEntity extends BlockEntity implements VibrationList
     private final VibrationListener listener;
     private int lastVibrationFrequency;
 
-    public SculkSensorBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.SCULK_SENSOR, worldPosition, blockState);
+    public SculkSensorBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.SCULK_SENSOR, pos, blockState);
         this.listener = new VibrationListener(new BlockPositionSource(this.worldPosition), ((SculkSensorBlock)blockState.getBlock()).getListenerRange(), this);
     }
 
@@ -43,23 +43,23 @@ public class SculkSensorBlockEntity extends BlockEntity implements VibrationList
     }
 
     @Override
-    public boolean shouldListen(Level level, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity) {
-        boolean bl = gameEvent == GameEvent.BLOCK_DESTROY && blockPos.equals(this.getBlockPos());
-        boolean bl2 = gameEvent == GameEvent.BLOCK_PLACE && blockPos.equals(this.getBlockPos());
+    public boolean shouldListen(Level level, GameEventListener listener, BlockPos pos, GameEvent gameEvent, @Nullable Entity entity) {
+        boolean bl = gameEvent == GameEvent.BLOCK_DESTROY && pos.equals(this.getBlockPos());
+        boolean bl2 = gameEvent == GameEvent.BLOCK_PLACE && pos.equals(this.getBlockPos());
         return !bl && !bl2 && SculkSensorBlock.canActivate(this.getBlockState());
     }
 
     @Override
-    public void onSignalReceive(Level level, GameEventListener gameEventListener, GameEvent gameEvent, int i) {
+    public void onSignalReceive(Level level, GameEventListener listener, GameEvent gameEvent, int distance) {
         BlockState blockState = this.getBlockState();
         if (!level.isClientSide() && SculkSensorBlock.canActivate(blockState)) {
             this.lastVibrationFrequency = SculkSensorBlock.VIBRATION_STRENGTH_FOR_EVENT.getInt(gameEvent);
-            SculkSensorBlock.activate(level, this.worldPosition, blockState, getRedstoneStrengthForDistance(i, gameEventListener.getListenerRadius()));
+            SculkSensorBlock.activate(level, this.worldPosition, blockState, getRedstoneStrengthForDistance(distance, listener.getListenerRadius()));
         }
     }
 
-    public static int getRedstoneStrengthForDistance(int i, int j) {
-        double d = (double)i / j;
+    public static int getRedstoneStrengthForDistance(int distance, int radius) {
+        double d = (double)distance / radius;
         return Math.max(1, 15 - Mth.floor(d * 15.0));
     }
 }

@@ -63,29 +63,29 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 public class Sheep extends Animal implements Shearable {
     private static final int EAT_ANIMATION_TICKS = 40;
     private static final EntityDataAccessor<Byte> DATA_WOOL_ID = SynchedEntityData.defineId(Sheep.class, EntityDataSerializers.BYTE);
-    private static final Map<DyeColor, ItemLike> ITEM_BY_DYE = Util.make(Maps.newEnumMap(DyeColor.class), enumMap -> {
-        enumMap.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
-        enumMap.put(DyeColor.ORANGE, Blocks.ORANGE_WOOL);
-        enumMap.put(DyeColor.MAGENTA, Blocks.MAGENTA_WOOL);
-        enumMap.put(DyeColor.LIGHT_BLUE, Blocks.LIGHT_BLUE_WOOL);
-        enumMap.put(DyeColor.YELLOW, Blocks.YELLOW_WOOL);
-        enumMap.put(DyeColor.LIME, Blocks.LIME_WOOL);
-        enumMap.put(DyeColor.PINK, Blocks.PINK_WOOL);
-        enumMap.put(DyeColor.GRAY, Blocks.GRAY_WOOL);
-        enumMap.put(DyeColor.LIGHT_GRAY, Blocks.LIGHT_GRAY_WOOL);
-        enumMap.put(DyeColor.CYAN, Blocks.CYAN_WOOL);
-        enumMap.put(DyeColor.PURPLE, Blocks.PURPLE_WOOL);
-        enumMap.put(DyeColor.BLUE, Blocks.BLUE_WOOL);
-        enumMap.put(DyeColor.BROWN, Blocks.BROWN_WOOL);
-        enumMap.put(DyeColor.GREEN, Blocks.GREEN_WOOL);
-        enumMap.put(DyeColor.RED, Blocks.RED_WOOL);
-        enumMap.put(DyeColor.BLACK, Blocks.BLACK_WOOL);
+    private static final Map<DyeColor, ItemLike> ITEM_BY_DYE = Util.make(Maps.newEnumMap(DyeColor.class), map -> {
+        map.put(DyeColor.WHITE, Blocks.WHITE_WOOL);
+        map.put(DyeColor.ORANGE, Blocks.ORANGE_WOOL);
+        map.put(DyeColor.MAGENTA, Blocks.MAGENTA_WOOL);
+        map.put(DyeColor.LIGHT_BLUE, Blocks.LIGHT_BLUE_WOOL);
+        map.put(DyeColor.YELLOW, Blocks.YELLOW_WOOL);
+        map.put(DyeColor.LIME, Blocks.LIME_WOOL);
+        map.put(DyeColor.PINK, Blocks.PINK_WOOL);
+        map.put(DyeColor.GRAY, Blocks.GRAY_WOOL);
+        map.put(DyeColor.LIGHT_GRAY, Blocks.LIGHT_GRAY_WOOL);
+        map.put(DyeColor.CYAN, Blocks.CYAN_WOOL);
+        map.put(DyeColor.PURPLE, Blocks.PURPLE_WOOL);
+        map.put(DyeColor.BLUE, Blocks.BLUE_WOOL);
+        map.put(DyeColor.BROWN, Blocks.BROWN_WOOL);
+        map.put(DyeColor.GREEN, Blocks.GREEN_WOOL);
+        map.put(DyeColor.RED, Blocks.RED_WOOL);
+        map.put(DyeColor.BLACK, Blocks.BLACK_WOOL);
     });
     /**
      * Map from EnumDyeColor to RGB values for passage to GlStateManager.color()
      */
     private static final Map<DyeColor, float[]> COLORARRAY_BY_COLOR = Maps.newEnumMap(
-        Arrays.stream(DyeColor.values()).collect(Collectors.toMap(dyeColor -> (DyeColor)dyeColor, Sheep::createSheepColor))
+        Arrays.stream(DyeColor.values()).collect(Collectors.toMap(color -> (DyeColor)color, Sheep::createSheepColor))
     );
     private int eatAnimationTick;
     private EatBlockGoal eatBlockGoal;
@@ -129,7 +129,7 @@ public class Sheep extends Animal implements Shearable {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -205,20 +205,20 @@ public class Sheep extends Animal implements Shearable {
         }
     }
 
-    public float getHeadEatPositionScale(float f) {
+    public float getHeadEatPositionScale(float partialTick) {
         if (this.eatAnimationTick <= 0) {
             return 0.0F;
         } else if (this.eatAnimationTick >= 4 && this.eatAnimationTick <= 36) {
             return 1.0F;
         } else {
-            return this.eatAnimationTick < 4 ? (this.eatAnimationTick - f) / 4.0F : -(this.eatAnimationTick - 40 - f) / 4.0F;
+            return this.eatAnimationTick < 4 ? (this.eatAnimationTick - partialTick) / 4.0F : -(this.eatAnimationTick - 40 - partialTick) / 4.0F;
         }
     }
 
-    public float getHeadEatAngleScale(float f) {
+    public float getHeadEatAngleScale(float partialTick) {
         if (this.eatAnimationTick > 4 && this.eatAnimationTick <= 36) {
-            float g = (this.eatAnimationTick - 4 - f) / 32.0F;
-            return (float) (Math.PI / 5) + 0.21991149F * Mth.sin(g * 28.7F);
+            float f = (this.eatAnimationTick - 4 - partialTick) / 32.0F;
+            return (float) (Math.PI / 5) + 0.21991149F * Mth.sin(f * 28.7F);
         } else {
             return this.eatAnimationTick > 0 ? (float) (Math.PI / 5) : this.getXRot() * (float) (Math.PI / 180.0);
         }
@@ -231,7 +231,7 @@ public class Sheep extends Animal implements Shearable {
             if (!this.level.isClientSide && this.readyForShearing()) {
                 this.shear(SoundSource.PLAYERS);
                 this.gameEvent(GameEvent.SHEAR, player);
-                itemStack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
                 return InteractionResult.SUCCESS;
             } else {
                 return InteractionResult.CONSUME;
@@ -314,9 +314,9 @@ public class Sheep extends Animal implements Shearable {
     /**
      * Sets the wool color of this sheep
      */
-    public void setColor(DyeColor color) {
+    public void setColor(DyeColor dyeColor) {
         byte b = this.entityData.get(DATA_WOOL_ID);
-        this.entityData.set(DATA_WOOL_ID, (byte)(b & 240 | color.getId() & 15));
+        this.entityData.set(DATA_WOOL_ID, (byte)(b & 240 | dyeColor.getId() & 15));
     }
 
     /**
@@ -356,9 +356,9 @@ public class Sheep extends Animal implements Shearable {
         }
     }
 
-    public Sheep getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Sheep sheep = (Sheep)ageableMob;
-        Sheep sheep2 = EntityType.SHEEP.create(serverLevel);
+    public Sheep getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Sheep sheep = (Sheep)otherParent;
+        Sheep sheep2 = EntityType.SHEEP.create(level);
         sheep2.setColor(this.getOffspringColor(this, sheep));
         return sheep2;
     }
@@ -401,7 +401,7 @@ public class Sheep extends Animal implements Shearable {
             .orElseGet(() -> this.level.random.nextBoolean() ? dyeColor : dyeColor2);
     }
 
-    private static CraftingContainer makeContainer(DyeColor color, DyeColor color1) {
+    private static CraftingContainer makeContainer(DyeColor fatherColor, DyeColor motherColor) {
         CraftingContainer craftingContainer = new CraftingContainer(new AbstractContainerMenu(null, -1) {
             /**
              * Determines whether supplied player can use this container
@@ -411,8 +411,8 @@ public class Sheep extends Animal implements Shearable {
                 return false;
             }
         }, 2, 1);
-        craftingContainer.setItem(0, new ItemStack(DyeItem.byColor(color)));
-        craftingContainer.setItem(1, new ItemStack(DyeItem.byColor(color1)));
+        craftingContainer.setItem(0, new ItemStack(DyeItem.byColor(fatherColor)));
+        craftingContainer.setItem(1, new ItemStack(DyeItem.byColor(motherColor)));
         return craftingContainer;
     }
 

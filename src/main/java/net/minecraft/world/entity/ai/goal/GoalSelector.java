@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.goal;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
+import com.mojang.logging.LogUtils;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Iterator;
@@ -11,11 +12,10 @@ import java.util.Map.Entry;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.util.profiling.ProfilerFiller;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class GoalSelector {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final WrappedGoal NO_GOAL = new WrappedGoal(Integer.MAX_VALUE, new Goal() {
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
@@ -64,9 +64,9 @@ public class GoalSelector {
         this.availableGoals.removeIf(wrappedGoal -> wrappedGoal.getGoal() == goal);
     }
 
-    private static boolean goalContainsAnyFlags(WrappedGoal wrappedGoal, EnumSet<Goal.Flag> enumSet) {
-        for (Goal.Flag flag : wrappedGoal.getFlags()) {
-            if (enumSet.contains(flag)) {
+    private static boolean goalContainsAnyFlags(WrappedGoal goal, EnumSet<Goal.Flag> flag) {
+        for (Goal.Flag flag2 : goal.getFlags()) {
+            if (flag.contains(flag2)) {
                 return true;
             }
         }
@@ -74,9 +74,9 @@ public class GoalSelector {
         return false;
     }
 
-    private static boolean goalCanBeReplacedForAllFlags(WrappedGoal wrappedGoal, Map<Goal.Flag, WrappedGoal> map) {
-        for (Goal.Flag flag : wrappedGoal.getFlags()) {
-            if (!map.getOrDefault(flag, NO_GOAL).canBeReplacedBy(wrappedGoal)) {
+    private static boolean goalCanBeReplacedForAllFlags(WrappedGoal goal, Map<Goal.Flag, WrappedGoal> flag) {
+        for (Goal.Flag flag2 : goal.getFlags()) {
+            if (!flag.getOrDefault(flag2, NO_GOAL).canBeReplacedBy(goal)) {
                 return false;
             }
         }
@@ -129,12 +129,12 @@ public class GoalSelector {
         this.tickRunningGoals(true);
     }
 
-    public void tickRunningGoals(boolean bl) {
+    public void tickRunningGoals(boolean tickAllRunning) {
         ProfilerFiller profilerFiller = this.profiler.get();
         profilerFiller.push("goalTick");
 
         for (WrappedGoal wrappedGoal : this.availableGoals) {
-            if (wrappedGoal.isRunning() && (bl || wrappedGoal.requiresUpdateEveryTick())) {
+            if (wrappedGoal.isRunning() && (tickAllRunning || wrappedGoal.requiresUpdateEveryTick())) {
                 wrappedGoal.tick();
             }
         }

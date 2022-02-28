@@ -36,11 +36,20 @@ public class RealmsWorldSlotButton extends Button {
     @Nullable
     private RealmsWorldSlotButton.State state;
 
-    public RealmsWorldSlotButton(int i, int j, int k, int l, Supplier<RealmsServer> supplier, Consumer<Component> consumer, int m, Button.OnPress onPress) {
-        super(i, j, k, l, TextComponent.EMPTY, onPress);
-        this.serverDataProvider = supplier;
-        this.slotIndex = m;
-        this.toolTipSetter = consumer;
+    public RealmsWorldSlotButton(
+        int x,
+        int y,
+        int width,
+        int height,
+        Supplier<RealmsServer> serverDataProvider,
+        Consumer<Component> toolTipSetter,
+        int slotIndex,
+        Button.OnPress onPress
+    ) {
+        super(x, y, width, height, TextComponent.EMPTY, onPress);
+        this.serverDataProvider = serverDataProvider;
+        this.slotIndex = slotIndex;
+        this.toolTipSetter = toolTipSetter;
     }
 
     @Nullable
@@ -151,37 +160,37 @@ public class RealmsWorldSlotButton extends Button {
 
     private void drawSlotFrame(
         PoseStack poseStack,
+        int x,
+        int y,
         int i,
         int j,
-        int k,
-        int l,
         boolean bl,
-        String string,
-        int m,
-        long n,
-        @Nullable String string2,
+        String text,
+        int k,
+        long l,
+        @Nullable String string,
         boolean bl2,
         boolean bl3,
         RealmsWorldSlotButton.Action action,
         @Nullable Component component
     ) {
         boolean bl4 = this.isHoveredOrFocused();
-        if (this.isMouseOver(k, l) && component != null) {
+        if (this.isMouseOver(i, j) && component != null) {
             this.toolTipSetter.accept(component);
         }
 
         Minecraft minecraft = Minecraft.getInstance();
         if (bl3) {
-            RealmsTextureManager.bindWorldTemplate(String.valueOf(n), string2);
+            RealmsTextureManager.bindWorldTemplate(String.valueOf(l), string);
         } else if (bl2) {
             RenderSystem.setShaderTexture(0, EMPTY_SLOT_LOCATION);
-        } else if (string2 != null && n != -1L) {
-            RealmsTextureManager.bindWorldTemplate(String.valueOf(n), string2);
-        } else if (m == 1) {
+        } else if (string != null && l != -1L) {
+            RealmsTextureManager.bindWorldTemplate(String.valueOf(l), string);
+        } else if (k == 1) {
             RenderSystem.setShaderTexture(0, DEFAULT_WORLD_SLOT_1);
-        } else if (m == 2) {
+        } else if (k == 2) {
             RenderSystem.setShaderTexture(0, DEFAULT_WORLD_SLOT_2);
-        } else if (m == 3) {
+        } else if (k == 3) {
             RenderSystem.setShaderTexture(0, DEFAULT_WORLD_SLOT_3);
         }
 
@@ -192,7 +201,7 @@ public class RealmsWorldSlotButton extends Button {
             RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
-        blit(poseStack, i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74);
+        blit(poseStack, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74);
         RenderSystem.setShaderTexture(0, SLOT_FRAME_LOCATION);
         boolean bl5 = bl4 && action != RealmsWorldSlotButton.Action.NOTHING;
         if (bl5) {
@@ -203,8 +212,8 @@ public class RealmsWorldSlotButton extends Button {
             RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
-        blit(poseStack, i, j, 0.0F, 0.0F, 80, 80, 80, 80);
-        drawCenteredString(poseStack, minecraft.font, string, i + 40, j + 66, 16777215);
+        blit(poseStack, x, y, 0.0F, 0.0F, 80, 80, 80, 80);
+        drawCenteredString(poseStack, minecraft.font, text, x + 40, y + 66, 16777215);
     }
 
     @Environment(EnvType.CLIENT)
@@ -228,23 +237,23 @@ public class RealmsWorldSlotButton extends Button {
         final Component actionPrompt;
 
         State(
-            boolean bl,
-            String string,
-            long l,
-            @Nullable String string2,
-            boolean bl2,
-            boolean bl3,
+            boolean isCurrentlyActiveSlot,
+            String slotName,
+            long imageId,
+            @Nullable String image,
+            boolean empty,
+            boolean minigame,
             RealmsWorldSlotButton.Action action,
-            @Nullable Component component
+            @Nullable Component actionPrompt
         ) {
-            this.isCurrentlyActiveSlot = bl;
-            this.slotName = string;
-            this.imageId = l;
-            this.image = string2;
-            this.empty = bl2;
-            this.minigame = bl3;
+            this.isCurrentlyActiveSlot = isCurrentlyActiveSlot;
+            this.slotName = slotName;
+            this.imageId = imageId;
+            this.image = image;
+            this.empty = empty;
+            this.minigame = minigame;
             this.action = action;
-            this.actionPrompt = component;
+            this.actionPrompt = actionPrompt;
         }
     }
 }

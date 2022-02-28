@@ -128,15 +128,15 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
             }
 
             @Override
-            public boolean set(ItemStack itemStack) {
-                if (itemStack.isEmpty()) {
+            public boolean set(ItemStack carried) {
+                if (carried.isEmpty()) {
                     if (AbstractChestedHorse.this.hasChest()) {
                         AbstractChestedHorse.this.setChest(false);
                         AbstractChestedHorse.this.createInventory();
                     }
 
                     return true;
-                } else if (itemStack.is(Items.CHEST)) {
+                } else if (carried.is(Items.CHEST)) {
                     if (!AbstractChestedHorse.this.hasChest()) {
                         AbstractChestedHorse.this.setChest(true);
                         AbstractChestedHorse.this.createInventory();

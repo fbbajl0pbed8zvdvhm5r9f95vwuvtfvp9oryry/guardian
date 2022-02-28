@@ -4,6 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsNews;
 import com.mojang.realmsclient.dto.RealmsServer;
@@ -23,12 +24,11 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsDataFetcher {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Minecraft minecraft;
     private final RealmsClient realmsClient;
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(3);
@@ -66,10 +66,10 @@ public class RealmsDataFetcher {
     }
 
     @VisibleForTesting
-    protected RealmsDataFetcher(Minecraft minecraft, RealmsClient realmsClient, RealmsPersistence realmsPersistence) {
+    protected RealmsDataFetcher(Minecraft minecraft, RealmsClient realmsClient, RealmsPersistence newsLocalStorage) {
         this.minecraft = minecraft;
         this.realmsClient = realmsClient;
-        this.newsLocalStorage = realmsPersistence;
+        this.newsLocalStorage = newsLocalStorage;
     }
 
     public boolean isStopped() {
@@ -170,11 +170,11 @@ public class RealmsDataFetcher {
             });
     }
 
-    private synchronized void setServers(List<RealmsServer> list) {
+    private synchronized void setServers(List<RealmsServer> servers) {
         int i = 0;
 
         for (RealmsServer realmsServer : this.removedServers) {
-            if (list.remove(realmsServer)) {
+            if (servers.remove(realmsServer)) {
                 i++;
             }
         }
@@ -183,12 +183,13 @@ public class RealmsDataFetcher {
             this.removedServers.clear();
         }
 
-        this.servers = list;
+        this.servers = servers;
     }
 
-    public synchronized void removeItem(RealmsServer realmsServer) {
-        this.servers.remove(realmsServer);
-        this.removedServers.add(realmsServer);
+    public synchronized List<RealmsServer> removeItem(RealmsServer item) {
+        this.servers.remove(item);
+        this.removedServers.add(item);
+        return ImmutableList.copyOf(this.servers);
     }
 
     private boolean isActive() {

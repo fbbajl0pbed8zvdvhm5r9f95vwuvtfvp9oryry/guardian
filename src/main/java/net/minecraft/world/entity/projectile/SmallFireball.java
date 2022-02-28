@@ -18,12 +18,12 @@ public class SmallFireball extends Fireball {
         super(entityType, level);
     }
 
-    public SmallFireball(Level level, LivingEntity livingEntity, double d, double e, double f) {
-        super(EntityType.SMALL_FIREBALL, livingEntity, d, e, f, level);
+    public SmallFireball(Level level, LivingEntity shooter, double offsetX, double offsetY, double offsetZ) {
+        super(EntityType.SMALL_FIREBALL, shooter, offsetX, offsetY, offsetZ, level);
     }
 
-    public SmallFireball(Level level, double d, double e, double f, double g, double h, double i) {
-        super(EntityType.SMALL_FIREBALL, d, e, f, g, h, i, level);
+    public SmallFireball(Level level, double x, double y, double z, double offsetX, double offsetY, double offsetZ) {
+        super(EntityType.SMALL_FIREBALL, x, y, z, offsetX, offsetY, offsetZ, level);
     }
 
     /**
@@ -49,12 +49,12 @@ public class SmallFireball extends Fireball {
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult blockHitResult) {
-        super.onHitBlock(blockHitResult);
+    protected void onHitBlock(BlockHitResult result) {
+        super.onHitBlock(result);
         if (!this.level.isClientSide) {
             Entity entity = this.getOwner();
             if (!(entity instanceof Mob) || this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-                BlockPos blockPos = blockHitResult.getBlockPos().relative(blockHitResult.getDirection());
+                BlockPos blockPos = result.getBlockPos().relative(result.getDirection());
                 if (this.level.isEmptyBlock(blockPos)) {
                     this.level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(this.level, blockPos));
                 }

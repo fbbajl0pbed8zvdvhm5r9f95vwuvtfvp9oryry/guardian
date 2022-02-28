@@ -7,6 +7,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
@@ -15,23 +16,27 @@ import net.minecraft.util.FormattedCharSequence;
 public interface MultiLineLabel {
     MultiLineLabel EMPTY = new MultiLineLabel() {
         @Override
-        public int renderCentered(PoseStack poseStack, int i, int j) {
-            return j;
+        public int renderCentered(PoseStack poseStack, int width, int textWithWidthList) {
+            return textWithWidthList;
         }
 
         @Override
-        public int renderCentered(PoseStack poseStack, int i, int j, int k, int l) {
-            return j;
+        public int renderCentered(PoseStack poseStack, int width, int x, int y, int color) {
+            return x;
         }
 
         @Override
-        public int renderLeftAligned(PoseStack poseStack, int i, int j, int k, int l) {
-            return j;
+        public int renderLeftAligned(PoseStack poseStack, int x, int y, int lineHeight, int color) {
+            return y;
         }
 
         @Override
-        public int renderLeftAlignedNoShadow(PoseStack poseStack, int i, int j, int k, int l) {
-            return j;
+        public int renderLeftAlignedNoShadow(PoseStack poseStack, int x, int y, int lineHeight, int color) {
+            return y;
+        }
+
+        @Override
+        public void renderBackgroundCentered(PoseStack poseStack, int x, int y, int i, int j, int color) {
         }
 
         @Override
@@ -84,44 +89,52 @@ public interface MultiLineLabel {
     static MultiLineLabel createFixed(final Font font, final List<MultiLineLabel.TextWithWidth> list) {
         return list.isEmpty() ? EMPTY : new MultiLineLabel() {
             @Override
-            public int renderCentered(PoseStack poseStack, int i, int j) {
-                return this.renderCentered(poseStack, i, j, 9, 16777215);
+            public int renderCentered(PoseStack poseStack, int width, int textWithWidthList) {
+                return this.renderCentered(poseStack, width, textWithWidthList, 9, 16777215);
             }
 
             @Override
-            public int renderCentered(PoseStack poseStack, int i, int j, int k, int l) {
-                int m = j;
+            public int renderCentered(PoseStack poseStack, int width, int x, int y, int color) {
+                int i = x;
 
                 for (MultiLineLabel.TextWithWidth textWithWidth : list) {
-                    font.drawShadow(poseStack, textWithWidth.text, i - textWithWidth.width / 2, m, l);
-                    m += k;
+                    font.drawShadow(poseStack, textWithWidth.text, width - textWithWidth.width / 2, i, color);
+                    i += y;
                 }
 
-                return m;
+                return i;
             }
 
             @Override
-            public int renderLeftAligned(PoseStack poseStack, int i, int j, int k, int l) {
-                int m = j;
+            public int renderLeftAligned(PoseStack poseStack, int x, int y, int lineHeight, int color) {
+                int i = y;
 
                 for (MultiLineLabel.TextWithWidth textWithWidth : list) {
-                    font.drawShadow(poseStack, textWithWidth.text, i, m, l);
-                    m += k;
+                    font.drawShadow(poseStack, textWithWidth.text, x, i, color);
+                    i += lineHeight;
                 }
 
-                return m;
+                return i;
             }
 
             @Override
-            public int renderLeftAlignedNoShadow(PoseStack poseStack, int i, int j, int k, int l) {
-                int m = j;
+            public int renderLeftAlignedNoShadow(PoseStack poseStack, int x, int y, int lineHeight, int color) {
+                int i = y;
 
                 for (MultiLineLabel.TextWithWidth textWithWidth : list) {
-                    font.draw(poseStack, textWithWidth.text, i, m, l);
-                    m += k;
+                    font.draw(poseStack, textWithWidth.text, x, i, color);
+                    i += lineHeight;
                 }
 
-                return m;
+                return i;
+            }
+
+            @Override
+            public void renderBackgroundCentered(PoseStack poseStack, int x, int y, int i, int j, int color) {
+                int k = list.stream().mapToInt(textWithWidth -> textWithWidth.width).max().orElse(0);
+                if (k > 0) {
+                    GuiComponent.fill(poseStack, x - k / 2 - j, y - j, x + k / 2 + j, y + list.size() * i + j, color);
+                }
             }
 
             @Override
@@ -131,13 +144,15 @@ public interface MultiLineLabel {
         };
     }
 
-    int renderCentered(PoseStack poseStack, int i, int j);
+    int renderCentered(PoseStack poseStack, int width, int textWithWidthList);
 
-    int renderCentered(PoseStack poseStack, int i, int j, int k, int l);
+    int renderCentered(PoseStack poseStack, int width, int x, int y, int color);
 
-    int renderLeftAligned(PoseStack poseStack, int i, int j, int k, int l);
+    int renderLeftAligned(PoseStack poseStack, int x, int y, int lineHeight, int color);
 
-    int renderLeftAlignedNoShadow(PoseStack poseStack, int i, int j, int k, int l);
+    int renderLeftAlignedNoShadow(PoseStack poseStack, int x, int y, int lineHeight, int color);
+
+    void renderBackgroundCentered(PoseStack poseStack, int x, int y, int i, int j, int color);
 
     int getLineCount();
 

@@ -47,7 +47,7 @@ public class TextFieldHelper {
     }
 
     public static Consumer<String> createClipboardSetter(Minecraft minecraft) {
-        return string -> setClipboardContents(minecraft, string);
+        return text -> setClipboardContents(minecraft, text);
     }
 
     public static void setClipboardContents(Minecraft minecraft, String text) {
@@ -152,8 +152,8 @@ public class TextFieldHelper {
         }
     }
 
-    public void moveByChars(int i) {
-        this.moveByChars(i, false);
+    public void moveByChars(int direction) {
+        this.moveByChars(direction, false);
     }
 
     public void moveByChars(int direction, boolean keepSelection) {
@@ -161,8 +161,8 @@ public class TextFieldHelper {
         this.resetSelectionIfNeeded(keepSelection);
     }
 
-    public void moveByWords(int i) {
-        this.moveByWords(i, false);
+    public void moveByWords(int direction) {
+        this.moveByWords(direction, false);
     }
 
     public void moveByWords(int direction, boolean keepSelection) {

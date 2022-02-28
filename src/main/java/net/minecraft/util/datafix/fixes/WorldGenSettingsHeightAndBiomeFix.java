@@ -16,8 +16,8 @@ public class WorldGenSettingsHeightAndBiomeFix extends DataFix {
     private static final String NAME = "WorldGenSettingsHeightAndBiomeFix";
     public static final String WAS_PREVIOUSLY_INCREASED_KEY = "has_increased_height_already";
 
-    public WorldGenSettingsHeightAndBiomeFix(Schema schema) {
-        super(schema, true);
+    public WorldGenSettingsHeightAndBiomeFix(Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override

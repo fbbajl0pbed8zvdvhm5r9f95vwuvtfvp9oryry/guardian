@@ -14,18 +14,18 @@ public class CarvingMaskPlacement extends PlacementModifier {
         .codec();
     private final GenerationStep.Carving step;
 
-    private CarvingMaskPlacement(GenerationStep.Carving carving) {
-        this.step = carving;
+    private CarvingMaskPlacement(GenerationStep.Carving step) {
+        this.step = step;
     }
 
-    public static CarvingMaskPlacement forStep(GenerationStep.Carving carving) {
-        return new CarvingMaskPlacement(carving);
+    public static CarvingMaskPlacement forStep(GenerationStep.Carving step) {
+        return new CarvingMaskPlacement(step);
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, Random random, BlockPos blockPos) {
-        ChunkPos chunkPos = new ChunkPos(blockPos);
-        return placementContext.getCarvingMask(chunkPos, this.step).stream(chunkPos);
+    public Stream<BlockPos> getPositions(PlacementContext context, Random random, BlockPos pos) {
+        ChunkPos chunkPos = new ChunkPos(pos);
+        return context.getCarvingMask(chunkPos, this.step).stream(chunkPos);
     }
 
     @Override

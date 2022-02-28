@@ -6,6 +6,7 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import java.net.UnknownHostException;
 import java.util.Collections;
 import java.util.List;
@@ -37,12 +38,11 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import org.apache.commons.lang3.Validate;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList.Entry> {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     static final ThreadPoolExecutor THREAD_POOL = new ScheduledThreadPoolExecutor(
         5,
         new ThreadFactoryBuilder()
@@ -92,20 +92,20 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         this.moveSelection(ordering, entry -> !(entry instanceof ServerSelectionList.LANHeader));
     }
 
-    public void updateOnlineServers(ServerList serverList) {
+    public void updateOnlineServers(ServerList servers) {
         this.onlineServers.clear();
 
-        for (int i = 0; i < serverList.size(); i++) {
-            this.onlineServers.add(new ServerSelectionList.OnlineServerEntry(this.screen, serverList.get(i)));
+        for (int i = 0; i < servers.size(); i++) {
+            this.onlineServers.add(new ServerSelectionList.OnlineServerEntry(this.screen, servers.get(i)));
         }
 
         this.refreshEntries();
     }
 
-    public void updateNetworkServers(List<LanServer> list) {
+    public void updateNetworkServers(List<LanServer> lanServers) {
         this.networkServers.clear();
 
-        for (LanServer lanServer : list) {
+        for (LanServer lanServer : lanServers) {
             this.networkServers.add(new ServerSelectionList.NetworkServerEntry(this.screen, lanServer));
         }
 
@@ -395,8 +395,8 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             return true;
         }
 
-        private boolean uploadServerIcon(@Nullable String string) {
-            if (string == null) {
+        private boolean uploadServerIcon(@Nullable String icon) {
+            if (icon == null) {
                 this.minecraft.getTextureManager().release(this.iconLocation);
                 if (this.icon != null && this.icon.getPixels() != null) {
                     this.icon.getPixels().close();
@@ -405,7 +405,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 this.icon = null;
             } else {
                 try {
-                    NativeImage nativeImage = NativeImage.fromBase64(string);
+                    NativeImage nativeImage = NativeImage.fromBase64(icon);
                     Validate.validState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
                     Validate.validState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
                     if (this.icon == null) {

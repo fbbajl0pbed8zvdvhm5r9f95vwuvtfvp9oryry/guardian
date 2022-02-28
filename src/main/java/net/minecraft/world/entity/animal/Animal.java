@@ -52,7 +52,7 @@ public abstract class Animal extends AgeableMob {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -122,12 +122,12 @@ public abstract class Animal extends AgeableMob {
      * 
      * @param animal The animal entity to be spawned
      */
-    public static boolean checkAnimalSpawnRules(EntityType<? extends Animal> animal, LevelAccessor level, MobSpawnType reason, BlockPos pos, Random random) {
+    public static boolean checkAnimalSpawnRules(EntityType<? extends Animal> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
         return level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
-    protected static boolean isBrightEnoughToSpawn(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
-        return blockAndTintGetter.getRawBrightness(blockPos, 0) > 8;
+    protected static boolean isBrightEnoughToSpawn(BlockAndTintGetter level, BlockPos pos) {
+        return level.getRawBrightness(pos, 0) > 8;
     }
 
     /**
@@ -185,9 +185,9 @@ public abstract class Animal extends AgeableMob {
         return super.mobInteract(player, hand);
     }
 
-    protected void usePlayerItem(Player player, InteractionHand interactionHand, ItemStack itemStack) {
+    protected void usePlayerItem(Player player, InteractionHand hand, ItemStack stack) {
         if (!player.getAbilities().instabuild) {
-            itemStack.shrink(1);
+            stack.shrink(1);
         }
     }
 
@@ -204,8 +204,8 @@ public abstract class Animal extends AgeableMob {
         this.level.broadcastEntityEvent(this, (byte)18);
     }
 
-    public void setInLoveTime(int ticks) {
-        this.inLove = ticks;
+    public void setInLoveTime(int inLove) {
+        this.inLove = inLove;
     }
 
     public int getInLoveTime() {
@@ -244,23 +244,23 @@ public abstract class Animal extends AgeableMob {
         }
     }
 
-    public void spawnChildFromBreeding(ServerLevel level, Animal animal) {
-        AgeableMob ageableMob = this.getBreedOffspring(level, animal);
+    public void spawnChildFromBreeding(ServerLevel level, Animal mate) {
+        AgeableMob ageableMob = this.getBreedOffspring(level, mate);
         if (ageableMob != null) {
             ServerPlayer serverPlayer = this.getLoveCause();
-            if (serverPlayer == null && animal.getLoveCause() != null) {
-                serverPlayer = animal.getLoveCause();
+            if (serverPlayer == null && mate.getLoveCause() != null) {
+                serverPlayer = mate.getLoveCause();
             }
 
             if (serverPlayer != null) {
                 serverPlayer.awardStat(Stats.ANIMALS_BRED);
-                CriteriaTriggers.BRED_ANIMALS.trigger(serverPlayer, this, animal, ageableMob);
+                CriteriaTriggers.BRED_ANIMALS.trigger(serverPlayer, this, mate, ageableMob);
             }
 
             this.setAge(6000);
-            animal.setAge(6000);
+            mate.setAge(6000);
             this.resetLove();
-            animal.resetLove();
+            mate.resetLove();
             ageableMob.setBaby(true);
             ageableMob.moveTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
             level.addFreshEntityWithPassengers(ageableMob);

@@ -15,8 +15,8 @@ public class InsideWorldBoundsPredicate implements BlockPredicate {
     );
     private final Vec3i offset;
 
-    public InsideWorldBoundsPredicate(Vec3i vec3i) {
-        this.offset = vec3i;
+    public InsideWorldBoundsPredicate(Vec3i offset) {
+        this.offset = offset;
     }
 
     public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {

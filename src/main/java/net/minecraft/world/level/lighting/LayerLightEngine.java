@@ -30,11 +30,11 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
     private final long[] lastChunkPos = new long[2];
     private final BlockGetter[] lastChunk = new BlockGetter[2];
 
-    public LayerLightEngine(LightChunkGetter lightChunkGetter, LightLayer lightLayer, S layerLightSectionStorage) {
+    public LayerLightEngine(LightChunkGetter chunkSource, LightLayer layer, S storage) {
         super(16, 256, 8192);
-        this.chunkSource = lightChunkGetter;
-        this.layer = lightLayer;
-        this.storage = layerLightSectionStorage;
+        this.chunkSource = chunkSource;
+        this.layer = layer;
+        this.storage = storage;
         this.clearCache();
     }
 
@@ -108,17 +108,17 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
     }
 
     public static int getLightBlockInto(
-        BlockGetter blockGetter, BlockState blockState, BlockPos blockPos, BlockState blockState2, BlockPos blockPos2, Direction direction, int i
+        BlockGetter level, BlockState state, BlockPos pos, BlockState stateAbove, BlockPos posAbove, Direction dir, int defaultValue
     ) {
-        boolean bl = blockState.canOcclude() && blockState.useShapeForLightOcclusion();
-        boolean bl2 = blockState2.canOcclude() && blockState2.useShapeForLightOcclusion();
+        boolean bl = state.canOcclude() && state.useShapeForLightOcclusion();
+        boolean bl2 = stateAbove.canOcclude() && stateAbove.useShapeForLightOcclusion();
         if (!bl && !bl2) {
-            return i;
+            return defaultValue;
         }
 
-        VoxelShape voxelShape = bl ? blockState.getOcclusionShape(blockGetter, blockPos) : Shapes.empty();
-        VoxelShape voxelShape2 = bl2 ? blockState2.getOcclusionShape(blockGetter, blockPos2) : Shapes.empty();
-        return Shapes.mergedFaceOccludes(voxelShape, voxelShape2, direction) ? 16 : i;
+        VoxelShape voxelShape = bl ? state.getOcclusionShape(level, pos) : Shapes.empty();
+        VoxelShape voxelShape2 = bl2 ? stateAbove.getOcclusionShape(level, posAbove) : Shapes.empty();
+        return Shapes.mergedFaceOccludes(voxelShape, voxelShape2, dir) ? 16 : defaultValue;
     }
 
     @Override
@@ -167,34 +167,34 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
     }
 
     @Override
-    public int runUpdates(int i, boolean bl, boolean bl2) {
+    public int runUpdates(int pos, boolean isQueueEmpty, boolean updateBlockLight) {
         if (!this.runningLightUpdates) {
             if (this.storage.hasWork()) {
-                i = this.storage.runUpdates(i);
-                if (i == 0) {
-                    return i;
+                pos = this.storage.runUpdates(pos);
+                if (pos == 0) {
+                    return pos;
                 }
             }
 
-            this.storage.markNewInconsistencies(this, bl, bl2);
+            this.storage.markNewInconsistencies(this, isQueueEmpty, updateBlockLight);
         }
 
         this.runningLightUpdates = true;
         if (this.hasWork()) {
-            i = this.runUpdates(i);
+            pos = this.runUpdates(pos);
             this.clearCache();
-            if (i == 0) {
-                return i;
+            if (pos == 0) {
+                return pos;
             }
         }
 
         this.runningLightUpdates = false;
         this.storage.swapSectionMap();
-        return i;
+        return pos;
     }
 
-    protected void queueSectionData(long sectionPos, @Nullable DataLayer array, boolean bl) {
-        this.storage.queueSectionData(sectionPos, array, bl);
+    protected void queueSectionData(long sectionPos, @Nullable DataLayer array, boolean isQueueEmpty) {
+        this.storage.queueSectionData(sectionPos, array, isQueueEmpty);
     }
 
     @Nullable
@@ -213,8 +213,8 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
     }
 
     @Override
-    public void checkBlock(BlockPos blockPos) {
-        long l = blockPos.asLong();
+    public void checkBlock(BlockPos pos) {
+        long l = pos.asLong();
         this.checkNode(l);
 
         for (Direction direction : DIRECTIONS) {
@@ -223,7 +223,7 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
     }
 
     @Override
-    public void onBlockEmissionIncrease(BlockPos blockPos, int i) {
+    public void onBlockEmissionIncrease(BlockPos pos, int emissionLevel) {
     }
 
     @Override
@@ -232,9 +232,9 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
     }
 
     @Override
-    public void enableLightSources(ChunkPos chunkPos, boolean bl) {
+    public void enableLightSources(ChunkPos chunkPos, boolean isQueueEmpty) {
         long l = SectionPos.getZeroNode(SectionPos.asLong(chunkPos.x, 0, chunkPos.z));
-        this.storage.enableLightSources(l, bl);
+        this.storage.enableLightSources(l, isQueueEmpty);
     }
 
     public void retainData(ChunkPos pos, boolean retain) {

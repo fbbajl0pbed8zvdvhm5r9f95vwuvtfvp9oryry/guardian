@@ -3,6 +3,7 @@ package net.minecraft.world.level.biome;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -19,31 +20,30 @@ import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class MobSpawnSettings {
-    public static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final float DEFAULT_CREATURE_SPAWN_PROBABILITY = 0.1F;
     public static final WeightedRandomList<MobSpawnSettings.SpawnerData> EMPTY_MOB_LIST = WeightedRandomList.create();
     public static final MobSpawnSettings EMPTY = new MobSpawnSettings.Builder().build();
     public static final MapCodec<MobSpawnSettings> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        codec -> codec.group(
                 Codec.floatRange(0.0F, 0.9999999F)
                     .optionalFieldOf("creature_spawn_probability", 0.1F)
-                    .forGetter(mobSpawnSettings -> mobSpawnSettings.creatureGenerationProbability),
+                    .forGetter(settings -> settings.creatureGenerationProbability),
                 Codec.simpleMap(
                         MobCategory.CODEC,
                         WeightedRandomList.codec(MobSpawnSettings.SpawnerData.CODEC).promotePartial(Util.prefix("Spawn data: ", LOGGER::error)),
                         StringRepresentable.keys(MobCategory.values())
                     )
                     .fieldOf("spawners")
-                    .forGetter(mobSpawnSettings -> mobSpawnSettings.spawners),
+                    .forGetter(settings -> settings.spawners),
                 Codec.simpleMap(Registry.ENTITY_TYPE.byNameCodec(), MobSpawnSettings.MobSpawnCost.CODEC, Registry.ENTITY_TYPE)
                     .fieldOf("spawn_costs")
-                    .forGetter(mobSpawnSettings -> mobSpawnSettings.mobSpawnCosts)
+                    .forGetter(settings -> settings.mobSpawnCosts)
             )
-            .apply(instance, MobSpawnSettings::new)
+            .apply(codec, MobSpawnSettings::new)
     );
     private final float creatureGenerationProbability;
     private final Map<MobCategory, WeightedRandomList<MobSpawnSettings.SpawnerData>> spawners;
@@ -74,7 +74,7 @@ public class MobSpawnSettings {
 
     public static class Builder {
         private final Map<MobCategory, List<MobSpawnSettings.SpawnerData>> spawners = Stream.of(MobCategory.values())
-            .collect(ImmutableMap.toImmutableMap(mobCategory -> (MobCategory)mobCategory, mobCategory -> Lists.newArrayList()));
+            .collect(ImmutableMap.toImmutableMap(key -> (MobCategory)key, value -> Lists.newArrayList()));
         private final Map<EntityType<?>, MobSpawnSettings.MobSpawnCost> mobSpawnCosts = Maps.newLinkedHashMap();
         private float creatureGenerationProbability = 0.1F;
 
@@ -83,8 +83,8 @@ public class MobSpawnSettings {
             return this;
         }
 
-        public MobSpawnSettings.Builder addMobCharge(EntityType<?> entityType, double spawnCostPerEntity, double maxSpawnCost) {
-            this.mobSpawnCosts.put(entityType, new MobSpawnSettings.MobSpawnCost(maxSpawnCost, spawnCostPerEntity));
+        public MobSpawnSettings.Builder addMobCharge(EntityType<?> entityType, double charge, double energyBudget) {
+            this.mobSpawnCosts.put(entityType, new MobSpawnSettings.MobSpawnCost(energyBudget, charge));
             return this;
         }
 
@@ -104,11 +104,10 @@ public class MobSpawnSettings {
 
     public static class MobSpawnCost {
         public static final Codec<MobSpawnSettings.MobSpawnCost> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    Codec.DOUBLE.fieldOf("energy_budget").forGetter(mobSpawnCost -> mobSpawnCost.energyBudget),
-                    Codec.DOUBLE.fieldOf("charge").forGetter(mobSpawnCost -> mobSpawnCost.charge)
+            codec -> codec.group(
+                    Codec.DOUBLE.fieldOf("energy_budget").forGetter(cost -> cost.energyBudget), Codec.DOUBLE.fieldOf("charge").forGetter(cost -> cost.charge)
                 )
-                .apply(instance, MobSpawnSettings.MobSpawnCost::new)
+                .apply(codec, MobSpawnSettings.MobSpawnCost::new)
         );
         /**
          * Determines the total amount of entities that can spawn in a location based on their current cost (e.g. a cost of 0.1 and a max total of 1 means at most ten entities can spawn in the given locatoin).
@@ -135,13 +134,13 @@ public class MobSpawnSettings {
 
     public static class SpawnerData extends WeightedEntry.IntrusiveBase {
         public static final Codec<MobSpawnSettings.SpawnerData> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    Registry.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(spawnerData -> spawnerData.type),
+            codec -> codec.group(
+                    Registry.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(data -> data.type),
                     Weight.CODEC.fieldOf("weight").forGetter(WeightedEntry.IntrusiveBase::getWeight),
-                    Codec.INT.fieldOf("minCount").forGetter(spawnerData -> spawnerData.minCount),
-                    Codec.INT.fieldOf("maxCount").forGetter(spawnerData -> spawnerData.maxCount)
+                    Codec.INT.fieldOf("minCount").forGetter(data -> data.minCount),
+                    Codec.INT.fieldOf("maxCount").forGetter(data -> data.maxCount)
                 )
-                .apply(instance, MobSpawnSettings.SpawnerData::new)
+                .apply(codec, MobSpawnSettings.SpawnerData::new)
         );
         public final EntityType<?> type;
         public final int minCount;

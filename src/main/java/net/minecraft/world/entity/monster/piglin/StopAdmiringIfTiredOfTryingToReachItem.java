@@ -12,7 +12,7 @@ public class StopAdmiringIfTiredOfTryingToReachItem<E extends Piglin> extends Be
     private final int maxTimeToReachItem;
     private final int disableTime;
 
-    public StopAdmiringIfTiredOfTryingToReachItem(int i, int j) {
+    public StopAdmiringIfTiredOfTryingToReachItem(int maxTimeToReachItem, int disableTime) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.ADMIRING_ITEM,
@@ -25,8 +25,8 @@ public class StopAdmiringIfTiredOfTryingToReachItem<E extends Piglin> extends Be
                 MemoryStatus.REGISTERED
             )
         );
-        this.maxTimeToReachItem = i;
-        this.disableTime = j;
+        this.maxTimeToReachItem = maxTimeToReachItem;
+        this.disableTime = disableTime;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, E owner) {

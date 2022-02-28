@@ -22,14 +22,12 @@ public record BlockColumnConfiguration(List<BlockColumnConfiguration.Layer> laye
             .apply(instance, BlockColumnConfiguration::new)
     );
 
-    public static BlockColumnConfiguration.Layer layer(IntProvider intProvider, BlockStateProvider blockStateProvider) {
-        return new BlockColumnConfiguration.Layer(intProvider, blockStateProvider);
+    public static BlockColumnConfiguration.Layer layer(IntProvider height, BlockStateProvider state) {
+        return new BlockColumnConfiguration.Layer(height, state);
     }
 
-    public static BlockColumnConfiguration simple(IntProvider intProvider, BlockStateProvider blockStateProvider) {
-        return new BlockColumnConfiguration(
-            List.of(layer(intProvider, blockStateProvider)), Direction.UP, BlockPredicate.matchesBlock(Blocks.AIR, BlockPos.ZERO), false
-        );
+    public static BlockColumnConfiguration simple(IntProvider height, BlockStateProvider state) {
+        return new BlockColumnConfiguration(List.of(layer(height, state)), Direction.UP, BlockPredicate.matchesBlock(Blocks.AIR, BlockPos.ZERO), false);
     }
 
     public record Layer(IntProvider height, BlockStateProvider state) {

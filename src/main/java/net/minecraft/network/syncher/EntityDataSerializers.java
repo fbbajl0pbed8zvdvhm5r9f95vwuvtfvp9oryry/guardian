@@ -162,8 +162,8 @@ public class EntityDataSerializers {
             return this.readParticle(buffer, (ParticleType<ParticleOptions>)Registry.PARTICLE_TYPE.byId(buffer.readVarInt()));
         }
 
-        private <T extends ParticleOptions> T readParticle(FriendlyByteBuf friendlyByteBuf, ParticleType<T> particleType) {
-            return particleType.getDeserializer().fromNetwork(particleType, friendlyByteBuf);
+        private <T extends ParticleOptions> T readParticle(FriendlyByteBuf buffer, ParticleType<T> particleType) {
+            return particleType.getDeserializer().fromNetwork(particleType, buffer);
         }
 
         public ParticleOptions copy(ParticleOptions value) {

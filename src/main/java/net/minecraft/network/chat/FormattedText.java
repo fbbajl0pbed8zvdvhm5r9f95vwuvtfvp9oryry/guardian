@@ -23,16 +23,16 @@ public interface FormattedText {
 
     <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> acceptor, Style style);
 
-    static FormattedText of(final String string) {
+    static FormattedText of(final String text) {
         return new FormattedText() {
             @Override
             public <T> Optional<T> visit(FormattedText.ContentConsumer<T> acceptor) {
-                return acceptor.accept(string);
+                return acceptor.accept(text);
             }
 
             @Override
             public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> acceptor, Style style) {
-                return acceptor.accept(style, string);
+                return acceptor.accept(style, text);
             }
         };
     }

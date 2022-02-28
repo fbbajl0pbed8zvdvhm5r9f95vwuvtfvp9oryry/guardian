@@ -33,21 +33,21 @@ public class MapRenderer implements AutoCloseable {
         this.textureManager = textureManager;
     }
 
-    public void update(int i, MapItemSavedData mapItemSavedData) {
-        this.getOrCreateMapInstance(i, mapItemSavedData).forceUpload();
+    public void update(int mapId, MapItemSavedData mapData) {
+        this.getOrCreateMapInstance(mapId, mapData).forceUpload();
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int i, MapItemSavedData mapItemSavedData, boolean active, int packedLight) {
-        this.getOrCreateMapInstance(i, mapItemSavedData).draw(poseStack, bufferSource, active, packedLight);
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int mapId, MapItemSavedData mapData, boolean active, int packedLight) {
+        this.getOrCreateMapInstance(mapId, mapData).draw(poseStack, bufferSource, active, packedLight);
     }
 
-    private MapRenderer.MapInstance getOrCreateMapInstance(int i, MapItemSavedData mapItemSavedData) {
-        return this.maps.compute(i, (integer, mapInstance) -> {
+    private MapRenderer.MapInstance getOrCreateMapInstance(int mapId, MapItemSavedData mapData) {
+        return this.maps.compute(mapId, (id, mapInstance) -> {
             if (mapInstance == null) {
-                return new MapRenderer.MapInstance(integer, mapItemSavedData);
+                return new MapRenderer.MapInstance(id, mapData);
             }
 
-            mapInstance.replaceMapData(mapItemSavedData);
+            mapInstance.replaceMapData(mapData);
             return (MapRenderer.MapInstance)mapInstance;
         });
     }

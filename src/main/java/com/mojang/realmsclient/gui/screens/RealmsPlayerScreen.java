@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.Ops;
 import com.mojang.realmsclient.dto.PlayerInfo;
@@ -26,12 +27,11 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsPlayerScreen extends RealmsScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation OP_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/op_icon.png");
     private static final ResourceLocation USER_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/user_icon.png");
     private static final ResourceLocation CROSS_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/cross_player_icon.png");
@@ -150,10 +150,10 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
     }
 
-    void op(int i) {
+    void op(int index) {
         this.updateButtonStates();
         RealmsClient realmsClient = RealmsClient.create();
-        String string = this.serverData.players.get(i).getUuid();
+        String string = this.serverData.players.get(index).getUuid();
 
         try {
             this.updateOps(realmsClient.op(this.serverData.id, string));
@@ -162,10 +162,10 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
     }
 
-    void deop(int i) {
+    void deop(int index) {
         this.updateButtonStates();
         RealmsClient realmsClient = RealmsClient.create();
-        String string = this.serverData.players.get(i).getUuid();
+        String string = this.serverData.players.get(index).getUuid();
 
         try {
             this.updateOps(realmsClient.deop(this.serverData.id, string));
@@ -180,12 +180,12 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
     }
 
-    void uninvite(int i) {
+    void uninvite(int index) {
         this.updateButtonStates();
-        if (i >= 0 && i < this.serverData.players.size()) {
-            PlayerInfo playerInfo = this.serverData.players.get(i);
+        if (index >= 0 && index < this.serverData.players.size()) {
+            PlayerInfo playerInfo = this.serverData.players.get(index);
             this.selectedInvited = playerInfo.getUuid();
-            this.selectedInvitedIndex = i;
+            this.selectedInvitedIndex = index;
             RealmsConfirmScreen realmsConfirmScreen = new RealmsConfirmScreen(
                 bl -> {
                     if (bl) {
@@ -212,8 +212,8 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
     }
 
-    private void deleteFromInvitedList(int i) {
-        this.serverData.players.remove(i);
+    private void deleteFromInvitedList(int index) {
+        this.serverData.players.remove(index);
     }
 
     @Override
@@ -258,46 +258,46 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
     }
 
-    protected void renderMousehoverTooltip(PoseStack poseStack, @Nullable Component component, int i, int j) {
-        if (component != null) {
-            int k = i + 12;
-            int l = j - 12;
-            int m = this.font.width(component);
-            this.fillGradient(poseStack, k - 3, l - 3, k + m + 3, l + 8 + 3, -1073741824, -1073741824);
-            this.font.drawShadow(poseStack, component, k, l, 16777215);
+    protected void renderMousehoverTooltip(PoseStack poseStack, @Nullable Component tooltip, int mouseX, int mouseY) {
+        if (tooltip != null) {
+            int i = mouseX + 12;
+            int j = mouseY - 12;
+            int k = this.font.width(tooltip);
+            this.fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+            this.font.drawShadow(poseStack, tooltip, i, j, 16777215);
         }
     }
 
-    void drawRemoveIcon(PoseStack poseStack, int i, int j, int k, int l) {
-        boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < row(12) + 20 && l > row(1);
+    void drawRemoveIcon(PoseStack poseStack, int x, int y, int i, int j) {
+        boolean bl = i >= x && i <= x + 9 && j >= y && j <= y + 9 && j < row(12) + 20 && j > row(1);
         RenderSystem.setShaderTexture(0, CROSS_ICON_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         float f = bl ? 7.0F : 0.0F;
-        GuiComponent.blit(poseStack, i, j, 0.0F, f, 8, 7, 8, 14);
+        GuiComponent.blit(poseStack, x, y, 0.0F, f, 8, 7, 8, 14);
         if (bl) {
             this.toolTip = REMOVE_ENTRY_TOOLTIP;
             this.hoveredUserAction = RealmsPlayerScreen.UserAction.REMOVE;
         }
     }
 
-    void drawOpped(PoseStack poseStack, int i, int j, int k, int l) {
-        boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < row(12) + 20 && l > row(1);
+    void drawOpped(PoseStack poseStack, int x, int y, int i, int j) {
+        boolean bl = i >= x && i <= x + 9 && j >= y && j <= y + 9 && j < row(12) + 20 && j > row(1);
         RenderSystem.setShaderTexture(0, OP_ICON_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         float f = bl ? 8.0F : 0.0F;
-        GuiComponent.blit(poseStack, i, j, 0.0F, f, 8, 8, 8, 16);
+        GuiComponent.blit(poseStack, x, y, 0.0F, f, 8, 8, 8, 16);
         if (bl) {
             this.toolTip = OP_TOOLTIP;
             this.hoveredUserAction = RealmsPlayerScreen.UserAction.TOGGLE_OP;
         }
     }
 
-    void drawNormal(PoseStack poseStack, int i, int j, int k, int l) {
-        boolean bl = k >= i && k <= i + 9 && l >= j && l <= j + 9 && l < row(12) + 20 && l > row(1);
+    void drawNormal(PoseStack poseStack, int x, int y, int i, int j) {
+        boolean bl = i >= x && i <= x + 9 && j >= y && j <= y + 9 && j < row(12) + 20 && j > row(1);
         RenderSystem.setShaderTexture(0, USER_ICON_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         float f = bl ? 8.0F : 0.0F;
-        GuiComponent.blit(poseStack, i, j, 0.0F, f, 8, 8, 8, 16);
+        GuiComponent.blit(poseStack, x, y, 0.0F, f, 8, 8, 8, 16);
         if (bl) {
             this.toolTip = NORMAL_USER_TOOLTIP;
             this.hoveredUserAction = RealmsPlayerScreen.UserAction.TOGGLE_OP;
@@ -417,8 +417,8 @@ public class RealmsPlayerScreen extends RealmsScreen {
             this.selectInviteListItem(index);
         }
 
-        public void selectInviteListItem(int i) {
-            RealmsPlayerScreen.this.player = i;
+        public void selectInviteListItem(int index) {
+            RealmsPlayerScreen.this.player = index;
             RealmsPlayerScreen.this.updateButtonStates();
         }
 

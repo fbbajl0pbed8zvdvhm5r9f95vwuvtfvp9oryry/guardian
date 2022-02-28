@@ -23,8 +23,8 @@ public class BitStorageAlignFix extends DataFix {
     private static final int HEIGHTMAP_BITS = 9;
     private static final int HEIGHTMAP_SIZE = 256;
 
-    public BitStorageAlignFix(Schema schema) {
-        super(schema, false);
+    public BitStorageAlignFix(Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override

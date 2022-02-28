@@ -16,12 +16,12 @@ public class PlayerEnderChestContainer extends SimpleContainer {
         super(27);
     }
 
-    public void setActiveChest(EnderChestBlockEntity chestBlockEntity) {
-        this.activeChest = chestBlockEntity;
+    public void setActiveChest(EnderChestBlockEntity enderChestBlockEntity) {
+        this.activeChest = enderChestBlockEntity;
     }
 
-    public boolean isActiveChest(EnderChestBlockEntity enderChestBlockEntity) {
-        return this.activeChest == enderChestBlockEntity;
+    public boolean isActiveChest(EnderChestBlockEntity enderChest) {
+        return this.activeChest == enderChest;
     }
 
     @Override

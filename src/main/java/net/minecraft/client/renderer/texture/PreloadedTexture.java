@@ -36,7 +36,7 @@ public class PreloadedTexture extends SimpleTexture {
     }
 
     @Override
-    public void reset(TextureManager textureManager, ResourceManager resourceManager, ResourceLocation path, Executor executor) {
+    public void reset(TextureManager textureManager, ResourceManager resourceManager, ResourceLocation resourceLocation, Executor executor) {
         this.future = CompletableFuture.supplyAsync(() -> SimpleTexture.TextureImage.load(resourceManager, this.location), Util.backgroundExecutor());
         this.future.thenRunAsync(() -> textureManager.register(this.location, this), executor(executor));
     }

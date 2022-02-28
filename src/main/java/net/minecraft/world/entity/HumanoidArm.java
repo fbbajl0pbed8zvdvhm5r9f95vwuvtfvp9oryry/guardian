@@ -9,8 +9,8 @@ public enum HumanoidArm {
 
     private final Component name;
 
-    HumanoidArm(Component component) {
-        this.name = component;
+    HumanoidArm(Component name) {
+        this.name = name;
     }
 
     public HumanoidArm getOpposite() {

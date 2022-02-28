@@ -202,8 +202,8 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
 
         final Function<FriendlyByteBuf, ClientboundBossEventPacket.Operation> reader;
 
-        OperationType(Function<FriendlyByteBuf, ClientboundBossEventPacket.Operation> function) {
-            this.reader = function;
+        OperationType(Function<FriendlyByteBuf, ClientboundBossEventPacket.Operation> reader) {
+            this.reader = reader;
         }
     }
 

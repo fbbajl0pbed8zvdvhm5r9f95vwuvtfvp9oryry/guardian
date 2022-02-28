@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.primitives.Floats;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
+import com.mojang.logging.LogUtils;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
@@ -128,6 +129,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.BaseCommandBlock;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -148,11 +150,10 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ServerGamePacketListenerImpl implements ServerPlayerConnection, ServerGamePacketListener {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final int LATENCY_CHECK_INTERVAL = 15000;
     public final Connection connection;
     private final MinecraftServer server;
@@ -194,14 +195,14 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     private int receivedMovePacketCount;
     private int knownMovePacketCount;
 
-    public ServerGamePacketListenerImpl(MinecraftServer minecraftServer, Connection connection, ServerPlayer serverPlayer) {
-        this.server = minecraftServer;
+    public ServerGamePacketListenerImpl(MinecraftServer server, Connection connection, ServerPlayer player) {
+        this.server = server;
         this.connection = connection;
         connection.setListener(this);
-        this.player = serverPlayer;
-        serverPlayer.connection = this;
+        this.player = player;
+        player.connection = this;
         this.keepAliveTime = Util.getMillis();
-        serverPlayer.getTextFilter().join();
+        player.getTextFilter().join();
     }
 
     public void tick() {
@@ -213,7 +214,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         this.player.absMoveTo(this.firstGoodX, this.firstGoodY, this.firstGoodZ, this.player.getYRot(), this.player.getXRot());
         this.tickCount++;
         this.knownMovePacketCount = this.receivedMovePacketCount;
-        if (this.clientIsFloating && !this.player.isSleeping()) {
+        if (this.clientIsFloating && !this.player.isSleeping() && !this.player.isPassenger()) {
             if (++this.aboveGroundTickCount > 80) {
                 LOGGER.warn("{} was kicked for floating too long!", this.player.getName().getString());
                 this.disconnect(new TranslatableComponent("multiplayer.disconnect.flying"));
@@ -309,9 +310,13 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
 
     private <T, R> void filterTextPacket(T object, Consumer<R> consumer, BiFunction<TextFilter, T, CompletableFuture<R>> biFunction) {
         BlockableEventLoop<?> blockableEventLoop = this.player.getLevel().getServer();
-        Consumer<R> consumer2 = objectx -> {
+        Consumer<R> consumer2 = object2 -> {
             if (this.getConnection().isConnected()) {
-                consumer.accept((R)objectx);
+                try {
+                    consumer.accept(object2);
+                } catch (Exception exception) {
+                    LOGGER.error("Failed to handle chat packet {}, suppressing error", object, exception);
+                }
             } else {
                 LOGGER.debug("Ignoring packet due to disconnection");
             }
@@ -340,12 +345,12 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         return Double.isNaN(d) || Double.isNaN(e) || Double.isNaN(f) || !Floats.isFinite(h) || !Floats.isFinite(g);
     }
 
-    private static double clampHorizontal(double d) {
-        return Mth.clamp(d, -3.0E7, 3.0E7);
+    private static double clampHorizontal(double value) {
+        return Mth.clamp(value, -3.0E7, 3.0E7);
     }
 
-    private static double clampVertical(double d) {
-        return Mth.clamp(d, -2.0E7, 2.0E7);
+    private static double clampVertical(double value) {
+        return Mth.clamp(value, -2.0E7, 2.0E7);
     }
 
     @Override
@@ -380,6 +385,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
                 l = g - this.vehicleLastGoodX;
                 m = h - this.vehicleLastGoodY - 1.0E-6;
                 n = i - this.vehicleLastGoodZ;
+                boolean bl2 = entity.verticalCollisionBelow;
                 entity.move(MoverType.PLAYER, new Vec3(l, m, n));
                 double q = m;
                 l = g - entity.getX();
@@ -390,15 +396,15 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
 
                 n = i - entity.getZ();
                 p = l * l + m * m + n * n;
-                boolean bl2 = false;
+                boolean bl3 = false;
                 if (p > 0.0625) {
-                    bl2 = true;
+                    bl3 = true;
                     LOGGER.warn("{} (vehicle of {}) moved wrongly! {}", entity.getName().getString(), this.player.getName().getString(), Math.sqrt(p));
                 }
 
                 entity.absMoveTo(g, h, i, j, k);
-                boolean bl3 = serverLevel.noCollision(entity, entity.getBoundingBox().deflate(0.0625));
-                if (bl && (bl2 || !bl3)) {
+                boolean bl4 = serverLevel.noCollision(entity, entity.getBoundingBox().deflate(0.0625));
+                if (bl && (bl3 || !bl4)) {
                     entity.absMoveTo(d, e, f, j, k);
                     this.connection.send(new ClientboundMoveVehiclePacket(entity));
                     return;
@@ -406,7 +412,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
 
                 this.player.getLevel().getChunkSource().move(this.player);
                 this.player.checkMovementStatistics(this.player.getX() - d, this.player.getY() - e, this.player.getZ() - f);
-                this.clientVehicleIsFloating = q >= -0.03125 && !this.server.isFlightAllowed() && this.noBlocksAround(entity);
+                this.clientVehicleIsFloating = q >= -0.03125 && !bl2 && !this.server.isFlightAllowed() && !entity.isNoGravity() && this.noBlocksAround(entity);
                 this.vehicleLastGoodX = entity.getX();
                 this.vehicleLastGoodY = entity.getY();
                 this.vehicleLastGoodZ = entity.getZ();
@@ -861,6 +867,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
                                 this.player.jumpFromGround();
                             }
 
+                            boolean bl2 = this.player.verticalCollisionBelow;
                             this.player.move(MoverType.PLAYER, new Vec3(m, n, o));
                             double t = n;
                             m = d - this.player.getX();
@@ -871,26 +878,28 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
 
                             o = f - this.player.getZ();
                             q = m * m + n * n + o * o;
-                            boolean bl2 = false;
+                            boolean bl3 = false;
                             if (!this.player.isChangingDimension()
                                 && q > 0.0625
                                 && !this.player.isSleeping()
                                 && !this.player.gameMode.isCreative()
                                 && this.player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
-                                bl2 = true;
+                                bl3 = true;
                                 LOGGER.warn("{} moved wrongly!", this.player.getName().getString());
                             }
 
                             this.player.absMoveTo(d, e, f, g, h);
                             if (this.player.noPhysics
                                 || this.player.isSleeping()
-                                || (!bl2 || !serverLevel.noCollision(this.player, aABB)) && !this.isPlayerCollidingWithAnythingNew(serverLevel, aABB)) {
+                                || (!bl3 || !serverLevel.noCollision(this.player, aABB)) && !this.isPlayerCollidingWithAnythingNew(serverLevel, aABB)) {
                                 this.clientIsFloating = t >= -0.03125
+                                    && !bl2
                                     && this.player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR
                                     && !this.server.isFlightAllowed()
                                     && !this.player.getAbilities().mayfly
                                     && !this.player.hasEffect(MobEffects.LEVITATION)
                                     && !this.player.isFallFlying()
+                                    && !this.player.isAutoSpinAttack()
                                     && this.noBlocksAround(this.player);
                                 this.player.getLevel().getChunkSource().move(this.player);
                                 this.player.doCheckFallDamage(this.player.getY() - l, packet.isOnGround());
@@ -926,8 +935,8 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         return false;
     }
 
-    public void dismount(double d, double e, double f, float g, float h) {
-        this.teleport(d, e, f, g, h, Collections.emptySet(), true);
+    public void dismount(double x, double y, double z, float yaw, float pitch) {
+        this.teleport(x, y, z, yaw, pitch, Collections.emptySet(), true);
     }
 
     public void teleport(double x, double y, double z, float yaw, float pitch) {
@@ -941,20 +950,24 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         this.teleport(x, y, z, yaw, pitch, relativeSet, false);
     }
 
-    public void teleport(double d, double e, double f, float g, float h, Set<ClientboundPlayerPositionPacket.RelativeArgument> set, boolean bl) {
-        double i = set.contains(ClientboundPlayerPositionPacket.RelativeArgument.X) ? this.player.getX() : 0.0;
-        double j = set.contains(ClientboundPlayerPositionPacket.RelativeArgument.Y) ? this.player.getY() : 0.0;
-        double k = set.contains(ClientboundPlayerPositionPacket.RelativeArgument.Z) ? this.player.getZ() : 0.0;
-        float l = set.contains(ClientboundPlayerPositionPacket.RelativeArgument.Y_ROT) ? this.player.getYRot() : 0.0F;
-        float m = set.contains(ClientboundPlayerPositionPacket.RelativeArgument.X_ROT) ? this.player.getXRot() : 0.0F;
-        this.awaitingPositionFromClient = new Vec3(d, e, f);
+    public void teleport(
+        double x, double y, double z, float yaw, float pitch, Set<ClientboundPlayerPositionPacket.RelativeArgument> relativeSet, boolean dismountVehicle
+    ) {
+        double d = relativeSet.contains(ClientboundPlayerPositionPacket.RelativeArgument.X) ? this.player.getX() : 0.0;
+        double e = relativeSet.contains(ClientboundPlayerPositionPacket.RelativeArgument.Y) ? this.player.getY() : 0.0;
+        double f = relativeSet.contains(ClientboundPlayerPositionPacket.RelativeArgument.Z) ? this.player.getZ() : 0.0;
+        float g = relativeSet.contains(ClientboundPlayerPositionPacket.RelativeArgument.Y_ROT) ? this.player.getYRot() : 0.0F;
+        float h = relativeSet.contains(ClientboundPlayerPositionPacket.RelativeArgument.X_ROT) ? this.player.getXRot() : 0.0F;
+        this.awaitingPositionFromClient = new Vec3(x, y, z);
         if (++this.awaitingTeleport == Integer.MAX_VALUE) {
             this.awaitingTeleport = 0;
         }
 
         this.awaitingTeleportTime = this.tickCount;
-        this.player.absMoveTo(d, e, f, g, h);
-        this.player.connection.send(new ClientboundPlayerPositionPacket(d - i, e - j, f - k, g - l, h - m, set, this.awaitingTeleport, bl));
+        this.player.absMoveTo(x, y, z, yaw, pitch);
+        this.player
+            .connection
+            .send(new ClientboundPlayerPositionPacket(x - d, y - e, z - f, yaw - g, pitch - h, relativeSet, this.awaitingTeleport, dismountVehicle));
     }
 
     /**
@@ -1017,32 +1030,53 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         InteractionHand interactionHand = packet.getHand();
         ItemStack itemStack = this.player.getItemInHand(interactionHand);
         BlockHitResult blockHitResult = packet.getHitResult();
+        Vec3 vec3 = blockHitResult.getLocation();
         BlockPos blockPos = blockHitResult.getBlockPos();
-        Direction direction = blockHitResult.getDirection();
-        this.player.resetLastActionTime();
-        int i = this.player.level.getMaxBuildHeight();
-        if (blockPos.getY() < i) {
-            if (this.awaitingPositionFromClient == null
-                && this.player.distanceToSqr(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) < 64.0
-                && serverLevel.mayInteract(this.player, blockPos)) {
-                InteractionResult interactionResult = this.player.gameMode.useItemOn(this.player, serverLevel, itemStack, interactionHand, blockHitResult);
-                if (direction == Direction.UP
-                    && !interactionResult.consumesAction()
-                    && blockPos.getY() >= i - 1
-                    && wasBlockPlacementAttempt(this.player, itemStack)) {
-                    Component component = new TranslatableComponent("build.tooHigh", i - 1).withStyle(ChatFormatting.RED);
-                    this.player.sendMessage(component, ChatType.GAME_INFO, Util.NIL_UUID);
-                } else if (interactionResult.shouldSwing()) {
-                    this.player.swing(interactionHand, true);
+        Vec3 vec32 = vec3.subtract(Vec3.atCenterOf(blockPos));
+        if (this.player.level.getServer() != null
+            && this.player.chunkPosition().getChessboardDistance(new ChunkPos(blockPos)) < this.player.level.getServer().getPlayerList().getViewDistance()) {
+            double d = 1.0000001;
+            if (Math.abs(vec32.x()) < 1.0000001 && Math.abs(vec32.y()) < 1.0000001 && Math.abs(vec32.z()) < 1.0000001) {
+                Direction direction = blockHitResult.getDirection();
+                this.player.resetLastActionTime();
+                int i = this.player.level.getMaxBuildHeight();
+                if (blockPos.getY() < i) {
+                    if (this.awaitingPositionFromClient == null
+                        && this.player.distanceToSqr(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) < 64.0
+                        && serverLevel.mayInteract(this.player, blockPos)) {
+                        InteractionResult interactionResult = this.player
+                            .gameMode
+                            .useItemOn(this.player, serverLevel, itemStack, interactionHand, blockHitResult);
+                        if (direction == Direction.UP
+                            && !interactionResult.consumesAction()
+                            && blockPos.getY() >= i - 1
+                            && wasBlockPlacementAttempt(this.player, itemStack)) {
+                            Component component = new TranslatableComponent("build.tooHigh", i - 1).withStyle(ChatFormatting.RED);
+                            this.player.sendMessage(component, ChatType.GAME_INFO, Util.NIL_UUID);
+                        } else if (interactionResult.shouldSwing()) {
+                            this.player.swing(interactionHand, true);
+                        }
+                    }
+                } else {
+                    Component component2 = new TranslatableComponent("build.tooHigh", i - 1).withStyle(ChatFormatting.RED);
+                    this.player.sendMessage(component2, ChatType.GAME_INFO, Util.NIL_UUID);
                 }
+
+                this.player.connection.send(new ClientboundBlockUpdatePacket(serverLevel, blockPos));
+                this.player.connection.send(new ClientboundBlockUpdatePacket(serverLevel, blockPos.relative(direction)));
+            } else {
+                LOGGER.warn(
+                    "Ignoring UseItemOnPacket from {}: Location {} too far away from hit block {}.", this.player.getGameProfile().getName(), vec3, blockPos
+                );
             }
         } else {
-            Component component2 = new TranslatableComponent("build.tooHigh", i - 1).withStyle(ChatFormatting.RED);
-            this.player.sendMessage(component2, ChatType.GAME_INFO, Util.NIL_UUID);
+            LOGGER.warn(
+                "Ignoring UseItemOnPacket from {}: hit position {} too far away from player {}.",
+                this.player.getGameProfile().getName(),
+                blockPos,
+                this.player.blockPosition()
+            );
         }
-
-        this.player.connection.send(new ClientboundBlockUpdatePacket(serverLevel, blockPos));
-        this.player.connection.send(new ClientboundBlockUpdatePacket(serverLevel, blockPos.relative(direction)));
     }
 
     /**
@@ -1096,7 +1130,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     }
 
     @Override
-    public void handlePong(ServerboundPongPacket serverboundPongPacket) {
+    public void handlePong(ServerboundPongPacket packet) {
     }
 
     /**
@@ -1298,13 +1332,13 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
             if (this.player.distanceToSqr(entity) < 36.0) {
                 packet.dispatch(
                     new ServerboundInteractPacket.Handler() {
-                        private void performInteraction(InteractionHand interactionHand, ServerGamePacketListenerImpl.EntityInteraction entityInteraction) {
-                            ItemStack itemStack = ServerGamePacketListenerImpl.this.player.getItemInHand(interactionHand).copy();
-                            InteractionResult interactionResult = entityInteraction.run(ServerGamePacketListenerImpl.this.player, entity, interactionHand);
+                        private void performInteraction(InteractionHand hand, ServerGamePacketListenerImpl.EntityInteraction entityInteraction) {
+                            ItemStack itemStack = ServerGamePacketListenerImpl.this.player.getItemInHand(hand).copy();
+                            InteractionResult interactionResult = entityInteraction.run(ServerGamePacketListenerImpl.this.player, entity, hand);
                             if (interactionResult.consumesAction()) {
                                 CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(ServerGamePacketListenerImpl.this.player, itemStack, entity);
                                 if (interactionResult.shouldSwing()) {
-                                    ServerGamePacketListenerImpl.this.player.swing(interactionHand, true);
+                                    ServerGamePacketListenerImpl.this.player.swing(hand, true);
                                 }
                             }
                         }
@@ -1391,20 +1425,27 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
             if (this.player.isSpectator()) {
                 this.player.containerMenu.sendAllDataToRemote();
             } else {
-                boolean bl = packet.getStateId() != this.player.containerMenu.getStateId();
-                this.player.containerMenu.suppressRemoteUpdates();
-                this.player.containerMenu.clicked(packet.getSlotNum(), packet.getButtonNum(), packet.getClickType(), this.player);
-
-                for (Entry<ItemStack> entry : Int2ObjectMaps.fastIterable(packet.getChangedSlots())) {
-                    this.player.containerMenu.setRemoteSlotNoCopy(entry.getIntKey(), entry.getValue());
-                }
-
-                this.player.containerMenu.setRemoteCarried(packet.getCarriedItem());
-                this.player.containerMenu.resumeRemoteUpdates();
-                if (bl) {
-                    this.player.containerMenu.broadcastFullState();
+                int i = packet.getSlotNum();
+                if (!this.player.containerMenu.isValidSlotIndex(i)) {
+                    LOGGER.debug(
+                        "Player {} clicked invalid slot index: {}, available slots: {}", this.player.getName(), i, this.player.containerMenu.slots.size()
+                    );
                 } else {
-                    this.player.containerMenu.broadcastChanges();
+                    boolean bl = packet.getStateId() != this.player.containerMenu.getStateId();
+                    this.player.containerMenu.suppressRemoteUpdates();
+                    this.player.containerMenu.clicked(i, packet.getButtonNum(), packet.getClickType(), this.player);
+
+                    for (Entry<ItemStack> entry : Int2ObjectMaps.fastIterable(packet.getChangedSlots())) {
+                        this.player.containerMenu.setRemoteSlotNoCopy(entry.getIntKey(), entry.getValue());
+                    }
+
+                    this.player.containerMenu.setRemoteCarried(packet.getCarriedItem());
+                    this.player.containerMenu.resumeRemoteUpdates();
+                    if (bl) {
+                        this.player.containerMenu.broadcastFullState();
+                    } else {
+                        this.player.containerMenu.broadcastChanges();
+                    }
                 }
             }
         }
@@ -1432,8 +1473,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.getLevel());
         this.player.resetLastActionTime();
         if (this.player.containerMenu.containerId == packet.getContainerId() && !this.player.isSpectator()) {
-            this.player.containerMenu.clickMenuButton(this.player, packet.getButtonId());
-            this.player.containerMenu.broadcastChanges();
+            boolean bl = this.player.containerMenu.clickMenuButton(this.player, packet.getButtonId());
+            if (bl) {
+                this.player.containerMenu.broadcastChanges();
+            }
         }
     }
 
@@ -1473,10 +1516,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         this.filterTextPacket(list, listx -> this.updateSignText(packet, listx));
     }
 
-    private void updateSignText(ServerboundSignUpdatePacket serverboundSignUpdatePacket, List<TextFilter.FilteredText> list) {
+    private void updateSignText(ServerboundSignUpdatePacket packet, List<TextFilter.FilteredText> list) {
         this.player.resetLastActionTime();
         ServerLevel serverLevel = this.player.getLevel();
-        BlockPos blockPos = serverboundSignUpdatePacket.getPos();
+        BlockPos blockPos = packet.getPos();
         if (serverLevel.hasChunkAt(blockPos)) {
             BlockState blockState = serverLevel.getBlockState(blockPos);
             if (!(serverLevel.getBlockEntity(blockPos) instanceof SignBlockEntity signBlockEntity)) {

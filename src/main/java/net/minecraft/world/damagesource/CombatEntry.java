@@ -14,13 +14,13 @@ public class CombatEntry {
     private final String location;
     private final float fallDistance;
 
-    public CombatEntry(DamageSource damageSource, int i, float f, float g, @Nullable String string, float h) {
-        this.source = damageSource;
-        this.time = i;
-        this.damage = g;
-        this.health = f;
-        this.location = string;
-        this.fallDistance = h;
+    public CombatEntry(DamageSource source, int time, float health, float damage, @Nullable String location, float fallDistance) {
+        this.source = source;
+        this.time = time;
+        this.damage = damage;
+        this.health = health;
+        this.location = location;
+        this.fallDistance = fallDistance;
     }
 
     /**

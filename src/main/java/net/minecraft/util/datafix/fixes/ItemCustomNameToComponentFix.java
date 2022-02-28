@@ -13,8 +13,8 @@ import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 
 public class ItemCustomNameToComponentFix extends DataFix {
-    public ItemCustomNameToComponentFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ItemCustomNameToComponentFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     private Dynamic<?> fixTag(Dynamic<?> dynamic) {

@@ -11,8 +11,8 @@ public abstract class DataLayerStorageMap<M extends DataLayerStorageMap<M>> {
     private boolean cacheEnabled;
     protected final Long2ObjectOpenHashMap<DataLayer> map;
 
-    protected DataLayerStorageMap(Long2ObjectOpenHashMap<DataLayer> long2ObjectOpenHashMap) {
-        this.map = long2ObjectOpenHashMap;
+    protected DataLayerStorageMap(Long2ObjectOpenHashMap<DataLayer> map) {
+        this.map = map;
         this.clearCache();
         this.cacheEnabled = true;
     }

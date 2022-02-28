@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.monster;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import java.util.UUID;
@@ -44,8 +45,10 @@ import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import org.slf4j.Logger;
 
 public class ZombieVillager extends Zombie implements VillagerDataHolder {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final EntityDataAccessor<Boolean> DATA_CONVERTING_ID = SynchedEntityData.defineId(ZombieVillager.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<VillagerData> DATA_VILLAGER_DATA = SynchedEntityData.defineId(
         ZombieVillager.class, EntityDataSerializers.VILLAGER_DATA
@@ -65,7 +68,9 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
 
     public ZombieVillager(EntityType<? extends ZombieVillager> entityType, Level level) {
         super(entityType, level);
-        this.setVillagerData(this.getVillagerData().setProfession(Registry.VILLAGER_PROFESSION.getRandom(this.random)));
+        Registry.VILLAGER_PROFESSION
+            .getRandom(this.random)
+            .ifPresent(profession -> this.setVillagerData(this.getVillagerData().setProfession(profession.value())));
     }
 
     @Override
@@ -185,12 +190,12 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     /**
      * Starts conversion of this zombie villager to a villager
      */
-    private void startConverting(@Nullable UUID conversionStarter, int conversionTime) {
+    private void startConverting(@Nullable UUID conversionStarter, int villagerConversionTime) {
         this.conversionStarter = conversionStarter;
-        this.villagerConversionTime = conversionTime;
+        this.villagerConversionTime = villagerConversionTime;
         this.getEntityData().set(DATA_CONVERTING_ID, true);
         this.removeEffect(MobEffects.WEAKNESS);
-        this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, conversionTime, Math.min(this.level.getDifficulty().getId() - 1, 0)));
+        this.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, villagerConversionTime, Math.min(this.level.getDifficulty().getId() - 1, 0)));
         this.level.broadcastEntityEvent(this, (byte)16);
     }
 
@@ -320,12 +325,12 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         return ItemStack.EMPTY;
     }
 
-    public void setTradeOffers(CompoundTag compoundTag) {
-        this.tradeOffers = compoundTag;
+    public void setTradeOffers(CompoundTag tradeOffers) {
+        this.tradeOffers = tradeOffers;
     }
 
-    public void setGossips(Tag tag) {
-        this.gossips = tag;
+    public void setGossips(Tag gossips) {
+        this.gossips = gossips;
     }
 
     @Nullable
@@ -333,7 +338,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
-        this.setVillagerData(this.getVillagerData().setType(VillagerType.byBiome(level.getBiomeName(this.blockPosition()))));
+        this.setVillagerData(this.getVillagerData().setType(VillagerType.byBiome(level.getBiome(this.blockPosition()))));
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
@@ -356,8 +361,8 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         return this.villagerXp;
     }
 
-    public void setVillagerXp(int i) {
-        this.villagerXp = i;
+    public void setVillagerXp(int villagerXp) {
+        this.villagerXp = villagerXp;
     }
 }
 

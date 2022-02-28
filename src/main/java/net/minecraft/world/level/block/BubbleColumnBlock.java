@@ -84,18 +84,18 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
         return Fluids.WATER.getSource(false);
     }
 
-    public static void updateColumn(LevelAccessor level, BlockPos pos, BlockState blockState) {
-        updateColumn(level, pos, level.getBlockState(pos), blockState);
+    public static void updateColumn(LevelAccessor level, BlockPos pos, BlockState state) {
+        updateColumn(level, pos, level.getBlockState(pos), state);
     }
 
-    public static void updateColumn(LevelAccessor level, BlockPos pos, BlockState blockState, BlockState blockState2) {
-        if (canExistIn(blockState)) {
-            BlockState blockState3 = getColumnState(blockState2);
-            level.setBlock(pos, blockState3, 2);
+    public static void updateColumn(LevelAccessor level, BlockPos pos, BlockState fluid, BlockState state) {
+        if (canExistIn(fluid)) {
+            BlockState blockState = getColumnState(state);
+            level.setBlock(pos, blockState, 2);
             BlockPos.MutableBlockPos mutableBlockPos = pos.mutable().move(Direction.UP);
 
             while (canExistIn(level.getBlockState(mutableBlockPos))) {
-                if (!level.setBlock(mutableBlockPos, blockState3, 2)) {
+                if (!level.setBlock(mutableBlockPos, blockState, 2)) {
                     return;
                 }
 

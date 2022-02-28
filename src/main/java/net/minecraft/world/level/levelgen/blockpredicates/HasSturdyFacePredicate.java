@@ -18,8 +18,8 @@ public class HasSturdyFacePredicate implements BlockPredicate {
             .apply(instance, HasSturdyFacePredicate::new)
     );
 
-    public HasSturdyFacePredicate(Vec3i vec3i, Direction direction) {
-        this.offset = vec3i;
+    public HasSturdyFacePredicate(Vec3i offset, Direction direction) {
+        this.offset = offset;
         this.direction = direction;
     }
 

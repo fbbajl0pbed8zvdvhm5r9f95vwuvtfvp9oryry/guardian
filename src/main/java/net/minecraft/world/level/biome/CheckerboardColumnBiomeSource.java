@@ -2,22 +2,22 @@ package net.minecraft.world.level.biome;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.function.Supplier;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 
 public class CheckerboardColumnBiomeSource extends BiomeSource {
     public static final Codec<CheckerboardColumnBiomeSource> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Biome.LIST_CODEC.fieldOf("biomes").forGetter(checkerboardColumnBiomeSource -> checkerboardColumnBiomeSource.allowedBiomes),
-                Codec.intRange(0, 62).fieldOf("scale").orElse(2).forGetter(checkerboardColumnBiomeSource -> checkerboardColumnBiomeSource.size)
+        codec -> codec.group(
+                Biome.LIST_CODEC.fieldOf("biomes").forGetter(checker -> checker.allowedBiomes),
+                Codec.intRange(0, 62).fieldOf("scale").orElse(2).forGetter(checker -> checker.size)
             )
-            .apply(instance, CheckerboardColumnBiomeSource::new)
+            .apply(codec, CheckerboardColumnBiomeSource::new)
     );
-    private final List<Supplier<Biome>> allowedBiomes;
+    private final HolderSet<Biome> allowedBiomes;
     private final int bitShift;
     private final int size;
 
-    public CheckerboardColumnBiomeSource(List<Supplier<Biome>> allowedBiomes, int size) {
+    public CheckerboardColumnBiomeSource(HolderSet<Biome> allowedBiomes, int size) {
         super(allowedBiomes.stream());
         this.allowedBiomes = allowedBiomes;
         this.bitShift = size + 2;
@@ -35,8 +35,8 @@ public class CheckerboardColumnBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Biome getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
-        return this.allowedBiomes.get(Math.floorMod((i >> this.bitShift) + (k >> this.bitShift), this.allowedBiomes.size())).get();
+    public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
+        return this.allowedBiomes.get(Math.floorMod((x >> this.bitShift) + (z >> this.bitShift), this.allowedBiomes.size()));
     }
 }
 

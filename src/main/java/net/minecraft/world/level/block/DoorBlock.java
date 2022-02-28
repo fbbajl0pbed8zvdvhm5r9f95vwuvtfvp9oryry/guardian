@@ -215,11 +215,11 @@ public class DoorBlock extends Block {
         return state.getValue(OPEN);
     }
 
-    public void setOpen(@Nullable Entity entity, Level level, BlockState blockState, BlockPos blockPos, boolean bl) {
-        if (blockState.is(this) && blockState.getValue(OPEN) != bl) {
-            level.setBlock(blockPos, blockState.setValue(OPEN, bl), 10);
-            this.playSound(level, blockPos, bl);
-            level.gameEvent(entity, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
+    public void setOpen(@Nullable Entity entity, Level level, BlockState state, BlockPos pos, boolean open) {
+        if (state.is(this) && state.getValue(OPEN) != open) {
+            level.setBlock(pos, state.setValue(OPEN, open), 10);
+            this.playSound(level, pos, open);
+            level.gameEvent(entity, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         }
     }
 

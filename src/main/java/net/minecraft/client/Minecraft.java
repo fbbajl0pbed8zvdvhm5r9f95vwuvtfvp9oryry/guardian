@@ -29,9 +29,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.DataFixer;
-import com.mojang.datafixers.util.Function4;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
 import com.mojang.math.Matrix4f;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import java.io.File;
@@ -50,6 +52,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.MissingResourceException;
 import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -158,14 +161,13 @@ import net.minecraft.client.tutorial.Tutorial;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.ClickEvent;
@@ -177,12 +179,11 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
-import net.minecraft.resources.RegistryReadOps;
-import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.ServerResources;
+import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.progress.ProcessorChunkProgressListener;
 import net.minecraft.server.level.progress.StoringChunkProgressListener;
 import net.minecraft.server.packs.PackResources;
@@ -195,11 +196,10 @@ import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleReloadableResourceManager;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.FileZipper;
 import net.minecraft.util.FrameTimer;
 import net.minecraft.util.MemoryReserve;
@@ -231,7 +231,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.biome.Biome;
@@ -249,19 +248,19 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.apache.commons.io.FileUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements WindowEventHandler {
     private static Minecraft instance;
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final boolean ON_OSX = Util.getPlatform() == Util.OS.OSX;
     private static final int MAX_TICKS_PER_UPDATE = 10;
     public static final ResourceLocation DEFAULT_FONT = new ResourceLocation("default");
     public static final ResourceLocation UNIFORM_FONT = new ResourceLocation("uniform");
     public static final ResourceLocation ALT_FONT = new ResourceLocation("alt");
+    private static final ResourceLocation REGIONAL_COMPLIANCIES = new ResourceLocation("regional_compliancies.json");
     private static final CompletableFuture<Unit> RESOURCE_RELOAD_INITIAL_TASK = CompletableFuture.completedFuture(Unit.INSTANCE);
     private static final Component SOCIAL_INTERACTIONS_NOT_AVAILABLE = new TranslatableComponent("multiplayer.socialInteractions.not_available");
     public static final String UPDATE_DRIVERS_ADVICE = "Please make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions).";
@@ -317,6 +316,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final FontManager fontManager;
     private final SplashManager splashManager;
     private final GpuWarnlistManager gpuWarnlistManager;
+    private final PeriodicNotificationManager regionalCompliancies = new PeriodicNotificationManager(REGIONAL_COMPLIANCIES, Minecraft::countryEqualsISO3);
     private final MinecraftSessionService minecraftSessionService;
     private final UserApiService userApiService;
     private final SkinManager skinManager;
@@ -480,7 +480,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.mainRenderTarget = new MainTarget(this.window.getWidth(), this.window.getHeight());
         this.mainRenderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.mainRenderTarget.clear(ON_OSX);
-        this.resourceManager = new SimpleReloadableResourceManager(PackType.CLIENT_RESOURCES);
+        this.resourceManager = new ReloadableResourceManager(PackType.CLIENT_RESOURCES);
         this.resourcePackRepository.reload();
         this.options.loadSelectedResourcePacks(this.resourcePackRepository);
         this.languageManager = new LanguageManager(this.options.languageCode);
@@ -538,6 +538,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.mobEffectTextures);
         this.gpuWarnlistManager = new GpuWarnlistManager();
         this.resourceManager.registerReloadListener(this.gpuWarnlistManager);
+        this.resourceManager.registerReloadListener(this.regionalCompliancies);
         this.gui = new Gui(this);
         this.debugRenderer = new DebugRenderer(this);
         RenderSystem.setErrorCallback(this::onFullscreenError);
@@ -589,6 +590,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
+    private static boolean countryEqualsISO3(Object object) {
+        try {
+            return Locale.getDefault().getISO3Country().equals(object);
+        } catch (MissingResourceException missingResourceException) {
+            return false;
+        }
+    }
+
     public void updateTitle() {
         this.window.setTitle(this.createTitle());
     }
@@ -633,14 +642,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     private void rollbackResourcePacks(Throwable throwable) {
         if (this.resourcePackRepository.getSelectedIds().size() > 1) {
-            Component component;
-            if (throwable instanceof SimpleReloadableResourceManager.ResourcePackLoadingFailure) {
-                component = new TextComponent(((SimpleReloadableResourceManager.ResourcePackLoadingFailure)throwable).getPack().getName());
-            } else {
-                component = null;
-            }
-
-            this.clearResourcePacksOnError(throwable, component);
+            this.clearResourcePacksOnError(throwable, null);
         } else {
             Util.throwAsRuntime(throwable);
         }
@@ -697,18 +699,18 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                     this.emergencySave();
                     this.setScreen(new OutOfMemoryScreen());
                     System.gc();
-                    LOGGER.fatal("Out of memory", outOfMemoryError);
+                    LOGGER.error(LogUtils.FATAL_MARKER, "Out of memory", outOfMemoryError);
                     bl = true;
                 }
             }
         } catch (ReportedException reportedException) {
             this.fillReport(reportedException.getReport());
             this.emergencySave();
-            LOGGER.fatal("Reported exception thrown!", reportedException);
+            LOGGER.error(LogUtils.FATAL_MARKER, "Reported exception thrown!", reportedException);
             crash(reportedException.getReport());
         } catch (Throwable throwable) {
             CrashReport crashReport = this.fillReport(new CrashReport("Unexpected error", throwable));
-            LOGGER.fatal("Unreported exception thrown!", throwable);
+            LOGGER.error(LogUtils.FATAL_MARKER, "Unreported exception thrown!", throwable);
             this.emergencySave();
             crash(crashReport);
         }
@@ -729,9 +731,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 .filter(string -> !string.isEmpty()),
             itemStack -> Stream.of(Registry.ITEM.getKey(itemStack.getItem()))
         );
-        ReloadableIdSearchTree<ItemStack> reloadableIdSearchTree = new ReloadableIdSearchTree<>(
-            itemStack -> ItemTags.getAllTags().getMatchingTags(itemStack.getItem()).stream()
-        );
+        ReloadableIdSearchTree<ItemStack> reloadableIdSearchTree = new ReloadableIdSearchTree<>(itemStack -> itemStack.getTags().map(TagKey::location));
         NonNullList<ItemStack> nonNullList = NonNullList.create();
 
         for (Item item : Registry.ITEM) {
@@ -996,6 +996,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     @Override
     public void close() {
         try {
+            this.regionalCompliancies.close();
             this.modelManager.close();
             this.fontManager.close();
             this.gameRenderer.close();
@@ -1125,7 +1126,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 fps,
                 this.options.framerateLimit == Option.FRAMERATE_LIMIT.getMaxValue() ? "inf" : this.options.framerateLimit,
                 this.options.enableVsync ? " vsync" : "",
-                this.options.graphicsMode.toString(),
+                this.options.graphicsMode,
                 this.options.renderClouds == CloudStatus.OFF ? "" : (this.options.renderClouds == CloudStatus.FAST ? " fast-clouds" : " fancy-clouds"),
                 this.options.biomeBlendRadius
             );
@@ -1497,35 +1498,48 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    private void startAttack() {
-        if (this.missTime <= 0) {
-            if (this.hitResult == null) {
-                LOGGER.error("Null returned as 'hitResult', this shouldn't happen!");
-                if (this.gameMode.hasMissTime()) {
-                    this.missTime = 10;
-                }
-            } else if (!this.player.isHandsBusy()) {
-                switch (this.hitResult.getType()) {
-                    case ENTITY:
-                        this.gameMode.attack(this.player, ((EntityHitResult)this.hitResult).getEntity());
-                        break;
-                    case BLOCK:
-                        BlockHitResult blockHitResult = (BlockHitResult)this.hitResult;
-                        BlockPos blockPos = blockHitResult.getBlockPos();
-                        if (!this.level.getBlockState(blockPos).isAir()) {
-                            this.gameMode.startDestroyBlock(blockPos, blockHitResult.getDirection());
-                            break;
-                        }
-                    case MISS:
-                        if (this.gameMode.hasMissTime()) {
-                            this.missTime = 10;
-                        }
+    private boolean startAttack() {
+        if (this.missTime > 0) {
+            return false;
+        }
 
-                        this.player.resetAttackStrengthTicker();
-                }
-
-                this.player.swing(InteractionHand.MAIN_HAND);
+        if (this.hitResult == null) {
+            LOGGER.error("Null returned as 'hitResult', this shouldn't happen!");
+            if (this.gameMode.hasMissTime()) {
+                this.missTime = 10;
             }
+
+            return false;
+        } else {
+            if (this.player.isHandsBusy()) {
+                return false;
+            }
+
+            boolean bl = false;
+            switch (this.hitResult.getType()) {
+                case ENTITY:
+                    this.gameMode.attack(this.player, ((EntityHitResult)this.hitResult).getEntity());
+                    break;
+                case BLOCK:
+                    BlockHitResult blockHitResult = (BlockHitResult)this.hitResult;
+                    BlockPos blockPos = blockHitResult.getBlockPos();
+                    if (!this.level.getBlockState(blockPos).isAir()) {
+                        this.gameMode.startDestroyBlock(blockPos, blockHitResult.getDirection());
+                        if (this.level.getBlockState(blockPos).isAir()) {
+                            bl = true;
+                        }
+                        break;
+                    }
+                case MISS:
+                    if (this.gameMode.hasMissTime()) {
+                        this.missTime = 10;
+                    }
+
+                    this.player.resetAttackStrengthTicker();
+            }
+
+            this.player.swing(InteractionHand.MAIN_HAND);
+            return bl;
         }
     }
 
@@ -1817,6 +1831,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.openChatScreen("/");
         }
 
+        boolean bl3 = false;
         if (this.player.isUsingItem()) {
             if (!this.options.keyUse.isDown()) {
                 this.gameMode.releaseUsingItem(this.player);
@@ -1832,7 +1847,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
         } else {
             while (this.options.keyAttack.consumeClick()) {
-                this.startAttack();
+                bl3 |= this.startAttack();
             }
 
             while (this.options.keyUse.consumeClick()) {
@@ -1848,31 +1863,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.startUseItem();
         }
 
-        this.continueAttack(this.screen == null && this.options.keyAttack.isDown() && this.mouseHandler.isMouseGrabbed());
-    }
-
-    public static DataPackConfig loadDataPacks(LevelStorageSource.LevelStorageAccess levelStorage) {
-        DataPackConfig dataPackConfig = levelStorage.getDataPacks();
-        if (dataPackConfig == null) {
-            throw new IllegalStateException("Failed to load data pack config");
-        } else {
-            return dataPackConfig;
-        }
-    }
-
-    public static WorldData loadWorldData(
-        LevelStorageSource.LevelStorageAccess levelStorage,
-        RegistryAccess.RegistryHolder dynamicRegistries,
-        ResourceManager resourceManager,
-        DataPackConfig datapackCodec
-    ) {
-        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.createAndLoad(NbtOps.INSTANCE, resourceManager, dynamicRegistries);
-        WorldData worldData = levelStorage.getDataTag(registryReadOps, datapackCodec);
-        if (worldData == null) {
-            throw new IllegalStateException("Failed to load world");
-        } else {
-            return worldData;
-        }
+        this.continueAttack(this.screen == null && !bl3 && this.options.keyAttack.isDown() && this.mouseHandler.isMouseGrabbed());
     }
 
     public ClientTelemetryManager createTelemetryManager() {
@@ -1881,29 +1872,30 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public void loadLevel(String levelName) {
         this.doLoadLevel(
-            levelName, RegistryAccess.builtin(), Minecraft::loadDataPacks, Minecraft::loadWorldData, false, Minecraft.ExperimentalDialogType.BACKUP
+            levelName,
+            WorldStem.DataPackConfigSupplier::loadFromWorld,
+            WorldStem.WorldDataSupplier::loadFromWorld,
+            false,
+            Minecraft.ExperimentalDialogType.BACKUP
         );
     }
 
-    public void createLevel(
-        String levelName, LevelSettings levelSettings, RegistryAccess.RegistryHolder dynamicRegistries, WorldGenSettings dimensionGeneratorSettings
-    ) {
+    public void createLevel(String levelName, LevelSettings levelSettings, RegistryAccess dynamicRegistries, WorldGenSettings dimensionGeneratorSettings) {
         this.doLoadLevel(
             levelName,
-            dynamicRegistries,
-            levelStorageAccess -> levelSettings.getDataPackConfig(),
-            (levelStorageAccess, registryHolder2, resourceManager, dataPackConfig) -> {
-                RegistryWriteOps<JsonElement> registryWriteOps = RegistryWriteOps.create(JsonOps.INSTANCE, dynamicRegistries);
-                RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.createAndLoad(JsonOps.INSTANCE, resourceManager, dynamicRegistries);
+            levelStorageAccess -> levelSettings::getDataPackConfig,
+            levelStorageAccess -> (resourceManager, dataPackConfig) -> {
+                RegistryAccess.Writable writable = RegistryAccess.builtinCopy();
+                DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, dynamicRegistries);
+                DynamicOps<JsonElement> dynamicOps2 = RegistryOps.createAndLoad(JsonOps.INSTANCE, writable, resourceManager);
                 DataResult<WorldGenSettings> dataResult = WorldGenSettings.CODEC
-                    .encodeStart(registryWriteOps, dimensionGeneratorSettings)
+                    .encodeStart(dynamicOps, dimensionGeneratorSettings)
                     .setLifecycle(Lifecycle.stable())
-                    .flatMap(jsonElement -> WorldGenSettings.CODEC.parse(registryReadOps, jsonElement));
-                WorldGenSettings worldGenSettings2 = dataResult.resultOrPartial(
-                        Util.prefix("Error reading worldgen settings after loading data packs: ", LOGGER::error)
-                    )
-                    .orElse(dimensionGeneratorSettings);
-                return new PrimaryLevelData(levelSettings, worldGenSettings2, dataResult.lifecycle());
+                    .flatMap(jsonElement -> WorldGenSettings.CODEC.parse(dynamicOps2, jsonElement));
+                WorldGenSettings worldGenSettings2 = dataResult.getOrThrow(
+                    false, Util.prefix("Error reading worldgen settings after loading data packs: ", LOGGER::error)
+                );
+                return Pair.of(new PrimaryLevelData(levelSettings, worldGenSettings2, dataResult.lifecycle()), writable.freeze());
             },
             false,
             Minecraft.ExperimentalDialogType.CREATE
@@ -1912,9 +1904,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     private void doLoadLevel(
         String levelName,
-        RegistryAccess.RegistryHolder dynamicRegistries,
-        Function<LevelStorageSource.LevelStorageAccess, DataPackConfig> levelSaveToDatapackFunction,
-        Function4<LevelStorageSource.LevelStorageAccess, RegistryAccess.RegistryHolder, ResourceManager, DataPackConfig, WorldData> quadFunction,
+        Function<LevelStorageSource.LevelStorageAccess, WorldStem.DataPackConfigSupplier> levelSaveToDatapackFunction,
+        Function<LevelStorageSource.LevelStorageAccess, WorldStem.WorldDataSupplier> function,
         boolean vanillaOnly,
         Minecraft.ExperimentalDialogType selectionType
     ) {
@@ -1928,18 +1919,19 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             return;
         }
 
-        Minecraft.ServerStem serverStem;
+        PackRepository packRepository = createPackRepository(levelStorageAccess);
+
+        WorldStem worldStem;
         try {
-            serverStem = this.makeServerStem(dynamicRegistries, levelSaveToDatapackFunction, quadFunction, vanillaOnly, levelStorageAccess);
+            worldStem = this.makeWorldStem(
+                packRepository, vanillaOnly, levelSaveToDatapackFunction.apply(levelStorageAccess), function.apply(levelStorageAccess)
+            );
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't proceed with server load", exception);
-            this.setScreen(
-                new DatapackLoadFailureScreen(
-                    () -> this.doLoadLevel(levelName, dynamicRegistries, levelSaveToDatapackFunction, quadFunction, true, selectionType)
-                )
-            );
+            this.setScreen(new DatapackLoadFailureScreen(() -> this.doLoadLevel(levelName, levelSaveToDatapackFunction, function, true, selectionType)));
 
             try {
+                packRepository.close();
                 levelStorageAccess.close();
             } catch (IOException iOException2) {
                 LOGGER.warn("Failed to unlock access to level {}", levelName, iOException2);
@@ -1948,7 +1940,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             return;
         }
 
-        WorldData worldData = serverStem.worldData();
+        WorldData worldData = worldStem.worldData();
         boolean bl = worldData.worldGenSettings().isOldCustomizedWorld();
         boolean bl2 = worldData.worldGenSettingsLifecycle() != Lifecycle.stable();
         if (selectionType == Minecraft.ExperimentalDialogType.NONE || !bl && !bl2) {
@@ -1956,8 +1948,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.progressListener.set(null);
 
             try {
-                levelStorageAccess.saveDataTag(dynamicRegistries, worldData);
-                serverStem.serverResources().updateGlobals();
+                RegistryAccess.Frozen frozen = worldStem.registryAccess();
+                levelStorageAccess.saveDataTag(frozen, worldData);
+                worldStem.updateGlobals();
                 YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.proxy);
                 MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
                 GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
@@ -1969,17 +1962,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 GameProfileCache.setUsesAuthentication(false);
                 this.singleplayerServer = MinecraftServer.spin(
                     thread -> new IntegratedServer(
-                        thread,
-                        this,
-                        dynamicRegistries,
-                        levelStorageAccess,
-                        serverStem.packRepository(),
-                        serverStem.serverResources(),
-                        worldData,
-                        minecraftSessionService,
-                        gameProfileRepository,
-                        gameProfileCache,
-                        i -> {
+                        thread, this, levelStorageAccess, packRepository, worldStem, minecraftSessionService, gameProfileRepository, gameProfileCache, i -> {
                             StoringChunkProgressListener storingChunkProgressListener = new StoringChunkProgressListener(i + 0);
                             this.progressListener.set(storingChunkProgressListener);
                             return ProcessorChunkProgressListener.createStarted(storingChunkProgressListener, this.progressTasks::add);
@@ -2009,7 +1992,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                 try {
                     Thread.sleep(16L);
-                } catch (InterruptedException var18) {
+                } catch (InterruptedException var19) {
                 }
 
                 if (this.delayedCrash != null) {
@@ -2030,13 +2013,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 selectionType,
                 levelName,
                 bl,
-                () -> this.doLoadLevel(
-                    levelName, dynamicRegistries, levelSaveToDatapackFunction, quadFunction, vanillaOnly, Minecraft.ExperimentalDialogType.NONE
-                )
+                () -> this.doLoadLevel(levelName, levelSaveToDatapackFunction, function, vanillaOnly, Minecraft.ExperimentalDialogType.NONE)
             );
-            serverStem.close();
+            worldStem.close();
 
             try {
+                packRepository.close();
                 levelStorageAccess.close();
             } catch (IOException iOException3) {
                 LOGGER.warn("Failed to unlock access to level {}", levelName, iOException3);
@@ -2089,33 +2071,38 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    public Minecraft.ServerStem makeServerStem(
-        RegistryAccess.RegistryHolder dynamicRegistries,
-        Function<LevelStorageSource.LevelStorageAccess, DataPackConfig> levelStorageToDatapackFunction,
-        Function4<LevelStorageSource.LevelStorageAccess, RegistryAccess.RegistryHolder, ResourceManager, DataPackConfig, WorldData> quadFunction,
-        boolean vanillaOnly,
-        LevelStorageSource.LevelStorageAccess levelStorage
-    ) throws InterruptedException, ExecutionException {
-        DataPackConfig dataPackConfig = levelStorageToDatapackFunction.apply(levelStorage);
-        PackRepository packRepository = new PackRepository(
-            PackType.SERVER_DATA,
-            new ServerPacksSource(),
-            new FolderRepositorySource(levelStorage.getLevelPath(LevelResource.DATAPACK_DIR).toFile(), PackSource.WORLD)
+    public WorldStem makeWorldStem(LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl) throws ExecutionException, InterruptedException {
+        PackRepository packRepository = createPackRepository(levelStorageAccess);
+        return this.makeWorldStem(
+            packRepository,
+            bl,
+            WorldStem.DataPackConfigSupplier.loadFromWorld(levelStorageAccess),
+            WorldStem.WorldDataSupplier.loadFromWorld(levelStorageAccess)
         );
+    }
 
+    public WorldStem makeWorldStem(
+        PackRepository packRepository, boolean bl, WorldStem.DataPackConfigSupplier dataPackConfigSupplier, WorldStem.WorldDataSupplier worldDataSupplier
+    ) throws InterruptedException, ExecutionException {
         try {
-            DataPackConfig dataPackConfig2 = MinecraftServer.configurePackRepository(packRepository, dataPackConfig, vanillaOnly);
-            CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(
-                packRepository.openAllSelected(), dynamicRegistries, Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), this
+            WorldStem.InitConfig initConfig = new WorldStem.InitConfig(packRepository, Commands.CommandSelection.INTEGRATED, 2, bl);
+            CompletableFuture<WorldStem> completableFuture = WorldStem.load(
+                initConfig, dataPackConfigSupplier, worldDataSupplier, Util.backgroundExecutor(), this
             );
             this.managedBlock(completableFuture::isDone);
-            ServerResources serverResources = completableFuture.get();
-            WorldData worldData = quadFunction.apply(levelStorage, dynamicRegistries, serverResources.getResourceManager(), dataPackConfig2);
-            return new Minecraft.ServerStem(packRepository, serverResources, worldData);
+            return completableFuture.get();
         } catch (InterruptedException | ExecutionException exception) {
             packRepository.close();
             throw exception;
         }
+    }
+
+    private static PackRepository createPackRepository(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
+        return new PackRepository(
+            PackType.SERVER_DATA,
+            new ServerPacksSource(),
+            new FolderRepositorySource(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR).toFile(), PackSource.WORLD)
+        );
     }
 
     /**
@@ -2532,12 +2519,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             if (this.player.level.dimension() == Level.END) {
                 return this.gui.getBossOverlay().shouldPlayMusic() ? Musics.END_BOSS : Musics.END;
             } else {
-                Biome.BiomeCategory biomeCategory = this.player.level.getBiome(this.player.blockPosition()).getBiomeCategory();
+                Holder<Biome> holder = this.player.level.getBiome(this.player.blockPosition());
+                Biome.BiomeCategory biomeCategory = Biome.getBiomeCategory(holder);
                 if (!this.musicManager.isPlayingMusic(Musics.UNDER_WATER)
                     && (!this.player.isUnderWater() || biomeCategory != Biome.BiomeCategory.OCEAN && biomeCategory != Biome.BiomeCategory.RIVER)) {
                     return this.player.level.dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly
                         ? Musics.CREATIVE
-                        : this.level.getBiomeManager().getNoiseBiomeAtPosition(this.player.blockPosition()).getBackgroundMusic().orElse(Musics.GAME);
+                        : holder.value().getBackgroundMusic().orElse(Musics.GAME);
                 } else {
                     return Musics.UNDER_WATER;
                 }
@@ -2692,7 +2680,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.windowActive = focused;
     }
 
-    public Component grabPanoramixScreenshot(File file, int width, int height) {
+    public Component grabPanoramixScreenshot(File gameDirectory, int width, int height) {
         int i = this.window.getWidth();
         int j = this.window.getHeight();
         RenderTarget renderTarget = new TextureTarget(width, height, true, ON_OSX);
@@ -2746,12 +2734,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 } catch (InterruptedException var17) {
                 }
 
-                Screenshot.grab(file, "panorama_" + l + ".png", renderTarget, component -> {});
+                Screenshot.grab(gameDirectory, "panorama_" + l + ".png", renderTarget, component -> {});
             }
 
-            Component component = new TextComponent(file.getName())
+            Component component = new TextComponent(gameDirectory.getName())
                 .withStyle(ChatFormatting.UNDERLINE)
-                .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file.getAbsolutePath())));
+                .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, gameDirectory.getAbsolutePath())));
             return new TranslatableComponent("screenshot.success", component);
         } catch (Exception exception) {
             LOGGER.error("Couldn't save image", exception);
@@ -2771,10 +2759,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    private Component grabHugeScreenshot(File file, int i, int rowHeight, int width, int height) {
+    private Component grabHugeScreenshot(File gameDirectory, int i, int rowHeight, int width, int height) {
         try {
             ByteBuffer byteBuffer = GlUtil.allocateMemory(i * rowHeight * 3);
-            Screenshot screenshot = new Screenshot(file, width, height, rowHeight);
+            Screenshot screenshot = new Screenshot(gameDirectory, width, height, rowHeight);
             float f = (float)width / i;
             float g = (float)height / rowHeight;
             float h = f > g ? f : g;
@@ -2797,11 +2785,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 screenshot.saveRow();
             }
 
-            File file2 = screenshot.close();
+            File file = screenshot.close();
             GlUtil.freeMemory(byteBuffer);
-            Component component = new TextComponent(file2.getName())
+            Component component = new TextComponent(file.getName())
                 .withStyle(ChatFormatting.UNDERLINE)
-                .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file2.getAbsolutePath())));
+                .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file.getAbsolutePath())));
             return new TranslatableComponent("screenshot.success", component);
         } catch (Exception exception) {
             LOGGER.warn("Couldn't save screenshot", exception);
@@ -2851,22 +2839,22 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         String id,
         Component title,
         boolean required,
-        Supplier<PackResources> supplier,
+        Supplier<PackResources> resources,
         PackMetadataSection packMetadataSection,
         Pack.Position defaultPosition,
         PackSource packSource
     ) {
         int i = packMetadataSection.getPackFormat();
-        Supplier<PackResources> supplier2 = supplier;
+        Supplier<PackResources> supplier = resources;
         if (i <= 3) {
-            supplier2 = adaptV3(supplier2);
+            supplier = adaptV3(supplier);
         }
 
         if (i <= 4) {
-            supplier2 = adaptV4(supplier2);
+            supplier = adaptV4(supplier);
         }
 
-        return new Pack(id, title, required, supplier2, packMetadataSection, PackType.CLIENT_RESOURCES, defaultPosition, packSource);
+        return new Pack(id, title, required, supplier, packMetadataSection, PackType.CLIENT_RESOURCES, defaultPosition, packSource);
     }
 
     private static Supplier<PackResources> adaptV3(Supplier<PackResources> resourcePackSupplier) {
@@ -2897,26 +2885,30 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public enum ChatStatus {
         ENABLED(TextComponent.EMPTY) {
             @Override
-            public boolean isChatAllowed(boolean bl) {
+            public boolean isChatAllowed(boolean isLocalServer) {
                 return true;
             }
         },
         DISABLED_BY_OPTIONS(new TranslatableComponent("chat.disabled.options").withStyle(ChatFormatting.RED)) {
             @Override
-            public boolean isChatAllowed(boolean bl) {
+            public boolean isChatAllowed(boolean isLocalServer) {
                 return false;
             }
         },
         DISABLED_BY_LAUNCHER(new TranslatableComponent("chat.disabled.launcher").withStyle(ChatFormatting.RED)) {
             @Override
-            public boolean isChatAllowed(boolean bl) {
-                return bl;
+            public boolean isChatAllowed(boolean isLocalServer) {
+                return isLocalServer;
             }
         },
         DISABLED_BY_PROFILE(new TranslatableComponent("chat.disabled.profile").withStyle(ChatFormatting.RED)) {
+            /**
+             * Checks if this option allows chat.
+             * if the current Minecraft instance runs a local server
+             */
             @Override
-            public boolean isChatAllowed(boolean bl) {
-                return bl;
+            public boolean isChatAllowed(boolean isLocalServer) {
+                return isLocalServer;
             }
         };
 
@@ -2930,7 +2922,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             return this.message;
         }
 
-        public abstract boolean isChatAllowed(boolean bl);
+        public abstract boolean isChatAllowed(boolean isLocalServer);
     }
 
     @Environment(EnvType.CLIENT)
@@ -2938,37 +2930,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         NONE,
         CREATE,
         BACKUP;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static final class ServerStem implements AutoCloseable {
-        private final PackRepository packRepository;
-        private final ServerResources serverResources;
-        private final WorldData worldData;
-
-        ServerStem(PackRepository packRepository, ServerResources serverResources, WorldData worldData) {
-            this.packRepository = packRepository;
-            this.serverResources = serverResources;
-            this.worldData = worldData;
-        }
-
-        public PackRepository packRepository() {
-            return this.packRepository;
-        }
-
-        public ServerResources serverResources() {
-            return this.serverResources;
-        }
-
-        public WorldData worldData() {
-            return this.worldData;
-        }
-
-        @Override
-        public void close() {
-            this.packRepository.close();
-            this.serverResources.close();
-        }
     }
 }
 

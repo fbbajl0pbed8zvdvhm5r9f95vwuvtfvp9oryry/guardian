@@ -27,8 +27,8 @@ public class JfrCommand {
     private JfrCommand() {
     }
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("jfr")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(4))
                 .then(Commands.literal("start").executes(commandContext -> startJfr(commandContext.getSource())))
@@ -36,27 +36,27 @@ public class JfrCommand {
         );
     }
 
-    private static int startJfr(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        Environment environment = Environment.from(commandSourceStack.getServer());
+    private static int startJfr(CommandSourceStack source) throws CommandSyntaxException {
+        Environment environment = Environment.from(source.getServer());
         if (!JvmProfiler.INSTANCE.start(environment)) {
             throw START_FAILED.create();
         }
 
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.jfr.started"), false);
+        source.sendSuccess(new TranslatableComponent("commands.jfr.started"), false);
         return 1;
     }
 
-    private static int stopJfr(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+    private static int stopJfr(CommandSourceStack source) throws CommandSyntaxException {
         try {
             Path path = Paths.get(".").relativize(JvmProfiler.INSTANCE.stop().normalize());
-            Path path2 = commandSourceStack.getServer().isPublished() && !SharedConstants.IS_RUNNING_IN_IDE ? path : path.toAbsolutePath();
+            Path path2 = source.getServer().isPublished() && !SharedConstants.IS_RUNNING_IN_IDE ? path : path.toAbsolutePath();
             Component component = new TextComponent(path.toString())
                 .withStyle(ChatFormatting.UNDERLINE)
                 .withStyle(
                     style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, path2.toString()))
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableComponent("chat.copy.click")))
                 );
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.jfr.stopped", component), false);
+            source.sendSuccess(new TranslatableComponent("commands.jfr.stopped", component), false);
             return 1;
         } catch (Throwable throwable) {
             throw DUMP_FAILED.create(throwable.getMessage());

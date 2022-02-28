@@ -46,8 +46,8 @@ public class ConduitBlockEntity extends BlockEntity {
     private UUID destroyTargetUUID;
     private long nextAmbientSoundActivation;
 
-    public ConduitBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.CONDUIT, worldPosition, blockState);
+    public ConduitBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.CONDUIT, pos, blockState);
     }
 
     @Override
@@ -124,12 +124,12 @@ public class ConduitBlockEntity extends BlockEntity {
         }
     }
 
-    private static void updateHunting(ConduitBlockEntity blockEntity, List<BlockPos> list) {
-        blockEntity.setHunting(list.size() >= 42);
+    private static void updateHunting(ConduitBlockEntity blockEntity, List<BlockPos> positions) {
+        blockEntity.setHunting(positions.size() >= 42);
     }
 
-    private static boolean updateShape(Level level, BlockPos pos, List<BlockPos> list) {
-        list.clear();
+    private static boolean updateShape(Level level, BlockPos pos, List<BlockPos> positions) {
+        positions.clear();
 
         for (int i = -1; i <= 1; i++) {
             for (int j = -1; j <= 1; j++) {
@@ -154,7 +154,7 @@ public class ConduitBlockEntity extends BlockEntity {
 
                         for (Block block : VALID_BLOCKS) {
                             if (blockState.is(block)) {
-                                list.add(blockPos2);
+                                positions.add(blockPos2);
                             }
                         }
                     }
@@ -162,19 +162,19 @@ public class ConduitBlockEntity extends BlockEntity {
             }
         }
 
-        return list.size() >= 16;
+        return positions.size() >= 16;
     }
 
-    private static void applyEffects(Level level, BlockPos pos, List<BlockPos> list) {
-        int i = list.size();
+    private static void applyEffects(Level level, BlockPos pos, List<BlockPos> positions) {
+        int i = positions.size();
         int j = i / 7 * 16;
         int k = pos.getX();
         int l = pos.getY();
         int m = pos.getZ();
         AABB aABB = new AABB(k, l, m, k + 1, l + 1, m + 1).inflate(j).expandTowards(0.0, level.getHeight(), 0.0);
-        List<Player> list2 = level.getEntitiesOfClass(Player.class, aABB);
-        if (!list2.isEmpty()) {
-            for (Player player : list2) {
+        List<Player> list = level.getEntitiesOfClass(Player.class, aABB);
+        if (!list.isEmpty()) {
+            for (Player player : list) {
                 if (pos.closerThan(player.blockPosition(), j) && player.isInWaterOrRain()) {
                     player.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 260, 0, true, true));
                 }
@@ -182,20 +182,20 @@ public class ConduitBlockEntity extends BlockEntity {
         }
     }
 
-    private static void updateDestroyTarget(Level level, BlockPos pos, BlockState state, List<BlockPos> list, ConduitBlockEntity blockEntity) {
+    private static void updateDestroyTarget(Level level, BlockPos pos, BlockState state, List<BlockPos> positions, ConduitBlockEntity blockEntity) {
         LivingEntity livingEntity = blockEntity.destroyTarget;
-        int i = list.size();
+        int i = positions.size();
         if (i < 42) {
             blockEntity.destroyTarget = null;
         } else if (blockEntity.destroyTarget == null && blockEntity.destroyTargetUUID != null) {
             blockEntity.destroyTarget = findDestroyTarget(level, pos, blockEntity.destroyTargetUUID);
             blockEntity.destroyTargetUUID = null;
         } else if (blockEntity.destroyTarget == null) {
-            List<LivingEntity> list2 = level.getEntitiesOfClass(
-                LivingEntity.class, getDestroyRangeAABB(pos), livingEntityx -> livingEntityx instanceof Enemy && livingEntityx.isInWaterOrRain()
+            List<LivingEntity> list = level.getEntitiesOfClass(
+                LivingEntity.class, getDestroyRangeAABB(pos), entity -> entity instanceof Enemy && entity.isInWaterOrRain()
             );
-            if (!list2.isEmpty()) {
-                blockEntity.destroyTarget = list2.get(level.random.nextInt(list2.size()));
+            if (!list.isEmpty()) {
+                blockEntity.destroyTarget = list.get(level.random.nextInt(list.size()));
             }
         } else if (!blockEntity.destroyTarget.isAlive() || !pos.closerThan(blockEntity.destroyTarget.blockPosition(), 8.0)) {
             blockEntity.destroyTarget = null;
@@ -244,13 +244,13 @@ public class ConduitBlockEntity extends BlockEntity {
         return list.size() == 1 ? list.get(0) : null;
     }
 
-    private static void animationTick(Level level, BlockPos pos, List<BlockPos> list, @Nullable Entity entity, int i) {
+    private static void animationTick(Level level, BlockPos pos, List<BlockPos> positions, @Nullable Entity entity, int tickCount) {
         Random random = level.random;
-        double d = Mth.sin((i + 35) * 0.1F) / 2.0F + 0.5F;
+        double d = Mth.sin((tickCount + 35) * 0.1F) / 2.0F + 0.5F;
         d = (d * d + d) * 0.3F;
         Vec3 vec3 = new Vec3(pos.getX() + 0.5, pos.getY() + 1.5 + d, pos.getZ() + 0.5);
 
-        for (BlockPos blockPos : list) {
+        for (BlockPos blockPos : positions) {
             if (random.nextInt(50) == 0) {
                 BlockPos blockPos2 = blockPos.subtract(pos);
                 float f = -0.5F + random.nextFloat() + blockPos2.getX();
@@ -262,10 +262,10 @@ public class ConduitBlockEntity extends BlockEntity {
 
         if (entity != null) {
             Vec3 vec32 = new Vec3(entity.getX(), entity.getEyeY(), entity.getZ());
-            float j = (-0.5F + random.nextFloat()) * (3.0F + entity.getBbWidth());
-            float k = -1.0F + random.nextFloat() * entity.getBbHeight();
-            float l = (-0.5F + random.nextFloat()) * (3.0F + entity.getBbWidth());
-            Vec3 vec33 = new Vec3(j, k, l);
+            float i = (-0.5F + random.nextFloat()) * (3.0F + entity.getBbWidth());
+            float j = -1.0F + random.nextFloat() * entity.getBbHeight();
+            float k = (-0.5F + random.nextFloat()) * (3.0F + entity.getBbWidth());
+            Vec3 vec33 = new Vec3(i, j, k);
             level.addParticle(ParticleTypes.NAUTILUS, vec32.x, vec32.y, vec32.z, vec33.x, vec33.y, vec33.z);
         }
     }
@@ -282,8 +282,8 @@ public class ConduitBlockEntity extends BlockEntity {
         this.isHunting = isHunting;
     }
 
-    public float getActiveRotation(float f) {
-        return (this.activeRotation + f) * -0.0375F;
+    public float getActiveRotation(float partialTick) {
+        return (this.activeRotation + partialTick) * -0.0375F;
     }
 }
 

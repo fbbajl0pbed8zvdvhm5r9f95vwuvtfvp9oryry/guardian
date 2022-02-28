@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import com.mojang.logging.LogUtils;
 import java.util.Map;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.tags.BlockTags;
@@ -13,11 +14,10 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class AnvilMenu extends ItemCombinerMenu {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final boolean DEBUG_COST = false;
     public static final int MAX_NAME_LENGTH = 50;
     private int repairItemCountCost;
@@ -31,22 +31,22 @@ public class AnvilMenu extends ItemCombinerMenu {
     private static final int COST_INCOMPATIBLE_PENALTY = 1;
     private static final int COST_RENAME = 1;
 
-    public AnvilMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public AnvilMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, ContainerLevelAccess.NULL);
     }
 
-    public AnvilMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.ANVIL, i, inventory, containerLevelAccess);
+    public AnvilMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
+        super(MenuType.ANVIL, containerId, playerInventory, access);
         this.addDataSlot(this.cost);
     }
 
     @Override
-    protected boolean isValidBlock(BlockState blockState) {
-        return blockState.is(BlockTags.ANVIL);
+    protected boolean isValidBlock(BlockState state) {
+        return state.is(BlockTags.ANVIL);
     }
 
     @Override
-    protected boolean mayPickup(Player player, boolean bl) {
+    protected boolean mayPickup(Player player, boolean hasStack) {
         return (player.getAbilities().instabuild || player.experienceLevel >= this.cost.get()) && this.cost.get() > 0;
     }
 

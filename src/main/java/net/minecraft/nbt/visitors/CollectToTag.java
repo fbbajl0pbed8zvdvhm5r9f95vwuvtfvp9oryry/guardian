@@ -47,94 +47,94 @@ public class CollectToTag implements StreamTagVisitor {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visit(String string) {
-        this.appendEntry(StringTag.valueOf(string));
+    public StreamTagVisitor.ValueResult visit(String entry) {
+        this.appendEntry(StringTag.valueOf(entry));
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visit(byte b) {
-        this.appendEntry(ByteTag.valueOf(b));
+    public StreamTagVisitor.ValueResult visit(byte entry) {
+        this.appendEntry(ByteTag.valueOf(entry));
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visit(short s) {
-        this.appendEntry(ShortTag.valueOf(s));
+    public StreamTagVisitor.ValueResult visit(short entry) {
+        this.appendEntry(ShortTag.valueOf(entry));
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visit(int i) {
-        this.appendEntry(IntTag.valueOf(i));
+    public StreamTagVisitor.ValueResult visit(int entry) {
+        this.appendEntry(IntTag.valueOf(entry));
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visit(long l) {
-        this.appendEntry(LongTag.valueOf(l));
+    public StreamTagVisitor.ValueResult visit(long entry) {
+        this.appendEntry(LongTag.valueOf(entry));
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visit(float f) {
-        this.appendEntry(FloatTag.valueOf(f));
+    public StreamTagVisitor.ValueResult visit(float entry) {
+        this.appendEntry(FloatTag.valueOf(entry));
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visit(double d) {
-        this.appendEntry(DoubleTag.valueOf(d));
+    public StreamTagVisitor.ValueResult visit(double entry) {
+        this.appendEntry(DoubleTag.valueOf(entry));
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visit(byte[] bs) {
-        this.appendEntry(new ByteArrayTag(bs));
+    public StreamTagVisitor.ValueResult visit(byte[] entry) {
+        this.appendEntry(new ByteArrayTag(entry));
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visit(int[] is) {
-        this.appendEntry(new IntArrayTag(is));
+    public StreamTagVisitor.ValueResult visit(int[] entry) {
+        this.appendEntry(new IntArrayTag(entry));
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visit(long[] ls) {
-        this.appendEntry(new LongArrayTag(ls));
+    public StreamTagVisitor.ValueResult visit(long[] entry) {
+        this.appendEntry(new LongArrayTag(entry));
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visitList(TagType<?> tagType, int i) {
+    public StreamTagVisitor.ValueResult visitList(TagType<?> type, int i) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    public StreamTagVisitor.EntryResult visitElement(TagType<?> tagType, int i) {
-        this.enterContainerIfNeeded(tagType);
+    public StreamTagVisitor.EntryResult visitElement(TagType<?> type, int i) {
+        this.enterContainerIfNeeded(type);
         return StreamTagVisitor.EntryResult.ENTER;
     }
 
     @Override
-    public StreamTagVisitor.EntryResult visitEntry(TagType<?> tagType) {
+    public StreamTagVisitor.EntryResult visitEntry(TagType<?> type) {
         return StreamTagVisitor.EntryResult.ENTER;
     }
 
     @Override
-    public StreamTagVisitor.EntryResult visitEntry(TagType<?> tagType, String string) {
-        this.lastId = string;
-        this.enterContainerIfNeeded(tagType);
+    public StreamTagVisitor.EntryResult visitEntry(TagType<?> type, String id) {
+        this.lastId = id;
+        this.enterContainerIfNeeded(type);
         return StreamTagVisitor.EntryResult.ENTER;
     }
 
-    private void enterContainerIfNeeded(TagType<?> tagType) {
-        if (tagType == ListTag.TYPE) {
+    private void enterContainerIfNeeded(TagType<?> type) {
+        if (type == ListTag.TYPE) {
             ListTag listTag = new ListTag();
             this.appendEntry(listTag);
             this.consumerStack.addLast(listTag::add);
-        } else if (tagType == CompoundTag.TYPE) {
+        } else if (type == CompoundTag.TYPE) {
             CompoundTag compoundTag = new CompoundTag();
             this.appendEntry(compoundTag);
             this.consumerStack.addLast(tag -> compoundTag.put(this.lastId, tag));
@@ -148,12 +148,12 @@ public class CollectToTag implements StreamTagVisitor {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visitRootEntry(TagType<?> tagType) {
-        if (tagType == ListTag.TYPE) {
+    public StreamTagVisitor.ValueResult visitRootEntry(TagType<?> type) {
+        if (type == ListTag.TYPE) {
             ListTag listTag = new ListTag();
             this.rootTag = listTag;
             this.consumerStack.addLast(listTag::add);
-        } else if (tagType == CompoundTag.TYPE) {
+        } else if (type == CompoundTag.TYPE) {
             CompoundTag compoundTag = new CompoundTag();
             this.rootTag = compoundTag;
             this.consumerStack.addLast(tag -> compoundTag.put(this.lastId, tag));

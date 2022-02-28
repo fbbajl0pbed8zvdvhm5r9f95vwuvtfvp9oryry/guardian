@@ -19,24 +19,24 @@ public class RandomStroll extends Behavior<PathfinderMob> {
     protected final int maxVerticalDistance;
     private final boolean mayStrollFromWater;
 
-    public RandomStroll(float f) {
-        this(f, true);
+    public RandomStroll(float speedModifier) {
+        this(speedModifier, true);
     }
 
-    public RandomStroll(float f, boolean bl) {
-        this(f, 10, 7, bl);
+    public RandomStroll(float speedModifier, boolean mayStrollFromWater) {
+        this(speedModifier, 10, 7, mayStrollFromWater);
     }
 
-    public RandomStroll(float f, int i, int j) {
-        this(f, i, j, true);
+    public RandomStroll(float speedModifier, int maxHorizontalDistance, int maxVerticalDistance) {
+        this(speedModifier, maxHorizontalDistance, maxVerticalDistance, true);
     }
 
-    public RandomStroll(float f, int i, int j, boolean bl) {
+    public RandomStroll(float speedModifier, int maxHorizontalDistance, int maxVerticalDistance, boolean mayStrollFromWater) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
-        this.speedModifier = f;
-        this.maxHorizontalDistance = i;
-        this.maxVerticalDistance = j;
-        this.mayStrollFromWater = bl;
+        this.speedModifier = speedModifier;
+        this.maxHorizontalDistance = maxHorizontalDistance;
+        this.maxVerticalDistance = maxVerticalDistance;
+        this.mayStrollFromWater = mayStrollFromWater;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob owner) {
@@ -45,12 +45,12 @@ public class RandomStroll extends Behavior<PathfinderMob> {
 
     protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
         Optional<Vec3> optional = Optional.ofNullable(this.getTargetPos(entity));
-        entity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map(vec3 -> new WalkTarget(vec3, this.speedModifier, 0)));
+        entity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map(pos -> new WalkTarget(pos, this.speedModifier, 0)));
     }
 
     @Nullable
-    protected Vec3 getTargetPos(PathfinderMob pathfinderMob) {
-        return LandRandomPos.getPos(pathfinderMob, this.maxHorizontalDistance, this.maxVerticalDistance);
+    protected Vec3 getTargetPos(PathfinderMob pathfinder) {
+        return LandRandomPos.getPos(pathfinder, this.maxHorizontalDistance, this.maxVerticalDistance);
     }
 }
 

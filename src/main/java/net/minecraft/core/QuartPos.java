@@ -17,8 +17,8 @@ public final class QuartPos {
         return value >> 2;
     }
 
-    public static int quartLocal(int i) {
-        return i & 3;
+    public static int quartLocal(int value) {
+        return value & 3;
     }
 
     public static int toBlock(int value) {

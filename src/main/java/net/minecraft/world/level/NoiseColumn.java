@@ -20,12 +20,12 @@ public final class NoiseColumn implements BlockColumn {
     }
 
     @Override
-    public void setBlock(int i, BlockState blockState) {
-        int j = i - this.minY;
-        if (j >= 0 && j < this.column.length) {
-            this.column[j] = blockState;
+    public void setBlock(int pos, BlockState state) {
+        int i = pos - this.minY;
+        if (i >= 0 && i < this.column.length) {
+            this.column[i] = state;
         } else {
-            throw new IllegalArgumentException("Outside of column height: " + i);
+            throw new IllegalArgumentException("Outside of column height: " + pos);
         }
     }
 }

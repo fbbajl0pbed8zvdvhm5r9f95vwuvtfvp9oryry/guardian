@@ -31,11 +31,11 @@ public class StringUtil {
         return StringUtils.isEmpty(string);
     }
 
-    public static String truncateStringIfNecessary(String string, int i, boolean bl) {
-        if (string.length() <= i) {
+    public static String truncateStringIfNecessary(String string, int maxSize, boolean addEllipsis) {
+        if (string.length() <= maxSize) {
             return string;
         } else {
-            return bl && i > 3 ? string.substring(0, i - 3) + "..." : string.substring(0, i);
+            return addEllipsis && maxSize > 3 ? string.substring(0, maxSize - 3) + "..." : string.substring(0, maxSize);
         }
     }
 

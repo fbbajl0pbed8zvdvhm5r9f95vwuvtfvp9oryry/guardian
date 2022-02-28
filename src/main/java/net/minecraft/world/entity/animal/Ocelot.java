@@ -212,9 +212,9 @@ public class Ocelot extends Animal {
         }
     }
 
-    private void spawnTrustingParticles(boolean bl) {
+    private void spawnTrustingParticles(boolean isTrusted) {
         ParticleOptions particleOptions = ParticleTypes.HEART;
-        if (!bl) {
+        if (!isTrusted) {
             particleOptions = ParticleTypes.SMOKE;
         }
 
@@ -237,8 +237,8 @@ public class Ocelot extends Animal {
         }
     }
 
-    public Ocelot getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.OCELOT.create(serverLevel);
+    public Ocelot getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.OCELOT.create(level);
     }
 
     /**
@@ -249,9 +249,7 @@ public class Ocelot extends Animal {
         return TEMPT_INGREDIENT.test(stack);
     }
 
-    public static boolean checkOcelotSpawnRules(
-        EntityType<Ocelot> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
+    public static boolean checkOcelotSpawnRules(EntityType<Ocelot> ocelot, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
         return random.nextInt(3) != 0;
     }
 
@@ -297,8 +295,8 @@ public class Ocelot extends Animal {
     static class OcelotAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Ocelot ocelot;
 
-        public OcelotAvoidEntityGoal(Ocelot ocelot, Class<T> class_, float f, double d, double e) {
-            super(ocelot, class_, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
+        public OcelotAvoidEntityGoal(Ocelot ocelot, Class<T> entityClassToAvoid, float maxDist, double walkSpeedModifier, double sprintSpeedModifier) {
+            super(ocelot, entityClassToAvoid, maxDist, walkSpeedModifier, sprintSpeedModifier, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
             this.ocelot = ocelot;
         }
 
@@ -322,8 +320,8 @@ public class Ocelot extends Animal {
     static class OcelotTemptGoal extends TemptGoal {
         private final Ocelot ocelot;
 
-        public OcelotTemptGoal(Ocelot ocelot, double d, Ingredient ingredient, boolean bl) {
-            super(ocelot, d, ingredient, bl);
+        public OcelotTemptGoal(Ocelot ocelot, double speedModifier, Ingredient items, boolean canScare) {
+            super(ocelot, speedModifier, items, canScare);
             this.ocelot = ocelot;
         }
 

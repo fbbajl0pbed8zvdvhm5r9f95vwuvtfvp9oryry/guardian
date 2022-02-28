@@ -99,7 +99,7 @@ public class Tutorial {
     }
 
     public void removeTimedToast(TutorialToast toast) {
-        this.timedToasts.removeIf(timedToast -> timedToast.toast == toast);
+        this.timedToasts.removeIf(timed -> timed.toast == toast);
         toast.hide();
     }
 

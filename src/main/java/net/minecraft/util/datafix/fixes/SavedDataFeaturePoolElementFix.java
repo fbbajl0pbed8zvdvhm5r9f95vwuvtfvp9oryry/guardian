@@ -23,8 +23,8 @@ public class SavedDataFeaturePoolElementFix extends DataFix {
     );
     private static final Set<String> FEATURES = Sets.newHashSet("minecraft:tree", "minecraft:flower", "minecraft:block_pile", "minecraft:random_patch");
 
-    public SavedDataFeaturePoolElementFix(Schema schema) {
-        super(schema, false);
+    public SavedDataFeaturePoolElementFix(Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override

@@ -40,7 +40,7 @@ public class ReloadableSearchTree<T> extends ReloadableIdSearchTree<T> {
     @Override
     protected void index(T element) {
         super.index(element);
-        this.filler.apply(element).forEach(string -> this.tree.add(element, string.toLowerCase(Locale.ROOT)));
+        this.filler.apply(element).forEach(filler -> this.tree.add(element, filler.toLowerCase(Locale.ROOT)));
     }
 
     /**

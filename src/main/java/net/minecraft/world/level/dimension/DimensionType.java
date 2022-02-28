@@ -9,8 +9,8 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -19,7 +19,7 @@ import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -28,6 +28,7 @@ import net.minecraft.world.level.biome.TheEndBiomeSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public class DimensionType {
@@ -42,14 +43,14 @@ public class DimensionType {
     public static final ResourceLocation NETHER_EFFECTS = new ResourceLocation("the_nether");
     public static final ResourceLocation END_EFFECTS = new ResourceLocation("the_end");
     public static final Codec<DimensionType> DIRECT_CODEC = RecordCodecBuilder.<DimensionType>create(
-            instance -> instance.group(
+            codec -> codec.group(
                     Codec.LONG
                         .optionalFieldOf("fixed_time")
                         .xmap(
                             optional -> optional.map(OptionalLong::of).orElseGet(OptionalLong::empty),
-                            optionalLong -> optionalLong.isPresent() ? Optional.of(optionalLong.getAsLong()) : Optional.empty()
+                            type -> type.isPresent() ? Optional.of(type.getAsLong()) : Optional.empty()
                         )
-                        .forGetter(dimensionType -> dimensionType.fixedTime),
+                        .forGetter(type -> type.fixedTime),
                     Codec.BOOL.fieldOf("has_skylight").forGetter(DimensionType::hasSkyLight),
                     Codec.BOOL.fieldOf("has_ceiling").forGetter(DimensionType::hasCeiling),
                     Codec.BOOL.fieldOf("ultrawarm").forGetter(DimensionType::ultraWarm),
@@ -62,11 +63,11 @@ public class DimensionType {
                     Codec.intRange(MIN_Y, MAX_Y).fieldOf("min_y").forGetter(DimensionType::minY),
                     Codec.intRange(16, Y_SIZE).fieldOf("height").forGetter(DimensionType::height),
                     Codec.intRange(0, Y_SIZE).fieldOf("logical_height").forGetter(DimensionType::logicalHeight),
-                    ResourceLocation.CODEC.fieldOf("infiniburn").forGetter(dimensionType -> dimensionType.infiniburn),
-                    ResourceLocation.CODEC.fieldOf("effects").orElse(OVERWORLD_EFFECTS).forGetter(dimensionType -> dimensionType.effectsLocation),
-                    Codec.FLOAT.fieldOf("ambient_light").forGetter(dimensionType -> dimensionType.ambientLight)
+                    TagKey.hashedCodec(Registry.BLOCK_REGISTRY).fieldOf("infiniburn").forGetter(type -> type.infiniburn),
+                    ResourceLocation.CODEC.fieldOf("effects").orElse(OVERWORLD_EFFECTS).forGetter(type -> type.effectsLocation),
+                    Codec.FLOAT.fieldOf("ambient_light").forGetter(type -> type.ambientLight)
                 )
-                .apply(instance, DimensionType::new)
+                .apply(codec, DimensionType::new)
         )
         .comapFlatMap(DimensionType::guardY, Function.identity());
     private static final int MOON_PHASES = 8;
@@ -89,47 +90,15 @@ public class DimensionType {
         -64,
         384,
         384,
-        BlockTags.INFINIBURN_OVERWORLD.getName(),
+        BlockTags.INFINIBURN_OVERWORLD,
         OVERWORLD_EFFECTS,
         0.0F
     );
     protected static final DimensionType DEFAULT_NETHER = create(
-        OptionalLong.of(18000L),
-        false,
-        true,
-        true,
-        false,
-        8.0,
-        false,
-        true,
-        false,
-        true,
-        false,
-        0,
-        256,
-        128,
-        BlockTags.INFINIBURN_NETHER.getName(),
-        NETHER_EFFECTS,
-        0.1F
+        OptionalLong.of(18000L), false, true, true, false, 8.0, false, true, false, true, false, 0, 256, 128, BlockTags.INFINIBURN_NETHER, NETHER_EFFECTS, 0.1F
     );
     protected static final DimensionType DEFAULT_END = create(
-        OptionalLong.of(6000L),
-        false,
-        false,
-        false,
-        false,
-        1.0,
-        true,
-        false,
-        false,
-        false,
-        true,
-        0,
-        256,
-        256,
-        BlockTags.INFINIBURN_END.getName(),
-        END_EFFECTS,
-        0.0F
+        OptionalLong.of(6000L), false, false, false, false, 1.0, true, false, false, false, true, 0, 256, 256, BlockTags.INFINIBURN_END, END_EFFECTS, 0.0F
     );
     public static final ResourceKey<DimensionType> OVERWORLD_CAVES_LOCATION = ResourceKey.create(
         Registry.DIMENSION_TYPE_REGISTRY, new ResourceLocation("overworld_caves")
@@ -149,11 +118,11 @@ public class DimensionType {
         -64,
         384,
         384,
-        BlockTags.INFINIBURN_OVERWORLD.getName(),
+        BlockTags.INFINIBURN_OVERWORLD,
         OVERWORLD_EFFECTS,
         0.0F
     );
-    public static final Codec<Supplier<DimensionType>> CODEC = RegistryFileCodec.create(Registry.DIMENSION_TYPE_REGISTRY, DIRECT_CODEC);
+    public static final Codec<Holder<DimensionType>> CODEC = RegistryFileCodec.create(Registry.DIMENSION_TYPE_REGISTRY, DIRECT_CODEC);
     private final OptionalLong fixedTime;
     private final boolean hasSkylight;
     private final boolean hasCeiling;
@@ -168,7 +137,7 @@ public class DimensionType {
     private final int minY;
     private final int height;
     private final int logicalHeight;
-    private final ResourceLocation infiniburn;
+    private final TagKey<Block> infiniburn;
     private final ResourceLocation effectsLocation;
     private final float ambientLight;
     private final transient float[] brightnessRamp;
@@ -201,7 +170,7 @@ public class DimensionType {
         int minY,
         int height,
         int logicalHeight,
-        ResourceLocation infiniburn,
+        TagKey<Block> infiniburn,
         ResourceLocation effectsLocation,
         float ambientLight
     ) {
@@ -233,7 +202,7 @@ public class DimensionType {
         boolean ultraWarm,
         boolean natural,
         double coordinateScale,
-        boolean createDragonScale,
+        boolean createDragonFight,
         boolean piglinSafe,
         boolean bedWorks,
         boolean respawnAnchorWorks,
@@ -241,7 +210,7 @@ public class DimensionType {
         int minY,
         int height,
         int logicalHeight,
-        ResourceLocation infiniburn,
+        TagKey<Block> infiniburn,
         ResourceLocation effectsLocation,
         float ambientLight
     ) {
@@ -252,7 +221,7 @@ public class DimensionType {
             ultraWarm,
             natural,
             coordinateScale,
-            createDragonScale,
+            createDragonFight,
             piglinSafe,
             bedWorks,
             respawnAnchorWorks,
@@ -264,8 +233,8 @@ public class DimensionType {
             effectsLocation,
             ambientLight
         );
-        guardY(dimensionType).error().ifPresent(partialResult -> {
-            throw new IllegalStateException(partialResult.message());
+        guardY(dimensionType).error().ifPresent(exception -> {
+            throw new IllegalStateException(exception.message());
         });
         return dimensionType;
     }
@@ -286,7 +255,7 @@ public class DimensionType {
         int minY,
         int height,
         int logicalHeight,
-        ResourceLocation infiniburn,
+        TagKey<Block> infiniburn,
         ResourceLocation effectsLocation,
         float ambientLight
     ) {
@@ -343,8 +312,8 @@ public class DimensionType {
         return Level.RESOURCE_KEY_CODEC.parse(dynamic);
     }
 
-    public static RegistryAccess registerBuiltin(RegistryAccess registryAccess) {
-        WritableRegistry<DimensionType> writableRegistry = registryAccess.ownedRegistryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
+    public static RegistryAccess.Writable registerBuiltin(RegistryAccess.Writable registryAccess) {
+        WritableRegistry<DimensionType> writableRegistry = registryAccess.ownedWritableRegistryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
         writableRegistry.register(OVERWORLD_LOCATION, DEFAULT_OVERWORLD, Lifecycle.stable());
         writableRegistry.register(OVERWORLD_CAVES_LOCATION, DEFAULT_OVERWORLD_CAVES, Lifecycle.stable());
         writableRegistry.register(NETHER_LOCATION, DEFAULT_NETHER, Lifecycle.stable());
@@ -352,46 +321,48 @@ public class DimensionType {
         return registryAccess;
     }
 
-    public static MappedRegistry<LevelStem> defaultDimensions(RegistryAccess registryAccess, long seed) {
+    public static Registry<LevelStem> defaultDimensions(RegistryAccess registryAccess, long seed) {
         return defaultDimensions(registryAccess, seed, true);
     }
 
-    public static MappedRegistry<LevelStem> defaultDimensions(RegistryAccess registryAccess, long l, boolean bl) {
-        MappedRegistry<LevelStem> mappedRegistry = new MappedRegistry<>(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
+    public static Registry<LevelStem> defaultDimensions(RegistryAccess registryAccess, long seed, boolean hasParams) {
+        WritableRegistry<LevelStem> writableRegistry = new MappedRegistry<>(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental(), null);
         Registry<DimensionType> registry = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
         Registry<Biome> registry2 = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
-        Registry<NoiseGeneratorSettings> registry3 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
-        Registry<NormalNoise.NoiseParameters> registry4 = registryAccess.registryOrThrow(Registry.NOISE_REGISTRY);
-        mappedRegistry.register(
+        Registry<StructureSet> registry3 = registryAccess.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
+        Registry<NoiseGeneratorSettings> registry4 = registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY);
+        Registry<NormalNoise.NoiseParameters> registry5 = registryAccess.registryOrThrow(Registry.NOISE_REGISTRY);
+        writableRegistry.register(
             LevelStem.NETHER,
             new LevelStem(
-                () -> registry.getOrThrow(NETHER_LOCATION),
+                registry.getOrCreateHolder(NETHER_LOCATION),
                 new NoiseBasedChunkGenerator(
-                    registry4, MultiNoiseBiomeSource.Preset.NETHER.biomeSource(registry2, bl), l, () -> registry3.getOrThrow(NoiseGeneratorSettings.NETHER)
+                    registry3,
+                    registry5,
+                    MultiNoiseBiomeSource.Preset.NETHER.biomeSource(registry2, hasParams),
+                    seed,
+                    registry4.getOrCreateHolder(NoiseGeneratorSettings.NETHER)
                 )
             ),
             Lifecycle.stable()
         );
-        mappedRegistry.register(
+        writableRegistry.register(
             LevelStem.END,
             new LevelStem(
-                () -> registry.getOrThrow(END_LOCATION),
-                new NoiseBasedChunkGenerator(registry4, new TheEndBiomeSource(registry2, l), l, () -> registry3.getOrThrow(NoiseGeneratorSettings.END))
+                registry.getOrCreateHolder(END_LOCATION),
+                new NoiseBasedChunkGenerator(
+                    registry3, registry5, new TheEndBiomeSource(registry2, seed), seed, registry4.getOrCreateHolder(NoiseGeneratorSettings.END)
+                )
             ),
             Lifecycle.stable()
         );
-        return mappedRegistry;
+        return writableRegistry;
     }
 
     public static double getTeleportationScale(DimensionType firstType, DimensionType secondType) {
         double d = firstType.coordinateScale();
         double e = secondType.coordinateScale();
         return d / e;
-    }
-
-    @Deprecated
-    public String getFileSuffix() {
-        return this.equalTo(DEFAULT_END) ? "_end" : "";
     }
 
     public static Path getStorageFolder(ResourceKey<Level> dimensionKey, Path levelFolder) {
@@ -476,35 +447,12 @@ public class DimensionType {
         return this.brightnessRamp[light];
     }
 
-    public Tag<Block> infiniburn() {
-        Tag<Block> tag = BlockTags.getAllTags().getTag(this.infiniburn);
-        return tag != null ? tag : BlockTags.INFINIBURN_OVERWORLD;
+    public TagKey<Block> infiniburn() {
+        return this.infiniburn;
     }
 
     public ResourceLocation effectsLocation() {
         return this.effectsLocation;
-    }
-
-    public boolean equalTo(DimensionType type) {
-        return this == type
-            ? true
-            : this.hasSkylight == type.hasSkylight
-                && this.hasCeiling == type.hasCeiling
-                && this.ultraWarm == type.ultraWarm
-                && this.natural == type.natural
-                && this.coordinateScale == type.coordinateScale
-                && this.createDragonFight == type.createDragonFight
-                && this.piglinSafe == type.piglinSafe
-                && this.bedWorks == type.bedWorks
-                && this.respawnAnchorWorks == type.respawnAnchorWorks
-                && this.hasRaids == type.hasRaids
-                && this.minY == type.minY
-                && this.height == type.height
-                && this.logicalHeight == type.logicalHeight
-                && Float.compare(type.ambientLight, this.ambientLight) == 0
-                && this.fixedTime.equals(type.fixedTime)
-                && this.infiniburn.equals(type.infiniburn)
-                && this.effectsLocation.equals(type.effectsLocation);
     }
 }
 

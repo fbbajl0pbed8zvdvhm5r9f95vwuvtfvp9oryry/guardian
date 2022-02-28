@@ -13,17 +13,17 @@ public class SingleValuePalette<T> implements Palette<T> {
     private T value;
     private final PaletteResize<T> resizeHandler;
 
-    public SingleValuePalette(IdMap<T> idMap, PaletteResize<T> paletteResize, List<T> list) {
-        this.registry = idMap;
-        this.resizeHandler = paletteResize;
-        if (list.size() > 0) {
-            Validate.isTrue(list.size() <= 1, "Can't initialize SingleValuePalette with %d values.", list.size());
-            this.value = list.get(0);
+    public SingleValuePalette(IdMap<T> registry, PaletteResize<T> resizeHandler, List<T> value) {
+        this.registry = registry;
+        this.resizeHandler = resizeHandler;
+        if (value.size() > 0) {
+            Validate.isTrue(value.size() <= 1, "Can't initialize SingleValuePalette with %d values.", value.size());
+            this.value = value.get(0);
         }
     }
 
-    public static <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list) {
-        return new SingleValuePalette<>(idMap, paletteResize, list);
+    public static <A> Palette<A> create(int bits, IdMap<A> registry, PaletteResize<A> resizeHandler, List<A> value) {
+        return new SingleValuePalette<>(registry, resizeHandler, value);
     }
 
     @Override

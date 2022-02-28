@@ -18,8 +18,8 @@ public class CipherDecoder extends MessageToMessageDecoder<ByteBuf> {
         this.cipher = new CipherBase(cipher);
     }
 
-    protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) throws Exception {
-        list.add(this.cipher.decipher(channelHandlerContext, byteBuf));
+    protected void decode(ChannelHandlerContext context, ByteBuf in, List<Object> out) throws Exception {
+        out.add(this.cipher.decipher(context, in));
     }
 }
 

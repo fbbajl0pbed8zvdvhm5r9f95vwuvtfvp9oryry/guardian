@@ -20,10 +20,10 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
     private final LongSet columnsWithSkySources = new LongOpenHashSet();
     private volatile boolean hasSourceInconsistencies;
 
-    protected SkyLightSectionStorage(LightChunkGetter lightChunkGetter) {
+    protected SkyLightSectionStorage(LightChunkGetter chunkSource) {
         super(
             LightLayer.SKY,
-            lightChunkGetter,
+            chunkSource,
             new SkyLightSectionStorage.SkyDataLayerStorageMap(new Long2ObjectOpenHashMap<>(), new Long2IntOpenHashMap(), Integer.MAX_VALUE)
         );
     }
@@ -33,32 +33,34 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
         return this.getLightValue(levelPos, false);
     }
 
-    protected int getLightValue(long l, boolean bl) {
-        long m = SectionPos.blockToSection(l);
-        int i = SectionPos.y(m);
-        SkyLightSectionStorage.SkyDataLayerStorageMap skyDataLayerStorageMap = bl ? this.updatingSectionData : this.visibleSectionData;
-        int j = skyDataLayerStorageMap.topSections.get(SectionPos.getZeroNode(m));
+    protected int getLightValue(long packedPos, boolean updateAll) {
+        long l = SectionPos.blockToSection(packedPos);
+        int i = SectionPos.y(l);
+        SkyLightSectionStorage.SkyDataLayerStorageMap skyDataLayerStorageMap = updateAll ? this.updatingSectionData : this.visibleSectionData;
+        int j = skyDataLayerStorageMap.topSections.get(SectionPos.getZeroNode(l));
         if (j != skyDataLayerStorageMap.currentLowestY && i < j) {
-            DataLayer dataLayer = this.getDataLayer(skyDataLayerStorageMap, m);
+            DataLayer dataLayer = this.getDataLayer(skyDataLayerStorageMap, l);
             if (dataLayer == null) {
-                l = BlockPos.getFlatIndex(l);
+                packedPos = BlockPos.getFlatIndex(packedPos);
 
                 while (dataLayer == null) {
                     if (++i >= j) {
                         return 15;
                     }
 
-                    l = BlockPos.offset(l, 0, 16, 0);
-                    m = SectionPos.offset(m, Direction.UP);
-                    dataLayer = this.getDataLayer(skyDataLayerStorageMap, m);
+                    packedPos = BlockPos.offset(packedPos, 0, 16, 0);
+                    l = SectionPos.offset(l, Direction.UP);
+                    dataLayer = this.getDataLayer(skyDataLayerStorageMap, l);
                 }
             }
 
             return dataLayer.get(
-                SectionPos.sectionRelative(BlockPos.getX(l)), SectionPos.sectionRelative(BlockPos.getY(l)), SectionPos.sectionRelative(BlockPos.getZ(l))
+                SectionPos.sectionRelative(BlockPos.getX(packedPos)),
+                SectionPos.sectionRelative(BlockPos.getY(packedPos)),
+                SectionPos.sectionRelative(BlockPos.getZ(packedPos))
             );
         } else {
-            return bl && !this.lightOnInSection(m) ? 0 : 15;
+            return updateAll && !this.lightOnInSection(l) ? 0 : 15;
         }
     }
 
@@ -101,27 +103,27 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
     }
 
     @Override
-    protected void onNodeRemoved(long l) {
-        long m = SectionPos.getZeroNode(l);
-        boolean bl = this.columnsWithSkySources.contains(m);
+    protected void onNodeRemoved(long sectionPos) {
+        long l = SectionPos.getZeroNode(sectionPos);
+        boolean bl = this.columnsWithSkySources.contains(l);
         if (bl) {
-            this.queueRemoveSource(l);
+            this.queueRemoveSource(sectionPos);
         }
 
-        int i = SectionPos.y(l);
-        if (this.updatingSectionData.topSections.get(m) == i + 1) {
-            long n;
-            for (n = l; !this.storingLightForSection(n) && this.hasSectionsBelow(i); n = SectionPos.offset(n, Direction.DOWN)) {
+        int i = SectionPos.y(sectionPos);
+        if (this.updatingSectionData.topSections.get(l) == i + 1) {
+            long m;
+            for (m = sectionPos; !this.storingLightForSection(m) && this.hasSectionsBelow(i); m = SectionPos.offset(m, Direction.DOWN)) {
                 i--;
             }
 
-            if (this.storingLightForSection(n)) {
-                this.updatingSectionData.topSections.put(m, i + 1);
+            if (this.storingLightForSection(m)) {
+                this.updatingSectionData.topSections.put(l, i + 1);
                 if (bl) {
-                    this.queueAddSource(n);
+                    this.queueAddSource(m);
                 }
             } else {
-                this.updatingSectionData.topSections.remove(m);
+                this.updatingSectionData.topSections.remove(l);
             }
         }
 
@@ -131,17 +133,17 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
     }
 
     @Override
-    protected void enableLightSources(long l, boolean bl) {
+    protected void enableLightSources(long sectionPos, boolean isQueueEmpty) {
         this.runAllUpdates();
-        if (bl && this.columnsWithSkySources.add(l)) {
-            int i = this.updatingSectionData.topSections.get(l);
+        if (isQueueEmpty && this.columnsWithSkySources.add(sectionPos)) {
+            int i = this.updatingSectionData.topSections.get(sectionPos);
             if (i != this.updatingSectionData.currentLowestY) {
-                long m = SectionPos.asLong(SectionPos.x(l), i - 1, SectionPos.z(l));
-                this.queueAddSource(m);
+                long l = SectionPos.asLong(SectionPos.x(sectionPos), i - 1, SectionPos.z(sectionPos));
+                this.queueAddSource(l);
                 this.recheckInconsistencyFlag();
             }
-        } else if (!bl) {
-            this.columnsWithSkySources.remove(l);
+        } else if (!isQueueEmpty) {
+            this.columnsWithSkySources.remove(sectionPos);
         }
     }
 
@@ -296,30 +298,30 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyLightSec
         }
     }
 
-    protected boolean hasSectionsBelow(int i) {
-        return i >= this.updatingSectionData.currentLowestY;
+    protected boolean hasSectionsBelow(int y) {
+        return y >= this.updatingSectionData.currentLowestY;
     }
 
-    protected boolean isAboveData(long l) {
-        long m = SectionPos.getZeroNode(l);
-        int i = this.updatingSectionData.topSections.get(m);
-        return i == this.updatingSectionData.currentLowestY || SectionPos.y(l) >= i;
+    protected boolean isAboveData(long sectionPos) {
+        long l = SectionPos.getZeroNode(sectionPos);
+        int i = this.updatingSectionData.topSections.get(l);
+        return i == this.updatingSectionData.currentLowestY || SectionPos.y(sectionPos) >= i;
     }
 
-    protected boolean lightOnInSection(long l) {
-        long m = SectionPos.getZeroNode(l);
-        return this.columnsWithSkySources.contains(m);
+    protected boolean lightOnInSection(long sectionPos) {
+        long l = SectionPos.getZeroNode(sectionPos);
+        return this.columnsWithSkySources.contains(l);
     }
 
     protected static final class SkyDataLayerStorageMap extends DataLayerStorageMap<SkyLightSectionStorage.SkyDataLayerStorageMap> {
         int currentLowestY;
         final Long2IntOpenHashMap topSections;
 
-        public SkyDataLayerStorageMap(Long2ObjectOpenHashMap<DataLayer> long2ObjectOpenHashMap, Long2IntOpenHashMap long2IntOpenHashMap, int i) {
-            super(long2ObjectOpenHashMap);
-            this.topSections = long2IntOpenHashMap;
-            long2IntOpenHashMap.defaultReturnValue(i);
-            this.currentLowestY = i;
+        public SkyDataLayerStorageMap(Long2ObjectOpenHashMap<DataLayer> map, Long2IntOpenHashMap topSections, int currentLowestY) {
+            super(map);
+            this.topSections = topSections;
+            topSections.defaultReturnValue(currentLowestY);
+            this.currentLowestY = currentLowestY;
         }
 
         public SkyLightSectionStorage.SkyDataLayerStorageMap copy() {

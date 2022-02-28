@@ -69,7 +69,7 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
         DripstoneClusterConfiguration config
     ) {
         Optional<Column> optional = Column.scan(
-            level, pos, config.floorToCeilingSearchRange, DripstoneUtils::isEmptyOrWater, DripstoneUtils::isDripstoneBaseOrLava
+            level, pos, config.floorToCeilingSearchRange, DripstoneUtils::isEmptyOrWater, DripstoneUtils::isNeitherEmptyNorWater
         );
         if (optional.isPresent()) {
             OptionalInt optionalInt = optional.get().getCeiling();
@@ -164,6 +164,10 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterConfigurati
     private boolean canPlacePool(WorldGenLevel level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
         if (!blockState.is(Blocks.WATER) && !blockState.is(Blocks.DRIPSTONE_BLOCK) && !blockState.is(Blocks.POINTED_DRIPSTONE)) {
+            if (level.getBlockState(pos.above()).getFluidState().is(FluidTags.WATER)) {
+                return false;
+            }
+
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 if (!this.canBeAdjacentToWater(level, pos.relative(direction))) {
                     return false;

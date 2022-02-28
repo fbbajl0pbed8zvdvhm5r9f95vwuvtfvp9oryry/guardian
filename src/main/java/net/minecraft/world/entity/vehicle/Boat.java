@@ -59,7 +59,7 @@ public class Boat extends Entity {
     public static final int PADDLE_LEFT = 0;
     public static final int PADDLE_RIGHT = 1;
     private static final int TIME_TO_EJECT = 60;
-    private static final double PADDLE_SPEED = (float) (Math.PI / 8);
+    private static final float PADDLE_SPEED = (float) (Math.PI / 8);
     public static final double PADDLE_SOUND_TIME = (float) (Math.PI / 4);
     public static final int BUBBLE_TIME = 60;
     private final float[] paddlePositions = new float[2];
@@ -92,12 +92,12 @@ public class Boat extends Entity {
         this.blocksBuilding = true;
     }
 
-    public Boat(Level level, double d, double e, double f) {
+    public Boat(Level level, double x, double y, double z) {
         this(EntityType.BOAT, level);
-        this.setPos(d, e, f);
-        this.xo = d;
-        this.yo = e;
-        this.zo = f;
+        this.setPos(x, y, z);
+        this.xo = x;
+        this.yo = y;
+        this.zo = z;
     }
 
     @Override
@@ -126,8 +126,8 @@ public class Boat extends Entity {
         return canVehicleCollide(this, entity);
     }
 
-    public static boolean canVehicleCollide(Entity entity, Entity entity2) {
-        return (entity2.canBeCollidedWith() || entity2.isPushable()) && !entity.isPassengerOfSameVehicle(entity2);
+    public static boolean canVehicleCollide(Entity vehicle, Entity entity) {
+        return (entity.canBeCollidedWith() || entity.isPushable()) && !vehicle.isPassengerOfSameVehicle(entity);
     }
 
     @Override
@@ -349,7 +349,7 @@ public class Boat extends Entity {
                     }
                 }
 
-                this.paddlePositions[i] = (float)(this.paddlePositions[i] + (float) (Math.PI / 8));
+                this.paddlePositions[i] = this.paddlePositions[i] + (float) (Math.PI / 8);
             } else {
                 this.paddlePositions[i] = 0.0F;
             }
@@ -456,9 +456,7 @@ public class Boat extends Entity {
     }
 
     public float getRowingTime(int side, float limbSwing) {
-        return this.getPaddleState(side)
-            ? (float)Mth.clampedLerp(this.paddlePositions[side] - (float) (Math.PI / 8), this.paddlePositions[side], limbSwing)
-            : 0.0F;
+        return this.getPaddleState(side) ? Mth.clampedLerp(this.paddlePositions[side] - (float) (Math.PI / 8), this.paddlePositions[side], limbSwing) : 0.0F;
     }
 
     /**
@@ -710,7 +708,7 @@ public class Boat extends Entity {
                 }
 
                 if (passenger instanceof Animal) {
-                    f = (float)(f + 0.2);
+                    f += 0.2F;
                 }
             }
 
@@ -839,7 +837,7 @@ public class Boat extends Entity {
 
                 this.resetFallDistance();
             } else if (!this.level.getFluidState(this.blockPosition().below()).is(FluidTags.WATER) && y < 0.0) {
-                this.fallDistance = (float)(this.fallDistance - y);
+                this.fallDistance -= (float)y;
             }
         }
     }
@@ -865,8 +863,8 @@ public class Boat extends Entity {
     /**
      * Sets the time to count down from since the last time entity was hit.
      */
-    public void setHurtTime(int timeSinceHit) {
-        this.entityData.set(DATA_ID_HURT, timeSinceHit);
+    public void setHurtTime(int hurtTime) {
+        this.entityData.set(DATA_ID_HURT, hurtTime);
     }
 
     /**
@@ -876,8 +874,8 @@ public class Boat extends Entity {
         return this.entityData.get(DATA_ID_HURT);
     }
 
-    private void setBubbleTime(int ticks) {
-        this.entityData.set(DATA_ID_BUBBLE_TIME, ticks);
+    private void setBubbleTime(int bubbleTime) {
+        this.entityData.set(DATA_ID_BUBBLE_TIME, bubbleTime);
     }
 
     private int getBubbleTime() {
@@ -891,8 +889,8 @@ public class Boat extends Entity {
     /**
      * Sets the forward direction of the entity.
      */
-    public void setHurtDir(int forwardDirection) {
-        this.entityData.set(DATA_ID_HURTDIR, forwardDirection);
+    public void setHurtDir(int hurtDirection) {
+        this.entityData.set(DATA_ID_HURTDIR, hurtDirection);
     }
 
     /**
@@ -924,11 +922,11 @@ public class Boat extends Entity {
         return this.getFirstPassenger();
     }
 
-    public void setInput(boolean leftInputDown, boolean rightInputDown, boolean forwardInputDown, boolean backInputDown) {
-        this.inputLeft = leftInputDown;
-        this.inputRight = rightInputDown;
-        this.inputUp = forwardInputDown;
-        this.inputDown = backInputDown;
+    public void setInput(boolean inputLeft, boolean inputRight, boolean inputUp, boolean inputDown) {
+        this.inputLeft = inputLeft;
+        this.inputRight = inputRight;
+        this.inputUp = inputUp;
+        this.inputDown = inputDown;
     }
 
     @Override
@@ -965,9 +963,9 @@ public class Boat extends Entity {
         private final String name;
         private final Block planks;
 
-        Type(Block block, String string) {
-            this.name = string;
-            this.planks = block;
+        Type(Block planks, String name) {
+            this.name = name;
+            this.planks = planks;
         }
 
         public String getName() {

@@ -11,64 +11,64 @@ public class ChestMenu extends AbstractContainerMenu {
     private final Container container;
     private final int containerRows;
 
-    private ChestMenu(MenuType<?> menuType, int i, Inventory inventory, int j) {
-        this(menuType, i, inventory, new SimpleContainer(9 * j), j);
+    private ChestMenu(MenuType<?> type, int containerId, Inventory playerInventory, int rows) {
+        this(type, containerId, playerInventory, new SimpleContainer(9 * rows), rows);
     }
 
-    public static ChestMenu oneRow(int id, Inventory player) {
-        return new ChestMenu(MenuType.GENERIC_9x1, id, player, 1);
+    public static ChestMenu oneRow(int containerId, Inventory playerInventory) {
+        return new ChestMenu(MenuType.GENERIC_9x1, containerId, playerInventory, 1);
     }
 
-    public static ChestMenu twoRows(int id, Inventory player) {
-        return new ChestMenu(MenuType.GENERIC_9x2, id, player, 2);
+    public static ChestMenu twoRows(int containerId, Inventory playerInventory) {
+        return new ChestMenu(MenuType.GENERIC_9x2, containerId, playerInventory, 2);
     }
 
-    public static ChestMenu threeRows(int id, Inventory player) {
-        return new ChestMenu(MenuType.GENERIC_9x3, id, player, 3);
+    public static ChestMenu threeRows(int containerId, Inventory playerInventory) {
+        return new ChestMenu(MenuType.GENERIC_9x3, containerId, playerInventory, 3);
     }
 
-    public static ChestMenu fourRows(int id, Inventory player) {
-        return new ChestMenu(MenuType.GENERIC_9x4, id, player, 4);
+    public static ChestMenu fourRows(int containerId, Inventory playerInventory) {
+        return new ChestMenu(MenuType.GENERIC_9x4, containerId, playerInventory, 4);
     }
 
-    public static ChestMenu fiveRows(int id, Inventory player) {
-        return new ChestMenu(MenuType.GENERIC_9x5, id, player, 5);
+    public static ChestMenu fiveRows(int containerId, Inventory playerInventory) {
+        return new ChestMenu(MenuType.GENERIC_9x5, containerId, playerInventory, 5);
     }
 
-    public static ChestMenu sixRows(int id, Inventory player) {
-        return new ChestMenu(MenuType.GENERIC_9x6, id, player, 6);
+    public static ChestMenu sixRows(int containerId, Inventory playerInventory) {
+        return new ChestMenu(MenuType.GENERIC_9x6, containerId, playerInventory, 6);
     }
 
-    public static ChestMenu threeRows(int id, Inventory player, Container blockEntity) {
-        return new ChestMenu(MenuType.GENERIC_9x3, id, player, blockEntity, 3);
+    public static ChestMenu threeRows(int containerId, Inventory playerInventory, Container container) {
+        return new ChestMenu(MenuType.GENERIC_9x3, containerId, playerInventory, container, 3);
     }
 
-    public static ChestMenu sixRows(int id, Inventory player, Container blockEntity) {
-        return new ChestMenu(MenuType.GENERIC_9x6, id, player, blockEntity, 6);
+    public static ChestMenu sixRows(int containerId, Inventory playerInventory, Container container) {
+        return new ChestMenu(MenuType.GENERIC_9x6, containerId, playerInventory, container, 6);
     }
 
-    public ChestMenu(MenuType<?> menuType, int i, Inventory inventory, Container container, int j) {
-        super(menuType, i);
-        checkContainerSize(container, j * 9);
+    public ChestMenu(MenuType<?> type, int containerId, Inventory playerInventory, Container container, int rows) {
+        super(type, containerId);
+        checkContainerSize(container, rows * 9);
         this.container = container;
-        this.containerRows = j;
-        container.startOpen(inventory.player);
-        int k = (this.containerRows - 4) * 18;
+        this.containerRows = rows;
+        container.startOpen(playerInventory.player);
+        int i = (this.containerRows - 4) * 18;
 
-        for (int l = 0; l < this.containerRows; l++) {
+        for (int j = 0; j < this.containerRows; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new Slot(container, k + j * 9, 8 + k * 18, 18 + j * 18));
+            }
+        }
+
+        for (int l = 0; l < 3; l++) {
             for (int m = 0; m < 9; m++) {
-                this.addSlot(new Slot(container, m + l * 9, 8 + m * 18, 18 + l * 18));
+                this.addSlot(new Slot(playerInventory, m + l * 9 + 9, 8 + m * 18, 103 + l * 18 + i));
             }
         }
 
-        for (int n = 0; n < 3; n++) {
-            for (int o = 0; o < 9; o++) {
-                this.addSlot(new Slot(inventory, o + n * 9 + 9, 8 + o * 18, 103 + n * 18 + k));
-            }
-        }
-
-        for (int p = 0; p < 9; p++) {
-            this.addSlot(new Slot(inventory, p, 8 + p * 18, 161 + k));
+        for (int n = 0; n < 9; n++) {
+            this.addSlot(new Slot(playerInventory, n, 8 + n * 18, 161 + i));
         }
     }
 

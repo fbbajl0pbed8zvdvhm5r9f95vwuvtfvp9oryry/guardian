@@ -24,8 +24,8 @@ public class LevelFlatGeneratorInfoFix extends DataFix {
     private static final Splitter AMOUNT_SPLITTER = Splitter.on('*').limit(2);
     private static final Splitter BLOCK_SPLITTER = Splitter.on(':').limit(3);
 
-    public LevelFlatGeneratorInfoFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public LevelFlatGeneratorInfoFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

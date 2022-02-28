@@ -29,15 +29,15 @@ public class AmethystClusterBlock extends AmethystBlock implements SimpleWaterlo
     protected final VoxelShape upAabb;
     protected final VoxelShape downAabb;
 
-    public AmethystClusterBlock(int i, int j, BlockBehaviour.Properties properties) {
+    public AmethystClusterBlock(int size, int offset, BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(WATERLOGGED, false).setValue(FACING, Direction.UP));
-        this.upAabb = Block.box(j, 0.0, j, 16 - j, i, 16 - j);
-        this.downAabb = Block.box(j, 16 - i, j, 16 - j, 16.0, 16 - j);
-        this.northAabb = Block.box(j, j, 16 - i, 16 - j, 16 - j, 16.0);
-        this.southAabb = Block.box(j, j, 0.0, 16 - j, 16 - j, i);
-        this.eastAabb = Block.box(0.0, j, j, i, 16 - j, 16 - j);
-        this.westAabb = Block.box(16 - i, j, j, 16.0, 16 - j, 16 - j);
+        this.upAabb = Block.box(offset, 0.0, offset, 16 - offset, size, 16 - offset);
+        this.downAabb = Block.box(offset, 16 - size, offset, 16 - offset, 16.0, 16 - offset);
+        this.northAabb = Block.box(offset, offset, 16 - size, 16 - offset, 16 - offset, 16.0);
+        this.southAabb = Block.box(offset, offset, 0.0, 16 - offset, 16 - offset, size);
+        this.eastAabb = Block.box(0.0, offset, offset, size, 16 - offset, 16 - offset);
+        this.westAabb = Block.box(16 - size, offset, offset, 16.0, 16 - offset, 16 - offset);
     }
 
     @Override

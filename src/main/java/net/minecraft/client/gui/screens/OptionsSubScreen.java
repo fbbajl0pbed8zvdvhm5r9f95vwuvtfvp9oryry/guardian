@@ -33,8 +33,8 @@ public class OptionsSubScreen extends Screen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    public static List<FormattedCharSequence> tooltipAt(OptionsList optionsList, int i, int j) {
-        Optional<AbstractWidget> optional = optionsList.getMouseOver(i, j);
+    public static List<FormattedCharSequence> tooltipAt(OptionsList list, int mouseX, int mouseY) {
+        Optional<AbstractWidget> optional = list.getMouseOver(mouseX, mouseY);
         return optional.isPresent() && optional.get() instanceof TooltipAccessor ? ((TooltipAccessor)optional.get()).getTooltip() : ImmutableList.of();
     }
 }

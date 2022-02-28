@@ -17,9 +17,9 @@ public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
         this.nonce = Crypt.encryptUsingKey(publicKey, nonce);
     }
 
-    public ServerboundKeyPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.keybytes = friendlyByteBuf.readByteArray();
-        this.nonce = friendlyByteBuf.readByteArray();
+    public ServerboundKeyPacket(FriendlyByteBuf buffer) {
+        this.keybytes = buffer.readByteArray();
+        this.nonce = buffer.readByteArray();
     }
 
     /**

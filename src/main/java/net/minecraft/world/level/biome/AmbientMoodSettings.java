@@ -7,13 +7,13 @@ import net.minecraft.sounds.SoundEvents;
 
 public class AmbientMoodSettings {
     public static final Codec<AmbientMoodSettings> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                SoundEvent.CODEC.fieldOf("sound").forGetter(ambientMoodSettings -> ambientMoodSettings.soundEvent),
-                Codec.INT.fieldOf("tick_delay").forGetter(ambientMoodSettings -> ambientMoodSettings.tickDelay),
-                Codec.INT.fieldOf("block_search_extent").forGetter(ambientMoodSettings -> ambientMoodSettings.blockSearchExtent),
-                Codec.DOUBLE.fieldOf("offset").forGetter(ambientMoodSettings -> ambientMoodSettings.soundPositionOffset)
+        codec -> codec.group(
+                SoundEvent.CODEC.fieldOf("sound").forGetter(settings -> settings.soundEvent),
+                Codec.INT.fieldOf("tick_delay").forGetter(settings -> settings.tickDelay),
+                Codec.INT.fieldOf("block_search_extent").forGetter(settings -> settings.blockSearchExtent),
+                Codec.DOUBLE.fieldOf("offset").forGetter(settings -> settings.soundPositionOffset)
             )
-            .apply(instance, AmbientMoodSettings::new)
+            .apply(codec, AmbientMoodSettings::new)
     );
     public static final AmbientMoodSettings LEGACY_CAVE_SETTINGS = new AmbientMoodSettings(SoundEvents.AMBIENT_CAVE, 6000, 8, 2.0);
     private final SoundEvent soundEvent;

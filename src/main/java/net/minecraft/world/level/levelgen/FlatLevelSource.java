@@ -1,13 +1,13 @@
 package net.minecraft.world.level.levelgen;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
@@ -22,16 +22,20 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 
 public class FlatLevelSource extends ChunkGenerator {
-    public static final Codec<FlatLevelSource> CODEC = FlatLevelGeneratorSettings.CODEC
-        .fieldOf("settings")
-        .xmap(FlatLevelSource::new, FlatLevelSource::settings)
-        .codec();
+    public static final Codec<FlatLevelSource> CODEC = RecordCodecBuilder.create(
+        codec -> commonCodec(codec)
+            .and(FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(FlatLevelSource::settings))
+            .apply(codec, codec.stable(FlatLevelSource::new))
+    );
     private final FlatLevelGeneratorSettings settings;
 
-    public FlatLevelSource(FlatLevelGeneratorSettings settings) {
-        super(new FixedBiomeSource(settings.getBiomeFromSettings()), new FixedBiomeSource(settings.getBiome()), settings.structureSettings(), 0L);
+    public FlatLevelSource(Registry<StructureSet> structureSets, FlatLevelGeneratorSettings settings) {
+        super(
+            structureSets, settings.structureOverrides(), new FixedBiomeSource(settings.getBiomeFromSettings()), new FixedBiomeSource(settings.getBiome()), 0L
+        );
         this.settings = settings;
     }
 
@@ -59,8 +63,8 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     @Override
-    protected boolean validBiome(Registry<Biome> registry, Predicate<ResourceKey<Biome>> predicate, Biome biome) {
-        return registry.getResourceKey(this.settings.getBiome()).filter(predicate).isPresent();
+    protected Holder<Biome> adjustBiome(Holder<Biome> biome) {
+        return this.settings.getBiome();
     }
 
     @Override
@@ -110,14 +114,18 @@ public class FlatLevelSource extends ChunkGenerator {
                 .getLayers()
                 .stream()
                 .limit(level.getHeight())
-                .map(blockState -> blockState == null ? Blocks.AIR.defaultBlockState() : blockState)
+                .map(state -> state == null ? Blocks.AIR.defaultBlockState() : state)
                 .toArray(BlockState[]::new)
         );
     }
 
     @Override
+    public void addDebugScreenInfo(List<String> info, BlockPos pos) {
+    }
+
+    @Override
     public Climate.Sampler climateSampler() {
-        return (i, j, k) -> Climate.target(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+        return Climate.empty();
     }
 
     @Override

@@ -40,7 +40,7 @@ public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
     @Nullable
     public abstract ChunkAccess getChunk(int chunkX, int chunkZ, ChunkStatus requiredStatus, boolean load);
 
-    public abstract void tick(BooleanSupplier hasTimeLeft);
+    public abstract void tick(BooleanSupplier hasTimeLeft, boolean tickChunks);
 
     /**
      * @return A human readable string representing data about this chunk source.

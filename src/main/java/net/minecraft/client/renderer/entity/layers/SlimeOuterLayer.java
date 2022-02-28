@@ -19,8 +19,8 @@ import net.minecraft.world.entity.LivingEntity;
 public class SlimeOuterLayer<T extends LivingEntity> extends RenderLayer<T, SlimeModel<T>> {
     private final EntityModel<T> model;
 
-    public SlimeOuterLayer(RenderLayerParent<T, SlimeModel<T>> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
+    public SlimeOuterLayer(RenderLayerParent<T, SlimeModel<T>> renderer, EntityModelSet entityModelSet) {
+        super(renderer);
         this.model = new SlimeModel<>(entityModelSet.bakeLayer(ModelLayers.SLIME_OUTER));
     }
 

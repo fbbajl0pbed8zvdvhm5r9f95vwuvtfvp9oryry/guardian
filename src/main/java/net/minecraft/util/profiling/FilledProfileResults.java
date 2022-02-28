@@ -3,6 +3,7 @@ package net.minecraft.util.profiling;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMaps;
 import java.io.Writer;
@@ -20,11 +21,10 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ObjectUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class FilledProfileResults implements ProfileResults {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final ProfilerPathEntry EMPTY = new ProfilerPathEntry() {
         @Override
         public long getDuration() {
@@ -58,17 +58,17 @@ public class FilledProfileResults implements ProfileResults {
     private final int endTimeTicks;
     private final int tickDuration;
 
-    public FilledProfileResults(Map<String, ? extends ProfilerPathEntry> map, long l, int i, long m, int j) {
-        this.entries = map;
-        this.startTimeNano = l;
-        this.startTimeTicks = i;
-        this.endTimeNano = m;
-        this.endTimeTicks = j;
-        this.tickDuration = j - i;
+    public FilledProfileResults(Map<String, ? extends ProfilerPathEntry> entries, long startTimeNano, int startTimeTicks, long endTimeNano, int endTimeTicks) {
+        this.entries = entries;
+        this.startTimeNano = startTimeNano;
+        this.startTimeTicks = startTimeTicks;
+        this.endTimeNano = endTimeNano;
+        this.endTimeTicks = endTimeTicks;
+        this.tickDuration = endTimeTicks - startTimeTicks;
     }
 
-    private ProfilerPathEntry getEntry(String string) {
-        ProfilerPathEntry profilerPathEntry = this.entries.get(string);
+    private ProfilerPathEntry getEntry(String key) {
+        ProfilerPathEntry profilerPathEntry = this.entries.get(key);
         return profilerPathEntry != null ? profilerPathEntry : EMPTY;
     }
 
@@ -181,17 +181,17 @@ public class FilledProfileResults implements ProfileResults {
         }
     }
 
-    protected String getProfilerResults(long l, int i) {
+    protected String getProfilerResults(long timeSpan, int tickSpan) {
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("---- Minecraft Profiler Results ----\n");
         stringBuilder.append("// ");
         stringBuilder.append(getComment());
         stringBuilder.append("\n\n");
         stringBuilder.append("Version: ").append(SharedConstants.getCurrentVersion().getId()).append('\n');
-        stringBuilder.append("Time span: ").append(l / 1000000L).append(" ms\n");
-        stringBuilder.append("Tick span: ").append(i).append(" ticks\n");
+        stringBuilder.append("Time span: ").append(timeSpan / 1000000L).append(" ms\n");
+        stringBuilder.append("Tick span: ").append(tickSpan).append(" ticks\n");
         stringBuilder.append("// This is approximately ")
-            .append(String.format(Locale.ROOT, "%.2f", i / ((float)l / 1.0E9F)))
+            .append(String.format(Locale.ROOT, "%.2f", tickSpan / ((float)timeSpan / 1.0E9F)))
             .append(" ticks per second. It should be ")
             .append(20)
             .append(" ticks per second\n\n");
@@ -201,7 +201,7 @@ public class FilledProfileResults implements ProfileResults {
         Map<String, FilledProfileResults.CounterCollector> map = this.getCounterValues();
         if (!map.isEmpty()) {
             stringBuilder.append("--- BEGIN COUNTER DUMP ---\n\n");
-            this.appendCounters(map, stringBuilder, i);
+            this.appendCounters(map, stringBuilder, tickSpan);
             stringBuilder.append("--- END COUNTER DUMP ---\n\n");
         }
 
@@ -215,23 +215,23 @@ public class FilledProfileResults implements ProfileResults {
         return stringBuilder.toString();
     }
 
-    private static StringBuilder indentLine(StringBuilder stringBuilder, int i) {
-        stringBuilder.append(String.format("[%02d] ", i));
+    private static StringBuilder indentLine(StringBuilder builder, int indents) {
+        builder.append(String.format("[%02d] ", indents));
 
-        for (int j = 0; j < i; j++) {
-            stringBuilder.append("|   ");
+        for (int i = 0; i < indents; i++) {
+            builder.append("|   ");
         }
 
-        return stringBuilder;
+        return builder;
     }
 
-    private void appendProfilerResults(int i, String string, StringBuilder stringBuilder) {
-        List<ResultField> list = this.getTimes(string);
-        Object2LongMap<String> object2LongMap = ObjectUtils.firstNonNull(this.entries.get(string), EMPTY).getCounters();
+    private void appendProfilerResults(int depth, String sectionPath, StringBuilder builder) {
+        List<ResultField> list = this.getTimes(sectionPath);
+        Object2LongMap<String> object2LongMap = ObjectUtils.firstNonNull(this.entries.get(sectionPath), EMPTY).getCounters();
         object2LongMap.forEach(
-            (stringx, long_) -> indentLine(stringBuilder, i)
+            (string, long_) -> indentLine(builder, depth)
                 .append('#')
-                .append(stringx)
+                .append(string)
                 .append(' ')
                 .append(long_)
                 .append('/')
@@ -239,9 +239,9 @@ public class FilledProfileResults implements ProfileResults {
                 .append('\n')
         );
         if (list.size() >= 3) {
-            for (int j = 1; j < list.size(); j++) {
-                ResultField resultField = list.get(j);
-                indentLine(stringBuilder, i)
+            for (int i = 1; i < list.size(); i++) {
+                ResultField resultField = list.get(i);
+                indentLine(builder, depth)
                     .append(resultField.name)
                     .append('(')
                     .append(resultField.count)
@@ -255,9 +255,9 @@ public class FilledProfileResults implements ProfileResults {
                     .append("%\n");
                 if (!"unspecified".equals(resultField.name)) {
                     try {
-                        this.appendProfilerResults(i + 1, string + "\u001e" + resultField.name, stringBuilder);
+                        this.appendProfilerResults(depth + 1, sectionPath + "\u001e" + resultField.name, builder);
                     } catch (Exception exception) {
-                        stringBuilder.append("[[ EXCEPTION ").append(exception).append(" ]]");
+                        builder.append("[[ EXCEPTION ").append(exception).append(" ]]");
                     }
                 }
             }

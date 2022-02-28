@@ -17,8 +17,8 @@ import com.mojang.serialization.MapLike;
 import java.util.function.Function;
 
 public class ChunkRenamesFix extends DataFix {
-    public ChunkRenamesFix(Schema schema) {
-        super(schema, true);
+    public ChunkRenamesFix(Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override

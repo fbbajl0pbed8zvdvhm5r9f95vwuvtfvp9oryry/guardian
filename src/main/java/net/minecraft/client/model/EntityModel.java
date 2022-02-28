@@ -17,8 +17,8 @@ public abstract class EntityModel<T extends Entity> extends Model {
         this(RenderType::entityCutoutNoCull);
     }
 
-    protected EntityModel(Function<ResourceLocation, RenderType> function) {
-        super(function);
+    protected EntityModel(Function<ResourceLocation, RenderType> renderType) {
+        super(renderType);
     }
 
     /**

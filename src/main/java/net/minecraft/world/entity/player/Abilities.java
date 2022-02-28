@@ -11,7 +11,7 @@ public class Abilities {
     private float flyingSpeed = 0.05F;
     private float walkingSpeed = 0.1F;
 
-    public void addSaveData(CompoundTag tagCompound) {
+    public void addSaveData(CompoundTag compound) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putBoolean("invulnerable", this.invulnerable);
         compoundTag.putBoolean("flying", this.flying);
@@ -20,12 +20,12 @@ public class Abilities {
         compoundTag.putBoolean("mayBuild", this.mayBuild);
         compoundTag.putFloat("flySpeed", this.flyingSpeed);
         compoundTag.putFloat("walkSpeed", this.walkingSpeed);
-        tagCompound.put("abilities", compoundTag);
+        compound.put("abilities", compoundTag);
     }
 
-    public void loadSaveData(CompoundTag tagCompound) {
-        if (tagCompound.contains("abilities", 10)) {
-            CompoundTag compoundTag = tagCompound.getCompound("abilities");
+    public void loadSaveData(CompoundTag compound) {
+        if (compound.contains("abilities", 10)) {
+            CompoundTag compoundTag = compound.getCompound("abilities");
             this.invulnerable = compoundTag.getBoolean("invulnerable");
             this.flying = compoundTag.getBoolean("flying");
             this.mayfly = compoundTag.getBoolean("mayfly");
@@ -45,16 +45,16 @@ public class Abilities {
         return this.flyingSpeed;
     }
 
-    public void setFlyingSpeed(float speed) {
-        this.flyingSpeed = speed;
+    public void setFlyingSpeed(float flyingSpeed) {
+        this.flyingSpeed = flyingSpeed;
     }
 
     public float getWalkingSpeed() {
         return this.walkingSpeed;
     }
 
-    public void setWalkingSpeed(float speed) {
-        this.walkingSpeed = speed;
+    public void setWalkingSpeed(float walkingSpeed) {
+        this.walkingSpeed = walkingSpeed;
     }
 }
 

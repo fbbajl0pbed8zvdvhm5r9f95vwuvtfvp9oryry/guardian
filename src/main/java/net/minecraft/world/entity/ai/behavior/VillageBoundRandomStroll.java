@@ -20,15 +20,15 @@ public class VillageBoundRandomStroll extends Behavior<PathfinderMob> {
     private final int maxXyDist;
     private final int maxYDist;
 
-    public VillageBoundRandomStroll(float f) {
-        this(f, 10, 7);
+    public VillageBoundRandomStroll(float speedModifier) {
+        this(speedModifier, 10, 7);
     }
 
-    public VillageBoundRandomStroll(float f, int i, int j) {
+    public VillageBoundRandomStroll(float speedModifier, int maxXyDist, int maxYDist) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
-        this.speedModifier = f;
-        this.maxXyDist = i;
-        this.maxYDist = j;
+        this.speedModifier = speedModifier;
+        this.maxXyDist = maxXyDist;
+        this.maxYDist = maxYDist;
     }
 
     protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
@@ -46,16 +46,16 @@ public class VillageBoundRandomStroll extends Behavior<PathfinderMob> {
         }
     }
 
-    private void setTargetedPos(PathfinderMob pathfinderMob, SectionPos sectionPos) {
+    private void setTargetedPos(PathfinderMob pathfinder, SectionPos sectionPos) {
         Optional<Vec3> optional = Optional.ofNullable(
-            DefaultRandomPos.getPosTowards(pathfinderMob, this.maxXyDist, this.maxYDist, Vec3.atBottomCenterOf(sectionPos.center()), (float) (Math.PI / 2))
+            DefaultRandomPos.getPosTowards(pathfinder, this.maxXyDist, this.maxYDist, Vec3.atBottomCenterOf(sectionPos.center()), (float) (Math.PI / 2))
         );
-        pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map(vec3 -> new WalkTarget(vec3, this.speedModifier, 0)));
+        pathfinder.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map(pos -> new WalkTarget(pos, this.speedModifier, 0)));
     }
 
-    private void setRandomPos(PathfinderMob pathfinderMob) {
-        Optional<Vec3> optional = Optional.ofNullable(LandRandomPos.getPos(pathfinderMob, this.maxXyDist, this.maxYDist));
-        pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map(vec3 -> new WalkTarget(vec3, this.speedModifier, 0)));
+    private void setRandomPos(PathfinderMob pathfinder) {
+        Optional<Vec3> optional = Optional.ofNullable(LandRandomPos.getPos(pathfinder, this.maxXyDist, this.maxYDist));
+        pathfinder.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map(pos -> new WalkTarget(pos, this.speedModifier, 0)));
     }
 }
 

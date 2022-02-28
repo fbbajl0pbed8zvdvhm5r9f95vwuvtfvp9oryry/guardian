@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.logging.LogUtils;
 import com.mojang.math.Matrix4f;
 import java.io.File;
 import java.net.URI;
@@ -33,6 +34,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -53,12 +55,11 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public abstract class Screen extends AbstractContainerEventHandler implements Widget {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Set<String> ALLOWED_PROTOCOLS = Sets.newHashSet("http", "https");
     private static final int EXTRA_SPACE_AFTER_FIRST_TOOLTIP_LINE = 2;
     private static final Component USAGE_NARRATION = new TranslatableComponent("narrator.screen.usage");
@@ -148,16 +149,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         return listener;
     }
 
-    protected void removeWidget(GuiEventListener guiEventListener) {
-        if (guiEventListener instanceof Widget) {
-            this.renderables.remove((Widget)guiEventListener);
+    protected void removeWidget(GuiEventListener listener) {
+        if (listener instanceof Widget) {
+            this.renderables.remove((Widget)listener);
         }
 
-        if (guiEventListener instanceof NarratableEntry) {
-            this.narratables.remove((NarratableEntry)guiEventListener);
+        if (listener instanceof NarratableEntry) {
+            this.narratables.remove((NarratableEntry)listener);
         }
 
-        this.children.remove(guiEventListener);
+        this.children.remove(listener);
     }
 
     protected void clearWidgets() {
@@ -175,7 +176,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
             .map(Component::getVisualOrderText)
             .map(ClientTooltipComponent::create)
             .collect(Collectors.toList());
-        visualTooltipComponent.ifPresent(tooltipComponent -> list.add(1, ClientTooltipComponent.create(tooltipComponent)));
+        visualTooltipComponent.ifPresent(component -> list.add(1, ClientTooltipComponent.create(component)));
         this.renderTooltipInternal(poseStack, list, mouseX, mouseY);
     }
 
@@ -508,15 +509,15 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     public void onFilesDrop(List<Path> packs) {
     }
 
-    private void scheduleNarration(long l, boolean bl) {
-        this.nextNarrationTime = Util.getMillis() + l;
-        if (bl) {
+    private void scheduleNarration(long delay, boolean stopSuppression) {
+        this.nextNarrationTime = Util.getMillis() + delay;
+        if (stopSuppression) {
             this.narrationSuppressTime = Long.MIN_VALUE;
         }
     }
 
-    private void suppressNarration(long l) {
-        this.narrationSuppressTime = Util.getMillis() + l;
+    private void suppressNarration(long time) {
+        this.narrationSuppressTime = Util.getMillis() + time;
     }
 
     public void afterMouseMove() {
@@ -559,10 +560,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         }
     }
 
-    protected void updateNarrationState(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.getNarrationMessage());
-        narrationElementOutput.add(NarratedElementType.USAGE, USAGE_NARRATION);
-        this.updateNarratedWidget(narrationElementOutput);
+    protected void updateNarrationState(NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, this.getNarrationMessage());
+        output.add(NarratedElementType.USAGE, USAGE_NARRATION);
+        this.updateNarratedWidget(output);
     }
 
     protected void updateNarratedWidget(NarrationElementOutput narrationElementOutput) {
@@ -587,23 +588,23 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     }
 
     @Nullable
-    public static Screen.NarratableSearchResult findNarratableWidget(List<? extends NarratableEntry> list, @Nullable NarratableEntry narratableEntry) {
+    public static Screen.NarratableSearchResult findNarratableWidget(List<? extends NarratableEntry> entries, @Nullable NarratableEntry target) {
         Screen.NarratableSearchResult narratableSearchResult = null;
         Screen.NarratableSearchResult narratableSearchResult2 = null;
         int i = 0;
 
-        for (int j = list.size(); i < j; i++) {
-            NarratableEntry narratableEntry2 = list.get(i);
-            NarratableEntry.NarrationPriority narrationPriority = narratableEntry2.narrationPriority();
+        for (int j = entries.size(); i < j; i++) {
+            NarratableEntry narratableEntry = entries.get(i);
+            NarratableEntry.NarrationPriority narrationPriority = narratableEntry.narrationPriority();
             if (narrationPriority.isTerminal()) {
-                if (narratableEntry2 != narratableEntry) {
-                    return new Screen.NarratableSearchResult(narratableEntry2, i, narrationPriority);
+                if (narratableEntry != target) {
+                    return new Screen.NarratableSearchResult(narratableEntry, i, narrationPriority);
                 }
 
-                narratableSearchResult2 = new Screen.NarratableSearchResult(narratableEntry2, i, narrationPriority);
+                narratableSearchResult2 = new Screen.NarratableSearchResult(narratableEntry, i, narrationPriority);
             } else if (narrationPriority.compareTo(narratableSearchResult != null ? narratableSearchResult.priority : NarratableEntry.NarrationPriority.NONE)
                 > 0) {
-                narratableSearchResult = new Screen.NarratableSearchResult(narratableEntry2, i, narrationPriority);
+                narratableSearchResult = new Screen.NarratableSearchResult(narratableEntry, i, narrationPriority);
             }
         }
 
@@ -612,6 +613,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
 
     public void narrationEnabled() {
         this.scheduleNarration(NARRATE_DELAY_NARRATOR_ENABLED, false);
+    }
+
+    protected static void hideWidgets(AbstractWidget... widgets) {
+        for (AbstractWidget abstractWidget : widgets) {
+            abstractWidget.visible = false;
+        }
     }
 
     @Environment(EnvType.CLIENT)

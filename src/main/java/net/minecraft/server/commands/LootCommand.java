@@ -55,8 +55,8 @@ public class LootCommand {
         object -> new TranslatableComponent("commands.drop.no_loot_table", object)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             addTargets(
                 Commands.literal("loot").requires(commandSourceStack -> commandSourceStack.hasPermission(2)),
                 (argumentBuilder, dropConsumer) -> argumentBuilder.then(
@@ -280,17 +280,17 @@ public class LootCommand {
             );
     }
 
-    private static Container getContainer(CommandSourceStack commandSourceStack, BlockPos blockPos) throws CommandSyntaxException {
-        BlockEntity blockEntity = commandSourceStack.getLevel().getBlockEntity(blockPos);
+    private static Container getContainer(CommandSourceStack source, BlockPos pos) throws CommandSyntaxException {
+        BlockEntity blockEntity = source.getLevel().getBlockEntity(pos);
         if (!(blockEntity instanceof Container)) {
-            throw ItemCommands.ERROR_TARGET_NOT_A_CONTAINER.create(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+            throw ItemCommands.ERROR_TARGET_NOT_A_CONTAINER.create(pos.getX(), pos.getY(), pos.getZ());
         } else {
             return (Container)blockEntity;
         }
     }
 
-    private static int blockDistribute(CommandSourceStack commandSourceStack, BlockPos blockPos, List<ItemStack> list, LootCommand.Callback callback) throws CommandSyntaxException {
-        Container container = getContainer(commandSourceStack, blockPos);
+    private static int blockDistribute(CommandSourceStack source, BlockPos pos, List<ItemStack> list, LootCommand.Callback callback) throws CommandSyntaxException {
+        Container container = getContainer(source, pos);
         List<ItemStack> list2 = Lists.newArrayListWithCapacity(list.size());
 
         for (ItemStack itemStack : list) {
@@ -304,23 +304,23 @@ public class LootCommand {
         return list2.size();
     }
 
-    private static boolean distributeToContainer(Container container, ItemStack itemStack) {
+    private static boolean distributeToContainer(Container container, ItemStack item) {
         boolean bl = false;
 
-        for (int i = 0; i < container.getContainerSize() && !itemStack.isEmpty(); i++) {
-            ItemStack itemStack2 = container.getItem(i);
-            if (container.canPlaceItem(i, itemStack)) {
-                if (itemStack2.isEmpty()) {
-                    container.setItem(i, itemStack);
+        for (int i = 0; i < container.getContainerSize() && !item.isEmpty(); i++) {
+            ItemStack itemStack = container.getItem(i);
+            if (container.canPlaceItem(i, item)) {
+                if (itemStack.isEmpty()) {
+                    container.setItem(i, item);
                     bl = true;
                     break;
                 }
 
-                if (canMergeItems(itemStack2, itemStack)) {
-                    int j = itemStack.getMaxStackSize() - itemStack2.getCount();
-                    int k = Math.min(itemStack.getCount(), j);
-                    itemStack.shrink(k);
-                    itemStack2.grow(k);
+                if (canMergeItems(itemStack, item)) {
+                    int j = item.getMaxStackSize() - itemStack.getCount();
+                    int k = Math.min(item.getCount(), j);
+                    item.shrink(k);
+                    itemStack.grow(k);
                     bl = true;
                 }
             }
@@ -329,23 +329,23 @@ public class LootCommand {
         return bl;
     }
 
-    private static int blockReplace(CommandSourceStack commandSourceStack, BlockPos blockPos, int i, int j, List<ItemStack> list, LootCommand.Callback callback) throws CommandSyntaxException {
-        Container container = getContainer(commandSourceStack, blockPos);
+    private static int blockReplace(CommandSourceStack source, BlockPos pos, int i, int j, List<ItemStack> items, LootCommand.Callback callback) throws CommandSyntaxException {
+        Container container = getContainer(source, pos);
         int k = container.getContainerSize();
         if (i >= 0 && i < k) {
-            List<ItemStack> list2 = Lists.newArrayListWithCapacity(list.size());
+            List<ItemStack> list = Lists.newArrayListWithCapacity(items.size());
 
             for (int l = 0; l < j; l++) {
                 int m = i + l;
-                ItemStack itemStack = l < list.size() ? list.get(l) : ItemStack.EMPTY;
+                ItemStack itemStack = l < items.size() ? items.get(l) : ItemStack.EMPTY;
                 if (container.canPlaceItem(m, itemStack)) {
                     container.setItem(m, itemStack);
-                    list2.add(itemStack);
+                    list.add(itemStack);
                 }
             }
 
-            callback.accept(list2);
-            return list2.size();
+            callback.accept(list);
+            return list.size();
         } else {
             throw ItemCommands.ERROR_TARGET_INAPPLICABLE_SLOT.create(i);
         }
@@ -373,76 +373,74 @@ public class LootCommand {
         return list2.size();
     }
 
-    private static void setSlots(Entity entity, List<ItemStack> list, int i, int j, List<ItemStack> list2) {
+    private static void setSlots(Entity target, List<ItemStack> list, int i, int j, List<ItemStack> list2) {
         for (int k = 0; k < j; k++) {
             ItemStack itemStack = k < list.size() ? list.get(k) : ItemStack.EMPTY;
-            SlotAccess slotAccess = entity.getSlot(i + k);
+            SlotAccess slotAccess = target.getSlot(i + k);
             if (slotAccess != SlotAccess.NULL && slotAccess.set(itemStack.copy())) {
                 list2.add(itemStack);
             }
         }
     }
 
-    private static int entityReplace(Collection<? extends Entity> collection, int i, int j, List<ItemStack> list, LootCommand.Callback callback) throws CommandSyntaxException {
-        List<ItemStack> list2 = Lists.newArrayListWithCapacity(list.size());
+    private static int entityReplace(Collection<? extends Entity> targets, int i, int j, List<ItemStack> items, LootCommand.Callback callback) throws CommandSyntaxException {
+        List<ItemStack> list = Lists.newArrayListWithCapacity(items.size());
 
-        for (Entity entity : collection) {
+        for (Entity entity : targets) {
             if (entity instanceof ServerPlayer serverPlayer) {
-                setSlots(entity, list, i, j, list2);
+                setSlots(entity, items, i, j, list);
                 serverPlayer.containerMenu.broadcastChanges();
             } else {
-                setSlots(entity, list, i, j, list2);
+                setSlots(entity, items, i, j, list);
             }
         }
 
-        callback.accept(list2);
-        return list2.size();
-    }
-
-    private static int dropInWorld(CommandSourceStack commandSourceStack, Vec3 vec3, List<ItemStack> list, LootCommand.Callback callback) throws CommandSyntaxException {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
-        list.forEach(itemStack -> {
-            ItemEntity itemEntity = new ItemEntity(serverLevel, vec3.x, vec3.y, vec3.z, itemStack.copy());
-            itemEntity.setDefaultPickUpDelay();
-            serverLevel.addFreshEntity(itemEntity);
-        });
         callback.accept(list);
         return list.size();
     }
 
-    private static void callback(CommandSourceStack commandSourceStack, List<ItemStack> list) {
+    private static int dropInWorld(CommandSourceStack source, Vec3 pos, List<ItemStack> items, LootCommand.Callback callback) throws CommandSyntaxException {
+        ServerLevel serverLevel = source.getLevel();
+        items.forEach(itemStack -> {
+            ItemEntity itemEntity = new ItemEntity(serverLevel, pos.x, pos.y, pos.z, itemStack.copy());
+            itemEntity.setDefaultPickUpDelay();
+            serverLevel.addFreshEntity(itemEntity);
+        });
+        callback.accept(items);
+        return items.size();
+    }
+
+    private static void callback(CommandSourceStack source, List<ItemStack> list) {
         if (list.size() == 1) {
             ItemStack itemStack = list.get(0);
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.drop.success.single", itemStack.getCount(), itemStack.getDisplayName()), false);
+            source.sendSuccess(new TranslatableComponent("commands.drop.success.single", itemStack.getCount(), itemStack.getDisplayName()), false);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.drop.success.multiple", list.size()), false);
+            source.sendSuccess(new TranslatableComponent("commands.drop.success.multiple", list.size()), false);
         }
     }
 
-    private static void callback(CommandSourceStack commandSourceStack, List<ItemStack> list, ResourceLocation resourceLocation) {
+    private static void callback(CommandSourceStack source, List<ItemStack> list, ResourceLocation resourceLocation) {
         if (list.size() == 1) {
             ItemStack itemStack = list.get(0);
-            commandSourceStack.sendSuccess(
+            source.sendSuccess(
                 new TranslatableComponent("commands.drop.success.single_with_table", itemStack.getCount(), itemStack.getDisplayName(), resourceLocation), false
             );
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.drop.success.multiple_with_table", list.size(), resourceLocation), false);
+            source.sendSuccess(new TranslatableComponent("commands.drop.success.multiple_with_table", list.size(), resourceLocation), false);
         }
     }
 
-    private static ItemStack getSourceHandItem(CommandSourceStack commandSourceStack, EquipmentSlot equipmentSlot) throws CommandSyntaxException {
-        Entity entity = commandSourceStack.getEntityOrException();
+    private static ItemStack getSourceHandItem(CommandSourceStack source, EquipmentSlot slot) throws CommandSyntaxException {
+        Entity entity = source.getEntityOrException();
         if (entity instanceof LivingEntity) {
-            return ((LivingEntity)entity).getItemBySlot(equipmentSlot);
+            return ((LivingEntity)entity).getItemBySlot(slot);
         } else {
             throw ERROR_NO_HELD_ITEMS.create(entity.getDisplayName());
         }
     }
 
-    private static int dropBlockLoot(
-        CommandContext<CommandSourceStack> commandContext, BlockPos blockPos, ItemStack itemStack, LootCommand.DropConsumer dropConsumer
-    ) throws CommandSyntaxException {
-        CommandSourceStack commandSourceStack = commandContext.getSource();
+    private static int dropBlockLoot(CommandContext<CommandSourceStack> context, BlockPos blockPos, ItemStack itemStack, LootCommand.DropConsumer dropConsumer) throws CommandSyntaxException {
+        CommandSourceStack commandSourceStack = context.getSource();
         ServerLevel serverLevel = commandSourceStack.getLevel();
         BlockState blockState = serverLevel.getBlockState(blockPos);
         BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
@@ -453,16 +451,16 @@ public class LootCommand {
             .withOptionalParameter(LootContextParams.THIS_ENTITY, commandSourceStack.getEntity())
             .withParameter(LootContextParams.TOOL, itemStack);
         List<ItemStack> list = blockState.getDrops(builder);
-        return dropConsumer.accept(commandContext, list, listx -> callback(commandSourceStack, listx, blockState.getBlock().getLootTable()));
+        return dropConsumer.accept(context, list, listx -> callback(commandSourceStack, listx, blockState.getBlock().getLootTable()));
     }
 
-    private static int dropKillLoot(CommandContext<CommandSourceStack> commandContext, Entity entity, LootCommand.DropConsumer dropConsumer) throws CommandSyntaxException {
+    private static int dropKillLoot(CommandContext<CommandSourceStack> context, Entity entity, LootCommand.DropConsumer dropConsumer) throws CommandSyntaxException {
         if (!(entity instanceof LivingEntity)) {
             throw ERROR_NO_LOOT_TABLE.create(entity.getDisplayName());
         }
 
         ResourceLocation resourceLocation = ((LivingEntity)entity).getLootTable();
-        CommandSourceStack commandSourceStack = commandContext.getSource();
+        CommandSourceStack commandSourceStack = context.getSource();
         LootContext.Builder builder = new LootContext.Builder(commandSourceStack.getLevel());
         Entity entity2 = commandSourceStack.getEntity();
         if (entity2 instanceof Player) {
@@ -476,42 +474,40 @@ public class LootCommand {
         builder.withParameter(LootContextParams.ORIGIN, commandSourceStack.getPosition());
         LootTable lootTable = commandSourceStack.getServer().getLootTables().get(resourceLocation);
         List<ItemStack> list = lootTable.getRandomItems(builder.create(LootContextParamSets.ENTITY));
-        return dropConsumer.accept(commandContext, list, listx -> callback(commandSourceStack, listx, resourceLocation));
+        return dropConsumer.accept(context, list, listx -> callback(commandSourceStack, listx, resourceLocation));
     }
 
-    private static int dropChestLoot(
-        CommandContext<CommandSourceStack> commandContext, ResourceLocation resourceLocation, LootCommand.DropConsumer dropConsumer
-    ) throws CommandSyntaxException {
-        CommandSourceStack commandSourceStack = commandContext.getSource();
+    private static int dropChestLoot(CommandContext<CommandSourceStack> context, ResourceLocation resourceLocation, LootCommand.DropConsumer dropConsumer) throws CommandSyntaxException {
+        CommandSourceStack commandSourceStack = context.getSource();
         LootContext.Builder builder = new LootContext.Builder(commandSourceStack.getLevel())
             .withOptionalParameter(LootContextParams.THIS_ENTITY, commandSourceStack.getEntity())
             .withParameter(LootContextParams.ORIGIN, commandSourceStack.getPosition());
-        return drop(commandContext, resourceLocation, builder.create(LootContextParamSets.CHEST), dropConsumer);
+        return drop(context, resourceLocation, builder.create(LootContextParamSets.CHEST), dropConsumer);
     }
 
     private static int dropFishingLoot(
-        CommandContext<CommandSourceStack> commandContext,
+        CommandContext<CommandSourceStack> context,
         ResourceLocation resourceLocation,
         BlockPos blockPos,
         ItemStack itemStack,
         LootCommand.DropConsumer dropConsumer
     ) throws CommandSyntaxException {
-        CommandSourceStack commandSourceStack = commandContext.getSource();
+        CommandSourceStack commandSourceStack = context.getSource();
         LootContext lootContext = new LootContext.Builder(commandSourceStack.getLevel())
             .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))
             .withParameter(LootContextParams.TOOL, itemStack)
             .withOptionalParameter(LootContextParams.THIS_ENTITY, commandSourceStack.getEntity())
             .create(LootContextParamSets.FISHING);
-        return drop(commandContext, resourceLocation, lootContext, dropConsumer);
+        return drop(context, resourceLocation, lootContext, dropConsumer);
     }
 
     private static int drop(
-        CommandContext<CommandSourceStack> commandContext, ResourceLocation resourceLocation, LootContext lootContext, LootCommand.DropConsumer dropConsumer
+        CommandContext<CommandSourceStack> context, ResourceLocation resourceLocation, LootContext lootContext, LootCommand.DropConsumer dropConsumer
     ) throws CommandSyntaxException {
-        CommandSourceStack commandSourceStack = commandContext.getSource();
+        CommandSourceStack commandSourceStack = context.getSource();
         LootTable lootTable = commandSourceStack.getServer().getLootTables().get(resourceLocation);
         List<ItemStack> list = lootTable.getRandomItems(lootContext);
-        return dropConsumer.accept(commandContext, list, listx -> callback(commandSourceStack, listx));
+        return dropConsumer.accept(context, list, listx -> callback(commandSourceStack, listx));
     }
 
     @FunctionalInterface
@@ -521,7 +517,7 @@ public class LootCommand {
 
     @FunctionalInterface
     interface DropConsumer {
-        int accept(CommandContext<CommandSourceStack> commandContext, List<ItemStack> list, LootCommand.Callback callback) throws CommandSyntaxException;
+        int accept(CommandContext<CommandSourceStack> context, List<ItemStack> list, LootCommand.Callback callback) throws CommandSyntaxException;
     }
 
     @FunctionalInterface

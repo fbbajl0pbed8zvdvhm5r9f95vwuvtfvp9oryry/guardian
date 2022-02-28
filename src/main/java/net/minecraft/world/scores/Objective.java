@@ -14,11 +14,11 @@ public class Objective {
     private Component formattedDisplayName;
     private ObjectiveCriteria.RenderType renderType;
 
-    public Objective(Scoreboard scoreboard, String string, ObjectiveCriteria objectiveCriteria, Component component, ObjectiveCriteria.RenderType renderType) {
+    public Objective(Scoreboard scoreboard, String name, ObjectiveCriteria criteria, Component displayName, ObjectiveCriteria.RenderType renderType) {
         this.scoreboard = scoreboard;
-        this.name = string;
-        this.criteria = objectiveCriteria;
-        this.displayName = component;
+        this.name = name;
+        this.criteria = criteria;
+        this.displayName = displayName;
         this.formattedDisplayName = this.createFormattedDisplayName();
         this.renderType = renderType;
     }
@@ -49,8 +49,8 @@ public class Objective {
         return this.formattedDisplayName;
     }
 
-    public void setDisplayName(Component component) {
-        this.displayName = component;
+    public void setDisplayName(Component displayName) {
+        this.displayName = displayName;
         this.formattedDisplayName = this.createFormattedDisplayName();
         this.scoreboard.onObjectiveChanged(this);
     }

@@ -27,14 +27,14 @@ public class Painting extends HangingEntity {
         super(entityType, level);
     }
 
-    public Painting(Level level, BlockPos blockPos, Direction direction) {
-        super(EntityType.PAINTING, level, blockPos);
+    public Painting(Level level, BlockPos pos, Direction facingDirection) {
+        super(EntityType.PAINTING, level, pos);
         List<Motive> list = Lists.newArrayList();
         int i = 0;
 
         for (Motive motive : Registry.MOTIVE) {
             this.motive = motive;
-            this.setDirection(direction);
+            this.setDirection(facingDirection);
             if (this.survives()) {
                 list.add(motive);
                 int j = motive.getWidth() * motive.getHeight();
@@ -57,13 +57,13 @@ public class Painting extends HangingEntity {
             this.motive = list.get(this.random.nextInt(list.size()));
         }
 
-        this.setDirection(direction);
+        this.setDirection(facingDirection);
     }
 
-    public Painting(Level level, BlockPos blockPos, Direction direction, Motive motive) {
-        this(level, blockPos, direction);
+    public Painting(Level level, BlockPos pos, Direction facingDirection, Motive motive) {
+        this(level, pos, facingDirection);
         this.motive = motive;
-        this.setDirection(direction);
+        this.setDirection(facingDirection);
     }
 
     @Override
@@ -113,7 +113,7 @@ public class Painting extends HangingEntity {
     }
 
     /**
-     * Sets the location and Yaw/Pitch of an entity in the world
+     * Sets the location and rotation of the entity in the world.
      */
     @Override
     public void moveTo(double x, double y, double z, float yaw, float pitch) {

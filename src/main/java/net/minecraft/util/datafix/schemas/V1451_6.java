@@ -90,13 +90,13 @@ public class V1451_6 extends NamespacedSchema {
         }
     };
 
-    public V1451_6(int i, Schema schema) {
-        super(i, schema);
+    public V1451_6(int versionKey, Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
-        super.registerTypes(schema, map, map2);
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> entityTypes, Map<String, Supplier<TypeTemplate>> blockEntityTypes) {
+        super.registerTypes(schema, entityTypes, blockEntityTypes);
         Supplier<TypeTemplate> supplier = () -> DSL.compoundList(References.ITEM_NAME.in(schema), DSL.constType(DSL.intType()));
         schema.registerType(
             false,
@@ -127,11 +127,11 @@ public class V1451_6 extends NamespacedSchema {
                 )
             )
         );
-        Map<String, Supplier<TypeTemplate>> map3 = createCriterionTypes(schema);
+        Map<String, Supplier<TypeTemplate>> map = createCriterionTypes(schema);
         schema.registerType(
             false,
             References.OBJECTIVE,
-            () -> DSL.hook(DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map3)), UNPACK_OBJECTIVE_ID, REPACK_OBJECTIVE_ID)
+            () -> DSL.hook(DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map)), UNPACK_OBJECTIVE_ID, REPACK_OBJECTIVE_ID)
         );
     }
 

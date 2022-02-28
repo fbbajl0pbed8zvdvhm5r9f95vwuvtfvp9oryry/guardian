@@ -23,10 +23,10 @@ public class BannerBlock extends AbstractBannerBlock {
     private static final Map<DyeColor, Block> BY_COLOR = Maps.newHashMap();
     private static final VoxelShape SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
 
-    public BannerBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
-        super(dyeColor, properties);
+    public BannerBlock(DyeColor color, BlockBehaviour.Properties properties) {
+        super(color, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0));
-        BY_COLOR.put(dyeColor, this);
+        BY_COLOR.put(color, this);
     }
 
     @Override

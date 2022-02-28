@@ -22,7 +22,7 @@ public class DefaultGameModeCommands {
     }
 
     /**
-     * Set Gametype of player who ran the command
+     * Sets the {@link net.minecraft.world.level.GameType} of the player who ran the command.
      */
     private static int setMode(CommandSourceStack commandSource, GameType gamemode) {
         int i = 0;

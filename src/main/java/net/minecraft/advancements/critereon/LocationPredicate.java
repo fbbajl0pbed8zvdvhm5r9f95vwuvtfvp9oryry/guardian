@@ -3,8 +3,8 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
-import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -15,12 +15,11 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
+import org.slf4j.Logger;
 
 public class LocationPredicate {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final LocationPredicate ANY = new LocationPredicate(
         MinMaxBounds.Doubles.ANY,
         MinMaxBounds.Doubles.ANY,
@@ -39,7 +38,7 @@ public class LocationPredicate {
     @Nullable
     private final ResourceKey<Biome> biome;
     @Nullable
-    private final StructureFeature<?> feature;
+    private final ResourceKey<ConfiguredStructureFeature<?, ?>> feature;
     @Nullable
     private final ResourceKey<Level> dimension;
     @Nullable
@@ -53,7 +52,7 @@ public class LocationPredicate {
         MinMaxBounds.Doubles y,
         MinMaxBounds.Doubles z,
         @Nullable ResourceKey<Biome> biome,
-        @Nullable StructureFeature<?> feature,
+        @Nullable ResourceKey<ConfiguredStructureFeature<?, ?>> feature,
         @Nullable ResourceKey<Level> dimension,
         @Nullable Boolean smokey,
         LightPredicate light,
@@ -102,7 +101,7 @@ public class LocationPredicate {
         );
     }
 
-    public static LocationPredicate inFeature(StructureFeature<?> feature) {
+    public static LocationPredicate inFeature(ResourceKey<ConfiguredStructureFeature<?, ?>> feature) {
         return new LocationPredicate(
             MinMaxBounds.Doubles.ANY,
             MinMaxBounds.Doubles.ANY,
@@ -142,12 +141,7 @@ public class LocationPredicate {
 
         BlockPos blockPos = new BlockPos(x, y, z);
         boolean bl = level.isLoaded(blockPos);
-        Optional<ResourceKey<Biome>> optional = level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getResourceKey(level.getBiome(blockPos));
-        if (!optional.isPresent()) {
-            return false;
-        }
-
-        if (this.biome == null || bl && this.biome == optional.get()) {
+        if (this.biome == null || bl && level.getBiome(blockPos).is(this.biome)) {
             if (this.feature == null || bl && level.structureFeatureManager().getStructureWithPieceAt(blockPos, this.feature).isValid()) {
                 if (this.smokey == null || bl && this.smokey == CampfireBlock.isSmokeyPos(level, blockPos)) {
                     if (!this.light.matches(level, blockPos)) {
@@ -188,7 +182,7 @@ public class LocationPredicate {
         }
 
         if (this.feature != null) {
-            jsonObject.addProperty("feature", this.feature.getFeatureName());
+            jsonObject.addProperty("feature", this.feature.location().toString());
         }
 
         if (this.biome != null) {
@@ -219,13 +213,17 @@ public class LocationPredicate {
                     .map(resourceLocation -> ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceLocation))
                     .orElse(null)
                 : null;
-            StructureFeature<?> structureFeature = jsonObject.has("feature")
-                ? StructureFeature.STRUCTURES_REGISTRY.get(GsonHelper.getAsString(jsonObject, "feature"))
+            ResourceKey<ConfiguredStructureFeature<?, ?>> resourceKey2 = jsonObject.has("feature")
+                ? ResourceLocation.CODEC
+                    .parse(JsonOps.INSTANCE, jsonObject.get("feature"))
+                    .resultOrPartial(LOGGER::error)
+                    .map(resourceLocation -> ResourceKey.create(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, resourceLocation))
+                    .orElse(null)
                 : null;
-            ResourceKey<Biome> resourceKey2 = null;
+            ResourceKey<Biome> resourceKey3 = null;
             if (jsonObject.has("biome")) {
                 ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "biome"));
-                resourceKey2 = ResourceKey.create(Registry.BIOME_REGISTRY, resourceLocation);
+                resourceKey3 = ResourceKey.create(Registry.BIOME_REGISTRY, resourceLocation);
             }
 
             Boolean boolean_ = jsonObject.has("smokey") ? jsonObject.get("smokey").getAsBoolean() : null;
@@ -233,7 +231,7 @@ public class LocationPredicate {
             BlockPredicate blockPredicate = BlockPredicate.fromJson(jsonObject.get("block"));
             FluidPredicate fluidPredicate = FluidPredicate.fromJson(jsonObject.get("fluid"));
             return new LocationPredicate(
-                doubles, doubles2, doubles3, resourceKey2, structureFeature, resourceKey, boolean_, lightPredicate, blockPredicate, fluidPredicate
+                doubles, doubles2, doubles3, resourceKey3, resourceKey2, resourceKey, boolean_, lightPredicate, blockPredicate, fluidPredicate
             );
         } else {
             return ANY;
@@ -247,7 +245,7 @@ public class LocationPredicate {
         @Nullable
         private ResourceKey<Biome> biome;
         @Nullable
-        private StructureFeature<?> feature;
+        private ResourceKey<ConfiguredStructureFeature<?, ?>> feature;
         @Nullable
         private ResourceKey<Level> dimension;
         @Nullable
@@ -280,7 +278,7 @@ public class LocationPredicate {
             return this;
         }
 
-        public LocationPredicate.Builder setFeature(@Nullable StructureFeature<?> feature) {
+        public LocationPredicate.Builder setFeature(@Nullable ResourceKey<ConfiguredStructureFeature<?, ?>> feature) {
             this.feature = feature;
             return this;
         }

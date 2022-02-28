@@ -3,6 +3,7 @@ package net.minecraft.world.entity.npc;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -14,6 +15,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.phys.AABB;
 
@@ -49,7 +52,13 @@ public class CatSpawner implements CustomSpawner {
                     return this.spawnInVillage(level, blockPos);
                 }
 
-                if (level.structureFeatureManager().getStructureWithPieceAt(blockPos, StructureFeature.SWAMP_HUT).isValid()) {
+                Registry<ConfiguredStructureFeature<?, ?>> registry = level.registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
+                if (ChunkGenerator.allConfigurations(registry, StructureFeature.SWAMP_HUT)
+                    .anyMatch(
+                        configuredStructureFeature -> level.structureFeatureManager()
+                            .getStructureWithPieceAt(blockPos, (ConfiguredStructureFeature<?, ?>)configuredStructureFeature)
+                            .isValid()
+                    )) {
                     return this.spawnInHut(level, blockPos);
                 }
             }
@@ -60,33 +69,33 @@ public class CatSpawner implements CustomSpawner {
         }
     }
 
-    private int spawnInVillage(ServerLevel serverLevel, BlockPos blockPos) {
+    private int spawnInVillage(ServerLevel serverLevel, BlockPos pos) {
         int i = 48;
-        if (serverLevel.getPoiManager().getCountInRange(PoiType.HOME.getPredicate(), blockPos, 48, PoiManager.Occupancy.IS_OCCUPIED) > 4L) {
-            List<Cat> list = serverLevel.getEntitiesOfClass(Cat.class, new AABB(blockPos).inflate(48.0, 8.0, 48.0));
+        if (serverLevel.getPoiManager().getCountInRange(PoiType.HOME.getPredicate(), pos, 48, PoiManager.Occupancy.IS_OCCUPIED) > 4L) {
+            List<Cat> list = serverLevel.getEntitiesOfClass(Cat.class, new AABB(pos).inflate(48.0, 8.0, 48.0));
             if (list.size() < 5) {
-                return this.spawnCat(blockPos, serverLevel);
+                return this.spawnCat(pos, serverLevel);
             }
         }
 
         return 0;
     }
 
-    private int spawnInHut(ServerLevel serverLevel, BlockPos blockPos) {
+    private int spawnInHut(ServerLevel serverLevel, BlockPos pos) {
         int i = 16;
-        List<Cat> list = serverLevel.getEntitiesOfClass(Cat.class, new AABB(blockPos).inflate(16.0, 8.0, 16.0));
-        return list.size() < 1 ? this.spawnCat(blockPos, serverLevel) : 0;
+        List<Cat> list = serverLevel.getEntitiesOfClass(Cat.class, new AABB(pos).inflate(16.0, 8.0, 16.0));
+        return list.size() < 1 ? this.spawnCat(pos, serverLevel) : 0;
     }
 
-    private int spawnCat(BlockPos pos, ServerLevel level) {
-        Cat cat = EntityType.CAT.create(level);
+    private int spawnCat(BlockPos pos, ServerLevel serverLevel) {
+        Cat cat = EntityType.CAT.create(serverLevel);
         if (cat == null) {
             return 0;
         }
 
-        cat.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null, null);
+        cat.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, null, null);
         cat.moveTo(pos, 0.0F, 0.0F);
-        level.addFreshEntityWithPassengers(cat);
+        serverLevel.addFreshEntityWithPassengers(cat);
         return 1;
     }
 }

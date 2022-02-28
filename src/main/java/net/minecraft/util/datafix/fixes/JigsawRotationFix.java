@@ -19,8 +19,8 @@ public class JigsawRotationFix extends DataFix {
         .put("east", "east_up")
         .build();
 
-    public JigsawRotationFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public JigsawRotationFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     private static Dynamic<?> fix(Dynamic<?> dynamic) {

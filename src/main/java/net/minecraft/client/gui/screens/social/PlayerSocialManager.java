@@ -66,8 +66,8 @@ public class PlayerSocialManager {
         return this.hiddenPlayers;
     }
 
-    public UUID getDiscoveredUUID(String string) {
-        return this.discoveredNamesToUUID.getOrDefault(string, Util.NIL_UUID);
+    public UUID getDiscoveredUUID(String uuid) {
+        return this.discoveredNamesToUUID.getOrDefault(uuid, Util.NIL_UUID);
     }
 
     public void addPlayer(PlayerInfo playerInfo) {

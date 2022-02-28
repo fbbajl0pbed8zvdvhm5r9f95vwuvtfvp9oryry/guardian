@@ -44,16 +44,16 @@ public interface LevelHeightAccessor {
         return sectionIndex + this.getMinSection();
     }
 
-    static LevelHeightAccessor create(final int i, final int j) {
+    static LevelHeightAccessor create(final int minBuildHeight, final int height) {
         return new LevelHeightAccessor() {
             @Override
             public int getHeight() {
-                return j;
+                return height;
             }
 
             @Override
             public int getMinBuildHeight() {
-                return i;
+                return minBuildHeight;
             }
         };
     }

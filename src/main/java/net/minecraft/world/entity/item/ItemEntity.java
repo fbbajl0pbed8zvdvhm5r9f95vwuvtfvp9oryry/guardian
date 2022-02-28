@@ -50,28 +50,28 @@ public class ItemEntity extends Entity {
         this.setYRot(this.random.nextFloat() * 360.0F);
     }
 
-    public ItemEntity(Level level, double d, double e, double f, ItemStack itemStack) {
-        this(level, d, e, f, itemStack, level.random.nextDouble() * 0.2 - 0.1, 0.2, level.random.nextDouble() * 0.2 - 0.1);
+    public ItemEntity(Level level, double posX, double posY, double posZ, ItemStack itemStack) {
+        this(level, posX, posY, posZ, itemStack, level.random.nextDouble() * 0.2 - 0.1, 0.2, level.random.nextDouble() * 0.2 - 0.1);
     }
 
-    public ItemEntity(Level level, double d, double e, double f, ItemStack itemStack, double g, double h, double i) {
+    public ItemEntity(Level level, double posX, double posY, double posZ, ItemStack itemStack, double deltaX, double deltaY, double deltaZ) {
         this(EntityType.ITEM, level);
-        this.setPos(d, e, f);
-        this.setDeltaMovement(g, h, i);
+        this.setPos(posX, posY, posZ);
+        this.setDeltaMovement(deltaX, deltaY, deltaZ);
         this.setItem(itemStack);
     }
 
-    private ItemEntity(ItemEntity itemEntity) {
-        super(itemEntity.getType(), itemEntity.level);
-        this.setItem(itemEntity.getItem().copy());
-        this.copyPosition(itemEntity);
-        this.age = itemEntity.age;
-        this.bobOffs = itemEntity.bobOffs;
+    private ItemEntity(ItemEntity other) {
+        super(other.getType(), other.level);
+        this.setItem(other.getItem().copy());
+        this.copyPosition(other);
+        this.age = other.age;
+        this.bobOffs = other.bobOffs;
     }
 
     @Override
     public boolean occludesVibrations() {
-        return ItemTags.OCCLUDES_VIBRATION_SIGNALS.contains(this.getItem().getItem());
+        return this.getItem().is(ItemTags.OCCLUDES_VIBRATION_SIGNALS);
     }
 
     @Override
@@ -177,9 +177,7 @@ public class ItemEntity extends Entity {
     private void mergeWithNeighbours() {
         if (this.isMergable()) {
             for (ItemEntity itemEntity : this.level
-                .getEntitiesOfClass(
-                    ItemEntity.class, this.getBoundingBox().inflate(0.5, 0.0, 0.5), itemEntityx -> itemEntityx != this && itemEntityx.isMergable()
-                )) {
+                .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(0.5, 0.0, 0.5), neighbour -> neighbour != this && neighbour.isMergable())) {
                 if (itemEntity.isMergable()) {
                     this.tryToMerge(itemEntity);
                     if (this.isRemoved()) {
@@ -207,35 +205,35 @@ public class ItemEntity extends Entity {
         }
     }
 
-    public static boolean areMergable(ItemStack stack1, ItemStack stack2) {
-        if (!stack2.is(stack1.getItem())) {
+    public static boolean areMergable(ItemStack destinationStack, ItemStack originStack) {
+        if (!originStack.is(destinationStack.getItem())) {
             return false;
-        } else if (stack2.getCount() + stack1.getCount() > stack2.getMaxStackSize()) {
+        } else if (originStack.getCount() + destinationStack.getCount() > originStack.getMaxStackSize()) {
             return false;
         } else {
-            return stack2.hasTag() ^ stack1.hasTag() ? false : !stack2.hasTag() || stack2.getTag().equals(stack1.getTag());
+            return originStack.hasTag() ^ destinationStack.hasTag() ? false : !originStack.hasTag() || originStack.getTag().equals(destinationStack.getTag());
         }
     }
 
-    public static ItemStack merge(ItemStack stack1, ItemStack stack2, int i) {
-        int j = Math.min(Math.min(stack1.getMaxStackSize(), i) - stack1.getCount(), stack2.getCount());
-        ItemStack itemStack = stack1.copy();
-        itemStack.grow(j);
-        stack2.shrink(j);
+    public static ItemStack merge(ItemStack destinationStack, ItemStack originStack, int amount) {
+        int i = Math.min(Math.min(destinationStack.getMaxStackSize(), amount) - destinationStack.getCount(), originStack.getCount());
+        ItemStack itemStack = destinationStack.copy();
+        itemStack.grow(i);
+        originStack.shrink(i);
         return itemStack;
     }
 
-    private static void merge(ItemEntity itemEntity, ItemStack itemStack, ItemStack itemStack2) {
-        ItemStack itemStack3 = merge(itemStack, itemStack2, 64);
-        itemEntity.setItem(itemStack3);
+    private static void merge(ItemEntity destinationEntity, ItemStack destinationStack, ItemStack originStack) {
+        ItemStack itemStack = merge(destinationStack, originStack, 64);
+        destinationEntity.setItem(itemStack);
     }
 
-    private static void merge(ItemEntity itemEntity, ItemStack itemStack, ItemEntity itemEntity2, ItemStack itemStack2) {
-        merge(itemEntity, itemStack, itemStack2);
-        itemEntity.pickupDelay = Math.max(itemEntity.pickupDelay, itemEntity2.pickupDelay);
-        itemEntity.age = Math.min(itemEntity.age, itemEntity2.age);
-        if (itemStack2.isEmpty()) {
-            itemEntity2.discard();
+    private static void merge(ItemEntity destinationEntity, ItemStack destinationStack, ItemEntity originEntity, ItemStack originStack) {
+        merge(destinationEntity, destinationStack, originStack);
+        destinationEntity.pickupDelay = Math.max(destinationEntity.pickupDelay, originEntity.pickupDelay);
+        destinationEntity.age = Math.min(destinationEntity.age, originEntity.age);
+        if (originStack.isEmpty()) {
+            originEntity.discard();
         }
     }
 
@@ -259,6 +257,10 @@ public class ItemEntity extends Entity {
 
         if (!this.getItem().getItem().canBeHurtBy(source)) {
             return false;
+        }
+
+        if (this.level.isClientSide) {
+            return true;
         }
 
         this.markHurt();
@@ -390,8 +392,8 @@ public class ItemEntity extends Entity {
         return this.owner;
     }
 
-    public void setOwner(@Nullable UUID ownerId) {
-        this.owner = ownerId;
+    public void setOwner(@Nullable UUID owner) {
+        this.owner = owner;
     }
 
     @Nullable
@@ -399,8 +401,8 @@ public class ItemEntity extends Entity {
         return this.thrower;
     }
 
-    public void setThrower(@Nullable UUID throwerId) {
-        this.thrower = throwerId;
+    public void setThrower(@Nullable UUID thrower) {
+        this.thrower = thrower;
     }
 
     public int getAge() {
@@ -419,8 +421,8 @@ public class ItemEntity extends Entity {
         this.pickupDelay = 32767;
     }
 
-    public void setPickUpDelay(int ticks) {
-        this.pickupDelay = ticks;
+    public void setPickUpDelay(int pickupDelay) {
+        this.pickupDelay = pickupDelay;
     }
 
     public boolean hasPickUpDelay() {

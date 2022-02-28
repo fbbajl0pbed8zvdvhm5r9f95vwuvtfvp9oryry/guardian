@@ -73,8 +73,8 @@ public class WrappedGoal extends Goal {
     }
 
     @Override
-    protected int adjustedTickDelay(int i) {
-        return this.goal.adjustedTickDelay(i);
+    protected int adjustedTickDelay(int adjustment) {
+        return this.goal.adjustedTickDelay(adjustment);
     }
 
     /**

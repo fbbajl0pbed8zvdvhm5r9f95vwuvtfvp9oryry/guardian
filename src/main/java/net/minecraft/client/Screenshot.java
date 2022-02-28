@@ -3,6 +3,7 @@ package net.minecraft.client;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.logging.LogUtils;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -21,12 +22,11 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Screenshot {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
     private int rowHeight;
     private final DataOutputStream outputStream;
@@ -135,23 +135,23 @@ public class Screenshot {
         this.outputStream.write(bs);
     }
 
-    public void addRegion(ByteBuffer buffer, int i, int j, int k, int l) {
-        int m = k;
-        int n = l;
-        if (m > this.width - i) {
-            m = this.width - i;
+    public void addRegion(ByteBuffer buffer, int width, int height, int rowWidth, int rowHeight) {
+        int i = rowWidth;
+        int j = rowHeight;
+        if (i > this.width - width) {
+            i = this.width - width;
         }
 
-        if (n > this.height - j) {
-            n = this.height - j;
+        if (j > this.height - height) {
+            j = this.height - height;
         }
 
-        this.rowHeight = n;
+        this.rowHeight = j;
 
-        for (int o = 0; o < n; o++) {
-            buffer.position((l - n) * k * 3 + o * k * 3);
-            int p = (i + o * this.width) * 3;
-            buffer.get(this.bytes, p, m * 3);
+        for (int k = 0; k < j; k++) {
+            buffer.position((rowHeight - j) * rowWidth * 3 + k * rowWidth * 3);
+            int l = (width + k * this.width) * 3;
+            buffer.get(this.bytes, l, i * 3);
         }
     }
 

@@ -8,9 +8,9 @@ public class BlockDestructionProgress implements Comparable<BlockDestructionProg
     private int progress;
     private int updatedRenderTick;
 
-    public BlockDestructionProgress(int i, BlockPos blockPos) {
-        this.id = i;
-        this.pos = blockPos;
+    public BlockDestructionProgress(int id, BlockPos pos) {
+        this.id = id;
+        this.pos = pos;
     }
 
     public int getId() {
@@ -51,11 +51,11 @@ public class BlockDestructionProgress implements Comparable<BlockDestructionProg
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            BlockDestructionProgress blockDestructionProgress = (BlockDestructionProgress)object;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            BlockDestructionProgress blockDestructionProgress = (BlockDestructionProgress)other;
             return this.id == blockDestructionProgress.id;
         } else {
             return false;

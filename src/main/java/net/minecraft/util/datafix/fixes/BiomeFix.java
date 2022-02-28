@@ -61,8 +61,8 @@ public class BiomeFix extends RenameBiomesFix {
         .put("minecraft:frozen_deep_ocean", "minecraft:deep_frozen_ocean")
         .build();
 
-    public BiomeFix(Schema schema, boolean bl) {
-        super(schema, bl, "Biomes fix", BIOMES);
+    public BiomeFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "Biomes fix", BIOMES);
     }
 }
 

@@ -131,7 +131,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         this.magicalSpecialHackyFocus(this.nameEdit);
         CycleButton<Boolean> cycleButton = this.addRenderableWidget(
             CycleButton.onOffBuilder(this.pvp)
-                .create(i, row(1), this.columnWidth, 20, new TranslatableComponent("mco.configure.world.pvp"), (cycleButtonx, boolean_) -> this.pvp = boolean_)
+                .create(i, row(1), this.columnWidth, 20, new TranslatableComponent("mco.configure.world.pvp"), (cycleButtonx, pvp) -> this.pvp = pvp)
         );
         this.addRenderableWidget(
             CycleButton.builder(GameType::getShortDisplayName)
@@ -143,7 +143,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     this.columnWidth,
                     20,
                     new TranslatableComponent("selectWorld.gameMode"),
-                    (cycleButtonx, gameType) -> this.gameMode = gameType
+                    (cycleButtonx, gameMode) -> this.gameMode = gameMode
                 )
         );
         CycleButton<Boolean> cycleButton2 = this.addRenderableWidget(
@@ -154,7 +154,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     this.columnWidth,
                     20,
                     new TranslatableComponent("mco.configure.world.spawnAnimals"),
-                    (cycleButtonx, boolean_) -> this.spawnAnimals = boolean_
+                    (cycleButtonx, spawnAnimals) -> this.spawnAnimals = spawnAnimals
                 )
         );
         CycleButton<Boolean> cycleButton3 = CycleButton.onOffBuilder(this.difficulty != Difficulty.PEACEFUL && this.spawnMonsters)
@@ -164,7 +164,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                 this.columnWidth,
                 20,
                 new TranslatableComponent("mco.configure.world.spawnMonsters"),
-                (cycleButtonx, boolean_) -> this.spawnMonsters = boolean_
+                (cycleButtonx, spawnMonsters) -> this.spawnMonsters = spawnMonsters
             );
         this.addRenderableWidget(
             CycleButton.builder(Difficulty::getDisplayName)
@@ -191,7 +191,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     this.columnWidth,
                     20,
                     new TranslatableComponent("mco.configure.world.spawnNPCs"),
-                    (cycleButtonx, boolean_) -> this.spawnNPCs = boolean_
+                    (cycleButtonx, spawnNPCs) -> this.spawnNPCs = spawnNPCs
                 )
         );
         CycleButton<Boolean> cycleButton5 = this.addRenderableWidget(
@@ -202,7 +202,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     this.columnWidth,
                     20,
                     new TranslatableComponent("mco.configure.world.forceGameMode"),
-                    (cycleButtonx, boolean_) -> this.forceGameMode = boolean_
+                    (cycleButtonx, forceGameMode) -> this.forceGameMode = forceGameMode
                 )
         );
         CycleButton<Boolean> cycleButton6 = this.addRenderableWidget(
@@ -213,7 +213,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     this.columnWidth,
                     20,
                     new TranslatableComponent("mco.configure.world.commandBlocks"),
-                    (cycleButtonx, boolean_) -> this.commandBlocks = boolean_
+                    (cycleButtonx, commandBlocks) -> this.commandBlocks = commandBlocks
                 )
         );
         if (this.worldType != RealmsServer.WorldType.NORMAL) {

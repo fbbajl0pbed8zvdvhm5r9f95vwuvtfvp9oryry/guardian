@@ -1,26 +1,22 @@
 package net.minecraft.client.gui.screens.worldselection;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonIOException;
 import com.google.gson.JsonParser;
-import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.OptionalLong;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
@@ -30,30 +26,28 @@ import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ConfirmScreen;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.resources.RegistryReadOps;
-import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.ServerResources;
+import net.minecraft.server.WorldStem;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.FolderRepositorySource;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.ServerPacksSource;
+import net.minecraft.server.packs.resources.CloseableResourceManager;
+import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class WorldGenSettingsComponent implements Widget {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component CUSTOM_WORLD_DESCRIPTION = new TranslatableComponent("generator.custom");
     private static final Component AMPLIFIED_HELP_TEXT = new TranslatableComponent("generator.amplified.info");
     private static final Component MAP_FEATURES_INFO = new TranslatableComponent("selectWorld.mapFeatures.info");
@@ -68,12 +62,12 @@ public class WorldGenSettingsComponent implements Widget {
     private Button customWorldDummyButton;
     private Button customizeTypeButton;
     private Button importSettingsButton;
-    private RegistryAccess.RegistryHolder registryHolder;
+    private RegistryAccess.Frozen registryHolder;
     private WorldGenSettings settings;
     private Optional<WorldPreset> preset;
     private OptionalLong seed;
 
-    public WorldGenSettingsComponent(RegistryAccess.RegistryHolder registryHolder, WorldGenSettings settings, Optional<WorldPreset> preset, OptionalLong seed) {
+    public WorldGenSettingsComponent(RegistryAccess.Frozen registryHolder, WorldGenSettings settings, Optional<WorldPreset> preset, OptionalLong seed) {
         this.registryHolder = registryHolder;
         this.settings = settings;
         this.preset = preset;
@@ -85,7 +79,7 @@ public class WorldGenSettingsComponent implements Widget {
         this.width = createWorldScreen.width;
         this.seedEdit = new EditBox(this.font, this.width / 2 - 100, 60, 200, 20, new TranslatableComponent("selectWorld.enterSeed"));
         this.seedEdit.setValue(toString(this.seed));
-        this.seedEdit.setResponder(string -> this.seed = this.parseSeed());
+        this.seedEdit.setResponder(string -> this.seed = WorldGenSettings.parseSeed(this.seedEdit.getValue()));
         createWorldScreen.addWidget(this.seedEdit);
         int i = this.width / 2 - 155;
         int j = this.width / 2 + 5;
@@ -162,54 +156,42 @@ public class WorldGenSettingsComponent implements Widget {
                 button -> {
                     String string = TinyFileDialogs.tinyfd_openFileDialog(SELECT_FILE_PROMPT.getString(), null, null, null, false);
                     if (string != null) {
-                        RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
-                        PackRepository packRepository = new PackRepository(
-                            PackType.SERVER_DATA,
-                            new ServerPacksSource(),
-                            new FolderRepositorySource(createWorldScreen.getTempDataPackDir().toFile(), PackSource.WORLD)
-                        );
-
-                        ServerResources serverResources;
-                        try {
-                            MinecraftServer.configurePackRepository(packRepository, createWorldScreen.dataPacks, false);
-                            CompletableFuture<ServerResources> completableFuture = ServerResources.loadResources(
-                                packRepository.openAllSelected(), registryHolder, Commands.CommandSelection.INTEGRATED, 2, Util.backgroundExecutor(), minecraft
-                            );
-                            minecraft.managedBlock(completableFuture::isDone);
-                            serverResources = completableFuture.get();
-                        } catch (InterruptedException | ExecutionException exception) {
-                            LOGGER.error("Error loading data packs when importing world settings", exception);
-                            Component component = new TranslatableComponent("selectWorld.import_worldgen_settings.failure");
-                            Component component2 = new TextComponent(exception.getMessage());
-                            minecraft.getToasts()
-                                .addToast(SystemToast.multiline(minecraft, SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component, component2));
-                            packRepository.close();
-                            return;
-                        }
-
-                        RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.createAndLoad(
-                            JsonOps.INSTANCE, serverResources.getResourceManager(), registryHolder
-                        );
-                        JsonParser jsonParser = new JsonParser();
+                        RegistryAccess.Writable writable = RegistryAccess.builtinCopy();
 
                         DataResult<WorldGenSettings> dataResult;
-                        try (BufferedReader bufferedReader = Files.newBufferedReader(Paths.get(string))) {
-                            JsonElement jsonElement = jsonParser.parse(bufferedReader);
-                            dataResult = WorldGenSettings.CODEC.parse(registryReadOps, jsonElement);
-                        } catch (IOException | JsonIOException | JsonSyntaxException exception2) {
-                            dataResult = DataResult.error("Failed to parse file: " + exception2.getMessage());
+                        try (PackRepository packRepository = new PackRepository(
+                                PackType.SERVER_DATA,
+                                new ServerPacksSource(),
+                                new FolderRepositorySource(createWorldScreen.getTempDataPackDir().toFile(), PackSource.WORLD)
+                            )) {
+                            MinecraftServer.configurePackRepository(packRepository, createWorldScreen.dataPacks, false);
+
+                            try (CloseableResourceManager closeableResourceManager = new MultiPackResourceManager(
+                                    PackType.SERVER_DATA, packRepository.openAllSelected()
+                                )) {
+                                DynamicOps<JsonElement> dynamicOps = RegistryOps.createAndLoad(JsonOps.INSTANCE, writable, closeableResourceManager);
+
+                                try (BufferedReader bufferedReader = Files.newBufferedReader(Paths.get(string))) {
+                                    JsonElement jsonElement = JsonParser.parseReader(bufferedReader);
+                                    dataResult = WorldGenSettings.CODEC.parse(dynamicOps, jsonElement);
+                                } catch (Exception exception) {
+                                    dataResult = DataResult.error("Failed to parse file: " + exception.getMessage());
+                                }
+
+                                if (dataResult.error().isPresent()) {
+                                    Component component = new TranslatableComponent("selectWorld.import_worldgen_settings.failure");
+                                    String string2 = dataResult.error().get().message();
+                                    LOGGER.error("Error parsing world settings: {}", string2);
+                                    Component component2 = new TextComponent(string2);
+                                    minecraft.getToasts()
+                                        .addToast(
+                                            SystemToast.multiline(minecraft, SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component, component2)
+                                        );
+                                    return;
+                                }
+                            }
                         }
 
-                        if (dataResult.error().isPresent()) {
-                            Component component3 = new TranslatableComponent("selectWorld.import_worldgen_settings.failure");
-                            String string2 = dataResult.error().get().message();
-                            LOGGER.error("Error parsing world settings: {}", string2);
-                            Component component4 = new TextComponent(string2);
-                            minecraft.getToasts()
-                                .addToast(SystemToast.multiline(minecraft, SystemToast.SystemToastIds.WORLD_GEN_SETTINGS_TRANSFER, component3, component4));
-                        }
-
-                        serverResources.close();
                         Lifecycle lifecycle = dataResult.lifecycle();
                         dataResult.resultOrPartial(LOGGER::error)
                             .ifPresent(
@@ -217,11 +199,11 @@ public class WorldGenSettingsComponent implements Widget {
                                     BooleanConsumer booleanConsumer = bl -> {
                                         minecraft.setScreen(createWorldScreen);
                                         if (bl) {
-                                            this.importSettings(registryHolder, settings);
+                                            this.importSettings(writable.freeze(), settings);
                                         }
                                     };
                                     if (lifecycle == Lifecycle.stable()) {
-                                        this.importSettings(registryHolder, settings);
+                                        this.importSettings(writable.freeze(), settings);
                                     } else if (lifecycle == Lifecycle.experimental()) {
                                         minecraft.setScreen(
                                             new ConfirmScreen(
@@ -249,7 +231,7 @@ public class WorldGenSettingsComponent implements Widget {
         this.amplifiedWorldInfo = MultiLineLabel.create(font, AMPLIFIED_HELP_TEXT, this.typeButton.getWidth());
     }
 
-    private void importSettings(RegistryAccess.RegistryHolder registryHolder, WorldGenSettings settings) {
+    private void importSettings(RegistryAccess.Frozen registryHolder, WorldGenSettings settings) {
         this.registryHolder = registryHolder;
         this.settings = settings;
         this.preset = WorldPreset.of(settings);
@@ -282,34 +264,9 @@ public class WorldGenSettingsComponent implements Widget {
         return seed.isPresent() ? Long.toString(seed.getAsLong()) : "";
     }
 
-    private static OptionalLong parseLong(String seed) {
-        try {
-            return OptionalLong.of(Long.parseLong(seed));
-        } catch (NumberFormatException var2) {
-            return OptionalLong.empty();
-        }
-    }
-
-    public WorldGenSettings makeSettings(boolean bl) {
-        OptionalLong optionalLong = this.parseSeed();
-        return this.settings.withSeed(bl, optionalLong);
-    }
-
-    private OptionalLong parseSeed() {
-        String string = this.seedEdit.getValue();
-        OptionalLong optionalLong;
-        if (StringUtils.isEmpty(string)) {
-            optionalLong = OptionalLong.empty();
-        } else {
-            OptionalLong optionalLong2 = parseLong(string);
-            if (optionalLong2.isPresent() && optionalLong2.getAsLong() != 0L) {
-                optionalLong = optionalLong2;
-            } else {
-                optionalLong = OptionalLong.of(string.hashCode());
-            }
-        }
-
-        return optionalLong;
+    public WorldGenSettings makeSettings(boolean hardcore) {
+        OptionalLong optionalLong = WorldGenSettings.parseSeed(this.seedEdit.getValue());
+        return this.settings.withSeed(hardcore, optionalLong);
     }
 
     public boolean isDebug() {
@@ -343,21 +300,13 @@ public class WorldGenSettingsComponent implements Widget {
         }
     }
 
-    public RegistryAccess.RegistryHolder registryHolder() {
+    public RegistryAccess registryHolder() {
         return this.registryHolder;
     }
 
-    void updateDataPacks(ServerResources resources) {
-        RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
-        RegistryWriteOps<JsonElement> registryWriteOps = RegistryWriteOps.create(JsonOps.INSTANCE, this.registryHolder);
-        RegistryReadOps<JsonElement> registryReadOps = RegistryReadOps.createAndLoad(JsonOps.INSTANCE, resources.getResourceManager(), registryHolder);
-        DataResult<WorldGenSettings> dataResult = WorldGenSettings.CODEC
-            .encodeStart(registryWriteOps, this.settings)
-            .flatMap(jsonElement -> WorldGenSettings.CODEC.parse(registryReadOps, jsonElement));
-        dataResult.resultOrPartial(Util.prefix("Error parsing worldgen settings after loading data packs: ", LOGGER::error)).ifPresent(settings -> {
-            this.settings = settings;
-            this.registryHolder = registryHolder;
-        });
+    void updateDataPacks(WorldStem worldStem) {
+        this.settings = worldStem.worldData().worldGenSettings();
+        this.registryHolder = worldStem.registryAccess();
     }
 
     public void switchToHardcore() {

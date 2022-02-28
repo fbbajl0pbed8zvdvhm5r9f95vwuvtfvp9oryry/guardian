@@ -22,11 +22,11 @@ public class Path {
     private final float distToTarget;
     private final boolean reached;
 
-    public Path(List<Node> list, BlockPos blockPos, boolean bl) {
-        this.nodes = list;
-        this.target = blockPos;
-        this.distToTarget = list.isEmpty() ? Float.MAX_VALUE : this.nodes.get(this.nodes.size() - 1).distanceManhattan(this.target);
-        this.reached = bl;
+    public Path(List<Node> nodes, BlockPos target, boolean reached) {
+        this.nodes = nodes;
+        this.target = target;
+        this.distToTarget = nodes.isEmpty() ? Float.MAX_VALUE : this.nodes.get(this.nodes.size() - 1).distanceManhattan(this.target);
+        this.reached = reached;
     }
 
     /**
@@ -100,7 +100,7 @@ public class Path {
     }
 
     /**
-     * returns the current PathEntity target node as Vec3D
+     * @return the current {@code PathEntity} target node as a {@code Vec3D}
      */
     public Vec3 getNextEntityPos(Entity entity) {
         return this.getEntityPosAtNode(entity, this.nextNodeIndex);
@@ -147,10 +147,10 @@ public class Path {
     }
 
     @VisibleForDebug
-    void setDebug(Node[] nodes, Node[] nodes2, Set<Target> set) {
-        this.openSet = nodes;
-        this.closedSet = nodes2;
-        this.targetNodes = set;
+    void setDebug(Node[] openSet, Node[] closedSet, Set<Target> targetNodes) {
+        this.openSet = openSet;
+        this.closedSet = closedSet;
+        this.targetNodes = targetNodes;
     }
 
     @VisibleForDebug
@@ -163,31 +163,31 @@ public class Path {
         return this.closedSet;
     }
 
-    public void writeToStream(FriendlyByteBuf friendlyByteBuf) {
+    public void writeToStream(FriendlyByteBuf buffer) {
         if (this.targetNodes != null && !this.targetNodes.isEmpty()) {
-            friendlyByteBuf.writeBoolean(this.reached);
-            friendlyByteBuf.writeInt(this.nextNodeIndex);
-            friendlyByteBuf.writeInt(this.targetNodes.size());
-            this.targetNodes.forEach(target -> target.writeToStream(friendlyByteBuf));
-            friendlyByteBuf.writeInt(this.target.getX());
-            friendlyByteBuf.writeInt(this.target.getY());
-            friendlyByteBuf.writeInt(this.target.getZ());
-            friendlyByteBuf.writeInt(this.nodes.size());
+            buffer.writeBoolean(this.reached);
+            buffer.writeInt(this.nextNodeIndex);
+            buffer.writeInt(this.targetNodes.size());
+            this.targetNodes.forEach(target -> target.writeToStream(buffer));
+            buffer.writeInt(this.target.getX());
+            buffer.writeInt(this.target.getY());
+            buffer.writeInt(this.target.getZ());
+            buffer.writeInt(this.nodes.size());
 
             for (Node node : this.nodes) {
-                node.writeToStream(friendlyByteBuf);
+                node.writeToStream(buffer);
             }
 
-            friendlyByteBuf.writeInt(this.openSet.length);
+            buffer.writeInt(this.openSet.length);
 
             for (Node node2 : this.openSet) {
-                node2.writeToStream(friendlyByteBuf);
+                node2.writeToStream(buffer);
             }
 
-            friendlyByteBuf.writeInt(this.closedSet.length);
+            buffer.writeInt(this.closedSet.length);
 
             for (Node node3 : this.closedSet) {
-                node3.writeToStream(friendlyByteBuf);
+                node3.writeToStream(buffer);
             }
         }
     }

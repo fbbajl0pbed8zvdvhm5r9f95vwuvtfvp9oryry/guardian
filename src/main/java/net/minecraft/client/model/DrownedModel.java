@@ -18,8 +18,8 @@ import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class DrownedModel<T extends Zombie> extends ZombieModel<T> {
-    public DrownedModel(ModelPart modelPart) {
-        super(modelPart);
+    public DrownedModel(ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer(CubeDeformation cubeDeformation) {

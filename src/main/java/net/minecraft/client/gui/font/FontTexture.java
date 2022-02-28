@@ -96,11 +96,11 @@ public class FontTexture extends AbstractTexture {
         }
 
         @Nullable
-        FontTexture.Node insert(RawGlyph rawGlyph) {
+        FontTexture.Node insert(RawGlyph glyphInfo) {
             if (this.left != null && this.right != null) {
-                FontTexture.Node node = this.left.insert(rawGlyph);
+                FontTexture.Node node = this.left.insert(glyphInfo);
                 if (node == null) {
-                    node = this.right.insert(rawGlyph);
+                    node = this.right.insert(glyphInfo);
                 }
 
                 return node;
@@ -109,8 +109,8 @@ public class FontTexture extends AbstractTexture {
                     return null;
                 }
 
-                int i = rawGlyph.getPixelWidth();
-                int j = rawGlyph.getPixelHeight();
+                int i = glyphInfo.getPixelWidth();
+                int j = glyphInfo.getPixelHeight();
                 if (i > this.width || j > this.height) {
                     return null;
                 }
@@ -130,7 +130,7 @@ public class FontTexture extends AbstractTexture {
                     this.right = new FontTexture.Node(this.x, this.y + j + 1, this.width, this.height - j - 1);
                 }
 
-                return this.left.insert(rawGlyph);
+                return this.left.insert(glyphInfo);
             }
         }
     }

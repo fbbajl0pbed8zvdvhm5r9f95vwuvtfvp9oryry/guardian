@@ -6,9 +6,10 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.tags.TagContainer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 
 public class AdventureModeCheck {
@@ -19,25 +20,25 @@ public class AdventureModeCheck {
     private boolean lastResult;
     private boolean checksBlockEntity;
 
-    public AdventureModeCheck(String string) {
-        this.tagName = string;
+    public AdventureModeCheck(String tagName) {
+        this.tagName = tagName;
     }
 
-    private static boolean areSameBlocks(BlockInWorld blockInWorld, @Nullable BlockInWorld blockInWorld2, boolean bl) {
-        if (blockInWorld2 == null || blockInWorld.getState() != blockInWorld2.getState()) {
+    private static boolean areSameBlocks(BlockInWorld block, @Nullable BlockInWorld other, boolean override) {
+        if (other == null || block.getState() != other.getState()) {
             return false;
-        } else if (!bl) {
+        } else if (!override) {
             return true;
-        } else if (blockInWorld.getEntity() == null && blockInWorld2.getEntity() == null) {
+        } else if (block.getEntity() == null && other.getEntity() == null) {
             return true;
         } else {
-            return blockInWorld.getEntity() != null && blockInWorld2.getEntity() != null
-                ? Objects.equals(blockInWorld.getEntity().saveWithId(), blockInWorld2.getEntity().saveWithId())
+            return block.getEntity() != null && other.getEntity() != null
+                ? Objects.equals(block.getEntity().saveWithId(), other.getEntity().saveWithId())
                 : false;
         }
     }
 
-    public boolean test(ItemStack itemStack, TagContainer tagContainer, BlockInWorld blockInWorld) {
+    public boolean test(ItemStack itemStack, Registry<Block> registry, BlockInWorld blockInWorld) {
         if (areSameBlocks(blockInWorld, this.lastCheckedBlock, this.checksBlockEntity)) {
             return this.lastResult;
         }
@@ -54,7 +55,7 @@ public class AdventureModeCheck {
                 try {
                     BlockPredicateArgument.Result result = PREDICATE_PARSER.parse(new StringReader(string));
                     this.checksBlockEntity = this.checksBlockEntity | result.requiresNbt();
-                    Predicate<BlockInWorld> predicate = result.create(tagContainer);
+                    Predicate<BlockInWorld> predicate = result.create(registry);
                     if (predicate.test(blockInWorld)) {
                         this.lastResult = true;
                         return true;

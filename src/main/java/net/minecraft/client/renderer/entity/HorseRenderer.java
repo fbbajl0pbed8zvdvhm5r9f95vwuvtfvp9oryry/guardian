@@ -15,14 +15,14 @@ import net.minecraft.world.entity.animal.horse.Variant;
 
 @Environment(EnvType.CLIENT)
 public final class HorseRenderer extends AbstractHorseRenderer<Horse, HorseModel<Horse>> {
-    private static final Map<Variant, ResourceLocation> LOCATION_BY_VARIANT = Util.make(Maps.newEnumMap(Variant.class), enumMap -> {
-        enumMap.put(Variant.WHITE, new ResourceLocation("textures/entity/horse/horse_white.png"));
-        enumMap.put(Variant.CREAMY, new ResourceLocation("textures/entity/horse/horse_creamy.png"));
-        enumMap.put(Variant.CHESTNUT, new ResourceLocation("textures/entity/horse/horse_chestnut.png"));
-        enumMap.put(Variant.BROWN, new ResourceLocation("textures/entity/horse/horse_brown.png"));
-        enumMap.put(Variant.BLACK, new ResourceLocation("textures/entity/horse/horse_black.png"));
-        enumMap.put(Variant.GRAY, new ResourceLocation("textures/entity/horse/horse_gray.png"));
-        enumMap.put(Variant.DARKBROWN, new ResourceLocation("textures/entity/horse/horse_darkbrown.png"));
+    private static final Map<Variant, ResourceLocation> LOCATION_BY_VARIANT = Util.make(Maps.newEnumMap(Variant.class), map -> {
+        map.put(Variant.WHITE, new ResourceLocation("textures/entity/horse/horse_white.png"));
+        map.put(Variant.CREAMY, new ResourceLocation("textures/entity/horse/horse_creamy.png"));
+        map.put(Variant.CHESTNUT, new ResourceLocation("textures/entity/horse/horse_chestnut.png"));
+        map.put(Variant.BROWN, new ResourceLocation("textures/entity/horse/horse_brown.png"));
+        map.put(Variant.BLACK, new ResourceLocation("textures/entity/horse/horse_black.png"));
+        map.put(Variant.GRAY, new ResourceLocation("textures/entity/horse/horse_gray.png"));
+        map.put(Variant.DARKBROWN, new ResourceLocation("textures/entity/horse/horse_darkbrown.png"));
     });
 
     public HorseRenderer(EntityRendererProvider.Context context) {

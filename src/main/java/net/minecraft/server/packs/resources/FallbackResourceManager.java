@@ -2,6 +2,7 @@ package net.minecraft.server.packs.resources;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
 import java.io.FilterInputStream;
@@ -17,18 +18,17 @@ import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class FallbackResourceManager implements ResourceManager {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     protected final List<PackResources> fallbacks = Lists.newArrayList();
     private final PackType type;
     private final String namespace;
 
-    public FallbackResourceManager(PackType packType, String string) {
-        this.type = packType;
-        this.namespace = string;
+    public FallbackResourceManager(PackType type, String namespace) {
+        this.type = type;
+        this.namespace = namespace;
     }
 
     public void add(PackResources resourcePack) {
@@ -94,8 +94,8 @@ public class FallbackResourceManager implements ResourceManager {
         }
     }
 
-    private boolean isValidLocation(ResourceLocation resourceLocation) {
-        return !resourceLocation.getPath().contains("..");
+    private boolean isValidLocation(ResourceLocation location) {
+        return !location.getPath().contains("..");
     }
 
     @Override
@@ -145,11 +145,11 @@ public class FallbackResourceManager implements ResourceManager {
         private final String message;
         private boolean closed;
 
-        public LeakedResourceWarningInputStream(InputStream inputStream, ResourceLocation resourceLocation, String string) {
+        public LeakedResourceWarningInputStream(InputStream inputStream, ResourceLocation resourceLocation, String resourcePack) {
             super(inputStream);
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
             new Exception().printStackTrace(new PrintStream(byteArrayOutputStream));
-            this.message = "Leaked resource: '" + resourceLocation + "' loaded from pack: '" + string + "'\n" + byteArrayOutputStream;
+            this.message = "Leaked resource: '" + resourceLocation + "' loaded from pack: '" + resourcePack + "'\n" + byteArrayOutputStream;
         }
 
         @Override

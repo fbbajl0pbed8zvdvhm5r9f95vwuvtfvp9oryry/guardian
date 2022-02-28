@@ -1,6 +1,7 @@
 package net.minecraft.recipebook;
 
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Iterator;
@@ -15,17 +16,16 @@ import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ServerPlaceRecipe<C extends Container> implements PlaceRecipe<Integer> {
-    protected static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     protected final StackedContents stackedContents = new StackedContents();
     protected Inventory inventory;
     protected RecipeBookMenu<C> menu;
 
-    public ServerPlaceRecipe(RecipeBookMenu<C> recipeBookMenu) {
-        this.menu = recipeBookMenu;
+    public ServerPlaceRecipe(RecipeBookMenu<C> menu) {
+        this.menu = menu;
     }
 
     public void recipeClicked(ServerPlayer player, @Nullable Recipe<C> recipe, boolean placeAll) {

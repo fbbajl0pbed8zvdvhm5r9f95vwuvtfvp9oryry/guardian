@@ -20,8 +20,8 @@ import net.minecraft.world.item.ItemStack;
 public class HorseArmorLayer extends RenderLayer<Horse, HorseModel<Horse>> {
     private final HorseModel<Horse> model;
 
-    public HorseArmorLayer(RenderLayerParent<Horse, HorseModel<Horse>> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
+    public HorseArmorLayer(RenderLayerParent<Horse, HorseModel<Horse>> renderer, EntityModelSet entityModelSet) {
+        super(renderer);
         this.model = new HorseModel<>(entityModelSet.bakeLayer(ModelLayers.HORSE_ARMOR));
     }
 

@@ -10,32 +10,32 @@ public class ShulkerBoxMenu extends AbstractContainerMenu {
     private static final int CONTAINER_SIZE = 27;
     private final Container container;
 
-    public ShulkerBoxMenu(int i, Inventory inventory) {
-        this(i, inventory, new SimpleContainer(27));
+    public ShulkerBoxMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, new SimpleContainer(27));
     }
 
-    public ShulkerBoxMenu(int i, Inventory inventory, Container container) {
-        super(MenuType.SHULKER_BOX, i);
+    public ShulkerBoxMenu(int containerId, Inventory playerInventory, Container container) {
+        super(MenuType.SHULKER_BOX, containerId);
         checkContainerSize(container, 27);
         this.container = container;
-        container.startOpen(inventory.player);
-        int j = 3;
-        int k = 9;
+        container.startOpen(playerInventory.player);
+        int i = 3;
+        int j = 9;
 
-        for (int l = 0; l < 3; l++) {
-            for (int m = 0; m < 9; m++) {
-                this.addSlot(new ShulkerBoxSlot(container, m + l * 9, 8 + m * 18, 18 + l * 18));
+        for (int k = 0; k < 3; k++) {
+            for (int l = 0; l < 9; l++) {
+                this.addSlot(new ShulkerBoxSlot(container, l + k * 9, 8 + l * 18, 18 + k * 18));
             }
         }
 
-        for (int n = 0; n < 3; n++) {
-            for (int o = 0; o < 9; o++) {
-                this.addSlot(new Slot(inventory, o + n * 9 + 9, 8 + o * 18, 84 + n * 18));
+        for (int m = 0; m < 3; m++) {
+            for (int n = 0; n < 9; n++) {
+                this.addSlot(new Slot(playerInventory, n + m * 9 + 9, 8 + n * 18, 84 + m * 18));
             }
         }
 
-        for (int p = 0; p < 9; p++) {
-            this.addSlot(new Slot(inventory, p, 8 + p * 18, 142));
+        for (int o = 0; o < 9; o++) {
+            this.addSlot(new Slot(playerInventory, o, 8 + o * 18, 142));
         }
     }
 

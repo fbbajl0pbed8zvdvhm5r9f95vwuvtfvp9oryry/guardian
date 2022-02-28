@@ -55,27 +55,27 @@ public class SkinProcessor {
         return bufferedImage;
     }
 
-    private void doLegacyTransparencyHack(int i, int j, int k, int l) {
-        for (int m = i; m < k; m++) {
-            for (int n = j; n < l; n++) {
-                int o = this.pixels[m + n * this.width];
-                if ((o >> 24 & 0xFF) < 128) {
+    private void doLegacyTransparencyHack(int startX, int startY, int endX, int endY) {
+        for (int i = startX; i < endX; i++) {
+            for (int j = startY; j < endY; j++) {
+                int k = this.pixels[i + j * this.width];
+                if ((k >> 24 & 0xFF) < 128) {
                     return;
                 }
             }
         }
 
-        for (int p = i; p < k; p++) {
-            for (int q = j; q < l; q++) {
-                this.pixels[p + q * this.width] = this.pixels[p + q * this.width] & 16777215;
+        for (int l = startX; l < endX; l++) {
+            for (int m = startY; m < endY; m++) {
+                this.pixels[l + m * this.width] = this.pixels[l + m * this.width] & 16777215;
             }
         }
     }
 
-    private void setNoAlpha(int i, int j, int k, int l) {
-        for (int m = i; m < k; m++) {
-            for (int n = j; n < l; n++) {
-                this.pixels[m + n * this.width] = this.pixels[m + n * this.width] | 0xFF000000;
+    private void setNoAlpha(int startX, int startY, int endX, int endY) {
+        for (int i = startX; i < endX; i++) {
+            for (int j = startY; j < endY; j++) {
+                this.pixels[i + j * this.width] = this.pixels[i + j * this.width] | 0xFF000000;
             }
         }
     }

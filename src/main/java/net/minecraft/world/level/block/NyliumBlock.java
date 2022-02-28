@@ -54,12 +54,12 @@ public class NyliumBlock extends Block implements BonemealableBlock {
         BlockPos blockPos = pos.above();
         ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
         if (blockState.is(Blocks.CRIMSON_NYLIUM)) {
-            NetherFeatures.CRIMSON_FOREST_VEGETATION_BONEMEAL.place(level, chunkGenerator, rand, blockPos);
+            NetherFeatures.CRIMSON_FOREST_VEGETATION_BONEMEAL.value().place(level, chunkGenerator, rand, blockPos);
         } else if (blockState.is(Blocks.WARPED_NYLIUM)) {
-            NetherFeatures.WARPED_FOREST_VEGETATION_BONEMEAL.place(level, chunkGenerator, rand, blockPos);
-            NetherFeatures.NETHER_SPROUTS_BONEMEAL.place(level, chunkGenerator, rand, blockPos);
+            NetherFeatures.WARPED_FOREST_VEGETATION_BONEMEAL.value().place(level, chunkGenerator, rand, blockPos);
+            NetherFeatures.NETHER_SPROUTS_BONEMEAL.value().place(level, chunkGenerator, rand, blockPos);
             if (rand.nextInt(8) == 0) {
-                NetherFeatures.TWISTING_VINES_BONEMEAL.place(level, chunkGenerator, rand, blockPos);
+                NetherFeatures.TWISTING_VINES_BONEMEAL.value().place(level, chunkGenerator, rand, blockPos);
             }
         }
     }

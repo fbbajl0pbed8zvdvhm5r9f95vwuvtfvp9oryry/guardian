@@ -42,21 +42,21 @@ public class MineshaftFeature extends StructureFeature<MineshaftConfiguration> {
                 );
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, PieceGenerator.Context<MineshaftConfiguration> context) {
+    private static void generatePieces(StructurePiecesBuilder builder, PieceGenerator.Context<MineshaftConfiguration> context) {
         MineShaftPieces.MineShaftRoom mineShaftRoom = new MineShaftPieces.MineShaftRoom(
             0, context.random(), context.chunkPos().getBlockX(2), context.chunkPos().getBlockZ(2), context.config().type
         );
-        structurePiecesBuilder.addPiece(mineShaftRoom);
-        mineShaftRoom.addChildren(mineShaftRoom, structurePiecesBuilder, context.random());
+        builder.addPiece(mineShaftRoom);
+        mineShaftRoom.addChildren(mineShaftRoom, builder, context.random());
         int i = context.chunkGenerator().getSeaLevel();
         if (context.config().type == MineshaftFeature.Type.MESA) {
-            BlockPos blockPos = structurePiecesBuilder.getBoundingBox().getCenter();
+            BlockPos blockPos = builder.getBoundingBox().getCenter();
             int j = context.chunkGenerator().getBaseHeight(blockPos.getX(), blockPos.getZ(), Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor());
             int k = j <= i ? i : Mth.randomBetweenInclusive(context.random(), i, j);
             int l = k - blockPos.getY();
-            structurePiecesBuilder.offsetPiecesVertically(l);
+            builder.offsetPiecesVertically(l);
         } else {
-            structurePiecesBuilder.moveBelowSeaLevel(i, context.chunkGenerator().getMinY(), context.random(), 10);
+            builder.moveBelowSeaLevel(i, context.chunkGenerator().getMinY(), context.random(), 10);
         }
     }
 

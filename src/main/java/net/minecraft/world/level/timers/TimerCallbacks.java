@@ -2,16 +2,16 @@ package net.minecraft.world.level.timers;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Maps;
+import com.mojang.logging.LogUtils;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class TimerCallbacks<C> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final TimerCallbacks<MinecraftServer> SERVER_CALLBACKS = new TimerCallbacks<MinecraftServer>()
         .register(new FunctionCallback.Serializer())
         .register(new FunctionTagCallback.Serializer());
@@ -24,31 +24,31 @@ public class TimerCallbacks<C> {
         return this;
     }
 
-    private <T extends TimerCallback<C>> TimerCallback.Serializer<C, T> getSerializer(Class<?> class_) {
-        return (TimerCallback.Serializer<C, T>)this.classToSerializer.get(class_);
+    private <T extends TimerCallback<C>> TimerCallback.Serializer<C, T> getSerializer(Class<?> clazz) {
+        return (TimerCallback.Serializer<C, T>)this.classToSerializer.get(clazz);
     }
 
-    public <T extends TimerCallback<C>> CompoundTag serialize(T timerCallback) {
-        TimerCallback.Serializer<C, T> serializer = this.getSerializer(timerCallback.getClass());
+    public <T extends TimerCallback<C>> CompoundTag serialize(T callback) {
+        TimerCallback.Serializer<C, T> serializer = this.getSerializer(callback.getClass());
         CompoundTag compoundTag = new CompoundTag();
-        serializer.serialize(compoundTag, timerCallback);
+        serializer.serialize(compoundTag, callback);
         compoundTag.putString("Type", serializer.getId().toString());
         return compoundTag;
     }
 
     @Nullable
-    public TimerCallback<C> deserialize(CompoundTag compoundTag) {
-        ResourceLocation resourceLocation = ResourceLocation.tryParse(compoundTag.getString("Type"));
+    public TimerCallback<C> deserialize(CompoundTag tag) {
+        ResourceLocation resourceLocation = ResourceLocation.tryParse(tag.getString("Type"));
         TimerCallback.Serializer<C, ?> serializer = this.idToSerializer.get(resourceLocation);
         if (serializer == null) {
-            LOGGER.error("Failed to deserialize timer callback: {}", compoundTag);
+            LOGGER.error("Failed to deserialize timer callback: {}", tag);
             return null;
         }
 
         try {
-            return serializer.deserialize(compoundTag);
+            return serializer.deserialize(tag);
         } catch (Exception exception) {
-            LOGGER.error("Failed to deserialize timer callback: {}", compoundTag, exception);
+            LOGGER.error("Failed to deserialize timer callback: {}", tag, exception);
             return null;
         }
     }

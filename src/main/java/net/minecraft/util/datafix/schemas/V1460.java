@@ -10,8 +10,8 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V1460 extends NamespacedSchema {
-    public V1460(int i, Schema schema) {
-        super(i, schema);
+    public V1460(int versionKey, Schema parent) {
+        super(versionKey, parent);
     }
 
     protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
@@ -203,7 +203,7 @@ public class V1460 extends NamespacedSchema {
     }
 
     @Override
-    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> entityTypes, Map<String, Supplier<TypeTemplate>> blockEntityTypes) {
         schema.registerType(false, References.LEVEL, DSL::remainder);
         schema.registerType(false, References.RECIPE, () -> DSL.constType(namespacedString()));
         schema.registerType(
@@ -235,7 +235,7 @@ public class V1460 extends NamespacedSchema {
                     "Entities",
                     DSL.list(References.ENTITY_TREE.in(schema)),
                     "TileEntities",
-                    DSL.list(References.BLOCK_ENTITY.in(schema)),
+                    DSL.list(DSL.or(References.BLOCK_ENTITY.in(schema), DSL.remainder())),
                     "TileTicks",
                     DSL.list(DSL.fields("i", References.BLOCK_NAME.in(schema))),
                     "Sections",
@@ -243,11 +243,11 @@ public class V1460 extends NamespacedSchema {
                 )
             )
         );
-        schema.registerType(true, References.BLOCK_ENTITY, () -> DSL.taggedChoiceLazy("id", namespacedString(), map2));
+        schema.registerType(true, References.BLOCK_ENTITY, () -> DSL.taggedChoiceLazy("id", namespacedString(), blockEntityTypes));
         schema.registerType(
             true, References.ENTITY_TREE, () -> DSL.optionalFields("Passengers", DSL.list(References.ENTITY_TREE.in(schema)), References.ENTITY.in(schema))
         );
-        schema.registerType(true, References.ENTITY, () -> DSL.taggedChoiceLazy("id", namespacedString(), map));
+        schema.registerType(true, References.ENTITY, () -> DSL.taggedChoiceLazy("id", namespacedString(), entityTypes));
         schema.registerType(
             true,
             References.ITEM_STACK,
@@ -354,12 +354,12 @@ public class V1460 extends NamespacedSchema {
                 )
             )
         );
-        Map<String, Supplier<TypeTemplate>> map3 = V1451_6.createCriterionTypes(schema);
+        Map<String, Supplier<TypeTemplate>> map = V1451_6.createCriterionTypes(schema);
         schema.registerType(
             false,
             References.OBJECTIVE,
             () -> DSL.hook(
-                DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map3)), V1451_6.UNPACK_OBJECTIVE_ID, V1451_6.REPACK_OBJECTIVE_ID
+                DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map)), V1451_6.UNPACK_OBJECTIVE_ID, V1451_6.REPACK_OBJECTIVE_ID
             )
         );
         schema.registerType(false, References.TEAM, DSL::remainder);

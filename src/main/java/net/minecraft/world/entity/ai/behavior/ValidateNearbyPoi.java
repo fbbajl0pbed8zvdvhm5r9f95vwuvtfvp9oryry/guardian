@@ -20,16 +20,16 @@ public class ValidateNearbyPoi extends Behavior<LivingEntity> {
     private final MemoryModuleType<GlobalPos> memoryType;
     private final Predicate<PoiType> poiPredicate;
 
-    public ValidateNearbyPoi(PoiType poiType, MemoryModuleType<GlobalPos> memoryModuleType) {
-        super(ImmutableMap.of(memoryModuleType, MemoryStatus.VALUE_PRESENT));
+    public ValidateNearbyPoi(PoiType poiType, MemoryModuleType<GlobalPos> memoryType) {
+        super(ImmutableMap.of(memoryType, MemoryStatus.VALUE_PRESENT));
         this.poiPredicate = poiType.getPredicate();
-        this.memoryType = memoryModuleType;
+        this.memoryType = memoryType;
     }
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, LivingEntity owner) {
         GlobalPos globalPos = owner.getBrain().getMemory(this.memoryType).get();
-        return level.dimension() == globalPos.dimension() && globalPos.pos().closerThan(owner.position(), 16.0);
+        return level.dimension() == globalPos.dimension() && globalPos.pos().closerToCenterThan(owner.position(), 16.0);
     }
 
     @Override
@@ -47,13 +47,13 @@ public class ValidateNearbyPoi extends Behavior<LivingEntity> {
         }
     }
 
-    private boolean bedIsOccupied(ServerLevel serverLevel, BlockPos blockPos, LivingEntity livingEntity) {
-        BlockState blockState = serverLevel.getBlockState(blockPos);
-        return blockState.is(BlockTags.BEDS) && blockState.getValue(BedBlock.OCCUPIED) && !livingEntity.isSleeping();
+    private boolean bedIsOccupied(ServerLevel level, BlockPos pos, LivingEntity sleeper) {
+        BlockState blockState = level.getBlockState(pos);
+        return blockState.is(BlockTags.BEDS) && blockState.getValue(BedBlock.OCCUPIED) && !sleeper.isSleeping();
     }
 
-    private boolean poiDoesntExist(ServerLevel serverLevel, BlockPos blockPos) {
-        return !serverLevel.getPoiManager().exists(blockPos, this.poiPredicate);
+    private boolean poiDoesntExist(ServerLevel level, BlockPos pos) {
+        return !level.getPoiManager().exists(pos, this.poiPredicate);
     }
 }
 

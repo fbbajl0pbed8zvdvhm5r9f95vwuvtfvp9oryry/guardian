@@ -43,16 +43,16 @@ public class WorldBorder {
         return x > this.getMinX() && x < this.getMaxX() && z > this.getMinZ() && z < this.getMaxZ();
     }
 
-    public boolean isWithinBounds(double d, double e, double f) {
-        return d > this.getMinX() - f && d < this.getMaxX() + f && e > this.getMinZ() - f && e < this.getMaxZ() + f;
+    public boolean isWithinBounds(double x, double z, double offset) {
+        return x > this.getMinX() - offset && x < this.getMaxX() + offset && z > this.getMinZ() - offset && z < this.getMaxZ() + offset;
     }
 
     public boolean isWithinBounds(AABB box) {
         return box.maxX > this.getMinX() && box.minX < this.getMaxX() && box.maxZ > this.getMinZ() && box.minZ < this.getMaxZ();
     }
 
-    public BlockPos clampToBounds(double d, double e, double f) {
-        return new BlockPos(Mth.clamp(d, this.getMinX(), this.getMaxX()), e, Mth.clamp(f, this.getMinZ(), this.getMaxZ()));
+    public BlockPos clampToBounds(double x, double y, double z) {
+        return new BlockPos(Mth.clamp(x, this.getMinX(), this.getMaxX()), y, Mth.clamp(z, this.getMinZ(), this.getMaxZ()));
     }
 
     public double getDistanceToBorder(Entity entity) {
@@ -73,8 +73,8 @@ public class WorldBorder {
         return Math.min(h, e);
     }
 
-    public boolean isInsideCloseToBorder(Entity entity, AABB aABB) {
-        double d = Math.max(Mth.absMax(aABB.getXsize(), aABB.getZsize()), 1.0);
+    public boolean isInsideCloseToBorder(Entity entity, AABB bounds) {
+        double d = Math.max(Mth.absMax(bounds.getXsize(), bounds.getZsize()), 1.0);
         return this.getDistanceToBorder(entity) < d * 2.0 && this.isWithinBounds(entity.getX(), entity.getZ(), d);
     }
 

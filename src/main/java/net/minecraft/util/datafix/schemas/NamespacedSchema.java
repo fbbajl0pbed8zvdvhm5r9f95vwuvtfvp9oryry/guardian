@@ -27,8 +27,8 @@ public class NamespacedSchema extends Schema {
     };
     private static final Type<String> NAMESPACED_STRING = new PrimitiveType<>(NAMESPACED_STRING_CODEC);
 
-    public NamespacedSchema(int i, Schema schema) {
-        super(i, schema);
+    public NamespacedSchema(int versionKey, Schema parent) {
+        super(versionKey, parent);
     }
 
     public static String ensureNamespaced(String string) {
@@ -41,8 +41,8 @@ public class NamespacedSchema extends Schema {
     }
 
     @Override
-    public Type<?> getChoiceType(TypeReference typeReference, String string) {
-        return super.getChoiceType(typeReference, ensureNamespaced(string));
+    public Type<?> getChoiceType(TypeReference type, String choiceName) {
+        return super.getChoiceType(type, ensureNamespaced(choiceName));
     }
 }
 

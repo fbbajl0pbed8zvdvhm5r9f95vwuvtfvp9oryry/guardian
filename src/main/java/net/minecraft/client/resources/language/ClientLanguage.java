@@ -2,6 +2,7 @@ package net.minecraft.client.resources.language;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
+import com.mojang.logging.LogUtils;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,12 +16,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.FormattedCharSequence;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientLanguage extends Language {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Map<String, String> storage;
     private final boolean defaultRightToLeft;
 
@@ -62,13 +62,13 @@ public class ClientLanguage extends Language {
     }
 
     @Override
-    public String getOrDefault(String string) {
-        return this.storage.getOrDefault(string, string);
+    public String getOrDefault(String id) {
+        return this.storage.getOrDefault(id, id);
     }
 
     @Override
-    public boolean has(String string) {
-        return this.storage.containsKey(string);
+    public boolean has(String id) {
+        return this.storage.containsKey(id);
     }
 
     @Override
@@ -77,8 +77,8 @@ public class ClientLanguage extends Language {
     }
 
     @Override
-    public FormattedCharSequence getVisualOrder(FormattedText formattedText) {
-        return FormattedBidiReorder.reorder(formattedText, this.defaultRightToLeft);
+    public FormattedCharSequence getVisualOrder(FormattedText text) {
+        return FormattedBidiReorder.reorder(text, this.defaultRightToLeft);
     }
 }
 

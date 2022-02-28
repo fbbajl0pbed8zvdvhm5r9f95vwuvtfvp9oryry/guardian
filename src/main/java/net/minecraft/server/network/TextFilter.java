@@ -38,9 +38,9 @@ public interface TextFilter {
         private final String raw;
         private final String filtered;
 
-        public FilteredText(String string, String string2) {
-            this.raw = string;
-            this.filtered = string2;
+        public FilteredText(String raw, String filtered) {
+            this.raw = raw;
+            this.filtered = filtered;
         }
 
         public String getRaw() {

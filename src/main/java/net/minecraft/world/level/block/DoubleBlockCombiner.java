@@ -81,9 +81,9 @@ public class DoubleBlockCombiner {
             private final S first;
             private final S second;
 
-            public Double(S object, S object2) {
-                this.first = object;
-                this.second = object2;
+            public Double(S first, S second) {
+                this.first = first;
+                this.second = second;
             }
 
             @Override
@@ -95,8 +95,8 @@ public class DoubleBlockCombiner {
         final class Single<S> implements DoubleBlockCombiner.NeighborCombineResult<S> {
             private final S single;
 
-            public Single(S object) {
-                this.single = object;
+            public Single(S single) {
+                this.single = single;
             }
 
             @Override

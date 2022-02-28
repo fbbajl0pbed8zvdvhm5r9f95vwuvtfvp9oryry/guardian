@@ -4,6 +4,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.tags.FluidTags;
@@ -30,7 +31,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
     BiomeManager getBiomeManager();
 
-    default Biome getBiome(BlockPos pos) {
+    default Holder<Biome> getBiome(BlockPos pos) {
         return this.getBiomeManager().getBiome(pos);
     }
 
@@ -46,7 +47,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
     @Override
     default int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
-        return colorResolver.getColor(this.getBiome(blockPos), blockPos.getX(), blockPos.getZ());
+        return colorResolver.getColor(this.getBiome(blockPos).value(), blockPos.getX(), blockPos.getZ());
     }
 
     /**
@@ -54,12 +55,12 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
      * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
      */
     @Override
-    default Biome getNoiseBiome(int x, int y, int z) {
+    default Holder<Biome> getNoiseBiome(int x, int y, int z) {
         ChunkAccess chunkAccess = this.getChunk(QuartPos.toSection(x), QuartPos.toSection(z), ChunkStatus.BIOMES, false);
         return chunkAccess != null ? chunkAccess.getNoiseBiome(x, y, z) : this.getUncachedNoiseBiome(x, y, z);
     }
 
-    Biome getUncachedNoiseBiome(int x, int y, int z);
+    Holder<Biome> getUncachedNoiseBiome(int x, int y, int z);
 
     boolean isClientSide();
 

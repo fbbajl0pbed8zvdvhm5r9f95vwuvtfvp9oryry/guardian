@@ -70,8 +70,8 @@ public class BeehiveBlockEntity extends BlockEntity {
     @Nullable
     private BlockPos savedFlowerPos;
 
-    public BeehiveBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.BEEHIVE, worldPosition, blockState);
+    public BeehiveBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.BEEHIVE, pos, blockState);
     }
 
     @Override
@@ -122,7 +122,7 @@ public class BeehiveBlockEntity extends BlockEntity {
 
     private List<Entity> releaseAllOccupants(BlockState state, BeehiveBlockEntity.BeeReleaseStatus releaseStatus) {
         List<Entity> list = Lists.newArrayList();
-        this.stored.removeIf(beeData -> releaseOccupant(this.level, this.worldPosition, state, beeData, list, releaseStatus, this.savedFlowerPos));
+        this.stored.removeIf(data -> releaseOccupant(this.level, this.worldPosition, state, data, list, releaseStatus, this.savedFlowerPos));
         if (!list.isEmpty()) {
             super.setChanged();
         }
@@ -130,8 +130,8 @@ public class BeehiveBlockEntity extends BlockEntity {
         return list;
     }
 
-    public void addOccupant(Entity entity, boolean bl) {
-        this.addOccupantWithPresetTicks(entity, bl, 0);
+    public void addOccupant(Entity occupant, boolean hasNectar) {
+        this.addOccupantWithPresetTicks(occupant, hasNectar, 0);
     }
 
     @VisibleForDebug
@@ -148,15 +148,15 @@ public class BeehiveBlockEntity extends BlockEntity {
         return CampfireBlock.isSmokeyPos(this.level, this.getBlockPos());
     }
 
-    public void addOccupantWithPresetTicks(Entity entity, boolean bl, int i) {
+    public void addOccupantWithPresetTicks(Entity occupant, boolean hasNectar, int ticksInHive) {
         if (this.stored.size() < 3) {
-            entity.stopRiding();
-            entity.ejectPassengers();
+            occupant.stopRiding();
+            occupant.ejectPassengers();
             CompoundTag compoundTag = new CompoundTag();
-            entity.save(compoundTag);
-            this.storeBee(compoundTag, i, bl);
+            occupant.save(compoundTag);
+            this.storeBee(compoundTag, ticksInHive, hasNectar);
             if (this.level != null) {
-                if (entity instanceof Bee bee && bee.hasSavedFlowerPos() && (!this.hasSavedFlowerPos() || this.level.random.nextBoolean())) {
+                if (occupant instanceof Bee bee && bee.hasSavedFlowerPos() && (!this.hasSavedFlowerPos() || this.level.random.nextBoolean())) {
                     this.savedFlowerPos = bee.getSavedFlowerPos();
                 }
 
@@ -164,36 +164,36 @@ public class BeehiveBlockEntity extends BlockEntity {
                 this.level.playSound(null, blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.BEEHIVE_ENTER, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
 
-            entity.discard();
+            occupant.discard();
             super.setChanged();
         }
     }
 
-    public void storeBee(CompoundTag compoundTag, int i, boolean bl) {
-        this.stored.add(new BeehiveBlockEntity.BeeData(compoundTag, i, bl ? 2400 : 600));
+    public void storeBee(CompoundTag entityData, int ticksInHive, boolean hasNectar) {
+        this.stored.add(new BeehiveBlockEntity.BeeData(entityData, ticksInHive, hasNectar ? 2400 : 600));
     }
 
     private static boolean releaseOccupant(
         Level level,
-        BlockPos blockPos,
-        BlockState blockState,
-        BeehiveBlockEntity.BeeData beeData,
-        @Nullable List<Entity> list,
-        BeehiveBlockEntity.BeeReleaseStatus beeReleaseStatus,
-        @Nullable BlockPos blockPos2
+        BlockPos pos,
+        BlockState state,
+        BeehiveBlockEntity.BeeData data,
+        @Nullable List<Entity> storedInHives,
+        BeehiveBlockEntity.BeeReleaseStatus releaseStatus,
+        @Nullable BlockPos savedFlowerPos
     ) {
-        if ((level.isNight() || level.isRaining()) && beeReleaseStatus != BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY) {
+        if ((level.isNight() || level.isRaining()) && releaseStatus != BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY) {
             return false;
         }
 
-        CompoundTag compoundTag = beeData.entityData.copy();
+        CompoundTag compoundTag = data.entityData.copy();
         removeIgnoredBeeTags(compoundTag);
-        compoundTag.put("HivePos", NbtUtils.writeBlockPos(blockPos));
+        compoundTag.put("HivePos", NbtUtils.writeBlockPos(pos));
         compoundTag.putBoolean("NoGravity", true);
-        Direction direction = blockState.getValue(BeehiveBlock.FACING);
-        BlockPos blockPos3 = blockPos.relative(direction);
-        boolean bl = !level.getBlockState(blockPos3).getCollisionShape(level, blockPos3).isEmpty();
-        if (bl && beeReleaseStatus != BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY) {
+        Direction direction = state.getValue(BeehiveBlock.FACING);
+        BlockPos blockPos = pos.relative(direction);
+        boolean bl = !level.getBlockState(blockPos).getCollisionShape(level, blockPos).isEmpty();
+        if (bl && releaseStatus != BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY) {
             return false;
         }
 
@@ -204,71 +204,69 @@ public class BeehiveBlockEntity extends BlockEntity {
             }
 
             if (entity instanceof Bee bee) {
-                if (blockPos2 != null && !bee.hasSavedFlowerPos() && level.random.nextFloat() < 0.9F) {
-                    bee.setSavedFlowerPos(blockPos2);
+                if (savedFlowerPos != null && !bee.hasSavedFlowerPos() && level.random.nextFloat() < 0.9F) {
+                    bee.setSavedFlowerPos(savedFlowerPos);
                 }
 
-                if (beeReleaseStatus == BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED) {
+                if (releaseStatus == BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED) {
                     bee.dropOffNectar();
-                    if (blockState.is(BlockTags.BEEHIVES)) {
-                        int i = getHoneyLevel(blockState);
+                    if (state.is(BlockTags.BEEHIVES, hiveState -> hiveState.hasProperty(BeehiveBlock.HONEY_LEVEL))) {
+                        int i = getHoneyLevel(state);
                         if (i < 5) {
                             int j = level.random.nextInt(100) == 0 ? 2 : 1;
                             if (i + j > 5) {
                                 j--;
                             }
 
-                            level.setBlockAndUpdate(blockPos, blockState.setValue(BeehiveBlock.HONEY_LEVEL, i + j));
+                            level.setBlockAndUpdate(pos, state.setValue(BeehiveBlock.HONEY_LEVEL, i + j));
                         }
                     }
                 }
 
-                setBeeReleaseData(beeData.ticksInHive, bee);
-                if (list != null) {
-                    list.add(bee);
+                setBeeReleaseData(data.ticksInHive, bee);
+                if (storedInHives != null) {
+                    storedInHives.add(bee);
                 }
 
                 float f = entity.getBbWidth();
                 double d = bl ? 0.0 : 0.55 + f / 2.0F;
-                double e = blockPos.getX() + 0.5 + d * direction.getStepX();
-                double g = blockPos.getY() + 0.5 - entity.getBbHeight() / 2.0F;
-                double h = blockPos.getZ() + 0.5 + d * direction.getStepZ();
+                double e = pos.getX() + 0.5 + d * direction.getStepX();
+                double g = pos.getY() + 0.5 - entity.getBbHeight() / 2.0F;
+                double h = pos.getZ() + 0.5 + d * direction.getStepZ();
                 entity.moveTo(e, g, h, entity.getYRot(), entity.getXRot());
             }
 
-            level.playSound(null, blockPos, SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, pos, SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1.0F, 1.0F);
             return level.addFreshEntity(entity);
         } else {
             return false;
         }
     }
 
-    static void removeIgnoredBeeTags(CompoundTag compoundTag) {
+    static void removeIgnoredBeeTags(CompoundTag tag) {
         for (String string : IGNORED_BEE_TAGS) {
-            compoundTag.remove(string);
+            tag.remove(string);
         }
     }
 
-    private static void setBeeReleaseData(int i, Bee bee) {
-        int j = bee.getAge();
-        if (j < 0) {
-            bee.setAge(Math.min(0, j + i));
-        } else if (j > 0) {
-            bee.setAge(Math.max(0, j - i));
+    private static void setBeeReleaseData(int timeInHive, Bee bee) {
+        int i = bee.getAge();
+        if (i < 0) {
+            bee.setAge(Math.min(0, i + timeInHive));
+        } else if (i > 0) {
+            bee.setAge(Math.max(0, i - timeInHive));
         }
 
-        bee.setInLoveTime(Math.max(0, bee.getInLoveTime() - i));
+        bee.setInLoveTime(Math.max(0, bee.getInLoveTime() - timeInHive));
     }
 
     private boolean hasSavedFlowerPos() {
         return this.savedFlowerPos != null;
     }
 
-    private static void tickOccupants(
-        Level level, BlockPos blockPos, BlockState blockState, List<BeehiveBlockEntity.BeeData> list, @Nullable BlockPos blockPos2
-    ) {
+    private static void tickOccupants(Level level, BlockPos pos, BlockState state, List<BeehiveBlockEntity.BeeData> data, @Nullable BlockPos savedFlowerPos) {
         boolean bl = false;
-        Iterator<BeehiveBlockEntity.BeeData> iterator = list.iterator();
+        Iterator<BeehiveBlockEntity.BeeData> iterator = data.iterator();
 
         while (iterator.hasNext()) {
             BeehiveBlockEntity.BeeData beeData = iterator.next();
@@ -276,7 +274,7 @@ public class BeehiveBlockEntity extends BlockEntity {
                 BeehiveBlockEntity.BeeReleaseStatus beeReleaseStatus = beeData.entityData.getBoolean("HasNectar")
                     ? BeehiveBlockEntity.BeeReleaseStatus.HONEY_DELIVERED
                     : BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED;
-                if (releaseOccupant(level, blockPos, blockState, beeData, null, beeReleaseStatus, blockPos2)) {
+                if (releaseOccupant(level, pos, state, beeData, null, beeReleaseStatus, savedFlowerPos)) {
                     bl = true;
                     iterator.remove();
                 }
@@ -286,20 +284,20 @@ public class BeehiveBlockEntity extends BlockEntity {
         }
 
         if (bl) {
-            setChanged(level, blockPos, blockState);
+            setChanged(level, pos, state);
         }
     }
 
-    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, BeehiveBlockEntity beehiveBlockEntity) {
-        tickOccupants(level, blockPos, blockState, beehiveBlockEntity.stored, beehiveBlockEntity.savedFlowerPos);
-        if (!beehiveBlockEntity.stored.isEmpty() && level.getRandom().nextDouble() < 0.005) {
-            double d = blockPos.getX() + 0.5;
-            double e = blockPos.getY();
-            double f = blockPos.getZ() + 0.5;
+    public static void serverTick(Level level, BlockPos pos, BlockState state, BeehiveBlockEntity beehive) {
+        tickOccupants(level, pos, state, beehive.stored, beehive.savedFlowerPos);
+        if (!beehive.stored.isEmpty() && level.getRandom().nextDouble() < 0.005) {
+            double d = pos.getX() + 0.5;
+            double e = pos.getY();
+            double f = pos.getZ() + 0.5;
             level.playSound(null, d, e, f, SoundEvents.BEEHIVE_WORK, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
-        DebugPackets.sendHiveInfo(level, blockPos, blockState, beehiveBlockEntity);
+        DebugPackets.sendHiveInfo(level, pos, state, beehive);
     }
 
     @Override

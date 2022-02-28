@@ -3,9 +3,9 @@ package net.minecraft.world.ticks;
 import net.minecraft.core.BlockPos;
 
 public interface TickAccess<T> {
-    void schedule(ScheduledTick<T> scheduledTick);
+    void schedule(ScheduledTick<T> tick);
 
-    boolean hasScheduledTick(BlockPos blockPos, T object);
+    boolean hasScheduledTick(BlockPos pos, T type);
 
     int count();
 }

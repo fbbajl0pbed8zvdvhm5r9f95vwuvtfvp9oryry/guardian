@@ -43,8 +43,8 @@ public abstract class AbstractPiglin extends Monster {
 
     protected abstract boolean canHunt();
 
-    public void setImmuneToZombification(boolean bl) {
-        this.getEntityData().set(DATA_IMMUNE_TO_ZOMBIFICATION, bl);
+    public void setImmuneToZombification(boolean immuneToZombification) {
+        this.getEntityData().set(DATA_IMMUNE_TO_ZOMBIFICATION, immuneToZombification);
     }
 
     protected boolean isImmuneToZombification() {

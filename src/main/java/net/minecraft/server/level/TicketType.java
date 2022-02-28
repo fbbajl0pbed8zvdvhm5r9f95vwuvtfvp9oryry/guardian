@@ -27,10 +27,10 @@ public class TicketType<T> {
         return new TicketType<>(name, comparator, lifespan);
     }
 
-    protected TicketType(String string, Comparator<T> comparator, long l) {
-        this.name = string;
+    protected TicketType(String name, Comparator<T> comparator, long timeout) {
+        this.name = name;
         this.comparator = comparator;
-        this.timeout = l;
+        this.timeout = timeout;
     }
 
     @Override

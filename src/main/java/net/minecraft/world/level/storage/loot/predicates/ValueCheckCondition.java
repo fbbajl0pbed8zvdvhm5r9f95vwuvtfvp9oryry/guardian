@@ -40,8 +40,8 @@ public class ValueCheckCondition implements LootItemCondition {
         return this.range.test(lootContext, this.provider.getInt(lootContext));
     }
 
-    public static LootItemCondition.Builder hasValue(NumberProvider numberProvider, IntRange intRange) {
-        return () -> new ValueCheckCondition(numberProvider, intRange);
+    public static LootItemCondition.Builder hasValue(NumberProvider provider, IntRange range) {
+        return () -> new ValueCheckCondition(provider, range);
     }
 
     public static class Serializer implements net.minecraft.world.level.storage.loot.Serializer<ValueCheckCondition> {

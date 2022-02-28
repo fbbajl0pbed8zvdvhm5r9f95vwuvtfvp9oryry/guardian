@@ -48,8 +48,8 @@ public class LightningBolt extends Entity {
         this.flashes = this.random.nextInt(3) + 1;
     }
 
-    public void setVisualOnly(boolean effectOnly) {
-        this.visualOnly = effectOnly;
+    public void setVisualOnly(boolean visualOnly) {
+        this.visualOnly = visualOnly;
     }
 
     @Override
@@ -62,8 +62,8 @@ public class LightningBolt extends Entity {
         return this.cause;
     }
 
-    public void setCause(@Nullable ServerPlayer caster) {
-        this.cause = caster;
+    public void setCause(@Nullable ServerPlayer cause) {
+        this.cause = cause;
     }
 
     private void powerLightningRod() {
@@ -129,7 +129,7 @@ public class LightningBolt extends Entity {
                             entityx -> entityx.isAlive() && !this.hitEntities.contains(entityx)
                         );
 
-                    for (ServerPlayer serverPlayer : ((ServerLevel)this.level).getPlayers(serverPlayerx -> serverPlayerx.distanceTo(this) < 256.0F)) {
+                    for (ServerPlayer serverPlayer : ((ServerLevel)this.level).getPlayers(player -> player.distanceTo(this) < 256.0F)) {
                         CriteriaTriggers.LIGHTNING_STRIKE.trigger(serverPlayer, this, list);
                     }
                 }
@@ -191,40 +191,40 @@ public class LightningBolt extends Entity {
         }
     }
 
-    private static void clearCopperOnLightningStrike(Level level, BlockPos blockPos) {
-        BlockState blockState = level.getBlockState(blockPos);
-        BlockPos blockPos2;
+    private static void clearCopperOnLightningStrike(Level level, BlockPos pos) {
+        BlockState blockState = level.getBlockState(pos);
+        BlockPos blockPos;
         BlockState blockState2;
         if (blockState.is(Blocks.LIGHTNING_ROD)) {
-            blockPos2 = blockPos.relative(blockState.getValue(LightningRodBlock.FACING).getOpposite());
-            blockState2 = level.getBlockState(blockPos2);
+            blockPos = pos.relative(blockState.getValue(LightningRodBlock.FACING).getOpposite());
+            blockState2 = level.getBlockState(blockPos);
         } else {
-            blockPos2 = blockPos;
+            blockPos = pos;
             blockState2 = blockState;
         }
 
         if (blockState2.getBlock() instanceof WeatheringCopper) {
-            level.setBlockAndUpdate(blockPos2, WeatheringCopper.getFirst(level.getBlockState(blockPos2)));
-            BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+            level.setBlockAndUpdate(blockPos, WeatheringCopper.getFirst(level.getBlockState(blockPos)));
+            BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
             int i = level.random.nextInt(3) + 3;
 
             for (int j = 0; j < i; j++) {
                 int k = level.random.nextInt(8) + 1;
-                randomWalkCleaningCopper(level, blockPos2, mutableBlockPos, k);
+                randomWalkCleaningCopper(level, blockPos, mutableBlockPos, k);
             }
         }
     }
 
-    private static void randomWalkCleaningCopper(Level level, BlockPos blockPos, BlockPos.MutableBlockPos mutableBlockPos, int i) {
-        mutableBlockPos.set(blockPos);
+    private static void randomWalkCleaningCopper(Level level, BlockPos pos, BlockPos.MutableBlockPos mutable, int steps) {
+        mutable.set(pos);
 
-        for (int j = 0; j < i; j++) {
-            Optional<BlockPos> optional = randomStepCleaningCopper(level, mutableBlockPos);
+        for (int i = 0; i < steps; i++) {
+            Optional<BlockPos> optional = randomStepCleaningCopper(level, mutable);
             if (!optional.isPresent()) {
                 break;
             }
 
-            mutableBlockPos.set(optional.get());
+            mutable.set(optional.get());
         }
     }
 

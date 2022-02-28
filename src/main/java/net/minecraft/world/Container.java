@@ -18,22 +18,22 @@ public interface Container extends Clearable {
     /**
      * Returns the stack in the given slot.
      */
-    ItemStack getItem(int index);
+    ItemStack getItem(int slot);
 
     /**
      * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
      */
-    ItemStack removeItem(int index, int count);
+    ItemStack removeItem(int slot, int amount);
 
     /**
      * Removes a stack from the given slot and returns it.
      */
-    ItemStack removeItemNoUpdate(int index);
+    ItemStack removeItemNoUpdate(int slot);
 
     /**
      * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
      */
-    void setItem(int index, ItemStack stack);
+    void setItem(int slot, ItemStack stack);
 
     /**
      * Returns the maximum stack size for a inventory slot. Seems to always be 64, possibly will be extended.

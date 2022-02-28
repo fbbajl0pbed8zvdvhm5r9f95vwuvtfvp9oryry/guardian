@@ -7,10 +7,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -33,7 +30,7 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
         VegetationPatchConfiguration vegetationPatchConfiguration = context.config();
         Random random = context.random();
         BlockPos blockPos = context.origin();
-        Predicate<BlockState> predicate = getReplaceableTag(vegetationPatchConfiguration);
+        Predicate<BlockState> predicate = blockState -> blockState.is(vegetationPatchConfiguration.replaceable);
         int i = vegetationPatchConfiguration.xzRadius.sample(random) + 1;
         int j = vegetationPatchConfiguration.xzRadius.sample(random) + 1;
         Set<BlockPos> set = this.placeGroundPatch(worldGenLevel, vegetationPatchConfiguration, random, blockPos, predicate, i, j);
@@ -104,7 +101,7 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
     }
 
     protected boolean placeVegetation(WorldGenLevel level, VegetationPatchConfiguration config, ChunkGenerator chunkGenerator, Random random, BlockPos pos) {
-        return config.vegetationFeature.get().place(level, chunkGenerator, random, pos.relative(config.surface.getDirection().getOpposite()));
+        return config.vegetationFeature.value().place(level, chunkGenerator, random, pos.relative(config.surface.getDirection().getOpposite()));
     }
 
     protected boolean placeGround(
@@ -129,11 +126,6 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
         }
 
         return true;
-    }
-
-    private static Predicate<BlockState> getReplaceableTag(VegetationPatchConfiguration config) {
-        Tag<Block> tag = BlockTags.getAllTags().getTag(config.replaceable);
-        return tag == null ? state -> true : state -> state.is(tag);
     }
 }
 

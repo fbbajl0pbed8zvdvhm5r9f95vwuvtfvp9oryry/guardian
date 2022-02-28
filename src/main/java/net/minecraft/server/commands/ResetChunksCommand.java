@@ -6,6 +6,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.datafixers.util.Unit;
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.Util;
@@ -24,14 +25,13 @@ import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ResetChunksCommand {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("resetchunks")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                 .executes(commandContext -> resetChunks(commandContext.getSource(), 0, true))
@@ -52,22 +52,22 @@ public class ResetChunksCommand {
         );
     }
 
-    private static int resetChunks(CommandSourceStack commandSourceStack, int i, boolean bl) {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
+    private static int resetChunks(CommandSourceStack source, int range, boolean skipOldChunks) {
+        ServerLevel serverLevel = source.getLevel();
         ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
         serverChunkCache.chunkMap.debugReloadGenerator();
-        Vec3 vec3 = commandSourceStack.getPosition();
+        Vec3 vec3 = source.getPosition();
         ChunkPos chunkPos = new ChunkPos(new BlockPos(vec3));
-        int j = chunkPos.z - i;
-        int k = chunkPos.z + i;
-        int l = chunkPos.x - i;
-        int m = chunkPos.x + i;
+        int i = chunkPos.z - range;
+        int j = chunkPos.z + range;
+        int k = chunkPos.x - range;
+        int l = chunkPos.x + range;
 
-        for (int n = j; n <= k; n++) {
-            for (int o = l; o <= m; o++) {
-                ChunkPos chunkPos2 = new ChunkPos(o, n);
-                LevelChunk levelChunk = serverChunkCache.getChunk(o, n, false);
-                if (levelChunk != null && (!bl || !levelChunk.isOldNoiseGeneration())) {
+        for (int m = i; m <= j; m++) {
+            for (int n = k; n <= l; n++) {
+                ChunkPos chunkPos2 = new ChunkPos(n, m);
+                LevelChunk levelChunk = serverChunkCache.getChunk(n, m, false);
+                if (levelChunk != null && (!skipOldChunks || !levelChunk.isOldNoiseGeneration())) {
                     for (BlockPos blockPos : BlockPos.betweenClosed(
                         chunkPos2.getMinBlockX(),
                         serverLevel.getMinBuildHeight(),
@@ -83,26 +83,26 @@ public class ResetChunksCommand {
         }
 
         ProcessorMailbox<Runnable> processorMailbox = ProcessorMailbox.create(Util.backgroundExecutor(), "worldgen-resetchunks");
-        long p = System.currentTimeMillis();
-        int q = (i * 2 + 1) * (i * 2 + 1);
+        long o = System.currentTimeMillis();
+        int p = (range * 2 + 1) * (range * 2 + 1);
 
         for (ChunkStatus chunkStatus : ImmutableList.of(
             ChunkStatus.BIOMES, ChunkStatus.NOISE, ChunkStatus.SURFACE, ChunkStatus.CARVERS, ChunkStatus.LIQUID_CARVERS, ChunkStatus.FEATURES
         )) {
-            long r = System.currentTimeMillis();
+            long q = System.currentTimeMillis();
             CompletableFuture<Unit> completableFuture = CompletableFuture.supplyAsync(() -> Unit.INSTANCE, processorMailbox::tell);
 
-            for (int s = chunkPos.z - i; s <= chunkPos.z + i; s++) {
-                for (int t = chunkPos.x - i; t <= chunkPos.x + i; t++) {
-                    ChunkPos chunkPos3 = new ChunkPos(t, s);
-                    LevelChunk levelChunk2 = serverChunkCache.getChunk(t, s, false);
-                    if (levelChunk2 != null && (!bl || !levelChunk2.isOldNoiseGeneration())) {
+            for (int r = chunkPos.z - range; r <= chunkPos.z + range; r++) {
+                for (int s = chunkPos.x - range; s <= chunkPos.x + range; s++) {
+                    ChunkPos chunkPos3 = new ChunkPos(s, r);
+                    LevelChunk levelChunk2 = serverChunkCache.getChunk(s, r, false);
+                    if (levelChunk2 != null && (!skipOldChunks || !levelChunk2.isOldNoiseGeneration())) {
                         List<ChunkAccess> list = Lists.newArrayList();
-                        int u = Math.max(1, chunkStatus.getRange());
+                        int t = Math.max(1, chunkStatus.getRange());
 
-                        for (int v = chunkPos3.z - u; v <= chunkPos3.z + u; v++) {
-                            for (int w = chunkPos3.x - u; w <= chunkPos3.x + u; w++) {
-                                ChunkAccess chunkAccess = serverChunkCache.getChunk(w, v, chunkStatus.getParent(), true);
+                        for (int u = chunkPos3.z - t; u <= chunkPos3.z + t; u++) {
+                            for (int v = chunkPos3.x - t; v <= chunkPos3.x + t; v++) {
+                                ChunkAccess chunkAccess = serverChunkCache.getChunk(v, u, chunkStatus.getParent(), true);
                                 ChunkAccess chunkAccess2;
                                 if (chunkAccess instanceof ImposterProtoChunk) {
                                     chunkAccess2 = new ImposterProtoChunk(((ImposterProtoChunk)chunkAccess).getWrapped(), true);
@@ -142,17 +142,17 @@ public class ResetChunksCommand {
                 }
             }
 
-            commandSourceStack.getServer().managedBlock(completableFuture::isDone);
-            LOGGER.debug(chunkStatus.getName() + " took " + (System.currentTimeMillis() - r) + " ms");
+            source.getServer().managedBlock(completableFuture::isDone);
+            LOGGER.debug(chunkStatus.getName() + " took " + (System.currentTimeMillis() - q) + " ms");
         }
 
-        long x = System.currentTimeMillis();
+        long w = System.currentTimeMillis();
 
-        for (int y = chunkPos.z - i; y <= chunkPos.z + i; y++) {
-            for (int z = chunkPos.x - i; z <= chunkPos.x + i; z++) {
-                ChunkPos chunkPos4 = new ChunkPos(z, y);
-                LevelChunk levelChunk3 = serverChunkCache.getChunk(z, y, false);
-                if (levelChunk3 != null && (!bl || !levelChunk3.isOldNoiseGeneration())) {
+        for (int x = chunkPos.z - range; x <= chunkPos.z + range; x++) {
+            for (int y = chunkPos.x - range; y <= chunkPos.x + range; y++) {
+                ChunkPos chunkPos4 = new ChunkPos(y, x);
+                LevelChunk levelChunk3 = serverChunkCache.getChunk(y, x, false);
+                if (levelChunk3 != null && (!skipOldChunks || !levelChunk3.isOldNoiseGeneration())) {
                     for (BlockPos blockPos2 : BlockPos.betweenClosed(
                         chunkPos4.getMinBlockX(),
                         serverLevel.getMinBuildHeight(),
@@ -167,10 +167,10 @@ public class ResetChunksCommand {
             }
         }
 
-        LOGGER.debug("blockChanged took " + (System.currentTimeMillis() - x) + " ms");
-        long ab = System.currentTimeMillis() - p;
-        commandSourceStack.sendSuccess(
-            new TextComponent(String.format("%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", q, ab, q, (float)ab / q)), true
+        LOGGER.debug("blockChanged took " + (System.currentTimeMillis() - w) + " ms");
+        long z = System.currentTimeMillis() - o;
+        source.sendSuccess(
+            new TextComponent(String.format("%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", p, z, p, (float)z / p)), true
         );
         return 1;
     }

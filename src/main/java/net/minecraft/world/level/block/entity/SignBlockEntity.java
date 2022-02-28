@@ -37,8 +37,8 @@ public class SignBlockEntity extends BlockEntity {
     private DyeColor color = DyeColor.BLACK;
     private boolean hasGlowingText;
 
-    public SignBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.SIGN, worldPosition, blockState);
+    public SignBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.SIGN, pos, blockState);
     }
 
     @Override
@@ -81,8 +81,8 @@ public class SignBlockEntity extends BlockEntity {
         this.hasGlowingText = tag.getBoolean("GlowingText");
     }
 
-    private Component loadLine(String string) {
-        Component component = this.deserializeTextSafe(string);
+    private Component loadLine(String line) {
+        Component component = this.deserializeTextSafe(line);
         if (this.level instanceof ServerLevel) {
             try {
                 return ComponentUtils.updateForEntity(this.createCommandSourceStack(null), component, null, 0);
@@ -93,9 +93,9 @@ public class SignBlockEntity extends BlockEntity {
         return component;
     }
 
-    private Component deserializeTextSafe(String string) {
+    private Component deserializeTextSafe(String text) {
         try {
-            Component component = Component.Serializer.fromJson(string);
+            Component component = Component.Serializer.fromJson(text);
             if (component != null) {
                 return component;
             }
@@ -105,35 +105,35 @@ public class SignBlockEntity extends BlockEntity {
         return TextComponent.EMPTY;
     }
 
-    public Component getMessage(int i, boolean bl) {
-        return this.getMessages(bl)[i];
+    public Component getMessage(int index, boolean filtered) {
+        return this.getMessages(filtered)[index];
     }
 
-    public void setMessage(int line, Component signText) {
-        this.setMessage(line, signText, signText);
+    public void setMessage(int line, Component message) {
+        this.setMessage(line, message, message);
     }
 
-    public void setMessage(int i, Component component, Component component2) {
-        this.messages[i] = component;
-        this.filteredMessages[i] = component2;
+    public void setMessage(int line, Component message, Component filteredMessage) {
+        this.messages[line] = message;
+        this.filteredMessages[line] = filteredMessage;
         this.renderMessages = null;
     }
 
-    public FormattedCharSequence[] getRenderMessages(boolean bl, Function<Component, FormattedCharSequence> function) {
-        if (this.renderMessages == null || this.renderMessagedFiltered != bl) {
-            this.renderMessagedFiltered = bl;
+    public FormattedCharSequence[] getRenderMessages(boolean renderMessagedFiltered, Function<Component, FormattedCharSequence> messageTransformer) {
+        if (this.renderMessages == null || this.renderMessagedFiltered != renderMessagedFiltered) {
+            this.renderMessagedFiltered = renderMessagedFiltered;
             this.renderMessages = new FormattedCharSequence[4];
 
             for (int i = 0; i < 4; i++) {
-                this.renderMessages[i] = function.apply(this.getMessage(i, bl));
+                this.renderMessages[i] = messageTransformer.apply(this.getMessage(i, renderMessagedFiltered));
             }
         }
 
         return this.renderMessages;
     }
 
-    private Component[] getMessages(boolean bl) {
-        return bl ? this.filteredMessages : this.messages;
+    private Component[] getMessages(boolean filtered) {
+        return filtered ? this.filteredMessages : this.messages;
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {

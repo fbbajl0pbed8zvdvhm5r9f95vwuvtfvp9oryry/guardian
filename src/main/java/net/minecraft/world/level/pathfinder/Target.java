@@ -14,13 +14,13 @@ public class Target extends Node {
         super(node.x, node.y, node.z);
     }
 
-    public Target(int i, int j, int k) {
-        super(i, j, k);
+    public Target(int x, int y, int z) {
+        super(x, y, z);
     }
 
-    public void updateBest(float f, Node node) {
-        if (f < this.bestHeuristic) {
-            this.bestHeuristic = f;
+    public void updateBest(float heuristic, Node node) {
+        if (heuristic < this.bestHeuristic) {
+            this.bestHeuristic = heuristic;
             this.bestNode = node;
         }
     }
@@ -40,13 +40,13 @@ public class Target extends Node {
         return this.reached;
     }
 
-    public static Target createFromStream(FriendlyByteBuf friendlyByteBuf) {
-        Target target = new Target(friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt());
-        target.walkedDistance = friendlyByteBuf.readFloat();
-        target.costMalus = friendlyByteBuf.readFloat();
-        target.closed = friendlyByteBuf.readBoolean();
-        target.type = BlockPathTypes.values()[friendlyByteBuf.readInt()];
-        target.f = friendlyByteBuf.readFloat();
+    public static Target createFromStream(FriendlyByteBuf buffer) {
+        Target target = new Target(buffer.readInt(), buffer.readInt(), buffer.readInt());
+        target.walkedDistance = buffer.readFloat();
+        target.costMalus = buffer.readFloat();
+        target.closed = buffer.readBoolean();
+        target.type = BlockPathTypes.values()[buffer.readInt()];
+        target.f = buffer.readFloat();
         return target;
     }
 }

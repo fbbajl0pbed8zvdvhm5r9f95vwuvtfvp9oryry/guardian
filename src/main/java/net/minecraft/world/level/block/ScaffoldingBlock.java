@@ -104,7 +104,7 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
         BlockState blockState = state.setValue(DISTANCE, i).setValue(BOTTOM, this.isBottom(level, pos, i));
         if (blockState.getValue(DISTANCE) == 7) {
             if (state.getValue(DISTANCE) == 7) {
-                level.addFreshEntity(new FallingBlockEntity(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, blockState.setValue(WATERLOGGED, false)));
+                FallingBlockEntity.fall(level, pos, blockState);
             } else {
                 level.destroyBlock(pos, true);
             }

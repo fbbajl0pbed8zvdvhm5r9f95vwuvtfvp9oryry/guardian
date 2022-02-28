@@ -1,10 +1,13 @@
 package net.minecraft.world.level.levelgen.feature.treedecorators;
 
 import com.mojang.serialization.Codec;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Random;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -22,6 +25,11 @@ public class BeehiveDecorator extends TreeDecorator {
         .fieldOf("probability")
         .xmap(BeehiveDecorator::new, beehiveDecorator -> beehiveDecorator.probability)
         .codec();
+    private static final Direction WORLDGEN_FACING = Direction.SOUTH;
+    private static final Direction[] SPAWN_DIRECTIONS = Direction.Plane.HORIZONTAL
+        .stream()
+        .filter(direction -> direction != WORLDGEN_FACING.getOpposite())
+        .toArray(Direction[]::new);
     /**
      * Probability to generate a beehive
      */
@@ -41,23 +49,27 @@ public class BeehiveDecorator extends TreeDecorator {
         LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, List<BlockPos> logPositions, List<BlockPos> leafPositions
     ) {
         if (!(random.nextFloat() >= this.probability)) {
-            Direction direction = BeehiveBlock.getRandomOffset(random);
             int i = !leafPositions.isEmpty()
-                ? Math.max(leafPositions.get(0).getY() - 1, logPositions.get(0).getY())
+                ? Math.max(leafPositions.get(0).getY() - 1, logPositions.get(0).getY() + 1)
                 : Math.min(logPositions.get(0).getY() + 1 + random.nextInt(3), logPositions.get(logPositions.size() - 1).getY());
-            List<BlockPos> list = logPositions.stream().filter(pos -> pos.getY() == i).collect(Collectors.toList());
+            List<BlockPos> list = logPositions.stream()
+                .filter(blockPos -> blockPos.getY() == i)
+                .flatMap(blockPos -> Stream.of(SPAWN_DIRECTIONS).map(blockPos::relative))
+                .collect(Collectors.toList());
             if (!list.isEmpty()) {
-                BlockPos blockPos = list.get(random.nextInt(list.size()));
-                BlockPos blockPos2 = blockPos.relative(direction);
-                if (Feature.isAir(level, blockPos2) && Feature.isAir(level, blockPos2.relative(Direction.SOUTH))) {
-                    blockSetter.accept(blockPos2, Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING, Direction.SOUTH));
-                    level.getBlockEntity(blockPos2, BlockEntityType.BEEHIVE).ifPresent(beehive -> {
+                Collections.shuffle(list);
+                Optional<BlockPos> optional = list.stream()
+                    .filter(blockPos -> Feature.isAir(level, blockPos) && Feature.isAir(level, blockPos.relative(WORLDGEN_FACING)))
+                    .findFirst();
+                if (!optional.isEmpty()) {
+                    blockSetter.accept(optional.get(), Blocks.BEE_NEST.defaultBlockState().setValue(BeehiveBlock.FACING, WORLDGEN_FACING));
+                    level.getBlockEntity(optional.get(), BlockEntityType.BEEHIVE).ifPresent(beehiveBlockEntity -> {
                         int ix = 2 + random.nextInt(2);
 
                         for (int j = 0; j < ix; j++) {
                             CompoundTag compoundTag = new CompoundTag();
                             compoundTag.putString("id", Registry.ENTITY_TYPE.getKey(EntityType.BEE).toString());
-                            beehive.storeBee(compoundTag, random.nextInt(599), false);
+                            beehiveBlockEntity.storeBee(compoundTag, random.nextInt(599), false);
                         }
                     });
                 }

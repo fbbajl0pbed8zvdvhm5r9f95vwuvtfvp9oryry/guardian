@@ -50,8 +50,8 @@ public class StructureBlockEntity extends BlockEntity {
     private float integrity = 1.0F;
     private long seed;
 
-    public StructureBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.STRUCTURE_BLOCK, worldPosition, blockState);
+    public StructureBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.STRUCTURE_BLOCK, pos, blockState);
         this.mode = blockState.getValue(StructureBlock.MODE);
     }
 
@@ -289,31 +289,28 @@ public class StructureBlockEntity extends BlockEntity {
             .isPresent();
     }
 
-    private Stream<BlockPos> getRelatedCorners(BlockPos blockPos, BlockPos blockPos2) {
-        return BlockPos.betweenClosedStream(blockPos, blockPos2)
-            .filter(blockPosx -> this.level.getBlockState(blockPosx).is(Blocks.STRUCTURE_BLOCK))
+    private Stream<BlockPos> getRelatedCorners(BlockPos minPos, BlockPos maxPos) {
+        return BlockPos.betweenClosedStream(minPos, maxPos)
+            .filter(pos -> this.level.getBlockState(pos).is(Blocks.STRUCTURE_BLOCK))
             .map(this.level::getBlockEntity)
             .filter(blockEntity -> blockEntity instanceof StructureBlockEntity)
             .map(blockEntity -> (StructureBlockEntity)blockEntity)
-            .filter(
-                structureBlockEntity -> structureBlockEntity.mode == StructureMode.CORNER
-                    && Objects.equals(this.structureName, structureBlockEntity.structureName)
-            )
+            .filter(blockEntity -> blockEntity.mode == StructureMode.CORNER && Objects.equals(this.structureName, blockEntity.structureName))
             .map(BlockEntity::getBlockPos);
     }
 
-    private static Optional<BoundingBox> calculateEnclosingBoundingBox(BlockPos blockPos, Stream<BlockPos> stream) {
-        Iterator<BlockPos> iterator = stream.iterator();
+    private static Optional<BoundingBox> calculateEnclosingBoundingBox(BlockPos pos, Stream<BlockPos> relatedCorners) {
+        Iterator<BlockPos> iterator = relatedCorners.iterator();
         if (!iterator.hasNext()) {
             return Optional.empty();
         }
 
-        BlockPos blockPos2 = iterator.next();
-        BoundingBox boundingBox = new BoundingBox(blockPos2);
+        BlockPos blockPos = iterator.next();
+        BoundingBox boundingBox = new BoundingBox(blockPos);
         if (iterator.hasNext()) {
             iterator.forEachRemaining(boundingBox::encapsulate);
         } else {
-            boundingBox.encapsulate(blockPos);
+            boundingBox.encapsulate(pos);
         }
 
         return Optional.of(boundingBox);

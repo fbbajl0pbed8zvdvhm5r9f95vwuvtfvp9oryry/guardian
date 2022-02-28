@@ -56,8 +56,8 @@ public class ZombieHorse extends AbstractHorse {
 
     @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.ZOMBIE_HORSE.create(serverLevel);
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.ZOMBIE_HORSE.create(level);
     }
 
     @Override

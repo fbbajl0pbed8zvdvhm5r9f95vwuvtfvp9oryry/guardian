@@ -9,10 +9,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.core.Registry;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.storage.loot.ItemModifierManager;
@@ -31,11 +29,8 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_PREDICATE = new DynamicCommandExceptionType(
         predicate -> new TranslatableComponent("predicate.unknown", predicate)
     );
-    private static final DynamicCommandExceptionType ERROR_UNKNOWN_ATTRIBUTE = new DynamicCommandExceptionType(
-        attribute -> new TranslatableComponent("attribute.unknown", attribute)
-    );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM_MODIFIER = new DynamicCommandExceptionType(
-        modifier -> new TranslatableComponent("item_modifier.unknown", modifier)
+        attribute -> new TranslatableComponent("item_modifier.unknown", attribute)
     );
 
     public static ResourceLocationArgument id() {
@@ -43,7 +38,7 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
     }
 
     public static Advancement getAdvancement(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = context.getArgument(name, ResourceLocation.class);
+        ResourceLocation resourceLocation = getId(context, name);
         Advancement advancement = context.getSource().getServer().getAdvancements().getAdvancement(resourceLocation);
         if (advancement == null) {
             throw ERROR_UNKNOWN_ADVANCEMENT.create(resourceLocation);
@@ -54,12 +49,12 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
 
     public static Recipe<?> getRecipe(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         RecipeManager recipeManager = context.getSource().getServer().getRecipeManager();
-        ResourceLocation resourceLocation = context.getArgument(name, ResourceLocation.class);
+        ResourceLocation resourceLocation = getId(context, name);
         return (Recipe<?>)recipeManager.byKey(resourceLocation).orElseThrow(() -> ERROR_UNKNOWN_RECIPE.create(resourceLocation));
     }
 
     public static LootItemCondition getPredicate(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = context.getArgument(name, ResourceLocation.class);
+        ResourceLocation resourceLocation = getId(context, name);
         PredicateManager predicateManager = context.getSource().getServer().getPredicateManager();
         LootItemCondition lootItemCondition = predicateManager.get(resourceLocation);
         if (lootItemCondition == null) {
@@ -70,7 +65,7 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
     }
 
     public static LootItemFunction getItemModifier(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = context.getArgument(name, ResourceLocation.class);
+        ResourceLocation resourceLocation = getId(context, name);
         ItemModifierManager itemModifierManager = context.getSource().getServer().getItemModifierManager();
         LootItemFunction lootItemFunction = itemModifierManager.get(resourceLocation);
         if (lootItemFunction == null) {
@@ -78,11 +73,6 @@ public class ResourceLocationArgument implements ArgumentType<ResourceLocation> 
         } else {
             return lootItemFunction;
         }
-    }
-
-    public static Attribute getAttribute(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = context.getArgument(name, ResourceLocation.class);
-        return Registry.ATTRIBUTE.getOptional(resourceLocation).orElseThrow(() -> ERROR_UNKNOWN_ATTRIBUTE.create(resourceLocation));
     }
 
     public static ResourceLocation getId(CommandContext<CommandSourceStack> context, String name) {

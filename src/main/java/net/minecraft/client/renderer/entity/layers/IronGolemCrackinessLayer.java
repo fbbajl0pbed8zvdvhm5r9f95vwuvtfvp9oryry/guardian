@@ -22,8 +22,8 @@ public class IronGolemCrackinessLayer extends RenderLayer<IronGolem, IronGolemMo
         new ResourceLocation("textures/entity/iron_golem/iron_golem_crackiness_high.png")
     );
 
-    public IronGolemCrackinessLayer(RenderLayerParent<IronGolem, IronGolemModel<IronGolem>> renderLayerParent) {
-        super(renderLayerParent);
+    public IronGolemCrackinessLayer(RenderLayerParent<IronGolem, IronGolemModel<IronGolem>> renderer) {
+        super(renderer);
     }
 
     public void render(

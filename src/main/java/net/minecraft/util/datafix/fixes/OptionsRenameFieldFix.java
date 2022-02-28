@@ -12,11 +12,11 @@ public class OptionsRenameFieldFix extends DataFix {
     private final String fieldFrom;
     private final String fieldTo;
 
-    public OptionsRenameFieldFix(Schema schema, boolean bl, String string, String string2, String string3) {
-        super(schema, bl);
-        this.fixName = string;
-        this.fieldFrom = string2;
-        this.fieldTo = string3;
+    public OptionsRenameFieldFix(Schema outputSchema, boolean changesType, String fixName, String fieldFrom, String fieldTo) {
+        super(outputSchema, changesType);
+        this.fixName = fixName;
+        this.fieldFrom = fieldFrom;
+        this.fieldTo = fieldTo;
     }
 
     @Override

@@ -32,8 +32,8 @@ public class ZombieVillagerRenderer extends HumanoidMobRenderer<ZombieVillager, 
         return ZOMBIE_VILLAGER_LOCATION;
     }
 
-    protected boolean isShaking(ZombieVillager zombieVillager) {
-        return super.isShaking(zombieVillager) || zombieVillager.isConverting();
+    protected boolean isShaking(ZombieVillager entity) {
+        return super.isShaking(entity) || entity.isConverting();
     }
 }
 

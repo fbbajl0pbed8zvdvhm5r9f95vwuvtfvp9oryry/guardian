@@ -31,14 +31,14 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         super(entityType, level);
     }
 
-    public EyeOfEnder(Level level, double d, double e, double f) {
+    public EyeOfEnder(Level level, double x, double y, double z) {
         this(EntityType.EYE_OF_ENDER, level);
-        this.setPos(d, e, f);
+        this.setPos(x, y, z);
     }
 
-    public void setItem(ItemStack itemStack) {
-        if (!itemStack.is(Items.ENDER_EYE) || itemStack.hasTag()) {
-            this.getEntityData().set(DATA_ITEM_STACK, Util.make(itemStack.copy(), itemStackx -> itemStackx.setCount(1)));
+    public void setItem(ItemStack stack) {
+        if (!stack.is(Items.ENDER_EYE) || stack.hasTag()) {
+            this.getEntityData().set(DATA_ITEM_STACK, Util.make(stack.copy(), copy -> copy.setCount(1)));
         }
     }
 

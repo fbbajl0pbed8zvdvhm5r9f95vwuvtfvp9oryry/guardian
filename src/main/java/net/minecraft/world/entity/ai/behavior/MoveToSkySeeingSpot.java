@@ -16,16 +16,16 @@ import net.minecraft.world.phys.Vec3;
 public class MoveToSkySeeingSpot extends Behavior<LivingEntity> {
     private final float speedModifier;
 
-    public MoveToSkySeeingSpot(float f) {
+    public MoveToSkySeeingSpot(float speedModifier) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
-        this.speedModifier = f;
+        this.speedModifier = speedModifier;
     }
 
     @Override
     protected void start(ServerLevel level, LivingEntity entity, long gameTime) {
         Optional<Vec3> optional = Optional.ofNullable(this.getOutdoorPosition(level, entity));
         if (optional.isPresent()) {
-            entity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map(vec3 -> new WalkTarget(vec3, this.speedModifier, 0)));
+            entity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map(pos -> new WalkTarget(pos, this.speedModifier, 0)));
         }
     }
 

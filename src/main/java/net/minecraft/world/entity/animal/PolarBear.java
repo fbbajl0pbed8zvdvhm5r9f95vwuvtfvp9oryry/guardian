@@ -1,16 +1,14 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Objects;
-import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -67,8 +65,8 @@ public class PolarBear extends Animal implements NeutralMob {
     }
 
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.POLAR_BEAR.create(serverLevel);
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.POLAR_BEAR.create(level);
     }
 
     /**
@@ -104,14 +102,11 @@ public class PolarBear extends Animal implements NeutralMob {
             .add(Attributes.ATTACK_DAMAGE, 6.0);
     }
 
-    public static boolean checkPolarBearSpawnRules(
-        EntityType<PolarBear> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        Optional<ResourceKey<Biome>> optional = levelAccessor.getBiomeName(blockPos);
-        return !Objects.equals(optional, Optional.of(Biomes.FROZEN_OCEAN)) && !Objects.equals(optional, Optional.of(Biomes.DEEP_FROZEN_OCEAN))
-            ? checkAnimalSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, random)
-            : isBrightEnoughToSpawn(levelAccessor, blockPos)
-                && levelAccessor.getBlockState(blockPos.below()).is(BlockTags.POLAR_BEARS_SPAWNABLE_ON_IN_FROZEN_OCEAN);
+    public static boolean checkPolarBearSpawnRules(EntityType<PolarBear> polarBear, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        Holder<Biome> holder = level.getBiome(pos);
+        return !holder.is(Biomes.FROZEN_OCEAN) && !holder.is(Biomes.DEEP_FROZEN_OCEAN)
+            ? checkAnimalSpawnRules(polarBear, level, spawnType, pos, random)
+            : isBrightEnoughToSpawn(level, pos) && level.getBlockState(pos.below()).is(BlockTags.POLAR_BEARS_SPAWNABLE_ON_IN_FROZEN_OCEAN);
     }
 
     /**
@@ -245,8 +240,8 @@ public class PolarBear extends Animal implements NeutralMob {
         this.entityData.set(DATA_STANDING_ID, standing);
     }
 
-    public float getStandingAnimationScale(float f) {
-        return Mth.lerp(f, this.clientSideStandAnimationO, this.clientSideStandAnimation) / 6.0F;
+    public float getStandingAnimationScale(float partialTick) {
+        return Mth.lerp(partialTick, this.clientSideStandAnimationO, this.clientSideStandAnimation) / 6.0F;
     }
 
     @Override
@@ -369,12 +364,9 @@ public class PolarBear extends Animal implements NeutralMob {
             super(PolarBear.this, 2.0);
         }
 
-        /**
-         * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
-         */
         @Override
-        public boolean canUse() {
-            return !PolarBear.this.isBaby() && !PolarBear.this.isOnFire() ? false : super.canUse();
+        protected boolean shouldPanic() {
+            return this.mob.getLastHurtByMob() != null && this.mob.isBaby() || this.mob.isOnFire();
         }
     }
 }

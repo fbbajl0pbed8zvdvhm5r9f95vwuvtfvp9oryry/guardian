@@ -29,10 +29,10 @@ public class SingleThreadedRandomSource implements BitRandomSource {
     }
 
     @Override
-    public int next(int i) {
+    public int next(int size) {
         long l = this.seed * 25214903917L + 11L & 281474976710655L;
         this.seed = l;
-        return (int)(l >> 48 - i);
+        return (int)(l >> 48 - size);
     }
 
     @Override

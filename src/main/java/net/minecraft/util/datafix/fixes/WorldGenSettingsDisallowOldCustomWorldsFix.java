@@ -7,8 +7,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 
 public class WorldGenSettingsDisallowOldCustomWorldsFix extends DataFix {
-    public WorldGenSettingsDisallowOldCustomWorldsFix(Schema schema) {
-        super(schema, false);
+    public WorldGenSettingsDisallowOldCustomWorldsFix(Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override

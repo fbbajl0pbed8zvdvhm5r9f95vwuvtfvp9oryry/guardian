@@ -12,16 +12,16 @@ public class RarityFilter extends PlacementFilter {
         .codec();
     private final int chance;
 
-    private RarityFilter(int i) {
-        this.chance = i;
+    private RarityFilter(int chance) {
+        this.chance = chance;
     }
 
-    public static RarityFilter onAverageOnceEvery(int i) {
-        return new RarityFilter(i);
+    public static RarityFilter onAverageOnceEvery(int chance) {
+        return new RarityFilter(chance);
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext placementContext, Random random, BlockPos blockPos) {
+    protected boolean shouldPlace(PlacementContext context, Random random, BlockPos pos) {
         return random.nextFloat() < 1.0F / this.chance;
     }
 

@@ -26,7 +26,7 @@ public class ConfirmLinkScreen extends ConfirmScreen {
     }
 
     @Override
-    protected void addButtons(int i) {
+    protected void addButtons(int y) {
         this.addRenderableWidget(new Button(this.width / 2 - 50 - 105, this.height / 6 + 96, 100, 20, this.yesButton, button -> this.callback.accept(true)));
         this.addRenderableWidget(new Button(this.width / 2 - 50, this.height / 6 + 96, 100, 20, COPY_BUTTON_TEXT, button -> {
             this.copyToClipboard();

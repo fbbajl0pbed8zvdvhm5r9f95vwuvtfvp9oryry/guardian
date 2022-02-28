@@ -39,12 +39,12 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         super(entityType, level);
     }
 
-    public ThrownPotion(Level level, LivingEntity livingEntity) {
-        super(EntityType.POTION, livingEntity, level);
+    public ThrownPotion(Level level, LivingEntity shooter) {
+        super(EntityType.POTION, shooter, level);
     }
 
-    public ThrownPotion(Level level, double d, double e, double f) {
-        super(EntityType.POTION, d, e, f, level);
+    public ThrownPotion(Level level, double x, double y, double z) {
+        super(EntityType.POTION, x, y, z, level);
     }
 
     @Override
@@ -61,15 +61,15 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult blockHitResult) {
-        super.onHitBlock(blockHitResult);
+    protected void onHitBlock(BlockHitResult result) {
+        super.onHitBlock(result);
         if (!this.level.isClientSide) {
             ItemStack itemStack = this.getItem();
             Potion potion = PotionUtils.getPotion(itemStack);
             List<MobEffectInstance> list = PotionUtils.getMobEffects(itemStack);
             boolean bl = potion == Potions.WATER && list.isEmpty();
-            Direction direction = blockHitResult.getDirection();
-            BlockPos blockPos = blockHitResult.getBlockPos();
+            Direction direction = result.getDirection();
+            BlockPos blockPos = result.getBlockPos();
             BlockPos blockPos2 = blockPos.relative(direction);
             if (bl) {
                 this.dowseFire(blockPos2);
@@ -126,22 +126,22 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         }
     }
 
-    private void applySplash(List<MobEffectInstance> list, @Nullable Entity entity) {
+    private void applySplash(List<MobEffectInstance> effectInstances, @Nullable Entity target) {
         AABB aABB = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
-        List<LivingEntity> list2 = this.level.getEntitiesOfClass(LivingEntity.class, aABB);
-        if (!list2.isEmpty()) {
-            Entity entity2 = this.getEffectSource();
+        List<LivingEntity> list = this.level.getEntitiesOfClass(LivingEntity.class, aABB);
+        if (!list.isEmpty()) {
+            Entity entity = this.getEffectSource();
 
-            for (LivingEntity livingEntity : list2) {
+            for (LivingEntity livingEntity : list) {
                 if (livingEntity.isAffectedByPotions()) {
                     double d = this.distanceToSqr(livingEntity);
                     if (d < 16.0) {
                         double e = 1.0 - Math.sqrt(d) / 4.0;
-                        if (livingEntity == entity) {
+                        if (livingEntity == target) {
                             e = 1.0;
                         }
 
-                        for (MobEffectInstance mobEffectInstance : list) {
+                        for (MobEffectInstance mobEffectInstance : effectInstances) {
                             MobEffect mobEffect = mobEffectInstance.getEffect();
                             if (mobEffect.isInstantenous()) {
                                 mobEffect.applyInstantenousEffect(this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
@@ -152,7 +152,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
                                         new MobEffectInstance(
                                             mobEffect, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()
                                         ),
-                                        entity2
+                                        entity
                                     );
                                 }
                             }
@@ -163,7 +163,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         }
     }
 
-    private void makeAreaOfEffectCloud(ItemStack itemStack, Potion potion) {
+    private void makeAreaOfEffectCloud(ItemStack stack, Potion potion) {
         AreaEffectCloud areaEffectCloud = new AreaEffectCloud(this.level, this.getX(), this.getY(), this.getZ());
         Entity entity = this.getOwner();
         if (entity instanceof LivingEntity) {
@@ -176,11 +176,11 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         areaEffectCloud.setRadiusPerTick(-areaEffectCloud.getRadius() / areaEffectCloud.getDuration());
         areaEffectCloud.setPotion(potion);
 
-        for (MobEffectInstance mobEffectInstance : PotionUtils.getCustomEffects(itemStack)) {
+        for (MobEffectInstance mobEffectInstance : PotionUtils.getCustomEffects(stack)) {
             areaEffectCloud.addEffect(new MobEffectInstance(mobEffectInstance));
         }
 
-        CompoundTag compoundTag = itemStack.getTag();
+        CompoundTag compoundTag = stack.getTag();
         if (compoundTag != null && compoundTag.contains("CustomPotionColor", 99)) {
             areaEffectCloud.setFixedColor(compoundTag.getInt("CustomPotionColor"));
         }
@@ -192,16 +192,16 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
         return this.getItem().is(Items.LINGERING_POTION);
     }
 
-    private void dowseFire(BlockPos blockPos) {
-        BlockState blockState = this.level.getBlockState(blockPos);
+    private void dowseFire(BlockPos pos) {
+        BlockState blockState = this.level.getBlockState(pos);
         if (blockState.is(BlockTags.FIRE)) {
-            this.level.removeBlock(blockPos, false);
+            this.level.removeBlock(pos, false);
         } else if (AbstractCandleBlock.isLit(blockState)) {
-            AbstractCandleBlock.extinguish(null, blockState, this.level, blockPos);
+            AbstractCandleBlock.extinguish(null, blockState, this.level, pos);
         } else if (CampfireBlock.isLitCampfire(blockState)) {
-            this.level.levelEvent(null, 1009, blockPos, 0);
-            CampfireBlock.dowse(this.getOwner(), this.level, blockPos, blockState);
-            this.level.setBlockAndUpdate(blockPos, blockState.setValue(CampfireBlock.LIT, false));
+            this.level.levelEvent(null, 1009, pos, 0);
+            CampfireBlock.dowse(this.getOwner(), this.level, pos, blockState);
+            this.level.setBlockAndUpdate(pos, blockState.setValue(CampfireBlock.LIT, false));
         }
     }
 }

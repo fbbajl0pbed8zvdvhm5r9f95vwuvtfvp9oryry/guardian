@@ -11,8 +11,8 @@ public class RangeConfiguration implements FeatureConfiguration {
     );
     public final HeightProvider height;
 
-    public RangeConfiguration(HeightProvider heightProvider) {
-        this.height = heightProvider;
+    public RangeConfiguration(HeightProvider height) {
+        this.height = height;
     }
 }
 

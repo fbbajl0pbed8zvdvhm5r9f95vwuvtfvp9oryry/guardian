@@ -63,7 +63,7 @@ public class ChunkStorage implements AutoCloseable {
     ) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("dimension", levelKey.location().toString());
-        chunkGeneratorKey.ifPresent(resourceKey -> compoundTag.putString("generator", resourceKey.location().toString()));
+        chunkGeneratorKey.ifPresent(generator -> compoundTag.putString("generator", generator.location().toString()));
         chunkData.put("__context", compoundTag);
     }
 

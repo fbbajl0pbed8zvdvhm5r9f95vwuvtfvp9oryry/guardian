@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.Dynamic4CommandExceptionType;
 import java.util.Collection;
 import java.util.Locale;
@@ -37,6 +38,9 @@ public class SpreadPlayersCommand {
     );
     private static final Dynamic4CommandExceptionType ERROR_FAILED_TO_SPREAD_ENTITIES = new Dynamic4CommandExceptionType(
         (object, object2, object3, object4) -> new TranslatableComponent("commands.spreadplayers.failed.entities", object, object2, object3, object4)
+    );
+    private static final Dynamic2CommandExceptionType ERROR_INVALID_MAX_HEIGHT = new Dynamic2CommandExceptionType(
+        (object, object2) -> new TranslatableComponent("commands.spreadplayers.failed.invalid.height", object, object2)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -69,7 +73,7 @@ public class SpreadPlayersCommand {
                                         .then(
                                             Commands.literal("under")
                                                 .then(
-                                                    Commands.argument("maxHeight", IntegerArgumentType.integer(0))
+                                                    Commands.argument("maxHeight", IntegerArgumentType.integer())
                                                         .then(
                                                             Commands.argument("respectTeams", BoolArgumentType.bool())
                                                                 .then(
@@ -96,19 +100,29 @@ public class SpreadPlayersCommand {
     }
 
     private static int spreadPlayers(
-        CommandSourceStack commandSourceStack, Vec2 vec2, float f, float g, int i, boolean bl, Collection<? extends Entity> collection
+        CommandSourceStack source, Vec2 center, float spreadDistance, float maxRange, int maxHeight, boolean respectTeams, Collection<? extends Entity> targets
     ) throws CommandSyntaxException {
+        ServerLevel serverLevel = source.getLevel();
+        int i = serverLevel.getMinBuildHeight();
+        if (maxHeight < i) {
+            throw ERROR_INVALID_MAX_HEIGHT.create(maxHeight, i);
+        }
+
         Random random = new Random();
-        double d = vec2.x - g;
-        double e = vec2.y - g;
-        double h = vec2.x + g;
-        double j = vec2.y + g;
-        SpreadPlayersCommand.Position[] positions = createInitialPositions(random, bl ? getNumberOfTeams(collection) : collection.size(), d, e, h, j);
-        spreadPositions(vec2, f, commandSourceStack.getLevel(), random, d, e, h, j, i, positions, bl);
-        double k = setPlayerPositions(collection, commandSourceStack.getLevel(), positions, i, bl);
-        commandSourceStack.sendSuccess(
+        double d = center.x - maxRange;
+        double e = center.y - maxRange;
+        double f = center.x + maxRange;
+        double g = center.y + maxRange;
+        SpreadPlayersCommand.Position[] positions = createInitialPositions(random, respectTeams ? getNumberOfTeams(targets) : targets.size(), d, e, f, g);
+        spreadPositions(center, spreadDistance, serverLevel, random, d, e, f, g, maxHeight, positions, respectTeams);
+        double h = setPlayerPositions(targets, serverLevel, positions, maxHeight, respectTeams);
+        source.sendSuccess(
             new TranslatableComponent(
-                "commands.spreadplayers.success." + (bl ? "teams" : "entities"), positions.length, vec2.x, vec2.y, String.format(Locale.ROOT, "%.2f", k)
+                "commands.spreadplayers.success." + (respectTeams ? "teams" : "entities"),
+                positions.length,
+                center.x,
+                center.y,
+                String.format(Locale.ROOT, "%.2f", h)
             ),
             true
         );
@@ -133,107 +147,107 @@ public class SpreadPlayersCommand {
     }
 
     private static void spreadPositions(
-        Vec2 vec2,
-        double d,
-        ServerLevel serverLevel,
+        Vec2 center,
+        double spreadDistance,
+        ServerLevel level,
         Random random,
-        double e,
-        double f,
-        double g,
-        double h,
-        int i,
+        double minX,
+        double minZ,
+        double maxX,
+        double maxZ,
+        int maxHeight,
         SpreadPlayersCommand.Position[] positions,
-        boolean bl
+        boolean respectTeams
     ) throws CommandSyntaxException {
-        boolean bl2 = true;
-        double j = Float.MAX_VALUE;
+        boolean bl = true;
+        double d = Float.MAX_VALUE;
 
-        int k;
-        for (k = 0; k < 10000 && bl2; k++) {
-            bl2 = false;
-            j = Float.MAX_VALUE;
+        int i;
+        for (i = 0; i < 10000 && bl; i++) {
+            bl = false;
+            d = Float.MAX_VALUE;
 
-            for (int l = 0; l < positions.length; l++) {
-                SpreadPlayersCommand.Position position = positions[l];
-                int m = 0;
+            for (int j = 0; j < positions.length; j++) {
+                SpreadPlayersCommand.Position position = positions[j];
+                int k = 0;
                 SpreadPlayersCommand.Position position2 = new SpreadPlayersCommand.Position();
 
-                for (int n = 0; n < positions.length; n++) {
-                    if (l != n) {
-                        SpreadPlayersCommand.Position position3 = positions[n];
-                        double o = position.dist(position3);
-                        j = Math.min(o, j);
-                        if (o < d) {
-                            m++;
+                for (int l = 0; l < positions.length; l++) {
+                    if (j != l) {
+                        SpreadPlayersCommand.Position position3 = positions[l];
+                        double e = position.dist(position3);
+                        d = Math.min(e, d);
+                        if (e < spreadDistance) {
+                            k++;
                             position2.x = position2.x + (position3.x - position.x);
                             position2.z = position2.z + (position3.z - position.z);
                         }
                     }
                 }
 
-                if (m > 0) {
-                    position2.x /= m;
-                    position2.z /= m;
-                    double p = position2.getLength();
-                    if (p > 0.0) {
+                if (k > 0) {
+                    position2.x /= k;
+                    position2.z /= k;
+                    double f = position2.getLength();
+                    if (f > 0.0) {
                         position2.normalize();
                         position.moveAway(position2);
                     } else {
-                        position.randomize(random, e, f, g, h);
+                        position.randomize(random, minX, minZ, maxX, maxZ);
                     }
 
-                    bl2 = true;
+                    bl = true;
                 }
 
-                if (position.clamp(e, f, g, h)) {
-                    bl2 = true;
+                if (position.clamp(minX, minZ, maxX, maxZ)) {
+                    bl = true;
                 }
             }
 
-            if (!bl2) {
+            if (!bl) {
                 for (SpreadPlayersCommand.Position position4 : positions) {
-                    if (!position4.isSafe(serverLevel, i)) {
-                        position4.randomize(random, e, f, g, h);
-                        bl2 = true;
+                    if (!position4.isSafe(level, maxHeight)) {
+                        position4.randomize(random, minX, minZ, maxX, maxZ);
+                        bl = true;
                     }
                 }
             }
         }
 
-        if (j == Float.MAX_VALUE) {
-            j = 0.0;
+        if (d == Float.MAX_VALUE) {
+            d = 0.0;
         }
 
-        if (k >= 10000) {
-            if (bl) {
-                throw ERROR_FAILED_TO_SPREAD_TEAMS.create(positions.length, vec2.x, vec2.y, String.format(Locale.ROOT, "%.2f", j));
+        if (i >= 10000) {
+            if (respectTeams) {
+                throw ERROR_FAILED_TO_SPREAD_TEAMS.create(positions.length, center.x, center.y, String.format(Locale.ROOT, "%.2f", d));
             } else {
-                throw ERROR_FAILED_TO_SPREAD_ENTITIES.create(positions.length, vec2.x, vec2.y, String.format(Locale.ROOT, "%.2f", j));
+                throw ERROR_FAILED_TO_SPREAD_ENTITIES.create(positions.length, center.x, center.y, String.format(Locale.ROOT, "%.2f", d));
             }
         }
     }
 
     private static double setPlayerPositions(
-        Collection<? extends Entity> collection, ServerLevel serverLevel, SpreadPlayersCommand.Position[] positions, int i, boolean bl
+        Collection<? extends Entity> targets, ServerLevel level, SpreadPlayersCommand.Position[] positions, int maxHeight, boolean respectTeams
     ) {
         double d = 0.0;
-        int j = 0;
+        int i = 0;
         Map<Team, SpreadPlayersCommand.Position> map = Maps.newHashMap();
 
-        for (Entity entity : collection) {
+        for (Entity entity : targets) {
             SpreadPlayersCommand.Position position;
-            if (bl) {
+            if (respectTeams) {
                 Team team = entity instanceof Player ? entity.getTeam() : null;
                 if (!map.containsKey(team)) {
-                    map.put(team, positions[j++]);
+                    map.put(team, positions[i++]);
                 }
 
                 position = map.get(team);
             } else {
-                position = positions[j++];
+                position = positions[i++];
             }
 
-            entity.teleportToWithTicket(Mth.floor(position.x) + 0.5, position.getSpawnY(serverLevel, i), Mth.floor(position.z) + 0.5);
+            entity.teleportToWithTicket(Mth.floor(position.x) + 0.5, position.getSpawnY(level, maxHeight), Mth.floor(position.z) + 0.5);
             double e = Double.MAX_VALUE;
 
             for (SpreadPlayersCommand.Position position3 : positions) {
@@ -246,7 +260,7 @@ public class SpreadPlayersCommand {
             d += e;
         }
 
-        return collection.size() < 2 ? 0.0 : d / collection.size();
+        return targets.size() < 2 ? 0.0 : d / targets.size();
     }
 
     private static SpreadPlayersCommand.Position[] createInitialPositions(Random random, int count, double minX, double minZ, double maxX, double maxZ) {
@@ -307,8 +321,8 @@ public class SpreadPlayersCommand {
             return bl;
         }
 
-        public int getSpawnY(BlockGetter level, int i) {
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.x, i + 1, this.z);
+        public int getSpawnY(BlockGetter level, int y) {
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.x, y + 1, this.z);
             boolean bl = level.getBlockState(mutableBlockPos).isAir();
             mutableBlockPos.move(Direction.DOWN);
             boolean bl2 = level.getBlockState(mutableBlockPos).isAir();
@@ -324,19 +338,19 @@ public class SpreadPlayersCommand {
                 bl2 = bl3;
             }
 
-            return i + 1;
+            return y + 1;
         }
 
-        public boolean isSafe(BlockGetter blockGetter, int i) {
-            BlockPos blockPos = new BlockPos(this.x, this.getSpawnY(blockGetter, i) - 1, this.z);
-            BlockState blockState = blockGetter.getBlockState(blockPos);
+        public boolean isSafe(BlockGetter level, int y) {
+            BlockPos blockPos = new BlockPos(this.x, this.getSpawnY(level, y) - 1, this.z);
+            BlockState blockState = level.getBlockState(blockPos);
             Material material = blockState.getMaterial();
-            return blockPos.getY() < i && !material.isLiquid() && material != Material.FIRE;
+            return blockPos.getY() < y && !material.isLiquid() && material != Material.FIRE;
         }
 
-        public void randomize(Random random, double minX, double minZ, double maxX, double maZx) {
+        public void randomize(Random random, double minX, double minZ, double maxX, double maxZ) {
             this.x = Mth.nextDouble(random, minX, maxX);
-            this.z = Mth.nextDouble(random, minZ, maZx);
+            this.z = Mth.nextDouble(random, minZ, maxZ);
         }
     }
 }

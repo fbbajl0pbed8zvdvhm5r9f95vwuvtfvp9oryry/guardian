@@ -52,9 +52,9 @@ public abstract class WaterAnimal extends PathfinderMob {
         return 1 + this.level.random.nextInt(3);
     }
 
-    protected void handleAirSupply(int i) {
+    protected void handleAirSupply(int airSupply) {
         if (this.isAlive() && !this.isInWaterOrBubble()) {
-            this.setAirSupply(i - 1);
+            this.setAirSupply(airSupply - 1);
             if (this.getAirSupply() == -20) {
                 this.setAirSupply(0);
                 this.hurt(DamageSource.DROWN, 2.0F);
@@ -85,14 +85,11 @@ public abstract class WaterAnimal extends PathfinderMob {
     }
 
     public static boolean checkSurfaceWaterAnimalSpawnRules(
-        EntityType<? extends WaterAnimal> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
+        EntityType<? extends WaterAnimal> entityType, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random rand
     ) {
-        int i = levelAccessor.getSeaLevel();
+        int i = level.getSeaLevel();
         int j = i - 13;
-        return levelAccessor.getFluidState(blockPos.below()).is(FluidTags.WATER)
-            && levelAccessor.getBlockState(blockPos.above()).is(Blocks.WATER)
-            && blockPos.getY() >= j
-            && blockPos.getY() <= i;
+        return pos.getY() >= j && pos.getY() <= i && level.getFluidState(pos.below()).is(FluidTags.WATER) && level.getBlockState(pos.above()).is(Blocks.WATER);
     }
 }
 

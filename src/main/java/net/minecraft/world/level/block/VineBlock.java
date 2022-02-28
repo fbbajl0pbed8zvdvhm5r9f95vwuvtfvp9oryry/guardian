@@ -126,36 +126,36 @@ public class VineBlock extends Block {
         return blockState.is(this) && blockState.getValue(booleanProperty);
     }
 
-    public static boolean isAcceptableNeighbour(BlockGetter blockReader, BlockPos level, Direction neighborPos) {
-        BlockState blockState = blockReader.getBlockState(level);
-        return Block.isFaceFull(blockState.getCollisionShape(blockReader, level), neighborPos.getOpposite());
+    public static boolean isAcceptableNeighbour(BlockGetter blockReader, BlockPos neighborPos, Direction attachedFace) {
+        BlockState blockState = blockReader.getBlockState(neighborPos);
+        return Block.isFaceFull(blockState.getCollisionShape(blockReader, neighborPos), attachedFace.getOpposite());
     }
 
-    private BlockState getUpdatedState(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.above();
-        if (blockState.getValue(UP)) {
-            blockState = blockState.setValue(UP, isAcceptableNeighbour(blockGetter, blockPos2, Direction.DOWN));
+    private BlockState getUpdatedState(BlockState state, BlockGetter level, BlockPos pos) {
+        BlockPos blockPos = pos.above();
+        if (state.getValue(UP)) {
+            state = state.setValue(UP, isAcceptableNeighbour(level, blockPos, Direction.DOWN));
         }
 
-        BlockState blockState2 = null;
+        BlockState blockState = null;
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BooleanProperty booleanProperty = getPropertyForFace(direction);
-            if (blockState.getValue(booleanProperty)) {
-                boolean bl = this.canSupportAtFace(blockGetter, blockPos, direction);
+            if (state.getValue(booleanProperty)) {
+                boolean bl = this.canSupportAtFace(level, pos, direction);
                 if (!bl) {
-                    if (blockState2 == null) {
-                        blockState2 = blockGetter.getBlockState(blockPos2);
+                    if (blockState == null) {
+                        blockState = level.getBlockState(blockPos);
                     }
 
-                    bl = blockState2.is(this) && blockState2.getValue(booleanProperty);
+                    bl = blockState.is(this) && blockState.getValue(booleanProperty);
                 }
 
-                blockState = blockState.setValue(booleanProperty, bl);
+                state = state.setValue(booleanProperty, bl);
             }
         }
 
-        return blockState;
+        return state;
     }
 
     /**
@@ -253,17 +253,17 @@ public class VineBlock extends Block {
         }
     }
 
-    private BlockState copyRandomFaces(BlockState blockState, BlockState blockState2, Random random) {
+    private BlockState copyRandomFaces(BlockState otherState, BlockState state, Random random) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             if (random.nextBoolean()) {
                 BooleanProperty booleanProperty = getPropertyForFace(direction);
-                if (blockState.getValue(booleanProperty)) {
-                    blockState2 = blockState2.setValue(booleanProperty, true);
+                if (otherState.getValue(booleanProperty)) {
+                    state = state.setValue(booleanProperty, true);
                 }
             }
         }
 
-        return blockState2;
+        return state;
     }
 
     private boolean hasHorizontalConnection(BlockState state) {

@@ -67,13 +67,13 @@ public class TradeWithVillager extends Behavior<Villager> {
         entity.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
     }
 
-    private static Set<Item> figureOutWhatIAmWillingToTrade(Villager villager, Villager villager2) {
-        ImmutableSet<Item> immutableSet = villager2.getVillagerData().getProfession().getRequestedItems();
+    private static Set<Item> figureOutWhatIAmWillingToTrade(Villager villager, Villager other) {
+        ImmutableSet<Item> immutableSet = other.getVillagerData().getProfession().getRequestedItems();
         ImmutableSet<Item> immutableSet2 = villager.getVillagerData().getProfession().getRequestedItems();
         return immutableSet.stream().filter(item -> !immutableSet2.contains(item)).collect(Collectors.toSet());
     }
 
-    private static void throwHalfStack(Villager villager, Set<Item> set, LivingEntity livingEntity) {
+    private static void throwHalfStack(Villager villager, Set<Item> stack, LivingEntity entity) {
         SimpleContainer simpleContainer = villager.getInventory();
         ItemStack itemStack = ItemStack.EMPTY;
         int i = 0;
@@ -86,7 +86,7 @@ public class TradeWithVillager extends Behavior<Villager> {
                 itemStack2 = simpleContainer.getItem(i);
                 if (!itemStack2.isEmpty()) {
                     item = itemStack2.getItem();
-                    if (set.contains(item)) {
+                    if (stack.contains(item)) {
                         if (itemStack2.getCount() > itemStack2.getMaxStackSize() / 2) {
                             j = itemStack2.getCount() / 2;
                             break label28;
@@ -109,7 +109,7 @@ public class TradeWithVillager extends Behavior<Villager> {
         }
 
         if (!itemStack.isEmpty()) {
-            BehaviorUtils.throwItem(villager, itemStack, livingEntity.position());
+            BehaviorUtils.throwItem(villager, itemStack, entity.position());
         }
     }
 }

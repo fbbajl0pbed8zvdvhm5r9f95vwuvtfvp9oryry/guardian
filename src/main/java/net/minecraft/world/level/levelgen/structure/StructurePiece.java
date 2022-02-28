@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.collect.ImmutableSet;
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -31,14 +32,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.NoiseEffect;
-import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.FluidState;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public abstract class StructurePiece {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();
     protected BoundingBox boundingBox;
     @Nullable
@@ -61,10 +61,10 @@ public abstract class StructurePiece {
         .add(Blocks.IRON_BARS)
         .build();
 
-    protected StructurePiece(StructurePieceType type, int genDepth, BoundingBox boundingBox) {
+    protected StructurePiece(StructurePieceType type, int genDepth, BoundingBox box) {
         this.type = type;
         this.genDepth = genDepth;
-        this.boundingBox = boundingBox;
+        this.boundingBox = box;
     }
 
     public StructurePiece(StructurePieceType type, CompoundTag tag) {
@@ -471,14 +471,14 @@ public abstract class StructurePiece {
         this.boundingBox.move(x, y, z);
     }
 
-    public static BoundingBox createBoundingBox(Stream<StructurePiece> stream) {
-        return BoundingBox.encapsulatingBoxes(stream.map(StructurePiece::getBoundingBox)::iterator)
+    public static BoundingBox createBoundingBox(Stream<StructurePiece> pieces) {
+        return BoundingBox.encapsulatingBoxes(pieces.map(StructurePiece::getBoundingBox)::iterator)
             .orElseThrow(() -> new IllegalStateException("Unable to calculate boundingbox without pieces"));
     }
 
     @Nullable
-    public static StructurePiece findCollisionPiece(List<StructurePiece> list, BoundingBox boundingBox) {
-        for (StructurePiece structurePiece : list) {
+    public static StructurePiece findCollisionPiece(List<StructurePiece> pieces, BoundingBox boundingBox) {
+        for (StructurePiece structurePiece : pieces) {
             if (structurePiece.getBoundingBox().intersects(boundingBox)) {
                 return structurePiece;
             }

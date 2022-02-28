@@ -13,8 +13,8 @@ import net.minecraft.world.level.Level;
 public class FireworkStarFadeRecipe extends CustomRecipe {
     private static final Ingredient STAR_INGREDIENT = Ingredient.of(Items.FIREWORK_STAR);
 
-    public FireworkStarFadeRecipe(ResourceLocation resourceLocation) {
-        super(resourceLocation);
+    public FireworkStarFadeRecipe(ResourceLocation id) {
+        super(id);
     }
 
     /**

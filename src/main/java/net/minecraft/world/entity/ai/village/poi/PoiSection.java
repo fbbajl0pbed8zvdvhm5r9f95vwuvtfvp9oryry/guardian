@@ -3,6 +3,7 @@ package net.minecraft.world.entity.ai.village.poi;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
@@ -19,69 +20,68 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.VisibleForDebug;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class PoiSection {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Short2ObjectMap<PoiRecord> records = new Short2ObjectOpenHashMap<>();
     private final Map<PoiType, Set<PoiRecord>> byType = Maps.newHashMap();
     private final Runnable setDirty;
     private boolean isValid;
 
-    public static Codec<PoiSection> codec(Runnable runnable) {
+    public static Codec<PoiSection> codec(Runnable executable) {
         return RecordCodecBuilder.<PoiSection>create(
-                instance -> instance.group(
-                        RecordCodecBuilder.point(runnable),
-                        Codec.BOOL.optionalFieldOf("Valid", false).forGetter(poiSection -> poiSection.isValid),
-                        PoiRecord.codec(runnable).listOf().fieldOf("Records").forGetter(poiSection -> ImmutableList.copyOf(poiSection.records.values()))
+                codec -> codec.group(
+                        RecordCodecBuilder.point(executable),
+                        Codec.BOOL.optionalFieldOf("Valid", false).forGetter(getter -> getter.isValid),
+                        PoiRecord.codec(executable).listOf().fieldOf("Records").forGetter(getter -> ImmutableList.copyOf(getter.records.values()))
                     )
-                    .apply(instance, PoiSection::new)
+                    .apply(codec, PoiSection::new)
             )
-            .orElseGet(Util.prefix("Failed to read POI section: ", LOGGER::error), () -> new PoiSection(runnable, false, ImmutableList.of()));
+            .orElseGet(Util.prefix("Failed to read POI section: ", LOGGER::error), () -> new PoiSection(executable, false, ImmutableList.of()));
     }
 
-    public PoiSection(Runnable runnable) {
-        this(runnable, true, ImmutableList.of());
+    public PoiSection(Runnable setDirty) {
+        this(setDirty, true, ImmutableList.of());
     }
 
-    private PoiSection(Runnable runnable, boolean bl, List<PoiRecord> list) {
-        this.setDirty = runnable;
-        this.isValid = bl;
-        list.forEach(this::add);
+    private PoiSection(Runnable setDirty, boolean isValid, List<PoiRecord> records) {
+        this.setDirty = setDirty;
+        this.isValid = isValid;
+        records.forEach(this::add);
     }
 
     public Stream<PoiRecord> getRecords(Predicate<PoiType> typePredicate, PoiManager.Occupancy status) {
         return this.byType
             .entrySet()
             .stream()
-            .filter(entry -> typePredicate.test(entry.getKey()))
-            .flatMap(entry -> entry.getValue().stream())
+            .filter(type -> typePredicate.test(type.getKey()))
+            .flatMap(type -> type.getValue().stream())
             .filter(status.getTest());
     }
 
     public void add(BlockPos pos, PoiType type) {
         if (this.add(new PoiRecord(pos, type, this.setDirty))) {
-            LOGGER.debug("Added POI of type {} @ {}", () -> type, () -> pos);
+            LOGGER.debug("Added POI of type {} @ {}", type, pos);
             this.setDirty.run();
         }
     }
 
-    private boolean add(PoiRecord poiRecord) {
-        BlockPos blockPos = poiRecord.getPos();
-        PoiType poiType = poiRecord.getPoiType();
+    private boolean add(PoiRecord record) {
+        BlockPos blockPos = record.getPos();
+        PoiType poiType = record.getPoiType();
         short s = SectionPos.sectionRelativePos(blockPos);
-        PoiRecord poiRecord2 = this.records.get(s);
-        if (poiRecord2 != null) {
-            if (poiType.equals(poiRecord2.getPoiType())) {
+        PoiRecord poiRecord = this.records.get(s);
+        if (poiRecord != null) {
+            if (poiType.equals(poiRecord.getPoiType())) {
                 return false;
             }
 
             Util.logAndPauseIfInIde("POI data mismatch: already registered at " + blockPos);
         }
 
-        this.records.put(s, poiRecord);
-        this.byType.computeIfAbsent(poiType, poiTypex -> Sets.newHashSet()).add(poiRecord);
+        this.records.put(s, record);
+        this.byType.computeIfAbsent(poiType, type -> Sets.newHashSet()).add(record);
         return true;
     }
 
@@ -91,15 +91,15 @@ public class PoiSection {
             LOGGER.error("POI data mismatch: never registered at {}", pos);
         } else {
             this.byType.get(poiRecord.getPoiType()).remove(poiRecord);
-            LOGGER.debug("Removed POI of type {} @ {}", poiRecord::getPoiType, poiRecord::getPos);
+            LOGGER.debug("Removed POI of type {} @ {}", LogUtils.defer(poiRecord::getPoiType), LogUtils.defer(poiRecord::getPos));
             this.setDirty.run();
         }
     }
 
     @Deprecated
     @VisibleForDebug
-    public int getFreeTickets(BlockPos blockPos) {
-        return this.getPoiRecord(blockPos).map(PoiRecord::getFreeTickets).orElse(0);
+    public int getFreeTickets(BlockPos pos) {
+        return this.getPoiRecord(pos).map(PoiRecord::getFreeTickets).orElse(0);
     }
 
     public boolean release(BlockPos pos) {
@@ -121,8 +121,8 @@ public class PoiSection {
         return this.getPoiRecord(pos).map(PoiRecord::getPoiType);
     }
 
-    private Optional<PoiRecord> getPoiRecord(BlockPos blockPos) {
-        return Optional.ofNullable(this.records.get(SectionPos.sectionRelativePos(blockPos)));
+    private Optional<PoiRecord> getPoiRecord(BlockPos pos) {
+        return Optional.ofNullable(this.records.get(SectionPos.sectionRelativePos(pos)));
     }
 
     public void refresh(Consumer<BiConsumer<BlockPos, PoiType>> posToTypeConsumer) {

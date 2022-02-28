@@ -3,6 +3,7 @@ package net.minecraft.util;
 import com.google.common.util.concurrent.ListeningExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
+import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -27,11 +28,10 @@ import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.network.chat.TranslatableComponent;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class HttpUtil {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final ListeningExecutorService DOWNLOAD_EXECUTOR = MoreExecutors.listeningDecorator(
         Executors.newCachedThreadPool(
             new ThreadFactoryBuilder()
@@ -73,17 +73,17 @@ public class HttpUtil {
         return stringBuilder.toString();
     }
 
-    public static String performPost(URL uRL, Map<String, Object> map, boolean bl, @Nullable Proxy proxy) {
-        return performPost(uRL, buildQuery(map), bl, proxy);
+    public static String performPost(URL url, Map<String, Object> map, boolean logError, @Nullable Proxy proxy) {
+        return performPost(url, buildQuery(map), logError, proxy);
     }
 
-    private static String performPost(URL uRL, String string, boolean bl, @Nullable Proxy proxy) {
+    private static String performPost(URL url, String string, boolean logError, @Nullable Proxy proxy) {
         try {
             if (proxy == null) {
                 proxy = Proxy.NO_PROXY;
             }
 
-            HttpURLConnection httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
+            HttpURLConnection httpURLConnection = (HttpURLConnection)url.openConnection(proxy);
             httpURLConnection.setRequestMethod("POST");
             httpURLConnection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
             httpURLConnection.setRequestProperty("Content-Length", string.getBytes().length + "");
@@ -107,8 +107,8 @@ public class HttpUtil {
             bufferedReader.close();
             return stringBuilder.toString();
         } catch (Exception exception) {
-            if (!bl) {
-                LOGGER.error("Could not post to {}", uRL, exception);
+            if (!logError) {
+                LOGGER.error("Could not post to {}", url, exception);
             }
 
             return "";

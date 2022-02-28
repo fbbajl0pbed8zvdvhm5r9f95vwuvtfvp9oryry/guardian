@@ -48,10 +48,10 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
         return this.leader != null && this.leader.isAlive();
     }
 
-    public AbstractSchoolingFish startFollowing(AbstractSchoolingFish abstractSchoolingFish) {
-        this.leader = abstractSchoolingFish;
-        abstractSchoolingFish.addFollower();
-        return abstractSchoolingFish;
+    public AbstractSchoolingFish startFollowing(AbstractSchoolingFish leader) {
+        this.leader = leader;
+        leader.addFollower();
+        return leader;
     }
 
     public void stopFollowing() {
@@ -100,10 +100,8 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
         }
     }
 
-    public void addFollowers(Stream<? extends AbstractSchoolingFish> stream) {
-        stream.limit(this.getMaxSchoolSize() - this.schoolSize)
-            .filter(abstractSchoolingFish -> abstractSchoolingFish != this)
-            .forEach(abstractSchoolingFish -> abstractSchoolingFish.startFollowing(this));
+    public void addFollowers(Stream<? extends AbstractSchoolingFish> followers) {
+        followers.limit(this.getMaxSchoolSize() - this.schoolSize).filter(fish -> fish != this).forEach(follower -> follower.startFollowing(this));
     }
 
     @Nullable
@@ -124,8 +122,8 @@ public abstract class AbstractSchoolingFish extends AbstractFish {
     public static class SchoolSpawnGroupData implements SpawnGroupData {
         public final AbstractSchoolingFish leader;
 
-        public SchoolSpawnGroupData(AbstractSchoolingFish abstractSchoolingFish) {
-            this.leader = abstractSchoolingFish;
+        public SchoolSpawnGroupData(AbstractSchoolingFish leader) {
+            this.leader = leader;
         }
     }
 }

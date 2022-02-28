@@ -242,16 +242,16 @@ public class BlockItem extends Item {
     }
 
     @Nullable
-    public static CompoundTag getBlockEntityData(ItemStack itemStack) {
-        return itemStack.getTagElement("BlockEntityTag");
+    public static CompoundTag getBlockEntityData(ItemStack stack) {
+        return stack.getTagElement("BlockEntityTag");
     }
 
-    public static void setBlockEntityData(ItemStack itemStack, BlockEntityType<?> blockEntityType, CompoundTag compoundTag) {
-        if (compoundTag.isEmpty()) {
-            itemStack.removeTagKey("BlockEntityTag");
+    public static void setBlockEntityData(ItemStack stack, BlockEntityType<?> blockEntityType, CompoundTag blockEntityData) {
+        if (blockEntityData.isEmpty()) {
+            stack.removeTagKey("BlockEntityTag");
         } else {
-            BlockEntity.addEntityType(compoundTag, blockEntityType);
-            itemStack.addTagElement("BlockEntityTag", compoundTag);
+            BlockEntity.addEntityType(blockEntityData, blockEntityType);
+            stack.addTagElement("BlockEntityTag", blockEntityData);
         }
     }
 }

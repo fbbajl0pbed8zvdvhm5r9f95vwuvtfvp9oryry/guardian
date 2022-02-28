@@ -8,8 +8,8 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
 
 public class TippedArrowRecipe extends CustomRecipe {
-    public TippedArrowRecipe(ResourceLocation resourceLocation) {
-        super(resourceLocation);
+    public TippedArrowRecipe(ResourceLocation id) {
+        super(id);
     }
 
     /**

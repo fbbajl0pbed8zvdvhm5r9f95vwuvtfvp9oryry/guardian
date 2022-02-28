@@ -28,9 +28,9 @@ public class SetClosestHomeAsWalkTarget extends Behavior<LivingEntity> {
     private int triedCount;
     private long lastUpdate;
 
-    public SetClosestHomeAsWalkTarget(float f) {
+    public SetClosestHomeAsWalkTarget(float speedModifier) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.HOME, MemoryStatus.VALUE_ABSENT));
-        this.speedModifier = f;
+        this.speedModifier = speedModifier;
     }
 
     @Override
@@ -51,8 +51,8 @@ public class SetClosestHomeAsWalkTarget extends Behavior<LivingEntity> {
         this.lastUpdate = level.getGameTime() + level.getRandom().nextInt(20);
         PathfinderMob pathfinderMob = (PathfinderMob)entity;
         PoiManager poiManager = level.getPoiManager();
-        Predicate<BlockPos> predicate = blockPosx -> {
-            long l = blockPosx.asLong();
+        Predicate<BlockPos> predicate = pos -> {
+            long l = pos.asLong();
             if (this.batchCache.containsKey(l)) {
                 return false;
             }
@@ -74,7 +74,7 @@ public class SetClosestHomeAsWalkTarget extends Behavior<LivingEntity> {
                 DebugPackets.sendPoiTicketCountPacket(level, blockPos);
             }
         } else if (this.triedCount < 5) {
-            this.batchCache.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < this.lastUpdate);
+            this.batchCache.long2LongEntrySet().removeIf(batch -> batch.getLongValue() < this.lastUpdate);
         }
     }
 }

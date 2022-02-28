@@ -9,21 +9,21 @@ import net.minecraft.world.level.gameevent.PositionSourceType;
 
 public class VibrationPath {
     public static final Codec<VibrationPath> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                BlockPos.CODEC.fieldOf("origin").forGetter(vibrationPath -> vibrationPath.origin),
-                PositionSource.CODEC.fieldOf("destination").forGetter(vibrationPath -> vibrationPath.destination),
-                Codec.INT.fieldOf("arrival_in_ticks").forGetter(vibrationPath -> vibrationPath.arrivalInTicks)
+        codec -> codec.group(
+                BlockPos.CODEC.fieldOf("origin").forGetter(path -> path.origin),
+                PositionSource.CODEC.fieldOf("destination").forGetter(path -> path.destination),
+                Codec.INT.fieldOf("arrival_in_ticks").forGetter(path -> path.arrivalInTicks)
             )
-            .apply(instance, VibrationPath::new)
+            .apply(codec, VibrationPath::new)
     );
     private final BlockPos origin;
     private final PositionSource destination;
     private final int arrivalInTicks;
 
-    public VibrationPath(BlockPos blockPos, PositionSource positionSource, int i) {
-        this.origin = blockPos;
-        this.destination = positionSource;
-        this.arrivalInTicks = i;
+    public VibrationPath(BlockPos origin, PositionSource destination, int arrivalInTicks) {
+        this.origin = origin;
+        this.destination = destination;
+        this.arrivalInTicks = arrivalInTicks;
     }
 
     public int getArrivalInTicks() {
@@ -38,17 +38,17 @@ public class VibrationPath {
         return this.destination;
     }
 
-    public static VibrationPath read(FriendlyByteBuf friendlyByteBuf) {
-        BlockPos blockPos = friendlyByteBuf.readBlockPos();
-        PositionSource positionSource = PositionSourceType.fromNetwork(friendlyByteBuf);
-        int i = friendlyByteBuf.readVarInt();
+    public static VibrationPath read(FriendlyByteBuf buffer) {
+        BlockPos blockPos = buffer.readBlockPos();
+        PositionSource positionSource = PositionSourceType.fromNetwork(buffer);
+        int i = buffer.readVarInt();
         return new VibrationPath(blockPos, positionSource, i);
     }
 
-    public static void write(FriendlyByteBuf friendlyByteBuf, VibrationPath vibrationPath) {
-        friendlyByteBuf.writeBlockPos(vibrationPath.origin);
-        PositionSourceType.toNetwork(vibrationPath.destination, friendlyByteBuf);
-        friendlyByteBuf.writeVarInt(vibrationPath.arrivalInTicks);
+    public static void write(FriendlyByteBuf buffer, VibrationPath path) {
+        buffer.writeBlockPos(path.origin);
+        PositionSourceType.toNetwork(path.destination, buffer);
+        buffer.writeVarInt(path.arrivalInTicks);
     }
 }
 

@@ -1,19 +1,29 @@
 package net.minecraft.data.worldgen.placement;
 
+import java.util.List;
 import java.util.Random;
 import net.minecraft.Util;
-import net.minecraft.core.Registry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.WeightedListInt;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
 import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.HeightmapPlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.placement.PlacementFilter;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 
 public class PlacementUtils {
@@ -29,8 +39,8 @@ public class PlacementUtils {
         VerticalAnchor.bottom(), VerticalAnchor.absolute(256)
     );
 
-    public static PlacedFeature bootstrap() {
-        PlacedFeature[] placedFeatures = new PlacedFeature[]{
+    public static Holder<PlacedFeature> bootstrap() {
+        List<Holder<PlacedFeature>> list = List.of(
             AquaticPlacements.KELP_COLD,
             CavePlacements.CAVE_VINES,
             EndPlacements.CHORUS_PLANT,
@@ -40,12 +50,16 @@ public class PlacementUtils {
             TreePlacements.ACACIA_CHECKED,
             VegetationPlacements.BAMBOO_VEGETATION,
             VillagePlacements.PILE_HAY_VILLAGE
-        };
-        return Util.getRandom(placedFeatures, new Random());
+        );
+        return Util.getRandom(list, new Random());
     }
 
-    public static PlacedFeature register(String string, PlacedFeature placedFeature) {
-        return Registry.register(BuiltinRegistries.PLACED_FEATURE, string, placedFeature);
+    public static Holder<PlacedFeature> register(String name, Holder<? extends ConfiguredFeature<?, ?>> feature, List<PlacementModifier> placements) {
+        return BuiltinRegistries.register(BuiltinRegistries.PLACED_FEATURE, name, new PlacedFeature(Holder.hackyErase(feature), List.copyOf(placements)));
+    }
+
+    public static Holder<PlacedFeature> register(String name, Holder<? extends ConfiguredFeature<?, ?>> feature, PlacementModifier... placement) {
+        return register(name, feature, List.of(placement));
     }
 
     public static PlacementModifier countExtra(int i, float f, int j) {
@@ -59,6 +73,32 @@ public class PlacementUtils {
             .add(ConstantInt.of(i + j), 1)
             .build();
         return CountPlacement.of(new WeightedListInt(simpleWeightedRandomList));
+    }
+
+    public static PlacementFilter isEmpty() {
+        return BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlock(Blocks.AIR, BlockPos.ZERO));
+    }
+
+    public static BlockPredicateFilter filteredByBlockSurvival(Block block) {
+        return BlockPredicateFilter.forPredicate(BlockPredicate.wouldSurvive(block.defaultBlockState(), BlockPos.ZERO));
+    }
+
+    public static Holder<PlacedFeature> inlinePlaced(Holder<? extends ConfiguredFeature<?, ?>> feature, PlacementModifier... placements) {
+        return Holder.direct(new PlacedFeature(Holder.hackyErase(feature), List.of(placements)));
+    }
+
+    public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<PlacedFeature> inlinePlaced(
+        F feature, FC config, PlacementModifier... placements
+    ) {
+        return inlinePlaced(Holder.direct(new ConfiguredFeature(feature, config)), placements);
+    }
+
+    public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<PlacedFeature> onlyWhenEmpty(F feature, FC config) {
+        return filtered(feature, config, BlockPredicate.matchesBlock(Blocks.AIR, BlockPos.ZERO));
+    }
+
+    public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<PlacedFeature> filtered(F feature, FC config, BlockPredicate blockPredicate) {
+        return inlinePlaced(feature, config, BlockPredicateFilter.forPredicate(blockPredicate));
     }
 }
 

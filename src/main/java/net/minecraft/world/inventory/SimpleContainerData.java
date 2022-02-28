@@ -3,8 +3,8 @@ package net.minecraft.world.inventory;
 public class SimpleContainerData implements ContainerData {
     private final int[] ints;
 
-    public SimpleContainerData(int i) {
-        this.ints = new int[i];
+    public SimpleContainerData(int size) {
+        this.ints = new int[size];
     }
 
     @Override

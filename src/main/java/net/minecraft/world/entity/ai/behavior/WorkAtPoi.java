@@ -29,13 +29,13 @@ public class WorkAtPoi extends Behavior<Villager> {
 
         this.lastCheck = level.getGameTime();
         GlobalPos globalPos = owner.getBrain().getMemory(MemoryModuleType.JOB_SITE).get();
-        return globalPos.dimension() == level.dimension() && globalPos.pos().closerThan(owner.position(), 1.73);
+        return globalPos.dimension() == level.dimension() && globalPos.pos().closerToCenterThan(owner.position(), 1.73);
     }
 
     protected void start(ServerLevel level, Villager entity, long gameTime) {
         Brain<Villager> brain = entity.getBrain();
         brain.setMemory(MemoryModuleType.LAST_WORKED_AT_POI, gameTime);
-        brain.getMemory(MemoryModuleType.JOB_SITE).ifPresent(globalPos -> brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(globalPos.pos())));
+        brain.getMemory(MemoryModuleType.JOB_SITE).ifPresent(global -> brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(global.pos())));
         entity.playWorkSound();
         this.useWorkstation(level, entity);
         if (entity.shouldRestock()) {
@@ -53,7 +53,7 @@ public class WorkAtPoi extends Behavior<Villager> {
         }
 
         GlobalPos globalPos = optional.get();
-        return globalPos.dimension() == level.dimension() && globalPos.pos().closerThan(entity.position(), 1.73);
+        return globalPos.dimension() == level.dimension() && globalPos.pos().closerToCenterThan(entity.position(), 1.73);
     }
 }
 

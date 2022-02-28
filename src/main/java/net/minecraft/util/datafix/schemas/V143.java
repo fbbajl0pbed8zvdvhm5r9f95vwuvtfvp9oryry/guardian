@@ -6,8 +6,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class V143 extends Schema {
-    public V143(int i, Schema schema) {
-        super(i, schema);
+    public V143(int versionKey, Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override

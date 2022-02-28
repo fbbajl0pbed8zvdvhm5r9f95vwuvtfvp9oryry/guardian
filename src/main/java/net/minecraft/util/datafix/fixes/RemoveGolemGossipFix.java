@@ -6,8 +6,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class RemoveGolemGossipFix extends NamedEntityFix {
-    public RemoveGolemGossipFix(Schema schema, boolean bl) {
-        super(schema, bl, "Remove Golem Gossip Fix", References.ENTITY, "minecraft:villager");
+    public RemoveGolemGossipFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "Remove Golem Gossip Fix", References.ENTITY, "minecraft:villager");
     }
 
     @Override

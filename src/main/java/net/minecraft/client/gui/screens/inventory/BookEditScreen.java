@@ -50,7 +50,6 @@ import org.apache.commons.lang3.mutable.MutableInt;
 public class BookEditScreen extends Screen {
     private static final int TEXT_WIDTH = 114;
     private static final int TEXT_HEIGHT = 128;
-    private static final int DOUBLECLICK_SPEED = 250;
     private static final int IMAGE_WIDTH = 192;
     private static final int IMAGE_HEIGHT = 192;
     private static final Component EDIT_TITLE_LABEL = new TranslatableComponent("book.editTitle");
@@ -82,7 +81,7 @@ public class BookEditScreen extends Screen {
         string -> string.length() < 1024 && this.font.wordWrapHeight(string, 114) <= 128
     );
     private final TextFieldHelper titleEdit = new TextFieldHelper(
-        () -> this.title, title -> this.title = title, this::getClipboard, this::setClipboard, string -> string.length() < 16
+        () -> this.title, title -> this.title = title, this::getClipboard, this::setClipboard, input -> input.length() < 16
     );
     /**
      * In milliseconds
@@ -645,26 +644,26 @@ public class BookEditScreen extends Screen {
         return new BookEditScreen.DisplayCache(string, pos2i, bl, is, list.toArray(new BookEditScreen.LineInfo[0]), list2.toArray(new Rect2i[0]));
     }
 
-    static int findLineFromPos(int[] lineStarts, int i) {
-        int j = Arrays.binarySearch(lineStarts, i);
-        return j < 0 ? -(j + 2) : j;
+    static int findLineFromPos(int[] lineStarts, int find) {
+        int i = Arrays.binarySearch(lineStarts, find);
+        return i < 0 ? -(i + 2) : i;
     }
 
-    private Rect2i createPartialLineSelection(String string, StringSplitter stringSplitter, int i, int j, int k, int l) {
-        String string2 = string.substring(l, i);
-        String string3 = string.substring(l, j);
-        BookEditScreen.Pos2i pos2i = new BookEditScreen.Pos2i((int)stringSplitter.stringWidth(string2), k);
-        BookEditScreen.Pos2i pos2i2 = new BookEditScreen.Pos2i((int)stringSplitter.stringWidth(string3), k + 9);
+    private Rect2i createPartialLineSelection(String input, StringSplitter splitter, int i, int j, int k, int l) {
+        String string = input.substring(l, i);
+        String string2 = input.substring(l, j);
+        BookEditScreen.Pos2i pos2i = new BookEditScreen.Pos2i((int)splitter.stringWidth(string), k);
+        BookEditScreen.Pos2i pos2i2 = new BookEditScreen.Pos2i((int)splitter.stringWidth(string2), k + 9);
         return this.createSelection(pos2i, pos2i2);
     }
 
-    private Rect2i createSelection(BookEditScreen.Pos2i pos2i, BookEditScreen.Pos2i pos2i2) {
-        BookEditScreen.Pos2i pos2i3 = this.convertLocalToScreen(pos2i);
-        BookEditScreen.Pos2i pos2i4 = this.convertLocalToScreen(pos2i2);
-        int i = Math.min(pos2i3.x, pos2i4.x);
-        int j = Math.max(pos2i3.x, pos2i4.x);
-        int k = Math.min(pos2i3.y, pos2i4.y);
-        int l = Math.max(pos2i3.y, pos2i4.y);
+    private Rect2i createSelection(BookEditScreen.Pos2i corner1, BookEditScreen.Pos2i corner2) {
+        BookEditScreen.Pos2i pos2i = this.convertLocalToScreen(corner1);
+        BookEditScreen.Pos2i pos2i2 = this.convertLocalToScreen(corner2);
+        int i = Math.min(pos2i.x, pos2i2.x);
+        int j = Math.max(pos2i.x, pos2i2.x);
+        int k = Math.min(pos2i.y, pos2i2.y);
+        int l = Math.max(pos2i.y, pos2i2.y);
         return new Rect2i(i, k, j - i, l - k);
     }
 
@@ -710,29 +709,29 @@ public class BookEditScreen extends Screen {
             return this.lineStarts[i] + font.getSplitter().plainIndexAtWidth(lineInfo.contents, cursorPosition.x, lineInfo.style);
         }
 
-        public int changeLine(int i, int j) {
-            int k = BookEditScreen.findLineFromPos(this.lineStarts, i);
-            int l = k + j;
-            int o;
-            if (0 <= l && l < this.lineStarts.length) {
-                int m = i - this.lineStarts[k];
-                int n = this.lines[l].contents.length();
-                o = this.lineStarts[l] + Math.min(m, n);
+        public int changeLine(int xChange, int yChange) {
+            int i = BookEditScreen.findLineFromPos(this.lineStarts, xChange);
+            int j = i + yChange;
+            int m;
+            if (0 <= j && j < this.lineStarts.length) {
+                int k = xChange - this.lineStarts[i];
+                int l = this.lines[j].contents.length();
+                m = this.lineStarts[j] + Math.min(k, l);
             } else {
-                o = i;
+                m = xChange;
             }
 
-            return o;
+            return m;
         }
 
-        public int findLineStart(int i) {
-            int j = BookEditScreen.findLineFromPos(this.lineStarts, i);
-            return this.lineStarts[j];
+        public int findLineStart(int line) {
+            int i = BookEditScreen.findLineFromPos(this.lineStarts, line);
+            return this.lineStarts[i];
         }
 
-        public int findLineEnd(int i) {
-            int j = BookEditScreen.findLineFromPos(this.lineStarts, i);
-            return this.lineStarts[j] + this.lines[j].contents.length();
+        public int findLineEnd(int line) {
+            int i = BookEditScreen.findLineFromPos(this.lineStarts, line);
+            return this.lineStarts[i] + this.lines[i].contents.length();
         }
     }
 

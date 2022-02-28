@@ -6,8 +6,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class BlockStateStructureTemplateFix extends DataFix {
-    public BlockStateStructureTemplateFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public BlockStateStructureTemplateFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

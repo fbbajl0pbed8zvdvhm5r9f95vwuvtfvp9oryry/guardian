@@ -16,8 +16,8 @@ public class ServerHandshakePacketListenerImpl implements ServerHandshakePacketL
     private final MinecraftServer server;
     private final Connection connection;
 
-    public ServerHandshakePacketListenerImpl(MinecraftServer minecraftServer, Connection connection) {
-        this.server = minecraftServer;
+    public ServerHandshakePacketListenerImpl(MinecraftServer server, Connection connection) {
+        this.server = server;
         this.connection = connection;
     }
 

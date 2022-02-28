@@ -26,8 +26,8 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
         this(mob, targetType, 10, mustSee, false, null);
     }
 
-    public NearestAttackableTargetGoal(Mob mob, Class<T> class_, boolean bl, Predicate<LivingEntity> predicate) {
-        this(mob, class_, 10, bl, false, predicate);
+    public NearestAttackableTargetGoal(Mob mob, Class<T> targetType, boolean mustSee, Predicate<LivingEntity> targetPredicate) {
+        this(mob, targetType, 10, mustSee, false, targetPredicate);
     }
 
     public NearestAttackableTargetGoal(Mob mob, Class<T> targetType, boolean mustSee, boolean mustReach) {

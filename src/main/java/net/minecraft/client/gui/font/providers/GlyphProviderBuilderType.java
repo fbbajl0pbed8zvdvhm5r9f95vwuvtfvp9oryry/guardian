@@ -14,9 +14,9 @@ public enum GlyphProviderBuilderType {
     TTF("ttf", TrueTypeGlyphProviderBuilder::fromJson),
     LEGACY_UNICODE("legacy_unicode", LegacyUnicodeBitmapsProvider.Builder::fromJson);
 
-    private static final Map<String, GlyphProviderBuilderType> BY_NAME = Util.make(Maps.newHashMap(), hashMap -> {
+    private static final Map<String, GlyphProviderBuilderType> BY_NAME = Util.make(Maps.newHashMap(), map -> {
         for (GlyphProviderBuilderType glyphProviderBuilderType : values()) {
-            hashMap.put(glyphProviderBuilderType.name, glyphProviderBuilderType);
+            map.put(glyphProviderBuilderType.name, glyphProviderBuilderType);
         }
     });
     private final String name;

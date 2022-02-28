@@ -119,7 +119,7 @@ public class MoveThroughVillageGoal extends Goal {
      */
     @Override
     public boolean canContinueToUse() {
-        return this.mob.getNavigation().isDone() ? false : !this.poiPos.closerThan(this.mob.position(), this.mob.getBbWidth() + this.distanceToPoi);
+        return this.mob.getNavigation().isDone() ? false : !this.poiPos.closerToCenterThan(this.mob.position(), this.mob.getBbWidth() + this.distanceToPoi);
     }
 
     /**
@@ -135,7 +135,7 @@ public class MoveThroughVillageGoal extends Goal {
      */
     @Override
     public void stop() {
-        if (this.mob.getNavigation().isDone() || this.poiPos.closerThan(this.mob.position(), this.distanceToPoi)) {
+        if (this.mob.getNavigation().isDone() || this.poiPos.closerToCenterThan(this.mob.position(), this.distanceToPoi)) {
             this.visited.add(this.poiPos);
         }
     }

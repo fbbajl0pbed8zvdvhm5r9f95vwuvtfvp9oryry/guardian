@@ -12,72 +12,72 @@ public interface SkipAll extends StreamTagVisitor {
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visit(String string) {
+    default StreamTagVisitor.ValueResult visit(String entry) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visit(byte b) {
+    default StreamTagVisitor.ValueResult visit(byte entry) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visit(short s) {
+    default StreamTagVisitor.ValueResult visit(short entry) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visit(int i) {
+    default StreamTagVisitor.ValueResult visit(int entry) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visit(long l) {
+    default StreamTagVisitor.ValueResult visit(long entry) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visit(float f) {
+    default StreamTagVisitor.ValueResult visit(float entry) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visit(double d) {
+    default StreamTagVisitor.ValueResult visit(double entry) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visit(byte[] bs) {
+    default StreamTagVisitor.ValueResult visit(byte[] entry) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visit(int[] is) {
+    default StreamTagVisitor.ValueResult visit(int[] entry) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visit(long[] ls) {
+    default StreamTagVisitor.ValueResult visit(long[] entry) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visitList(TagType<?> tagType, int i) {
+    default StreamTagVisitor.ValueResult visitList(TagType<?> type, int i) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 
     @Override
-    default StreamTagVisitor.EntryResult visitElement(TagType<?> tagType, int i) {
+    default StreamTagVisitor.EntryResult visitElement(TagType<?> type, int i) {
         return StreamTagVisitor.EntryResult.SKIP;
     }
 
     @Override
-    default StreamTagVisitor.EntryResult visitEntry(TagType<?> tagType) {
+    default StreamTagVisitor.EntryResult visitEntry(TagType<?> type) {
         return StreamTagVisitor.EntryResult.SKIP;
     }
 
     @Override
-    default StreamTagVisitor.EntryResult visitEntry(TagType<?> tagType, String string) {
+    default StreamTagVisitor.EntryResult visitEntry(TagType<?> type, String id) {
         return StreamTagVisitor.EntryResult.SKIP;
     }
 
@@ -87,7 +87,7 @@ public interface SkipAll extends StreamTagVisitor {
     }
 
     @Override
-    default StreamTagVisitor.ValueResult visitRootEntry(TagType<?> tagType) {
+    default StreamTagVisitor.ValueResult visitRootEntry(TagType<?> type) {
         return StreamTagVisitor.ValueResult.CONTINUE;
     }
 }

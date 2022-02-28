@@ -9,6 +9,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -18,7 +19,6 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -29,12 +29,11 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class RecipeManager extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> recipes = ImmutableMap.of();
     private Map<ResourceLocation, Recipe<?>> byName = ImmutableMap.of();
     private boolean hasErrors;
@@ -70,7 +69,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public <C extends Container, T extends Recipe<C>> Optional<T> getRecipeFor(RecipeType<T> recipeType, C inventory, Level level) {
-        return this.byType(recipeType).values().stream().flatMap(recipe -> Util.toStream(recipeType.tryMatch((Recipe<C>)recipe, level, inventory))).findFirst();
+        return this.byType(recipeType).values().stream().flatMap(recipe -> recipeType.tryMatch((Recipe<C>)recipe, level, inventory).stream()).findFirst();
     }
 
     public <C extends Container, T extends Recipe<C>> List<T> getAllRecipesFor(RecipeType<T> recipeType) {
@@ -81,7 +80,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         return this.byType(recipeType)
             .values()
             .stream()
-            .flatMap(recipe -> Util.toStream(recipeType.tryMatch((Recipe<C>)recipe, level, inventory)))
+            .flatMap(recipe -> recipeType.tryMatch((Recipe<C>)recipe, level, inventory).stream())
             .sorted(Comparator.comparing(recipeToSort -> recipeToSort.getResultItem().getDescriptionId()))
             .collect(Collectors.toList());
     }
@@ -110,11 +109,11 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public Collection<Recipe<?>> getRecipes() {
-        return this.recipes.values().stream().flatMap(map -> map.values().stream()).collect(Collectors.toSet());
+        return this.recipes.values().stream().flatMap(recipeMap -> recipeMap.values().stream()).collect(Collectors.toSet());
     }
 
     public Stream<ResourceLocation> getRecipeIds() {
-        return this.recipes.values().stream().flatMap(map -> map.keySet().stream());
+        return this.recipes.values().stream().flatMap(recipeMap -> recipeMap.keySet().stream());
     }
 
     /**
@@ -133,7 +132,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> map = Maps.newHashMap();
         Builder<ResourceLocation, Recipe<?>> builder = ImmutableMap.builder();
         recipes.forEach(recipe -> {
-            Map<ResourceLocation, Recipe<?>> map2 = map.computeIfAbsent(recipe.getType(), recipeType -> Maps.newHashMap());
+            Map<ResourceLocation, Recipe<?>> map2 = map.computeIfAbsent(recipe.getType(), value -> Maps.newHashMap());
             ResourceLocation resourceLocation = recipe.getId();
             Recipe<?> recipe2 = map2.put(resourceLocation, (Recipe<?>)recipe);
             builder.put(resourceLocation, (Recipe<?>)recipe);

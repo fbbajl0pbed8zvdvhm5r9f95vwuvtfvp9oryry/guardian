@@ -88,7 +88,7 @@ public class BlockModelGenerators {
             Blocks.CUT_RED_SANDSTONE,
             TexturedModel.COLUMN
                 .get(Blocks.RED_SANDSTONE)
-                .updateTextures(textureMapping -> textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CUT_RED_SANDSTONE)))
+                .updateTextures(map -> map.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CUT_RED_SANDSTONE)))
         )
         .put(Blocks.QUARTZ_BLOCK, TexturedModel.COLUMN.get(Blocks.QUARTZ_BLOCK))
         .put(Blocks.SMOOTH_QUARTZ, TexturedModel.createAllSame(TextureMapping.getBlockTexture(Blocks.QUARTZ_BLOCK, "_bottom")))
@@ -98,15 +98,15 @@ public class BlockModelGenerators {
             Blocks.CHISELED_QUARTZ_BLOCK,
             TexturedModel.COLUMN
                 .get(Blocks.CHISELED_QUARTZ_BLOCK)
-                .updateTextures(textureMapping -> textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_QUARTZ_BLOCK)))
+                .updateTextures(map -> map.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_QUARTZ_BLOCK)))
         )
-        .put(Blocks.CHISELED_SANDSTONE, TexturedModel.COLUMN.get(Blocks.CHISELED_SANDSTONE).updateTextures(textureMapping -> {
-            textureMapping.put(TextureSlot.END, TextureMapping.getBlockTexture(Blocks.SANDSTONE, "_top"));
-            textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_SANDSTONE));
+        .put(Blocks.CHISELED_SANDSTONE, TexturedModel.COLUMN.get(Blocks.CHISELED_SANDSTONE).updateTextures(map -> {
+            map.put(TextureSlot.END, TextureMapping.getBlockTexture(Blocks.SANDSTONE, "_top"));
+            map.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_SANDSTONE));
         }))
-        .put(Blocks.CHISELED_RED_SANDSTONE, TexturedModel.COLUMN.get(Blocks.CHISELED_RED_SANDSTONE).updateTextures(textureMapping -> {
-            textureMapping.put(TextureSlot.END, TextureMapping.getBlockTexture(Blocks.RED_SANDSTONE, "_top"));
-            textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_RED_SANDSTONE));
+        .put(Blocks.CHISELED_RED_SANDSTONE, TexturedModel.COLUMN.get(Blocks.CHISELED_RED_SANDSTONE).updateTextures(map -> {
+            map.put(TextureSlot.END, TextureMapping.getBlockTexture(Blocks.RED_SANDSTONE, "_top"));
+            map.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_RED_SANDSTONE));
         }))
         .build();
     static final Map<BlockFamily.Variant, BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block>> SHAPE_CONSUMERS = ImmutableMap.<BlockFamily.Variant, BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block>>builder()
@@ -125,37 +125,37 @@ public class BlockModelGenerators {
         .build();
     public static final Map<BooleanProperty, Function<ResourceLocation, Variant>> MULTIFACE_GENERATOR = Util.make(
         Maps.newHashMap(),
-        hashMap -> {
-            hashMap.put(BlockStateProperties.NORTH, resourceLocation -> Variant.variant().with(VariantProperties.MODEL, resourceLocation));
-            hashMap.put(
+        map -> {
+            map.put(BlockStateProperties.NORTH, resourceLocation -> Variant.variant().with(VariantProperties.MODEL, resourceLocation));
+            map.put(
                 BlockStateProperties.EAST,
                 resourceLocation -> Variant.variant()
                     .with(VariantProperties.MODEL, resourceLocation)
                     .with(VariantProperties.Y_ROT, VariantProperties.Rotation.R90)
                     .with(VariantProperties.UV_LOCK, true)
             );
-            hashMap.put(
+            map.put(
                 BlockStateProperties.SOUTH,
                 resourceLocation -> Variant.variant()
                     .with(VariantProperties.MODEL, resourceLocation)
                     .with(VariantProperties.Y_ROT, VariantProperties.Rotation.R180)
                     .with(VariantProperties.UV_LOCK, true)
             );
-            hashMap.put(
+            map.put(
                 BlockStateProperties.WEST,
                 resourceLocation -> Variant.variant()
                     .with(VariantProperties.MODEL, resourceLocation)
                     .with(VariantProperties.Y_ROT, VariantProperties.Rotation.R270)
                     .with(VariantProperties.UV_LOCK, true)
             );
-            hashMap.put(
+            map.put(
                 BlockStateProperties.UP,
                 resourceLocation -> Variant.variant()
                     .with(VariantProperties.MODEL, resourceLocation)
                     .with(VariantProperties.X_ROT, VariantProperties.Rotation.R270)
                     .with(VariantProperties.UV_LOCK, true)
             );
-            hashMap.put(
+            map.put(
                 BlockStateProperties.DOWN,
                 resourceLocation -> Variant.variant()
                     .with(VariantProperties.MODEL, resourceLocation)

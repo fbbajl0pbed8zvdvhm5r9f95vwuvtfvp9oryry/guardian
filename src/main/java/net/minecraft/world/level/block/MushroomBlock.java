@@ -3,6 +3,7 @@ package net.minecraft.world.level.block;
 import java.util.Random;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.BlockGetter;
@@ -17,9 +18,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class MushroomBlock extends BushBlock implements BonemealableBlock {
     protected static final float AABB_OFFSET = 3.0F;
     protected static final VoxelShape SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
-    private final Supplier<ConfiguredFeature<?, ?>> featureSupplier;
+    private final Supplier<Holder<? extends ConfiguredFeature<?, ?>>> featureSupplier;
 
-    public MushroomBlock(BlockBehaviour.Properties properties, Supplier<ConfiguredFeature<?, ?>> featureSupplier) {
+    public MushroomBlock(BlockBehaviour.Properties properties, Supplier<Holder<? extends ConfiguredFeature<?, ?>>> featureSupplier) {
         super(properties);
         this.featureSupplier = featureSupplier;
     }
@@ -74,7 +75,7 @@ public class MushroomBlock extends BushBlock implements BonemealableBlock {
 
     public boolean growMushroom(ServerLevel level, BlockPos pos, BlockState state, Random random) {
         level.removeBlock(pos, false);
-        if (this.featureSupplier.get().place(level, level.getChunkSource().getGenerator(), random, pos)) {
+        if (this.featureSupplier.get().value().place(level, level.getChunkSource().getGenerator(), random, pos)) {
             return true;
         }
 

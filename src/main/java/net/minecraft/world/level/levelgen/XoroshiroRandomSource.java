@@ -109,15 +109,15 @@ public class XoroshiroRandomSource implements RandomSource {
         }
 
         @Override
-        public RandomSource at(int i, int j, int k) {
-            long l = Mth.getSeed(i, j, k);
+        public RandomSource at(int x, int y, int z) {
+            long l = Mth.getSeed(x, y, z);
             long m = l ^ this.seedLo;
             return new XoroshiroRandomSource(m, this.seedHi);
         }
 
         @Override
-        public RandomSource fromHashOf(String string) {
-            byte[] bs = MD5_128.hashString(string, Charsets.UTF_8).asBytes();
+        public RandomSource fromHashOf(String name) {
+            byte[] bs = MD5_128.hashString(name, Charsets.UTF_8).asBytes();
             long l = Longs.fromBytes(bs[0], bs[1], bs[2], bs[3], bs[4], bs[5], bs[6], bs[7]);
             long m = Longs.fromBytes(bs[8], bs[9], bs[10], bs[11], bs[12], bs[13], bs[14], bs[15]);
             return new XoroshiroRandomSource(l ^ this.seedLo, m ^ this.seedHi);
@@ -125,8 +125,8 @@ public class XoroshiroRandomSource implements RandomSource {
 
         @VisibleForTesting
         @Override
-        public void parityConfigString(StringBuilder stringBuilder) {
-            stringBuilder.append("seedLo: ").append(this.seedLo).append(", seedHi: ").append(this.seedHi);
+        public void parityConfigString(StringBuilder builder) {
+            builder.append("seedLo: ").append(this.seedLo).append(", seedHi: ").append(this.seedHi);
         }
     }
 }

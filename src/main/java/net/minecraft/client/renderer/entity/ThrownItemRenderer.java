@@ -20,11 +20,11 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
     private final float scale;
     private final boolean fullBright;
 
-    public ThrownItemRenderer(EntityRendererProvider.Context context, float f, boolean bl) {
+    public ThrownItemRenderer(EntityRendererProvider.Context context, float scale, boolean fullBright) {
         super(context);
         this.itemRenderer = context.getItemRenderer();
-        this.scale = f;
-        this.fullBright = bl;
+        this.scale = scale;
+        this.fullBright = fullBright;
     }
 
     public ThrownItemRenderer(EntityRendererProvider.Context context) {

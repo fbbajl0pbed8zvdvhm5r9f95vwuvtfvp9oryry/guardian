@@ -34,11 +34,11 @@ public final class ConstantValue implements NumberProvider {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return object != null && this.getClass() == object.getClass() ? Float.compare(((ConstantValue)object).value, this.value) == 0 : false;
+            return other != null && this.getClass() == other.getClass() ? Float.compare(((ConstantValue)other).value, this.value) == 0 : false;
         }
     }
 

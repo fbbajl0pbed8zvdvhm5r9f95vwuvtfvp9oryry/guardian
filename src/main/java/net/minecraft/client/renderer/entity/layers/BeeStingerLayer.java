@@ -26,37 +26,39 @@ public class BeeStingerLayer<T extends LivingEntity, M extends PlayerModel<T>> e
     }
 
     @Override
-    protected int numStuck(T livingEntity) {
-        return livingEntity.getStingerCount();
+    protected int numStuck(T entity) {
+        return entity.getStingerCount();
     }
 
     @Override
-    protected void renderStuckItem(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Entity entity, float f, float g, float h, float j) {
-        float k = Mth.sqrt(f * f + h * h);
-        float l = (float)(Math.atan2(f, h) * 180.0F / (float)Math.PI);
-        float m = (float)(Math.atan2(g, k) * 180.0F / (float)Math.PI);
+    protected void renderStuckItem(
+        PoseStack poseStack, MultiBufferSource buffer, int packedLight, Entity entity, float f, float partialTick, float ageInTicks, float g
+    ) {
+        float h = Mth.sqrt(f * f + ageInTicks * ageInTicks);
+        float i = (float)(Math.atan2(f, ageInTicks) * 180.0F / (float)Math.PI);
+        float j = (float)(Math.atan2(partialTick, h) * 180.0F / (float)Math.PI);
         poseStack.translate(0.0, 0.0, 0.0);
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(l - 90.0F));
-        poseStack.mulPose(Vector3f.ZP.rotationDegrees(m));
-        float n = 0.0F;
-        float o = 0.125F;
-        float p = 0.0F;
-        float q = 0.0625F;
-        float r = 0.03125F;
+        poseStack.mulPose(Vector3f.YP.rotationDegrees(i - 90.0F));
+        poseStack.mulPose(Vector3f.ZP.rotationDegrees(j));
+        float k = 0.0F;
+        float l = 0.125F;
+        float m = 0.0F;
+        float n = 0.0625F;
+        float o = 0.03125F;
         poseStack.mulPose(Vector3f.XP.rotationDegrees(45.0F));
         poseStack.scale(0.03125F, 0.03125F, 0.03125F);
         poseStack.translate(2.5, 0.0, 0.0);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(BEE_STINGER_LOCATION));
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(BEE_STINGER_LOCATION));
 
-        for (int s = 0; s < 4; s++) {
+        for (int p = 0; p < 4; p++) {
             poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
             PoseStack.Pose pose = poseStack.last();
             Matrix4f matrix4f = pose.pose();
             Matrix3f matrix3f = pose.normal();
-            vertex(vertexConsumer, matrix4f, matrix3f, -4.5F, -1, 0.0F, 0.0F, i);
-            vertex(vertexConsumer, matrix4f, matrix3f, 4.5F, -1, 0.125F, 0.0F, i);
-            vertex(vertexConsumer, matrix4f, matrix3f, 4.5F, 1, 0.125F, 0.0625F, i);
-            vertex(vertexConsumer, matrix4f, matrix3f, -4.5F, 1, 0.0F, 0.0625F, i);
+            vertex(vertexConsumer, matrix4f, matrix3f, -4.5F, -1, 0.0F, 0.0F, packedLight);
+            vertex(vertexConsumer, matrix4f, matrix3f, 4.5F, -1, 0.125F, 0.0F, packedLight);
+            vertex(vertexConsumer, matrix4f, matrix3f, 4.5F, 1, 0.125F, 0.0625F, packedLight);
+            vertex(vertexConsumer, matrix4f, matrix3f, -4.5F, 1, 0.0F, 0.0625F, packedLight);
         }
     }
 

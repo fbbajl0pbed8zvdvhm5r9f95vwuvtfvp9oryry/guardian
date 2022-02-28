@@ -19,19 +19,19 @@ public class NoiseBasedCountPlacement extends RepeatingPlacement {
     private final double noiseFactor;
     private final double noiseOffset;
 
-    private NoiseBasedCountPlacement(int i, double d, double e) {
-        this.noiseToCountRatio = i;
-        this.noiseFactor = d;
-        this.noiseOffset = e;
+    private NoiseBasedCountPlacement(int noiseToCountRatio, double noiseFactor, double noiseOffset) {
+        this.noiseToCountRatio = noiseToCountRatio;
+        this.noiseFactor = noiseFactor;
+        this.noiseOffset = noiseOffset;
     }
 
-    public static NoiseBasedCountPlacement of(int i, double d, double e) {
-        return new NoiseBasedCountPlacement(i, d, e);
+    public static NoiseBasedCountPlacement of(int noiseToCountRatio, double noiseFactor, double noiseOffset) {
+        return new NoiseBasedCountPlacement(noiseToCountRatio, noiseFactor, noiseOffset);
     }
 
     @Override
-    protected int count(Random random, BlockPos blockPos) {
-        double d = Biome.BIOME_INFO_NOISE.getValue(blockPos.getX() / this.noiseFactor, blockPos.getZ() / this.noiseFactor, false);
+    protected int count(Random random, BlockPos pos) {
+        double d = Biome.BIOME_INFO_NOISE.getValue(pos.getX() / this.noiseFactor, pos.getZ() / this.noiseFactor, false);
         return (int)Math.ceil((d + this.noiseOffset) * this.noiseToCountRatio);
     }
 

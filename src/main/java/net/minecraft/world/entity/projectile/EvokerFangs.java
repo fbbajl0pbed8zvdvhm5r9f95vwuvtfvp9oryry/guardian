@@ -31,21 +31,21 @@ public class EvokerFangs extends Entity {
         super(entityType, level);
     }
 
-    public EvokerFangs(Level level, double d, double e, double f, float g, int i, LivingEntity livingEntity) {
+    public EvokerFangs(Level level, double x, double y, double z, float yRot, int warmupDelay, LivingEntity owner) {
         this(EntityType.EVOKER_FANGS, level);
-        this.warmupDelayTicks = i;
-        this.setOwner(livingEntity);
-        this.setYRot(g * (180.0F / (float)Math.PI));
-        this.setPos(d, e, f);
+        this.warmupDelayTicks = warmupDelay;
+        this.setOwner(owner);
+        this.setYRot(yRot * (180.0F / (float)Math.PI));
+        this.setPos(x, y, z);
     }
 
     @Override
     protected void defineSynchedData() {
     }
 
-    public void setOwner(@Nullable LivingEntity livingEntity) {
-        this.owner = livingEntity;
-        this.ownerUUID = livingEntity == null ? null : livingEntity.getUUID();
+    public void setOwner(@Nullable LivingEntity owner) {
+        this.owner = owner;
+        this.ownerUUID = owner == null ? null : owner.getUUID();
     }
 
     @Nullable
@@ -118,23 +118,23 @@ public class EvokerFangs extends Entity {
         }
     }
 
-    private void dealDamageTo(LivingEntity livingEntity) {
-        LivingEntity livingEntity2 = this.getOwner();
-        if (livingEntity.isAlive() && !livingEntity.isInvulnerable() && livingEntity != livingEntity2) {
-            if (livingEntity2 == null) {
-                livingEntity.hurt(DamageSource.MAGIC, 6.0F);
+    private void dealDamageTo(LivingEntity target) {
+        LivingEntity livingEntity = this.getOwner();
+        if (target.isAlive() && !target.isInvulnerable() && target != livingEntity) {
+            if (livingEntity == null) {
+                target.hurt(DamageSource.MAGIC, 6.0F);
             } else {
-                if (livingEntity2.isAlliedTo(livingEntity)) {
+                if (livingEntity.isAlliedTo(target)) {
                     return;
                 }
 
-                livingEntity.hurt(DamageSource.indirectMagic(this, livingEntity2), 6.0F);
+                target.hurt(DamageSource.indirectMagic(this, livingEntity), 6.0F);
             }
         }
     }
 
     /**
-     * Handler for {@link World#setEntityState}
+     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
      */
     @Override
     public void handleEntityEvent(byte id) {

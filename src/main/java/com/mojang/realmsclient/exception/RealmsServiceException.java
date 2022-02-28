@@ -38,8 +38,8 @@ public class RealmsServiceException extends Exception {
         }
     }
 
-    public int realmsErrorCodeOrDefault(int i) {
-        return this.realmsError != null ? this.realmsError.getErrorCode() : i;
+    public int realmsErrorCodeOrDefault(int defaultErrorCode) {
+        return this.realmsError != null ? this.realmsError.getErrorCode() : defaultErrorCode;
     }
 }
 

@@ -12,7 +12,7 @@ public class GoToCelebrateLocation<E extends Mob> extends Behavior<E> {
     private final int closeEnoughDist;
     private final float speedModifier;
 
-    public GoToCelebrateLocation(int i, float f) {
+    public GoToCelebrateLocation(int closeEnoughDist, float speedModifier) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.CELEBRATE_LOCATION,
@@ -25,8 +25,8 @@ public class GoToCelebrateLocation<E extends Mob> extends Behavior<E> {
                 MemoryStatus.REGISTERED
             )
         );
-        this.closeEnoughDist = i;
-        this.speedModifier = f;
+        this.closeEnoughDist = closeEnoughDist;
+        this.speedModifier = speedModifier;
     }
 
     protected void start(ServerLevel level, Mob entity, long gameTime) {

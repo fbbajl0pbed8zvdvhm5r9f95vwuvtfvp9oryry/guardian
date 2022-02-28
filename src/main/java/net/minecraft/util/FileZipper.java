@@ -1,6 +1,7 @@
 package net.minecraft.util;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.logging.LogUtils;
 import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
@@ -12,18 +13,17 @@ import java.nio.file.Path;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.Util;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class FileZipper implements Closeable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Path outputFile;
     private final Path tempFile;
     private final FileSystem fs;
 
-    public FileZipper(Path path) {
-        this.outputFile = path;
-        this.tempFile = path.resolveSibling(path.getFileName().toString() + "_tmp");
+    public FileZipper(Path outputFile) {
+        this.outputFile = outputFile;
+        this.tempFile = outputFile.resolveSibling(outputFile.getFileName().toString() + "_tmp");
 
         try {
             this.fs = Util.ZIP_FILE_SYSTEM_PROVIDER.newFileSystem(this.tempFile, ImmutableMap.of("create", "true"));
@@ -32,23 +32,23 @@ public class FileZipper implements Closeable {
         }
     }
 
-    public void add(Path path, String string) {
+    public void add(Path path, String filename) {
         try {
             Path path2 = this.fs.getPath(File.separator);
             Path path3 = path2.resolve(path.toString());
             Files.createDirectories(path3.getParent());
-            Files.write(path3, string.getBytes(StandardCharsets.UTF_8));
+            Files.write(path3, filename.getBytes(StandardCharsets.UTF_8));
         } catch (IOException iOException) {
             throw new UncheckedIOException(iOException);
         }
     }
 
-    public void add(Path path, File file) {
+    public void add(Path path, File filename) {
         try {
             Path path2 = this.fs.getPath(File.separator);
             Path path3 = path2.resolve(path.toString());
             Files.createDirectories(path3.getParent());
-            Files.copy(file.toPath(), path3);
+            Files.copy(filename.toPath(), path3);
         } catch (IOException iOException) {
             throw new UncheckedIOException(iOException);
         }

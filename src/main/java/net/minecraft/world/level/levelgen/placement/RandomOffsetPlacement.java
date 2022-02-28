@@ -19,28 +19,28 @@ public class RandomOffsetPlacement extends PlacementModifier {
     private final IntProvider xzSpread;
     private final IntProvider ySpread;
 
-    public static RandomOffsetPlacement of(IntProvider intProvider, IntProvider intProvider2) {
-        return new RandomOffsetPlacement(intProvider, intProvider2);
+    public static RandomOffsetPlacement of(IntProvider xzSpread, IntProvider ySpread) {
+        return new RandomOffsetPlacement(xzSpread, ySpread);
     }
 
-    public static RandomOffsetPlacement vertical(IntProvider intProvider) {
-        return new RandomOffsetPlacement(ConstantInt.of(0), intProvider);
+    public static RandomOffsetPlacement vertical(IntProvider ySpread) {
+        return new RandomOffsetPlacement(ConstantInt.of(0), ySpread);
     }
 
-    public static RandomOffsetPlacement horizontal(IntProvider intProvider) {
-        return new RandomOffsetPlacement(intProvider, ConstantInt.of(0));
+    public static RandomOffsetPlacement horizontal(IntProvider xzSpread) {
+        return new RandomOffsetPlacement(xzSpread, ConstantInt.of(0));
     }
 
-    private RandomOffsetPlacement(IntProvider intProvider, IntProvider intProvider2) {
-        this.xzSpread = intProvider;
-        this.ySpread = intProvider2;
+    private RandomOffsetPlacement(IntProvider xzSpread, IntProvider ySpread) {
+        this.xzSpread = xzSpread;
+        this.ySpread = ySpread;
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, Random random, BlockPos blockPos) {
-        int i = blockPos.getX() + this.xzSpread.sample(random);
-        int j = blockPos.getY() + this.ySpread.sample(random);
-        int k = blockPos.getZ() + this.xzSpread.sample(random);
+    public Stream<BlockPos> getPositions(PlacementContext context, Random random, BlockPos pos) {
+        int i = pos.getX() + this.xzSpread.sample(random);
+        int j = pos.getY() + this.ySpread.sample(random);
+        int k = pos.getZ() + this.xzSpread.sample(random);
         return Stream.of(new BlockPos(i, j, k));
     }
 

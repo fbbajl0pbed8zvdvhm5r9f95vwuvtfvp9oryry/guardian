@@ -162,18 +162,18 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     @Override
-    public int getTickDelay(LevelReader levelReader) {
-        return levelReader.dimensionType().ultraWarm() ? 10 : 30;
+    public int getTickDelay(LevelReader level) {
+        return level.dimensionType().ultraWarm() ? 10 : 30;
     }
 
     @Override
-    public int getSpreadDelay(Level level, BlockPos blockPos, FluidState fluidState, FluidState fluidState2) {
+    public int getSpreadDelay(Level level, BlockPos pos, FluidState fluidState, FluidState fluidState2) {
         int i = this.getTickDelay(level);
         if (!fluidState.isEmpty()
             && !fluidState2.isEmpty()
             && !fluidState.getValue(FALLING)
             && !fluidState2.getValue(FALLING)
-            && fluidState2.getHeight(level, blockPos) > fluidState.getHeight(level, blockPos)
+            && fluidState2.getHeight(level, pos) > fluidState.getHeight(level, pos)
             && level.getRandom().nextInt(4) != 0) {
             i *= 4;
         }

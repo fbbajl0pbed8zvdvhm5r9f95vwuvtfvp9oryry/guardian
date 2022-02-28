@@ -327,7 +327,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
     }
 
     public static boolean canLight(BlockState state) {
-        return state.is(BlockTags.CAMPFIRES, blockStateBase -> blockStateBase.hasProperty(WATERLOGGED) && blockStateBase.hasProperty(LIT))
+        return state.is(BlockTags.CAMPFIRES, statex -> statex.hasProperty(WATERLOGGED) && statex.hasProperty(LIT))
             && !state.getValue(WATERLOGGED)
             && !state.getValue(LIT);
     }

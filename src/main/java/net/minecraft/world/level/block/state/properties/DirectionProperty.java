@@ -13,7 +13,7 @@ public class DirectionProperty extends EnumProperty<Direction> {
     }
 
     public static DirectionProperty create(String name) {
-        return create(name, direction -> true);
+        return create(name, dir -> true);
     }
 
     /**

@@ -63,16 +63,16 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_BANNER_PATTERN;
     }
 
-    public static SetBannerPatternFunction.Builder setBannerPattern(boolean bl) {
-        return new SetBannerPatternFunction.Builder(bl);
+    public static SetBannerPatternFunction.Builder setBannerPattern(boolean append) {
+        return new SetBannerPatternFunction.Builder(append);
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetBannerPatternFunction.Builder> {
         private final ImmutableList.Builder<Pair<BannerPattern, DyeColor>> patterns = ImmutableList.builder();
         private final boolean append;
 
-        Builder(boolean bl) {
-            this.append = bl;
+        Builder(boolean append) {
+            this.append = append;
         }
 
         protected SetBannerPatternFunction.Builder getThis() {
@@ -84,8 +84,8 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
             return new SetBannerPatternFunction(this.getConditions(), this.patterns.build(), this.append);
         }
 
-        public SetBannerPatternFunction.Builder addPattern(BannerPattern bannerPattern, DyeColor dyeColor) {
-            this.patterns.add(Pair.of(bannerPattern, dyeColor));
+        public SetBannerPatternFunction.Builder addPattern(BannerPattern pattern, DyeColor color) {
+            this.patterns.add(Pair.of(pattern, color));
             return this;
         }
     }

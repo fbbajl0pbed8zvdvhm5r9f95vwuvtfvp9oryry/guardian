@@ -536,12 +536,12 @@ public class Mth {
         return createInsecureUUID(RANDOM);
     }
 
-    public static double inverseLerp(double d, double e, double f) {
-        return (d - e) / (f - e);
+    public static double inverseLerp(double delta, double start, double end) {
+        return (delta - start) / (end - start);
     }
 
-    public static float inverseLerp(float f, float g, float h) {
-        return (f - g) / (h - g);
+    public static float inverseLerp(float delta, float start, float end) {
+        return (delta - start) / (end - start);
     }
 
     public static boolean rayIntersectsAABB(Vec3 start, Vec3 end, AABB boundingBox) {
@@ -725,22 +725,22 @@ public class Mth {
         return l ^ l >>> 33;
     }
 
-    public static double[] cumulativeSum(double... ds) {
-        float f = 0.0F;
+    public static double[] cumulativeSum(double... values) {
+        double d = 0.0;
 
-        for (double d : ds) {
-            f = (float)(f + d);
+        for (double e : values) {
+            d += e;
         }
 
-        for (int i = 0; i < ds.length; i++) {
-            ds[i] /= f;
+        for (int i = 0; i < values.length; i++) {
+            values[i] /= d;
         }
 
-        for (int j = 0; j < ds.length; j++) {
-            ds[j] += j == 0 ? 0.0 : ds[j - 1];
+        for (int j = 0; j < values.length; j++) {
+            values[j] += j == 0 ? 0.0 : values[j - 1];
         }
 
-        return ds;
+        return values;
     }
 
     public static int getRandomForDistributionIntegral(Random random, double[] ds) {
@@ -868,31 +868,31 @@ public class Mth {
     }
 
     @Deprecated
-    public static float rotlerp(float f, float g, float h) {
-        float i = g - f;
+    public static float rotlerp(float start, float end, float delta) {
+        float f = end - start;
 
-        while (i < -180.0F) {
-            i += 360.0F;
+        while (f < -180.0F) {
+            f += 360.0F;
         }
 
-        while (i >= 180.0F) {
-            i -= 360.0F;
+        while (f >= 180.0F) {
+            f -= 360.0F;
         }
 
-        return f + h * i;
+        return start + delta * f;
     }
 
     @Deprecated
-    public static float rotWrap(double d) {
-        while (d >= 180.0) {
-            d -= 360.0;
+    public static float rotWrap(double value) {
+        while (value >= 180.0) {
+            value -= 360.0;
         }
 
-        while (d < -180.0) {
-            d += 360.0;
+        while (value < -180.0) {
+            value += 360.0;
         }
 
-        return (float)d;
+        return (float)value;
     }
 
     public static float triangleWave(float f, float g) {
@@ -966,12 +966,20 @@ public class Mth {
         return mean + (float)random.nextGaussian() * deviation;
     }
 
+    public static double lengthSquared(double xDistance, double yDistance) {
+        return xDistance * xDistance + yDistance * yDistance;
+    }
+
     public static double length(double xDistance, double yDistance) {
-        return Math.sqrt(xDistance * xDistance + yDistance * yDistance);
+        return Math.sqrt(lengthSquared(xDistance, yDistance));
+    }
+
+    public static double lengthSquared(double xDistance, double yDistance, double zDistance) {
+        return xDistance * xDistance + yDistance * yDistance + zDistance * zDistance;
     }
 
     public static double length(double xDistance, double yDistance, double zDistance) {
-        return Math.sqrt(xDistance * xDistance + yDistance * yDistance + zDistance * zDistance);
+        return Math.sqrt(lengthSquared(xDistance, yDistance, zDistance));
     }
 
     /**

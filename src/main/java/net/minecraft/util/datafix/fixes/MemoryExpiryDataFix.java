@@ -8,8 +8,8 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 
 public class MemoryExpiryDataFix extends NamedEntityFix {
-    public MemoryExpiryDataFix(Schema schema, String string) {
-        super(schema, false, "Memory expiry data fix (" + string + ")", References.ENTITY, string);
+    public MemoryExpiryDataFix(Schema outputSchema, String entityName) {
+        super(outputSchema, false, "Memory expiry data fix (" + entityName + ")", References.ENTITY, entityName);
     }
 
     @Override

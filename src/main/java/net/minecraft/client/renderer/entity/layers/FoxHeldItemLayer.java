@@ -15,8 +15,8 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
-    public FoxHeldItemLayer(RenderLayerParent<Fox, FoxModel<Fox>> renderLayerParent) {
-        super(renderLayerParent);
+    public FoxHeldItemLayer(RenderLayerParent<Fox, FoxModel<Fox>> renderer) {
+        super(renderer);
     }
 
     public void render(

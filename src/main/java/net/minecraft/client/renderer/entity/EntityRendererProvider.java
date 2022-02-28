@@ -23,12 +23,12 @@ public interface EntityRendererProvider<T extends Entity> {
         private final Font font;
 
         public Context(
-            EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer, ResourceManager resourceManager, EntityModelSet entityModelSet, Font font
+            EntityRenderDispatcher entityRendererDispatcher, ItemRenderer itemRenderer, ResourceManager resourceManager, EntityModelSet modelSet, Font font
         ) {
-            this.entityRenderDispatcher = entityRenderDispatcher;
+            this.entityRenderDispatcher = entityRendererDispatcher;
             this.itemRenderer = itemRenderer;
             this.resourceManager = resourceManager;
-            this.modelSet = entityModelSet;
+            this.modelSet = modelSet;
             this.font = font;
         }
 
@@ -48,8 +48,8 @@ public interface EntityRendererProvider<T extends Entity> {
             return this.modelSet;
         }
 
-        public ModelPart bakeLayer(ModelLayerLocation modelLayerLocation) {
-            return this.modelSet.bakeLayer(modelLayerLocation);
+        public ModelPart bakeLayer(ModelLayerLocation layer) {
+            return this.modelSet.bakeLayer(layer);
         }
 
         public Font getFont() {

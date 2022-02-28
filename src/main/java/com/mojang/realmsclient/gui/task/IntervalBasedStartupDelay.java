@@ -16,15 +16,15 @@ public class IntervalBasedStartupDelay implements RestartDelayCalculator {
     @Nullable
     private Instant lastStartedTimestamp;
 
-    public IntervalBasedStartupDelay(Duration duration) {
-        this.interval = duration;
+    public IntervalBasedStartupDelay(Duration interval) {
+        this.interval = interval;
         this.clock = Clock::systemUTC;
     }
 
     @VisibleForTesting
-    protected IntervalBasedStartupDelay(Duration duration, Supplier<Clock> supplier) {
-        this.interval = duration;
-        this.clock = supplier;
+    protected IntervalBasedStartupDelay(Duration interval, Supplier<Clock> clock) {
+        this.interval = interval;
+        this.clock = clock;
     }
 
     @Override

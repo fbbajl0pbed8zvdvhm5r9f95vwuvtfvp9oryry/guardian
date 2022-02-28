@@ -19,7 +19,7 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
     private final int closeEnoughDist;
     private Optional<BlockPos> currentPos = Optional.empty();
 
-    public LocateHidingPlace(int i, float f, int j) {
+    public LocateHidingPlace(int radius, float speedModifier, int closeEnoughDist) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.WALK_TARGET,
@@ -30,16 +30,16 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
                 MemoryStatus.REGISTERED
             )
         );
-        this.radius = i;
-        this.speedModifier = f;
-        this.closeEnoughDist = j;
+        this.radius = radius;
+        this.speedModifier = speedModifier;
+        this.closeEnoughDist = closeEnoughDist;
     }
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, LivingEntity owner) {
         Optional<BlockPos> optional = level.getPoiManager()
             .find(poiType -> poiType == PoiType.HOME, blockPos -> true, owner.blockPosition(), this.closeEnoughDist + 1, PoiManager.Occupancy.ANY);
-        if (optional.isPresent() && optional.get().closerThan(owner.position(), this.closeEnoughDist)) {
+        if (optional.isPresent() && optional.get().closerToCenterThan(owner.position(), this.closeEnoughDist)) {
             this.currentPos = optional;
         } else {
             this.currentPos = Optional.empty();
@@ -71,7 +71,7 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
             brain.eraseMemory(MemoryModuleType.BREED_TARGET);
             brain.eraseMemory(MemoryModuleType.INTERACTION_TARGET);
             brain.setMemory(MemoryModuleType.HIDING_PLACE, GlobalPos.of(level.dimension(), optional.get()));
-            if (!optional.get().closerThan(entity.position(), this.closeEnoughDist)) {
+            if (!optional.get().closerToCenterThan(entity.position(), this.closeEnoughDist)) {
                 brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(optional.get(), this.speedModifier, this.closeEnoughDist));
             }
         }

@@ -43,9 +43,9 @@ public class MobEffect {
         return Registry.MOB_EFFECT.getId(potion);
     }
 
-    protected MobEffect(MobEffectCategory mobEffectCategory, int i) {
-        this.category = mobEffectCategory;
-        this.color = i;
+    protected MobEffect(MobEffectCategory category, int color) {
+        this.category = category;
+        this.color = color;
     }
 
     public void applyEffectTick(LivingEntity livingEntity, int amplifier) {

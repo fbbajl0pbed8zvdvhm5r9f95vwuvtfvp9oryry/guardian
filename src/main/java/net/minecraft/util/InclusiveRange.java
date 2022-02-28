@@ -48,12 +48,12 @@ public record InclusiveRange<T extends Comparable<T>>(T minInclusive, T maxInclu
             : DataResult.error("min_inclusive must be less than or equal to max_inclusive");
     }
 
-    public boolean isValueInRange(T comparable) {
-        return comparable.compareTo(this.minInclusive) >= 0 && comparable.compareTo(this.maxInclusive) <= 0;
+    public boolean isValueInRange(T value) {
+        return value.compareTo(this.minInclusive) >= 0 && value.compareTo(this.maxInclusive) <= 0;
     }
 
-    public boolean contains(InclusiveRange<T> inclusiveRange) {
-        return inclusiveRange.minInclusive().compareTo(this.minInclusive) >= 0 && inclusiveRange.maxInclusive.compareTo(this.maxInclusive) <= 0;
+    public boolean contains(InclusiveRange<T> value) {
+        return value.minInclusive().compareTo(this.minInclusive) >= 0 && value.maxInclusive.compareTo(this.maxInclusive) <= 0;
     }
 
     @Override

@@ -31,9 +31,9 @@ public class SetWorldSpawnCommand {
         );
     }
 
-    private static int setSpawn(CommandSourceStack source, BlockPos pos, float f) {
-        source.getLevel().setDefaultSpawnPos(pos, f);
-        source.sendSuccess(new TranslatableComponent("commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), f), true);
+    private static int setSpawn(CommandSourceStack source, BlockPos pos, float angle) {
+        source.getLevel().setDefaultSpawnPos(pos, angle);
+        source.sendSuccess(new TranslatableComponent("commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), angle), true);
         return 1;
     }
 }

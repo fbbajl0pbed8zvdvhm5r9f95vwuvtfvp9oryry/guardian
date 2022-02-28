@@ -30,7 +30,7 @@ import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -263,56 +263,47 @@ public class EntitySelectorOptions {
                     parser.setHasTeamEquals(true);
                 }
             }, parser -> !parser.hasTeamEquals(), new TranslatableComponent("argument.entity.options.team.description"));
-            register(
-                "type",
-                parser -> {
-                    parser.setSuggestions((builder, consumer) -> {
-                        SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.keySet(), builder, String.valueOf('!'));
-                        SharedSuggestionProvider.suggestResource(EntityTypeTags.getAllTags().getAvailableTags(), builder, "!#");
-                        if (!parser.isTypeLimitedInversely()) {
-                            SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.keySet(), builder);
-                            SharedSuggestionProvider.suggestResource(EntityTypeTags.getAllTags().getAvailableTags(), builder, String.valueOf('#'));
-                        }
+            register("type", parser -> {
+                parser.setSuggestions((builder, consumer) -> {
+                    SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.keySet(), builder, String.valueOf('!'));
+                    SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.getTagNames().map(TagKey::location), builder, "!#");
+                    if (!parser.isTypeLimitedInversely()) {
+                        SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.keySet(), builder);
+                        SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.getTagNames().map(TagKey::location), builder, String.valueOf('#'));
+                    }
 
-                        return builder.buildFuture();
-                    });
-                    int i = parser.getReader().getCursor();
-                    boolean bl = parser.shouldInvertValue();
-                    if (parser.isTypeLimitedInversely() && !bl) {
+                    return builder.buildFuture();
+                });
+                int i = parser.getReader().getCursor();
+                boolean bl = parser.shouldInvertValue();
+                if (parser.isTypeLimitedInversely() && !bl) {
+                    parser.getReader().setCursor(i);
+                    throw ERROR_INAPPLICABLE_OPTION.createWithContext(parser.getReader(), "type");
+                }
+
+                if (bl) {
+                    parser.setTypeLimitedInversely();
+                }
+
+                if (parser.isTag()) {
+                    TagKey<EntityType<?>> tagKey = TagKey.create(Registry.ENTITY_TYPE_REGISTRY, ResourceLocation.read(parser.getReader()));
+                    parser.addPredicate(entity -> entity.getType().is(tagKey) != bl);
+                } else {
+                    ResourceLocation resourceLocation = ResourceLocation.read(parser.getReader());
+                    EntityType<?> entityType = Registry.ENTITY_TYPE.getOptional(resourceLocation).orElseThrow(() -> {
                         parser.getReader().setCursor(i);
-                        throw ERROR_INAPPLICABLE_OPTION.createWithContext(parser.getReader(), "type");
+                        return ERROR_ENTITY_TYPE_INVALID.createWithContext(parser.getReader(), resourceLocation.toString());
+                    });
+                    if (Objects.equals(EntityType.PLAYER, entityType) && !bl) {
+                        parser.setIncludesEntities(false);
                     }
 
-                    if (bl) {
-                        parser.setTypeLimitedInversely();
+                    parser.addPredicate(entity -> Objects.equals(entityType, entity.getType()) != bl);
+                    if (!bl) {
+                        parser.limitToType(entityType);
                     }
-
-                    if (parser.isTag()) {
-                        ResourceLocation resourceLocation = ResourceLocation.read(parser.getReader());
-                        parser.addPredicate(
-                            entity -> entity.getType()
-                                    .is(entity.getServer().getTags().getOrEmpty(Registry.ENTITY_TYPE_REGISTRY).getTagOrEmpty(resourceLocation))
-                                != bl
-                        );
-                    } else {
-                        ResourceLocation resourceLocation2 = ResourceLocation.read(parser.getReader());
-                        EntityType<?> entityType = Registry.ENTITY_TYPE.getOptional(resourceLocation2).orElseThrow(() -> {
-                            parser.getReader().setCursor(i);
-                            return ERROR_ENTITY_TYPE_INVALID.createWithContext(parser.getReader(), resourceLocation2.toString());
-                        });
-                        if (Objects.equals(EntityType.PLAYER, entityType) && !bl) {
-                            parser.setIncludesEntities(false);
-                        }
-
-                        parser.addPredicate(entity -> Objects.equals(entityType, entity.getType()) != bl);
-                        if (!bl) {
-                            parser.limitToType(entityType);
-                        }
-                    }
-                },
-                parser -> !parser.isTypeLimited(),
-                new TranslatableComponent("argument.entity.options.type.description")
-            );
+                }
+            }, parser -> !parser.isTypeLimited(), new TranslatableComponent("argument.entity.options.type.description"));
             register("tag", parser -> {
                 boolean bl = parser.shouldInvertValue();
                 String string = parser.getReader().readUnquotedString();

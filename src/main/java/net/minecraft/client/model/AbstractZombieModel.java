@@ -7,8 +7,8 @@ import net.minecraft.world.entity.monster.Monster;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractZombieModel<T extends Monster> extends HumanoidModel<T> {
-    protected AbstractZombieModel(ModelPart modelPart) {
-        super(modelPart);
+    protected AbstractZombieModel(ModelPart root) {
+        super(root);
     }
 
     /**

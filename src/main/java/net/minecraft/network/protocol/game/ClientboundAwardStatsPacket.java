@@ -24,8 +24,8 @@ public class ClientboundAwardStatsPacket implements Packet<ClientGamePacketListe
         }, FriendlyByteBuf::readVarInt);
     }
 
-    private static <T> Stat<T> readStatCap(StatType<T> statType, int i) {
-        return statType.get(statType.getRegistry().byId(i));
+    private static <T> Stat<T> readStatCap(StatType<T> statType, int id) {
+        return statType.get(statType.getRegistry().byId(id));
     }
 
     /**

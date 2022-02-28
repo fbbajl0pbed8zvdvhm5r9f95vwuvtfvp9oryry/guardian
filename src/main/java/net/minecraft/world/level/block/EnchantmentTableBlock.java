@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -30,9 +31,18 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class EnchantmentTableBlock extends BaseEntityBlock {
     protected static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
+    public static final List<BlockPos> BOOKSHELF_OFFSETS = BlockPos.betweenClosedStream(-2, 0, -2, 2, 1, 2)
+        .filter(blockPos -> Math.abs(blockPos.getX()) == 2 || Math.abs(blockPos.getZ()) == 2)
+        .map(BlockPos::immutable)
+        .toList();
 
     protected EnchantmentTableBlock(BlockBehaviour.Properties properties) {
         super(properties);
+    }
+
+    public static boolean isValidBookShelf(Level level, BlockPos blockPos, BlockPos blockPos2) {
+        return level.getBlockState(blockPos.offset(blockPos2)).is(Blocks.BOOKSHELF)
+            && level.isEmptyBlock(blockPos.offset(blockPos2.getX() / 2, blockPos2.getY(), blockPos2.getZ() / 2));
     }
 
     @Override
@@ -52,32 +62,17 @@ public class EnchantmentTableBlock extends BaseEntityBlock {
     public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
         super.animateTick(state, level, pos, rand);
 
-        for (int i = -2; i <= 2; i++) {
-            for (int j = -2; j <= 2; j++) {
-                if (i > -2 && i < 2 && j == -1) {
-                    j = 2;
-                }
-
-                if (rand.nextInt(16) == 0) {
-                    for (int k = 0; k <= 1; k++) {
-                        BlockPos blockPos = pos.offset(i, k, j);
-                        if (level.getBlockState(blockPos).is(Blocks.BOOKSHELF)) {
-                            if (!level.isEmptyBlock(pos.offset(i / 2, 0, j / 2))) {
-                                break;
-                            }
-
-                            level.addParticle(
-                                ParticleTypes.ENCHANT,
-                                pos.getX() + 0.5,
-                                pos.getY() + 2.0,
-                                pos.getZ() + 0.5,
-                                i + rand.nextFloat() - 0.5,
-                                k - rand.nextFloat() - 1.0F,
-                                j + rand.nextFloat() - 0.5
-                            );
-                        }
-                    }
-                }
+        for (BlockPos blockPos : BOOKSHELF_OFFSETS) {
+            if (rand.nextInt(16) == 0 && isValidBookShelf(level, pos, blockPos)) {
+                level.addParticle(
+                    ParticleTypes.ENCHANT,
+                    pos.getX() + 0.5,
+                    pos.getY() + 2.0,
+                    pos.getZ() + 0.5,
+                    blockPos.getX() + rand.nextFloat() - 0.5,
+                    blockPos.getY() - rand.nextFloat() - 1.0F,
+                    blockPos.getZ() + rand.nextFloat() - 0.5
+                );
             }
         }
     }

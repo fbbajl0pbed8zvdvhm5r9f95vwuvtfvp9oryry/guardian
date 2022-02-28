@@ -4,12 +4,15 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.Random;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,8 +26,8 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
     public static final int AMOUNT_MAX = 9;
     public static final int AMOUNT_FULL = 8;
 
-    public FluidState(Fluid fluid, ImmutableMap<Property<?>, Comparable<?>> immutableMap, MapCodec<FluidState> mapCodec) {
-        super(fluid, immutableMap, mapCodec);
+    public FluidState(Fluid owner, ImmutableMap<Property<?>, Comparable<?>> values, MapCodec<FluidState> propertiesCodec) {
+        super(owner, values, propertiesCodec);
     }
 
     public Fluid getType() {
@@ -43,8 +46,8 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return this.getType().isEmpty();
     }
 
-    public float getHeight(BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getType().getHeight(this, blockGetter, blockPos);
+    public float getHeight(BlockGetter level, BlockPos pos) {
+        return this.getType().getHeight(this, level, pos);
     }
 
     public float getOwnHeight() {
@@ -73,8 +76,8 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         this.getType().tick(level, pos, this);
     }
 
-    public void animateTick(Level level, BlockPos blockPos, Random random) {
-        this.getType().animateTick(level, blockPos, this, random);
+    public void animateTick(Level level, BlockPos pos, Random random) {
+        this.getType().animateTick(level, pos, this, random);
     }
 
     public boolean isRandomlyTicking() {
@@ -85,8 +88,8 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         this.getType().randomTick(level, pos, this, random);
     }
 
-    public Vec3 getFlow(BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getType().getFlow(blockGetter, blockPos, this);
+    public Vec3 getFlow(BlockGetter level, BlockPos pos) {
+        return this.getType().getFlow(level, pos, this);
     }
 
     public BlockState createLegacyBlock() {
@@ -98,8 +101,12 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return this.getType().getDripParticle();
     }
 
-    public boolean is(Tag<Fluid> tag) {
-        return this.getType().is(tag);
+    public boolean is(TagKey<Fluid> tag) {
+        return this.getType().builtInRegistryHolder().is(tag);
+    }
+
+    public boolean is(HolderSet<Fluid> holderSet) {
+        return holderSet.contains(this.getType().builtInRegistryHolder());
     }
 
     public boolean is(Fluid fluid) {
@@ -110,12 +117,20 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return this.getType().getExplosionResistance();
     }
 
-    public boolean canBeReplacedWith(BlockGetter blockGetter, BlockPos blockPos, Fluid fluid, Direction direction) {
-        return this.getType().canBeReplacedWith(this, blockGetter, blockPos, fluid, direction);
+    public boolean canBeReplacedWith(BlockGetter level, BlockPos pos, Fluid fluid, Direction direction) {
+        return this.getType().canBeReplacedWith(this, level, pos, fluid, direction);
     }
 
-    public VoxelShape getShape(BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getType().getShape(this, blockGetter, blockPos);
+    public VoxelShape getShape(BlockGetter level, BlockPos pos) {
+        return this.getType().getShape(this, level, pos);
+    }
+
+    public Holder<Fluid> holder() {
+        return this.owner.builtInRegistryHolder();
+    }
+
+    public Stream<TagKey<Fluid>> getTags() {
+        return this.owner.builtInRegistryHolder().tags();
     }
 }
 

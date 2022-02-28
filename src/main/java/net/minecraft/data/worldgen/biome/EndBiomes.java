@@ -10,9 +10,9 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
 
 public class EndBiomes {
-    private static Biome baseEndBiome(BiomeGenerationSettings.Builder builder) {
-        MobSpawnSettings.Builder builder2 = new MobSpawnSettings.Builder();
-        BiomeDefaultFeatures.endSpawns(builder2);
+    private static Biome baseEndBiome(BiomeGenerationSettings.Builder generationSettings) {
+        MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
+        BiomeDefaultFeatures.endSpawns(builder);
         return new Biome.BiomeBuilder()
             .precipitation(Biome.Precipitation.NONE)
             .biomeCategory(Biome.BiomeCategory.THEEND)
@@ -27,8 +27,8 @@ public class EndBiomes {
                     .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                     .build()
             )
-            .mobSpawnSettings(builder2.build())
-            .generationSettings(builder.build())
+            .mobSpawnSettings(builder.build())
+            .generationSettings(generationSettings.build())
             .build();
     }
 

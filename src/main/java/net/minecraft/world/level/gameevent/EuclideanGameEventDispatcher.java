@@ -54,7 +54,7 @@ public class EuclideanGameEventDispatcher implements GameEventDispatcher {
             return false;
         }
 
-        double d = optional.get().distSqr(pos, false);
+        double d = optional.get().distSqr(pos);
         int i = listener.getListenerRadius() * listener.getListenerRadius();
         return d <= i && listener.handleGameEvent(level, event, entity, pos);
     }

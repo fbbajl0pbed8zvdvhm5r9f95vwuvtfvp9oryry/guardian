@@ -104,8 +104,8 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                     }
 
                     @Override
-                    public void narrateTooltip(Consumer<Component> consumer) {
-                        consumer.accept(PlayerEntry.this.hideText);
+                    public void narrateTooltip(Consumer<Component> contents) {
+                        contents.accept(PlayerEntry.this.hideText);
                     }
                 },
                 new TranslatableComponent("gui.socialInteractions.hide")
@@ -142,8 +142,8 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                     }
 
                     @Override
-                    public void narrateTooltip(Consumer<Component> consumer) {
-                        consumer.accept(PlayerEntry.this.showText);
+                    public void narrateTooltip(Consumer<Component> contents) {
+                        contents.accept(PlayerEntry.this.showText);
                     }
                 },
                 new TranslatableComponent("gui.socialInteractions.show")
@@ -223,18 +223,18 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         this.isRemoved = isRemoved;
     }
 
-    private void onHiddenOrShown(boolean bl, Component component) {
-        this.showButton.visible = bl;
-        this.hideButton.visible = !bl;
-        this.minecraft.gui.getChat().addMessage(component);
-        NarratorChatListener.INSTANCE.sayNow(component);
+    private void onHiddenOrShown(boolean visible, Component message) {
+        this.showButton.visible = visible;
+        this.hideButton.visible = !visible;
+        this.minecraft.gui.getChat().addMessage(message);
+        NarratorChatListener.INSTANCE.sayNow(message);
     }
 
-    MutableComponent getEntryNarationMessage(MutableComponent mutableComponent) {
-        Component component = this.getStatusComponent();
-        return component == TextComponent.EMPTY
-            ? new TextComponent(this.playerName).append(", ").append(mutableComponent)
-            : new TextComponent(this.playerName).append(", ").append(component).append(", ").append(mutableComponent);
+    MutableComponent getEntryNarationMessage(MutableComponent component) {
+        Component component2 = this.getStatusComponent();
+        return component2 == TextComponent.EMPTY
+            ? new TextComponent(this.playerName).append(", ").append(component)
+            : new TextComponent(this.playerName).append(", ").append(component2).append(", ").append(component);
     }
 
     private Component getStatusComponent() {
@@ -253,8 +253,10 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         }
     }
 
-    static void postRenderTooltip(SocialInteractionsScreen socialInteractionsScreen, PoseStack poseStack, List<FormattedCharSequence> list, int i, int j) {
-        socialInteractionsScreen.renderTooltip(poseStack, list, i, j);
+    static void postRenderTooltip(
+        SocialInteractionsScreen socialInteractionsScreen, PoseStack poseStack, List<FormattedCharSequence> tooltips, int mouseX, int mouseY
+    ) {
+        socialInteractionsScreen.renderTooltip(poseStack, tooltips, mouseX, mouseY);
         socialInteractionsScreen.setPostRenderRunnable(null);
     }
 }

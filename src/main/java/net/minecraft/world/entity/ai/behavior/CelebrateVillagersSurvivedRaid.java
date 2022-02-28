@@ -22,8 +22,8 @@ public class CelebrateVillagersSurvivedRaid extends Behavior<Villager> {
     @Nullable
     private Raid currentRaid;
 
-    public CelebrateVillagersSurvivedRaid(int i, int j) {
-        super(ImmutableMap.of(), i, j);
+    public CelebrateVillagersSurvivedRaid(int minDuration, int maxDuration) {
+        super(ImmutableMap.of(), minDuration, maxDuration);
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {

@@ -27,8 +27,8 @@ public class RegionFileVersion {
     public static final RegionFileVersion VERSION_GZIP = register(
         new RegionFileVersion(
             1,
-            inputStream -> new FastBufferedInputStream(new GZIPInputStream(inputStream)),
-            outputStream -> new BufferedOutputStream(new GZIPOutputStream(outputStream))
+            inputWrapper -> new FastBufferedInputStream(new GZIPInputStream(inputWrapper)),
+            outputWrapper -> new BufferedOutputStream(new GZIPOutputStream(outputWrapper))
         )
     );
     /**
@@ -37,8 +37,8 @@ public class RegionFileVersion {
     public static final RegionFileVersion VERSION_DEFLATE = register(
         new RegionFileVersion(
             2,
-            inputStream -> new FastBufferedInputStream(new InflaterInputStream(inputStream)),
-            outputStream -> new BufferedOutputStream(new DeflaterOutputStream(outputStream))
+            inputWrapper -> new FastBufferedInputStream(new InflaterInputStream(inputWrapper)),
+            outputWrapper -> new BufferedOutputStream(new DeflaterOutputStream(outputWrapper))
         )
     );
     /**

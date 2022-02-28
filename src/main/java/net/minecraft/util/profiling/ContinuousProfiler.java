@@ -8,9 +8,9 @@ public class ContinuousProfiler {
     private final IntSupplier tickCount;
     private ProfileCollector profiler = InactiveProfiler.INSTANCE;
 
-    public ContinuousProfiler(LongSupplier longSupplier, IntSupplier intSupplier) {
-        this.realTime = longSupplier;
-        this.tickCount = intSupplier;
+    public ContinuousProfiler(LongSupplier realTime, IntSupplier tickCount) {
+        this.realTime = realTime;
+        this.tickCount = tickCount;
     }
 
     public boolean isEnabled() {

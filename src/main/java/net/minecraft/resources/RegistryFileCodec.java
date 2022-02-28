@@ -1,18 +1,18 @@
 package net.minecraft.resources;
 
-import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
-import java.util.List;
-import java.util.function.Supplier;
+import com.mojang.serialization.Lifecycle;
+import java.util.Optional;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 
 /**
  * A codec that wraps a single element, or "file", within a registry. Possibly allows inline definitions, and always falls back to the element codec (and thus writing the registry element inline) if it fails to decode from the registry.
  */
-public final class RegistryFileCodec<E> implements Codec<Supplier<E>> {
+public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
     private final ResourceKey<? extends Registry<E>> registryKey;
     private final Codec<E> elementCodec;
     private final boolean allowInline;
@@ -27,22 +27,6 @@ public final class RegistryFileCodec<E> implements Codec<Supplier<E>> {
         return create(registryKey, elementCodec, true);
     }
 
-    /**
-     * Creates a codec of registry elements, represented as un-resolved {@code Supplier<E>}s. This list can consist of either:
-     * <ol>
-     * <li>A list of registry element ids, which are resolved by the registry ops and element codec into registered elements.</li>
-     * <li>A list of inline definitions of registry elements, which are not registered.</li>
-     * </ol>
-     * Due to a deficiency of {@link com.mojang.serialization.codecs.EitherCodec}, when the first fails to resolve a single element, this will instead fallback to trying to interpret the list as a list of inline definitions. And will <strong>not report the earlier error</strong>, instead reporting that the list consists of elements that are "Not a JSON object".
-     * 
-     * @param registryKey The registry which elements may belong to.
-     * @param elementCodec The codec used to decode either inline definitions, or elements before entering them into the registry.
-     */
-    public static <E> Codec<List<Supplier<E>>> homogeneousList(ResourceKey<? extends Registry<E>> registryKey, Codec<E> elementCodec) {
-        return Codec.either(create(registryKey, elementCodec, false).listOf(), elementCodec.<Supplier<>>xmap(element -> () -> element, Supplier::get).listOf())
-            .xmap(either -> either.map(elements -> (List<Supplier<E>>)elements, elements -> (List<Supplier<E>>)elements), Either::left);
-    }
-
     private static <E> RegistryFileCodec<E> create(ResourceKey<? extends Registry<E>> registryKey, Codec<E> elementCodec, boolean allowInline) {
         return new RegistryFileCodec<>(registryKey, elementCodec, allowInline);
     }
@@ -53,17 +37,55 @@ public final class RegistryFileCodec<E> implements Codec<Supplier<E>> {
         this.allowInline = allowInline;
     }
 
-    public <T> DataResult<T> encode(Supplier<E> input, DynamicOps<T> ops, T prefix) {
-        return ops instanceof RegistryWriteOps
-            ? ((RegistryWriteOps)ops).encode(input.get(), prefix, this.registryKey, this.elementCodec)
-            : this.elementCodec.encode(input.get(), ops, prefix);
+    public <T> DataResult<T> encode(Holder<E> input, DynamicOps<T> ops, T prefix) {
+        if (ops instanceof RegistryOps<?> registryOps) {
+            Optional<? extends Registry<E>> optional = registryOps.registry(this.registryKey);
+            if (optional.isPresent()) {
+                if (!input.isValidInRegistry((Registry<E>)optional.get())) {
+                    return DataResult.error("Element " + input + " is not valid in current registry set");
+                }
+
+                return input.unwrap()
+                    .map(
+                        resourceKey -> ResourceLocation.CODEC.encode(resourceKey.location(), ops, prefix),
+                        object2 -> this.elementCodec.encode((E)object2, ops, prefix)
+                    );
+            }
+        }
+
+        return this.elementCodec.encode(input.value(), ops, prefix);
     }
 
     @Override
-    public <T> DataResult<Pair<Supplier<E>, T>> decode(DynamicOps<T> ops, T input) {
-        return ops instanceof RegistryReadOps
-            ? ((RegistryReadOps)ops).decodeElement(input, this.registryKey, this.elementCodec, this.allowInline)
-            : this.elementCodec.decode(ops, input).map(result -> result.mapFirst(element -> () -> (E)element));
+    public <T> DataResult<Pair<Holder<E>, T>> decode(DynamicOps<T> ops, T input) {
+        if (ops instanceof RegistryOps<?> registryOps) {
+            Optional<? extends Registry<E>> optional = registryOps.registry(this.registryKey);
+            if (optional.isEmpty()) {
+                return DataResult.error("Registry does not exist: " + this.registryKey);
+            }
+
+            Registry<E> registry = (Registry<E>)optional.get();
+            DataResult<Pair<ResourceLocation, T>> dataResult = ResourceLocation.CODEC.decode(ops, input);
+            if (dataResult.result().isEmpty()) {
+                return !this.allowInline
+                    ? DataResult.error("Inline definitions not allowed here")
+                    : this.elementCodec.decode(ops, input).map(pairx -> pairx.mapFirst(Holder::direct));
+            }
+
+            Pair<ResourceLocation, T> pair = dataResult.result().get();
+            ResourceKey<E> resourceKey = ResourceKey.create(this.registryKey, pair.getFirst());
+            Optional<RegistryLoader.Bound> optional2 = registryOps.registryLoader();
+            if (optional2.isPresent()) {
+                return optional2.get()
+                    .overrideElementFromResources(this.registryKey, this.elementCodec, resourceKey, registryOps.getAsJson())
+                    .map(holderx -> Pair.of(holderx, pair.getSecond()));
+            }
+
+            Holder<E> holder = registry.getOrCreateHolder(resourceKey);
+            return DataResult.success(Pair.of(holder, pair.getSecond()), Lifecycle.stable());
+        } else {
+            return this.elementCodec.decode(ops, input).map(pairx -> pairx.mapFirst(Holder::direct));
+        }
     }
 
     @Override

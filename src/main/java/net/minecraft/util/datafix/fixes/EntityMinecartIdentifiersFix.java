@@ -15,8 +15,8 @@ import java.util.Objects;
 public class EntityMinecartIdentifiersFix extends DataFix {
     private static final List<String> MINECART_BY_ID = Lists.newArrayList("MinecartRideable", "MinecartChest", "MinecartFurnace");
 
-    public EntityMinecartIdentifiersFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public EntityMinecartIdentifiersFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

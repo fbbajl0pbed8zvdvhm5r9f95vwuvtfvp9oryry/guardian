@@ -86,8 +86,7 @@ public class GameModeSwitcherScreen extends Screen {
             blit(poseStack, i, j, 0.0F, 0.0F, 125, 75, 128, 128);
             poseStack.popPose();
             super.render(poseStack, mouseX, mouseY, partialTick);
-            this.currentlyHovered
-                .ifPresent(gameModeIcon -> drawCenteredString(poseStack, this.font, gameModeIcon.getName(), this.width / 2, this.height / 2 - 31 - 20, -1));
+            this.currentlyHovered.ifPresent(icon -> drawCenteredString(poseStack, this.font, icon.getName(), this.width / 2, this.height / 2 - 31 - 20, -1));
             drawCenteredString(poseStack, this.font, SELECT_KEY, this.width / 2, this.height / 2 + 5, 16777215);
             if (!this.setFirstMousePos) {
                 this.firstMouseX = mouseX;
@@ -99,7 +98,7 @@ public class GameModeSwitcherScreen extends Screen {
 
             for (GameModeSwitcherScreen.GameModeSlot gameModeSlot : this.slots) {
                 gameModeSlot.render(poseStack, mouseX, mouseY, partialTick);
-                this.currentlyHovered.ifPresent(gameModeIcon -> gameModeSlot.setSelected(gameModeIcon == gameModeSlot.icon));
+                this.currentlyHovered.ifPresent(icon -> gameModeSlot.setSelected(icon == gameModeSlot.icon));
                 if (!bl && gameModeSlot.isHoveredOrFocused()) {
                     this.currentlyHovered = Optional.of(gameModeSlot.icon);
                 }
@@ -111,11 +110,11 @@ public class GameModeSwitcherScreen extends Screen {
         switchToHoveredGameMode(this.minecraft, this.currentlyHovered);
     }
 
-    private static void switchToHoveredGameMode(Minecraft minecraft, Optional<GameModeSwitcherScreen.GameModeIcon> optional) {
-        if (minecraft.gameMode != null && minecraft.player != null && optional.isPresent()) {
-            Optional<GameModeSwitcherScreen.GameModeIcon> optional2 = GameModeSwitcherScreen.GameModeIcon.getFromGameType(minecraft.gameMode.getPlayerMode());
-            GameModeSwitcherScreen.GameModeIcon gameModeIcon = optional.get();
-            if (optional2.isPresent() && minecraft.player.hasPermissions(2) && gameModeIcon != optional2.get()) {
+    private static void switchToHoveredGameMode(Minecraft minecraft, Optional<GameModeSwitcherScreen.GameModeIcon> icon) {
+        if (minecraft.gameMode != null && minecraft.player != null && icon.isPresent()) {
+            Optional<GameModeSwitcherScreen.GameModeIcon> optional = GameModeSwitcherScreen.GameModeIcon.getFromGameType(minecraft.gameMode.getPlayerMode());
+            GameModeSwitcherScreen.GameModeIcon gameModeIcon = icon.get();
+            if (optional.isPresent() && minecraft.player.hasPermissions(2) && gameModeIcon != optional.get()) {
                 minecraft.player.chat(gameModeIcon.getCommand());
             }
         }

@@ -44,8 +44,8 @@ public class EntityTheRenameningFix extends SimplestEntityRenameFix {
         .build();
     private static final String MINECRAFT_BRED = "minecraft:bred_";
 
-    public EntityTheRenameningFix(Schema schema, boolean bl) {
-        super("EntityTheRenameningBlock", schema, bl);
+    public EntityTheRenameningFix(Schema outputSchema, boolean changesType) {
+        super("EntityTheRenameningBlock", outputSchema, changesType);
     }
 
     @Override

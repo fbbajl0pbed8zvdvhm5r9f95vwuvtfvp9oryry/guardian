@@ -7,8 +7,8 @@ import net.minecraft.world.entity.monster.Giant;
 
 @Environment(EnvType.CLIENT)
 public class GiantZombieModel extends AbstractZombieModel<Giant> {
-    public GiantZombieModel(ModelPart modelPart) {
-        super(modelPart);
+    public GiantZombieModel(ModelPart root) {
+        super(root);
     }
 
     public boolean isAggressive(Giant entity) {

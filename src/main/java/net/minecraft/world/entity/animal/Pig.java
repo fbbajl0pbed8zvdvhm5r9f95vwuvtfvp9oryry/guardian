@@ -183,10 +183,10 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     }
 
     @Override
-    public void equipSaddle(@Nullable SoundSource soundSource) {
+    public void equipSaddle(@Nullable SoundSource source) {
         this.steering.setSaddle(true);
-        if (soundSource != null) {
-            this.level.playSound(null, this, SoundEvents.PIG_SADDLE, soundSource, 0.5F, 1.0F);
+        if (source != null) {
+            this.level.playSound(null, this, SoundEvents.PIG_SADDLE, source, 0.5F, 1.0F);
         }
     }
 
@@ -261,8 +261,8 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
         return this.steering.boost(this.getRandom());
     }
 
-    public Pig getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.PIG.create(serverLevel);
+    public Pig getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.PIG.create(level);
     }
 
     /**

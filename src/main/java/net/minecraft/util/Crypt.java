@@ -60,11 +60,11 @@ public class Crypt {
         }
     }
 
-    private static byte[] digestData(byte[]... bs) throws Exception {
+    private static byte[] digestData(byte[]... data) throws Exception {
         MessageDigest messageDigest = MessageDigest.getInstance("SHA-1");
 
-        for (byte[] cs : bs) {
-            messageDigest.update(cs);
+        for (byte[] bs : data) {
+            messageDigest.update(bs);
         }
 
         return messageDigest.digest();

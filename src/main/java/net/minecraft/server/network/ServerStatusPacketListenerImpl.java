@@ -16,8 +16,8 @@ public class ServerStatusPacketListenerImpl implements ServerStatusPacketListene
     private final Connection connection;
     private boolean hasRequestedStatus;
 
-    public ServerStatusPacketListenerImpl(MinecraftServer minecraftServer, Connection connection) {
-        this.server = minecraftServer;
+    public ServerStatusPacketListenerImpl(MinecraftServer server, Connection connection) {
+        this.server = server;
         this.connection = connection;
     }
 

@@ -98,8 +98,8 @@ public class ChunkHeightAndBiomeFix extends DataFix {
     public static final String DEFAULT_BIOME = "minecraft:plains";
     private static final Int2ObjectMap<String> BIOMES_BY_ID = new Int2ObjectOpenHashMap<>();
 
-    public ChunkHeightAndBiomeFix(Schema schema) {
-        super(schema, true);
+    public ChunkHeightAndBiomeFix(Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override

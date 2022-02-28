@@ -12,6 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.client.gui.screens.inventory.CommandBlockEditScreen;
@@ -197,12 +198,6 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)entity, false));
         }
 
-        if (entity instanceof Boat) {
-            this.yRotO = entity.getYRot();
-            this.setYRot(entity.getYRot());
-            this.setYHeadRot(entity.getYRot());
-        }
-
         return true;
     }
 
@@ -291,7 +286,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             double g = this.getYRot() - this.yRotLast;
             double h = this.getXRot() - this.xRotLast;
             this.positionReminder++;
-            boolean bl3 = d * d + e * e + f * f > 9.0E-4 || this.positionReminder >= 20;
+            boolean bl3 = Mth.lengthSquared(d, e, f) > Mth.square(2.0E-4) || this.positionReminder >= 20;
             boolean bl4 = g != 0.0 || h != 0.0;
             if (this.isPassenger()) {
                 Vec3 vec3 = this.getDeltaMovement();
@@ -577,8 +572,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void playNotifySound(SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
-        this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), soundEvent, soundSource, f, g, false);
+    public void playNotifySound(SoundEvent sound, SoundSource source, float volume, float pitch) {
+        this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), sound, source, volume, pitch, false);
     }
 
     /**
@@ -663,8 +658,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void openJigsawBlock(JigsawBlockEntity jigsawEntity) {
-        this.minecraft.setScreen(new JigsawBlockEditScreen(jigsawEntity));
+    public void openJigsawBlock(JigsawBlockEntity jigsawBlockEntity) {
+        this.minecraft.setScreen(new JigsawBlockEditScreen(jigsawBlockEntity));
     }
 
     @Override
@@ -710,8 +705,8 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.jumping = this.input.jumping;
             this.yBobO = this.yBob;
             this.xBobO = this.xBob;
-            this.xBob = (float)(this.xBob + (this.getXRot() - this.xBob) * 0.5);
-            this.yBob = (float)(this.yBob + (this.getYRot() - this.yBob) * 0.5);
+            this.xBob = this.xBob + (this.getXRot() - this.xBob) * 0.5F;
+            this.yBob = this.yBob + (this.getYRot() - this.yBob) * 0.5F;
         }
     }
 
@@ -738,7 +733,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -923,7 +918,10 @@ public class LocalPlayer extends AbstractClientPlayer {
     private void handleNetherPortalClient() {
         this.oPortalTime = this.portalTime;
         if (this.isInsidePortal) {
-            if (this.minecraft.screen != null && !this.minecraft.screen.isPauseScreen() && !(this.minecraft.screen instanceof DeathScreen)) {
+            if (this.minecraft.screen != null
+                && !this.minecraft.screen.isPauseScreen()
+                && !(this.minecraft.screen instanceof DeathScreen)
+                && !(this.minecraft.screen instanceof ReceivingLevelScreen)) {
                 if (this.minecraft.screen instanceof AbstractContainerScreen) {
                     this.closeContainer();
                 }
@@ -1104,16 +1102,16 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    protected boolean isHorizontalCollisionMinor(Vec3 vec3) {
+    protected boolean isHorizontalCollisionMinor(Vec3 deltaMovement) {
         float f = this.getYRot() * (float) (Math.PI / 180.0);
         double d = Mth.sin(f);
         double e = Mth.cos(f);
         double g = this.xxa * e - this.zza * d;
         double h = this.zza * e + this.xxa * d;
         double i = Mth.square(g) + Mth.square(h);
-        double j = Mth.square(vec3.x) + Mth.square(vec3.z);
+        double j = Mth.square(deltaMovement.x) + Mth.square(deltaMovement.z);
         if (!(i < 1.0E-5F) && !(j < 1.0E-5F)) {
-            double k = g * vec3.x + h * vec3.z;
+            double k = g * deltaMovement.x + h * deltaMovement.z;
             double l = Math.acos(k / Math.sqrt(i * j));
             return l < 0.13962634F;
         } else {
@@ -1196,8 +1194,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void updateTutorialInventoryAction(ItemStack itemStack, ItemStack itemStack2, ClickAction clickAction) {
-        this.minecraft.getTutorial().onInventoryAction(itemStack, itemStack2, clickAction);
+    public void updateTutorialInventoryAction(ItemStack carried, ItemStack clicked, ClickAction action) {
+        this.minecraft.getTutorial().onInventoryAction(carried, clicked, action);
     }
 }
 

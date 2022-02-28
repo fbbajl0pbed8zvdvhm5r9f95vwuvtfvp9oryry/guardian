@@ -35,7 +35,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     public static final int DATA_FUEL_USES = 1;
     public static final int NUM_DATA_VALUES = 2;
     /**
-     * The ItemStacks currently placed in the slots of the brewing stand
+     * The items currently placed in the slots of the brewing stand.
      */
     private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
     int brewTime;
@@ -72,8 +72,8 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         }
     };
 
-    public BrewingStandBlockEntity(BlockPos worldPosition, BlockState state) {
-        super(BlockEntityType.BREWING_STAND, worldPosition, state);
+    public BrewingStandBlockEntity(BlockPos pos, BlockState state) {
+        super(BlockEntityType.BREWING_STAND, pos, state);
     }
 
     @Override
@@ -159,8 +159,8 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         return bls;
     }
 
-    private static boolean isBrewable(NonNullList<ItemStack> nonNullList) {
-        ItemStack itemStack = nonNullList.get(3);
+    private static boolean isBrewable(NonNullList<ItemStack> items) {
+        ItemStack itemStack = items.get(3);
         if (itemStack.isEmpty()) {
             return false;
         }
@@ -170,7 +170,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         }
 
         for (int i = 0; i < 3; i++) {
-            ItemStack itemStack2 = nonNullList.get(i);
+            ItemStack itemStack2 = items.get(i);
             if (!itemStack2.isEmpty() && PotionBrewing.hasMix(itemStack2, itemStack)) {
                 return true;
             }
@@ -179,11 +179,11 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         return false;
     }
 
-    private static void doBrew(Level level, BlockPos pos, NonNullList<ItemStack> nonNullList) {
-        ItemStack itemStack = nonNullList.get(3);
+    private static void doBrew(Level level, BlockPos pos, NonNullList<ItemStack> items) {
+        ItemStack itemStack = items.get(3);
 
         for (int i = 0; i < 3; i++) {
-            nonNullList.set(i, PotionBrewing.mix(itemStack, nonNullList.get(i)));
+            items.set(i, PotionBrewing.mix(itemStack, items.get(i)));
         }
 
         itemStack.shrink(1);
@@ -196,7 +196,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
             }
         }
 
-        nonNullList.set(3, itemStack);
+        items.set(3, itemStack);
         level.levelEvent(1035, pos, 0);
     }
 

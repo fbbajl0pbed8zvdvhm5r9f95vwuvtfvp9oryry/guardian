@@ -179,11 +179,11 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
         }
     }
 
-    private void deleteText(int i) {
+    private void deleteText(int count) {
         if (Screen.hasControlDown()) {
-            this.deleteWords(i);
+            this.deleteWords(count);
         } else {
-            this.deleteChars(i);
+            this.deleteChars(count);
         }
     }
 
@@ -687,8 +687,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
         this.suggestion = suggestion;
     }
 
-    public int getScreenX(int i) {
-        return i > this.value.length() ? this.x : this.x + this.font.width(this.value.substring(0, i));
+    public int getScreenX(int charNum) {
+        return charNum > this.value.length() ? this.x : this.x + this.font.width(this.value.substring(0, charNum));
     }
 
     public void setX(int x) {

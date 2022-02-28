@@ -8,20 +8,20 @@ public class EntityDimensions {
     public final float height;
     public final boolean fixed;
 
-    public EntityDimensions(float f, float g, boolean bl) {
-        this.width = f;
-        this.height = g;
-        this.fixed = bl;
+    public EntityDimensions(float width, float height, boolean fixed) {
+        this.width = width;
+        this.height = height;
+        this.fixed = fixed;
     }
 
-    public AABB makeBoundingBox(Vec3 vec3) {
-        return this.makeBoundingBox(vec3.x, vec3.y, vec3.z);
+    public AABB makeBoundingBox(Vec3 pos) {
+        return this.makeBoundingBox(pos.x, pos.y, pos.z);
     }
 
-    public AABB makeBoundingBox(double d, double e, double f) {
-        float g = this.width / 2.0F;
-        float h = this.height;
-        return new AABB(d - g, e, f - g, d + g, e + h, f + g);
+    public AABB makeBoundingBox(double x, double y, double z) {
+        float f = this.width / 2.0F;
+        float g = this.height;
+        return new AABB(x - f, y, z - f, x + f, y + g, z + f);
     }
 
     public EntityDimensions scale(float factor) {

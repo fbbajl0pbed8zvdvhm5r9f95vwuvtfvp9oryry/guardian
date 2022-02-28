@@ -7,12 +7,12 @@ import net.minecraft.world.entity.player.StackedContents;
 import net.minecraft.world.item.crafting.Recipe;
 
 public abstract class RecipeBookMenu<C extends Container> extends AbstractContainerMenu {
-    public RecipeBookMenu(MenuType<?> menuType, int i) {
-        super(menuType, i);
+    public RecipeBookMenu(MenuType<?> menuType, int containerId) {
+        super(menuType, containerId);
     }
 
-    public void handlePlacement(boolean bl, Recipe<?> recipe, ServerPlayer serverPlayer) {
-        new ServerPlaceRecipe<>(this).recipeClicked(serverPlayer, (Recipe<C>)recipe, bl);
+    public void handlePlacement(boolean placeAll, Recipe<?> recipe, ServerPlayer player) {
+        new ServerPlaceRecipe<>(this).recipeClicked(player, (Recipe<C>)recipe, placeAll);
     }
 
     public abstract void fillCraftSlotsStackedContents(StackedContents itemHelper);
@@ -31,6 +31,6 @@ public abstract class RecipeBookMenu<C extends Container> extends AbstractContai
 
     public abstract RecipeBookType getRecipeBookType();
 
-    public abstract boolean shouldMoveToInventory(int i);
+    public abstract boolean shouldMoveToInventory(int slotIndex);
 }
 

@@ -48,17 +48,15 @@ public class Ghast extends FlyingMob implements Enemy {
         this.goalSelector.addGoal(7, new Ghast.GhastLookGoal(this));
         this.goalSelector.addGoal(7, new Ghast.GhastShootFireballGoal(this));
         this.targetSelector
-            .addGoal(
-                1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 4.0)
-            );
+            .addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, entity -> Math.abs(entity.getY() - this.getY()) <= 4.0));
     }
 
     public boolean isCharging() {
         return this.entityData.get(DATA_IS_CHARGING);
     }
 
-    public void setCharging(boolean attacking) {
-        this.entityData.set(DATA_IS_CHARGING, attacking);
+    public void setCharging(boolean charging) {
+        this.entityData.set(DATA_IS_CHARGING, charging);
     }
 
     public int getExplosionPower() {
@@ -123,12 +121,8 @@ public class Ghast extends FlyingMob implements Enemy {
         return 5.0F;
     }
 
-    public static boolean checkGhastSpawnRules(
-        EntityType<Ghast> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL
-            && random.nextInt(20) == 0
-            && checkMobSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, random);
+    public static boolean checkGhastSpawnRules(EntityType<Ghast> ghast, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        return level.getDifficulty() != Difficulty.PEACEFUL && random.nextInt(20) == 0 && checkMobSpawnRules(ghast, level, spawnType, pos, random);
     }
 
     /**
@@ -230,11 +224,11 @@ public class Ghast extends FlyingMob implements Enemy {
             }
         }
 
-        private boolean canReach(Vec3 vec3, int i) {
+        private boolean canReach(Vec3 pos, int length) {
             AABB aABB = this.ghast.getBoundingBox();
 
-            for (int j = 1; j < i; j++) {
-                aABB = aABB.move(vec3);
+            for (int i = 1; i < length; i++) {
+                aABB = aABB.move(pos);
                 if (!this.ghast.level.noCollision(this.ghast, aABB)) {
                     return false;
                 }

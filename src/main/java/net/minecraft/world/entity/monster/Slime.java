@@ -1,8 +1,6 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -66,9 +64,7 @@ public class Slime extends Mob implements Enemy {
         this.goalSelector.addGoal(3, new Slime.SlimeRandomDirectionGoal(this));
         this.goalSelector.addGoal(5, new Slime.SlimeKeepOnJumpingGoal(this));
         this.targetSelector
-            .addGoal(
-                1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 4.0)
-            );
+            .addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, entity -> Math.abs(entity.getY() - this.getY()) <= 4.0));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
     }
 
@@ -249,14 +245,14 @@ public class Slime extends Mob implements Enemy {
         }
     }
 
-    protected void dealDamage(LivingEntity entity) {
+    protected void dealDamage(LivingEntity livingEntity) {
         if (this.isAlive()) {
             int i = this.getSize();
-            if (this.distanceToSqr(entity) < 0.6 * i * (0.6 * i)
-                && this.hasLineOfSight(entity)
-                && entity.hurt(DamageSource.mobAttack(this), this.getAttackDamage())) {
+            if (this.distanceToSqr(livingEntity) < 0.6 * i * (0.6 * i)
+                && this.hasLineOfSight(livingEntity)
+                && livingEntity.hurt(DamageSource.mobAttack(this), this.getAttackDamage())) {
                 this.playSound(SoundEvents.SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-                this.doEnchantDamageEffects(this, entity);
+                this.doEnchantDamageEffects(this, livingEntity);
             }
         }
     }
@@ -296,27 +292,25 @@ public class Slime extends Mob implements Enemy {
         return this.getSize() == 1 ? this.getType().getDefaultLootTable() : BuiltInLootTables.EMPTY;
     }
 
-    public static boolean checkSlimeSpawnRules(
-        EntityType<Slime> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        if (levelAccessor.getDifficulty() != Difficulty.PEACEFUL) {
-            if (Objects.equals(levelAccessor.getBiomeName(blockPos), Optional.of(Biomes.SWAMP))
-                && blockPos.getY() > 50
-                && blockPos.getY() < 70
+    public static boolean checkSlimeSpawnRules(EntityType<Slime> slime, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        if (level.getDifficulty() != Difficulty.PEACEFUL) {
+            if (level.getBiome(pos).is(Biomes.SWAMP)
+                && pos.getY() > 50
+                && pos.getY() < 70
                 && random.nextFloat() < 0.5F
-                && random.nextFloat() < levelAccessor.getMoonBrightness()
-                && levelAccessor.getMaxLocalRawBrightness(blockPos) <= random.nextInt(8)) {
-                return checkMobSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, random);
+                && random.nextFloat() < level.getMoonBrightness()
+                && level.getMaxLocalRawBrightness(pos) <= random.nextInt(8)) {
+                return checkMobSpawnRules(slime, level, spawnType, pos, random);
             }
 
-            if (!(levelAccessor instanceof WorldGenLevel)) {
+            if (!(level instanceof WorldGenLevel)) {
                 return false;
             }
 
-            ChunkPos chunkPos = new ChunkPos(blockPos);
-            boolean bl = WorldgenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, ((WorldGenLevel)levelAccessor).getSeed(), 987234911L).nextInt(10) == 0;
-            if (random.nextInt(10) == 0 && bl && blockPos.getY() < 40) {
-                return checkMobSpawnRules(entityType, levelAccessor, mobSpawnType, blockPos, random);
+            ChunkPos chunkPos = new ChunkPos(pos);
+            boolean bl = WorldgenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, ((WorldGenLevel)level).getSeed(), 987234911L).nextInt(10) == 0;
+            if (random.nextInt(10) == 0 && bl && pos.getY() < 40) {
+                return checkMobSpawnRules(slime, level, spawnType, pos, random);
             }
         }
 

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableMap.Builder;
+import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -33,13 +34,12 @@ import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class VanillaPackResources implements PackResources, ResourceProvider {
     @Nullable
     public static Path generatedDir;
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static Class<?> clientObject;
     private static final Map<PackType, Path> ROOT_DIR_BY_TYPE = Util.make(() -> {
         synchronized (VanillaPackResources.class) {
@@ -72,25 +72,25 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
     public final PackMetadataSection packMetadata;
     public final Set<String> namespaces;
 
-    private static Path safeGetPath(URI uRI) throws IOException {
+    private static Path safeGetPath(URI uri) throws IOException {
         try {
-            return Paths.get(uRI);
+            return Paths.get(uri);
         } catch (FileSystemNotFoundException var3) {
         } catch (Throwable throwable) {
-            LOGGER.warn("Unable to get path for: {}", uRI, throwable);
+            LOGGER.warn("Unable to get path for: {}", uri, throwable);
         }
 
         try {
-            FileSystems.newFileSystem(uRI, Collections.emptyMap());
+            FileSystems.newFileSystem(uri, Collections.emptyMap());
         } catch (FileSystemAlreadyExistsException var2) {
         }
 
-        return Paths.get(uRI);
+        return Paths.get(uri);
     }
 
-    public VanillaPackResources(PackMetadataSection packMetadataSection, String... strings) {
-        this.packMetadata = packMetadataSection;
-        this.namespaces = ImmutableSet.copyOf(strings);
+    public VanillaPackResources(PackMetadataSection packMetadata, String... namespaces) {
+        this.packMetadata = packMetadata;
+        this.namespaces = ImmutableSet.copyOf(namespaces);
     }
 
     @Override

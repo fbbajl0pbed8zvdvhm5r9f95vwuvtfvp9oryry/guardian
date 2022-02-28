@@ -28,8 +28,8 @@ public class WitherSkull extends AbstractHurtingProjectile {
         super(entityType, level);
     }
 
-    public WitherSkull(Level level, LivingEntity livingEntity, double d, double e, double f) {
-        super(EntityType.WITHER_SKULL, livingEntity, d, e, f, level);
+    public WitherSkull(Level level, LivingEntity shooter, double offsetX, double offsetY, double offsetZ) {
+        super(EntityType.WITHER_SKULL, shooter, offsetX, offsetY, offsetZ, level);
     }
 
     /**

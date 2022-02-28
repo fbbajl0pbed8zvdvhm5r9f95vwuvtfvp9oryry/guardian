@@ -1,6 +1,7 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.Subscription;
@@ -22,12 +23,11 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsScreen;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSubscriptionInfoScreen extends RealmsScreen {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final Component SUBSCRIPTION_TITLE = new TranslatableComponent("mco.configure.world.subscription.title");
     private static final Component SUBSCRIPTION_START_LABEL = new TranslatableComponent("mco.configure.world.subscription.start");
     private static final Component TIME_LEFT_LABEL = new TranslatableComponent("mco.configure.world.subscription.timeleft");
@@ -105,8 +105,8 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         return CommonComponents.joinLines(SUBSCRIPTION_TITLE, SUBSCRIPTION_START_LABEL, this.startDate, TIME_LEFT_LABEL, this.daysLeft);
     }
 
-    private void deleteRealm(boolean bl) {
-        if (bl) {
+    private void deleteRealm(boolean confirmed) {
+        if (confirmed) {
             (new Thread("Realms-delete-realm") {
                     @Override
                     public void run() {
@@ -114,8 +114,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                             RealmsClient realmsClient = RealmsClient.create();
                             realmsClient.deleteWorld(RealmsSubscriptionInfoScreen.this.serverData.id);
                         } catch (RealmsServiceException realmsServiceException) {
-                            RealmsSubscriptionInfoScreen.LOGGER.error("Couldn't delete world");
-                            RealmsSubscriptionInfoScreen.LOGGER.error(realmsServiceException);
+                            RealmsSubscriptionInfoScreen.LOGGER.error("Couldn't delete world", realmsServiceException);
                         }
 
                         RealmsSubscriptionInfoScreen.this.minecraft
@@ -142,9 +141,9 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         }
     }
 
-    private static Component localPresentation(long l) {
+    private static Component localPresentation(long time) {
         Calendar calendar = new GregorianCalendar(TimeZone.getDefault());
-        calendar.setTimeInMillis(l);
+        calendar.setTimeInMillis(time);
         return new TextComponent(DateFormat.getDateTimeInstance().format(calendar.getTime()));
     }
 
@@ -180,34 +179,34 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
-    private Component daysLeftPresentation(int i) {
-        if (i < 0 && this.serverData.expired) {
+    private Component daysLeftPresentation(int daysLeft) {
+        if (daysLeft < 0 && this.serverData.expired) {
             return SUBSCRIPTION_EXPIRED_TEXT;
         }
 
-        if (i <= 1) {
+        if (daysLeft <= 1) {
             return SUBSCRIPTION_LESS_THAN_A_DAY_TEXT;
         }
 
-        int j = i / 30;
-        int k = i % 30;
+        int i = daysLeft / 30;
+        int j = daysLeft % 30;
         MutableComponent mutableComponent = new TextComponent("");
-        if (j > 0) {
-            mutableComponent.append(Integer.toString(j)).append(" ");
-            if (j == 1) {
+        if (i > 0) {
+            mutableComponent.append(Integer.toString(i)).append(" ");
+            if (i == 1) {
                 mutableComponent.append(MONTH_SUFFIX);
             } else {
                 mutableComponent.append(MONTHS_SUFFIX);
             }
         }
 
-        if (k > 0) {
-            if (j > 0) {
+        if (j > 0) {
+            if (i > 0) {
                 mutableComponent.append(", ");
             }
 
-            mutableComponent.append(Integer.toString(k)).append(" ");
-            if (k == 1) {
+            mutableComponent.append(Integer.toString(j)).append(" ");
+            if (j == 1) {
                 mutableComponent.append(DAY_SUFFIX);
             } else {
                 mutableComponent.append(DAYS_SUFFIX);

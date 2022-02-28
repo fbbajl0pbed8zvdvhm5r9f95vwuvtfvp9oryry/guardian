@@ -46,15 +46,15 @@ public class ShulkerBullet extends Projectile {
         this.noPhysics = true;
     }
 
-    public ShulkerBullet(Level level, LivingEntity livingEntity, Entity entity, Direction.Axis axis) {
+    public ShulkerBullet(Level level, LivingEntity shooter, Entity finalTarget, Direction.Axis axis) {
         this(EntityType.SHULKER_BULLET, level);
-        this.setOwner(livingEntity);
-        BlockPos blockPos = livingEntity.blockPosition();
+        this.setOwner(shooter);
+        BlockPos blockPos = shooter.blockPosition();
         double d = blockPos.getX() + 0.5;
         double e = blockPos.getY() + 0.5;
         double f = blockPos.getZ() + 0.5;
         this.moveTo(d, e, f, this.getYRot(), this.getXRot());
-        this.finalTarget = entity;
+        this.finalTarget = finalTarget;
         this.currentMoveDirection = Direction.UP;
         this.selectNextMoveDirection(axis);
     }
@@ -127,7 +127,7 @@ public class ShulkerBullet extends Projectile {
         double f = blockPos.getY() + d;
         double g = blockPos.getZ() + 0.5;
         Direction direction = null;
-        if (!blockPos.closerThan(this.position(), 2.0)) {
+        if (!blockPos.closerToCenterThan(this.position(), 2.0)) {
             BlockPos blockPos3 = this.blockPosition();
             List<Direction> list = Lists.newArrayList();
             if (axis != Direction.Axis.X) {
@@ -261,8 +261,8 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) && !entity.noPhysics;
+    protected boolean canHitEntity(Entity target) {
+        return super.canHitEntity(target) && !target.noPhysics;
     }
 
     /**
@@ -308,8 +308,8 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult blockHitResult) {
-        super.onHitBlock(blockHitResult);
+    protected void onHitBlock(BlockHitResult result) {
+        super.onHitBlock(result);
         ((ServerLevel)this.level).sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
         this.playSound(SoundEvents.SHULKER_BULLET_HIT, 1.0F, 1.0F);
     }

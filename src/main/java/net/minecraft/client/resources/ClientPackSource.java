@@ -3,6 +3,7 @@ package net.minecraft.client.resources;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.hash.Hashing;
+import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -43,15 +44,14 @@ import net.minecraft.util.HttpUtil;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.comparator.LastModifiedFileComparator;
 import org.apache.commons.io.filefilter.TrueFileFilter;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientPackSource implements RepositorySource {
     private static final PackMetadataSection BUILT_IN = new PackMetadataSection(
         new TranslatableComponent("resourcePack.vanilla.description"), PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion())
     );
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
     private static final int MAX_PACK_SIZE_BYTES = 262144000;
     private static final int MAX_KEPT_PACKS = 10;
@@ -107,7 +107,7 @@ public class ClientPackSource implements RepositorySource {
         return map;
     }
 
-    public CompletableFuture<?> downloadAndSelectResourcePack(String url, String hash, boolean bl) {
+    public CompletableFuture<?> downloadAndSelectResourcePack(String url, String hash, boolean clearScreenAfterStop) {
         String string = Hashing.sha1().hashString(url, StandardCharsets.UTF_8).toString();
         String string2 = SHA1.matcher(hash).matches() ? hash : "";
         this.downloadLock.lock();
@@ -120,7 +120,7 @@ public class ClientPackSource implements RepositorySource {
             if (file.exists()) {
                 completableFuture = CompletableFuture.completedFuture("");
             } else {
-                ProgressScreen progressScreen = new ProgressScreen(bl);
+                ProgressScreen progressScreen = new ProgressScreen(clearScreenAfterStop);
                 Map<String, String> map = getDownloadHeaders();
                 Minecraft minecraft = Minecraft.getInstance();
                 minecraft.executeBlocking(() -> minecraft.setScreen(progressScreen));
@@ -134,23 +134,23 @@ public class ClientPackSource implements RepositorySource {
 
                     Minecraft minecraftx = Minecraft.getInstance();
                     minecraftx.execute(() -> {
-                        if (!bl) {
+                        if (!clearScreenAfterStop) {
                             minecraftx.setScreen(new GenericDirtMessageScreen(APPLYING_PACK_TEXT));
                         }
                     });
                     return this.setServerPack(file, PackSource.SERVER);
                 })
                 .whenComplete(
-                    (void_, throwable) -> {
-                        if (throwable != null) {
-                            LOGGER.warn("Pack application failed: {}, deleting file {}", throwable.getMessage(), file);
+                    (void_, connection) -> {
+                        if (connection != null) {
+                            LOGGER.warn("Pack application failed: {}, deleting file {}", connection.getMessage(), file);
                             deleteQuietly(file);
                             Minecraft minecraftx = Minecraft.getInstance();
                             minecraftx.execute(
                                 () -> minecraftx.setScreen(
                                     new ConfirmScreen(
-                                        blx -> {
-                                            if (blx) {
+                                        confirmed -> {
+                                            if (confirmed) {
                                                 minecraftx.setScreen(null);
                                             } else {
                                                 ClientPacketListener clientPacketListener = minecraftx.getConnection();
@@ -283,8 +283,8 @@ public class ClientPackSource implements RepositorySource {
     }
 
     @Nullable
-    private static Pack createProgrammerArtPack(Pack.PackConstructor packConstructor, Supplier<PackResources> supplier) {
-        return Pack.create("programer_art", false, supplier, packConstructor, Pack.Position.TOP, PackSource.BUILT_IN);
+    private static Pack createProgrammerArtPack(Pack.PackConstructor packConstructor, Supplier<PackResources> resources) {
+        return Pack.create("programer_art", false, resources, packConstructor, Pack.Position.TOP, PackSource.BUILT_IN);
     }
 
     private static FolderPackResources createProgrammerArtDirPack(File file) {

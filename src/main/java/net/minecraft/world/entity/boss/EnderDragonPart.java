@@ -13,12 +13,12 @@ public class EnderDragonPart extends Entity {
     public final String name;
     private final EntityDimensions size;
 
-    public EnderDragonPart(EnderDragon enderDragon, String string, float f, float g) {
-        super(enderDragon.getType(), enderDragon.level);
-        this.size = EntityDimensions.scalable(f, g);
+    public EnderDragonPart(EnderDragon parentMob, String name, float width, float height) {
+        super(parentMob.getType(), parentMob.level);
+        this.size = EntityDimensions.scalable(width, height);
         this.refreshDimensions();
-        this.parentMob = enderDragon;
-        this.name = string;
+        this.parentMob = parentMob;
+        this.name = name;
     }
 
     @Override

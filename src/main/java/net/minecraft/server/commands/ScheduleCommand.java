@@ -32,8 +32,8 @@ public class ScheduleCommand {
         commandContext.getSource().getServer().getWorldData().overworldData().getScheduledEvents().getEventsIds(), suggestionsBuilder
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("schedule")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                 .then(
@@ -88,42 +88,42 @@ public class ScheduleCommand {
     }
 
     private static int schedule(
-        CommandSourceStack commandSourceStack, Pair<ResourceLocation, Either<CommandFunction, Tag<CommandFunction>>> pair, int i, boolean bl
+        CommandSourceStack source, Pair<ResourceLocation, Either<CommandFunction, Tag<CommandFunction>>> function, int time, boolean append
     ) throws CommandSyntaxException {
-        if (i == 0) {
+        if (time == 0) {
             throw ERROR_SAME_TICK.create();
         }
 
-        long l = commandSourceStack.getLevel().getGameTime() + i;
-        ResourceLocation resourceLocation = pair.getFirst();
-        TimerQueue<MinecraftServer> timerQueue = commandSourceStack.getServer().getWorldData().overworldData().getScheduledEvents();
-        pair.getSecond().ifLeft(commandFunction -> {
+        long l = source.getLevel().getGameTime() + time;
+        ResourceLocation resourceLocation = function.getFirst();
+        TimerQueue<MinecraftServer> timerQueue = source.getServer().getWorldData().overworldData().getScheduledEvents();
+        function.getSecond().ifLeft(commandFunction -> {
             String string = resourceLocation.toString();
-            if (bl) {
+            if (append) {
                 timerQueue.remove(string);
             }
 
             timerQueue.schedule(string, l, new FunctionCallback(resourceLocation));
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.schedule.created.function", resourceLocation, i, l), true);
+            source.sendSuccess(new TranslatableComponent("commands.schedule.created.function", resourceLocation, time, l), true);
         }).ifRight(tag -> {
             String string = "#" + resourceLocation;
-            if (bl) {
+            if (append) {
                 timerQueue.remove(string);
             }
 
             timerQueue.schedule(string, l, new FunctionTagCallback(resourceLocation));
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.schedule.created.tag", resourceLocation, i, l), true);
+            source.sendSuccess(new TranslatableComponent("commands.schedule.created.tag", resourceLocation, time, l), true);
         });
         return Math.floorMod(l, Integer.MAX_VALUE);
     }
 
-    private static int remove(CommandSourceStack commandSourceStack, String string) throws CommandSyntaxException {
-        int i = commandSourceStack.getServer().getWorldData().overworldData().getScheduledEvents().remove(string);
+    private static int remove(CommandSourceStack source, String function) throws CommandSyntaxException {
+        int i = source.getServer().getWorldData().overworldData().getScheduledEvents().remove(function);
         if (i == 0) {
-            throw ERROR_CANT_REMOVE.create(string);
+            throw ERROR_CANT_REMOVE.create(function);
         }
 
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.schedule.cleared.success", i, string), true);
+        source.sendSuccess(new TranslatableComponent("commands.schedule.cleared.success", i, function), true);
         return i;
     }
 }

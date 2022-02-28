@@ -20,11 +20,11 @@ public class SimpleResource implements Resource {
     private boolean triedMetadata;
     private JsonObject metadata;
 
-    public SimpleResource(String string, ResourceLocation resourceLocation, InputStream inputStream, @Nullable InputStream inputStream2) {
-        this.sourceName = string;
-        this.location = resourceLocation;
-        this.resourceStream = inputStream;
-        this.metadataStream = inputStream2;
+    public SimpleResource(String sourceName, ResourceLocation location, InputStream resourceStream, @Nullable InputStream metadataStream) {
+        this.sourceName = sourceName;
+        this.location = location;
+        this.resourceStream = resourceStream;
+        this.metadataStream = metadataStream;
     }
 
     @Override

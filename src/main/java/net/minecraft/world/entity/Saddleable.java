@@ -6,7 +6,7 @@ import net.minecraft.sounds.SoundSource;
 public interface Saddleable {
     boolean isSaddleable();
 
-    void equipSaddle(@Nullable SoundSource soundSource);
+    void equipSaddle(@Nullable SoundSource source);
 
     boolean isSaddled();
 }

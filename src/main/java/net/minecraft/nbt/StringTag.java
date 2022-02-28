@@ -16,13 +16,13 @@ public class StringTag implements Tag {
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
-            return streamTagVisitor.visit(dataInput.readUTF());
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
+            return visitor.visit(input.readUTF());
         }
 
         @Override
-        public void skip(DataInput dataInput) throws IOException {
-            StringTag.skipString(dataInput);
+        public void skip(DataInput input) throws IOException {
+            StringTag.skipString(input);
         }
 
         @Override
@@ -47,8 +47,8 @@ public class StringTag implements Tag {
     private static final char NOT_SET = '\u0000';
     private final String data;
 
-    public static void skipString(DataInput dataInput) throws IOException {
-        dataInput.skipBytes(dataInput.readUnsignedShort());
+    public static void skipString(DataInput input) throws IOException {
+        input.skipBytes(input.readUnsignedShort());
     }
 
     private StringTag(String data) {
@@ -138,8 +138,8 @@ public class StringTag implements Tag {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.data);
+    public StreamTagVisitor.ValueResult accept(StreamTagVisitor visitor) {
+        return visitor.visit(this.data);
     }
 }
 

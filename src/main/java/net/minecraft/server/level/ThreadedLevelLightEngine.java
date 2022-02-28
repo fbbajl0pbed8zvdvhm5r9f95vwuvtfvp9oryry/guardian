@@ -1,6 +1,7 @@
 package net.minecraft.server.level;
 
 import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
@@ -20,11 +21,10 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.lighting.LevelLightEngine;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCloseable {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final ProcessorMailbox<Runnable> taskMailbox;
     private final ObjectList<Pair<ThreadedLevelLightEngine.TaskType, Runnable>> lightTasks = new ObjectArrayList<>();
     private final ChunkMap chunkMap;
@@ -33,16 +33,16 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
     private final AtomicBoolean scheduled = new AtomicBoolean();
 
     public ThreadedLevelLightEngine(
-        LightChunkGetter lightChunkGetter,
+        LightChunkGetter lightChunk,
         ChunkMap chunkMap,
-        boolean bl,
-        ProcessorMailbox<Runnable> processorMailbox,
-        ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<Runnable>> processorHandle
+        boolean skyLight,
+        ProcessorMailbox<Runnable> taskMailbox,
+        ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<Runnable>> sorterMailbox
     ) {
-        super(lightChunkGetter, true, bl);
+        super(lightChunk, true, skyLight);
         this.chunkMap = chunkMap;
-        this.sorterMailbox = processorHandle;
-        this.taskMailbox = processorMailbox;
+        this.sorterMailbox = sorterMailbox;
+        this.taskMailbox = taskMailbox;
     }
 
     @Override
@@ -50,23 +50,23 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
     }
 
     @Override
-    public int runUpdates(int i, boolean bl, boolean bl2) {
+    public int runUpdates(int pos, boolean isQueueEmpty, boolean updateBlockLight) {
         throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Ran automatically on a different thread!"));
     }
 
     @Override
-    public void onBlockEmissionIncrease(BlockPos blockPos, int i) {
+    public void onBlockEmissionIncrease(BlockPos pos, int emissionLevel) {
         throw (UnsupportedOperationException)Util.pauseInIde(new UnsupportedOperationException("Ran automatically on a different thread!"));
     }
 
     @Override
-    public void checkBlock(BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.immutable();
+    public void checkBlock(BlockPos pos) {
+        BlockPos blockPos = pos.immutable();
         this.addTask(
-            SectionPos.blockToSectionCoord(blockPos.getX()),
-            SectionPos.blockToSectionCoord(blockPos.getZ()),
+            SectionPos.blockToSectionCoord(pos.getX()),
+            SectionPos.blockToSectionCoord(pos.getZ()),
             ThreadedLevelLightEngine.TaskType.POST_UPDATE,
-            Util.name(() -> super.checkBlock(blockPos2), () -> "checkBlock " + blockPos2)
+            Util.name(() -> super.checkBlock(blockPos), () -> "checkBlock " + blockPos)
         );
     }
 
@@ -98,12 +98,12 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
     }
 
     @Override
-    public void enableLightSources(ChunkPos chunkPos, boolean bl) {
+    public void enableLightSources(ChunkPos chunkPos, boolean isQueueEmpty) {
         this.addTask(
             chunkPos.x,
             chunkPos.z,
             ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
-            Util.name(() -> super.enableLightSources(chunkPos, bl), () -> "enableLight " + chunkPos + " " + bl)
+            Util.name(() -> super.enableLightSources(chunkPos, isQueueEmpty), () -> "enableLight " + chunkPos + " " + isQueueEmpty)
         );
     }
 
@@ -118,17 +118,17 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         );
     }
 
-    private void addTask(int i, int j, ThreadedLevelLightEngine.TaskType taskType, Runnable runnable) {
-        this.addTask(i, j, this.chunkMap.getChunkQueueLevel(ChunkPos.asLong(i, j)), taskType, runnable);
+    private void addTask(int chunkX, int chunkZ, ThreadedLevelLightEngine.TaskType taskType, Runnable runnable) {
+        this.addTask(chunkX, chunkZ, this.chunkMap.getChunkQueueLevel(ChunkPos.asLong(chunkX, chunkZ)), taskType, runnable);
     }
 
-    private void addTask(int i, int j, IntSupplier intSupplier, ThreadedLevelLightEngine.TaskType taskType, Runnable runnable) {
+    private void addTask(int chunkX, int chunkZ, IntSupplier intSupplier, ThreadedLevelLightEngine.TaskType taskType, Runnable runnable) {
         this.sorterMailbox.tell(ChunkTaskPriorityQueueSorter.message(() -> {
             this.lightTasks.add(Pair.of(taskType, runnable));
             if (this.lightTasks.size() >= this.taskPerBatch) {
                 this.runUpdate();
             }
-        }, ChunkPos.asLong(i, j), intSupplier));
+        }, ChunkPos.asLong(chunkX, chunkZ), intSupplier));
     }
 
     @Override
@@ -138,13 +138,13 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         );
     }
 
-    public CompletableFuture<ChunkAccess> lightChunk(ChunkAccess chunkAccess, boolean bl) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        chunkAccess.setLightCorrect(false);
+    public CompletableFuture<ChunkAccess> lightChunk(ChunkAccess chunk, boolean bl) {
+        ChunkPos chunkPos = chunk.getPos();
+        chunk.setLightCorrect(false);
         this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
-            LevelChunkSection[] levelChunkSections = chunkAccess.getSections();
+            LevelChunkSection[] levelChunkSections = chunk.getSections();
 
-            for (int i = 0; i < chunkAccess.getSectionsCount(); i++) {
+            for (int i = 0; i < chunk.getSectionsCount(); i++) {
                 LevelChunkSection levelChunkSection = levelChunkSections[i];
                 if (!levelChunkSection.hasOnlyAir()) {
                     int j = this.levelHeightAccessor.getSectionYFromSectionIndex(i);
@@ -154,14 +154,14 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
 
             super.enableLightSources(chunkPos, true);
             if (!bl) {
-                chunkAccess.getLights().forEach(blockPos -> super.onBlockEmissionIncrease(blockPos, chunkAccess.getLightEmission(blockPos)));
+                chunk.getLights().forEach(blockPos -> super.onBlockEmissionIncrease(blockPos, chunk.getLightEmission(blockPos)));
             }
         }, () -> "lightChunk " + chunkPos + " " + bl));
         return CompletableFuture.supplyAsync(() -> {
-            chunkAccess.setLightCorrect(true);
+            chunk.setLightCorrect(true);
             super.retainData(chunkPos, false);
             this.chunkMap.releaseLightTicket(chunkPos);
-            return chunkAccess;
+            return chunk;
         }, runnable -> this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, runnable));
     }
 
@@ -199,8 +199,8 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         }
     }
 
-    public void setTaskPerBatch(int i) {
-        this.taskPerBatch = i;
+    public void setTaskPerBatch(int taskPerBatch) {
+        this.taskPerBatch = taskPerBatch;
     }
 
     enum TaskType {

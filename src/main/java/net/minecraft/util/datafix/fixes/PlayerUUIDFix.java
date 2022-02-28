@@ -6,8 +6,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class PlayerUUIDFix extends AbstractUUIDFix {
-    public PlayerUUIDFix(Schema schema) {
-        super(schema, References.PLAYER);
+    public PlayerUUIDFix(Schema outputSchema) {
+        super(outputSchema, References.PLAYER);
     }
 
     @Override

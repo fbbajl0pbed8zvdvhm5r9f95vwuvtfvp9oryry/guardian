@@ -23,34 +23,28 @@ public class MetricSampler {
     private double currentValue;
 
     protected MetricSampler(
-        String string,
-        MetricCategory metricCategory,
-        DoubleSupplier doubleSupplier,
-        @Nullable Runnable runnable,
-        @Nullable MetricSampler.ThresholdTest thresholdTest
+        String name, MetricCategory category, DoubleSupplier sampler, @Nullable Runnable beforeTick, @Nullable MetricSampler.ThresholdTest thresholdTest
     ) {
-        this.name = string;
-        this.category = metricCategory;
-        this.beforeTick = runnable;
-        this.sampler = doubleSupplier;
+        this.name = name;
+        this.category = category;
+        this.beforeTick = beforeTick;
+        this.sampler = sampler;
         this.thresholdTest = thresholdTest;
         this.values = ByteBufAllocator.DEFAULT.buffer();
         this.ticks = ByteBufAllocator.DEFAULT.buffer();
         this.isRunning = true;
     }
 
-    public static MetricSampler create(String string, MetricCategory metricCategory, DoubleSupplier doubleSupplier) {
-        return new MetricSampler(string, metricCategory, doubleSupplier, null, null);
+    public static MetricSampler create(String name, MetricCategory category, DoubleSupplier sampler) {
+        return new MetricSampler(name, category, sampler, null, null);
     }
 
-    public static <T> MetricSampler create(String string, MetricCategory metricCategory, T object, ToDoubleFunction<T> toDoubleFunction) {
-        return builder(string, metricCategory, toDoubleFunction, object).build();
+    public static <T> MetricSampler create(String name, MetricCategory category, T context, ToDoubleFunction<T> toDoubleFunction) {
+        return builder(name, category, toDoubleFunction, context).build();
     }
 
-    public static <T> MetricSampler.MetricSamplerBuilder<T> builder(
-        String string, MetricCategory metricCategory, ToDoubleFunction<T> toDoubleFunction, T object
-    ) {
-        return new MetricSampler.MetricSamplerBuilder<>(string, metricCategory, toDoubleFunction, object);
+    public static <T> MetricSampler.MetricSamplerBuilder<T> builder(String name, MetricCategory category, ToDoubleFunction<T> toDoubleFunction, T context) {
+        return new MetricSampler.MetricSamplerBuilder<>(name, category, toDoubleFunction, context);
     }
 
     public void onStartTick() {
@@ -118,11 +112,11 @@ public class MetricSampler {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            MetricSampler metricSampler = (MetricSampler)object;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            MetricSampler metricSampler = (MetricSampler)other;
             return this.name.equals(metricSampler.name) && this.category.equals(metricSampler.category);
         } else {
             return false;
@@ -144,11 +138,11 @@ public class MetricSampler {
         @Nullable
         private MetricSampler.ThresholdTest thresholdTest;
 
-        public MetricSamplerBuilder(String string, MetricCategory metricCategory, ToDoubleFunction<T> toDoubleFunction, T object) {
-            this.name = string;
-            this.category = metricCategory;
-            this.sampler = () -> toDoubleFunction.applyAsDouble(object);
-            this.context = object;
+        public MetricSamplerBuilder(String name, MetricCategory category, ToDoubleFunction<T> toDoubleFunction, T context) {
+            this.name = name;
+            this.category = category;
+            this.sampler = () -> toDoubleFunction.applyAsDouble(context);
+            this.context = context;
         }
 
         public MetricSampler.MetricSamplerBuilder<T> withBeforeTick(Consumer<T> consumer) {
@@ -171,14 +165,14 @@ public class MetricSampler {
         private final int firstTick;
         private final int lastTick;
 
-        public SamplerResult(int i, int j, Int2DoubleMap int2DoubleMap) {
-            this.firstTick = i;
-            this.lastTick = j;
-            this.recording = int2DoubleMap;
+        public SamplerResult(int firstTick, int lastTick, Int2DoubleMap recording) {
+            this.firstTick = firstTick;
+            this.lastTick = lastTick;
+            this.recording = recording;
         }
 
-        public double valueAtTick(int i) {
-            return this.recording.get(i);
+        public double valueAtTick(int tick) {
+            return this.recording.get(tick);
         }
 
         public int getFirstTick() {
@@ -191,27 +185,27 @@ public class MetricSampler {
     }
 
     public interface ThresholdTest {
-        boolean test(double d);
+        boolean test(double value);
     }
 
     public static class ValueIncreasedByPercentage implements MetricSampler.ThresholdTest {
         private final float percentageIncreaseThreshold;
         private double previousValue = Double.MIN_VALUE;
 
-        public ValueIncreasedByPercentage(float f) {
-            this.percentageIncreaseThreshold = f;
+        public ValueIncreasedByPercentage(float percentageIncreaseThreshold) {
+            this.percentageIncreaseThreshold = percentageIncreaseThreshold;
         }
 
         @Override
-        public boolean test(double d) {
+        public boolean test(double value) {
             boolean bl2;
-            if (this.previousValue != Double.MIN_VALUE && !(d <= this.previousValue)) {
-                bl2 = (d - this.previousValue) / this.previousValue >= this.percentageIncreaseThreshold;
+            if (this.previousValue != Double.MIN_VALUE && !(value <= this.previousValue)) {
+                bl2 = (value - this.previousValue) / this.previousValue >= this.percentageIncreaseThreshold;
             } else {
                 bl2 = false;
             }
 
-            this.previousValue = d;
+            this.previousValue = value;
             return bl2;
         }
     }

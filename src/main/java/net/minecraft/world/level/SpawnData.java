@@ -12,17 +12,17 @@ import net.minecraft.util.random.SimpleWeightedRandomList;
 
 public record SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpawnRules> customSpawnRules) {
     public static final Codec<SpawnData> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                CompoundTag.CODEC.fieldOf("entity").forGetter(spawnData -> spawnData.entityToSpawn),
-                SpawnData.CustomSpawnRules.CODEC.optionalFieldOf("custom_spawn_rules").forGetter(spawnData -> spawnData.customSpawnRules)
+        codec -> codec.group(
+                CompoundTag.CODEC.fieldOf("entity").forGetter(data -> data.entityToSpawn),
+                SpawnData.CustomSpawnRules.CODEC.optionalFieldOf("custom_spawn_rules").forGetter(data -> data.customSpawnRules)
             )
-            .apply(instance, SpawnData::new)
+            .apply(codec, SpawnData::new)
     );
     public static final Codec<SimpleWeightedRandomList<SpawnData>> LIST_CODEC = SimpleWeightedRandomList.wrappedCodecAllowingEmpty(CODEC);
     public static final String DEFAULT_TYPE = "minecraft:pig";
 
     public SpawnData() {
-        this(Util.make(new CompoundTag(), compoundTag -> compoundTag.putString("id", "minecraft:pig")), Optional.empty());
+        this(Util.make(new CompoundTag(), tag -> tag.putString("id", "minecraft:pig")), Optional.empty());
     }
 
     public SpawnData {
@@ -41,23 +41,21 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpaw
     public record CustomSpawnRules(InclusiveRange<Integer> blockLightLimit, InclusiveRange<Integer> skyLightLimit) {
         private static final InclusiveRange<Integer> LIGHT_RANGE = new InclusiveRange<>(0, 15);
         public static final Codec<SpawnData.CustomSpawnRules> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            codec -> codec.group(
                     InclusiveRange.INT
                         .optionalFieldOf("block_light_limit", LIGHT_RANGE)
                         .flatXmap(SpawnData.CustomSpawnRules::checkLightBoundaries, SpawnData.CustomSpawnRules::checkLightBoundaries)
-                        .forGetter(customSpawnRules -> customSpawnRules.blockLightLimit),
+                        .forGetter(rules -> rules.blockLightLimit),
                     InclusiveRange.INT
                         .optionalFieldOf("sky_light_limit", LIGHT_RANGE)
                         .flatXmap(SpawnData.CustomSpawnRules::checkLightBoundaries, SpawnData.CustomSpawnRules::checkLightBoundaries)
-                        .forGetter(customSpawnRules -> customSpawnRules.skyLightLimit)
+                        .forGetter(rules -> rules.skyLightLimit)
                 )
-                .apply(instance, SpawnData.CustomSpawnRules::new)
+                .apply(codec, SpawnData.CustomSpawnRules::new)
         );
 
-        private static DataResult<InclusiveRange<Integer>> checkLightBoundaries(InclusiveRange<Integer> inclusiveRange) {
-            return !LIGHT_RANGE.contains(inclusiveRange)
-                ? DataResult.error("Light values must be withing range " + LIGHT_RANGE)
-                : DataResult.success(inclusiveRange);
+        private static DataResult<InclusiveRange<Integer>> checkLightBoundaries(InclusiveRange<Integer> lightValues) {
+            return !LIGHT_RANGE.contains(lightValues) ? DataResult.error("Light values must be withing range " + LIGHT_RANGE) : DataResult.success(lightValues);
         }
     }
 }

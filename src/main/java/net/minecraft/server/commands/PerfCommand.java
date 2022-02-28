@@ -3,6 +3,7 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -22,18 +23,17 @@ import net.minecraft.util.TimeUtil;
 import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.metrics.storage.MetricsPersister;
 import org.apache.commons.io.FileUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class PerfCommand {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final SimpleCommandExceptionType ERROR_NOT_RUNNING = new SimpleCommandExceptionType(new TranslatableComponent("commands.perf.notRunning"));
     private static final SimpleCommandExceptionType ERROR_ALREADY_RUNNING = new SimpleCommandExceptionType(
         new TranslatableComponent("commands.perf.alreadyRunning")
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("perf")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(4))
                 .then(Commands.literal("start").executes(commandContext -> startProfilingDedicatedServer(commandContext.getSource())))
@@ -41,21 +41,21 @@ public class PerfCommand {
         );
     }
 
-    private static int startProfilingDedicatedServer(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
+    private static int startProfilingDedicatedServer(CommandSourceStack source) throws CommandSyntaxException {
+        MinecraftServer minecraftServer = source.getServer();
         if (minecraftServer.isRecordingMetrics()) {
             throw ERROR_ALREADY_RUNNING.create();
         }
 
-        Consumer<ProfileResults> consumer = profileResults -> whenStopped(commandSourceStack, profileResults);
-        Consumer<Path> consumer2 = path -> saveResults(commandSourceStack, path, minecraftServer);
+        Consumer<ProfileResults> consumer = profileResults -> whenStopped(source, profileResults);
+        Consumer<Path> consumer2 = path -> saveResults(source, path, minecraftServer);
         minecraftServer.startRecordingMetrics(consumer, consumer2);
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.perf.started"), false);
+        source.sendSuccess(new TranslatableComponent("commands.perf.started"), false);
         return 0;
     }
 
-    private static int stopProfilingDedicatedServer(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
+    private static int stopProfilingDedicatedServer(CommandSourceStack source) throws CommandSyntaxException {
+        MinecraftServer minecraftServer = source.getServer();
         if (!minecraftServer.isRecordingMetrics()) {
             throw ERROR_NOT_RUNNING.create();
         }
@@ -64,7 +64,7 @@ public class PerfCommand {
         return 0;
     }
 
-    private static void saveResults(CommandSourceStack commandSourceStack, Path path, MinecraftServer minecraftServer) {
+    private static void saveResults(CommandSourceStack source, Path path, MinecraftServer minecraftServer) {
         String string = String.format(
             "%s-%s-%s",
             new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()),
@@ -76,8 +76,8 @@ public class PerfCommand {
         try {
             string2 = FileUtil.findAvailableName(MetricsPersister.PROFILING_RESULTS_DIR, string, ".zip");
         } catch (IOException iOException) {
-            commandSourceStack.sendFailure(new TranslatableComponent("commands.perf.reportFailed"));
-            LOGGER.error(iOException);
+            source.sendFailure(new TranslatableComponent("commands.perf.reportFailed"));
+            LOGGER.error("Failed to create report name", iOException);
             return;
         }
 
@@ -92,13 +92,13 @@ public class PerfCommand {
             LOGGER.warn("Failed to delete temporary profiling file {}", path, iOException2);
         }
 
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.perf.reportSaved", string2), false);
+        source.sendSuccess(new TranslatableComponent("commands.perf.reportSaved", string2), false);
     }
 
-    private static void whenStopped(CommandSourceStack commandSourceStack, ProfileResults profileResults) {
-        int i = profileResults.getTickDuration();
-        double d = (double)profileResults.getNanoDuration() / TimeUtil.NANOSECONDS_PER_SECOND;
-        commandSourceStack.sendSuccess(
+    private static void whenStopped(CommandSourceStack source, ProfileResults results) {
+        int i = results.getTickDuration();
+        double d = (double)results.getNanoDuration() / TimeUtil.NANOSECONDS_PER_SECOND;
+        source.sendSuccess(
             new TranslatableComponent("commands.perf.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", i / d)), false
         );
     }

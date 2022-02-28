@@ -16,8 +16,8 @@ public class DrownedOuterLayer<T extends Drowned> extends RenderLayer<T, Drowned
     private static final ResourceLocation DROWNED_OUTER_LAYER_LOCATION = new ResourceLocation("textures/entity/zombie/drowned_outer_layer.png");
     private final DrownedModel<T> model;
 
-    public DrownedOuterLayer(RenderLayerParent<T, DrownedModel<T>> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
+    public DrownedOuterLayer(RenderLayerParent<T, DrownedModel<T>> renderer, EntityModelSet entityModelSet) {
+        super(renderer);
         this.model = new DrownedModel<>(entityModelSet.bakeLayer(ModelLayers.DROWNED_OUTER_LAYER));
     }
 

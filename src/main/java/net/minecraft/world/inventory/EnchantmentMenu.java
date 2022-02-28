@@ -2,7 +2,9 @@ package net.minecraft.world.inventory;
 
 import java.util.List;
 import java.util.Random;
+import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EnchantmentTableBlock;
 
 public class EnchantmentMenu extends AbstractContainerMenu {
     private final Container enchantSlots = new SimpleContainer(2) {
@@ -38,13 +41,13 @@ public class EnchantmentMenu extends AbstractContainerMenu {
     public final int[] enchantClue = new int[]{-1, -1, -1};
     public final int[] levelClue = new int[]{-1, -1, -1};
 
-    public EnchantmentMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public EnchantmentMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, ContainerLevelAccess.NULL);
     }
 
-    public EnchantmentMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.ENCHANTMENT, i);
-        this.access = containerLevelAccess;
+    public EnchantmentMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
+        super(MenuType.ENCHANTMENT, containerId);
+        this.access = access;
         this.addSlot(new Slot(this.enchantSlots, 0, 15, 47) {
             /**
              * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
@@ -72,20 +75,20 @@ public class EnchantmentMenu extends AbstractContainerMenu {
             }
         });
 
-        for (int j = 0; j < 3; j++) {
-            for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int l = 0; l < 9; l++) {
-            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
         }
 
         this.addDataSlot(DataSlot.shared(this.costs, 0));
         this.addDataSlot(DataSlot.shared(this.costs, 1));
         this.addDataSlot(DataSlot.shared(this.costs, 2));
-        this.addDataSlot(this.enchantmentSeed).set(inventory.player.getEnchantmentSeed());
+        this.addDataSlot(this.enchantmentSeed).set(playerInventory.player.getEnchantmentSeed());
         this.addDataSlot(DataSlot.shared(this.enchantClue, 0));
         this.addDataSlot(DataSlot.shared(this.enchantClue, 1));
         this.addDataSlot(DataSlot.shared(this.enchantClue, 2));
@@ -105,56 +108,30 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                 this.access.execute((level, blockPos) -> {
                     int ix = 0;
 
-                    for (int j = -1; j <= 1; j++) {
-                        for (int k = -1; k <= 1; k++) {
-                            if ((j != 0 || k != 0) && level.isEmptyBlock(blockPos.offset(k, 0, j)) && level.isEmptyBlock(blockPos.offset(k, 1, j))) {
-                                if (level.getBlockState(blockPos.offset(k * 2, 0, j * 2)).is(Blocks.BOOKSHELF)) {
-                                    ix++;
-                                }
-
-                                if (level.getBlockState(blockPos.offset(k * 2, 1, j * 2)).is(Blocks.BOOKSHELF)) {
-                                    ix++;
-                                }
-
-                                if (k != 0 && j != 0) {
-                                    if (level.getBlockState(blockPos.offset(k * 2, 0, j)).is(Blocks.BOOKSHELF)) {
-                                        ix++;
-                                    }
-
-                                    if (level.getBlockState(blockPos.offset(k * 2, 1, j)).is(Blocks.BOOKSHELF)) {
-                                        ix++;
-                                    }
-
-                                    if (level.getBlockState(blockPos.offset(k, 0, j * 2)).is(Blocks.BOOKSHELF)) {
-                                        ix++;
-                                    }
-
-                                    if (level.getBlockState(blockPos.offset(k, 1, j * 2)).is(Blocks.BOOKSHELF)) {
-                                        ix++;
-                                    }
-                                }
-                            }
+                    for (BlockPos blockPos2 : EnchantmentTableBlock.BOOKSHELF_OFFSETS) {
+                        if (EnchantmentTableBlock.isValidBookShelf(level, blockPos, blockPos2)) {
+                            ix++;
                         }
                     }
 
                     this.random.setSeed(this.enchantmentSeed.get());
 
-                    for (int l = 0; l < 3; l++) {
-                        this.costs[l] = EnchantmentHelper.getEnchantmentCost(this.random, l, ix, itemStack);
-                        this.enchantClue[l] = -1;
-                        this.levelClue[l] = -1;
-                        if (this.costs[l] < l + 1) {
-                            this.costs[l] = 0;
+                    for (int j = 0; j < 3; j++) {
+                        this.costs[j] = EnchantmentHelper.getEnchantmentCost(this.random, j, ix, itemStack);
+                        this.enchantClue[j] = -1;
+                        this.levelClue[j] = -1;
+                        if (this.costs[j] < j + 1) {
+                            this.costs[j] = 0;
                         }
                     }
 
-                    for (int m = 0; m < 3; m++) {
-                        if (this.costs[m] > 0) {
-                            List<EnchantmentInstance> list = this.getEnchantmentList(itemStack, m, this.costs[m]);
+                    for (int k = 0; k < 3; k++) {
+                        if (this.costs[k] > 0) {
+                            List<EnchantmentInstance> list = this.getEnchantmentList(itemStack, k, this.costs[k]);
                             if (list != null && !list.isEmpty()) {
                                 EnchantmentInstance enchantmentInstance = list.get(this.random.nextInt(list.size()));
-                                this.enchantClue[m] = Registry.ENCHANTMENT.getId(enchantmentInstance.enchantment);
-                                this.levelClue[m] = enchantmentInstance.level;
+                                this.enchantClue[k] = Registry.ENCHANTMENT.getId(enchantmentInstance.enchantment);
+                                this.levelClue[k] = enchantmentInstance.level;
                             }
                         }
                     }
@@ -176,63 +153,68 @@ public class EnchantmentMenu extends AbstractContainerMenu {
      */
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        ItemStack itemStack = this.enchantSlots.getItem(0);
-        ItemStack itemStack2 = this.enchantSlots.getItem(1);
-        int i = id + 1;
-        if ((itemStack2.isEmpty() || itemStack2.getCount() < i) && !player.getAbilities().instabuild) {
-            return false;
-        }
-
-        if (this.costs[id] <= 0
-            || itemStack.isEmpty()
-            || (player.experienceLevel < i || player.experienceLevel < this.costs[id]) && !player.getAbilities().instabuild) {
-            return false;
-        }
-
-        this.access.execute((level, blockPos) -> {
-            ItemStack itemStack3 = itemStack;
-            List<EnchantmentInstance> list = this.getEnchantmentList(itemStack3, id, this.costs[id]);
-            if (!list.isEmpty()) {
-                player.onEnchantmentPerformed(itemStack3, i);
-                boolean bl = itemStack3.is(Items.BOOK);
-                if (bl) {
-                    itemStack3 = new ItemStack(Items.ENCHANTED_BOOK);
-                    CompoundTag compoundTag = itemStack.getTag();
-                    if (compoundTag != null) {
-                        itemStack3.setTag(compoundTag.copy());
-                    }
-
-                    this.enchantSlots.setItem(0, itemStack3);
-                }
-
-                for (int k = 0; k < list.size(); k++) {
-                    EnchantmentInstance enchantmentInstance = list.get(k);
-                    if (bl) {
-                        EnchantedBookItem.addEnchantment(itemStack3, enchantmentInstance);
-                    } else {
-                        itemStack3.enchant(enchantmentInstance.enchantment, enchantmentInstance.level);
-                    }
-                }
-
-                if (!player.getAbilities().instabuild) {
-                    itemStack2.shrink(i);
-                    if (itemStack2.isEmpty()) {
-                        this.enchantSlots.setItem(1, ItemStack.EMPTY);
-                    }
-                }
-
-                player.awardStat(Stats.ENCHANT_ITEM);
-                if (player instanceof ServerPlayer) {
-                    CriteriaTriggers.ENCHANTED_ITEM.trigger((ServerPlayer)player, itemStack3, i);
-                }
-
-                this.enchantSlots.setChanged();
-                this.enchantmentSeed.set(player.getEnchantmentSeed());
-                this.slotsChanged(this.enchantSlots);
-                level.playSound(null, blockPos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F);
+        if (id >= 0 && id < this.costs.length) {
+            ItemStack itemStack = this.enchantSlots.getItem(0);
+            ItemStack itemStack2 = this.enchantSlots.getItem(1);
+            int i = id + 1;
+            if ((itemStack2.isEmpty() || itemStack2.getCount() < i) && !player.getAbilities().instabuild) {
+                return false;
             }
-        });
-        return true;
+
+            if (this.costs[id] <= 0
+                || itemStack.isEmpty()
+                || (player.experienceLevel < i || player.experienceLevel < this.costs[id]) && !player.getAbilities().instabuild) {
+                return false;
+            }
+
+            this.access.execute((level, blockPos) -> {
+                ItemStack itemStack3 = itemStack;
+                List<EnchantmentInstance> list = this.getEnchantmentList(itemStack3, id, this.costs[id]);
+                if (!list.isEmpty()) {
+                    player.onEnchantmentPerformed(itemStack3, i);
+                    boolean bl = itemStack3.is(Items.BOOK);
+                    if (bl) {
+                        itemStack3 = new ItemStack(Items.ENCHANTED_BOOK);
+                        CompoundTag compoundTag = itemStack.getTag();
+                        if (compoundTag != null) {
+                            itemStack3.setTag(compoundTag.copy());
+                        }
+
+                        this.enchantSlots.setItem(0, itemStack3);
+                    }
+
+                    for (int k = 0; k < list.size(); k++) {
+                        EnchantmentInstance enchantmentInstance = list.get(k);
+                        if (bl) {
+                            EnchantedBookItem.addEnchantment(itemStack3, enchantmentInstance);
+                        } else {
+                            itemStack3.enchant(enchantmentInstance.enchantment, enchantmentInstance.level);
+                        }
+                    }
+
+                    if (!player.getAbilities().instabuild) {
+                        itemStack2.shrink(i);
+                        if (itemStack2.isEmpty()) {
+                            this.enchantSlots.setItem(1, ItemStack.EMPTY);
+                        }
+                    }
+
+                    player.awardStat(Stats.ENCHANT_ITEM);
+                    if (player instanceof ServerPlayer) {
+                        CriteriaTriggers.ENCHANTED_ITEM.trigger((ServerPlayer)player, itemStack3, i);
+                    }
+
+                    this.enchantSlots.setChanged();
+                    this.enchantmentSeed.set(player.getEnchantmentSeed());
+                    this.slotsChanged(this.enchantSlots);
+                    level.playSound(null, blockPos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F);
+                }
+            });
+            return true;
+        } else {
+            Util.logAndPauseIfInIde(player.getName() + " pressed invalid button id: " + id);
+            return false;
+        }
     }
 
     private List<EnchantmentInstance> getEnchantmentList(ItemStack stack, int enchantSlot, int level) {

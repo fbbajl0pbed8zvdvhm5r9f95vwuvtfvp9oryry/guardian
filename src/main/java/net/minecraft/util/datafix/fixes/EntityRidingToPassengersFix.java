@@ -17,8 +17,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 public class EntityRidingToPassengersFix extends DataFix {
-    public EntityRidingToPassengersFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public EntityRidingToPassengersFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

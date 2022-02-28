@@ -5,8 +5,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class BlockEntityUUIDFix extends AbstractUUIDFix {
-    public BlockEntityUUIDFix(Schema schema) {
-        super(schema, References.BLOCK_ENTITY);
+    public BlockEntityUUIDFix(Schema outputSchema) {
+        super(outputSchema, References.BLOCK_ENTITY);
     }
 
     @Override

@@ -19,11 +19,11 @@ public class AxolotlAttackablesSensor extends NearestVisibleLivingEntitySensor {
     }
 
     private boolean isHuntTarget(LivingEntity attacker, LivingEntity target) {
-        return !attacker.getBrain().hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN) && EntityTypeTags.AXOLOTL_HUNT_TARGETS.contains(target.getType());
+        return !attacker.getBrain().hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN) && target.getType().is(EntityTypeTags.AXOLOTL_HUNT_TARGETS);
     }
 
     private boolean isHostileTarget(LivingEntity target) {
-        return EntityTypeTags.AXOLOTL_ALWAYS_HOSTILES.contains(target.getType());
+        return target.getType().is(EntityTypeTags.AXOLOTL_ALWAYS_HOSTILES);
     }
 
     private boolean isClose(LivingEntity attacker, LivingEntity target) {

@@ -9,8 +9,8 @@ import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 
 public class EntityHorseSplitFix extends EntityRenameFix {
-    public EntityHorseSplitFix(Schema schema, boolean bl) {
-        super("EntityHorseSplitFix", schema, bl);
+    public EntityHorseSplitFix(Schema outputSchema, boolean changesType) {
+        super("EntityHorseSplitFix", outputSchema, changesType);
     }
 
     @Override

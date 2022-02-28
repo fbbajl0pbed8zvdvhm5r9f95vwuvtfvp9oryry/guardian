@@ -69,12 +69,12 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
                     float u = 0.5F;
                     float v = 0.1F + j * 0.2F;
                     if (k == 0) {
-                        v = (float)(v * (o * 0.1 + 1.0));
+                        v *= o * 0.1F + 1.0F;
                     }
 
                     float w = 0.1F + j * 0.2F;
                     if (k == 0) {
-                        w *= (o - 1) * 0.1F + 1.0F;
+                        w *= (o - 1.0F) * 0.1F + 1.0F;
                     }
 
                     quad(matrix4f, vertexConsumer, h, n, o, p, q, 0.45F, 0.45F, 0.5F, v, w, false, false, true, false);

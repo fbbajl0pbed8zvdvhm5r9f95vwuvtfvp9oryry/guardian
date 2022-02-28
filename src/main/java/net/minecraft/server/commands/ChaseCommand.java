@@ -26,8 +26,8 @@ public class ChaseCommand {
     @Nullable
     private static ChaseClient chaseClient;
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("chase")
                 .then(
                     Commands.literal("follow")
@@ -71,68 +71,68 @@ public class ChaseCommand {
         );
     }
 
-    private static int stop(CommandSourceStack commandSourceStack) {
+    private static int stop(CommandSourceStack source) {
         if (chaseClient != null) {
             chaseClient.stop();
-            commandSourceStack.sendSuccess(new TextComponent("You have now stopped chasing"), false);
+            source.sendSuccess(new TextComponent("You have now stopped chasing"), false);
             chaseClient = null;
         }
 
         if (chaseServer != null) {
             chaseServer.stop();
-            commandSourceStack.sendSuccess(new TextComponent("You are no longer being chased"), false);
+            source.sendSuccess(new TextComponent("You are no longer being chased"), false);
             chaseServer = null;
         }
 
         return 0;
     }
 
-    private static boolean alreadyRunning(CommandSourceStack commandSourceStack) {
+    private static boolean alreadyRunning(CommandSourceStack source) {
         if (chaseServer != null) {
-            commandSourceStack.sendFailure(new TextComponent("Chase server is already running. Stop it using /chase stop"));
+            source.sendFailure(new TextComponent("Chase server is already running. Stop it using /chase stop"));
             return true;
         } else if (chaseClient != null) {
-            commandSourceStack.sendFailure(new TextComponent("You are already chasing someone. Stop it using /chase stop"));
+            source.sendFailure(new TextComponent("You are already chasing someone. Stop it using /chase stop"));
             return true;
         } else {
             return false;
         }
     }
 
-    private static int lead(CommandSourceStack commandSourceStack, String string, int i) {
-        if (alreadyRunning(commandSourceStack)) {
+    private static int lead(CommandSourceStack source, String bindAddress, int port) {
+        if (alreadyRunning(source)) {
             return 0;
         }
 
-        chaseServer = new ChaseServer(string, i, commandSourceStack.getServer().getPlayerList(), 100);
+        chaseServer = new ChaseServer(bindAddress, port, source.getServer().getPlayerList(), 100);
 
         try {
             chaseServer.start();
-            commandSourceStack.sendSuccess(
-                new TextComponent("Chase server is now running on port " + i + ". Clients can follow you using /chase follow <ip> <port>"), false
+            source.sendSuccess(
+                new TextComponent("Chase server is now running on port " + port + ". Clients can follow you using /chase follow <ip> <port>"), false
             );
         } catch (IOException iOException) {
             iOException.printStackTrace();
-            commandSourceStack.sendFailure(new TextComponent("Failed to start chase server on port " + i));
+            source.sendFailure(new TextComponent("Failed to start chase server on port " + port));
             chaseServer = null;
         }
 
         return 0;
     }
 
-    private static int follow(CommandSourceStack commandSourceStack, String string, int i) {
-        if (alreadyRunning(commandSourceStack)) {
+    private static int follow(CommandSourceStack source, String host, int port) {
+        if (alreadyRunning(source)) {
             return 0;
         }
 
-        chaseClient = new ChaseClient(string, i, commandSourceStack.getServer());
+        chaseClient = new ChaseClient(host, port, source.getServer());
         chaseClient.start();
-        commandSourceStack.sendSuccess(
+        source.sendSuccess(
             new TextComponent(
                 "You are now chasing "
-                    + string
+                    + host
                     + ":"
-                    + i
+                    + port
                     + ". If that server does '/chase lead' then you will automatically go to the same position. Use '/chase stop' to stop chasing."
             ),
             false

@@ -65,23 +65,23 @@ public class InfestedBlock extends Block {
         }
     }
 
-    public static BlockState infestedStateByHost(BlockState blockState) {
-        return getNewStateWithProperties(HOST_TO_INFESTED_STATES, blockState, () -> BLOCK_BY_HOST_BLOCK.get(blockState.getBlock()).defaultBlockState());
+    public static BlockState infestedStateByHost(BlockState host) {
+        return getNewStateWithProperties(HOST_TO_INFESTED_STATES, host, () -> BLOCK_BY_HOST_BLOCK.get(host.getBlock()).defaultBlockState());
     }
 
-    public BlockState hostStateByInfested(BlockState blockState) {
-        return getNewStateWithProperties(INFESTED_TO_HOST_STATES, blockState, () -> this.getHostBlock().defaultBlockState());
+    public BlockState hostStateByInfested(BlockState infested) {
+        return getNewStateWithProperties(INFESTED_TO_HOST_STATES, infested, () -> this.getHostBlock().defaultBlockState());
     }
 
-    private static BlockState getNewStateWithProperties(Map<BlockState, BlockState> map, BlockState blockState, Supplier<BlockState> supplier) {
-        return map.computeIfAbsent(blockState, blockStatex -> {
-            BlockState blockState2 = supplier.get();
+    private static BlockState getNewStateWithProperties(Map<BlockState, BlockState> stateMap, BlockState state, Supplier<BlockState> supplier) {
+        return stateMap.computeIfAbsent(state, availableState -> {
+            BlockState blockState = supplier.get();
 
-            for (Property property : blockStatex.getProperties()) {
-                blockState2 = blockState2.hasProperty(property) ? blockState2.setValue(property, blockStatex.getValue(property)) : blockState2;
+            for (Property property : availableState.getProperties()) {
+                blockState = blockState.hasProperty(property) ? blockState.setValue(property, availableState.getValue(property)) : blockState;
             }
 
-            return blockState2;
+            return blockState;
         });
     }
 }

@@ -8,8 +8,8 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 
 public class BlockLightSectionStorage extends LayerLightSectionStorage<BlockLightSectionStorage.BlockDataLayerStorageMap> {
-    protected BlockLightSectionStorage(LightChunkGetter lightChunkGetter) {
-        super(LightLayer.BLOCK, lightChunkGetter, new BlockLightSectionStorage.BlockDataLayerStorageMap(new Long2ObjectOpenHashMap<>()));
+    protected BlockLightSectionStorage(LightChunkGetter chunkSource) {
+        super(LightLayer.BLOCK, chunkSource, new BlockLightSectionStorage.BlockDataLayerStorageMap(new Long2ObjectOpenHashMap<>()));
     }
 
     @Override

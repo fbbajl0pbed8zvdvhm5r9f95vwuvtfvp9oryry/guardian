@@ -316,7 +316,7 @@ public final class ModelPart {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Visitor {
-        void visit(PoseStack.Pose pose, String string, int i, ModelPart.Cube cube);
+        void visit(PoseStack.Pose pose, String path, int index, ModelPart.Cube cube);
     }
 }
 

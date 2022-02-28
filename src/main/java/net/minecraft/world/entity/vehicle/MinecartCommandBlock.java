@@ -32,8 +32,8 @@ public class MinecartCommandBlock extends AbstractMinecart {
         super(entityType, level);
     }
 
-    public MinecartCommandBlock(Level level, double d, double e, double f) {
-        super(EntityType.COMMAND_BLOCK_MINECART, level, d, e, f);
+    public MinecartCommandBlock(Level level, double x, double y, double z) {
+        super(EntityType.COMMAND_BLOCK_MINECART, level, x, y, z);
     }
 
     @Override

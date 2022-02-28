@@ -37,7 +37,7 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
     public static final IntegerProperty CANDLES = BlockStateProperties.CANDLES;
     public static final BooleanProperty LIT = AbstractCandleBlock.LIT;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    public static final ToIntFunction<BlockState> LIGHT_EMISSION = blockState -> blockState.getValue(LIT) ? 3 * blockState.getValue(CANDLES) : 0;
+    public static final ToIntFunction<BlockState> LIGHT_EMISSION = state -> state.getValue(LIT) ? 3 * state.getValue(CANDLES) : 0;
     private static final Int2ObjectMap<List<Vec3>> PARTICLE_OFFSETS = Util.make(
         () -> {
             Int2ObjectMap<List<Vec3>> int2ObjectMap = new Int2ObjectOpenHashMap<>();
@@ -149,7 +149,7 @@ public class CandleBlock extends AbstractCandleBlock implements SimpleWaterlogge
     }
 
     public static boolean canLight(BlockState state) {
-        return state.is(BlockTags.CANDLES, blockStateBase -> blockStateBase.hasProperty(LIT) && blockStateBase.hasProperty(WATERLOGGED))
+        return state.is(BlockTags.CANDLES, statex -> statex.hasProperty(LIT) && statex.hasProperty(WATERLOGGED))
             && !state.getValue(LIT)
             && !state.getValue(WATERLOGGED);
     }

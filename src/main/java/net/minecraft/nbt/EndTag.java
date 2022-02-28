@@ -13,16 +13,16 @@ public class EndTag implements Tag {
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) {
-            return streamTagVisitor.visitEnd();
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) {
+            return visitor.visitEnd();
         }
 
         @Override
-        public void skip(DataInput dataInput, int i) {
+        public void skip(DataInput input, int i) {
         }
 
         @Override
-        public void skip(DataInput dataInput) {
+        public void skip(DataInput input) {
         }
 
         @Override
@@ -77,8 +77,8 @@ public class EndTag implements Tag {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visitEnd();
+    public StreamTagVisitor.ValueResult accept(StreamTagVisitor visitor) {
+        return visitor.visitEnd();
     }
 }
 

@@ -44,12 +44,12 @@ public interface Tag {
 
     void accept(TagVisitor visitor);
 
-    StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor);
+    StreamTagVisitor.ValueResult accept(StreamTagVisitor visitor);
 
-    default void acceptAsRoot(StreamTagVisitor streamTagVisitor) {
-        StreamTagVisitor.ValueResult valueResult = streamTagVisitor.visitRootEntry(this.getType());
+    default void acceptAsRoot(StreamTagVisitor visitor) {
+        StreamTagVisitor.ValueResult valueResult = visitor.visitRootEntry(this.getType());
         if (valueResult == StreamTagVisitor.ValueResult.CONTINUE) {
-            this.accept(streamTagVisitor);
+            this.accept(visitor);
         }
     }
 }

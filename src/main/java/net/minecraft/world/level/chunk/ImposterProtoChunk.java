@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -67,8 +68,8 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public LevelChunkSection getSection(int i) {
-        return this.allowWrites ? this.wrapped.getSection(i) : super.getSection(i);
+    public LevelChunkSection getSection(int index) {
+        return this.allowWrites ? this.wrapped.getSection(index) : super.getSection(index);
     }
 
     @Nullable
@@ -130,7 +131,7 @@ public class ImposterProtoChunk extends ProtoChunk {
      * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
      */
     @Override
-    public Biome getNoiseBiome(int x, int y, int z) {
+    public Holder<Biome> getNoiseBiome(int x, int y, int z) {
         return this.wrapped.getNoiseBiome(x, y, z);
     }
 
@@ -141,39 +142,39 @@ public class ImposterProtoChunk extends ProtoChunk {
 
     @Nullable
     @Override
-    public StructureStart<?> getStartForFeature(StructureFeature<?> structure) {
+    public StructureStart getStartForFeature(ConfiguredStructureFeature<?, ?> structure) {
         return this.wrapped.getStartForFeature(structure);
     }
 
     @Override
-    public void setStartForFeature(StructureFeature<?> structure, StructureStart<?> start) {
+    public void setStartForFeature(ConfiguredStructureFeature<?, ?> structure, StructureStart start) {
     }
 
     @Override
-    public Map<StructureFeature<?>, StructureStart<?>> getAllStarts() {
+    public Map<ConfiguredStructureFeature<?, ?>, StructureStart> getAllStarts() {
         return this.wrapped.getAllStarts();
     }
 
     @Override
-    public void setAllStarts(Map<StructureFeature<?>, StructureStart<?>> structureStarts) {
+    public void setAllStarts(Map<ConfiguredStructureFeature<?, ?>, StructureStart> structureStarts) {
     }
 
     @Override
-    public LongSet getReferencesForFeature(StructureFeature<?> structure) {
+    public LongSet getReferencesForFeature(ConfiguredStructureFeature<?, ?> structure) {
         return this.wrapped.getReferencesForFeature(structure);
     }
 
     @Override
-    public void addReferenceForFeature(StructureFeature<?> structure, long reference) {
+    public void addReferenceForFeature(ConfiguredStructureFeature<?, ?> structure, long reference) {
     }
 
     @Override
-    public Map<StructureFeature<?>, LongSet> getAllReferences() {
+    public Map<ConfiguredStructureFeature<?, ?>, LongSet> getAllReferences() {
         return this.wrapped.getAllReferences();
     }
 
     @Override
-    public void setAllReferences(Map<StructureFeature<?>, LongSet> structureReferences) {
+    public void setAllReferences(Map<ConfiguredStructureFeature<?, ?>, LongSet> structureReferences) {
     }
 
     @Override
@@ -278,9 +279,9 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void fillBiomesFromNoise(BiomeResolver biomeResolver, Climate.Sampler sampler) {
+    public void fillBiomesFromNoise(BiomeResolver resolver, Climate.Sampler sampler) {
         if (this.allowWrites) {
-            this.wrapped.fillBiomesFromNoise(biomeResolver, sampler);
+            this.wrapped.fillBiomesFromNoise(resolver, sampler);
         }
     }
 }

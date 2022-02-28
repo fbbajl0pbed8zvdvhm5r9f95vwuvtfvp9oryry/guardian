@@ -40,9 +40,9 @@ public abstract class AbstractBannerBlock extends BaseEntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (level.isClientSide) {
-            level.getBlockEntity(pos, BlockEntityType.BANNER).ifPresent(bannerBlockEntity -> bannerBlockEntity.fromItem(stack));
+            level.getBlockEntity(pos, BlockEntityType.BANNER).ifPresent(be -> be.fromItem(stack));
         } else if (stack.hasCustomHoverName()) {
-            level.getBlockEntity(pos, BlockEntityType.BANNER).ifPresent(bannerBlockEntity -> bannerBlockEntity.setCustomName(stack.getHoverName()));
+            level.getBlockEntity(pos, BlockEntityType.BANNER).ifPresent(be -> be.setCustomName(stack.getHoverName()));
         }
     }
 

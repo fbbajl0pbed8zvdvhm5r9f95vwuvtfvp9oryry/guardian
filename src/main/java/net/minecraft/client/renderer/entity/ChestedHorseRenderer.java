@@ -22,8 +22,8 @@ public class ChestedHorseRenderer<T extends AbstractChestedHorse> extends Abstra
         )
     );
 
-    public ChestedHorseRenderer(EntityRendererProvider.Context context, float f, ModelLayerLocation modelLayerLocation) {
-        super(context, new ChestedHorseModel<>(context.bakeLayer(modelLayerLocation)), f);
+    public ChestedHorseRenderer(EntityRendererProvider.Context context, float scale, ModelLayerLocation modelLayerLocation) {
+        super(context, new ChestedHorseModel<>(context.bakeLayer(modelLayerLocation)), scale);
     }
 
     /**

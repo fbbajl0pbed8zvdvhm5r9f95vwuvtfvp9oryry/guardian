@@ -8,25 +8,31 @@ import net.minecraft.network.protocol.Packet;
 public class ClientboundRemoveEntitiesPacket implements Packet<ClientGamePacketListener> {
     private final IntList entityIds;
 
-    public ClientboundRemoveEntitiesPacket(IntList intList) {
-        this.entityIds = new IntArrayList(intList);
+    public ClientboundRemoveEntitiesPacket(IntList entityIds) {
+        this.entityIds = new IntArrayList(entityIds);
     }
 
-    public ClientboundRemoveEntitiesPacket(int... is) {
-        this.entityIds = new IntArrayList(is);
+    public ClientboundRemoveEntitiesPacket(int... entityIds) {
+        this.entityIds = new IntArrayList(entityIds);
     }
 
-    public ClientboundRemoveEntitiesPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.entityIds = friendlyByteBuf.readIntIdList();
+    public ClientboundRemoveEntitiesPacket(FriendlyByteBuf buffer) {
+        this.entityIds = buffer.readIntIdList();
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeIntIdList(this.entityIds);
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleRemoveEntities(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleRemoveEntities(this);
     }
 
     public IntList getEntityIds() {

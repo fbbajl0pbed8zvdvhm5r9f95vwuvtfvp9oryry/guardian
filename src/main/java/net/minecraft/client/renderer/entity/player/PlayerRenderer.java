@@ -42,13 +42,13 @@ import net.minecraft.world.scores.Scoreboard;
 
 @Environment(EnvType.CLIENT)
 public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    public PlayerRenderer(EntityRendererProvider.Context context, boolean bl) {
-        super(context, new PlayerModel<>(context.bakeLayer(bl ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), bl), 0.5F);
+    public PlayerRenderer(EntityRendererProvider.Context context, boolean useSlimModel) {
+        super(context, new PlayerModel<>(context.bakeLayer(useSlimModel ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), useSlimModel), 0.5F);
         this.addLayer(
             new HumanoidArmorLayer<>(
                 this,
-                new HumanoidModel(context.bakeLayer(bl ? ModelLayers.PLAYER_SLIM_INNER_ARMOR : ModelLayers.PLAYER_INNER_ARMOR)),
-                new HumanoidModel(context.bakeLayer(bl ? ModelLayers.PLAYER_SLIM_OUTER_ARMOR : ModelLayers.PLAYER_OUTER_ARMOR))
+                new HumanoidModel(context.bakeLayer(useSlimModel ? ModelLayers.PLAYER_SLIM_INNER_ARMOR : ModelLayers.PLAYER_INNER_ARMOR)),
+                new HumanoidModel(context.bakeLayer(useSlimModel ? ModelLayers.PLAYER_SLIM_OUTER_ARMOR : ModelLayers.PLAYER_OUTER_ARMOR))
             )
         );
         this.addLayer(new PlayerItemInHandLayer<>(this));
@@ -102,13 +102,13 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         }
     }
 
-    private static HumanoidModel.ArmPose getArmPose(AbstractClientPlayer abstractClientPlayer, InteractionHand interactionHand) {
-        ItemStack itemStack = abstractClientPlayer.getItemInHand(interactionHand);
+    private static HumanoidModel.ArmPose getArmPose(AbstractClientPlayer player, InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.isEmpty()) {
             return HumanoidModel.ArmPose.EMPTY;
         }
 
-        if (abstractClientPlayer.getUsedItemHand() == interactionHand && abstractClientPlayer.getUseItemRemainingTicks() > 0) {
+        if (player.getUsedItemHand() == hand && player.getUseItemRemainingTicks() > 0) {
             UseAnim useAnim = itemStack.getUseAnimation();
             if (useAnim == UseAnim.BLOCK) {
                 return HumanoidModel.ArmPose.BLOCK;
@@ -122,14 +122,14 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
                 return HumanoidModel.ArmPose.THROW_SPEAR;
             }
 
-            if (useAnim == UseAnim.CROSSBOW && interactionHand == abstractClientPlayer.getUsedItemHand()) {
+            if (useAnim == UseAnim.CROSSBOW && hand == player.getUsedItemHand()) {
                 return HumanoidModel.ArmPose.CROSSBOW_CHARGE;
             }
 
             if (useAnim == UseAnim.SPYGLASS) {
                 return HumanoidModel.ArmPose.SPYGLASS;
             }
-        } else if (!abstractClientPlayer.swinging && itemStack.is(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack)) {
+        } else if (!player.swinging && itemStack.is(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack)) {
             return HumanoidModel.ArmPose.CROSSBOW_HOLD;
         }
 

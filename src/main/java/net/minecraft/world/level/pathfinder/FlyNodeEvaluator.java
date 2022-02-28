@@ -17,8 +17,8 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     private final Long2ObjectMap<BlockPathTypes> pathTypeByPosCache = new Long2ObjectOpenHashMap<>();
 
     @Override
-    public void prepare(PathNavigationRegion pathNavigationRegion, Mob mob) {
-        super.prepare(pathNavigationRegion, mob);
+    public void prepare(PathNavigationRegion level, Mob mob) {
+        super.prepare(level, mob);
         this.pathTypeByPosCache.clear();
         this.oldWaterCost = mob.getPathfindingMalus(BlockPathTypes.WATER);
     }
@@ -71,8 +71,8 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public Target getGoal(double d, double e, double f) {
-        return new Target(super.getNode(Mth.floor(d), Mth.floor(e), Mth.floor(f)));
+    public Target getGoal(double x, double y, double z) {
+        return new Target(super.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
     }
 
     @Override
@@ -288,12 +288,12 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         return node;
     }
 
-    private BlockPathTypes getCachedBlockPathType(int i, int j, int k) {
+    private BlockPathTypes getCachedBlockPathType(int x, int y, int z) {
         return this.pathTypeByPosCache
             .computeIfAbsent(
-                BlockPos.asLong(i, j, k),
+                BlockPos.asLong(x, y, z),
                 l -> this.getBlockPathType(
-                    this.level, i, j, k, this.mob, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors(), this.canPassDoors()
+                    this.level, x, y, z, this.mob, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors(), this.canPassDoors()
                 )
             );
     }

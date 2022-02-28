@@ -60,15 +60,15 @@ public class ArmorStandRenderer extends LivingEntityRenderer<ArmorStand, ArmorSt
     }
 
     @Nullable
-    protected RenderType getRenderType(ArmorStand armorStand, boolean bl, boolean bl2, boolean bl3) {
-        if (!armorStand.isMarker()) {
-            return super.getRenderType(armorStand, bl, bl2, bl3);
+    protected RenderType getRenderType(ArmorStand livingEntity, boolean bodyVisible, boolean translucent, boolean glowing) {
+        if (!livingEntity.isMarker()) {
+            return super.getRenderType(livingEntity, bodyVisible, translucent, glowing);
         } else {
-            ResourceLocation resourceLocation = this.getTextureLocation(armorStand);
-            if (bl2) {
+            ResourceLocation resourceLocation = this.getTextureLocation(livingEntity);
+            if (translucent) {
                 return RenderType.entityTranslucent(resourceLocation, false);
             } else {
-                return bl ? RenderType.entityCutoutNoCull(resourceLocation, false) : null;
+                return bodyVisible ? RenderType.entityCutoutNoCull(resourceLocation, false) : null;
             }
         }
     }

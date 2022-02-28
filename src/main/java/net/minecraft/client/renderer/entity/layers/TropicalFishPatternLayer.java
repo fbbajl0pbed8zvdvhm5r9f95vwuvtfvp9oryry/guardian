@@ -18,8 +18,8 @@ public class TropicalFishPatternLayer extends RenderLayer<TropicalFish, Colorabl
     private final TropicalFishModelA<TropicalFish> modelA;
     private final TropicalFishModelB<TropicalFish> modelB;
 
-    public TropicalFishPatternLayer(RenderLayerParent<TropicalFish, ColorableHierarchicalModel<TropicalFish>> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
+    public TropicalFishPatternLayer(RenderLayerParent<TropicalFish, ColorableHierarchicalModel<TropicalFish>> renderer, EntityModelSet entityModelSet) {
+        super(renderer);
         this.modelA = new TropicalFishModelA<>(entityModelSet.bakeLayer(ModelLayers.TROPICAL_FISH_SMALL_PATTERN));
         this.modelB = new TropicalFishModelB<>(entityModelSet.bakeLayer(ModelLayers.TROPICAL_FISH_LARGE_PATTERN));
     }

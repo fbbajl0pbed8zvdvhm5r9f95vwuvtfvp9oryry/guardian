@@ -45,7 +45,7 @@ public class Button extends AbstractButton {
     @Override
     public void updateNarration(NarrationElementOutput narrationElementOutput) {
         this.defaultButtonNarrationText(narrationElementOutput);
-        this.onTooltip.narrateTooltip(component -> narrationElementOutput.add(NarratedElementType.HINT, component));
+        this.onTooltip.narrateTooltip(contents -> narrationElementOutput.add(NarratedElementType.HINT, contents));
     }
 
     @Environment(EnvType.CLIENT)
@@ -57,7 +57,7 @@ public class Button extends AbstractButton {
     public interface OnTooltip {
         void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY);
 
-        default void narrateTooltip(Consumer<Component> consumer) {
+        default void narrateTooltip(Consumer<Component> contents) {
         }
     }
 }

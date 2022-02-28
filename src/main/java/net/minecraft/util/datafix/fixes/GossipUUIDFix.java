@@ -6,8 +6,8 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 
 public class GossipUUIDFix extends NamedEntityFix {
-    public GossipUUIDFix(Schema schema, String string) {
-        super(schema, false, "Gossip for for " + string, References.ENTITY, string);
+    public GossipUUIDFix(Schema outputSchema, String entityName) {
+        super(outputSchema, false, "Gossip for for " + entityName, References.ENTITY, entityName);
     }
 
     @Override

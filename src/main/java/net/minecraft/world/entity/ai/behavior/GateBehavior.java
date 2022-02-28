@@ -19,25 +19,25 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
     private final ShufflingList<Behavior<? super E>> behaviors = new ShufflingList<>();
 
     public GateBehavior(
-        Map<MemoryModuleType<?>, MemoryStatus> map,
-        Set<MemoryModuleType<?>> set,
+        Map<MemoryModuleType<?>, MemoryStatus> entryCondition,
+        Set<MemoryModuleType<?>> exitErasedMemories,
         GateBehavior.OrderPolicy orderPolicy,
         GateBehavior.RunningPolicy runningPolicy,
-        List<Pair<Behavior<? super E>, Integer>> list
+        List<Pair<Behavior<? super E>, Integer>> durations
     ) {
-        super(map);
-        this.exitErasedMemories = set;
+        super(entryCondition);
+        this.exitErasedMemories = exitErasedMemories;
         this.orderPolicy = orderPolicy;
         this.runningPolicy = runningPolicy;
-        list.forEach(pair -> this.behaviors.add(pair.getFirst(), pair.getSecond()));
+        durations.forEach(pair -> this.behaviors.add(pair.getFirst(), pair.getSecond()));
     }
 
     @Override
     protected boolean canStillUse(ServerLevel level, E entity, long gameTime) {
         return this.behaviors
             .stream()
-            .filter(behavior -> behavior.getStatus() == Behavior.Status.RUNNING)
-            .anyMatch(behavior -> behavior.canStillUse(level, entity, gameTime));
+            .filter(behaviour -> behaviour.getStatus() == Behavior.Status.RUNNING)
+            .anyMatch(behaviour -> behaviour.canStillUse(level, entity, gameTime));
     }
 
     @Override
@@ -55,16 +55,16 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
     protected void tick(ServerLevel level, E owner, long gameTime) {
         this.behaviors
             .stream()
-            .filter(behavior -> behavior.getStatus() == Behavior.Status.RUNNING)
-            .forEach(behavior -> behavior.tickOrStop(level, owner, gameTime));
+            .filter(behaviour -> behaviour.getStatus() == Behavior.Status.RUNNING)
+            .forEach(behaviour -> behaviour.tickOrStop(level, owner, gameTime));
     }
 
     @Override
     protected void stop(ServerLevel level, E entity, long gameTime) {
         this.behaviors
             .stream()
-            .filter(behavior -> behavior.getStatus() == Behavior.Status.RUNNING)
-            .forEach(behavior -> behavior.doStop(level, entity, gameTime));
+            .filter(behaviour -> behaviour.getStatus() == Behavior.Status.RUNNING)
+            .forEach(behaviour -> behaviour.doStop(level, entity, gameTime));
         this.exitErasedMemories.forEach(entity.getBrain()::eraseMemory);
     }
 
@@ -72,13 +72,13 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
     public String toString() {
         Set<? extends Behavior<? super E>> set = this.behaviors
             .stream()
-            .filter(behavior -> behavior.getStatus() == Behavior.Status.RUNNING)
+            .filter(behaviour -> behaviour.getStatus() == Behavior.Status.RUNNING)
             .collect(Collectors.toSet());
         return "(" + this.getClass().getSimpleName() + "): " + set;
     }
 
     public enum OrderPolicy {
-        ORDERED(shufflingList -> {}),
+        ORDERED(consumer -> {}),
         SHUFFLED(ShufflingList::shuffle);
 
         private final Consumer<ShufflingList<?>> consumer;
@@ -87,28 +87,29 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
             this.consumer = consumer;
         }
 
-        public void apply(ShufflingList<?> shufflingList) {
-            this.consumer.accept(shufflingList);
+        public void apply(ShufflingList<?> list) {
+            this.consumer.accept(list);
         }
     }
 
     public enum RunningPolicy {
         RUN_ONE {
             @Override
-            public <E extends LivingEntity> void apply(Stream<Behavior<? super E>> stream, ServerLevel serverLevel, E livingEntity, long l) {
-                stream.filter(behavior -> behavior.getStatus() == Behavior.Status.STOPPED)
-                    .filter(behavior -> behavior.tryStart(serverLevel, livingEntity, l))
+            public <E extends LivingEntity> void apply(Stream<Behavior<? super E>> behaviors, ServerLevel level, E owner, long gameTime) {
+                behaviors.filter(behaviour -> behaviour.getStatus() == Behavior.Status.STOPPED)
+                    .filter(behaviour -> behaviour.tryStart(level, owner, gameTime))
                     .findFirst();
             }
         },
         TRY_ALL {
             @Override
-            public <E extends LivingEntity> void apply(Stream<Behavior<? super E>> stream, ServerLevel serverLevel, E livingEntity, long l) {
-                stream.filter(behavior -> behavior.getStatus() == Behavior.Status.STOPPED).forEach(behavior -> behavior.tryStart(serverLevel, livingEntity, l));
+            public <E extends LivingEntity> void apply(Stream<Behavior<? super E>> behaviors, ServerLevel level, E owner, long gameTime) {
+                behaviors.filter(behaviour -> behaviour.getStatus() == Behavior.Status.STOPPED)
+                    .forEach(behaviour -> behaviour.tryStart(level, owner, gameTime));
             }
         };
 
-        public abstract <E extends LivingEntity> void apply(Stream<Behavior<? super E>> stream, ServerLevel serverLevel, E livingEntity, long l);
+        public abstract <E extends LivingEntity> void apply(Stream<Behavior<? super E>> behaviors, ServerLevel level, E owner, long gameTime);
     }
 }
 

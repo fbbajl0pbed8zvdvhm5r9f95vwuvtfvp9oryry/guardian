@@ -5,11 +5,11 @@ import net.minecraft.core.BlockPos;
 public class BlackholeTickAccess {
     private static final TickContainerAccess<Object> CONTAINER_BLACKHOLE = new TickContainerAccess<Object>() {
         @Override
-        public void schedule(ScheduledTick<Object> scheduledTick) {
+        public void schedule(ScheduledTick<Object> tick) {
         }
 
         @Override
-        public boolean hasScheduledTick(BlockPos blockPos, Object object) {
+        public boolean hasScheduledTick(BlockPos pos, Object type) {
             return false;
         }
 
@@ -20,16 +20,16 @@ public class BlackholeTickAccess {
     };
     private static final LevelTickAccess<Object> LEVEL_BLACKHOLE = new LevelTickAccess<Object>() {
         @Override
-        public void schedule(ScheduledTick<Object> scheduledTick) {
+        public void schedule(ScheduledTick<Object> tick) {
         }
 
         @Override
-        public boolean hasScheduledTick(BlockPos blockPos, Object object) {
+        public boolean hasScheduledTick(BlockPos pos, Object type) {
             return false;
         }
 
         @Override
-        public boolean willTickThisTick(BlockPos blockPos, Object object) {
+        public boolean willTickThisTick(BlockPos pos, Object type) {
             return false;
         }
 

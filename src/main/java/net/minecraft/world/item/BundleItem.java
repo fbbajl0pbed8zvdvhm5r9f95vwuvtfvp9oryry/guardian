@@ -64,9 +64,9 @@ public class BundleItem extends Item {
     public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player, SlotAccess access) {
         if (action == ClickAction.SECONDARY && slot.allowModification(player)) {
             if (other.isEmpty()) {
-                removeOne(stack).ifPresent(itemStack -> {
+                removeOne(stack).ifPresent(stackx -> {
                     this.playRemoveOneSound(player);
-                    access.set(itemStack);
+                    access.set(stackx);
                 });
             } else {
                 int i = add(stack, other);
@@ -155,7 +155,7 @@ public class BundleItem extends Item {
             : list.stream()
                 .filter(CompoundTag.class::isInstance)
                 .map(CompoundTag.class::cast)
-                .filter(compoundTag -> ItemStack.isSameItemSameTags(ItemStack.of(compoundTag), stack))
+                .filter(tag -> ItemStack.isSameItemSameTags(ItemStack.of(tag), stack))
                 .findFirst();
     }
 
@@ -175,7 +175,7 @@ public class BundleItem extends Item {
     }
 
     private static int getContentWeight(ItemStack stack) {
-        return getContents(stack).mapToInt(itemStack -> getWeight(itemStack) * itemStack.getCount()).sum();
+        return getContents(stack).mapToInt(bundleStack -> getWeight(bundleStack) * bundleStack.getCount()).sum();
     }
 
     private static Optional<ItemStack> removeOne(ItemStack stack) {

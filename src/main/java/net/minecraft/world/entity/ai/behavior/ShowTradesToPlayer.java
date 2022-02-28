@@ -25,8 +25,8 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
     private int displayIndex;
     private int lookTime;
 
-    public ShowTradesToPlayer(int i, int j) {
-        super(ImmutableMap.of(MemoryModuleType.INTERACTION_TARGET, MemoryStatus.VALUE_PRESENT), i, j);
+    public ShowTradesToPlayer(int minDuration, int maxDuration) {
+        super(ImmutableMap.of(MemoryModuleType.INTERACTION_TARGET, MemoryStatus.VALUE_PRESENT), minDuration, maxDuration);
     }
 
     public boolean checkExtraStartConditions(ServerLevel level, Villager owner) {

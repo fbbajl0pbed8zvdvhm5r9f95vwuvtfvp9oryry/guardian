@@ -58,7 +58,7 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     }
 
     public List<ItemStack> removeAllItems() {
-        List<ItemStack> list = this.items.stream().filter(itemStack -> !itemStack.isEmpty()).collect(Collectors.toList());
+        List<ItemStack> list = this.items.stream().filter(stack -> !stack.isEmpty()).collect(Collectors.toList());
         this.clearContent();
         return list;
     }
@@ -203,7 +203,7 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
 
     @Override
     public String toString() {
-        return this.items.stream().filter(itemStack -> !itemStack.isEmpty()).collect(Collectors.toList()).toString();
+        return this.items.stream().filter(stack -> !stack.isEmpty()).collect(Collectors.toList()).toString();
     }
 
     private void moveItemToEmptySlots(ItemStack stack) {
@@ -229,12 +229,12 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
         }
     }
 
-    private void moveItemsBetweenStacks(ItemStack itemStack, ItemStack itemStack2) {
-        int i = Math.min(this.getMaxStackSize(), itemStack2.getMaxStackSize());
-        int j = Math.min(itemStack.getCount(), i - itemStack2.getCount());
+    private void moveItemsBetweenStacks(ItemStack stack, ItemStack other) {
+        int i = Math.min(this.getMaxStackSize(), other.getMaxStackSize());
+        int j = Math.min(stack.getCount(), i - other.getCount());
         if (j > 0) {
-            itemStack2.grow(j);
-            itemStack.shrink(j);
+            other.grow(j);
+            stack.shrink(j);
             this.setChanged();
         }
     }

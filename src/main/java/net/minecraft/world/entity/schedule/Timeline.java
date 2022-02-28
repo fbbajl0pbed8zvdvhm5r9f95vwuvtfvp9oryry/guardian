@@ -21,15 +21,15 @@ public class Timeline {
         return this;
     }
 
-    public Timeline addKeyframes(Collection<Keyframe> collection) {
-        this.keyframes.addAll(collection);
+    public Timeline addKeyframes(Collection<Keyframe> frames) {
+        this.keyframes.addAll(frames);
         this.sortAndDeduplicateKeyframes();
         return this;
     }
 
     private void sortAndDeduplicateKeyframes() {
         Int2ObjectSortedMap<Keyframe> int2ObjectSortedMap = new Int2ObjectAVLTreeMap<>();
-        this.keyframes.forEach(keyframe -> int2ObjectSortedMap.put(keyframe.getTimeStamp(), keyframe));
+        this.keyframes.forEach(keyframe2 -> int2ObjectSortedMap.put(keyframe2.getTimeStamp(), keyframe2));
         this.keyframes.clear();
         this.keyframes.addAll(int2ObjectSortedMap.values());
         this.previousIndex = 0;

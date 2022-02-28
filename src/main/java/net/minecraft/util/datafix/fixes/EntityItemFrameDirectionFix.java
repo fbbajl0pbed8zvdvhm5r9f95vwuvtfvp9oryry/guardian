@@ -6,8 +6,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class EntityItemFrameDirectionFix extends NamedEntityFix {
-    public EntityItemFrameDirectionFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityItemFrameDirectionFix", References.ENTITY, "minecraft:item_frame");
+    public EntityItemFrameDirectionFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "EntityItemFrameDirectionFix", References.ENTITY, "minecraft:item_frame");
     }
 
     public Dynamic<?> fixTag(Dynamic<?> dynamic) {

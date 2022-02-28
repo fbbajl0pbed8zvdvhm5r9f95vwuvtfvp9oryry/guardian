@@ -15,8 +15,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 public class InvertedLootItemCondition implements LootItemCondition {
     final LootItemCondition term;
 
-    InvertedLootItemCondition(LootItemCondition lootItemCondition) {
-        this.term = lootItemCondition;
+    InvertedLootItemCondition(LootItemCondition term) {
+        this.term = term;
     }
 
     @Override

@@ -15,11 +15,11 @@ public class SetHiddenState extends Behavior<LivingEntity> {
     private final int stayHiddenTicks;
     private int ticksHidden;
 
-    public SetHiddenState(int i, int j) {
+    public SetHiddenState(int stayHiddenSeconds, int closeEnoughDist) {
         super(ImmutableMap.of(MemoryModuleType.HIDING_PLACE, MemoryStatus.VALUE_PRESENT, MemoryModuleType.HEARD_BELL_TIME, MemoryStatus.VALUE_PRESENT));
-        this.stayHiddenTicks = i * 20;
+        this.stayHiddenTicks = stayHiddenSeconds * 20;
         this.ticksHidden = 0;
-        this.closeEnoughDist = j;
+        this.closeEnoughDist = closeEnoughDist;
     }
 
     @Override

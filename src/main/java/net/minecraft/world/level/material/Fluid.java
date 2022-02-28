@@ -5,10 +5,12 @@ import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.IdMapper;
+import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -22,6 +24,7 @@ public abstract class Fluid {
     public static final IdMapper<FluidState> FLUID_STATE_REGISTRY = new IdMapper<>();
     protected final StateDefinition<Fluid, FluidState> stateDefinition;
     private FluidState defaultFluidState;
+    private final Holder.Reference<Fluid> builtInRegistryHolder = Registry.FLUID.createIntrusiveHolder(this);
 
     protected Fluid() {
         StateDefinition.Builder<Fluid, FluidState> builder = new StateDefinition.Builder<>(this);
@@ -61,11 +64,11 @@ public abstract class Fluid {
         return null;
     }
 
-    protected abstract boolean canBeReplacedWith(FluidState fluidState, BlockGetter blockReader, BlockPos pos, Fluid fluid, Direction direction);
+    protected abstract boolean canBeReplacedWith(FluidState state, BlockGetter level, BlockPos pos, Fluid fluid, Direction direction);
 
     protected abstract Vec3 getFlow(BlockGetter blockReader, BlockPos pos, FluidState fluidState);
 
-    public abstract int getTickDelay(LevelReader levelReader);
+    public abstract int getTickDelay(LevelReader level);
 
     protected boolean isRandomlyTicking() {
         return false;
@@ -77,9 +80,9 @@ public abstract class Fluid {
 
     protected abstract float getExplosionResistance();
 
-    public abstract float getHeight(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos);
+    public abstract float getHeight(FluidState state, BlockGetter level, BlockPos pos);
 
-    public abstract float getOwnHeight(FluidState fluidState);
+    public abstract float getOwnHeight(FluidState state);
 
     protected abstract BlockState createLegacyBlock(FluidState state);
 
@@ -91,14 +94,20 @@ public abstract class Fluid {
         return fluid == this;
     }
 
-    public boolean is(Tag<Fluid> tag) {
-        return tag.contains(this);
+    @Deprecated
+    public boolean is(TagKey<Fluid> tag) {
+        return this.builtInRegistryHolder.is(tag);
     }
 
-    public abstract VoxelShape getShape(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos);
+    public abstract VoxelShape getShape(FluidState state, BlockGetter level, BlockPos pos);
 
     public Optional<SoundEvent> getPickupSound() {
         return Optional.empty();
+    }
+
+    @Deprecated
+    public Holder.Reference<Fluid> builtInRegistryHolder() {
+        return this.builtInRegistryHolder;
     }
 }
 

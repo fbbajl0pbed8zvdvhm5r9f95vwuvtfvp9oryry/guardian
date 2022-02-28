@@ -3,6 +3,7 @@ package com.mojang.realmsclient.gui.screens;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
@@ -30,12 +31,11 @@ import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Mth;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBrokenWorldScreen extends RealmsScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_BUTTON_WIDTH = 80;
     private final Screen lastScreen;
     private final RealmsMainScreen mainScreen;
@@ -291,12 +291,22 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     }
 
     private void drawSlotFrame(
-        PoseStack poseStack, int i, int j, int k, int l, boolean bl, String string, int slotIndex, long m, @Nullable String string2, boolean bl2
+        PoseStack poseStack,
+        int x,
+        int y,
+        int mouseX,
+        int mouseY,
+        boolean isActiveNonMinigame,
+        String text,
+        int slotIndex,
+        long slotName,
+        @Nullable String templateId,
+        boolean hastemplateImage
     ) {
-        if (bl2) {
+        if (hastemplateImage) {
             RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.EMPTY_SLOT_LOCATION);
-        } else if (string2 != null && m != -1L) {
-            RealmsTextureManager.bindWorldTemplate(String.valueOf(m), string2);
+        } else if (templateId != null && slotName != -1L) {
+            RealmsTextureManager.bindWorldTemplate(String.valueOf(slotName), templateId);
         } else if (slotIndex == 1) {
             RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_1);
         } else if (slotIndex == 2) {
@@ -307,23 +317,23 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             RealmsTextureManager.bindWorldTemplate(String.valueOf(this.serverData.minigameId), this.serverData.minigameImage);
         }
 
-        if (!bl) {
+        if (!isActiveNonMinigame) {
             RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
-        } else if (bl) {
+        } else if (isActiveNonMinigame) {
             float f = 0.9F + 0.1F * Mth.cos(this.animTick * 0.2F);
             RenderSystem.setShaderColor(f, f, f, 1.0F);
         }
 
-        GuiComponent.blit(poseStack, i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74);
+        GuiComponent.blit(poseStack, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74);
         RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.SLOT_FRAME_LOCATION);
-        if (bl) {
+        if (isActiveNonMinigame) {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         } else {
             RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
         }
 
-        GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 80, 80, 80, 80);
-        drawCenteredString(poseStack, this.font, string, i + 40, j + 66, 16777215);
+        GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 80, 80, 80, 80);
+        drawCenteredString(poseStack, this.font, text, x + 40, y + 66, 16777215);
     }
 }
 

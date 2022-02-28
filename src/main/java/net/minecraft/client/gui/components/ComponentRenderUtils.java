@@ -22,15 +22,15 @@ public class ComponentRenderUtils {
         return Minecraft.getInstance().options.chatColors ? text : ChatFormatting.stripFormatting(text);
     }
 
-    public static List<FormattedCharSequence> wrapComponents(FormattedText formattedText, int i, Font font) {
+    public static List<FormattedCharSequence> wrapComponents(FormattedText component, int maxWidth, Font font) {
         ComponentCollector componentCollector = new ComponentCollector();
-        formattedText.visit((style, string) -> {
-            componentCollector.append(FormattedText.of(stripColor(string), style));
+        component.visit((style, content) -> {
+            componentCollector.append(FormattedText.of(stripColor(content), style));
             return Optional.empty();
         }, Style.EMPTY);
         List<FormattedCharSequence> list = Lists.newArrayList();
-        font.getSplitter().splitLines(componentCollector.getResultOrEmpty(), i, Style.EMPTY, (formattedTextx, boolean_) -> {
-            FormattedCharSequence formattedCharSequence = Language.getInstance().getVisualOrder(formattedTextx);
+        font.getSplitter().splitLines(componentCollector.getResultOrEmpty(), maxWidth, Style.EMPTY, (formattedText, boolean_) -> {
+            FormattedCharSequence formattedCharSequence = Language.getInstance().getVisualOrder(formattedText);
             list.add(boolean_ ? FormattedCharSequence.composite(INDENT, formattedCharSequence) : formattedCharSequence);
         });
         return list.isEmpty() ? Lists.newArrayList(FormattedCharSequence.EMPTY) : list;

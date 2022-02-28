@@ -3,37 +3,37 @@ package net.minecraft.nbt;
 public interface StreamTagVisitor {
     StreamTagVisitor.ValueResult visitEnd();
 
-    StreamTagVisitor.ValueResult visit(String string);
+    StreamTagVisitor.ValueResult visit(String entry);
 
-    StreamTagVisitor.ValueResult visit(byte b);
+    StreamTagVisitor.ValueResult visit(byte entry);
 
-    StreamTagVisitor.ValueResult visit(short s);
+    StreamTagVisitor.ValueResult visit(short entry);
 
-    StreamTagVisitor.ValueResult visit(int i);
+    StreamTagVisitor.ValueResult visit(int entry);
 
-    StreamTagVisitor.ValueResult visit(long l);
+    StreamTagVisitor.ValueResult visit(long entry);
 
-    StreamTagVisitor.ValueResult visit(float f);
+    StreamTagVisitor.ValueResult visit(float entry);
 
-    StreamTagVisitor.ValueResult visit(double d);
+    StreamTagVisitor.ValueResult visit(double entry);
 
-    StreamTagVisitor.ValueResult visit(byte[] bs);
+    StreamTagVisitor.ValueResult visit(byte[] entry);
 
-    StreamTagVisitor.ValueResult visit(int[] is);
+    StreamTagVisitor.ValueResult visit(int[] entry);
 
-    StreamTagVisitor.ValueResult visit(long[] ls);
+    StreamTagVisitor.ValueResult visit(long[] entry);
 
-    StreamTagVisitor.ValueResult visitList(TagType<?> tagType, int i);
+    StreamTagVisitor.ValueResult visitList(TagType<?> type, int i);
 
-    StreamTagVisitor.EntryResult visitEntry(TagType<?> tagType);
+    StreamTagVisitor.EntryResult visitEntry(TagType<?> type);
 
-    StreamTagVisitor.EntryResult visitEntry(TagType<?> tagType, String string);
+    StreamTagVisitor.EntryResult visitEntry(TagType<?> type, String id);
 
-    StreamTagVisitor.EntryResult visitElement(TagType<?> tagType, int i);
+    StreamTagVisitor.EntryResult visitElement(TagType<?> type, int i);
 
     StreamTagVisitor.ValueResult visitContainerEnd();
 
-    StreamTagVisitor.ValueResult visitRootEntry(TagType<?> tagType);
+    StreamTagVisitor.ValueResult visitRootEntry(TagType<?> type);
 
     enum EntryResult {
         ENTER,

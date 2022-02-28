@@ -8,8 +8,8 @@ import java.util.function.Function;
 abstract class CombiningPredicate implements BlockPredicate {
     protected final List<BlockPredicate> predicates;
 
-    protected CombiningPredicate(List<BlockPredicate> list) {
-        this.predicates = list;
+    protected CombiningPredicate(List<BlockPredicate> predicates) {
+        this.predicates = predicates;
     }
 
     public static <T extends CombiningPredicate> Codec<T> codec(Function<List<BlockPredicate>, T> function) {

@@ -210,8 +210,8 @@ public class Shulker extends AbstractGolem implements Enemy {
         return getProgressAabb(direction, f).move(this.getX() - g, this.getY(), this.getZ() - g);
     }
 
-    private static float getPhysicalPeek(float f) {
-        return 0.5F - Mth.sin((0.5F + f) * (float) Math.PI) * 0.5F;
+    private static float getPhysicalPeek(float peek) {
+        return 0.5F - Mth.sin((0.5F + peek) * (float) Math.PI) * 0.5F;
     }
 
     private boolean updatePeekAmount() {
@@ -250,13 +250,13 @@ public class Shulker extends AbstractGolem implements Enemy {
         }
     }
 
-    public static AABB getProgressAabb(Direction direction, float f) {
-        return getProgressDeltaAabb(direction, -1.0F, f);
+    public static AABB getProgressAabb(Direction direction, float delta) {
+        return getProgressDeltaAabb(direction, -1.0F, delta);
     }
 
-    public static AABB getProgressDeltaAabb(Direction direction, float f, float g) {
-        double d = Math.max(f, g);
-        double e = Math.min(f, g);
+    public static AABB getProgressDeltaAabb(Direction direction, float delta, float deltaO) {
+        double d = Math.max(delta, deltaO);
+        double e = Math.min(delta, deltaO);
         return new AABB(BlockPos.ZERO)
             .expandTowards(direction.getStepX() * d, direction.getStepY() * d, direction.getStepZ() * d)
             .contract(-direction.getStepX() * (1.0 + e), -direction.getStepY() * (1.0 + e), -direction.getStepZ() * (1.0 + e));
@@ -356,9 +356,9 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     @Nullable
-    protected Direction findAttachableSurface(BlockPos blockPos) {
+    protected Direction findAttachableSurface(BlockPos pos) {
         for (Direction direction : Direction.values()) {
-            if (this.canStayAt(blockPos, direction)) {
+            if (this.canStayAt(pos, direction)) {
                 return direction;
             }
         }
@@ -366,27 +366,27 @@ public class Shulker extends AbstractGolem implements Enemy {
         return null;
     }
 
-    boolean canStayAt(BlockPos blockPos, Direction direction) {
-        if (this.isPositionBlocked(blockPos)) {
+    boolean canStayAt(BlockPos pos, Direction facing) {
+        if (this.isPositionBlocked(pos)) {
             return false;
         }
 
-        Direction direction2 = direction.getOpposite();
-        if (!this.level.loadedAndEntityCanStandOnFace(blockPos.relative(direction), this, direction2)) {
+        Direction direction = facing.getOpposite();
+        if (!this.level.loadedAndEntityCanStandOnFace(pos.relative(facing), this, direction)) {
             return false;
         }
 
-        AABB aABB = getProgressAabb(direction2, 1.0F).move(blockPos).deflate(1.0E-6);
+        AABB aABB = getProgressAabb(direction, 1.0F).move(pos).deflate(1.0E-6);
         return this.level.noCollision(this, aABB);
     }
 
-    private boolean isPositionBlocked(BlockPos blockPos) {
-        BlockState blockState = this.level.getBlockState(blockPos);
+    private boolean isPositionBlocked(BlockPos pos) {
+        BlockState blockState = this.level.getBlockState(pos);
         if (blockState.isAir()) {
             return false;
         }
 
-        boolean bl = blockState.is(Blocks.MOVING_PISTON) && blockPos.equals(this.blockPosition());
+        boolean bl = blockState.is(Blocks.MOVING_PISTON) && pos.equals(this.blockPosition());
         return !bl;
     }
 
@@ -493,8 +493,8 @@ public class Shulker extends AbstractGolem implements Enemy {
         return this.entityData.get(DATA_ATTACH_FACE_ID);
     }
 
-    private void setAttachFace(Direction direction) {
-        this.entityData.set(DATA_ATTACH_FACE_ID, direction);
+    private void setAttachFace(Direction attachFace) {
+        this.entityData.set(DATA_ATTACH_FACE_ID, attachFace);
     }
 
     @Override
@@ -513,10 +513,10 @@ public class Shulker extends AbstractGolem implements Enemy {
     /**
      * Applies or removes armor modifier
      */
-    void setRawPeekAmount(int i) {
+    void setRawPeekAmount(int peekAmount) {
         if (!this.level.isClientSide) {
             this.getAttribute(Attributes.ARMOR).removeModifier(COVERED_ARMOR_MODIFIER);
-            if (i == 0) {
+            if (peekAmount == 0) {
                 this.getAttribute(Attributes.ARMOR).addPermanentModifier(COVERED_ARMOR_MODIFIER);
                 this.playSound(SoundEvents.SHULKER_CLOSE, 1.0F, 1.0F);
                 this.gameEvent(GameEvent.SHULKER_CLOSE);
@@ -526,11 +526,11 @@ public class Shulker extends AbstractGolem implements Enemy {
             }
         }
 
-        this.entityData.set(DATA_PEEK_ID, (byte)i);
+        this.entityData.set(DATA_PEEK_ID, (byte)peekAmount);
     }
 
-    public float getClientPeekAmount(float f) {
-        return Mth.lerp(f, this.currentPeekAmountO, this.currentPeekAmount);
+    public float getClientPeekAmount(float partialTick) {
+        return Mth.lerp(partialTick, this.currentPeekAmountO, this.currentPeekAmount);
     }
 
     @Override
@@ -539,8 +539,8 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddMobPacket clientboundAddMobPacket) {
-        super.recreateFromPacket(clientboundAddMobPacket);
+    public void recreateFromPacket(ClientboundAddMobPacket packet) {
+        super.recreateFromPacket(packet);
         this.yBodyRot = 0.0F;
         this.yBodyRotO = 0.0F;
     }
@@ -570,22 +570,22 @@ public class Shulker extends AbstractGolem implements Enemy {
         return 0.0F;
     }
 
-    public Optional<Vec3> getRenderPosition(float f) {
+    public Optional<Vec3> getRenderPosition(float partial) {
         if (this.clientOldAttachPosition != null && this.clientSideTeleportInterpolation > 0) {
-            double d = (this.clientSideTeleportInterpolation - f) / 6.0;
+            double d = (this.clientSideTeleportInterpolation - partial) / 6.0;
             d *= d;
             BlockPos blockPos = this.blockPosition();
             double e = (blockPos.getX() - this.clientOldAttachPosition.getX()) * d;
-            double g = (blockPos.getY() - this.clientOldAttachPosition.getY()) * d;
-            double h = (blockPos.getZ() - this.clientOldAttachPosition.getZ()) * d;
-            return Optional.of(new Vec3(-e, -g, -h));
+            double f = (blockPos.getY() - this.clientOldAttachPosition.getY()) * d;
+            double g = (blockPos.getZ() - this.clientOldAttachPosition.getZ()) * d;
+            return Optional.of(new Vec3(-e, -f, -g));
         } else {
             return Optional.empty();
         }
     }
 
-    private void setColor(DyeColor dyeColor) {
-        this.entityData.set(DATA_COLOR_ID, (byte)dyeColor.getId());
+    private void setColor(DyeColor color) {
+        this.entityData.set(DATA_COLOR_ID, (byte)color.getId());
     }
 
     @Nullable
@@ -677,7 +677,7 @@ public class Shulker extends AbstractGolem implements Enemy {
 
     static class ShulkerDefenseAttackGoal extends NearestAttackableTargetGoal<LivingEntity> {
         public ShulkerDefenseAttackGoal(Shulker shulker) {
-            super(shulker, LivingEntity.class, 10, true, false, livingEntity -> livingEntity instanceof Enemy);
+            super(shulker, LivingEntity.class, 10, true, false, entity -> entity instanceof Enemy);
         }
 
         /**

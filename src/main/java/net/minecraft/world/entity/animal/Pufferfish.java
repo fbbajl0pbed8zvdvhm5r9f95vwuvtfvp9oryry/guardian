@@ -30,9 +30,9 @@ public class Pufferfish extends AbstractFish {
     private static final EntityDataAccessor<Integer> PUFF_STATE = SynchedEntityData.defineId(Pufferfish.class, EntityDataSerializers.INT);
     int inflateCounter;
     int deflateTimer;
-    private static final Predicate<LivingEntity> SCARY_MOB = livingEntity -> livingEntity instanceof Player && ((Player)livingEntity).isCreative()
+    private static final Predicate<LivingEntity> SCARY_MOB = entity -> entity instanceof Player && ((Player)entity).isCreative()
         ? false
-        : livingEntity.getType() == EntityType.AXOLOTL || livingEntity.getMobType() != MobType.WATER;
+        : entity.getType() == EntityType.AXOLOTL || entity.getMobType() != MobType.WATER;
     static final TargetingConditions targetingConditions = TargetingConditions.forNonCombat()
         .ignoreInvisibilityTesting()
         .ignoreLineOfSight()
@@ -56,8 +56,8 @@ public class Pufferfish extends AbstractFish {
         return this.entityData.get(PUFF_STATE);
     }
 
-    public void setPuffState(int i) {
-        this.entityData.set(PUFF_STATE, i);
+    public void setPuffState(int puffState) {
+        this.entityData.set(PUFF_STATE, puffState);
     }
 
     @Override
@@ -81,7 +81,7 @@ public class Pufferfish extends AbstractFish {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setPuffState(compound.getInt("PuffState"));
+        this.setPuffState(Math.min(compound.getInt("PuffState"), 2));
     }
 
     @Override
@@ -128,13 +128,13 @@ public class Pufferfish extends AbstractFish {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
         super.aiStep();
         if (this.isAlive() && this.getPuffState() > 0) {
-            for (Mob mob : this.level.getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(0.3), mobx -> targetingConditions.test(this, mobx))) {
+            for (Mob mob : this.level.getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(0.3), entity -> targetingConditions.test(this, entity))) {
                 if (mob.isAlive()) {
                     this.touch(mob);
                 }
@@ -190,8 +190,8 @@ public class Pufferfish extends AbstractFish {
         return super.getDimensions(pose).scale(getScale(this.getPuffState()));
     }
 
-    private static float getScale(int i) {
-        switch (i) {
+    private static float getScale(int puffState) {
+        switch (puffState) {
             case 0:
                 return 0.5F;
             case 1:
@@ -204,8 +204,8 @@ public class Pufferfish extends AbstractFish {
     static class PufferfishPuffGoal extends Goal {
         private final Pufferfish fish;
 
-        public PufferfishPuffGoal(Pufferfish pufferfish) {
-            this.fish = pufferfish;
+        public PufferfishPuffGoal(Pufferfish fish) {
+            this.fish = fish;
         }
 
         /**

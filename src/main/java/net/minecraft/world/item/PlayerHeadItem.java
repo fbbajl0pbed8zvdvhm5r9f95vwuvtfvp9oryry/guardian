@@ -12,8 +12,8 @@ import org.apache.commons.lang3.StringUtils;
 public class PlayerHeadItem extends StandingAndWallBlockItem {
     public static final String TAG_SKULL_OWNER = "SkullOwner";
 
-    public PlayerHeadItem(Block block, Block block2, Item.Properties properties) {
-        super(block, block2, properties);
+    public PlayerHeadItem(Block standingBlock, Block wallBlock, Item.Properties properties) {
+        super(standingBlock, wallBlock, properties);
     }
 
     @Override

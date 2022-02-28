@@ -17,7 +17,7 @@ public class GoalUtils {
      * @return if a mob is stuck, within a certain radius beyond it's restriction radius
      */
     public static boolean mobRestricted(PathfinderMob mob, int radius) {
-        return mob.hasRestriction() && mob.getRestrictCenter().closerThan(mob.position(), mob.getRestrictRadius() + radius + 1.0);
+        return mob.hasRestriction() && mob.getRestrictCenter().closerToCenterThan(mob.position(), mob.getRestrictRadius() + radius + 1.0);
     }
 
     /**

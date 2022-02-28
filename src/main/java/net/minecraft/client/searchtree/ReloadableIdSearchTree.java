@@ -61,9 +61,9 @@ public class ReloadableIdSearchTree<T> implements MutableSearchTree<T> {
      * Directly puts the given item into {@link #byId} and {@link #byName}, applying {@link #nameFunc} and {@link idFunc}.
      */
     protected void index(T element) {
-        this.idGetter.apply(element).forEach(resourceLocation -> {
-            this.namespaceTree.add(element, resourceLocation.getNamespace().toLowerCase(Locale.ROOT));
-            this.pathTree.add(element, resourceLocation.getPath().toLowerCase(Locale.ROOT));
+        this.idGetter.apply(element).forEach(location -> {
+            this.namespaceTree.add(element, location.getNamespace().toLowerCase(Locale.ROOT));
+            this.pathTree.add(element, location.getPath().toLowerCase(Locale.ROOT));
         });
     }
 

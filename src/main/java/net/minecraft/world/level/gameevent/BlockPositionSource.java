@@ -9,8 +9,8 @@ import net.minecraft.world.level.Level;
 
 public class BlockPositionSource implements PositionSource {
     public static final Codec<BlockPositionSource> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(BlockPos.CODEC.fieldOf("pos").xmap(Optional::of, Optional::get).forGetter(blockPositionSource -> blockPositionSource.pos))
-            .apply(instance, BlockPositionSource::new)
+        codec -> codec.group(BlockPos.CODEC.fieldOf("pos").xmap(Optional::of, Optional::get).forGetter(source -> source.pos))
+            .apply(codec, BlockPositionSource::new)
     );
     final Optional<BlockPos> pos;
 

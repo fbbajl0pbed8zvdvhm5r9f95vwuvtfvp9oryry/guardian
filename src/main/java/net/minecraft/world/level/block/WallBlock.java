@@ -71,20 +71,20 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
         }
     }
 
-    private Map<BlockState, VoxelShape> makeShapes(float f, float g, float h, float i, float j, float k) {
-        float l = 8.0F - f;
-        float m = 8.0F + f;
-        float n = 8.0F - g;
-        float o = 8.0F + g;
-        VoxelShape voxelShape = Block.box(l, 0.0, l, m, h, m);
-        VoxelShape voxelShape2 = Block.box(n, i, 0.0, o, j, o);
-        VoxelShape voxelShape3 = Block.box(n, i, n, o, j, 16.0);
-        VoxelShape voxelShape4 = Block.box(0.0, i, n, o, j, o);
-        VoxelShape voxelShape5 = Block.box(n, i, n, 16.0, j, o);
-        VoxelShape voxelShape6 = Block.box(n, i, 0.0, o, k, o);
-        VoxelShape voxelShape7 = Block.box(n, i, n, o, k, 16.0);
-        VoxelShape voxelShape8 = Block.box(0.0, i, n, o, k, o);
-        VoxelShape voxelShape9 = Block.box(n, i, n, 16.0, k, o);
+    private Map<BlockState, VoxelShape> makeShapes(float width, float depth, float wallPostHeight, float wallMinY, float wallLowHeight, float wallTallHeight) {
+        float f = 8.0F - width;
+        float g = 8.0F + width;
+        float h = 8.0F - depth;
+        float i = 8.0F + depth;
+        VoxelShape voxelShape = Block.box(f, 0.0, f, g, wallPostHeight, g);
+        VoxelShape voxelShape2 = Block.box(h, wallMinY, 0.0, i, wallLowHeight, i);
+        VoxelShape voxelShape3 = Block.box(h, wallMinY, h, i, wallLowHeight, 16.0);
+        VoxelShape voxelShape4 = Block.box(0.0, wallMinY, h, i, wallLowHeight, i);
+        VoxelShape voxelShape5 = Block.box(h, wallMinY, h, 16.0, wallLowHeight, i);
+        VoxelShape voxelShape6 = Block.box(h, wallMinY, 0.0, i, wallTallHeight, i);
+        VoxelShape voxelShape7 = Block.box(h, wallMinY, h, i, wallTallHeight, 16.0);
+        VoxelShape voxelShape8 = Block.box(0.0, wallMinY, h, i, wallTallHeight, i);
+        VoxelShape voxelShape9 = Block.box(h, wallMinY, h, 16.0, wallTallHeight, i);
         Builder<BlockState, VoxelShape> builder = ImmutableMap.builder();
 
         for (Boolean boolean_ : UP.getPossibleValues()) {
@@ -186,55 +186,62 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
         return state.getValue(heightProperty) != WallSide.NONE;
     }
 
-    private static boolean isCovered(VoxelShape shape1, VoxelShape shape2) {
-        return !Shapes.joinIsNotEmpty(shape2, shape1, BooleanOp.ONLY_FIRST);
+    private static boolean isCovered(VoxelShape firstShape, VoxelShape secondShape) {
+        return !Shapes.joinIsNotEmpty(secondShape, firstShape, BooleanOp.ONLY_FIRST);
     }
 
-    private BlockState topUpdate(LevelReader level, BlockState blockState, BlockPos blockPos, BlockState blockState2) {
-        boolean bl = isConnected(blockState, NORTH_WALL);
-        boolean bl2 = isConnected(blockState, EAST_WALL);
-        boolean bl3 = isConnected(blockState, SOUTH_WALL);
-        boolean bl4 = isConnected(blockState, WEST_WALL);
-        return this.updateShape(level, blockState, blockPos, blockState2, bl, bl2, bl3, bl4);
+    private BlockState topUpdate(LevelReader level, BlockState state, BlockPos pos, BlockState secondState) {
+        boolean bl = isConnected(state, NORTH_WALL);
+        boolean bl2 = isConnected(state, EAST_WALL);
+        boolean bl3 = isConnected(state, SOUTH_WALL);
+        boolean bl4 = isConnected(state, WEST_WALL);
+        return this.updateShape(level, state, pos, secondState, bl, bl2, bl3, bl4);
     }
 
-    private BlockState sideUpdate(LevelReader level, BlockPos blockPos, BlockState blockState, BlockPos blockPos2, BlockState blockState2, Direction direction) {
-        Direction direction2 = direction.getOpposite();
-        boolean bl = direction == Direction.NORTH
-            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(level, blockPos2, direction2), direction2)
-            : isConnected(blockState, NORTH_WALL);
-        boolean bl2 = direction == Direction.EAST
-            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(level, blockPos2, direction2), direction2)
-            : isConnected(blockState, EAST_WALL);
-        boolean bl3 = direction == Direction.SOUTH
-            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(level, blockPos2, direction2), direction2)
-            : isConnected(blockState, SOUTH_WALL);
-        boolean bl4 = direction == Direction.WEST
-            ? this.connectsTo(blockState2, blockState2.isFaceSturdy(level, blockPos2, direction2), direction2)
-            : isConnected(blockState, WEST_WALL);
-        BlockPos blockPos3 = blockPos.above();
-        BlockState blockState3 = level.getBlockState(blockPos3);
-        return this.updateShape(level, blockState, blockPos3, blockState3, bl, bl2, bl3, bl4);
+    private BlockState sideUpdate(LevelReader level, BlockPos firstPos, BlockState firstState, BlockPos secondPos, BlockState secondState, Direction dir) {
+        Direction direction = dir.getOpposite();
+        boolean bl = dir == Direction.NORTH
+            ? this.connectsTo(secondState, secondState.isFaceSturdy(level, secondPos, direction), direction)
+            : isConnected(firstState, NORTH_WALL);
+        boolean bl2 = dir == Direction.EAST
+            ? this.connectsTo(secondState, secondState.isFaceSturdy(level, secondPos, direction), direction)
+            : isConnected(firstState, EAST_WALL);
+        boolean bl3 = dir == Direction.SOUTH
+            ? this.connectsTo(secondState, secondState.isFaceSturdy(level, secondPos, direction), direction)
+            : isConnected(firstState, SOUTH_WALL);
+        boolean bl4 = dir == Direction.WEST
+            ? this.connectsTo(secondState, secondState.isFaceSturdy(level, secondPos, direction), direction)
+            : isConnected(firstState, WEST_WALL);
+        BlockPos blockPos = firstPos.above();
+        BlockState blockState = level.getBlockState(blockPos);
+        return this.updateShape(level, firstState, blockPos, blockState, bl, bl2, bl3, bl4);
     }
 
     private BlockState updateShape(
-        LevelReader level, BlockState blockState, BlockPos blockPos, BlockState blockState2, boolean bl, boolean bl2, boolean bl3, boolean bl4
+        LevelReader level,
+        BlockState state,
+        BlockPos pos,
+        BlockState neighbour,
+        boolean northConnection,
+        boolean eastConnection,
+        boolean southConnection,
+        boolean westConnection
     ) {
-        VoxelShape voxelShape = blockState2.getCollisionShape(level, blockPos).getFaceShape(Direction.DOWN);
-        BlockState blockState3 = this.updateSides(blockState, bl, bl2, bl3, bl4, voxelShape);
-        return blockState3.setValue(UP, this.shouldRaisePost(blockState3, blockState2, voxelShape));
+        VoxelShape voxelShape = neighbour.getCollisionShape(level, pos).getFaceShape(Direction.DOWN);
+        BlockState blockState = this.updateSides(state, northConnection, eastConnection, southConnection, westConnection, voxelShape);
+        return blockState.setValue(UP, this.shouldRaisePost(blockState, neighbour, voxelShape));
     }
 
-    private boolean shouldRaisePost(BlockState blockState, BlockState blockState2, VoxelShape voxelShape) {
-        boolean bl = blockState2.getBlock() instanceof WallBlock && blockState2.getValue(UP);
+    private boolean shouldRaisePost(BlockState state, BlockState neighbour, VoxelShape shape) {
+        boolean bl = neighbour.getBlock() instanceof WallBlock && neighbour.getValue(UP);
         if (bl) {
             return true;
         }
 
-        WallSide wallSide = blockState.getValue(NORTH_WALL);
-        WallSide wallSide2 = blockState.getValue(SOUTH_WALL);
-        WallSide wallSide3 = blockState.getValue(EAST_WALL);
-        WallSide wallSide4 = blockState.getValue(WEST_WALL);
+        WallSide wallSide = state.getValue(NORTH_WALL);
+        WallSide wallSide2 = state.getValue(SOUTH_WALL);
+        WallSide wallSide3 = state.getValue(EAST_WALL);
+        WallSide wallSide4 = state.getValue(WEST_WALL);
         boolean bl2 = wallSide2 == WallSide.NONE;
         boolean bl3 = wallSide4 == WallSide.NONE;
         boolean bl4 = wallSide3 == WallSide.NONE;
@@ -245,19 +252,21 @@ public class WallBlock extends Block implements SimpleWaterloggedBlock {
         }
 
         boolean bl7 = wallSide == WallSide.TALL && wallSide2 == WallSide.TALL || wallSide3 == WallSide.TALL && wallSide4 == WallSide.TALL;
-        return bl7 ? false : blockState2.is(BlockTags.WALL_POST_OVERRIDE) || isCovered(voxelShape, POST_TEST);
+        return bl7 ? false : neighbour.is(BlockTags.WALL_POST_OVERRIDE) || isCovered(shape, POST_TEST);
     }
 
-    private BlockState updateSides(BlockState blockState, boolean bl, boolean bl2, boolean bl3, boolean bl4, VoxelShape voxelShape) {
-        return blockState.setValue(NORTH_WALL, this.makeWallState(bl, voxelShape, NORTH_TEST))
-            .setValue(EAST_WALL, this.makeWallState(bl2, voxelShape, EAST_TEST))
-            .setValue(SOUTH_WALL, this.makeWallState(bl3, voxelShape, SOUTH_TEST))
-            .setValue(WEST_WALL, this.makeWallState(bl4, voxelShape, WEST_TEST));
+    private BlockState updateSides(
+        BlockState state, boolean northConnection, boolean eastConnection, boolean southConnection, boolean westConnection, VoxelShape wallShape
+    ) {
+        return state.setValue(NORTH_WALL, this.makeWallState(northConnection, wallShape, NORTH_TEST))
+            .setValue(EAST_WALL, this.makeWallState(eastConnection, wallShape, EAST_TEST))
+            .setValue(SOUTH_WALL, this.makeWallState(southConnection, wallShape, SOUTH_TEST))
+            .setValue(WEST_WALL, this.makeWallState(westConnection, wallShape, WEST_TEST));
     }
 
-    private WallSide makeWallState(boolean bl, VoxelShape voxelShape, VoxelShape voxelShape2) {
-        if (bl) {
-            return isCovered(voxelShape, voxelShape2) ? WallSide.TALL : WallSide.LOW;
+    private WallSide makeWallState(boolean allowConnection, VoxelShape shape, VoxelShape neighbourShape) {
+        if (allowConnection) {
+            return isCovered(shape, neighbourShape) ? WallSide.TALL : WallSide.LOW;
         } else {
             return WallSide.NONE;
         }

@@ -9,8 +9,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class JukeboxBlockEntity extends BlockEntity implements Clearable {
     private ItemStack record = ItemStack.EMPTY;
 
-    public JukeboxBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.JUKEBOX, worldPosition, blockState);
+    public JukeboxBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.JUKEBOX, pos, blockState);
     }
 
     @Override

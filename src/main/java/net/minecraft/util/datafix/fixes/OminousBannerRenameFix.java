@@ -14,8 +14,8 @@ import java.util.Optional;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class OminousBannerRenameFix extends DataFix {
-    public OminousBannerRenameFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public OminousBannerRenameFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     private Dynamic<?> fixTag(Dynamic<?> dynamic) {

@@ -29,7 +29,7 @@ public class EmptyFluid extends Fluid {
     }
 
     @Override
-    public int getTickDelay(LevelReader levelReader) {
+    public int getTickDelay(LevelReader level) {
         return 0;
     }
 
@@ -44,12 +44,12 @@ public class EmptyFluid extends Fluid {
     }
 
     @Override
-    public float getHeight(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos) {
+    public float getHeight(FluidState state, BlockGetter level, BlockPos pos) {
         return 0.0F;
     }
 
     @Override
-    public float getOwnHeight(FluidState fluidState) {
+    public float getOwnHeight(FluidState state) {
         return 0.0F;
     }
 
@@ -69,7 +69,7 @@ public class EmptyFluid extends Fluid {
     }
 
     @Override
-    public VoxelShape getShape(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos) {
+    public VoxelShape getShape(FluidState state, BlockGetter level, BlockPos pos) {
         return Shapes.empty();
     }
 }

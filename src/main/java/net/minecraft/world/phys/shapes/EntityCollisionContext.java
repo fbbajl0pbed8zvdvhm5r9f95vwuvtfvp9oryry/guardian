@@ -8,12 +8,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 
 public class EntityCollisionContext implements CollisionContext {
-    protected static final CollisionContext EMPTY = new EntityCollisionContext(false, -Double.MAX_VALUE, ItemStack.EMPTY, fluid -> false, null) {
+    protected static final CollisionContext EMPTY = new EntityCollisionContext(false, -Double.MAX_VALUE, ItemStack.EMPTY, fluidState -> false, null) {
         @Override
         public boolean isAbove(VoxelShape shape, BlockPos pos, boolean canAscend) {
             return canAscend;
@@ -22,11 +20,13 @@ public class EntityCollisionContext implements CollisionContext {
     private final boolean descending;
     private final double entityBottom;
     private final ItemStack heldItem;
-    private final Predicate<Fluid> canStandOnFluid;
+    private final Predicate<FluidState> canStandOnFluid;
     @Nullable
     private final Entity entity;
 
-    protected EntityCollisionContext(boolean descending, double entityBottom, ItemStack heldItem, Predicate<Fluid> canStandOnFluid, @Nullable Entity entity) {
+    protected EntityCollisionContext(
+        boolean descending, double entityBottom, ItemStack heldItem, Predicate<FluidState> canStandOnFluid, @Nullable Entity entity
+    ) {
         this.descending = descending;
         this.entityBottom = entityBottom;
         this.heldItem = heldItem;
@@ -40,7 +40,7 @@ public class EntityCollisionContext implements CollisionContext {
             entity.isDescending(),
             entity.getY(),
             entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem() : ItemStack.EMPTY,
-            entity instanceof LivingEntity ? ((LivingEntity)entity)::canStandOnFluid : fluid -> false,
+            entity instanceof LivingEntity ? ((LivingEntity)entity)::canStandOnFluid : fluidState -> false,
             entity
         );
     }
@@ -51,8 +51,8 @@ public class EntityCollisionContext implements CollisionContext {
     }
 
     @Override
-    public boolean canStandOnFluid(FluidState state, FlowingFluid flowing) {
-        return this.canStandOnFluid.test(flowing) && !state.getType().isSame(flowing);
+    public boolean canStandOnFluid(FluidState fluidState, FluidState fluidState2) {
+        return this.canStandOnFluid.test(fluidState2) && !fluidState.getType().isSame(fluidState2.getType());
     }
 
     @Override

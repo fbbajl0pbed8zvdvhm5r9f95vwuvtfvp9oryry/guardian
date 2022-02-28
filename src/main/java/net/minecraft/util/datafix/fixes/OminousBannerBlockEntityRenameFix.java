@@ -7,8 +7,8 @@ import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 
 public class OminousBannerBlockEntityRenameFix extends NamedEntityFix {
-    public OminousBannerBlockEntityRenameFix(Schema schema, boolean bl) {
-        super(schema, bl, "OminousBannerBlockEntityRenameFix", References.BLOCK_ENTITY, "minecraft:banner");
+    public OminousBannerBlockEntityRenameFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "OminousBannerBlockEntityRenameFix", References.BLOCK_ENTITY, "minecraft:banner");
     }
 
     @Override

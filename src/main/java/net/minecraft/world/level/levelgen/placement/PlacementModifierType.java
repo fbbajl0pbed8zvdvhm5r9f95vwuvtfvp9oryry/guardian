@@ -24,8 +24,8 @@ public interface PlacementModifierType<P extends PlacementModifier> {
 
     Codec<P> codec();
 
-    private static <P extends PlacementModifier> PlacementModifierType<P> register(String string, Codec<P> codec) {
-        return Registry.register(Registry.PLACEMENT_MODIFIERS, string, () -> codec);
+    private static <P extends PlacementModifier> PlacementModifierType<P> register(String name, Codec<P> codec) {
+        return Registry.register(Registry.PLACEMENT_MODIFIERS, name, () -> codec);
     }
 }
 

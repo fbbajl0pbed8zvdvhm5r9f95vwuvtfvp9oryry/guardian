@@ -15,24 +15,24 @@ public class StopAttackingIfTargetInvalid<E extends Mob> extends Behavior<E> {
     private final Predicate<LivingEntity> stopAttackingWhen;
     private final Consumer<E> onTargetErased;
 
-    public StopAttackingIfTargetInvalid(Predicate<LivingEntity> predicate, Consumer<E> consumer) {
+    public StopAttackingIfTargetInvalid(Predicate<LivingEntity> stopAttackingWhen, Consumer<E> onTargetErased) {
         super(
             ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryStatus.REGISTERED)
         );
-        this.stopAttackingWhen = predicate;
-        this.onTargetErased = consumer;
+        this.stopAttackingWhen = stopAttackingWhen;
+        this.onTargetErased = onTargetErased;
     }
 
-    public StopAttackingIfTargetInvalid(Predicate<LivingEntity> predicate) {
-        this(predicate, mob -> {});
+    public StopAttackingIfTargetInvalid(Predicate<LivingEntity> stopAttackingWhen) {
+        this(stopAttackingWhen, target -> {});
     }
 
-    public StopAttackingIfTargetInvalid(Consumer<E> consumer) {
-        this(livingEntity -> false, consumer);
+    public StopAttackingIfTargetInvalid(Consumer<E> onTargetErased) {
+        this(target -> false, onTargetErased);
     }
 
     public StopAttackingIfTargetInvalid() {
-        this(livingEntity -> false, mob -> {});
+        this(target -> false, erasedTarget -> {});
     }
 
     protected void start(ServerLevel level, E entity, long gameTime) {
@@ -50,27 +50,27 @@ public class StopAttackingIfTargetInvalid<E extends Mob> extends Behavior<E> {
         }
     }
 
-    private boolean isCurrentTargetInDifferentLevel(E mob) {
-        return this.getAttackTarget(mob).level != mob.level;
+    private boolean isCurrentTargetInDifferentLevel(E memoryHolder) {
+        return this.getAttackTarget(memoryHolder).level != memoryHolder.level;
     }
 
-    private LivingEntity getAttackTarget(E mob) {
-        return mob.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
+    private LivingEntity getAttackTarget(E memoryHolder) {
+        return memoryHolder.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
     }
 
-    private static <E extends LivingEntity> boolean isTiredOfTryingToReachTarget(E livingEntity) {
-        Optional<Long> optional = livingEntity.getBrain().getMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        return optional.isPresent() && livingEntity.level.getGameTime() - optional.get() > 200L;
+    private static <E extends LivingEntity> boolean isTiredOfTryingToReachTarget(E memoryHolder) {
+        Optional<Long> optional = memoryHolder.getBrain().getMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+        return optional.isPresent() && memoryHolder.level.getGameTime() - optional.get() > 200L;
     }
 
-    private boolean isCurrentTargetDeadOrRemoved(E mob) {
-        Optional<LivingEntity> optional = mob.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
+    private boolean isCurrentTargetDeadOrRemoved(E memoryHolder) {
+        Optional<LivingEntity> optional = memoryHolder.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
         return optional.isPresent() && !optional.get().isAlive();
     }
 
-    protected void clearAttackTarget(E mob) {
-        this.onTargetErased.accept(mob);
-        mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+    protected void clearAttackTarget(E memoryHolder) {
+        this.onTargetErased.accept(memoryHolder);
+        memoryHolder.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
     }
 }
 

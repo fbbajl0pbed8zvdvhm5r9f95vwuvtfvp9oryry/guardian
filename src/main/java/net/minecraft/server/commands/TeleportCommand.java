@@ -337,9 +337,9 @@ public class TeleportCommand {
             this.position = anchor.apply(entity);
         }
 
-        public LookAt(Vec3 vec3) {
+        public LookAt(Vec3 position) {
             this.entity = null;
-            this.position = vec3;
+            this.position = position;
             this.anchor = null;
         }
 

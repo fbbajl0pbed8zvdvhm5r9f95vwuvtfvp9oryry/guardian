@@ -12,7 +12,7 @@ public class BackUpIfTooClose<E extends Mob> extends Behavior<E> {
     private final int tooCloseDistance;
     private final float strafeSpeed;
 
-    public BackUpIfTooClose(int i, float f) {
+    public BackUpIfTooClose(int tooCloseDistance, float strafeSpeed) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.WALK_TARGET,
@@ -25,8 +25,8 @@ public class BackUpIfTooClose<E extends Mob> extends Behavior<E> {
                 MemoryStatus.VALUE_PRESENT
             )
         );
-        this.tooCloseDistance = i;
-        this.strafeSpeed = f;
+        this.tooCloseDistance = tooCloseDistance;
+        this.strafeSpeed = strafeSpeed;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, E owner) {

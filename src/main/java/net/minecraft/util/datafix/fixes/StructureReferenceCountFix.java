@@ -8,8 +8,8 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 
 public class StructureReferenceCountFix extends DataFix {
-    public StructureReferenceCountFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public StructureReferenceCountFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

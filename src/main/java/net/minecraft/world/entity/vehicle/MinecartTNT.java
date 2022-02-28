@@ -25,8 +25,8 @@ public class MinecartTNT extends AbstractMinecart {
         super(entityType, level);
     }
 
-    public MinecartTNT(Level level, double d, double e, double f) {
-        super(EntityType.TNT_MINECART, level, d, e, f);
+    public MinecartTNT(Level level, double x, double y, double z) {
+        super(EntityType.TNT_MINECART, level, x, y, z);
     }
 
     @Override
@@ -125,7 +125,7 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     /**
-     * Handler for {@link World#setEntityState}
+     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
      */
     @Override
     public void handleEntityEvent(byte id) {

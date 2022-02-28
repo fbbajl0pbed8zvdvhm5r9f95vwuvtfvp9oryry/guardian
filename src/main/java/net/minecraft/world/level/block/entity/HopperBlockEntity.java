@@ -38,8 +38,8 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     private int cooldownTime = -1;
     private long tickedGameTime;
 
-    public HopperBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.HOPPER, worldPosition, blockState);
+    public HopperBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.HOPPER, pos, blockState);
     }
 
     @Override
@@ -100,7 +100,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         }
     }
 
-    private static boolean tryMoveItems(Level level, BlockPos pos, BlockState state, HopperBlockEntity blockEntity, BooleanSupplier booleanSupplier) {
+    private static boolean tryMoveItems(Level level, BlockPos pos, BlockState state, HopperBlockEntity blockEntity, BooleanSupplier validator) {
         if (level.isClientSide) {
             return false;
         }
@@ -112,7 +112,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
             }
 
             if (!blockEntity.inventoryFull()) {
-                bl |= booleanSupplier.getAsBoolean();
+                bl |= validator.getAsBoolean();
             }
 
             if (bl) {
@@ -169,17 +169,17 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     /**
-     * @return false if the container has any room to place items in
+     * @return {@code false} if the {@code container} has any room to place items in
      */
     private static boolean isFullContainer(Container container, Direction direction) {
-        return getSlots(container, direction).allMatch(i -> {
-            ItemStack itemStack = container.getItem(i);
+        return getSlots(container, direction).allMatch(slot -> {
+            ItemStack itemStack = container.getItem(slot);
             return itemStack.getCount() >= itemStack.getMaxStackSize();
         });
     }
 
     /**
-     * @return whether the given Container is empty from the given face
+     * @return whether the given {@code container} is empty from the given face
      */
     private static boolean isEmptyContainer(Container container, Direction direction) {
         return getSlots(container, direction).allMatch(slotIndex -> container.getItem(slotIndex).isEmpty());
@@ -191,7 +191,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
             Direction direction = Direction.DOWN;
             return isEmptyContainer(container, direction)
                 ? false
-                : getSlots(container, direction).anyMatch(i -> tryTakeInItemFromSlot(hopper, container, i, direction));
+                : getSlots(container, direction).anyMatch(slot -> tryTakeInItemFromSlot(hopper, container, slot, direction));
         }
 
         for (ItemEntity itemEntity : getItemsAtAndAbove(level, hopper)) {
@@ -205,7 +205,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
 
     /**
      * Pulls from the specified slot in the container and places in any available slot in the hopper.
-     * @return true if the entire stack was moved
+     * @return {@code true} if the entire stack was moved.
      */
     private static boolean tryTakeInItemFromSlot(Hopper hopper, Container container, int slot, Direction direction) {
         ItemStack itemStack = container.getItem(slot);
@@ -223,15 +223,15 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         return false;
     }
 
-    public static boolean addItem(Container container, ItemEntity itemEntity) {
+    public static boolean addItem(Container container, ItemEntity item) {
         boolean bl = false;
-        ItemStack itemStack = itemEntity.getItem().copy();
+        ItemStack itemStack = item.getItem().copy();
         ItemStack itemStack2 = addItem(null, container, itemStack, null);
         if (itemStack2.isEmpty()) {
             bl = true;
-            itemEntity.discard();
+            item.discard();
         } else {
-            itemEntity.setItem(itemStack2);
+            item.setItem(itemStack2);
         }
 
         return bl;
@@ -305,9 +305,9 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     @Nullable
-    private static Container getAttachedContainer(Level level, BlockPos blockPos, BlockState blockState) {
-        Direction direction = blockState.getValue(HopperBlock.FACING);
-        return getContainerAt(level, blockPos.relative(direction));
+    private static Container getAttachedContainer(Level level, BlockPos pos, BlockState state) {
+        Direction direction = state.getValue(HopperBlock.FACING);
+        return getContainerAt(level, pos.relative(direction));
     }
 
     @Nullable
@@ -320,9 +320,9 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
             .toAabbs()
             .stream()
             .flatMap(
-                aABB -> level.getEntitiesOfClass(
+                bounds -> level.getEntitiesOfClass(
                         ItemEntity.class,
-                        aABB.move(hopper.getLevelX() - 0.5, hopper.getLevelY() - 0.5, hopper.getLevelZ() - 0.5),
+                        bounds.move(hopper.getLevelX() - 0.5, hopper.getLevelY() - 0.5, hopper.getLevelZ() - 0.5),
                         EntitySelector.ENTITY_STILL_ALIVE
                     )
                     .stream()
@@ -331,12 +331,12 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     @Nullable
-    public static Container getContainerAt(Level level, BlockPos blockPos) {
-        return getContainerAt(level, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
+    public static Container getContainerAt(Level level, BlockPos pos) {
+        return getContainerAt(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 
     /**
-     * @return the container for the given position or null if none was found
+     * @return the container for the given position or {@code null} if none was found
      */
     @Nullable
     private static Container getContainerAt(Level level, double x, double y, double z) {

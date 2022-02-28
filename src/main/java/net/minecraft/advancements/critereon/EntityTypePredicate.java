@@ -8,8 +8,7 @@ import com.google.gson.JsonSyntaxException;
 import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.SerializationTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.EntityType;
 
@@ -36,12 +35,7 @@ public abstract class EntityTypePredicate {
             String string = GsonHelper.convertToString(json, "type");
             if (string.startsWith("#")) {
                 ResourceLocation resourceLocation = new ResourceLocation(string.substring(1));
-                return new EntityTypePredicate.TagPredicate(
-                    SerializationTags.getInstance()
-                        .getTagOrThrow(
-                            Registry.ENTITY_TYPE_REGISTRY, resourceLocation, entityTagId -> new JsonSyntaxException("Unknown entity tag '" + entityTagId + "'")
-                        )
-                );
+                return new EntityTypePredicate.TagPredicate(TagKey.create(Registry.ENTITY_TYPE_REGISTRY, resourceLocation));
             } else {
                 ResourceLocation resourceLocation2 = new ResourceLocation(string);
                 EntityType<?> entityType = Registry.ENTITY_TYPE
@@ -62,14 +56,14 @@ public abstract class EntityTypePredicate {
         return new EntityTypePredicate.TypePredicate(type);
     }
 
-    public static EntityTypePredicate of(Tag<EntityType<?>> tag) {
+    public static EntityTypePredicate of(TagKey<EntityType<?>> tag) {
         return new EntityTypePredicate.TagPredicate(tag);
     }
 
     static class TagPredicate extends EntityTypePredicate {
-        private final Tag<EntityType<?>> tag;
+        private final TagKey<EntityType<?>> tag;
 
-        public TagPredicate(Tag<EntityType<?>> tag) {
+        public TagPredicate(TagKey<EntityType<?>> tag) {
             this.tag = tag;
         }
 
@@ -80,11 +74,7 @@ public abstract class EntityTypePredicate {
 
         @Override
         public JsonElement serializeToJson() {
-            return new JsonPrimitive(
-                "#"
-                    + SerializationTags.getInstance()
-                        .getIdOrThrow(Registry.ENTITY_TYPE_REGISTRY, this.tag, () -> new IllegalStateException("Unknown entity type tag"))
-            );
+            return new JsonPrimitive("#" + this.tag.location());
         }
     }
 

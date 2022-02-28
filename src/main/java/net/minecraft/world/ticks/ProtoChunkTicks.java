@@ -16,20 +16,20 @@ public class ProtoChunkTicks<T> implements SerializableTickContainer<T>, TickCon
     private final Set<SavedTick<?>> ticksPerPosition = new ObjectOpenCustomHashSet<>(SavedTick.UNIQUE_TICK_HASH);
 
     @Override
-    public void schedule(ScheduledTick<T> scheduledTick) {
-        SavedTick<T> savedTick = new SavedTick<>(scheduledTick.type(), scheduledTick.pos(), 0, scheduledTick.priority());
+    public void schedule(ScheduledTick<T> tick) {
+        SavedTick<T> savedTick = new SavedTick<>(tick.type(), tick.pos(), 0, tick.priority());
         this.schedule(savedTick);
     }
 
-    private void schedule(SavedTick<T> savedTick) {
-        if (this.ticksPerPosition.add(savedTick)) {
-            this.ticks.add(savedTick);
+    private void schedule(SavedTick<T> tick) {
+        if (this.ticksPerPosition.add(tick)) {
+            this.ticks.add(tick);
         }
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos blockPos, T object) {
-        return this.ticksPerPosition.contains(SavedTick.probe(object, blockPos));
+    public boolean hasScheduledTick(BlockPos pos, T type) {
+        return this.ticksPerPosition.contains(SavedTick.probe(type, pos));
     }
 
     @Override
@@ -52,9 +52,9 @@ public class ProtoChunkTicks<T> implements SerializableTickContainer<T>, TickCon
         return List.copyOf(this.ticks);
     }
 
-    public static <T> ProtoChunkTicks<T> load(ListTag listTag, Function<String, Optional<T>> function, ChunkPos chunkPos) {
+    public static <T> ProtoChunkTicks<T> load(ListTag tag, Function<String, Optional<T>> function, ChunkPos chunkPos) {
         ProtoChunkTicks<T> protoChunkTicks = new ProtoChunkTicks<>();
-        SavedTick.loadTickList(listTag, function, chunkPos, protoChunkTicks::schedule);
+        SavedTick.loadTickList(tag, function, chunkPos, protoChunkTicks::schedule);
         return protoChunkTicks;
     }
 }

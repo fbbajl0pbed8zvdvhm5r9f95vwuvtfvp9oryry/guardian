@@ -43,13 +43,13 @@ public class GrindstoneMenu extends AbstractContainerMenu {
     };
     private final ContainerLevelAccess access;
 
-    public GrindstoneMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public GrindstoneMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, ContainerLevelAccess.NULL);
     }
 
-    public GrindstoneMenu(int i, Inventory inventory, final ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.GRINDSTONE, i);
-        this.access = containerLevelAccess;
+    public GrindstoneMenu(int containerId, Inventory playerInventory, final ContainerLevelAccess access) {
+        super(MenuType.GRINDSTONE, containerId);
+        this.access = access;
         this.addSlot(new Slot(this.repairSlots, 0, 49, 19) {
             /**
              * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
@@ -80,7 +80,7 @@ public class GrindstoneMenu extends AbstractContainerMenu {
 
                 @Override
                 public void onTake(Player player, ItemStack stack) {
-                    containerLevelAccess.execute((level, blockPos) -> {
+                    access.execute((level, blockPos) -> {
                         if (level instanceof ServerLevel) {
                             ExperienceOrb.award((ServerLevel)level, Vec3.atCenterOf(blockPos), this.getExperienceAmount(level));
                         }
@@ -95,11 +95,11 @@ public class GrindstoneMenu extends AbstractContainerMenu {
                  * Returns the total amount of XP stored in all of the input slots of this container. The return value is randomized, so that it returns between 50% and 100% of the total XP.
                  */
                 private int getExperienceAmount(Level level) {
-                    int ix = 0;
-                    ix += this.getExperienceFromItem(GrindstoneMenu.this.repairSlots.getItem(0));
-                    ix += this.getExperienceFromItem(GrindstoneMenu.this.repairSlots.getItem(1));
-                    if (ix > 0) {
-                        int j = (int)Math.ceil(ix / 2.0);
+                    int i = 0;
+                    i += this.getExperienceFromItem(GrindstoneMenu.this.repairSlots.getItem(0));
+                    i += this.getExperienceFromItem(GrindstoneMenu.this.repairSlots.getItem(1));
+                    if (i > 0) {
+                        int j = (int)Math.ceil(i / 2.0);
                         return j + level.random.nextInt(j);
                     } else {
                         return 0;
@@ -110,30 +110,30 @@ public class GrindstoneMenu extends AbstractContainerMenu {
                  * Returns the total amount of XP stored in the enchantments of this stack.
                  */
                 private int getExperienceFromItem(ItemStack stack) {
-                    int ix = 0;
+                    int i = 0;
                     Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(stack);
 
                     for (Entry<Enchantment, Integer> entry : map.entrySet()) {
                         Enchantment enchantment = entry.getKey();
                         Integer integer = entry.getValue();
                         if (!enchantment.isCurse()) {
-                            ix += enchantment.getMinCost(integer);
+                            i += enchantment.getMinCost(integer);
                         }
                     }
 
-                    return ix;
+                    return i;
                 }
             }
         );
 
-        for (int j = 0; j < 3; j++) {
-            for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int l = 0; l < 9; l++) {
-            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
         }
     }
 
@@ -232,7 +232,7 @@ public class GrindstoneMenu extends AbstractContainerMenu {
         Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(stack)
             .entrySet()
             .stream()
-            .filter(entry -> entry.getKey().isCurse())
+            .filter(enchantment -> enchantment.getKey().isCurse())
             .collect(Collectors.toMap(Entry::getKey, Entry::getValue));
         EnchantmentHelper.setEnchantments(map, itemStack);
         itemStack.setRepairCost(0);

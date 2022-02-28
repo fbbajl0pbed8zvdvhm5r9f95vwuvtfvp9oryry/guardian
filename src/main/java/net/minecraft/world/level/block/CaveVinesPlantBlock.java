@@ -28,8 +28,8 @@ public class CaveVinesPlantBlock extends GrowingPlantBodyBlock implements Boneme
     }
 
     @Override
-    protected BlockState updateHeadAfterConvertedFromBody(BlockState blockState, BlockState blockState2) {
-        return blockState2.setValue(BERRIES, blockState.getValue(BERRIES));
+    protected BlockState updateHeadAfterConvertedFromBody(BlockState head, BlockState body) {
+        return body.setValue(BERRIES, head.getValue(BERRIES));
     }
 
     @Override

@@ -11,15 +11,12 @@ import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public abstract class AbstractUUIDFix extends DataFix {
-    protected static final Logger LOGGER = LogManager.getLogger();
     protected TypeReference typeReference;
 
-    public AbstractUUIDFix(Schema schema, TypeReference typeReference) {
-        super(schema, false);
+    public AbstractUUIDFix(Schema outputSchema, TypeReference typeReference) {
+        super(outputSchema, false);
         this.typeReference = typeReference;
     }
 

@@ -15,8 +15,8 @@ import net.minecraft.world.entity.PowerableMob;
 
 @Environment(EnvType.CLIENT)
 public abstract class EnergySwirlLayer<T extends Entity & PowerableMob, M extends EntityModel<T>> extends RenderLayer<T, M> {
-    public EnergySwirlLayer(RenderLayerParent<T, M> renderLayerParent) {
-        super(renderLayerParent);
+    public EnergySwirlLayer(RenderLayerParent<T, M> renderer) {
+        super(renderer);
     }
 
     @Override

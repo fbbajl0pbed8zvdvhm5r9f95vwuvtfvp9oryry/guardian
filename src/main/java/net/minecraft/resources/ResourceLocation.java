@@ -107,7 +107,7 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         return strings;
     }
 
-    private static DataResult<ResourceLocation> read(String location) {
+    public static DataResult<ResourceLocation> read(String location) {
         try {
             return DataResult.success(new ResourceLocation(location));
         } catch (ResourceLocationException resourceLocationException) {

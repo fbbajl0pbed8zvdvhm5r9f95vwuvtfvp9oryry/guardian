@@ -37,11 +37,11 @@ public class Node {
     public float costMalus;
     public BlockPathTypes type = BlockPathTypes.BLOCKED;
 
-    public Node(int i, int j, int k) {
-        this.x = i;
-        this.y = j;
-        this.z = k;
-        this.hash = createHash(i, j, k);
+    public Node(int x, int y, int z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.hash = createHash(x, y, z);
     }
 
     public Node cloneAndMove(int x, int y, int z) {
@@ -72,10 +72,10 @@ public class Node {
         return Mth.sqrt(f * f + g * g + h * h);
     }
 
-    public float distanceTo(BlockPos blockPos) {
-        float f = blockPos.getX() - this.x;
-        float g = blockPos.getY() - this.y;
-        float h = blockPos.getZ() - this.z;
+    public float distanceTo(BlockPos pos) {
+        float f = pos.getX() - this.x;
+        float g = pos.getY() - this.y;
+        float h = pos.getZ() - this.z;
         return Mth.sqrt(f * f + g * g + h * h);
     }
 
@@ -89,24 +89,24 @@ public class Node {
         return f * f + g * g + h * h;
     }
 
-    public float distanceToSqr(BlockPos blockPos) {
-        float f = blockPos.getX() - this.x;
-        float g = blockPos.getY() - this.y;
-        float h = blockPos.getZ() - this.z;
+    public float distanceToSqr(BlockPos pos) {
+        float f = pos.getX() - this.x;
+        float g = pos.getY() - this.y;
+        float h = pos.getZ() - this.z;
         return f * f + g * g + h * h;
     }
 
-    public float distanceManhattan(Node node) {
-        float f = Math.abs(node.x - this.x);
-        float g = Math.abs(node.y - this.y);
-        float h = Math.abs(node.z - this.z);
+    public float distanceManhattan(Node pathpoint) {
+        float f = Math.abs(pathpoint.x - this.x);
+        float g = Math.abs(pathpoint.y - this.y);
+        float h = Math.abs(pathpoint.z - this.z);
         return f + g + h;
     }
 
-    public float distanceManhattan(BlockPos blockPos) {
-        float f = Math.abs(blockPos.getX() - this.x);
-        float g = Math.abs(blockPos.getY() - this.y);
-        float h = Math.abs(blockPos.getZ() - this.z);
+    public float distanceManhattan(BlockPos pos) {
+        float f = Math.abs(pos.getX() - this.x);
+        float g = Math.abs(pos.getY() - this.y);
+        float h = Math.abs(pos.getZ() - this.z);
         return f + g + h;
     }
 
@@ -119,8 +119,8 @@ public class Node {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return !(object instanceof Node node) ? false : this.hash == node.hash && this.x == node.x && this.y == node.y && this.z == node.z;
+    public boolean equals(Object other) {
+        return !(other instanceof Node node) ? false : this.hash == node.hash && this.x == node.x && this.y == node.y && this.z == node.z;
     }
 
     @Override
@@ -140,15 +140,15 @@ public class Node {
         return "Node{x=" + this.x + ", y=" + this.y + ", z=" + this.z + "}";
     }
 
-    public void writeToStream(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeInt(this.x);
-        friendlyByteBuf.writeInt(this.y);
-        friendlyByteBuf.writeInt(this.z);
-        friendlyByteBuf.writeFloat(this.walkedDistance);
-        friendlyByteBuf.writeFloat(this.costMalus);
-        friendlyByteBuf.writeBoolean(this.closed);
-        friendlyByteBuf.writeInt(this.type.ordinal());
-        friendlyByteBuf.writeFloat(this.f);
+    public void writeToStream(FriendlyByteBuf buffer) {
+        buffer.writeInt(this.x);
+        buffer.writeInt(this.y);
+        buffer.writeInt(this.z);
+        buffer.writeFloat(this.walkedDistance);
+        buffer.writeFloat(this.costMalus);
+        buffer.writeBoolean(this.closed);
+        buffer.writeInt(this.type.ordinal());
+        buffer.writeFloat(this.f);
     }
 
     public static Node createFromStream(FriendlyByteBuf buf) {

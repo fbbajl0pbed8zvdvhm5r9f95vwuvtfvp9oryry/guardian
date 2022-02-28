@@ -28,16 +28,16 @@ public class PrimedTnt extends Entity {
         this.blocksBuilding = true;
     }
 
-    public PrimedTnt(Level level, double d, double e, double f, @Nullable LivingEntity livingEntity) {
+    public PrimedTnt(Level level, double x, double y, double z, @Nullable LivingEntity owner) {
         this(EntityType.TNT, level);
-        this.setPos(d, e, f);
-        double g = level.random.nextDouble() * (float) (Math.PI * 2);
-        this.setDeltaMovement(-Math.sin(g) * 0.02, 0.2F, -Math.cos(g) * 0.02);
+        this.setPos(x, y, z);
+        double d = level.random.nextDouble() * (float) (Math.PI * 2);
+        this.setDeltaMovement(-Math.sin(d) * 0.02, 0.2F, -Math.cos(d) * 0.02);
         this.setFuse(80);
-        this.xo = d;
-        this.yo = e;
-        this.zo = f;
-        this.owner = livingEntity;
+        this.xo = x;
+        this.yo = y;
+        this.zo = z;
+        this.owner = owner;
     }
 
     @Override
@@ -119,8 +119,8 @@ public class PrimedTnt extends Entity {
         return 0.15F;
     }
 
-    public void setFuse(int fuse) {
-        this.entityData.set(DATA_FUSE_ID, fuse);
+    public void setFuse(int life) {
+        this.entityData.set(DATA_FUSE_ID, life);
     }
 
     /**

@@ -27,16 +27,18 @@ public class CrossCollisionBlock extends Block implements SimpleWaterloggedBlock
     protected static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION
         .entrySet()
         .stream()
-        .filter(entry -> entry.getKey().getAxis().isHorizontal())
+        .filter(direction -> direction.getKey().getAxis().isHorizontal())
         .collect(Util.toMap());
     protected final VoxelShape[] collisionShapeByIndex;
     protected final VoxelShape[] shapeByIndex;
     private final Object2IntMap<BlockState> stateToIndex = new Object2IntOpenHashMap<>();
 
-    protected CrossCollisionBlock(float f, float g, float h, float i, float j, BlockBehaviour.Properties properties) {
+    protected CrossCollisionBlock(
+        float nodeWidth, float extensionWidth, float nodeHeight, float extensionHeight, float collisionHeight, BlockBehaviour.Properties properties
+    ) {
         super(properties);
-        this.collisionShapeByIndex = this.makeShapes(f, g, j, 0.0F, j);
-        this.shapeByIndex = this.makeShapes(f, g, h, 0.0F, i);
+        this.collisionShapeByIndex = this.makeShapes(nodeWidth, extensionWidth, collisionHeight, 0.0F, collisionHeight);
+        this.shapeByIndex = this.makeShapes(nodeWidth, extensionWidth, nodeHeight, 0.0F, extensionHeight);
 
         for (BlockState blockState : this.stateDefinition.getPossibleStates()) {
             this.getAABBIndex(blockState);
@@ -101,21 +103,21 @@ public class CrossCollisionBlock extends Block implements SimpleWaterloggedBlock
     }
 
     protected int getAABBIndex(BlockState state) {
-        return this.stateToIndex.computeIntIfAbsent(state, blockState -> {
+        return this.stateToIndex.computeIntIfAbsent(state, missingState -> {
             int i = 0;
-            if (blockState.getValue(NORTH)) {
+            if (missingState.getValue(NORTH)) {
                 i |= indexFor(Direction.NORTH);
             }
 
-            if (blockState.getValue(EAST)) {
+            if (missingState.getValue(EAST)) {
                 i |= indexFor(Direction.EAST);
             }
 
-            if (blockState.getValue(SOUTH)) {
+            if (missingState.getValue(SOUTH)) {
                 i |= indexFor(Direction.SOUTH);
             }
 
-            if (blockState.getValue(WEST)) {
+            if (missingState.getValue(WEST)) {
                 i |= indexFor(Direction.WEST);
             }
 

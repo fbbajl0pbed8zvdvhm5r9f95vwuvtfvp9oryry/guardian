@@ -14,21 +14,21 @@ public abstract class RowButton {
     public final int xOffset;
     public final int yOffset;
 
-    public RowButton(int i, int j, int k, int l) {
-        this.width = i;
-        this.height = j;
-        this.xOffset = k;
-        this.yOffset = l;
+    public RowButton(int width, int height, int xOffset, int yOffset) {
+        this.width = width;
+        this.height = height;
+        this.xOffset = xOffset;
+        this.yOffset = yOffset;
     }
 
-    public void drawForRowAt(PoseStack poseStack, int i, int j, int k, int l) {
-        int m = i + this.xOffset;
-        int n = j + this.yOffset;
-        boolean bl = k >= m && k <= m + this.width && l >= n && l <= n + this.height;
-        this.draw(poseStack, m, n, bl);
+    public void drawForRowAt(PoseStack poseStack, int x, int y, int i, int j) {
+        int k = x + this.xOffset;
+        int l = y + this.yOffset;
+        boolean bl = i >= k && i <= k + this.width && j >= l && j <= l + this.height;
+        this.draw(poseStack, k, l, bl);
     }
 
-    protected abstract void draw(PoseStack poseStack, int i, int j, boolean bl);
+    protected abstract void draw(PoseStack poseStack, int x, int y, boolean showTooltip);
 
     public int getRight() {
         return this.xOffset + this.width;
@@ -41,11 +41,11 @@ public abstract class RowButton {
     public abstract void onClick(int i);
 
     public static void drawButtonsInRow(
-        PoseStack poseStack, List<RowButton> list, RealmsObjectSelectionList<?> realmsObjectSelectionList, int i, int j, int k, int l
+        PoseStack poseStack, List<RowButton> buttons, RealmsObjectSelectionList<?> pendingInvitations, int x, int y, int i, int j
     ) {
-        for (RowButton rowButton : list) {
-            if (realmsObjectSelectionList.getRowWidth() > rowButton.getRight()) {
-                rowButton.drawForRowAt(poseStack, i, j, k, l);
+        for (RowButton rowButton : buttons) {
+            if (pendingInvitations.getRowWidth() > rowButton.getRight()) {
+                rowButton.drawForRowAt(poseStack, x, y, i, j);
             }
         }
     }

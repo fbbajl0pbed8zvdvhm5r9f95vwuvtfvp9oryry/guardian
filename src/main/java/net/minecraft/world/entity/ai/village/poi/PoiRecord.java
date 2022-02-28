@@ -13,27 +13,27 @@ public class PoiRecord {
     private int freeTickets;
     private final Runnable setDirty;
 
-    public static Codec<PoiRecord> codec(Runnable runnable) {
+    public static Codec<PoiRecord> codec(Runnable executable) {
         return RecordCodecBuilder.create(
-            instance -> instance.group(
-                    BlockPos.CODEC.fieldOf("pos").forGetter(poiRecord -> poiRecord.pos),
-                    Registry.POINT_OF_INTEREST_TYPE.byNameCodec().fieldOf("type").forGetter(poiRecord -> poiRecord.poiType),
-                    Codec.INT.fieldOf("free_tickets").orElse(0).forGetter(poiRecord -> poiRecord.freeTickets),
-                    RecordCodecBuilder.point(runnable)
+            codec -> codec.group(
+                    BlockPos.CODEC.fieldOf("pos").forGetter(getter -> getter.pos),
+                    Registry.POINT_OF_INTEREST_TYPE.byNameCodec().fieldOf("type").forGetter(getter -> getter.poiType),
+                    Codec.INT.fieldOf("free_tickets").orElse(0).forGetter(getter -> getter.freeTickets),
+                    RecordCodecBuilder.point(executable)
                 )
-                .apply(instance, PoiRecord::new)
+                .apply(codec, PoiRecord::new)
         );
     }
 
-    private PoiRecord(BlockPos blockPos, PoiType poiType, int i, Runnable runnable) {
-        this.pos = blockPos.immutable();
+    private PoiRecord(BlockPos pos, PoiType poiType, int freeTickets, Runnable setDirty) {
+        this.pos = pos.immutable();
         this.poiType = poiType;
-        this.freeTickets = i;
-        this.setDirty = runnable;
+        this.freeTickets = freeTickets;
+        this.setDirty = setDirty;
     }
 
-    public PoiRecord(BlockPos blockPos, PoiType poiType, Runnable runnable) {
-        this(blockPos, poiType, poiType.getMaxTickets(), runnable);
+    public PoiRecord(BlockPos pos, PoiType poiType, Runnable setDirty) {
+        this(pos, poiType, poiType.getMaxTickets(), setDirty);
     }
 
     @Deprecated
@@ -79,11 +79,11 @@ public class PoiRecord {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return object != null && this.getClass() == object.getClass() ? Objects.equals(this.pos, ((PoiRecord)object).pos) : false;
+            return other != null && this.getClass() == other.getClass() ? Objects.equals(this.pos, ((PoiRecord)other).pos) : false;
         }
     }
 

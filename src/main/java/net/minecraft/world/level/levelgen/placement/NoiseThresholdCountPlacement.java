@@ -19,19 +19,19 @@ public class NoiseThresholdCountPlacement extends RepeatingPlacement {
     private final int belowNoise;
     private final int aboveNoise;
 
-    private NoiseThresholdCountPlacement(double d, int i, int j) {
-        this.noiseLevel = d;
-        this.belowNoise = i;
-        this.aboveNoise = j;
+    private NoiseThresholdCountPlacement(double noiseLevel, int belowNoise, int aboveNoise) {
+        this.noiseLevel = noiseLevel;
+        this.belowNoise = belowNoise;
+        this.aboveNoise = aboveNoise;
     }
 
-    public static NoiseThresholdCountPlacement of(double d, int i, int j) {
-        return new NoiseThresholdCountPlacement(d, i, j);
+    public static NoiseThresholdCountPlacement of(double noiseLevel, int belowNoise, int aboveNoise) {
+        return new NoiseThresholdCountPlacement(noiseLevel, belowNoise, aboveNoise);
     }
 
     @Override
-    protected int count(Random random, BlockPos blockPos) {
-        double d = Biome.BIOME_INFO_NOISE.getValue(blockPos.getX() / 200.0, blockPos.getZ() / 200.0, false);
+    protected int count(Random random, BlockPos pos) {
+        double d = Biome.BIOME_INFO_NOISE.getValue(pos.getX() / 200.0, pos.getZ() / 200.0, false);
         return d < this.noiseLevel ? this.belowNoise : this.aboveNoise;
     }
 

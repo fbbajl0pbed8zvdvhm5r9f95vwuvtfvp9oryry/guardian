@@ -13,19 +13,19 @@ import jdk.jfr.consumer.RecordedThread;
 public record ThreadAllocationStat(Instant timestamp, String threadName, long totalBytes) {
     private static final String UNKNOWN_THREAD = "unknown";
 
-    public static ThreadAllocationStat from(RecordedEvent recordedEvent) {
-        RecordedThread recordedThread = recordedEvent.getThread("thread");
+    public static ThreadAllocationStat from(RecordedEvent event) {
+        RecordedThread recordedThread = event.getThread("thread");
         String string = recordedThread == null ? "unknown" : MoreObjects.firstNonNull(recordedThread.getJavaName(), "unknown");
-        return new ThreadAllocationStat(recordedEvent.getStartTime(), string, recordedEvent.getLong("allocated"));
+        return new ThreadAllocationStat(event.getStartTime(), string, event.getLong("allocated"));
     }
 
-    public static ThreadAllocationStat.Summary summary(List<ThreadAllocationStat> list) {
+    public static ThreadAllocationStat.Summary summary(List<ThreadAllocationStat> stats) {
         Map<String, Double> map = new TreeMap<>();
-        Map<String, List<ThreadAllocationStat>> map2 = list.stream().collect(Collectors.groupingBy(threadAllocationStat -> threadAllocationStat.threadName));
-        map2.forEach((string, listx) -> {
-            if (listx.size() >= 2) {
-                ThreadAllocationStat threadAllocationStat = (ThreadAllocationStat)listx.get(0);
-                ThreadAllocationStat threadAllocationStat2 = (ThreadAllocationStat)listx.get(listx.size() - 1);
+        Map<String, List<ThreadAllocationStat>> map2 = stats.stream().collect(Collectors.groupingBy(threadAllocationStat -> threadAllocationStat.threadName));
+        map2.forEach((string, list) -> {
+            if (list.size() >= 2) {
+                ThreadAllocationStat threadAllocationStat = list.get(0);
+                ThreadAllocationStat threadAllocationStat2 = list.get(list.size() - 1);
                 long l = Duration.between(threadAllocationStat.timestamp, threadAllocationStat2.timestamp).getSeconds();
                 long m = threadAllocationStat2.totalBytes - threadAllocationStat.totalBytes;
                 map.put(string, (double)m / l);

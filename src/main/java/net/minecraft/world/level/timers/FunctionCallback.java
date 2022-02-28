@@ -8,8 +8,8 @@ import net.minecraft.server.ServerFunctionManager;
 public class FunctionCallback implements TimerCallback<MinecraftServer> {
     final ResourceLocation functionId;
 
-    public FunctionCallback(ResourceLocation resourceLocation) {
-        this.functionId = resourceLocation;
+    public FunctionCallback(ResourceLocation functionId) {
+        this.functionId = functionId;
     }
 
     public void handle(MinecraftServer obj, TimerQueue<MinecraftServer> manager, long gameTime) {

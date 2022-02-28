@@ -10,6 +10,7 @@ import java.util.Random;
 import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -155,8 +156,8 @@ public class RuinedPortalFeature extends StructureFeature<RuinedPortalConfigurat
             );
     }
 
-    private static boolean isCold(BlockPos pos, Biome biome) {
-        return biome.coldEnoughToSnow(pos);
+    private static boolean isCold(BlockPos pos, Holder<Biome> biome) {
+        return biome.value().coldEnoughToSnow(pos);
     }
 
     private static int findSuitableY(

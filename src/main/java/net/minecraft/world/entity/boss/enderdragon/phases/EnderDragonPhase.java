@@ -21,10 +21,10 @@ public class EnderDragonPhase<T extends DragonPhaseInstance> {
     private final int id;
     private final String name;
 
-    private EnderDragonPhase(int i, Class<? extends DragonPhaseInstance> class_, String string) {
-        this.id = i;
-        this.instanceClass = class_;
-        this.name = string;
+    private EnderDragonPhase(int id, Class<? extends DragonPhaseInstance> instanceClass, String name) {
+        this.id = id;
+        this.instanceClass = instanceClass;
+        this.name = name;
     }
 
     public DragonPhaseInstance createInstance(EnderDragon dragon) {

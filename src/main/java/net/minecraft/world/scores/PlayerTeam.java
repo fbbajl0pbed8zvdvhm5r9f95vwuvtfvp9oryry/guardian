@@ -29,11 +29,11 @@ public class PlayerTeam extends Team {
     private Team.CollisionRule collisionRule = Team.CollisionRule.ALWAYS;
     private final Style displayNameStyle;
 
-    public PlayerTeam(Scoreboard scoreboard, String string) {
+    public PlayerTeam(Scoreboard scoreboard, String name) {
         this.scoreboard = scoreboard;
-        this.name = string;
-        this.displayName = new TextComponent(string);
-        this.displayNameStyle = Style.EMPTY.withInsertion(string).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent(string)));
+        this.name = name;
+        this.displayName = new TextComponent(name);
+        this.displayNameStyle = Style.EMPTY.withInsertion(name).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent(name)));
     }
 
     public Scoreboard getScoreboard() {
@@ -77,8 +77,8 @@ public class PlayerTeam extends Team {
         this.scoreboard.onTeamChanged(this);
     }
 
-    public void setPlayerPrefix(@Nullable Component component) {
-        this.playerPrefix = component == null ? TextComponent.EMPTY : component;
+    public void setPlayerPrefix(@Nullable Component playerPrefix) {
+        this.playerPrefix = playerPrefix == null ? TextComponent.EMPTY : playerPrefix;
         this.scoreboard.onTeamChanged(this);
     }
 
@@ -86,8 +86,8 @@ public class PlayerTeam extends Team {
         return this.playerPrefix;
     }
 
-    public void setPlayerSuffix(@Nullable Component component) {
-        this.playerSuffix = component == null ? TextComponent.EMPTY : component;
+    public void setPlayerSuffix(@Nullable Component playerSuffix) {
+        this.playerSuffix = playerSuffix == null ? TextComponent.EMPTY : playerSuffix;
         this.scoreboard.onTeamChanged(this);
     }
 
@@ -104,8 +104,8 @@ public class PlayerTeam extends Team {
     }
 
     @Override
-    public MutableComponent getFormattedName(Component component) {
-        MutableComponent mutableComponent = new TextComponent("").append(this.playerPrefix).append(component).append(this.playerSuffix);
+    public MutableComponent getFormattedName(Component formattedName) {
+        MutableComponent mutableComponent = new TextComponent("").append(this.playerPrefix).append(formattedName).append(this.playerSuffix);
         ChatFormatting chatFormatting = this.getColor();
         if (chatFormatting != ChatFormatting.RESET) {
             mutableComponent.withStyle(chatFormatting);
@@ -114,8 +114,8 @@ public class PlayerTeam extends Team {
         return mutableComponent;
     }
 
-    public static MutableComponent formatNameForTeam(@Nullable Team team, Component component) {
-        return team == null ? component.copy() : team.getFormattedName(component);
+    public static MutableComponent formatNameForTeam(@Nullable Team playerTeam, Component playerName) {
+        return playerTeam == null ? playerName.copy() : playerTeam.getFormattedName(playerName);
     }
 
     /**

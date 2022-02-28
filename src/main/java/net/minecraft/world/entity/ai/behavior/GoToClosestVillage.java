@@ -16,10 +16,10 @@ public class GoToClosestVillage extends Behavior<Villager> {
     private final float speedModifier;
     private final int closeEnoughDistance;
 
-    public GoToClosestVillage(float f, int i) {
+    public GoToClosestVillage(float speedModifier, int closeEnoughDistance) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
-        this.speedModifier = f;
-        this.closeEnoughDistance = i;
+        this.speedModifier = speedModifier;
+        this.closeEnoughDistance = closeEnoughDistance;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {

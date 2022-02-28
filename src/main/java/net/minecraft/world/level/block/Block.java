@@ -4,6 +4,7 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.ImmutableMap;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
 import java.util.List;
 import java.util.Random;
@@ -14,6 +15,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.IdMapper;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
@@ -58,18 +60,18 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class Block extends BlockBehaviour implements ItemLike {
-    protected static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private final Holder.Reference<Block> builtInRegistryHolder = Registry.BLOCK.createIntrusiveHolder(this);
     public static final IdMapper<BlockState> BLOCK_STATE_REGISTRY = new IdMapper<>();
     private static final LoadingCache<VoxelShape, Boolean> SHAPE_FULL_BLOCK_CACHE = CacheBuilder.newBuilder()
         .maximumSize(512L)
         .weakKeys()
         .build(new CacheLoader<VoxelShape, Boolean>() {
-            public Boolean load(VoxelShape voxelShape) {
-                return !Shapes.joinIsNotEmpty(Shapes.block(), voxelShape, BooleanOp.NOT_SAME);
+            public Boolean load(VoxelShape shape) {
+                return !Shapes.joinIsNotEmpty(Shapes.block(), shape, BooleanOp.NOT_SAME);
             }
         });
     public static final int UPDATE_NEIGHBORS = 1;
@@ -209,26 +211,26 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this.isRandomlyTicking;
     }
 
-    public static boolean shouldRenderFace(BlockState blockState, BlockGetter level, BlockPos blockPos, Direction face, BlockPos blockPos2) {
-        BlockState blockState2 = level.getBlockState(blockPos2);
-        if (blockState.skipRendering(blockState2, face)) {
+    public static boolean shouldRenderFace(BlockState state, BlockGetter level, BlockPos offset, Direction face, BlockPos pos) {
+        BlockState blockState = level.getBlockState(pos);
+        if (state.skipRendering(blockState, face)) {
             return false;
         }
 
-        if (blockState2.canOcclude()) {
-            Block.BlockStatePairKey blockStatePairKey = new Block.BlockStatePairKey(blockState, blockState2, face);
+        if (blockState.canOcclude()) {
+            Block.BlockStatePairKey blockStatePairKey = new Block.BlockStatePairKey(state, blockState, face);
             Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey> object2ByteLinkedOpenHashMap = OCCLUSION_CACHE.get();
             byte b = object2ByteLinkedOpenHashMap.getAndMoveToFirst(blockStatePairKey);
             if (b != 127) {
                 return b != 0;
             }
 
-            VoxelShape voxelShape = blockState.getFaceOcclusionShape(level, blockPos, face);
+            VoxelShape voxelShape = state.getFaceOcclusionShape(level, offset, face);
             if (voxelShape.isEmpty()) {
                 return true;
             }
 
-            VoxelShape voxelShape2 = blockState2.getFaceOcclusionShape(level, blockPos2, face.getOpposite());
+            VoxelShape voxelShape2 = blockState.getFaceOcclusionShape(level, pos, face.getOpposite());
             boolean bl = Shapes.joinIsNotEmpty(voxelShape, voxelShape2, BooleanOp.ONLY_FIRST);
             if (object2ByteLinkedOpenHashMap.size() == 2048) {
                 object2ByteLinkedOpenHashMap.removeLastByte();
@@ -310,7 +312,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     public static void dropResources(BlockState state, LootContext.Builder lootContextBuilder) {
         ServerLevel serverLevel = lootContextBuilder.getLevel();
         BlockPos blockPos = new BlockPos(lootContextBuilder.getParameter(LootContextParams.ORIGIN));
-        state.getDrops(lootContextBuilder).forEach(itemStack -> popResource(serverLevel, blockPos, itemStack));
+        state.getDrops(lootContextBuilder).forEach(drop -> popResource(serverLevel, blockPos, drop));
         state.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY);
     }
 
@@ -436,8 +438,8 @@ public class Block extends BlockBehaviour implements ItemLike {
         return this.descriptionId;
     }
 
-    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float f) {
-        entity.causeFallDamage(f, 1.0F, DamageSource.FALL);
+    public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
+        entity.causeFallDamage(fallDistance, 1.0F, DamageSource.FALL);
     }
 
     /**
@@ -564,6 +566,11 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     protected ImmutableMap<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> function) {
         return this.stateDefinition.getPossibleStates().stream().collect(ImmutableMap.toImmutableMap(Function.identity(), function));
+    }
+
+    @Deprecated
+    public Holder.Reference<Block> builtInRegistryHolder() {
+        return this.builtInRegistryHolder;
     }
 
     public static final class BlockStatePairKey {

@@ -10,8 +10,8 @@ public class EntityZombieVillagerTypeFix extends NamedEntityFix {
     private static final int PROFESSION_MAX = 6;
     private static final Random RANDOM = new Random();
 
-    public EntityZombieVillagerTypeFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityZombieVillagerTypeFix", References.ENTITY, "Zombie");
+    public EntityZombieVillagerTypeFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "EntityZombieVillagerTypeFix", References.ENTITY, "Zombie");
     }
 
     public Dynamic<?> fixTag(Dynamic<?> dynamic) {

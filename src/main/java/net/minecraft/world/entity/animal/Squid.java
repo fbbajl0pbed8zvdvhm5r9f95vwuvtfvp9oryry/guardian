@@ -101,7 +101,7 @@ public class Squid extends WaterAnimal {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -115,7 +115,7 @@ public class Squid extends WaterAnimal {
             if (this.level.isClientSide) {
                 this.tentacleMovement = (float) (Math.PI * 2);
             } else {
-                this.tentacleMovement = (float)(this.tentacleMovement - (Math.PI * 2));
+                this.tentacleMovement -= (float) (Math.PI * 2);
                 if (this.random.nextInt(10) == 0) {
                     this.tentacleSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
                 }
@@ -148,7 +148,7 @@ public class Squid extends WaterAnimal {
             double d = vec3.horizontalDistance();
             this.yBodyRot = this.yBodyRot + (-((float)Mth.atan2(vec3.x, vec3.z)) * (180.0F / (float)Math.PI) - this.yBodyRot) * 0.1F;
             this.setYRot(this.yBodyRot);
-            this.zBodyRot = (float)(this.zBodyRot + Math.PI * this.rotateSpeed * 1.5);
+            this.zBodyRot = this.zBodyRot + (float) Math.PI * this.rotateSpeed * 1.5F;
             this.xBodyRot = this.xBodyRot + (-((float)Mth.atan2(d, vec3.y)) * (180.0F / (float)Math.PI) - this.xBodyRot) * 0.1F;
         } else {
             this.tentacleAngle = Mth.abs(Mth.sin(this.tentacleMovement)) * (float) Math.PI * 0.25F;
@@ -163,7 +163,7 @@ public class Squid extends WaterAnimal {
                 this.setDeltaMovement(0.0, e * 0.98F, 0.0);
             }
 
-            this.xBodyRot = (float)(this.xBodyRot + (-90.0F - this.xBodyRot) * 0.02);
+            this.xBodyRot = this.xBodyRot + (-90.0F - this.xBodyRot) * 0.02F;
         }
     }
 
@@ -173,16 +173,19 @@ public class Squid extends WaterAnimal {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (super.hurt(source, amount) && this.getLastHurtByMob() != null) {
-            this.spawnInk();
+            if (!this.level.isClientSide) {
+                this.spawnInk();
+            }
+
             return true;
         } else {
             return false;
         }
     }
 
-    private Vec3 rotateVector(Vec3 vec3) {
-        Vec3 vec32 = vec3.xRot(this.xBodyRotO * (float) (Math.PI / 180.0));
-        return vec32.yRot(-this.yBodyRotO * (float) (Math.PI / 180.0));
+    private Vec3 rotateVector(Vec3 vector) {
+        Vec3 vec3 = vector.xRot(this.xBodyRotO * (float) (Math.PI / 180.0));
+        return vec3.yRot(-this.yBodyRotO * (float) (Math.PI / 180.0));
     }
 
     private void spawnInk() {
@@ -217,10 +220,10 @@ public class Squid extends WaterAnimal {
         }
     }
 
-    public void setMovementVector(float randomMotionVecX, float randomMotionVecY, float randomMotionVecZ) {
-        this.tx = randomMotionVecX;
-        this.ty = randomMotionVecY;
-        this.tz = randomMotionVecZ;
+    public void setMovementVector(float tx, float ty, float tz) {
+        this.tx = tx;
+        this.ty = ty;
+        this.tz = tz;
     }
 
     public boolean hasMovementVector() {
@@ -272,13 +275,13 @@ public class Squid extends WaterAnimal {
                     double d = vec3.length();
                     if (d > 0.0) {
                         vec3.normalize();
-                        float f = 3.0F;
+                        double e = 3.0;
                         if (d > 5.0) {
-                            f = (float)(f - (d - 5.0) / 5.0);
+                            e -= (d - 5.0) / 5.0;
                         }
 
-                        if (f > 0.0F) {
-                            vec3 = vec3.scale(f);
+                        if (e > 0.0) {
+                            vec3 = vec3.scale(e);
                         }
                     }
 

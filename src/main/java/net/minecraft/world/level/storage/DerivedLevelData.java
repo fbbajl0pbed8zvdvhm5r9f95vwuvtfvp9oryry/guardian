@@ -15,9 +15,9 @@ public class DerivedLevelData implements ServerLevelData {
     private final WorldData worldData;
     private final ServerLevelData wrapped;
 
-    public DerivedLevelData(WorldData worldData, ServerLevelData serverLevelData) {
+    public DerivedLevelData(WorldData worldData, ServerLevelData wrapped) {
         this.worldData = worldData;
-        this.wrapped = serverLevelData;
+        this.wrapped = wrapped;
     }
 
     /**

@@ -17,10 +17,10 @@ public class FlyingPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected PathFinder createPathFinder(int i) {
+    protected PathFinder createPathFinder(int maxVisitedNodes) {
         this.nodeEvaluator = new FlyNodeEvaluator();
         this.nodeEvaluator.setCanPassDoors(true);
-        return new PathFinder(this.nodeEvaluator, i);
+        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
     /**
@@ -40,8 +40,8 @@ public class FlyingPathNavigation extends PathNavigation {
      * Returns a path to the given entity or null
      */
     @Override
-    public Path createPath(Entity entity, int i) {
-        return this.createPath(entity.blockPosition(), i);
+    public Path createPath(Entity entity, int accuracy) {
+        return this.createPath(entity.blockPosition(), accuracy);
     }
 
     @Override

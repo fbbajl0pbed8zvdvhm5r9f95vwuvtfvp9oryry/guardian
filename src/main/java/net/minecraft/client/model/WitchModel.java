@@ -16,8 +16,8 @@ import net.minecraft.world.entity.Entity;
 public class WitchModel<T extends Entity> extends VillagerModel<T> {
     private boolean holdingItem;
 
-    public WitchModel(ModelPart modelPart) {
-        super(modelPart);
+    public WitchModel(ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer() {

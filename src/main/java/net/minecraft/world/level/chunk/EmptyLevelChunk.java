@@ -2,7 +2,7 @@ package net.minecraft.world.level.chunk;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.data.worldgen.biome.Biomes;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -14,8 +14,11 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 public class EmptyLevelChunk extends LevelChunk {
-    public EmptyLevelChunk(Level level, ChunkPos pos) {
+    private final Holder<Biome> biome;
+
+    public EmptyLevelChunk(Level level, ChunkPos pos, Holder<Biome> biome) {
         super(level, pos);
+        this.biome = biome;
     }
 
     @Override
@@ -77,8 +80,8 @@ public class EmptyLevelChunk extends LevelChunk {
      * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
      */
     @Override
-    public Biome getNoiseBiome(int x, int y, int z) {
-        return Biomes.PLAINS;
+    public Holder<Biome> getNoiseBiome(int x, int y, int z) {
+        return this.biome;
     }
 }
 

@@ -7,74 +7,72 @@ import net.minecraft.network.chat.Style;
 
 @FunctionalInterface
 public interface FormattedCharSequence {
-    FormattedCharSequence EMPTY = formattedCharSink -> true;
+    FormattedCharSequence EMPTY = sink -> true;
 
-    boolean accept(FormattedCharSink formattedCharSink);
+    boolean accept(FormattedCharSink sink);
 
     static FormattedCharSequence codepoint(int codePoint, Style style) {
-        return formattedCharSink -> formattedCharSink.accept(0, style, codePoint);
+        return sink -> sink.accept(0, style, codePoint);
     }
 
-    static FormattedCharSequence forward(String string, Style style) {
-        return string.isEmpty() ? EMPTY : formattedCharSink -> StringDecomposer.iterate(string, style, formattedCharSink);
+    static FormattedCharSequence forward(String text, Style style) {
+        return text.isEmpty() ? EMPTY : sink -> StringDecomposer.iterate(text, style, sink);
     }
 
-    static FormattedCharSequence forward(String string, Style style, Int2IntFunction int2IntFunction) {
-        return string.isEmpty() ? EMPTY : formattedCharSink -> StringDecomposer.iterate(string, style, decorateOutput(formattedCharSink, int2IntFunction));
+    static FormattedCharSequence forward(String text, Style style, Int2IntFunction codePointMapper) {
+        return text.isEmpty() ? EMPTY : sink -> StringDecomposer.iterate(text, style, decorateOutput(sink, codePointMapper));
     }
 
-    static FormattedCharSequence backward(String string, Style style) {
-        return string.isEmpty() ? EMPTY : formattedCharSink -> StringDecomposer.iterateBackwards(string, style, formattedCharSink);
+    static FormattedCharSequence backward(String text, Style style) {
+        return text.isEmpty() ? EMPTY : sink -> StringDecomposer.iterateBackwards(text, style, sink);
     }
 
-    static FormattedCharSequence backward(String string, Style style, Int2IntFunction int2IntFunction) {
-        return string.isEmpty()
-            ? EMPTY
-            : formattedCharSink -> StringDecomposer.iterateBackwards(string, style, decorateOutput(formattedCharSink, int2IntFunction));
+    static FormattedCharSequence backward(String text, Style style, Int2IntFunction codePointMapper) {
+        return text.isEmpty() ? EMPTY : sink -> StringDecomposer.iterateBackwards(text, style, decorateOutput(sink, codePointMapper));
     }
 
-    static FormattedCharSink decorateOutput(FormattedCharSink formattedCharSink, Int2IntFunction int2IntFunction) {
-        return (i, style, j) -> formattedCharSink.accept(i, style, int2IntFunction.apply(j));
+    static FormattedCharSink decorateOutput(FormattedCharSink sink, Int2IntFunction codePointMapper) {
+        return (i, style, j) -> sink.accept(i, style, codePointMapper.apply(j));
     }
 
     static FormattedCharSequence composite() {
         return EMPTY;
     }
 
-    static FormattedCharSequence composite(FormattedCharSequence formattedCharSequence) {
-        return formattedCharSequence;
+    static FormattedCharSequence composite(FormattedCharSequence sequence) {
+        return sequence;
     }
 
-    static FormattedCharSequence composite(FormattedCharSequence formattedCharSequence, FormattedCharSequence formattedCharSequence2) {
-        return fromPair(formattedCharSequence, formattedCharSequence2);
+    static FormattedCharSequence composite(FormattedCharSequence first, FormattedCharSequence second) {
+        return fromPair(first, second);
     }
 
-    static FormattedCharSequence composite(FormattedCharSequence... formattedCharSequences) {
-        return fromList(ImmutableList.copyOf(formattedCharSequences));
+    static FormattedCharSequence composite(FormattedCharSequence... parts) {
+        return fromList(ImmutableList.copyOf(parts));
     }
 
-    static FormattedCharSequence composite(List<FormattedCharSequence> list) {
-        int i = list.size();
+    static FormattedCharSequence composite(List<FormattedCharSequence> parts) {
+        int i = parts.size();
         switch (i) {
             case 0:
                 return EMPTY;
             case 1:
-                return list.get(0);
+                return parts.get(0);
             case 2:
-                return fromPair(list.get(0), list.get(1));
+                return fromPair(parts.get(0), parts.get(1));
             default:
-                return fromList(ImmutableList.copyOf(list));
+                return fromList(ImmutableList.copyOf(parts));
         }
     }
 
-    static FormattedCharSequence fromPair(FormattedCharSequence formattedCharSequence, FormattedCharSequence formattedCharSequence2) {
-        return formattedCharSink -> formattedCharSequence.accept(formattedCharSink) && formattedCharSequence2.accept(formattedCharSink);
+    static FormattedCharSequence fromPair(FormattedCharSequence first, FormattedCharSequence second) {
+        return sink -> first.accept(sink) && second.accept(sink);
     }
 
-    static FormattedCharSequence fromList(List<FormattedCharSequence> list) {
-        return formattedCharSink -> {
-            for (FormattedCharSequence formattedCharSequence : list) {
-                if (!formattedCharSequence.accept(formattedCharSink)) {
+    static FormattedCharSequence fromList(List<FormattedCharSequence> parts) {
+        return sink -> {
+            for (FormattedCharSequence formattedCharSequence : parts) {
+                if (!formattedCharSequence.accept(sink)) {
                     return false;
                 }
             }

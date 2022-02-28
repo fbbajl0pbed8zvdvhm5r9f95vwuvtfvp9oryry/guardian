@@ -14,8 +14,8 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 public class MobSpawnerEntityIdentifiersFix extends DataFix {
-    public MobSpawnerEntityIdentifiersFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public MobSpawnerEntityIdentifiersFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     private Dynamic<?> fix(Dynamic<?> dynamic) {

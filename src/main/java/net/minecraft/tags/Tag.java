@@ -1,52 +1,38 @@
 package net.minecraft.tags;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Either;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
-import java.util.Random;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
-public interface Tag<T> {
-    static <T> Codec<Tag<T>> codec(Supplier<TagCollection<T>> tagsSupplier) {
-        return ResourceLocation.CODEC
-            .flatXmap(
-                name -> Optional.ofNullable(tagsSupplier.get().getTag(name)).map(DataResult::success).orElseGet(() -> DataResult.error("Unknown tag: " + name)),
-                tag -> Optional.ofNullable(tagsSupplier.get().getId((Tag<T>)tag))
-                    .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error("Unknown tag: " + tag))
-            );
+public class Tag<T> {
+    private static final Tag<?> EMPTY = new Tag(List.of());
+    final List<T> elements;
+
+    public Tag(Collection<T> collection) {
+        this.elements = List.copyOf(collection);
     }
 
-    boolean contains(T value);
-
-    List<T> getValues();
-
-    default T getRandomElement(Random random) {
-        List<T> list = this.getValues();
-        return list.get(random.nextInt(list.size()));
+    public List<T> getValues() {
+        return this.elements;
     }
 
-    static <T> Tag<T> fromSet(Set<T> values) {
-        return SetTag.create(values);
+    public static <T> Tag<T> empty() {
+        return (Tag<T>)EMPTY;
     }
 
-    class Builder {
-        private final List<Tag.BuilderEntry> entries = Lists.newArrayList();
+    public static class Builder {
+        private final List<Tag.BuilderEntry> entries = new ArrayList<>();
 
         public static Tag.Builder tag() {
             return new Tag.Builder();
@@ -81,15 +67,15 @@ public interface Tag<T> {
             Function<ResourceLocation, Tag<T>> tagFunction, Function<ResourceLocation, T> valueFunction
         ) {
             ImmutableSet.Builder<T> builder = ImmutableSet.builder();
-            List<Tag.BuilderEntry> list = Lists.newArrayList();
+            List<Tag.BuilderEntry> list = new ArrayList<>();
 
             for (Tag.BuilderEntry builderEntry : this.entries) {
-                if (!builderEntry.getEntry().build(tagFunction, valueFunction, builder::add)) {
+                if (!builderEntry.entry().build(tagFunction, valueFunction, builder::add)) {
                     list.add(builderEntry);
                 }
             }
 
-            return list.isEmpty() ? Either.right(Tag.fromSet(builder.build())) : Either.left(list);
+            return list.isEmpty() ? Either.right(new Tag<>(builder.build())) : Either.left(list);
         }
 
         public Stream<Tag.BuilderEntry> getEntries() {
@@ -106,7 +92,7 @@ public interface Tag<T> {
 
         public Tag.Builder addFromJson(JsonObject json, String source) {
             JsonArray jsonArray = GsonHelper.getAsJsonArray(json, "values");
-            List<Tag.Entry> list = Lists.newArrayList();
+            List<Tag.Entry> list = new ArrayList<>();
 
             for (JsonElement jsonElement : jsonArray) {
                 list.add(parseEntry(jsonElement));
@@ -146,7 +132,7 @@ public interface Tag<T> {
             JsonArray jsonArray = new JsonArray();
 
             for (Tag.BuilderEntry builderEntry : this.entries) {
-                builderEntry.getEntry().serializeTo(jsonArray);
+                builderEntry.entry().serializeTo(jsonArray);
             }
 
             jsonObject.addProperty("replace", false);
@@ -155,30 +141,14 @@ public interface Tag<T> {
         }
     }
 
-    class BuilderEntry {
-        final Tag.Entry entry;
-        private final String source;
-
-        BuilderEntry(Tag.Entry entry, String source) {
-            this.entry = entry;
-            this.source = source;
-        }
-
-        public Tag.Entry getEntry() {
-            return this.entry;
-        }
-
-        public String getSource() {
-            return this.source;
-        }
-
+    public record BuilderEntry(Tag.Entry entry, String source) {
         @Override
         public String toString() {
             return this.entry + " (from " + this.source + ")";
         }
     }
 
-    class ElementEntry implements Tag.Entry {
+    static class ElementEntry implements Tag.Entry {
         private final ResourceLocation id;
 
         public ElementEntry(ResourceLocation id) {
@@ -214,7 +184,7 @@ public interface Tag<T> {
         }
     }
 
-    interface Entry {
+    public interface Entry {
         <T> boolean build(Function<ResourceLocation, Tag<T>> tagFunction, Function<ResourceLocation, T> valueFunction, Consumer<T> action);
 
         void serializeTo(JsonArray json);
@@ -228,11 +198,7 @@ public interface Tag<T> {
         boolean verifyIfPresent(Predicate<ResourceLocation> registryPredicate, Predicate<ResourceLocation> builderPredicate);
     }
 
-    interface Named<T> extends Tag<T> {
-        ResourceLocation getName();
-    }
-
-    class OptionalElementEntry implements Tag.Entry {
+    static class OptionalElementEntry implements Tag.Entry {
         private final ResourceLocation id;
 
         public OptionalElementEntry(ResourceLocation id) {
@@ -270,7 +236,7 @@ public interface Tag<T> {
         }
     }
 
-    class OptionalTagEntry implements Tag.Entry {
+    static class OptionalTagEntry implements Tag.Entry {
         private final ResourceLocation id;
 
         public OptionalTagEntry(ResourceLocation id) {
@@ -283,7 +249,7 @@ public interface Tag<T> {
         ) {
             Tag<T> tag = resourceTagFunction.apply(this.id);
             if (tag != null) {
-                tag.getValues().forEach(elementConsumer);
+                tag.elements.forEach(elementConsumer);
             }
 
             return true;
@@ -313,7 +279,7 @@ public interface Tag<T> {
         }
     }
 
-    class TagEntry implements Tag.Entry {
+    static class TagEntry implements Tag.Entry {
         private final ResourceLocation id;
 
         public TagEntry(ResourceLocation id) {
@@ -329,7 +295,7 @@ public interface Tag<T> {
                 return false;
             }
 
-            tag.getValues().forEach(elementConsumer);
+            tag.elements.forEach(elementConsumer);
             return true;
         }
 

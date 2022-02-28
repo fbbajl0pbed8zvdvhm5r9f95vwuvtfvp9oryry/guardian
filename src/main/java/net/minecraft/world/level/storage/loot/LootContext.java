@@ -304,12 +304,12 @@ public class LootContext {
         }
 
         public static class Serializer extends TypeAdapter<LootContext.EntityTarget> {
-            public void write(JsonWriter jsonWriter, LootContext.EntityTarget entityTarget) throws IOException {
-                jsonWriter.value(entityTarget.name);
+            public void write(JsonWriter writer, LootContext.EntityTarget entityTarget) throws IOException {
+                writer.value(entityTarget.name);
             }
 
-            public LootContext.EntityTarget read(JsonReader jsonReader) throws IOException {
-                return LootContext.EntityTarget.getByName(jsonReader.nextString());
+            public LootContext.EntityTarget read(JsonReader reader) throws IOException {
+                return LootContext.EntityTarget.getByName(reader.nextString());
             }
         }
     }

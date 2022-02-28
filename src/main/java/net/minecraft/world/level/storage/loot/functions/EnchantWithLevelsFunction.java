@@ -50,8 +50,8 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
         return EnchantmentHelper.enchantItem(random, stack, this.levels.getInt(context), this.treasure);
     }
 
-    public static EnchantWithLevelsFunction.Builder enchantWithLevels(NumberProvider numberProvider) {
-        return new EnchantWithLevelsFunction.Builder(numberProvider);
+    public static EnchantWithLevelsFunction.Builder enchantWithLevels(NumberProvider levels) {
+        return new EnchantWithLevelsFunction.Builder(levels);
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<EnchantWithLevelsFunction.Builder> {

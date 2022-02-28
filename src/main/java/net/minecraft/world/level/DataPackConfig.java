@@ -11,11 +11,11 @@ public class DataPackConfig {
      */
     public static final DataPackConfig DEFAULT = new DataPackConfig(ImmutableList.of("vanilla"), ImmutableList.of());
     public static final Codec<DataPackConfig> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.STRING.listOf().fieldOf("Enabled").forGetter(dataPackConfig -> dataPackConfig.enabled),
-                Codec.STRING.listOf().fieldOf("Disabled").forGetter(dataPackConfig -> dataPackConfig.disabled)
+        codec -> codec.group(
+                Codec.STRING.listOf().fieldOf("Enabled").forGetter(getter -> getter.enabled),
+                Codec.STRING.listOf().fieldOf("Disabled").forGetter(getter -> getter.disabled)
             )
-            .apply(instance, DataPackConfig::new)
+            .apply(codec, DataPackConfig::new)
     );
     private final List<String> enabled;
     private final List<String> disabled;

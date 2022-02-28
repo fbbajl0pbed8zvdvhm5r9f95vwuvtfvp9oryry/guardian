@@ -43,12 +43,12 @@ public class JfrStatsParser {
     @Nullable
     private Duration worldCreationDuration = null;
 
-    private JfrStatsParser(Stream<RecordedEvent> stream) {
-        this.capture(stream);
+    private JfrStatsParser(Stream<RecordedEvent> events) {
+        this.capture(events);
     }
 
-    public static JfrStatsResult parse(Path path) {
-        try (final RecordingFile recordingFile = new RecordingFile(path)) {
+    public static JfrStatsResult parse(Path file) {
+        try (final RecordingFile recordingFile = new RecordingFile(file)) {
             Iterator<RecordedEvent> iterator = new Iterator<RecordedEvent>() {
                 @Override
                 public boolean hasNext() {
@@ -93,8 +93,8 @@ public class JfrStatsParser {
         );
     }
 
-    private void capture(Stream<RecordedEvent> stream) {
-        stream.forEach(recordedEvent -> {
+    private void capture(Stream<RecordedEvent> events) {
+        events.forEach(recordedEvent -> {
             if (recordedEvent.getEndTime().isAfter(this.recordingEnded) || this.recordingEnded.equals(Instant.EPOCH)) {
                 this.recordingEnded = recordedEvent.getEndTime();
             }
@@ -141,23 +141,23 @@ public class JfrStatsParser {
         });
     }
 
-    private void incrementPacket(RecordedEvent recordedEvent, int i, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> map) {
-        map.computeIfAbsent(NetworkPacketSummary.PacketIdentification.from(recordedEvent), packetIdentification -> new JfrStatsParser.MutableCountAndSize())
+    private void incrementPacket(RecordedEvent event, int i, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> map) {
+        map.computeIfAbsent(NetworkPacketSummary.PacketIdentification.from(event), packetIdentification -> new JfrStatsParser.MutableCountAndSize())
             .increment(i);
     }
 
-    private void appendFileIO(RecordedEvent recordedEvent, List<FileIOStat> list, String string) {
-        list.add(new FileIOStat(recordedEvent.getDuration(), recordedEvent.getString("path"), recordedEvent.getLong(string)));
+    private void appendFileIO(RecordedEvent event, List<FileIOStat> stats, String string) {
+        stats.add(new FileIOStat(event.getDuration(), event.getString("path"), event.getLong(string)));
     }
 
     private static NetworkPacketSummary collectPacketStats(
-        Duration duration, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> map
+        Duration recordingDuration, Map<NetworkPacketSummary.PacketIdentification, JfrStatsParser.MutableCountAndSize> map
     ) {
         List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> list = map.entrySet()
             .stream()
             .map(entry -> Pair.of(entry.getKey(), entry.getValue().toCountAndSize()))
             .toList();
-        return new NetworkPacketSummary(duration, list);
+        return new NetworkPacketSummary(recordingDuration, list);
     }
 
     public static final class MutableCountAndSize {

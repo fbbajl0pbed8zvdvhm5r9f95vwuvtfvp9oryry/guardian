@@ -14,8 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class CarriedBlockLayer extends RenderLayer<EnderMan, EndermanModel<EnderMan>> {
-    public CarriedBlockLayer(RenderLayerParent<EnderMan, EndermanModel<EnderMan>> renderLayerParent) {
-        super(renderLayerParent);
+    public CarriedBlockLayer(RenderLayerParent<EnderMan, EndermanModel<EnderMan>> renderer) {
+        super(renderer);
     }
 
     public void render(

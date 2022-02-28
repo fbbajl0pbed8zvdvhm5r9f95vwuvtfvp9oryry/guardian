@@ -4,9 +4,9 @@ public class Keyframe {
     private final int timeStamp;
     private final float value;
 
-    public Keyframe(int i, float f) {
-        this.timeStamp = i;
-        this.value = f;
+    public Keyframe(int timeStamp, float value) {
+        this.timeStamp = timeStamp;
+        this.value = value;
     }
 
     public int getTimeStamp() {

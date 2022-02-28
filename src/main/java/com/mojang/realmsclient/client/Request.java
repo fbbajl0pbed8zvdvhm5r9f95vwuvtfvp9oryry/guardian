@@ -23,18 +23,18 @@ public abstract class Request<T extends Request<T>> {
     private static final int DEFAULT_READ_TIMEOUT = 60000;
     private static final int DEFAULT_CONNECT_TIMEOUT = 5000;
 
-    public Request(String string, int i, int j) {
+    public Request(String url, int connectTimeout, int readTimeout) {
         try {
-            this.url = string;
+            this.url = url;
             Proxy proxy = RealmsClientConfig.getProxy();
             if (proxy != null) {
-                this.connection = (HttpURLConnection)new URL(string).openConnection(proxy);
+                this.connection = (HttpURLConnection)new URL(url).openConnection(proxy);
             } else {
-                this.connection = (HttpURLConnection)new URL(string).openConnection();
+                this.connection = (HttpURLConnection)new URL(url).openConnection();
             }
 
-            this.connection.setConnectTimeout(i);
-            this.connection.setReadTimeout(j);
+            this.connection.setConnectTimeout(connectTimeout);
+            this.connection.setReadTimeout(readTimeout);
         } catch (MalformedURLException malformedURLException) {
             throw new RealmsHttpException(malformedURLException.getMessage(), malformedURLException);
         } catch (IOException iOException) {
@@ -42,21 +42,21 @@ public abstract class Request<T extends Request<T>> {
         }
     }
 
-    public void cookie(String string, String string2) {
-        cookie(this.connection, string, string2);
+    public void cookie(String key, String value) {
+        cookie(this.connection, key, value);
     }
 
-    public static void cookie(HttpURLConnection httpURLConnection, String string, String string2) {
-        String string3 = httpURLConnection.getRequestProperty("Cookie");
-        if (string3 == null) {
-            httpURLConnection.setRequestProperty("Cookie", string + "=" + string2);
+    public static void cookie(HttpURLConnection connection, String key, String value) {
+        String string = connection.getRequestProperty("Cookie");
+        if (string == null) {
+            connection.setRequestProperty("Cookie", key + "=" + value);
         } else {
-            httpURLConnection.setRequestProperty("Cookie", string3 + ";" + string + "=" + string2);
+            connection.setRequestProperty("Cookie", string + ";" + key + "=" + value);
         }
     }
 
-    public T header(String string, String string2) {
-        this.connection.addRequestProperty(string, string2);
+    public T header(String exception, String string) {
+        this.connection.addRequestProperty(exception, string);
         return (T)this;
     }
 
@@ -64,8 +64,8 @@ public abstract class Request<T extends Request<T>> {
         return getRetryAfterHeader(this.connection);
     }
 
-    public static int getRetryAfterHeader(HttpURLConnection httpURLConnection) {
-        String string = httpURLConnection.getHeaderField("Retry-After");
+    public static int getRetryAfterHeader(HttpURLConnection connection) {
+        String string = connection.getHeaderField("Retry-After");
 
         try {
             return Integer.valueOf(string);
@@ -158,41 +158,41 @@ public abstract class Request<T extends Request<T>> {
 
     protected abstract T doConnect();
 
-    public static Request<?> get(String string) {
-        return new Request.Get(string, 5000, 60000);
+    public static Request<?> get(String url) {
+        return new Request.Get(url, 5000, 60000);
     }
 
-    public static Request<?> get(String string, int i, int j) {
-        return new Request.Get(string, i, j);
+    public static Request<?> get(String url, int connectTimeout, int readTimeout) {
+        return new Request.Get(url, connectTimeout, readTimeout);
     }
 
-    public static Request<?> post(String string, String string2) {
-        return new Request.Post(string, string2, 5000, 60000);
+    public static Request<?> post(String url, String content) {
+        return new Request.Post(url, content, 5000, 60000);
     }
 
-    public static Request<?> post(String string, String string2, int i, int j) {
-        return new Request.Post(string, string2, i, j);
+    public static Request<?> post(String url, String content, int connectTimeout, int readTimeout) {
+        return new Request.Post(url, content, connectTimeout, readTimeout);
     }
 
-    public static Request<?> delete(String string) {
-        return new Request.Delete(string, 5000, 60000);
+    public static Request<?> delete(String url) {
+        return new Request.Delete(url, 5000, 60000);
     }
 
-    public static Request<?> put(String string, String string2) {
-        return new Request.Put(string, string2, 5000, 60000);
+    public static Request<?> put(String url, String content) {
+        return new Request.Put(url, content, 5000, 60000);
     }
 
-    public static Request<?> put(String string, String string2, int i, int j) {
-        return new Request.Put(string, string2, i, j);
+    public static Request<?> put(String url, String content, int connectTimeout, int readTimeout) {
+        return new Request.Put(url, content, connectTimeout, readTimeout);
     }
 
-    public String getHeader(String string) {
-        return getHeader(this.connection, string);
+    public String getHeader(String name) {
+        return getHeader(this.connection, name);
     }
 
-    public static String getHeader(HttpURLConnection httpURLConnection, String string) {
+    public static String getHeader(HttpURLConnection connection, String name) {
         try {
-            return httpURLConnection.getHeaderField(string);
+            return connection.getHeaderField(name);
         } catch (Exception exception) {
             return "";
         }
@@ -239,9 +239,9 @@ public abstract class Request<T extends Request<T>> {
     public static class Post extends Request<Request.Post> {
         private final String content;
 
-        public Post(String string, String string2, int i, int j) {
-            super(string, i, j);
-            this.content = string2;
+        public Post(String url, String content, int connectTimeout, int readTimeout) {
+            super(url, connectTimeout, readTimeout);
+            this.content = content;
         }
 
         public Request.Post doConnect() {
@@ -270,9 +270,9 @@ public abstract class Request<T extends Request<T>> {
     public static class Put extends Request<Request.Put> {
         private final String content;
 
-        public Put(String string, String string2, int i, int j) {
-            super(string, i, j);
-            this.content = string2;
+        public Put(String url, String content, int connectTimeout, int readTimeout) {
+            super(url, connectTimeout, readTimeout);
+            this.content = content;
         }
 
         public Request.Put doConnect() {

@@ -2,6 +2,7 @@ package com.mojang.realmsclient.gui.screens;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -21,12 +22,11 @@ import net.minecraft.realms.RealmsLabel;
 import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.world.level.storage.LevelSummary;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSelectFileToUploadScreen extends RealmsScreen {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     static final Component WORLD_TEXT = new TranslatableComponent("selectWorld.world");
     static final Component HARDCORE_TEXT = new TranslatableComponent("mco.upload.hardcore").withStyle(ChatFormatting.DARK_RED);
     static final Component CHEATS_TEXT = new TranslatableComponent("selectWorld.cheats");
@@ -181,17 +181,17 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             return true;
         }
 
-        protected void renderItem(PoseStack poseStack, int i, int j, int k) {
+        protected void renderItem(PoseStack poseStack, int index, int x, int y) {
             String string;
             if (this.name.isEmpty()) {
-                string = RealmsSelectFileToUploadScreen.WORLD_TEXT + " " + (i + 1);
+                string = RealmsSelectFileToUploadScreen.WORLD_TEXT + " " + (index + 1);
             } else {
                 string = this.name;
             }
 
-            RealmsSelectFileToUploadScreen.this.font.draw(poseStack, string, j + 2, k + 1, 16777215);
-            RealmsSelectFileToUploadScreen.this.font.draw(poseStack, this.id, j + 2, k + 12, 8421504);
-            RealmsSelectFileToUploadScreen.this.font.draw(poseStack, this.info, j + 2, k + 12 + 10, 8421504);
+            RealmsSelectFileToUploadScreen.this.font.draw(poseStack, string, x + 2, y + 1, 16777215);
+            RealmsSelectFileToUploadScreen.this.font.draw(poseStack, this.id, x + 2, y + 12, 8421504);
+            RealmsSelectFileToUploadScreen.this.font.draw(poseStack, this.info, x + 2, y + 12 + 10, 8421504);
         }
 
         @Override
@@ -236,9 +236,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             RealmsSelectFileToUploadScreen.this.renderBackground(poseStack);
         }
 
-        public void setSelected(@Nullable RealmsSelectFileToUploadScreen.Entry entry) {
-            super.setSelected(entry);
-            RealmsSelectFileToUploadScreen.this.selectedWorld = this.children().indexOf(entry);
+        public void setSelected(@Nullable RealmsSelectFileToUploadScreen.Entry selected) {
+            super.setSelected(selected);
+            RealmsSelectFileToUploadScreen.this.selectedWorld = this.children().indexOf(selected);
             RealmsSelectFileToUploadScreen.this.uploadButton.active = RealmsSelectFileToUploadScreen.this.selectedWorld >= 0
                 && RealmsSelectFileToUploadScreen.this.selectedWorld < this.getItemCount()
                 && !RealmsSelectFileToUploadScreen.this.levelList.get(RealmsSelectFileToUploadScreen.this.selectedWorld).isHardcore();

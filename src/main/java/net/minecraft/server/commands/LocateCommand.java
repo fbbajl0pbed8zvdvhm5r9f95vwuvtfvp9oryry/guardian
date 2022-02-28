@@ -1,57 +1,89 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import java.util.Map.Entry;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.datafixers.util.Pair;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.ResourceOrTagLocationArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 
 public class LocateCommand {
-    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.locate.failed"));
+    private static final DynamicCommandExceptionType ERROR_FAILED = new DynamicCommandExceptionType(
+        object -> new TranslatableComponent("commands.locate.failed", object)
+    );
+    private static final DynamicCommandExceptionType ERROR_INVALID = new DynamicCommandExceptionType(
+        object -> new TranslatableComponent("commands.locate.invalid", object)
+    );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("locate")
-            .requires(commandSourceStack -> commandSourceStack.hasPermission(2));
-
-        for (Entry<String, StructureFeature<?>> entry : StructureFeature.STRUCTURES_REGISTRY.entrySet()) {
-            literalArgumentBuilder = literalArgumentBuilder.then(
-                Commands.literal(entry.getKey()).executes(commandContext -> locate(commandContext.getSource(), entry.getValue()))
-            );
-        }
-
-        dispatcher.register(literalArgumentBuilder);
+        dispatcher.register(
+            Commands.literal("locate")
+                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .then(
+                    Commands.argument("structure", ResourceOrTagLocationArgument.resourceOrTag(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY))
+                        .executes(context -> locate(context.getSource(), ResourceOrTagLocationArgument.getStructureFeature(context, "structure")))
+                )
+        );
     }
 
-    private static int locate(CommandSourceStack commandSourceStack, StructureFeature<?> structureFeature) throws CommandSyntaxException {
-        BlockPos blockPos = new BlockPos(commandSourceStack.getPosition());
-        BlockPos blockPos2 = commandSourceStack.getLevel().findNearestMapFeature(structureFeature, blockPos, 100, false);
-        if (blockPos2 == null) {
-            throw ERROR_FAILED.create();
+    private static int locate(CommandSourceStack source, ResourceOrTagLocationArgument.Result<ConfiguredStructureFeature<?, ?>> structure) throws CommandSyntaxException {
+        Registry<ConfiguredStructureFeature<?, ?>> registry = source.getLevel()
+            .registryAccess()
+            .registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
+        HolderSet<ConfiguredStructureFeature<?, ?>> holderSet = structure.unwrap()
+            .map(
+                resourceKey -> registry.getHolder((ResourceKey<ConfiguredStructureFeature<?, ?>>)resourceKey).map(holder -> HolderSet.direct(holder)),
+                registry::getTag
+            )
+            .orElseThrow(() -> ERROR_INVALID.create(structure.asPrintable()));
+        BlockPos blockPos = new BlockPos(source.getPosition());
+        ServerLevel serverLevel = source.getLevel();
+        Pair<BlockPos, Holder<ConfiguredStructureFeature<?, ?>>> pair = serverLevel.getChunkSource()
+            .getGenerator()
+            .findNearestMapFeature(serverLevel, holderSet, blockPos, 100, false);
+        if (pair == null) {
+            throw ERROR_FAILED.create(structure.asPrintable());
         } else {
-            return showLocateResult(commandSourceStack, structureFeature.getFeatureName(), blockPos, blockPos2, "commands.locate.success");
+            return showLocateResult(source, structure, blockPos, pair, "commands.locate.success");
         }
     }
 
-    public static int showLocateResult(CommandSourceStack commandSourceStack, String string, BlockPos blockPos, BlockPos blockPos2, String string2) {
-        int i = Mth.floor(dist(blockPos.getX(), blockPos.getZ(), blockPos2.getX(), blockPos2.getZ()));
-        Component component = ComponentUtils.wrapInSquareBrackets(new TranslatableComponent("chat.coordinates", blockPos2.getX(), "~", blockPos2.getZ()))
+    public static int showLocateResult(
+        CommandSourceStack source, ResourceOrTagLocationArgument.Result<?> structure, BlockPos pos, Pair<BlockPos, ? extends Holder<?>> pair, String string
+    ) {
+        BlockPos blockPos = pair.getFirst();
+        String string2 = structure.unwrap()
+            .map(
+                resourceKey -> resourceKey.location().toString(),
+                tagKey -> "#"
+                    + tagKey.location()
+                    + " ("
+                    + pair.getSecond().unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("[unregistered]")
+                    + ")"
+            );
+        int i = Mth.floor(dist(pos.getX(), pos.getZ(), blockPos.getX(), blockPos.getZ()));
+        Component component = ComponentUtils.wrapInSquareBrackets(new TranslatableComponent("chat.coordinates", blockPos.getX(), "~", blockPos.getZ()))
             .withStyle(
                 style -> style.withColor(ChatFormatting.GREEN)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos2.getX() + " ~ " + blockPos2.getZ()))
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos.getX() + " ~ " + blockPos.getZ()))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableComponent("chat.coordinates.tooltip")))
             );
-        commandSourceStack.sendSuccess(new TranslatableComponent(string2, string, component, i), false);
+        source.sendSuccess(new TranslatableComponent(string, string2, component, i), false);
         return i;
     }
 

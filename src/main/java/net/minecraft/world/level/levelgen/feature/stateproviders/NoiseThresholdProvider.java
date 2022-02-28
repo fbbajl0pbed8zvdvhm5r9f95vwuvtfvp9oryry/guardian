@@ -30,14 +30,21 @@ public class NoiseThresholdProvider extends NoiseBasedStateProvider {
     private final List<BlockState> highStates;
 
     public NoiseThresholdProvider(
-        long l, NormalNoise.NoiseParameters noiseParameters, float f, float g, float h, BlockState blockState, List<BlockState> list, List<BlockState> list2
+        long seed,
+        NormalNoise.NoiseParameters paramaters,
+        float scale,
+        float threshold,
+        float highChance,
+        BlockState defaultState,
+        List<BlockState> lowStates,
+        List<BlockState> highStates
     ) {
-        super(l, noiseParameters, f);
-        this.threshold = g;
-        this.highChance = h;
-        this.defaultState = blockState;
-        this.lowStates = list;
-        this.highStates = list2;
+        super(seed, paramaters, scale);
+        this.threshold = threshold;
+        this.highChance = highChance;
+        this.defaultState = defaultState;
+        this.lowStates = lowStates;
+        this.highStates = highStates;
     }
 
     @Override

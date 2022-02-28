@@ -219,34 +219,36 @@ public class Vec3i implements Comparable<Vec3i> {
     }
 
     public boolean closerThan(Vec3i vector, double distance) {
-        return this.distSqr(vector.getX(), vector.getY(), vector.getZ(), false) < distance * distance;
+        return this.distSqr(vector) < Mth.square(distance);
     }
 
-    public boolean closerThan(Position position, double distance) {
-        return this.distSqr(position.x(), position.y(), position.z(), true) < distance * distance;
+    public boolean closerToCenterThan(Position position, double distance) {
+        return this.distToCenterSqr(position) < Mth.square(distance);
     }
 
     /**
      * Calculate squared distance to the given Vector
      */
     public double distSqr(Vec3i vector) {
-        return this.distSqr(vector.getX(), vector.getY(), vector.getZ(), true);
+        return this.distToLowCornerSqr(vector.getX(), vector.getY(), vector.getZ());
     }
 
-    public double distSqr(Position position, boolean useCenter) {
-        return this.distSqr(position.x(), position.y(), position.z(), useCenter);
+    public double distToCenterSqr(Position position) {
+        return this.distToCenterSqr(position.x(), position.y(), position.z());
     }
 
-    public double distSqr(Vec3i vector, boolean useCenter) {
-        return this.distSqr(vector.x, vector.y, vector.z, useCenter);
+    public double distToCenterSqr(double x, double y, double z) {
+        double d = this.getX() + 0.5 - x;
+        double e = this.getY() + 0.5 - y;
+        double f = this.getZ() + 0.5 - z;
+        return d * d + e * e + f * f;
     }
 
-    public double distSqr(double x, double y, double z, boolean useCenter) {
-        double d = useCenter ? 0.5 : 0.0;
-        double e = this.getX() + d - x;
-        double f = this.getY() + d - y;
-        double g = this.getZ() + d - z;
-        return e * e + f * f + g * g;
+    public double distToLowCornerSqr(double x, double y, double z) {
+        double d = this.getX() - x;
+        double e = this.getY() - y;
+        double f = this.getZ() - z;
+        return d * d + e * e + f * f;
     }
 
     public int distManhattan(Vec3i vector) {

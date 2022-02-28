@@ -18,9 +18,9 @@ public class WouldSurvivePredicate implements BlockPredicate {
     private final Vec3i offset;
     private final BlockState state;
 
-    protected WouldSurvivePredicate(Vec3i vec3i, BlockState blockState) {
-        this.offset = vec3i;
-        this.state = blockState;
+    protected WouldSurvivePredicate(Vec3i offset, BlockState state) {
+        this.offset = offset;
+        this.state = state;
     }
 
     public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {

@@ -13,9 +13,9 @@ public enum Mirror {
     private final Component symbol;
     private final OctahedralGroup rotation;
 
-    Mirror(Component component, OctahedralGroup octahedralGroup) {
-        this.symbol = component;
-        this.rotation = octahedralGroup;
+    Mirror(Component symbol, OctahedralGroup rotation) {
+        this.symbol = symbol;
+        this.rotation = rotation;
     }
 
     /**

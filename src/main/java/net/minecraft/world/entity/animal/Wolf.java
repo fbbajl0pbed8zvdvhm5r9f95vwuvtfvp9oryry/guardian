@@ -40,6 +40,7 @@ import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -65,14 +66,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 
 public class Wolf extends TamableAnimal implements NeutralMob {
     private static final EntityDataAccessor<Boolean> DATA_INTERESTED_ID = SynchedEntityData.defineId(Wolf.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_COLLAR_COLOR = SynchedEntityData.defineId(Wolf.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_REMAINING_ANGER_TIME = SynchedEntityData.defineId(Wolf.class, EntityDataSerializers.INT);
-    public static final Predicate<LivingEntity> PREY_SELECTOR = livingEntity -> {
-        EntityType<?> entityType = livingEntity.getType();
+    public static final Predicate<LivingEntity> PREY_SELECTOR = entity -> {
+        EntityType<?> entityType = entity.getType();
         return entityType == EntityType.SHEEP || entityType == EntityType.RABBIT || entityType == EntityType.FOX;
     };
     private static final float START_HEALTH = 8.0F;
@@ -90,11 +92,14 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     public Wolf(EntityType<? extends Wolf> entityType, Level level) {
         super(entityType, level);
         this.setTame(false);
+        this.setPathfindingMalus(BlockPathTypes.POWDER_SNOW, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.DANGER_POWDER_SNOW, -1.0F);
     }
 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new Wolf.WolfPanicGoal(1.5));
         this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
         this.goalSelector.addGoal(3, new Wolf.WolfAvoidEntityGoal<>(this, Llama.class, 24.0F, 1.5, 1.5));
         this.goalSelector.addGoal(4, new LeapAtTargetGoal(this, 0.4F));
@@ -182,7 +187,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -319,7 +324,10 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         }
 
         Entity entity = source.getEntity();
-        this.setOrderedToSit(false);
+        if (!this.level.isClientSide) {
+            this.setOrderedToSit(false);
+        }
+
         if (entity != null && !(entity instanceof Player) && !(entity instanceof AbstractArrow)) {
             amount = (amount + 1.0F) / 2.0F;
         }
@@ -484,12 +492,12 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         return DyeColor.byId(this.entityData.get(DATA_COLLAR_COLOR));
     }
 
-    public void setCollarColor(DyeColor collarcolor) {
-        this.entityData.set(DATA_COLLAR_COLOR, collarcolor.getId());
+    public void setCollarColor(DyeColor collarColor) {
+        this.entityData.set(DATA_COLLAR_COLOR, collarColor.getId());
     }
 
-    public Wolf getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Wolf wolf = EntityType.WOLF.create(serverLevel);
+    public Wolf getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Wolf wolf = EntityType.WOLF.create(level);
         UUID uUID = this.getOwnerUUID();
         if (uUID != null) {
             wolf.setOwnerUUID(uUID);
@@ -499,8 +507,8 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         return wolf;
     }
 
-    public void setIsInterested(boolean beg) {
-        this.entityData.set(DATA_INTERESTED_ID, beg);
+    public void setIsInterested(boolean isInterested) {
+        this.entityData.set(DATA_INTERESTED_ID, isInterested);
     }
 
     /**
@@ -550,17 +558,15 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         return new Vec3(0.0, 0.6F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
     }
 
-    public static boolean checkWolfSpawnRules(
-        EntityType<Wolf> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.WOLVES_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+    public static boolean checkWolfSpawnRules(EntityType<Wolf> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        return level.getBlockState(pos.below()).is(BlockTags.WOLVES_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
     class WolfAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Wolf wolf;
 
-        public WolfAvoidEntityGoal(Wolf wolf, Class<T> class_, float f, double d, double e) {
-            super(wolf, class_, f, d, e);
+        public WolfAvoidEntityGoal(Wolf wolf, Class<T> entityClassToAvoid, float maxDist, double walkSpeedModifier, double sprintSpeedModifier) {
+            super(wolf, entityClassToAvoid, maxDist, walkSpeedModifier, sprintSpeedModifier);
             this.wolf = wolf;
         }
 
@@ -592,6 +598,17 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         public void tick() {
             Wolf.this.setTarget(null);
             super.tick();
+        }
+    }
+
+    class WolfPanicGoal extends PanicGoal {
+        public WolfPanicGoal(double speedModifier) {
+            super(Wolf.this, speedModifier);
+        }
+
+        @Override
+        protected boolean shouldPanic() {
+            return this.mob.isFreezing() || this.mob.isOnFire();
         }
     }
 }

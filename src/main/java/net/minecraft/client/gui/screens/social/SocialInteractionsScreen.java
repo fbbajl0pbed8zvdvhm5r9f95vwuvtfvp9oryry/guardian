@@ -123,8 +123,8 @@ public class SocialInteractionsScreen extends Screen {
             new Button(k - i + 1, 45, i, 20, TAB_BLOCKED, button -> this.showPage(SocialInteractionsScreen.Page.BLOCKED))
         );
         this.blockingHintButton = this.addRenderableWidget(
-            new Button(n, m, l, 20, BLOCKING_HINT, button -> this.minecraft.setScreen(new ConfirmLinkScreen(bl -> {
-                if (bl) {
+            new Button(n, m, l, 20, BLOCKING_HINT, button -> this.minecraft.setScreen(new ConfirmLinkScreen(confirmed -> {
+                if (confirmed) {
                     Util.getPlatform().openUri("https://aka.ms/javablocking");
                 }
 

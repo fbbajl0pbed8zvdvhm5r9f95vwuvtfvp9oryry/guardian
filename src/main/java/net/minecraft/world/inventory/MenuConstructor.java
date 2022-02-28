@@ -7,6 +7,6 @@ import net.minecraft.world.entity.player.Player;
 @FunctionalInterface
 public interface MenuConstructor {
     @Nullable
-    AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player);
+    AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player);
 }
 

@@ -14,8 +14,8 @@ public abstract class ObjectSelectionList<E extends ObjectSelectionList.Entry<E>
     private static final Component USAGE_NARRATION = new TranslatableComponent("narration.selection.usage");
     private boolean inFocus;
 
-    public ObjectSelectionList(Minecraft minecraft, int i, int j, int k, int l, int m) {
-        super(minecraft, i, j, k, l, m);
+    public ObjectSelectionList(Minecraft minecraft, int width, int height, int y0, int y1, int itemHeight) {
+        super(minecraft, width, height, y0, y1, itemHeight);
     }
 
     @Override

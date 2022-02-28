@@ -1054,7 +1054,7 @@ public class Gui extends GuiComponent {
     private void updateVignetteBrightness(Entity entity) {
         if (entity != null) {
             float f = Mth.clamp(1.0F - entity.getBrightness(), 0.0F, 1.0F);
-            this.vignetteBrightness = (float)(this.vignetteBrightness + (f - this.vignetteBrightness) * 0.01);
+            this.vignetteBrightness = this.vignetteBrightness + (f - this.vignetteBrightness) * 0.01F;
         }
     }
 
@@ -1157,9 +1157,9 @@ public class Gui extends GuiComponent {
         }
     }
 
-    public void tick(boolean bl) {
+    public void tick(boolean pause) {
         this.tickAutosaveIndicator();
-        if (!bl) {
+        if (!pause) {
             this.tick();
         }
     }
@@ -1209,8 +1209,8 @@ public class Gui extends GuiComponent {
         this.autosaveIndicatorValue = Mth.lerp(0.2F, this.autosaveIndicatorValue, bl ? 1.0F : 0.0F);
     }
 
-    public void setNowPlaying(Component component) {
-        this.setOverlayMessage(new TranslatableComponent("record.nowPlaying", component), true);
+    public void setNowPlaying(Component displayName) {
+        this.setOverlayMessage(new TranslatableComponent("record.nowPlaying", displayName), true);
     }
 
     public void setOverlayMessage(Component component, boolean animateColor) {

@@ -11,8 +11,8 @@ import org.apache.commons.lang3.ArrayUtils;
  * This container succeeds if one of its children succeeds.
  */
 public class AlternativesEntry extends CompositeEntryBase {
-    AlternativesEntry(LootPoolEntryContainer[] lootPoolEntryContainers, LootItemCondition[] lootItemConditions) {
-        super(lootPoolEntryContainers, lootItemConditions);
+    AlternativesEntry(LootPoolEntryContainer[] children, LootItemCondition[] conditions) {
+        super(children, conditions);
     }
 
     @Override

@@ -72,8 +72,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
             this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS
         )
         .setDarkenScreen(true);
-    private static final Predicate<LivingEntity> LIVING_ENTITY_SELECTOR = livingEntity -> livingEntity.getMobType() != MobType.UNDEAD
-        && livingEntity.attackable();
+    private static final Predicate<LivingEntity> LIVING_ENTITY_SELECTOR = entity -> entity.getMobType() != MobType.UNDEAD && entity.attackable();
     private static final TargetingConditions TARGETING_CONDITIONS = TargetingConditions.forCombat().range(20.0).selector(LIVING_ENTITY_SELECTOR);
 
     public WitherBoss(EntityType<? extends WitherBoss> entityType, Level level) {
@@ -152,7 +151,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -360,8 +359,8 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         }
     }
 
-    public static boolean canDestroy(BlockState block) {
-        return !block.isAir() && !block.is(BlockTags.WITHER_IMMUNE);
+    public static boolean canDestroy(BlockState state) {
+        return !state.isAir() && !state.is(BlockTags.WITHER_IMMUNE);
     }
 
     /**
@@ -419,17 +418,17 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         return this.getZ() + g * 1.3;
     }
 
-    private float rotlerp(float f, float g, float h) {
-        float i = Mth.wrapDegrees(g - f);
-        if (i > h) {
-            i = h;
+    private float rotlerp(float angle, float f, float g) {
+        float h = Mth.wrapDegrees(f - angle);
+        if (h > g) {
+            h = g;
         }
 
-        if (i < -h) {
-            i = -h;
+        if (h < -g) {
+            h = -g;
         }
 
-        return f + i;
+        return angle + h;
     }
 
     private void performRangedAttack(int head, LivingEntity target) {
@@ -439,7 +438,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
     /**
      * Launches a Wither skull toward (par2, par4, par6)
      */
-    private void performRangedAttack(int head, double x, double y, double z, boolean invulnerable) {
+    private void performRangedAttack(int head, double x, double y, double z, boolean isDangerous) {
         if (!this.isSilent()) {
             this.level.levelEvent(null, 1024, this.blockPosition(), 0);
         }
@@ -452,7 +451,7 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         double i = z - f;
         WitherSkull witherSkull = new WitherSkull(this.level, this, g, h, i);
         witherSkull.setOwner(this);
-        if (invulnerable) {
+        if (isDangerous) {
             witherSkull.setDangerous(true);
         }
 
@@ -560,8 +559,8 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         return this.entityData.get(DATA_ID_INV);
     }
 
-    public void setInvulnerableTicks(int time) {
-        this.entityData.set(DATA_ID_INV, time);
+    public void setInvulnerableTicks(int invulnerableTicks) {
+        this.entityData.set(DATA_ID_INV, invulnerableTicks);
     }
 
     /**

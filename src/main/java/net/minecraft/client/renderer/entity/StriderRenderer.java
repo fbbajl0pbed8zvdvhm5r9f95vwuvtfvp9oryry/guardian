@@ -39,8 +39,8 @@ public class StriderRenderer extends MobRenderer<Strider, StriderModel<Strider>>
         }
     }
 
-    protected boolean isShaking(Strider strider) {
-        return super.isShaking(strider) || strider.isSuffocating();
+    protected boolean isShaking(Strider entity) {
+        return super.isShaking(entity) || entity.isSuffocating();
     }
 }
 

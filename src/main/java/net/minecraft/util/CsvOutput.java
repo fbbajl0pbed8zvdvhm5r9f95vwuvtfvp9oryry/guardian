@@ -15,26 +15,26 @@ public class CsvOutput {
     private final Writer output;
     private final int columnCount;
 
-    CsvOutput(Writer writer, List<String> list) throws IOException {
-        this.output = writer;
-        this.columnCount = list.size();
-        this.writeLine(list.stream());
+    CsvOutput(Writer output, List<String> firstRow) throws IOException {
+        this.output = output;
+        this.columnCount = firstRow.size();
+        this.writeLine(firstRow.stream());
     }
 
     public static CsvOutput.Builder builder() {
         return new CsvOutput.Builder();
     }
 
-    public void writeRow(Object... objects) throws IOException {
-        if (objects.length != this.columnCount) {
-            throw new IllegalArgumentException("Invalid number of columns, expected " + this.columnCount + ", but got " + objects.length);
+    public void writeRow(Object... data) throws IOException {
+        if (data.length != this.columnCount) {
+            throw new IllegalArgumentException("Invalid number of columns, expected " + this.columnCount + ", but got " + data.length);
         }
 
-        this.writeLine(Stream.of(objects));
+        this.writeLine(Stream.of(data));
     }
 
-    private void writeLine(Stream<?> stream) throws IOException {
-        this.output.write(stream.map(CsvOutput::getStringValue).collect(Collectors.joining(",")) + "\r\n");
+    private void writeLine(Stream<?> data) throws IOException {
+        this.output.write(data.map(CsvOutput::getStringValue).collect(Collectors.joining(",")) + "\r\n");
     }
 
     private static String getStringValue(@Nullable Object object) {
@@ -49,8 +49,8 @@ public class CsvOutput {
             return this;
         }
 
-        public CsvOutput build(Writer writer) throws IOException {
-            return new CsvOutput(writer, this.headers);
+        public CsvOutput build(Writer output) throws IOException {
+            return new CsvOutput(output, this.headers);
         }
     }
 }

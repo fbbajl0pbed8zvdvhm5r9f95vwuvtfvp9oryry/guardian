@@ -13,11 +13,11 @@ public interface PositionalRandomFactory {
         return this.fromHashOf(resourceLocation.toString());
     }
 
-    RandomSource fromHashOf(String string);
+    RandomSource fromHashOf(String name);
 
-    RandomSource at(int i, int j, int k);
+    RandomSource at(int x, int y, int z);
 
     @VisibleForTesting
-    void parityConfigString(StringBuilder stringBuilder);
+    void parityConfigString(StringBuilder builder);
 }
 

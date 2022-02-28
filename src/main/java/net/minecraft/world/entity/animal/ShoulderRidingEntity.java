@@ -14,11 +14,11 @@ public abstract class ShoulderRidingEntity extends TamableAnimal {
         super(entityType, level);
     }
 
-    public boolean setEntityOnShoulder(ServerPlayer serverPlayer) {
+    public boolean setEntityOnShoulder(ServerPlayer player) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("id", this.getEncodeId());
         this.saveWithoutId(compoundTag);
-        if (serverPlayer.setEntityOnShoulder(compoundTag)) {
+        if (player.setEntityOnShoulder(compoundTag)) {
             this.discard();
             return true;
         } else {

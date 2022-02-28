@@ -47,13 +47,13 @@ public class StorageDataAccessor implements DataAccessor {
     private final CommandStorage storage;
     private final ResourceLocation id;
 
-    static CommandStorage getGlobalTags(CommandContext<CommandSourceStack> commandContext) {
-        return commandContext.getSource().getServer().getCommandStorage();
+    static CommandStorage getGlobalTags(CommandContext<CommandSourceStack> context) {
+        return context.getSource().getServer().getCommandStorage();
     }
 
-    StorageDataAccessor(CommandStorage commandStorage, ResourceLocation resourceLocation) {
-        this.storage = commandStorage;
-        this.id = resourceLocation;
+    StorageDataAccessor(CommandStorage storage, ResourceLocation id) {
+        this.storage = storage;
+        this.id = id;
     }
 
     @Override

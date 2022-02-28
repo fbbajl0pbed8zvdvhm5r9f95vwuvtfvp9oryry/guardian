@@ -15,8 +15,8 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class CrossedArmsItemLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
-    public CrossedArmsItemLayer(RenderLayerParent<T, M> renderLayerParent) {
-        super(renderLayerParent);
+    public CrossedArmsItemLayer(RenderLayerParent<T, M> renderer) {
+        super(renderer);
     }
 
     public void render(

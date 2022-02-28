@@ -11,8 +11,8 @@ import java.util.Optional;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class EntityHorseSaddleFix extends NamedEntityFix {
-    public EntityHorseSaddleFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityHorseSaddleFix", References.ENTITY, "EntityHorse");
+    public EntityHorseSaddleFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "EntityHorseSaddleFix", References.ENTITY, "EntityHorse");
     }
 
     @Override

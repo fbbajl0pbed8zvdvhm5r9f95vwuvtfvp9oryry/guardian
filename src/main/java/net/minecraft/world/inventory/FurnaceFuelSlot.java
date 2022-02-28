@@ -7,9 +7,9 @@ import net.minecraft.world.item.Items;
 public class FurnaceFuelSlot extends Slot {
     private final AbstractFurnaceMenu menu;
 
-    public FurnaceFuelSlot(AbstractFurnaceMenu abstractFurnaceMenu, Container container, int i, int j, int k) {
-        super(container, i, j, k);
-        this.menu = abstractFurnaceMenu;
+    public FurnaceFuelSlot(AbstractFurnaceMenu furnaceMenu, Container furnaceContainer, int slot, int xPosition, int yPosition) {
+        super(furnaceContainer, slot, xPosition, yPosition);
+        this.menu = furnaceMenu;
     }
 
     /**

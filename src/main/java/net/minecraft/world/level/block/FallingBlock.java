@@ -39,9 +39,8 @@ public class FallingBlock extends Block implements Fallable {
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
         if (isFree(level.getBlockState(pos.below())) && pos.getY() >= level.getMinBuildHeight()) {
-            FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getBlockState(pos));
+            FallingBlockEntity fallingBlockEntity = FallingBlockEntity.fall(level, pos, state);
             this.falling(fallingBlockEntity);
-            level.addFreshEntity(fallingBlockEntity);
         }
     }
 

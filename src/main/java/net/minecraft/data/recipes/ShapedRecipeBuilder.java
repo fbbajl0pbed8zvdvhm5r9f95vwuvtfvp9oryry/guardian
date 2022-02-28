@@ -18,7 +18,7 @@ import net.minecraft.advancements.RequirementsStrategy;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -55,7 +55,7 @@ public class ShapedRecipeBuilder implements RecipeBuilder {
     /**
      * Adds a key to the recipe pattern.
      */
-    public ShapedRecipeBuilder define(Character symbol, Tag<Item> tag) {
+    public ShapedRecipeBuilder define(Character symbol, TagKey<Item> tag) {
         return this.define(symbol, Ingredient.of(tag));
     }
 

@@ -27,7 +27,7 @@ public class Containers {
     }
 
     public static void dropContents(Level level, BlockPos pos, NonNullList<ItemStack> stackList) {
-        stackList.forEach(itemStack -> dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), itemStack));
+        stackList.forEach(stack -> dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack));
     }
 
     public static void dropItemStack(Level level, double x, double y, double z, ItemStack stack) {

@@ -55,13 +55,13 @@ public class ObjectiveArgument implements ArgumentType<String> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        if (context.getSource() instanceof CommandSourceStack) {
-            return SharedSuggestionProvider.suggest(((CommandSourceStack)context.getSource()).getServer().getScoreboard().getObjectiveNames(), builder);
-        } else if (context.getSource() instanceof SharedSuggestionProvider) {
-            SharedSuggestionProvider sharedSuggestionProvider = (SharedSuggestionProvider)context.getSource();
-            return sharedSuggestionProvider.customSuggestion(context, builder);
+        S object = context.getSource();
+        if (object instanceof CommandSourceStack commandSourceStack) {
+            return SharedSuggestionProvider.suggest(commandSourceStack.getServer().getScoreboard().getObjectiveNames(), builder);
         } else {
-            return Suggestions.empty();
+            return object instanceof SharedSuggestionProvider sharedSuggestionProvider
+                ? sharedSuggestionProvider.customSuggestion(context)
+                : Suggestions.empty();
         }
     }
 

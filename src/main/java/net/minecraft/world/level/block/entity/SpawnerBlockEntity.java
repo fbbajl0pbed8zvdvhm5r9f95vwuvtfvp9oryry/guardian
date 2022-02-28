@@ -14,8 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class SpawnerBlockEntity extends BlockEntity {
     private final BaseSpawner spawner = new BaseSpawner() {
         @Override
-        public void broadcastEvent(Level level, BlockPos pos, int i) {
-            level.blockEvent(pos, Blocks.SPAWNER, i, 0);
+        public void broadcastEvent(Level level, BlockPos pos, int eventId) {
+            level.blockEvent(pos, Blocks.SPAWNER, eventId, 0);
         }
 
         @Override
@@ -28,8 +28,8 @@ public class SpawnerBlockEntity extends BlockEntity {
         }
     };
 
-    public SpawnerBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.MOB_SPAWNER, worldPosition, blockState);
+    public SpawnerBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.MOB_SPAWNER, pos, blockState);
     }
 
     @Override

@@ -23,7 +23,6 @@ import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.SerializableUUID;
 import net.minecraft.util.VisibleForDebug;
 
@@ -108,7 +107,7 @@ public class GossipContainer {
 
     public void add(UUID identifier, GossipType gossipType, int gossipValue) {
         GossipContainer.EntityGossips entityGossips = this.getOrCreate(identifier);
-        entityGossips.entries.mergeInt(gossipType, gossipValue, (i, j) -> this.mergeValuesForAddition(gossipType, i, j));
+        entityGossips.entries.mergeInt(gossipType, gossipValue, (first, second) -> this.mergeValuesForAddition(gossipType, first, second));
         entityGossips.makeSureValueIsntTooLowOrTooHigh(gossipType);
         if (entityGossips.isEmpty()) {
             this.gossips.remove(identifier);
@@ -148,7 +147,7 @@ public class GossipContainer {
     public void update(Dynamic<?> dynamic) {
         dynamic.asStream()
             .map(GossipContainer.GossipEntry::load)
-            .flatMap(result -> Util.toStream(result.result()))
+            .flatMap(result -> result.result().stream())
             .forEach(gossip -> this.getOrCreate(gossip.target).entries.put(gossip.type, gossip.value));
     }
 

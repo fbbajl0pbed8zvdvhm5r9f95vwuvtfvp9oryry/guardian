@@ -23,7 +23,7 @@ public interface Palette<T> {
     Palette<T> copy();
 
     interface Factory {
-        <A> Palette<A> create(int i, IdMap<A> idMap, PaletteResize<A> paletteResize, List<A> list);
+        <A> Palette<A> create(int bits, IdMap<A> registry, PaletteResize<A> resizeHandler, List<A> values);
     }
 }
 

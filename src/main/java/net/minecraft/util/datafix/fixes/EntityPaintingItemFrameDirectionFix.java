@@ -11,8 +11,8 @@ import com.mojang.serialization.Dynamic;
 public class EntityPaintingItemFrameDirectionFix extends DataFix {
     private static final int[][] DIRECTIONS = new int[][]{{0, 0, 1}, {-1, 0, 0}, {0, 0, -1}, {1, 0, 0}};
 
-    public EntityPaintingItemFrameDirectionFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public EntityPaintingItemFrameDirectionFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     private Dynamic<?> doFix(Dynamic<?> dynamic, boolean bl, boolean bl2) {

@@ -19,11 +19,11 @@ import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.structures.JigsawPlacement;
-import net.minecraft.world.level.levelgen.feature.structures.SinglePoolElement;
-import net.minecraft.world.level.levelgen.feature.structures.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
+import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
@@ -39,8 +39,8 @@ public class JigsawBlockEntity extends BlockEntity {
     private JigsawBlockEntity.JointType joint = JigsawBlockEntity.JointType.ROLLABLE;
     private String finalState = "minecraft:air";
 
-    public JigsawBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.JIGSAW, worldPosition, blockState);
+    public JigsawBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.JIGSAW, pos, blockState);
     }
 
     public ResourceLocation getName() {
@@ -117,7 +117,7 @@ public class JigsawBlockEntity extends BlockEntity {
         return this.saveWithoutMetadata();
     }
 
-    public void generate(ServerLevel level, int i, boolean bl) {
+    public void generate(ServerLevel level, int levels, boolean keepJigsaws) {
         ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
         StructureManager structureManager = level.getStructureManager();
         StructureFeatureManager structureFeatureManager = level.structureFeatureManager();
@@ -131,11 +131,11 @@ public class JigsawBlockEntity extends BlockEntity {
             structureManager, structurePoolElement, blockPos, 1, Rotation.NONE, new BoundingBox(blockPos)
         );
         JigsawPlacement.addPieces(
-            level.registryAccess(), poolElementStructurePiece, i, PoolElementStructurePiece::new, chunkGenerator, structureManager, list, random, level
+            level.registryAccess(), poolElementStructurePiece, levels, PoolElementStructurePiece::new, chunkGenerator, structureManager, list, random, level
         );
 
         for (PoolElementStructurePiece poolElementStructurePiece2 : list) {
-            poolElementStructurePiece2.place(level, structureFeatureManager, chunkGenerator, random, BoundingBox.infinite(), blockPos, bl);
+            poolElementStructurePiece2.place(level, structureFeatureManager, chunkGenerator, random, BoundingBox.infinite(), blockPos, keepJigsaws);
         }
     }
 

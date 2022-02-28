@@ -1,6 +1,7 @@
 package net.minecraft.client;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.logging.LogUtils;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.List;
@@ -10,12 +11,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.server.packs.PackResources;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ResourceLoadStateTracker {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     @Nullable
     private ResourceLoadStateTracker.ReloadState reloadState;
     private int reloadCount;
@@ -31,13 +31,13 @@ public class ResourceLoadStateTracker {
         );
     }
 
-    public void startRecovery(Throwable throwable) {
+    public void startRecovery(Throwable error) {
         if (this.reloadState == null) {
             LOGGER.warn("Trying to signal reload recovery, but nothing was started");
             this.reloadState = new ResourceLoadStateTracker.ReloadState(ResourceLoadStateTracker.ReloadReason.UNKNOWN, ImmutableList.of());
         }
 
-        this.reloadState.recoveryReloadInfo = new ResourceLoadStateTracker.RecoveryInfo(throwable);
+        this.reloadState.recoveryReloadInfo = new ResourceLoadStateTracker.RecoveryInfo(error);
     }
 
     public void finishReload() {
@@ -48,8 +48,8 @@ public class ResourceLoadStateTracker {
         }
     }
 
-    public void fillCrashReport(CrashReport crashReport) {
-        CrashReportCategory crashReportCategory = crashReport.addCategory("Last reload");
+    public void fillCrashReport(CrashReport report) {
+        CrashReportCategory crashReportCategory = report.addCategory("Last reload");
         crashReportCategory.setDetail("Reload number", this.reloadCount);
         if (this.reloadState != null) {
             this.reloadState.fillCrashInfo(crashReportCategory);
@@ -64,9 +64,9 @@ public class ResourceLoadStateTracker {
             this.error = error;
         }
 
-        public void fillCrashInfo(CrashReportCategory crashReportCategory) {
-            crashReportCategory.setDetail("Recovery", "Yes");
-            crashReportCategory.setDetail("Recovery reason", () -> {
+        public void fillCrashInfo(CrashReportCategory crash) {
+            crash.setDetail("Recovery", "Yes");
+            crash.setDetail("Recovery reason", () -> {
                 StringWriter stringWriter = new StringWriter();
                 this.error.printStackTrace(new PrintWriter(stringWriter));
                 return stringWriter.toString();
@@ -100,12 +100,12 @@ public class ResourceLoadStateTracker {
             this.packs = packs;
         }
 
-        public void fillCrashInfo(CrashReportCategory crashReportCategory) {
-            crashReportCategory.setDetail("Reload reason", this.reloadReason.name);
-            crashReportCategory.setDetail("Finished", this.finished ? "Yes" : "No");
-            crashReportCategory.setDetail("Packs", () -> String.join(", ", this.packs));
+        public void fillCrashInfo(CrashReportCategory crash) {
+            crash.setDetail("Reload reason", this.reloadReason.name);
+            crash.setDetail("Finished", this.finished ? "Yes" : "No");
+            crash.setDetail("Packs", () -> String.join(", ", this.packs));
             if (this.recoveryReloadInfo != null) {
-                this.recoveryReloadInfo.fillCrashInfo(crashReportCategory);
+                this.recoveryReloadInfo.fillCrashInfo(crash);
             }
         }
     }

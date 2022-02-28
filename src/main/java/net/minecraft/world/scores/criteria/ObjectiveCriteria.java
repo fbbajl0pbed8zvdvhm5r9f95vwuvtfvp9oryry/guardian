@@ -66,43 +66,43 @@ public class ObjectiveCriteria {
     private final boolean readOnly;
     private final ObjectiveCriteria.RenderType renderType;
 
-    private static ObjectiveCriteria registerCustom(String string, boolean bl, ObjectiveCriteria.RenderType renderType) {
-        ObjectiveCriteria objectiveCriteria = new ObjectiveCriteria(string, bl, renderType);
-        CUSTOM_CRITERIA.put(string, objectiveCriteria);
+    private static ObjectiveCriteria registerCustom(String name, boolean readOnly, ObjectiveCriteria.RenderType renderType) {
+        ObjectiveCriteria objectiveCriteria = new ObjectiveCriteria(name, readOnly, renderType);
+        CUSTOM_CRITERIA.put(name, objectiveCriteria);
         return objectiveCriteria;
     }
 
-    private static ObjectiveCriteria registerCustom(String string) {
-        return registerCustom(string, false, ObjectiveCriteria.RenderType.INTEGER);
+    private static ObjectiveCriteria registerCustom(String name) {
+        return registerCustom(name, false, ObjectiveCriteria.RenderType.INTEGER);
     }
 
-    protected ObjectiveCriteria(String string) {
-        this(string, false, ObjectiveCriteria.RenderType.INTEGER);
+    protected ObjectiveCriteria(String name) {
+        this(name, false, ObjectiveCriteria.RenderType.INTEGER);
     }
 
-    protected ObjectiveCriteria(String string, boolean bl, ObjectiveCriteria.RenderType renderType) {
-        this.name = string;
-        this.readOnly = bl;
+    protected ObjectiveCriteria(String name, boolean readOnly, ObjectiveCriteria.RenderType renderType) {
+        this.name = name;
+        this.readOnly = readOnly;
         this.renderType = renderType;
-        CRITERIA_CACHE.put(string, this);
+        CRITERIA_CACHE.put(name, this);
     }
 
     public static Set<String> getCustomCriteriaNames() {
         return ImmutableSet.copyOf(CUSTOM_CRITERIA.keySet());
     }
 
-    public static Optional<ObjectiveCriteria> byName(String string) {
-        ObjectiveCriteria objectiveCriteria = CRITERIA_CACHE.get(string);
+    public static Optional<ObjectiveCriteria> byName(String name) {
+        ObjectiveCriteria objectiveCriteria = CRITERIA_CACHE.get(name);
         if (objectiveCriteria != null) {
             return Optional.of(objectiveCriteria);
         }
 
-        int i = string.indexOf(58);
+        int i = name.indexOf(58);
         return i < 0
             ? Optional.empty()
             : Registry.STAT_TYPE
-                .getOptional(ResourceLocation.of(string.substring(0, i), '.'))
-                .flatMap(statType -> getStat((StatType<?>)statType, ResourceLocation.of(string.substring(i + 1), '.')));
+                .getOptional(ResourceLocation.of(name.substring(0, i), '.'))
+                .flatMap(statType -> getStat((StatType<?>)statType, ResourceLocation.of(name.substring(i + 1), '.')));
     }
 
     private static <T> Optional<ObjectiveCriteria> getStat(StatType<T> statType, ResourceLocation resourceLocation) {
@@ -128,16 +128,16 @@ public class ObjectiveCriteria {
         private final String id;
         private static final Map<String, ObjectiveCriteria.RenderType> BY_ID;
 
-        RenderType(String string) {
-            this.id = string;
+        RenderType(String id) {
+            this.id = id;
         }
 
         public String getId() {
             return this.id;
         }
 
-        public static ObjectiveCriteria.RenderType byId(String string) {
-            return BY_ID.getOrDefault(string, INTEGER);
+        public static ObjectiveCriteria.RenderType byId(String renderType) {
+            return BY_ID.getOrDefault(renderType, INTEGER);
         }
 
         static {

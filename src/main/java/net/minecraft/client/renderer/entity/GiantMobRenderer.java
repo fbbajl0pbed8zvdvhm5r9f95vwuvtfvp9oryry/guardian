@@ -16,9 +16,9 @@ public class GiantMobRenderer extends MobRenderer<Giant, HumanoidModel<Giant>> {
     private static final ResourceLocation ZOMBIE_LOCATION = new ResourceLocation("textures/entity/zombie/zombie.png");
     private final float scale;
 
-    public GiantMobRenderer(EntityRendererProvider.Context context, float f) {
-        super(context, new GiantZombieModel(context.bakeLayer(ModelLayers.GIANT)), 0.5F * f);
-        this.scale = f;
+    public GiantMobRenderer(EntityRendererProvider.Context context, float scale) {
+        super(context, new GiantZombieModel(context.bakeLayer(ModelLayers.GIANT)), 0.5F * scale);
+        this.scale = scale;
         this.addLayer(new ItemInHandLayer<>(this));
         this.addLayer(
             new HumanoidArmorLayer<>(

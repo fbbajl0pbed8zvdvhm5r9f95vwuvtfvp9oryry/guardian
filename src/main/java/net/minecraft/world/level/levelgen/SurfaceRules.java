@@ -9,9 +9,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -24,54 +26,60 @@ import net.minecraft.world.level.levelgen.placement.CaveSurface;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public class SurfaceRules {
-    public static final SurfaceRules.ConditionSource ON_FLOOR = stoneDepthCheck(0, false, false, CaveSurface.FLOOR);
-    public static final SurfaceRules.ConditionSource UNDER_FLOOR = stoneDepthCheck(0, true, false, CaveSurface.FLOOR);
-    public static final SurfaceRules.ConditionSource ON_CEILING = stoneDepthCheck(0, false, false, CaveSurface.CEILING);
-    public static final SurfaceRules.ConditionSource UNDER_CEILING = stoneDepthCheck(0, true, false, CaveSurface.CEILING);
+    public static final SurfaceRules.ConditionSource ON_FLOOR = stoneDepthCheck(0, false, CaveSurface.FLOOR);
+    public static final SurfaceRules.ConditionSource UNDER_FLOOR = stoneDepthCheck(0, true, CaveSurface.FLOOR);
+    public static final SurfaceRules.ConditionSource DEEP_UNDER_FLOOR = stoneDepthCheck(0, true, 6, CaveSurface.FLOOR);
+    public static final SurfaceRules.ConditionSource VERY_DEEP_UNDER_FLOOR = stoneDepthCheck(0, true, 30, CaveSurface.FLOOR);
+    public static final SurfaceRules.ConditionSource ON_CEILING = stoneDepthCheck(0, false, CaveSurface.CEILING);
+    public static final SurfaceRules.ConditionSource UNDER_CEILING = stoneDepthCheck(0, true, CaveSurface.CEILING);
 
-    public static SurfaceRules.ConditionSource stoneDepthCheck(int i, boolean bl, boolean bl2, CaveSurface caveSurface) {
-        return new SurfaceRules.StoneDepthCheck(i, bl, bl2, caveSurface);
+    public static SurfaceRules.ConditionSource stoneDepthCheck(int offset, boolean addSurfaceDepth, CaveSurface surfaceType) {
+        return new SurfaceRules.StoneDepthCheck(offset, addSurfaceDepth, 0, surfaceType);
     }
 
-    public static SurfaceRules.ConditionSource not(SurfaceRules.ConditionSource conditionSource) {
-        return new SurfaceRules.NotConditionSource(conditionSource);
+    public static SurfaceRules.ConditionSource stoneDepthCheck(int offset, boolean addSurfaceDepth, int secondaryDepthRange, CaveSurface surfaceType) {
+        return new SurfaceRules.StoneDepthCheck(offset, addSurfaceDepth, secondaryDepthRange, surfaceType);
     }
 
-    public static SurfaceRules.ConditionSource yBlockCheck(VerticalAnchor verticalAnchor, int i) {
-        return new SurfaceRules.YConditionSource(verticalAnchor, i, false);
+    public static SurfaceRules.ConditionSource not(SurfaceRules.ConditionSource target) {
+        return new SurfaceRules.NotConditionSource(target);
     }
 
-    public static SurfaceRules.ConditionSource yStartCheck(VerticalAnchor verticalAnchor, int i) {
-        return new SurfaceRules.YConditionSource(verticalAnchor, i, true);
+    public static SurfaceRules.ConditionSource yBlockCheck(VerticalAnchor anchor, int surfaceDepthMultiplier) {
+        return new SurfaceRules.YConditionSource(anchor, surfaceDepthMultiplier, false);
     }
 
-    public static SurfaceRules.ConditionSource waterBlockCheck(int i, int j) {
-        return new SurfaceRules.WaterConditionSource(i, j, false);
+    public static SurfaceRules.ConditionSource yStartCheck(VerticalAnchor anchor, int surfaceDepthMultiplier) {
+        return new SurfaceRules.YConditionSource(anchor, surfaceDepthMultiplier, true);
     }
 
-    public static SurfaceRules.ConditionSource waterStartCheck(int i, int j) {
-        return new SurfaceRules.WaterConditionSource(i, j, true);
+    public static SurfaceRules.ConditionSource waterBlockCheck(int offset, int surfaceDepthMultiplier) {
+        return new SurfaceRules.WaterConditionSource(offset, surfaceDepthMultiplier, false);
+    }
+
+    public static SurfaceRules.ConditionSource waterStartCheck(int offset, int surfaceDepthMultiplier) {
+        return new SurfaceRules.WaterConditionSource(offset, surfaceDepthMultiplier, true);
     }
 
     @SafeVarargs
-    public static SurfaceRules.ConditionSource isBiome(ResourceKey<Biome>... resourceKeys) {
-        return isBiome(List.of(resourceKeys));
+    public static SurfaceRules.ConditionSource isBiome(ResourceKey<Biome>... biomes) {
+        return isBiome(List.of(biomes));
     }
 
-    private static SurfaceRules.BiomeConditionSource isBiome(List<ResourceKey<Biome>> list) {
-        return new SurfaceRules.BiomeConditionSource(list);
+    private static SurfaceRules.BiomeConditionSource isBiome(List<ResourceKey<Biome>> biomes) {
+        return new SurfaceRules.BiomeConditionSource(biomes);
     }
 
-    public static SurfaceRules.ConditionSource noiseCondition(ResourceKey<NormalNoise.NoiseParameters> resourceKey, double d) {
-        return noiseCondition(resourceKey, d, Double.MAX_VALUE);
+    public static SurfaceRules.ConditionSource noiseCondition(ResourceKey<NormalNoise.NoiseParameters> noise, double minThreshold) {
+        return noiseCondition(noise, minThreshold, Double.MAX_VALUE);
     }
 
-    public static SurfaceRules.ConditionSource noiseCondition(ResourceKey<NormalNoise.NoiseParameters> resourceKey, double d, double e) {
-        return new SurfaceRules.NoiseThresholdConditionSource(resourceKey, d, e);
+    public static SurfaceRules.ConditionSource noiseCondition(ResourceKey<NormalNoise.NoiseParameters> noise, double minThreshold, double maxThreshold) {
+        return new SurfaceRules.NoiseThresholdConditionSource(noise, minThreshold, maxThreshold);
     }
 
-    public static SurfaceRules.ConditionSource verticalGradient(String string, VerticalAnchor verticalAnchor, VerticalAnchor verticalAnchor2) {
-        return new SurfaceRules.VerticalGradientConditionSource(new ResourceLocation(string), verticalAnchor, verticalAnchor2);
+    public static SurfaceRules.ConditionSource verticalGradient(String randomName, VerticalAnchor trueAtAndBelow, VerticalAnchor falseAtAndAbove) {
+        return new SurfaceRules.VerticalGradientConditionSource(new ResourceLocation(randomName), trueAtAndBelow, falseAtAndAbove);
     }
 
     public static SurfaceRules.ConditionSource steep() {
@@ -90,20 +98,20 @@ public class SurfaceRules {
         return SurfaceRules.Temperature.INSTANCE;
     }
 
-    public static SurfaceRules.RuleSource ifTrue(SurfaceRules.ConditionSource conditionSource, SurfaceRules.RuleSource ruleSource) {
-        return new SurfaceRules.TestRuleSource(conditionSource, ruleSource);
+    public static SurfaceRules.RuleSource ifTrue(SurfaceRules.ConditionSource ifTrue, SurfaceRules.RuleSource thenRun) {
+        return new SurfaceRules.TestRuleSource(ifTrue, thenRun);
     }
 
-    public static SurfaceRules.RuleSource sequence(SurfaceRules.RuleSource... ruleSources) {
-        if (ruleSources.length == 0) {
+    public static SurfaceRules.RuleSource sequence(SurfaceRules.RuleSource... rules) {
+        if (rules.length == 0) {
             throw new IllegalArgumentException("Need at least 1 rule for a sequence");
         } else {
-            return new SurfaceRules.SequenceRuleSource(Arrays.asList(ruleSources));
+            return new SurfaceRules.SequenceRuleSource(Arrays.asList(rules));
         }
     }
 
-    public static SurfaceRules.RuleSource state(BlockState blockState) {
-        return new SurfaceRules.BlockRuleSource(blockState);
+    public static SurfaceRules.RuleSource state(BlockState resultState) {
+        return new SurfaceRules.BlockRuleSource(resultState);
     }
 
     public static SurfaceRules.RuleSource bandlands() {
@@ -140,12 +148,19 @@ public class SurfaceRules {
         }
     }
 
-    record BiomeConditionSource(List<ResourceKey<Biome>> biomes) implements SurfaceRules.ConditionSource {
+    static final class BiomeConditionSource implements SurfaceRules.ConditionSource {
         static final Codec<SurfaceRules.BiomeConditionSource> CODEC = ResourceKey.codec(Registry.BIOME_REGISTRY)
             .listOf()
             .fieldOf("biome_is")
-            .xmap(SurfaceRules::isBiome, SurfaceRules.BiomeConditionSource::biomes)
+            .xmap(SurfaceRules::isBiome, biomeConditionSource -> biomeConditionSource.biomes)
             .codec();
+        private final List<ResourceKey<Biome>> biomes;
+        final Predicate<ResourceKey<Biome>> biomeNameTest;
+
+        BiomeConditionSource(List<ResourceKey<Biome>> biomes) {
+            this.biomes = biomes;
+            this.biomeNameTest = Set.copyOf(biomes)::contains;
+        }
 
         @Override
         public Codec<? extends SurfaceRules.ConditionSource> codec() {
@@ -153,8 +168,6 @@ public class SurfaceRules {
         }
 
         public SurfaceRules.Condition apply(final SurfaceRules.Context context) {
-            final Set<ResourceKey<Biome>> set = Set.copyOf(this.biomes);
-
             class BiomeCondition extends SurfaceRules.LazyYCondition {
                 BiomeCondition() {
                     super(context);
@@ -162,11 +175,30 @@ public class SurfaceRules {
 
                 @Override
                 protected boolean compute() {
-                    return set.contains(this.context.biomeKey.get());
+                    return this.context.biome.get().is(BiomeConditionSource.this.biomeNameTest);
                 }
             }
 
             return new BiomeCondition();
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            } else {
+                return other instanceof SurfaceRules.BiomeConditionSource biomeConditionSource ? this.biomes.equals(biomeConditionSource.biomes) : false;
+            }
+        }
+
+        @Override
+        public int hashCode() {
+            return this.biomes.hashCode();
+        }
+
+        @Override
+        public String toString() {
+            return "BiomeConditionSource[biomes=" + this.biomes + "]";
         }
     }
 
@@ -176,8 +208,8 @@ public class SurfaceRules {
             .fieldOf("result_state")
             .codec();
 
-        BlockRuleSource(BlockState blockState) {
-            this(blockState, new SurfaceRules.StateRule(blockState));
+        BlockRuleSource(BlockState resultState) {
+            this(resultState, new SurfaceRules.StateRule(resultState));
         }
 
         @Override
@@ -197,19 +229,18 @@ public class SurfaceRules {
     public interface ConditionSource extends Function<SurfaceRules.Context, SurfaceRules.Condition> {
         Codec<SurfaceRules.ConditionSource> CODEC = Registry.CONDITION.byNameCodec().dispatch(SurfaceRules.ConditionSource::codec, Function.identity());
 
-        static Codec<? extends SurfaceRules.ConditionSource> bootstrap() {
-            Registry.register(Registry.CONDITION, "biome", SurfaceRules.BiomeConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, "noise_threshold", SurfaceRules.NoiseThresholdConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, "vertical_gradient", SurfaceRules.VerticalGradientConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, "y_above", SurfaceRules.YConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, "water", SurfaceRules.WaterConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, "temperature", SurfaceRules.Temperature.CODEC);
-            Registry.register(Registry.CONDITION, "steep", SurfaceRules.Steep.CODEC);
-            Registry.register(Registry.CONDITION, "not", SurfaceRules.NotConditionSource.CODEC);
-            Registry.register(Registry.CONDITION, "hole", SurfaceRules.Hole.CODEC);
-            Registry.register(Registry.CONDITION, "above_preliminary_surface", SurfaceRules.AbovePreliminarySurface.CODEC);
-            Registry.register(Registry.CONDITION, "stone_depth", SurfaceRules.StoneDepthCheck.CODEC);
-            return Registry.CONDITION.iterator().next();
+        static Codec<? extends SurfaceRules.ConditionSource> bootstrap(Registry<Codec<? extends SurfaceRules.ConditionSource>> registry) {
+            Registry.register(registry, "biome", SurfaceRules.BiomeConditionSource.CODEC);
+            Registry.register(registry, "noise_threshold", SurfaceRules.NoiseThresholdConditionSource.CODEC);
+            Registry.register(registry, "vertical_gradient", SurfaceRules.VerticalGradientConditionSource.CODEC);
+            Registry.register(registry, "y_above", SurfaceRules.YConditionSource.CODEC);
+            Registry.register(registry, "water", SurfaceRules.WaterConditionSource.CODEC);
+            Registry.register(registry, "temperature", SurfaceRules.Temperature.CODEC);
+            Registry.register(registry, "steep", SurfaceRules.Steep.CODEC);
+            Registry.register(registry, "not", SurfaceRules.NotConditionSource.CODEC);
+            Registry.register(registry, "hole", SurfaceRules.Hole.CODEC);
+            Registry.register(registry, "above_preliminary_surface", SurfaceRules.AbovePreliminarySurface.CODEC);
+            return Registry.register(registry, "stone_depth", SurfaceRules.StoneDepthCheck.CODEC);
         }
 
         Codec<? extends SurfaceRules.ConditionSource> codec();
@@ -227,8 +258,7 @@ public class SurfaceRules {
         final SurfaceRules.Condition abovePreliminarySurface = new SurfaceRules.Context.AbovePreliminarySurfaceCondition();
         final ChunkAccess chunk;
         private final NoiseChunk noiseChunk;
-        private final Function<BlockPos, Biome> biomeGetter;
-        private final Registry<Biome> biomes;
+        private final Function<BlockPos, Holder<Biome>> biomeGetter;
         final WorldGenerationContext context;
         private long lastPreliminarySurfaceCellOrigin = Long.MAX_VALUE;
         private final int[] preliminarySurfaceCache = new int[4];
@@ -237,61 +267,56 @@ public class SurfaceRules {
         int blockZ;
         int surfaceDepth;
         private long lastSurfaceDepth2Update = this.lastUpdateXZ - 1L;
-        private int surfaceSecondaryDepth;
+        private double surfaceSecondary;
         private long lastMinSurfaceLevelUpdate = this.lastUpdateXZ - 1L;
         private int minSurfaceLevel;
         long lastUpdateY = -9223372036854775807L;
         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        Supplier<Biome> biome;
-        Supplier<ResourceKey<Biome>> biomeKey;
+        Supplier<Holder<Biome>> biome;
         int blockY;
         int waterHeight;
         int stoneDepthBelow;
         int stoneDepthAbove;
 
         protected Context(
-            SurfaceSystem surfaceSystem,
-            ChunkAccess chunkAccess,
+            SurfaceSystem system,
+            ChunkAccess chunk,
             NoiseChunk noiseChunk,
-            Function<BlockPos, Biome> function,
+            Function<BlockPos, Holder<Biome>> biomeGetter,
             Registry<Biome> registry,
-            WorldGenerationContext worldGenerationContext
+            WorldGenerationContext context
         ) {
-            this.system = surfaceSystem;
-            this.chunk = chunkAccess;
+            this.system = system;
+            this.chunk = chunk;
             this.noiseChunk = noiseChunk;
-            this.biomeGetter = function;
-            this.biomes = registry;
-            this.context = worldGenerationContext;
+            this.biomeGetter = biomeGetter;
+            this.context = context;
         }
 
-        protected void updateXZ(int i, int j) {
+        protected void updateXZ(int blockX, int blockZ) {
             this.lastUpdateXZ++;
             this.lastUpdateY++;
-            this.blockX = i;
-            this.blockZ = j;
-            this.surfaceDepth = this.system.getSurfaceDepth(i, j);
+            this.blockX = blockX;
+            this.blockZ = blockZ;
+            this.surfaceDepth = this.system.getSurfaceDepth(blockX, blockZ);
         }
 
-        protected void updateY(int i, int j, int k, int l, int m, int n) {
+        protected void updateY(int stoneDepthAbove, int stoneDepthBelow, int waterHeight, int blockX, int blockY, int blockZ) {
             this.lastUpdateY++;
-            this.biome = Suppliers.memoize(() -> this.biomeGetter.apply(this.pos.set(l, m, n)));
-            this.biomeKey = Suppliers.memoize(
-                () -> this.biomes.getResourceKey(this.biome.get()).orElseThrow(() -> new IllegalStateException("Unregistered biome: " + this.biome))
-            );
-            this.blockY = m;
-            this.waterHeight = k;
-            this.stoneDepthBelow = j;
-            this.stoneDepthAbove = i;
+            this.biome = Suppliers.memoize(() -> this.biomeGetter.apply(this.pos.set(blockX, blockY, blockZ)));
+            this.blockY = blockY;
+            this.waterHeight = waterHeight;
+            this.stoneDepthBelow = stoneDepthBelow;
+            this.stoneDepthAbove = stoneDepthAbove;
         }
 
-        protected int getSurfaceSecondaryDepth() {
+        protected double getSurfaceSecondary() {
             if (this.lastSurfaceDepth2Update != this.lastUpdateXZ) {
                 this.lastSurfaceDepth2Update = this.lastUpdateXZ;
-                this.surfaceSecondaryDepth = this.system.getSurfaceSecondaryDepth(this.blockX, this.blockZ);
+                this.surfaceSecondary = this.system.getSurfaceSecondary(this.blockX, this.blockZ);
             }
 
-            return this.surfaceSecondaryDepth;
+            return this.surfaceSecondary;
         }
 
         private static int blockCoordToSurfaceCell(int i) {
@@ -383,7 +408,7 @@ public class SurfaceRules {
 
             @Override
             protected boolean compute() {
-                return this.context.biome.get().coldEnoughToSnow(this.context.pos.set(this.context.blockX, this.context.blockY, this.context.blockZ));
+                return this.context.biome.get().value().coldEnoughToSnow(this.context.pos.set(this.context.blockX, this.context.blockY, this.context.blockZ));
             }
         }
     }
@@ -518,12 +543,11 @@ public class SurfaceRules {
     public interface RuleSource extends Function<SurfaceRules.Context, SurfaceRules.SurfaceRule> {
         Codec<SurfaceRules.RuleSource> CODEC = Registry.RULE.byNameCodec().dispatch(SurfaceRules.RuleSource::codec, Function.identity());
 
-        static Codec<? extends SurfaceRules.RuleSource> bootstrap() {
-            Registry.register(Registry.RULE, "bandlands", SurfaceRules.Bandlands.CODEC);
-            Registry.register(Registry.RULE, "block", SurfaceRules.BlockRuleSource.CODEC);
-            Registry.register(Registry.RULE, "sequence", SurfaceRules.SequenceRuleSource.CODEC);
-            Registry.register(Registry.RULE, "condition", SurfaceRules.TestRuleSource.CODEC);
-            return Registry.RULE.iterator().next();
+        static Codec<? extends SurfaceRules.RuleSource> bootstrap(Registry<Codec<? extends SurfaceRules.RuleSource>> registry) {
+            Registry.register(registry, "bandlands", SurfaceRules.Bandlands.CODEC);
+            Registry.register(registry, "block", SurfaceRules.BlockRuleSource.CODEC);
+            Registry.register(registry, "sequence", SurfaceRules.SequenceRuleSource.CODEC);
+            return Registry.register(registry, "condition", SurfaceRules.TestRuleSource.CODEC);
         }
 
         Codec<? extends SurfaceRules.RuleSource> codec();
@@ -593,13 +617,12 @@ public class SurfaceRules {
         }
     }
 
-    record StoneDepthCheck(int offset, boolean addSurfaceDepth, boolean addSurfaceSecondaryDepth, CaveSurface surfaceType)
-        implements SurfaceRules.ConditionSource {
+    record StoneDepthCheck(int offset, boolean addSurfaceDepth, int secondaryDepthRange, CaveSurface surfaceType) implements SurfaceRules.ConditionSource {
         static final Codec<SurfaceRules.StoneDepthCheck> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.INT.fieldOf("offset").forGetter(SurfaceRules.StoneDepthCheck::offset),
                     Codec.BOOL.fieldOf("add_surface_depth").forGetter(SurfaceRules.StoneDepthCheck::addSurfaceDepth),
-                    Codec.BOOL.fieldOf("add_surface_secondary_depth").forGetter(SurfaceRules.StoneDepthCheck::addSurfaceSecondaryDepth),
+                    Codec.INT.fieldOf("secondary_depth_range").forGetter(SurfaceRules.StoneDepthCheck::secondaryDepthRange),
                     CaveSurface.CODEC.fieldOf("surface_type").forGetter(SurfaceRules.StoneDepthCheck::surfaceType)
                 )
                 .apply(instance, SurfaceRules.StoneDepthCheck::new)
@@ -620,11 +643,12 @@ public class SurfaceRules {
 
                 @Override
                 protected boolean compute() {
-                    return (bl ? this.context.stoneDepthBelow : this.context.stoneDepthAbove)
-                        <= 1
-                            + StoneDepthCheck.this.offset
-                            + (StoneDepthCheck.this.addSurfaceDepth ? this.context.surfaceDepth : 0)
-                            + (StoneDepthCheck.this.addSurfaceSecondaryDepth ? this.context.getSurfaceSecondaryDepth() : 0);
+                    int i = bl ? this.context.stoneDepthBelow : this.context.stoneDepthAbove;
+                    int j = StoneDepthCheck.this.addSurfaceDepth ? this.context.surfaceDepth : 0;
+                    int k = StoneDepthCheck.this.secondaryDepthRange == 0
+                        ? 0
+                        : (int)Mth.map(this.context.getSurfaceSecondary(), -1.0, 1.0, 0.0, StoneDepthCheck.this.secondaryDepthRange);
+                    return i <= 1 + StoneDepthCheck.this.offset + j + k;
                 }
             }
 

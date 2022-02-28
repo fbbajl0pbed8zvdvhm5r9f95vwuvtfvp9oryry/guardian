@@ -29,14 +29,14 @@ public class Ping {
         return list;
     }
 
-    private static int ping(String string) {
+    private static int ping(String hostname) {
         int i = 700;
         long l = 0L;
         Socket socket = null;
 
         for (int j = 0; j < 5; j++) {
             try {
-                SocketAddress socketAddress = new InetSocketAddress(string, 80);
+                SocketAddress socketAddress = new InetSocketAddress(hostname, 80);
                 socket = new Socket();
                 long m = now();
                 socket.connect(socketAddress, 700);
@@ -73,9 +73,9 @@ public class Ping {
         final String name;
         final String endpoint;
 
-        Region(String string, String string2) {
-            this.name = string;
-            this.endpoint = string2;
+        Region(String name, String endpoint) {
+            this.name = name;
+            this.endpoint = endpoint;
         }
     }
 }

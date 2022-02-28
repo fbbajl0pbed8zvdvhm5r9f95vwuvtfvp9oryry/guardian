@@ -20,8 +20,8 @@ public class DemoMode extends ServerPlayerGameMode {
     private int demoEndedReminder;
     private int gameModeTicks;
 
-    public DemoMode(ServerPlayer serverPlayer) {
-        super(serverPlayer);
+    public DemoMode(ServerPlayer player) {
+        super(player);
     }
 
     @Override
@@ -72,11 +72,11 @@ public class DemoMode extends ServerPlayerGameMode {
     }
 
     @Override
-    public void handleBlockBreakAction(BlockPos blockPos, ServerboundPlayerActionPacket.Action action, Direction direction, int i) {
+    public void handleBlockBreakAction(BlockPos pos, ServerboundPlayerActionPacket.Action action, Direction direction, int i) {
         if (this.demoHasEnded) {
             this.outputDemoReminder();
         } else {
-            super.handleBlockBreakAction(blockPos, action, direction, i);
+            super.handleBlockBreakAction(pos, action, direction, i);
         }
     }
 
@@ -91,14 +91,12 @@ public class DemoMode extends ServerPlayerGameMode {
     }
 
     @Override
-    public InteractionResult useItemOn(
-        ServerPlayer serverPlayer, Level level, ItemStack itemStack, InteractionHand interactionHand, BlockHitResult blockHitResult
-    ) {
+    public InteractionResult useItemOn(ServerPlayer player, Level level, ItemStack stack, InteractionHand hand, BlockHitResult hitResult) {
         if (this.demoHasEnded) {
             this.outputDemoReminder();
             return InteractionResult.PASS;
         } else {
-            return super.useItemOn(serverPlayer, level, itemStack, interactionHand, blockHitResult);
+            return super.useItemOn(player, level, stack, hand, hitResult);
         }
     }
 }

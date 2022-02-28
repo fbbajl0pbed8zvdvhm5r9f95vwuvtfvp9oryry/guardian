@@ -85,11 +85,11 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
             return Optional.of(new MenuProvider() {
                 @Nullable
                 @Override
-                public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+                public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
                     if (chestBlockEntity.canOpen(player) && chestBlockEntity2.canOpen(player)) {
-                        chestBlockEntity.unpackLootTable(inventory.player);
-                        chestBlockEntity2.unpackLootTable(inventory.player);
-                        return ChestMenu.sixRows(containerId, inventory, container);
+                        chestBlockEntity.unpackLootTable(playerInventory.player);
+                        chestBlockEntity2.unpackLootTable(playerInventory.player);
+                        return ChestMenu.sixRows(containerId, playerInventory, container);
                     } else {
                         return null;
                     }
@@ -115,8 +115,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         }
     };
 
-    protected ChestBlock(BlockBehaviour.Properties properties, Supplier<BlockEntityType<? extends ChestBlockEntity>> supplier) {
-        super(properties, supplier);
+    protected ChestBlock(BlockBehaviour.Properties properties, Supplier<BlockEntityType<? extends ChestBlockEntity>> blockEntityType) {
+        super(properties, blockEntityType);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TYPE, ChestType.SINGLE).setValue(WATERLOGGED, false));
     }
 
@@ -287,7 +287,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     public DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combine(BlockState state, Level level, BlockPos pos, boolean override) {
         BiPredicate<LevelAccessor, BlockPos> biPredicate;
         if (override) {
-            biPredicate = (levelAccessor, blockPos) -> false;
+            biPredicate = (accessor, posx) -> false;
         } else {
             biPredicate = ChestBlock::isChestBlockedAt;
         }
@@ -305,12 +305,12 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
 
     public static DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction> opennessCombiner(final LidBlockEntity lid) {
         return new DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction>() {
-            public Float2FloatFunction acceptDouble(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
-                return f -> Math.max(chestBlockEntity.getOpenNess(f), chestBlockEntity2.getOpenNess(f));
+            public Float2FloatFunction acceptDouble(ChestBlockEntity first, ChestBlockEntity second) {
+                return partial -> Math.max(first.getOpenNess(partial), second.getOpenNess(partial));
             }
 
-            public Float2FloatFunction acceptSingle(ChestBlockEntity chestBlockEntity) {
-                return chestBlockEntity::getOpenNess;
+            public Float2FloatFunction acceptSingle(ChestBlockEntity single) {
+                return single::getOpenNess;
             }
 
             public Float2FloatFunction acceptNone() {

@@ -62,8 +62,8 @@ public class RecipesFix extends RecipesRenameFix {
         .put("minecraft:yellow_stained_hardened_clay", "minecraft:yellow_terracotta")
         .build();
 
-    public RecipesFix(Schema schema, boolean bl) {
-        super(schema, bl, "Recipes fix", string -> RECIPES.getOrDefault(string, string));
+    public RecipesFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "Recipes fix", string -> RECIPES.getOrDefault(string, string));
     }
 }
 

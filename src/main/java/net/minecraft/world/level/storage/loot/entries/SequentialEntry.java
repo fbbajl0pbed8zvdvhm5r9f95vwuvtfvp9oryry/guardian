@@ -9,8 +9,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * This container succeeds if all children succeed.
  */
 public class SequentialEntry extends CompositeEntryBase {
-    SequentialEntry(LootPoolEntryContainer[] lootPoolEntryContainers, LootItemCondition[] lootItemConditions) {
-        super(lootPoolEntryContainers, lootItemConditions);
+    SequentialEntry(LootPoolEntryContainer[] children, LootItemCondition[] conditions) {
+        super(children, conditions);
     }
 
     @Override

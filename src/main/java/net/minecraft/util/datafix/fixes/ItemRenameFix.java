@@ -13,9 +13,9 @@ import net.minecraft.util.datafix.schemas.NamespacedSchema;
 public abstract class ItemRenameFix extends DataFix {
     private final String name;
 
-    public ItemRenameFix(Schema schema, String string) {
-        super(schema, false);
-        this.name = string;
+    public ItemRenameFix(Schema outputSchema, String name) {
+        super(outputSchema, false);
+        this.name = name;
     }
 
     @Override
@@ -30,8 +30,8 @@ public abstract class ItemRenameFix extends DataFix {
 
     protected abstract String fixItem(String string);
 
-    public static DataFix create(Schema schema, String string, final Function<String, String> function) {
-        return new ItemRenameFix(schema, string) {
+    public static DataFix create(Schema outputSchema, String name, final Function<String, String> function) {
+        return new ItemRenameFix(outputSchema, name) {
             @Override
             protected String fixItem(String string) {
                 return function.apply(string);

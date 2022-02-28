@@ -17,8 +17,8 @@ import net.minecraft.network.chat.TranslatableComponent;
 public abstract class ContainerObjectSelectionList<E extends ContainerObjectSelectionList.Entry<E>> extends AbstractSelectionList<E> {
     private boolean hasFocus;
 
-    public ContainerObjectSelectionList(Minecraft minecraft, int i, int j, int k, int l, int m) {
-        super(minecraft, i, j, k, l, m);
+    public ContainerObjectSelectionList(Minecraft minecraft, int width, int height, int y0, int y1, int itemHeight) {
+        super(minecraft, width, height, y0, y1, itemHeight);
     }
 
     @Override

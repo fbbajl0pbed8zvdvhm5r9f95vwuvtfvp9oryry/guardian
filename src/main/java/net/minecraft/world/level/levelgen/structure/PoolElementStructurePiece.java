@@ -1,7 +1,9 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
@@ -9,23 +11,21 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.RegistryReadOps;
-import net.minecraft.resources.RegistryWriteOps;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.StructurePieceType;
-import net.minecraft.world.level.levelgen.feature.structures.JigsawJunction;
-import net.minecraft.world.level.levelgen.feature.structures.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class PoolElementStructurePiece extends StructurePiece {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     protected final StructurePoolElement element;
     protected BlockPos position;
     private final int groundLevelDelta;
@@ -49,16 +49,16 @@ public class PoolElementStructurePiece extends StructurePiece {
         this.structureManager = context.structureManager();
         this.position = new BlockPos(tag.getInt("PosX"), tag.getInt("PosY"), tag.getInt("PosZ"));
         this.groundLevelDelta = tag.getInt("ground_level_delta");
-        RegistryReadOps<Tag> registryReadOps = RegistryReadOps.create(NbtOps.INSTANCE, context.resourceManager(), context.registryAccess());
+        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, context.registryAccess());
         this.element = StructurePoolElement.CODEC
-            .parse(registryReadOps, tag.getCompound("pool_element"))
+            .parse(dynamicOps, tag.getCompound("pool_element"))
             .resultOrPartial(LOGGER::error)
             .orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
         this.rotation = Rotation.valueOf(tag.getString("rotation"));
         this.boundingBox = this.element.getBoundingBox(this.structureManager, this.position, this.rotation);
         ListTag listTag = tag.getList("junctions", 10);
         this.junctions.clear();
-        listTag.forEach(junctionTag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(registryReadOps, junctionTag))));
+        listTag.forEach(junctionTag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(dynamicOps, junctionTag))));
     }
 
     @Override
@@ -67,16 +67,16 @@ public class PoolElementStructurePiece extends StructurePiece {
         tag.putInt("PosY", this.position.getY());
         tag.putInt("PosZ", this.position.getZ());
         tag.putInt("ground_level_delta", this.groundLevelDelta);
-        RegistryWriteOps<Tag> registryWriteOps = RegistryWriteOps.create(NbtOps.INSTANCE, context.registryAccess());
+        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, context.registryAccess());
         StructurePoolElement.CODEC
-            .encodeStart(registryWriteOps, this.element)
+            .encodeStart(dynamicOps, this.element)
             .resultOrPartial(LOGGER::error)
             .ifPresent(elementTag -> tag.put("pool_element", elementTag));
         tag.putString("rotation", this.rotation.name());
         ListTag listTag = new ListTag();
 
         for (JigsawJunction jigsawJunction : this.junctions) {
-            listTag.add(jigsawJunction.serialize(registryWriteOps).getValue());
+            listTag.add(jigsawJunction.serialize(dynamicOps).getValue());
         }
 
         tag.put("junctions", listTag);

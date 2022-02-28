@@ -77,6 +77,10 @@ public class ResourceKey<T> {
         return this.location;
     }
 
+    public ResourceLocation registry() {
+        return this.registryName;
+    }
+
     /**
      * @return a function that maps a {@link net.minecraft.resources.ResourceLocation} to an equivalent child {@code ResourceKey} of the specified {@code registryKey}.
      */

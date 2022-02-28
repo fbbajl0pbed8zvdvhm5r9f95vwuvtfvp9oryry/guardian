@@ -1,6 +1,6 @@
 package net.minecraft.client.multiplayer;
 
-import java.io.File;
+import com.mojang.logging.LogUtils;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -18,17 +19,17 @@ import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.EmptyLevelChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.lighting.LevelLightEngine;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientChunkCache extends ChunkSource {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private final LevelChunk emptyChunk;
     private final LevelLightEngine lightEngine;
     volatile ClientChunkCache.Storage storage;
@@ -36,7 +37,9 @@ public class ClientChunkCache extends ChunkSource {
 
     public ClientChunkCache(ClientLevel level, int viewDistance) {
         this.level = level;
-        this.emptyChunk = new EmptyLevelChunk(level, new ChunkPos(0, 0));
+        this.emptyChunk = new EmptyLevelChunk(
+            level, new ChunkPos(0, 0), level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getHolderOrThrow(Biomes.PLAINS)
+        );
         this.lightEngine = new LevelLightEngine(this, true, level.dimensionType().hasSkyLight());
         this.storage = new ClientChunkCache.Storage(calculateStorageRange(viewDistance));
     }
@@ -116,7 +119,7 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     @Override
-    public void tick(BooleanSupplier hasTimeLeft) {
+    public void tick(BooleanSupplier hasTimeLeft, boolean tickChunks) {
     }
 
     public void updateViewCenter(int x, int z) {
@@ -218,7 +221,7 @@ public class ClientChunkCache extends ChunkSource {
         }
 
         private void dumpChunks(String filePath) {
-            try (FileOutputStream fileOutputStream = new FileOutputStream(new File(filePath))) {
+            try (FileOutputStream fileOutputStream = new FileOutputStream(filePath)) {
                 int i = ClientChunkCache.this.storage.chunkRadius;
 
                 for (int j = this.viewCenterZ - i; j <= this.viewCenterZ + i; j++) {
@@ -231,7 +234,7 @@ public class ClientChunkCache extends ChunkSource {
                     }
                 }
             } catch (IOException iOException) {
-                ClientChunkCache.LOGGER.error(iOException);
+                ClientChunkCache.LOGGER.error("Failed to dump chunks to file {}", filePath, iOException);
             }
         }
     }

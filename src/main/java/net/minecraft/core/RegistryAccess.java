@@ -1,11 +1,15 @@
 package net.minecraft.core;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.UnboundedMapCodec;
@@ -13,37 +17,40 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.data.BuiltinRegistries;
-import net.minecraft.resources.RegistryLookupCodec;
-import net.minecraft.resources.RegistryReadOps;
+import net.minecraft.resources.RegistryLoader;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.RegistryResourceAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
-import net.minecraft.world.level.levelgen.feature.structures.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 /**
  * The root level registry, essentially a registry of registries. It is also an access point, hence the name, for other dynamic registries.
  */
-public abstract class RegistryAccess {
-    static final Logger LOGGER = LogManager.getLogger();
+public interface RegistryAccess {
+    Logger LOGGER = LogUtils.getLogger();
     /**
      * Metadata about all registries. Maps registry keys to a {@link RegistryData} object, which defines the codecs, and if applicable, codecs for synchronization of the registry's elements.
      */
-    static final Map<ResourceKey<? extends Registry<?>>, RegistryAccess.RegistryData<?>> REGISTRIES = Util.make(() -> {
+    Map<ResourceKey<? extends Registry<?>>, RegistryAccess.RegistryData<?>> REGISTRIES = Util.make(() -> {
         Builder<ResourceKey<? extends Registry<?>>, RegistryAccess.RegistryData<?>> builder = ImmutableMap.builder();
         put(builder, Registry.DIMENSION_TYPE_REGISTRY, DimensionType.DIRECT_CODEC, DimensionType.DIRECT_CODEC);
         put(builder, Registry.BIOME_REGISTRY, Biome.DIRECT_CODEC, Biome.NETWORK_CODEC);
@@ -51,46 +58,36 @@ public abstract class RegistryAccess {
         put(builder, Registry.CONFIGURED_FEATURE_REGISTRY, ConfiguredFeature.DIRECT_CODEC);
         put(builder, Registry.PLACED_FEATURE_REGISTRY, PlacedFeature.DIRECT_CODEC);
         put(builder, Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, ConfiguredStructureFeature.DIRECT_CODEC);
+        put(builder, Registry.STRUCTURE_SET_REGISTRY, StructureSet.DIRECT_CODEC);
         put(builder, Registry.PROCESSOR_LIST_REGISTRY, StructureProcessorType.DIRECT_CODEC);
         put(builder, Registry.TEMPLATE_POOL_REGISTRY, StructureTemplatePool.DIRECT_CODEC);
         put(builder, Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, NoiseGeneratorSettings.DIRECT_CODEC);
         put(builder, Registry.NOISE_REGISTRY, NormalNoise.NoiseParameters.DIRECT_CODEC);
+        put(builder, Registry.DENSITY_FUNCTION_REGISTRY, DensityFunction.DIRECT_CODEC);
         return builder.build();
     });
+    Codec<RegistryAccess> NETWORK_CODEC = makeNetworkCodec();
     /**
      * A registry access containing the builtin registries (excluding the dimension type registry).
      * When this class is loaded, this registry holder is initialized, which involves copying all elements from the builtin registries at {@link net.minecraft.data.BuiltinRegistries} into this field, which contains the static, code defined registries such as configured features, etc.
      * Early classloading of this class <strong>can cause issues</strong> because this field will not contain any elements registered to the builtin registries after classloading of {@code RegistryAccess}.
      */
-    private static final RegistryAccess.RegistryHolder BUILTIN = Util.make(
-        () -> {
-            RegistryAccess.RegistryHolder registryHolder = new RegistryAccess.RegistryHolder();
-            DimensionType.registerBuiltin(registryHolder);
-            REGISTRIES.keySet()
-                .stream()
-                .filter(registryKey -> !registryKey.equals(Registry.DIMENSION_TYPE_REGISTRY))
-                .forEach(registryKey -> copyBuiltin(registryHolder, (ResourceKey<? extends Registry<?>>)registryKey));
-            return registryHolder;
-        }
-    );
+    Supplier<RegistryAccess.Frozen> BUILTIN = Suppliers.memoize(() -> builtinCopy().freeze());
 
     /**
      * Get the registry owned by this registry access. The returned value, if it exists, will be writable.
      */
-    public abstract <E> Optional<WritableRegistry<E>> ownedRegistry(ResourceKey<? extends Registry<? extends E>> registryKey);
+    <E> Optional<Registry<E>> ownedRegistry(ResourceKey<? extends Registry<? extends E>> registryKey);
 
-    /**
-     * A variant of {@link #ownedRegistry(ResourceKey)} that throws if the registry does not exist.
-     */
-    public <E> WritableRegistry<E> ownedRegistryOrThrow(ResourceKey<? extends Registry<? extends E>> registryKey) {
-        return this.ownedRegistry(registryKey).orElseThrow(() -> new IllegalStateException("Missing registry: " + registryKey));
+    default <E> Registry<E> ownedRegistryOrThrow(ResourceKey<? extends Registry<? extends E>> resourceKey) {
+        return this.ownedRegistry(resourceKey).orElseThrow(() -> new IllegalStateException("Missing registry: " + resourceKey));
     }
 
     /**
      * Get the registry owned by this registry access by the given key. If it doesn't exist, the default registry of registries is queried instead, which contains static registries such as blocks.
      * The returned registry can not gaurentee that it is writable here, so the return type is widened to {@code Registry<E>} instead.
      */
-    public <E> Optional<? extends Registry<E>> registry(ResourceKey<? extends Registry<? extends E>> registryKey) {
+    default <E> Optional<? extends Registry<E>> registry(ResourceKey<? extends Registry<? extends E>> registryKey) {
         Optional<? extends Registry<E>> optional = this.ownedRegistry(registryKey);
         return optional.isPresent() ? optional : Registry.REGISTRY.getOptional(registryKey.location());
     }
@@ -98,7 +95,7 @@ public abstract class RegistryAccess {
     /**
      * A variant of {@link #registry(ResourceKey)} that throws if the registry does not exist.
      */
-    public <E> Registry<E> registryOrThrow(ResourceKey<? extends Registry<? extends E>> registryKey) {
+    default <E> Registry<E> registryOrThrow(ResourceKey<? extends Registry<? extends E>> registryKey) {
         return (Registry<E>)this.registry(registryKey).orElseThrow(() -> new IllegalStateException("Missing registry: " + registryKey));
     }
 
@@ -119,107 +116,182 @@ public abstract class RegistryAccess {
         builder.put(registryKey, new RegistryAccess.RegistryData<>(registryKey, elementCodec, networkCodec));
     }
 
-    public static Iterable<RegistryAccess.RegistryData<?>> knownRegistries() {
+    static Iterable<RegistryAccess.RegistryData<?>> knownRegistries() {
         return REGISTRIES.values();
     }
 
-    /**
-     * Creates a {@link RegistryHolder} containing the builtin vanilla registries.
-     * The way it does so is a little convoluted.
-     * <ol>
-     * <li>It copies the contents of the noise generator settings and dimension types, directly from the {@link #BUILTIN} field. (Note that since {@link #BUILTIN} does not contain entries for dimension types the latter copy is rather pointless)</li>
-     * <li>All other registry elements are serialized to JSON, and stored (including their registry int ID and lifecycles), in the {@code MemoryMap}.</li>
-     * <li>A {@link net.minecraft.resources.RegistryReadOps} is created, and stores the {@code MemoryMap} as the ops' {code ResourceAccess}. The ops is then read from, which internally lists resources from the {@code ResourceAccess}, and deserializes all elements from JSON.</li>
-     * </ol>
-     * Despite seeming like the worlds worst deep copy, this actually has an explicit purpose: Registry elements are totally unknown to the registry - they do not expose a copy method, they can be of an arbitrary type, and more importantly, <strong>they may reference other registry elements</strong>.
-     * This is a key reason why registries need to be copied in this serialize, deserialize loop, as opposed to simply copying the elements. References between registry elements need to be maintained, as the registry elements need to still point to valid elements in the overall registries.
-     */
-    public static RegistryAccess.RegistryHolder builtin() {
-        RegistryAccess.RegistryHolder registryHolder = new RegistryAccess.RegistryHolder();
-        RegistryResourceAccess.InMemoryStorage inMemoryStorage = new RegistryResourceAccess.InMemoryStorage();
+    Stream<RegistryAccess.RegistryEntry<?>> ownedRegistries();
 
-        for (RegistryAccess.RegistryData<?> registryData : REGISTRIES.values()) {
-            addBuiltinElements(registryHolder, inMemoryStorage, registryData);
-        }
-
-        RegistryReadOps.createAndLoad(JsonOps.INSTANCE, inMemoryStorage, registryHolder);
-        return registryHolder;
+    private static Stream<RegistryAccess.RegistryEntry<Object>> globalRegistries() {
+        return Registry.REGISTRY.holders().map(RegistryAccess.RegistryEntry::fromHolder);
     }
 
-    /**
-     * Adds builtin elements from the builtin registries to the {@code destinationRegistryHolder} with several quirks.
-     * The source for all builtin elements is the {@link #BUILTIN} field, which contains builtin elements of all registries excluding the dimension type registry, as they were at time this class was initialized.
-     * Then, depending on the registry, one of two things will occur:
-     * <ul>
-     * <li>If the registry is the noise generator settings, or dimension type registry, elements will be copied (id, object, name, and lifecycle) directly into the registry of {@code destinationRegistryHolder}</li>
-     * <li>However, in all other cases, the registry element is <strong>encoded into JSON</strong> and entered into the {@code destinationRegistryAccess}. The registry holder is not modified in these cases.</li>
-     * </ul>
-     */
-    private static <E> void addBuiltinElements(
-        RegistryAccess.RegistryHolder destinationRegistryHolder, RegistryResourceAccess.InMemoryStorage resourceAccess, RegistryAccess.RegistryData<E> data
-    ) {
+    default Stream<RegistryAccess.RegistryEntry<?>> registries() {
+        return Stream.concat(this.ownedRegistries(), globalRegistries());
+    }
+
+    default Stream<RegistryAccess.RegistryEntry<?>> networkSafeRegistries() {
+        return Stream.concat(this.ownedNetworkableRegistries(), globalRegistries());
+    }
+
+    private static <E> Codec<RegistryAccess> makeNetworkCodec() {
+        Codec<ResourceKey<? extends Registry<E>>> codec = ResourceLocation.CODEC.xmap(ResourceKey::createRegistryKey, ResourceKey::location);
+        Codec<Registry<E>> codec2 = codec.partialDispatch(
+            "type",
+            registry -> DataResult.success(registry.key()),
+            resourceKey -> getNetworkCodec((ResourceKey<? extends Registry<E>>)resourceKey)
+                .map(codecx -> RegistryCodecs.networkCodec((ResourceKey<? extends Registry<E>>)resourceKey, Lifecycle.experimental(), codecx))
+        );
+        UnboundedMapCodec<? extends ResourceKey<? extends Registry<?>>, ? extends Registry<?>> unboundedMapCodec = Codec.unboundedMap(codec, codec2);
+        return captureMap(unboundedMapCodec);
+    }
+
+    private static <K extends ResourceKey<? extends Registry<?>>, V extends Registry<?>> Codec<RegistryAccess> captureMap(UnboundedMapCodec<K, V> codec) {
+        return codec.xmap(
+            RegistryAccess.ImmutableRegistryAccess::new,
+            registryAccess -> registryAccess.ownedNetworkableRegistries()
+                .collect(ImmutableMap.toImmutableMap(registryEntry -> registryEntry.key(), registryEntry -> registryEntry.value()))
+        );
+    }
+
+    private Stream<RegistryAccess.RegistryEntry<?>> ownedNetworkableRegistries() {
+        return this.ownedRegistries().filter(registryEntry -> REGISTRIES.get(registryEntry.key).sendToClient());
+    }
+
+    private static <E> DataResult<? extends Codec<E>> getNetworkCodec(ResourceKey<? extends Registry<E>> key) {
+        return Optional.ofNullable(REGISTRIES.get(key))
+            .map(registryData -> registryData.networkCodec())
+            .map(DataResult::success)
+            .orElseGet(() -> DataResult.error("Unknown or not serializable registry: " + key));
+    }
+
+    private static Map<ResourceKey<? extends Registry<?>>, ? extends WritableRegistry<?>> createFreshRegistries() {
+        return REGISTRIES.keySet().stream().collect(Collectors.toMap(Function.identity(), RegistryAccess::createRegistry));
+    }
+
+    private static RegistryAccess.Writable blankWriteable() {
+        return new RegistryAccess.WritableRegistryAccess(createFreshRegistries());
+    }
+
+    static RegistryAccess.Frozen fromRegistryOfRegistries(final Registry<? extends Registry<?>> registryOfRegistries) {
+        return new RegistryAccess.Frozen() {
+            @Override
+            public <T> Optional<Registry<T>> ownedRegistry(ResourceKey<? extends Registry<? extends T>> registryKey) {
+                Registry<Registry<T>> registry = (Registry<Registry<T>>)registryOfRegistries;
+                return registry.getOptional((ResourceKey<Registry<T>>)registryKey);
+            }
+
+            @Override
+            public Stream<RegistryAccess.RegistryEntry<?>> ownedRegistries() {
+                return registryOfRegistries.entrySet().stream().map(RegistryAccess.RegistryEntry::fromMapEntry);
+            }
+        };
+    }
+
+    static RegistryAccess.Writable builtinCopy() {
+        RegistryAccess.Writable writable = blankWriteable();
+        RegistryResourceAccess.InMemoryStorage inMemoryStorage = new RegistryResourceAccess.InMemoryStorage();
+
+        for (Entry<ResourceKey<? extends Registry<?>>, RegistryAccess.RegistryData<?>> entry : REGISTRIES.entrySet()) {
+            if (!entry.getKey().equals(Registry.DIMENSION_TYPE_REGISTRY)) {
+                addBuiltinElements(inMemoryStorage, entry.getValue());
+            }
+        }
+
+        RegistryOps.createAndLoad(JsonOps.INSTANCE, writable, inMemoryStorage);
+        return DimensionType.registerBuiltin(writable);
+    }
+
+    private static <E> void addBuiltinElements(RegistryResourceAccess.InMemoryStorage destinationRegistryHolder, RegistryAccess.RegistryData<E> data) {
         ResourceKey<? extends Registry<E>> resourceKey = data.key();
-        boolean bl = !resourceKey.equals(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY) && !resourceKey.equals(Registry.DIMENSION_TYPE_REGISTRY);
-        Registry<E> registry = BUILTIN.registryOrThrow(resourceKey);
-        WritableRegistry<E> writableRegistry = destinationRegistryHolder.ownedRegistryOrThrow(resourceKey);
+        Registry<E> registry = BuiltinRegistries.ACCESS.registryOrThrow(resourceKey);
 
         for (Entry<ResourceKey<E>, E> entry : registry.entrySet()) {
             ResourceKey<E> resourceKey2 = entry.getKey();
             E object = entry.getValue();
-            if (bl) {
-                resourceAccess.add(BUILTIN, resourceKey2, data.codec(), registry.getId(object), object, registry.lifecycle(object));
-            } else {
-                writableRegistry.registerMapping(registry.getId(object), resourceKey2, object, registry.lifecycle(object));
-            }
+            destinationRegistryHolder.add(BuiltinRegistries.ACCESS, resourceKey2, data.codec(), registry.getId(object), object, registry.lifecycle(object));
         }
     }
 
-    /**
-     * Copy the values of the builtin registry {@code registryKey} into the {@code destinationRegistryHolder} registry holder.
-     */
-    private static <R extends Registry<?>> void copyBuiltin(RegistryAccess.RegistryHolder destinationRegistryHolder, ResourceKey<R> registryKey) {
-        Registry<R> registry = (Registry<R>)BuiltinRegistries.REGISTRY;
-        Registry<?> registry2 = registry.getOrThrow(registryKey);
-        copy(destinationRegistryHolder, registry2);
-    }
+    static void load(RegistryAccess.Writable writable, DynamicOps<JsonElement> dynamicOps, RegistryLoader loader) {
+        RegistryLoader.Bound bound = loader.bind(writable);
 
-    /**
-     * Copy the values of the {@code sourceRegistry} into the {@code destinationRegistryHolder}
-     */
-    private static <E> void copy(RegistryAccess.RegistryHolder destinationRegistryHolder, Registry<E> sourceRegistry) {
-        WritableRegistry<E> writableRegistry = destinationRegistryHolder.ownedRegistryOrThrow(sourceRegistry.key());
-
-        for (Entry<ResourceKey<E>, E> entry : sourceRegistry.entrySet()) {
-            E object = entry.getValue();
-            writableRegistry.registerMapping(sourceRegistry.getId(object), entry.getKey(), object, sourceRegistry.lifecycle(object));
-        }
-    }
-
-    /**
-     * Loads all registries from the {@code ops} into the {@code destinationRegistryAccess}.
-     */
-    public static void load(RegistryAccess destinationRegistryAccess, RegistryReadOps<?> ops) {
         for (RegistryAccess.RegistryData<?> registryData : REGISTRIES.values()) {
-            readRegistry(ops, destinationRegistryAccess, registryData);
+            readRegistry(dynamicOps, bound, registryData);
         }
     }
 
-    /**
-     * Load, or reads, a single registry from the containing {@code ops}, into the {@code destinationRegistryAccess}.
-     */
-    private static <E> void readRegistry(RegistryReadOps<?> ops, RegistryAccess destinationRegistryAccess, RegistryAccess.RegistryData<E> data) {
-        ResourceKey<? extends Registry<E>> resourceKey = data.key();
-        MappedRegistry<E> mappedRegistry = (MappedRegistry<E>)destinationRegistryAccess.<E>ownedRegistryOrThrow(resourceKey);
-        DataResult<MappedRegistry<E>> dataResult = ops.decodeElements(mappedRegistry, data.key(), data.codec());
-        dataResult.error().ifPresent(error -> {
-            throw new JsonParseException("Error loading registry data: " + error.message());
+    private static <E> void readRegistry(DynamicOps<JsonElement> dynamicOps, RegistryLoader.Bound bound, RegistryAccess.RegistryData<E> registryData) {
+        DataResult<? extends Registry<E>> dataResult = bound.overrideRegistryFromResources(registryData.key(), registryData.codec(), dynamicOps);
+        dataResult.error().ifPresent(partialResult -> {
+            throw new JsonParseException("Error loading registry data: " + partialResult.message());
         });
+    }
+
+    static RegistryAccess readFromDisk(Dynamic<?> dynamic) {
+        return new RegistryAccess.ImmutableRegistryAccess(
+            REGISTRIES.keySet()
+                .stream()
+                .collect(Collectors.toMap(Function.identity(), resourceKey -> retrieveRegistry((ResourceKey<? extends Registry<?>>)resourceKey, dynamic)))
+        );
+    }
+
+    static <E> Registry<E> retrieveRegistry(ResourceKey<? extends Registry<? extends E>> resourceKey, Dynamic<?> dynamic) {
+        return RegistryOps.retrieveRegistry(resourceKey)
+            .codec()
+            .parse(dynamic)
+            .resultOrPartial(Util.prefix(resourceKey + " registry: ", LOGGER::error))
+            .orElseThrow(() -> new IllegalStateException("Failed to get " + resourceKey + " registry"));
+    }
+
+    static <E> WritableRegistry<?> createRegistry(ResourceKey<? extends Registry<?>> registryKey) {
+        return new MappedRegistry<>(registryKey, Lifecycle.stable(), null);
+    }
+
+    default RegistryAccess.Frozen freeze() {
+        return new RegistryAccess.ImmutableRegistryAccess(this.ownedRegistries().map(RegistryAccess.RegistryEntry::freeze));
+    }
+
+    default Lifecycle allElementsLifecycle() {
+        return this.ownedRegistries().map(registryEntry -> registryEntry.value.elementsLifecycle()).reduce(Lifecycle.stable(), Lifecycle::add);
+    }
+
+    interface Frozen extends RegistryAccess {
+        @Override
+        default RegistryAccess.Frozen freeze() {
+            return this;
+        }
+    }
+
+    final class ImmutableRegistryAccess implements RegistryAccess.Frozen {
+        private final Map<? extends ResourceKey<? extends Registry<?>>, ? extends Registry<?>> registries;
+
+        public ImmutableRegistryAccess(Map<? extends ResourceKey<? extends Registry<?>>, ? extends Registry<?>> registries) {
+            this.registries = Map.copyOf(registries);
+        }
+
+        ImmutableRegistryAccess(Stream<RegistryAccess.RegistryEntry<?>> registries) {
+            this.registries = registries.collect(ImmutableMap.toImmutableMap(RegistryAccess.RegistryEntry::key, RegistryAccess.RegistryEntry::value));
+        }
+
+        /**
+         * Get the registry owned by this registry access. The returned value, if it exists, will be writable.
+         */
+        @Override
+        public <E> Optional<Registry<E>> ownedRegistry(ResourceKey<? extends Registry<? extends E>> registryKey) {
+            return Optional.ofNullable(this.registries.get(registryKey)).map(registry -> (Registry<E>)registry);
+        }
+
+        @Override
+        public Stream<RegistryAccess.RegistryEntry<?>> ownedRegistries() {
+            return this.registries.entrySet().stream().map(RegistryAccess.RegistryEntry::fromMapEntry);
+        }
     }
 
     /**
      * A small record representing metadata about a given registry.
      */
-    public record RegistryData<E>(ResourceKey<? extends Registry<E>> key, Codec<E> codec, @Nullable Codec<E> networkCodec) {
+    record RegistryData<E>(ResourceKey<? extends Registry<E>> key, Codec<E> codec, @Nullable Codec<E> networkCodec) {
         /**
          * @return {@code true} if this registry should be synchronized with the client.
          */
@@ -228,89 +300,57 @@ public abstract class RegistryAccess {
         }
     }
 
-    /**
-     * The default implementation of {@link RegistryAccess}, which stores it's registries in a backing map of registry keys to registries.
-     */
-    public static final class RegistryHolder extends RegistryAccess {
-        /**
-         * This is the codec used to serialize the entire contents of the builtin registries to send to client. It is built using the metadata information of {@link #REGISTRIES} in order to filter what registries to sync.
-         * Internally, the codec is built as a wrapper around a {@code Map<ResourceKey<?>, Registry<?>>}.
-         * Each registry that defines a network codec is wrapped with {@link net.minecraft.core.MappedRegistry.networkCodec} to create a codec which preserves id, name and element values.
-         */
-        public static final Codec<RegistryAccess.RegistryHolder> NETWORK_CODEC = makeNetworkCodec();
-        private final Map<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> registries;
-
-        private static <E> Codec<RegistryAccess.RegistryHolder> makeNetworkCodec() {
-            Codec<ResourceKey<? extends Registry<E>>> codec = ResourceLocation.CODEC.xmap(ResourceKey::createRegistryKey, ResourceKey::location);
-            Codec<MappedRegistry<E>> codec2 = codec.partialDispatch(
-                "type",
-                registry -> DataResult.success(registry.key()),
-                registryKey -> getNetworkCodec((ResourceKey<? extends Registry<E>>)registryKey)
-                    .map(
-                        networkCodec -> MappedRegistry.networkCodec(
-                            (ResourceKey<? extends Registry<E>>)registryKey, Lifecycle.experimental(), (Codec<E>)networkCodec
-                        )
-                    )
-            );
-            UnboundedMapCodec<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> unboundedMapCodec = Codec.unboundedMap(codec, codec2);
-            return captureMap(unboundedMapCodec);
-        }
-
-        private static <K extends ResourceKey<? extends Registry<?>>, V extends MappedRegistry<?>> Codec<RegistryAccess.RegistryHolder> captureMap(
-            UnboundedMapCodec<K, V> unboundedMapCodec
+    record RegistryEntry<T>(ResourceKey<? extends Registry<T>> key, Registry<T> value) {
+        private static <T, R extends Registry<? extends T>> RegistryAccess.RegistryEntry<T> fromMapEntry(
+            Entry<? extends ResourceKey<? extends Registry<?>>, R> mapEntry
         ) {
-            return unboundedMapCodec.xmap(
-                RegistryAccess.RegistryHolder::new,
-                registryHolder -> registryHolder.registries
-                    .entrySet()
-                    .stream()
-                    .filter(entry -> RegistryAccess.REGISTRIES.get(entry.getKey()).sendToClient())
-                    .collect(ImmutableMap.toImmutableMap(Entry::getKey, Entry::getValue))
-            );
+            return fromUntyped((ResourceKey<? extends Registry<?>>)mapEntry.getKey(), mapEntry.getValue());
         }
 
-        private static <E> DataResult<? extends Codec<E>> getNetworkCodec(ResourceKey<? extends Registry<E>> registryKey) {
-            return Optional.ofNullable(RegistryAccess.REGISTRIES.get(registryKey))
-                .map(data -> data.networkCodec())
-                .map(DataResult::success)
-                .orElseGet(() -> DataResult.error("Unknown or not serializable registry: " + registryKey));
+        private static <T> RegistryAccess.RegistryEntry<T> fromHolder(Holder.Reference<? extends Registry<? extends T>> holder) {
+            return fromUntyped(holder.key(), (Registry<?>)holder.value());
         }
 
-        public RegistryHolder() {
-            this(RegistryAccess.REGISTRIES.keySet().stream().collect(Collectors.toMap(Function.identity(), RegistryAccess.RegistryHolder::createRegistry)));
+        private static <T> RegistryAccess.RegistryEntry<T> fromUntyped(ResourceKey<? extends Registry<?>> key, Registry<?> value) {
+            return new RegistryAccess.RegistryEntry<>((ResourceKey<? extends Registry<T>>)key, (Registry<T>)value);
         }
 
-        public static RegistryAccess readFromDisk(Dynamic<?> dynamic) {
-            return new RegistryAccess.RegistryHolder(
-                RegistryAccess.REGISTRIES
-                    .keySet()
-                    .stream()
-                    .collect(Collectors.toMap(Function.identity(), resourceKey -> parseRegistry((ResourceKey<? extends Registry<?>>)resourceKey, dynamic)))
-            );
+        private RegistryAccess.RegistryEntry<T> freeze() {
+            return new RegistryAccess.RegistryEntry<>(this.key, this.value.freeze());
         }
+    }
 
-        private static <E> MappedRegistry<?> parseRegistry(ResourceKey<? extends Registry<?>> key, Dynamic<?> dynamic) {
-            return (MappedRegistry<?>)RegistryLookupCodec.create(key)
-                .codec()
-                .parse(dynamic)
-                .resultOrPartial(Util.prefix(key + " registry: ", RegistryAccess.LOGGER::error))
-                .orElseThrow(() -> new IllegalStateException("Failed to get " + key + " registry"));
+    interface Writable extends RegistryAccess {
+        <E> Optional<WritableRegistry<E>> ownedWritableRegistry(ResourceKey<? extends Registry<? extends E>> registryKey);
+
+        default <E> WritableRegistry<E> ownedWritableRegistryOrThrow(ResourceKey<? extends Registry<? extends E>> registryKey) {
+            return this.ownedWritableRegistry(registryKey).orElseThrow(() -> new IllegalStateException("Missing registry: " + registryKey));
         }
+    }
 
-        private RegistryHolder(Map<? extends ResourceKey<? extends Registry<?>>, ? extends MappedRegistry<?>> registries) {
+    final class WritableRegistryAccess implements RegistryAccess.Writable {
+        private final Map<? extends ResourceKey<? extends Registry<?>>, ? extends WritableRegistry<?>> registries;
+
+        WritableRegistryAccess(Map<? extends ResourceKey<? extends Registry<?>>, ? extends WritableRegistry<?>> registries) {
             this.registries = registries;
-        }
-
-        private static <E> MappedRegistry<?> createRegistry(ResourceKey<? extends Registry<?>> registryKey) {
-            return new MappedRegistry<>(registryKey, Lifecycle.stable());
         }
 
         /**
          * Get the registry owned by this registry access. The returned value, if it exists, will be writable.
          */
         @Override
-        public <E> Optional<WritableRegistry<E>> ownedRegistry(ResourceKey<? extends Registry<? extends E>> registryKey) {
-            return Optional.ofNullable(this.registries.get(registryKey)).map(mappedRegistry -> (WritableRegistry<E>)mappedRegistry);
+        public <E> Optional<Registry<E>> ownedRegistry(ResourceKey<? extends Registry<? extends E>> registryKey) {
+            return Optional.ofNullable(this.registries.get(registryKey)).map(writableRegistry -> (Registry<E>)writableRegistry);
+        }
+
+        @Override
+        public <E> Optional<WritableRegistry<E>> ownedWritableRegistry(ResourceKey<? extends Registry<? extends E>> registryKey) {
+            return Optional.ofNullable(this.registries.get(registryKey)).map(writableRegistry -> (WritableRegistry<E>)writableRegistry);
+        }
+
+        @Override
+        public Stream<RegistryAccess.RegistryEntry<?>> ownedRegistries() {
+            return this.registries.entrySet().stream().map(RegistryAccess.RegistryEntry::fromMapEntry);
         }
     }
 }

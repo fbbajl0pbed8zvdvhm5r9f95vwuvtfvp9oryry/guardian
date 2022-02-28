@@ -12,8 +12,8 @@ import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 
 public class SeedCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, boolean bl) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, boolean bl) {
+        dispatcher.register(
             Commands.literal("seed")
                 .requires(commandSourceStack -> !bl || commandSourceStack.hasPermission(2))
                 .executes(

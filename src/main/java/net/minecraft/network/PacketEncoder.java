@@ -1,5 +1,6 @@
 package net.minecraft.network;
 
+import com.mojang.logging.LogUtils;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
@@ -7,17 +8,13 @@ import java.io.IOException;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.apache.logging.log4j.Marker;
-import org.apache.logging.log4j.MarkerManager;
+import org.slf4j.Logger;
 
 /**
  * Main netty packet encoder. Writes the packet ID as a VarInt based on the current {@link ConnectionProtocol} as well as the packet's data.
  */
 public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
-    private static final Logger LOGGER = LogManager.getLogger();
-    private static final Marker MARKER = MarkerManager.getMarker("PACKET_SENT", Connection.PACKET_MARKER);
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final PacketFlow flow;
 
     public PacketEncoder(PacketFlow flow) {
@@ -33,7 +30,11 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
         Integer integer = connectionProtocol.getPacketId(this.flow, packet);
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug(
-                MARKER, "OUT: [{}:{}] {}", channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get(), integer, packet.getClass().getName()
+                Connection.PACKET_SENT_MARKER,
+                "OUT: [{}:{}] {}",
+                channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get(),
+                integer,
+                packet.getClass().getName()
             );
         }
 
@@ -55,7 +56,7 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
             int k = channelHandlerContext.channel().attr(Connection.ATTRIBUTE_PROTOCOL).get().getId();
             JvmProfiler.INSTANCE.onPacketSent(k, integer, channelHandlerContext.channel().remoteAddress(), j);
         } catch (Throwable throwable) {
-            LOGGER.error(throwable);
+            LOGGER.error("Error receiving packet {}", integer, throwable);
             if (packet.isSkippable()) {
                 throw new SkipPacketException(throwable);
             } else {

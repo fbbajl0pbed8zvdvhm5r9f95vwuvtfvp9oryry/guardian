@@ -4,24 +4,24 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 
 public class PistonMath {
-    public static AABB getMovementArea(AABB aABB, Direction direction, double d) {
-        double e = d * direction.getAxisDirection().getStep();
-        double f = Math.min(e, 0.0);
-        double g = Math.max(e, 0.0);
-        switch (direction) {
+    public static AABB getMovementArea(AABB bounds, Direction dir, double delta) {
+        double d = delta * dir.getAxisDirection().getStep();
+        double e = Math.min(d, 0.0);
+        double f = Math.max(d, 0.0);
+        switch (dir) {
             case WEST:
-                return new AABB(aABB.minX + f, aABB.minY, aABB.minZ, aABB.minX + g, aABB.maxY, aABB.maxZ);
+                return new AABB(bounds.minX + e, bounds.minY, bounds.minZ, bounds.minX + f, bounds.maxY, bounds.maxZ);
             case EAST:
-                return new AABB(aABB.maxX + f, aABB.minY, aABB.minZ, aABB.maxX + g, aABB.maxY, aABB.maxZ);
+                return new AABB(bounds.maxX + e, bounds.minY, bounds.minZ, bounds.maxX + f, bounds.maxY, bounds.maxZ);
             case DOWN:
-                return new AABB(aABB.minX, aABB.minY + f, aABB.minZ, aABB.maxX, aABB.minY + g, aABB.maxZ);
+                return new AABB(bounds.minX, bounds.minY + e, bounds.minZ, bounds.maxX, bounds.minY + f, bounds.maxZ);
             case UP:
             default:
-                return new AABB(aABB.minX, aABB.maxY + f, aABB.minZ, aABB.maxX, aABB.maxY + g, aABB.maxZ);
+                return new AABB(bounds.minX, bounds.maxY + e, bounds.minZ, bounds.maxX, bounds.maxY + f, bounds.maxZ);
             case NORTH:
-                return new AABB(aABB.minX, aABB.minY, aABB.minZ + f, aABB.maxX, aABB.maxY, aABB.minZ + g);
+                return new AABB(bounds.minX, bounds.minY, bounds.minZ + e, bounds.maxX, bounds.maxY, bounds.minZ + f);
             case SOUTH:
-                return new AABB(aABB.minX, aABB.minY, aABB.maxZ + f, aABB.maxX, aABB.maxY, aABB.maxZ + g);
+                return new AABB(bounds.minX, bounds.minY, bounds.maxZ + e, bounds.maxX, bounds.maxY, bounds.maxZ + f);
         }
     }
 }

@@ -3,7 +3,7 @@ package net.minecraft.world.entity;
 import net.minecraft.sounds.SoundSource;
 
 public interface Shearable {
-    void shear(SoundSource category);
+    void shear(SoundSource source);
 
     boolean readyForShearing();
 }

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -16,12 +17,11 @@ import net.minecraft.locale.Language;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class LanguageManager implements ResourceManagerReloadListener {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String DEFAULT_LANGUAGE_CODE = "en_us";
     private static final LanguageInfo DEFAULT_LANGUAGE = new LanguageInfo("en_us", "US", "English", false);
     private Map<String, LanguageInfo> languages = ImmutableMap.of("en_us", DEFAULT_LANGUAGE);
@@ -34,16 +34,16 @@ public class LanguageManager implements ResourceManagerReloadListener {
 
     private static Map<String, LanguageInfo> extractLanguages(Stream<PackResources> packResources) {
         Map<String, LanguageInfo> map = Maps.newHashMap();
-        packResources.forEach(packResourcesx -> {
+        packResources.forEach(resource -> {
             try {
-                LanguageMetadataSection languageMetadataSection = packResourcesx.getMetadataSection(LanguageMetadataSection.SERIALIZER);
+                LanguageMetadataSection languageMetadataSection = resource.getMetadataSection(LanguageMetadataSection.SERIALIZER);
                 if (languageMetadataSection != null) {
                     for (LanguageInfo languageInfo : languageMetadataSection.getLanguages()) {
                         map.putIfAbsent(languageInfo.getCode(), languageInfo);
                     }
                 }
             } catch (RuntimeException | IOException exception) {
-                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", packResourcesx.getName(), exception);
+                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", resource.getName(), exception);
             }
         });
         return ImmutableMap.copyOf(map);
@@ -77,8 +77,8 @@ public class LanguageManager implements ResourceManagerReloadListener {
         return Sets.newTreeSet(this.languages.values());
     }
 
-    public LanguageInfo getLanguage(String string) {
-        return this.languages.get(string);
+    public LanguageInfo getLanguage(String code) {
+        return this.languages.get(code);
     }
 }
 

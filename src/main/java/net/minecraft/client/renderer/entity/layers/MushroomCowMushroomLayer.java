@@ -18,8 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class MushroomCowMushroomLayer<T extends MushroomCow> extends RenderLayer<T, CowModel<T>> {
-    public MushroomCowMushroomLayer(RenderLayerParent<T, CowModel<T>> renderLayerParent) {
-        super(renderLayerParent);
+    public MushroomCowMushroomLayer(RenderLayerParent<T, CowModel<T>> renderer) {
+        super(renderer);
     }
 
     public void render(
@@ -72,29 +72,29 @@ public class MushroomCowMushroomLayer<T extends MushroomCow> extends RenderLayer
 
     private void renderMushroomBlock(
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i,
+        MultiBufferSource buffer,
+        int packedLight,
         boolean bl,
         BlockRenderDispatcher blockRenderDispatcher,
-        BlockState blockState,
-        int j,
+        BlockState state,
+        int packedOverlay,
         BakedModel bakedModel
     ) {
         if (bl) {
             blockRenderDispatcher.getModelRenderer()
                 .renderModel(
                     poseStack.last(),
-                    multiBufferSource.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS)),
-                    blockState,
+                    buffer.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS)),
+                    state,
                     bakedModel,
                     0.0F,
                     0.0F,
                     0.0F,
-                    i,
-                    j
+                    packedLight,
+                    packedOverlay
                 );
         } else {
-            blockRenderDispatcher.renderSingleBlock(blockState, poseStack, multiBufferSource, i, j);
+            blockRenderDispatcher.renderSingleBlock(state, poseStack, buffer, packedLight, packedOverlay);
         }
     }
 }

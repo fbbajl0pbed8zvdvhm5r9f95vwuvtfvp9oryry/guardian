@@ -22,17 +22,17 @@ public abstract class StateHolder<O, S> {
     public static final String NAME_TAG = "Name";
     public static final String PROPERTIES_TAG = "Properties";
     private static final Function<Entry<Property<?>, Comparable<?>>, String> PROPERTY_ENTRY_TO_STRING_FUNCTION = new Function<Entry<Property<?>, Comparable<?>>, String>() {
-        public String apply(@Nullable Entry<Property<?>, Comparable<?>> entry) {
-            if (entry == null) {
+        public String apply(@Nullable Entry<Property<?>, Comparable<?>> propertyValueMap) {
+            if (propertyValueMap == null) {
                 return "<NULL>";
             }
 
-            Property<?> property = entry.getKey();
-            return property.getName() + "=" + this.getName(property, entry.getValue());
+            Property<?> property = propertyValueMap.getKey();
+            return property.getName() + "=" + this.getName(property, propertyValueMap.getValue());
         }
 
-        private <T extends Comparable<T>> String getName(Property<T> property, Comparable<?> comparable) {
-            return property.getName((T)comparable);
+        private <T extends Comparable<T>> String getName(Property<T> property, Comparable<?> value) {
+            return property.getName((T)value);
         }
     };
     protected final O owner;
@@ -123,7 +123,7 @@ public abstract class StateHolder<O, S> {
         }
     }
 
-    public void populateNeighbours(Map<Map<Property<?>, Comparable<?>>, S> map) {
+    public void populateNeighbours(Map<Map<Property<?>, Comparable<?>>, S> possibleStateMap) {
         if (this.neighbours != null) {
             throw new IllegalStateException();
         }
@@ -135,7 +135,7 @@ public abstract class StateHolder<O, S> {
 
             for (Comparable<?> comparable : property.getPossibleValues()) {
                 if (comparable != entry.getValue()) {
-                    table.put(property, comparable, map.get(this.makeNeighbourValues(property, comparable)));
+                    table.put(property, comparable, possibleStateMap.get(this.makeNeighbourValues(property, comparable)));
                 }
             }
         }
@@ -143,9 +143,9 @@ public abstract class StateHolder<O, S> {
         this.neighbours = table.isEmpty() ? table : ArrayTable.create(table);
     }
 
-    private Map<Property<?>, Comparable<?>> makeNeighbourValues(Property<?> property, Comparable<?> comparable) {
+    private Map<Property<?>, Comparable<?>> makeNeighbourValues(Property<?> property, Comparable<?> value) {
         Map<Property<?>, Comparable<?>> map = Maps.newHashMap(this.values);
-        map.put(property, comparable);
+        map.put(property, value);
         return map;
     }
 
@@ -153,15 +153,15 @@ public abstract class StateHolder<O, S> {
         return this.values;
     }
 
-    protected static <O, S extends StateHolder<O, S>> Codec<S> codec(Codec<O> codec, Function<O, S> function) {
-        return codec.dispatch(
+    protected static <O, S extends StateHolder<O, S>> Codec<S> codec(Codec<O> propertyMap, Function<O, S> holderFunction) {
+        return propertyMap.dispatch(
             "Name",
-            stateHolder -> stateHolder.owner,
-            object -> {
-                S stateHolder = function.apply((O)object);
+            type -> type.owner,
+            property -> {
+                S stateHolder = holderFunction.apply((O)property);
                 return stateHolder.getValues().isEmpty()
                     ? Codec.unit(stateHolder)
-                    : stateHolder.propertiesCodec.codec().optionalFieldOf("Properties").xmap(optional -> optional.orElse(stateHolder), Optional::of).codec();
+                    : stateHolder.propertiesCodec.codec().optionalFieldOf("Properties").xmap(result -> result.orElse(stateHolder), Optional::of).codec();
             }
         );
     }

@@ -42,7 +42,7 @@ public class PumpkinBlock extends StemGrownBlock {
                     0.05 * direction2.getStepX() + level.random.nextDouble() * 0.02, 0.05, 0.05 * direction2.getStepZ() + level.random.nextDouble() * 0.02
                 );
                 level.addFreshEntity(itemEntity);
-                itemStack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(hand));
                 level.gameEvent(player, GameEvent.SHEAR, pos);
                 player.awardStat(Stats.ITEM_USED.get(Items.SHEARS));
             }

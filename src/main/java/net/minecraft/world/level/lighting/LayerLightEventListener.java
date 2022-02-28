@@ -27,11 +27,11 @@ public interface LayerLightEventListener extends LightEventListener {
         }
 
         @Override
-        public void checkBlock(BlockPos blockPos) {
+        public void checkBlock(BlockPos pos) {
         }
 
         @Override
-        public void onBlockEmissionIncrease(BlockPos blockPos, int i) {
+        public void onBlockEmissionIncrease(BlockPos pos, int emissionLevel) {
         }
 
         @Override
@@ -40,8 +40,8 @@ public interface LayerLightEventListener extends LightEventListener {
         }
 
         @Override
-        public int runUpdates(int i, boolean bl, boolean bl2) {
-            return i;
+        public int runUpdates(int pos, boolean isQueueEmpty, boolean updateBlockLight) {
+            return pos;
         }
 
         @Override
@@ -49,7 +49,7 @@ public interface LayerLightEventListener extends LightEventListener {
         }
 
         @Override
-        public void enableLightSources(ChunkPos chunkPos, boolean bl) {
+        public void enableLightSources(ChunkPos chunkPos, boolean isQueueEmpty) {
         }
     }
 }

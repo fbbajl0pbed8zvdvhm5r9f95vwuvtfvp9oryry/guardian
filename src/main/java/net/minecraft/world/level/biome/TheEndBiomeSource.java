@@ -3,8 +3,9 @@ package net.minecraft.world.level.biome;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.RegistryLookupCodec;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -13,7 +14,7 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 public class TheEndBiomeSource extends BiomeSource {
     public static final Codec<TheEndBiomeSource> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                RegistryLookupCodec.create(Registry.BIOME_REGISTRY).forGetter(theEndBiomeSource -> theEndBiomeSource.biomes),
+                RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY).forGetter(theEndBiomeSource -> null),
                 Codec.LONG.fieldOf("seed").stable().forGetter(theEndBiomeSource -> theEndBiomeSource.seed)
             )
             .apply(instance, instance.stable(TheEndBiomeSource::new))
@@ -22,29 +23,26 @@ public class TheEndBiomeSource extends BiomeSource {
     public static final int ISLAND_CHUNK_DISTANCE = 64;
     private static final long ISLAND_CHUNK_DISTANCE_SQR = 4096L;
     private final SimplexNoise islandNoise;
-    private final Registry<Biome> biomes;
     private final long seed;
-    private final Biome end;
-    private final Biome highlands;
-    private final Biome midlands;
-    private final Biome islands;
-    private final Biome barrens;
+    private final Holder<Biome> end;
+    private final Holder<Biome> highlands;
+    private final Holder<Biome> midlands;
+    private final Holder<Biome> islands;
+    private final Holder<Biome> barrens;
 
     public TheEndBiomeSource(Registry<Biome> biomes, long seed) {
         this(
-            biomes,
             seed,
-            biomes.getOrThrow(Biomes.THE_END),
-            biomes.getOrThrow(Biomes.END_HIGHLANDS),
-            biomes.getOrThrow(Biomes.END_MIDLANDS),
-            biomes.getOrThrow(Biomes.SMALL_END_ISLANDS),
-            biomes.getOrThrow(Biomes.END_BARRENS)
+            biomes.getOrCreateHolder(Biomes.THE_END),
+            biomes.getOrCreateHolder(Biomes.END_HIGHLANDS),
+            biomes.getOrCreateHolder(Biomes.END_MIDLANDS),
+            biomes.getOrCreateHolder(Biomes.SMALL_END_ISLANDS),
+            biomes.getOrCreateHolder(Biomes.END_BARRENS)
         );
     }
 
-    private TheEndBiomeSource(Registry<Biome> biomes, long seed, Biome end, Biome highlands, Biome midlands, Biome islands, Biome barrens) {
+    private TheEndBiomeSource(long seed, Holder<Biome> end, Holder<Biome> highlands, Holder<Biome> midlands, Holder<Biome> islands, Holder<Biome> barrens) {
         super(ImmutableList.of(end, highlands, midlands, islands, barrens));
-        this.biomes = biomes;
         this.seed = seed;
         this.end = end;
         this.highlands = highlands;
@@ -63,17 +61,17 @@ public class TheEndBiomeSource extends BiomeSource {
 
     @Override
     public BiomeSource withSeed(long seed) {
-        return new TheEndBiomeSource(this.biomes, seed, this.end, this.highlands, this.midlands, this.islands, this.barrens);
+        return new TheEndBiomeSource(seed, this.end, this.highlands, this.midlands, this.islands, this.barrens);
     }
 
     @Override
-    public Biome getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
-        int l = i >> 2;
-        int m = k >> 2;
-        if ((long)l * l + (long)m * m <= 4096L) {
+    public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
+        int i = x >> 2;
+        int j = z >> 2;
+        if ((long)i * i + (long)j * j <= 4096L) {
             return this.end;
         } else {
-            float f = getHeightValue(this.islandNoise, l * 2 + 1, m * 2 + 1);
+            float f = getHeightValue(this.islandNoise, i * 2 + 1, j * 2 + 1);
             if (f > 40.0F) {
                 return this.highlands;
             } else if (f >= 0.0F) {

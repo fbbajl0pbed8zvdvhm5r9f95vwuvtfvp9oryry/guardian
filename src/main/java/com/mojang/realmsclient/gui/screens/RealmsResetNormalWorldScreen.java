@@ -63,7 +63,7 @@ public class RealmsResetNormalWorldScreen extends RealmsScreen {
                     205,
                     20,
                     new TranslatableComponent("selectWorld.mapFeatures"),
-                    (cycleButton, boolean_) -> this.generateStructures = boolean_
+                    (cycleButton, generateStructures) -> this.generateStructures = generateStructures
                 )
         );
         this.addRenderableWidget(

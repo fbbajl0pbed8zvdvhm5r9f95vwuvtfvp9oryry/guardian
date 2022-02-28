@@ -19,8 +19,8 @@ public interface BlockPredicateType<P extends BlockPredicate> {
 
     Codec<P> codec();
 
-    private static <P extends BlockPredicate> BlockPredicateType<P> register(String string, Codec<P> codec) {
-        return Registry.register(Registry.BLOCK_PREDICATE_TYPES, string, () -> codec);
+    private static <P extends BlockPredicate> BlockPredicateType<P> register(String name, Codec<P> codec) {
+        return Registry.register(Registry.BLOCK_PREDICATE_TYPES, name, () -> codec);
     }
 }
 

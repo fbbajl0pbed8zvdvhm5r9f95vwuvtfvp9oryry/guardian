@@ -5,8 +5,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.raid.Raid;
 
 public class GoOutsideToCelebrate extends MoveToSkySeeingSpot {
-    public GoOutsideToCelebrate(float f) {
-        super(f);
+    public GoOutsideToCelebrate(float speedModifier) {
+        super(speedModifier);
     }
 
     @Override

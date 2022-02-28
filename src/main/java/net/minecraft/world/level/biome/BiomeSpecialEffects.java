@@ -14,25 +14,23 @@ import net.minecraft.util.StringRepresentable;
 
 public class BiomeSpecialEffects {
     public static final Codec<BiomeSpecialEffects> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.INT.fieldOf("fog_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.fogColor),
-                Codec.INT.fieldOf("water_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.waterColor),
-                Codec.INT.fieldOf("water_fog_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.waterFogColor),
-                Codec.INT.fieldOf("sky_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.skyColor),
-                Codec.INT.optionalFieldOf("foliage_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.foliageColorOverride),
-                Codec.INT.optionalFieldOf("grass_color").forGetter(biomeSpecialEffects -> biomeSpecialEffects.grassColorOverride),
+        codec -> codec.group(
+                Codec.INT.fieldOf("fog_color").forGetter(effects -> effects.fogColor),
+                Codec.INT.fieldOf("water_color").forGetter(effects -> effects.waterColor),
+                Codec.INT.fieldOf("water_fog_color").forGetter(effects -> effects.waterFogColor),
+                Codec.INT.fieldOf("sky_color").forGetter(effects -> effects.skyColor),
+                Codec.INT.optionalFieldOf("foliage_color").forGetter(effects -> effects.foliageColorOverride),
+                Codec.INT.optionalFieldOf("grass_color").forGetter(effects -> effects.grassColorOverride),
                 BiomeSpecialEffects.GrassColorModifier.CODEC
                     .optionalFieldOf("grass_color_modifier", BiomeSpecialEffects.GrassColorModifier.NONE)
-                    .forGetter(biomeSpecialEffects -> biomeSpecialEffects.grassColorModifier),
-                AmbientParticleSettings.CODEC.optionalFieldOf("particle").forGetter(biomeSpecialEffects -> biomeSpecialEffects.ambientParticleSettings),
-                SoundEvent.CODEC.optionalFieldOf("ambient_sound").forGetter(biomeSpecialEffects -> biomeSpecialEffects.ambientLoopSoundEvent),
-                AmbientMoodSettings.CODEC.optionalFieldOf("mood_sound").forGetter(biomeSpecialEffects -> biomeSpecialEffects.ambientMoodSettings),
-                AmbientAdditionsSettings.CODEC
-                    .optionalFieldOf("additions_sound")
-                    .forGetter(biomeSpecialEffects -> biomeSpecialEffects.ambientAdditionsSettings),
-                Music.CODEC.optionalFieldOf("music").forGetter(biomeSpecialEffects -> biomeSpecialEffects.backgroundMusic)
+                    .forGetter(effects -> effects.grassColorModifier),
+                AmbientParticleSettings.CODEC.optionalFieldOf("particle").forGetter(effects -> effects.ambientParticleSettings),
+                SoundEvent.CODEC.optionalFieldOf("ambient_sound").forGetter(effects -> effects.ambientLoopSoundEvent),
+                AmbientMoodSettings.CODEC.optionalFieldOf("mood_sound").forGetter(effects -> effects.ambientMoodSettings),
+                AmbientAdditionsSettings.CODEC.optionalFieldOf("additions_sound").forGetter(effects -> effects.ambientAdditionsSettings),
+                Music.CODEC.optionalFieldOf("music").forGetter(effects -> effects.backgroundMusic)
             )
-            .apply(instance, BiomeSpecialEffects::new)
+            .apply(codec, BiomeSpecialEffects::new)
     );
     private final int fogColor;
     private final int waterColor;
@@ -241,11 +239,7 @@ public class BiomeSpecialEffects {
             BiomeSpecialEffects.GrassColorModifier::values, BiomeSpecialEffects.GrassColorModifier::byName
         );
         private static final Map<String, BiomeSpecialEffects.GrassColorModifier> BY_NAME = Arrays.stream(values())
-            .collect(
-                Collectors.toMap(
-                    BiomeSpecialEffects.GrassColorModifier::getName, grassColorModifier -> (BiomeSpecialEffects.GrassColorModifier)grassColorModifier
-                )
-            );
+            .collect(Collectors.toMap(BiomeSpecialEffects.GrassColorModifier::getName, name -> (BiomeSpecialEffects.GrassColorModifier)name));
 
         public abstract int modifyColor(double x, double z, int grassColor);
 

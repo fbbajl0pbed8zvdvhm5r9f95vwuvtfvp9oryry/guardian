@@ -17,11 +17,11 @@ public enum PlayerModelPart {
     private final String id;
     private final Component name;
 
-    PlayerModelPart(int i, String string) {
-        this.bit = i;
-        this.mask = 1 << i;
-        this.id = string;
-        this.name = new TranslatableComponent("options.modelPart." + string);
+    PlayerModelPart(int bit, String id) {
+        this.bit = bit;
+        this.mask = 1 << bit;
+        this.id = id;
+        this.name = new TranslatableComponent("options.modelPart." + id);
     }
 
     public int getMask() {

@@ -15,7 +15,7 @@ public class TryFindWater extends Behavior<PathfinderMob> {
     private final float speedModifier;
     private long nextOkStartTime;
 
-    public TryFindWater(int i, float f) {
+    public TryFindWater(int range, float speedModifier) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.ATTACK_TARGET,
@@ -26,35 +26,35 @@ public class TryFindWater extends Behavior<PathfinderMob> {
                 MemoryStatus.REGISTERED
             )
         );
-        this.range = i;
-        this.speedModifier = f;
+        this.range = range;
+        this.speedModifier = speedModifier;
     }
 
-    protected void stop(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
-        this.nextOkStartTime = l + 20L + 2L;
+    protected void stop(ServerLevel level, PathfinderMob entity, long gameTime) {
+        this.nextOkStartTime = gameTime + 20L + 2L;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, PathfinderMob pathfinderMob) {
-        return !pathfinderMob.level.getFluidState(pathfinderMob.blockPosition()).is(FluidTags.WATER);
+    protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob owner) {
+        return !owner.level.getFluidState(owner.blockPosition()).is(FluidTags.WATER);
     }
 
-    protected void start(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
-        if (l >= this.nextOkStartTime) {
+    protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
+        if (gameTime >= this.nextOkStartTime) {
             BlockPos blockPos = null;
             BlockPos blockPos2 = null;
-            BlockPos blockPos3 = pathfinderMob.blockPosition();
+            BlockPos blockPos3 = entity.blockPosition();
 
             for (BlockPos blockPos4 : BlockPos.withinManhattan(blockPos3, this.range, this.range, this.range)) {
                 if (blockPos4.getX() != blockPos3.getX() || blockPos4.getZ() != blockPos3.getZ()) {
-                    BlockState blockState = pathfinderMob.level.getBlockState(blockPos4.above());
-                    BlockState blockState2 = pathfinderMob.level.getBlockState(blockPos4);
+                    BlockState blockState = entity.level.getBlockState(blockPos4.above());
+                    BlockState blockState2 = entity.level.getBlockState(blockPos4);
                     if (blockState2.is(Blocks.WATER)) {
                         if (blockState.isAir()) {
                             blockPos = blockPos4.immutable();
                             break;
                         }
 
-                        if (blockPos2 == null && !blockPos4.closerThan(pathfinderMob.position(), 1.5)) {
+                        if (blockPos2 == null && !blockPos4.closerToCenterThan(entity.position(), 1.5)) {
                             blockPos2 = blockPos4.immutable();
                         }
                     }
@@ -66,8 +66,8 @@ public class TryFindWater extends Behavior<PathfinderMob> {
             }
 
             if (blockPos != null) {
-                this.nextOkStartTime = l + 40L;
-                BehaviorUtils.setWalkAndLookTargetMemories(pathfinderMob, blockPos, this.speedModifier, 0);
+                this.nextOkStartTime = gameTime + 40L;
+                BehaviorUtils.setWalkAndLookTargetMemories(entity, blockPos, this.speedModifier, 0);
             }
         }
     }

@@ -2,20 +2,20 @@ package net.minecraft.network.chat;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.world.entity.Entity;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 /**
  * A component which shows the display names of entities selected by an {@link EntitySelector}.
  */
 public class SelectorComponent extends BaseComponent implements ContextAwareComponent {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     /**
      * The selector used to find the matching entities of this text component
      */
@@ -81,11 +81,11 @@ public class SelectorComponent extends BaseComponent implements ContextAwareComp
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof SelectorComponent selectorComponent) ? false : this.pattern.equals(selectorComponent.pattern) && super.equals(object);
+            return !(other instanceof SelectorComponent selectorComponent) ? false : this.pattern.equals(selectorComponent.pattern) && super.equals(other);
         }
     }
 

@@ -85,7 +85,7 @@ public class Creeper extends Monster implements PowerableMob {
     @Override
     public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         boolean bl = super.causeFallDamage(fallDistance, multiplier, source);
-        this.swell = (int)(this.swell + fallDistance * 1.5F);
+        this.swell += (int)(fallDistance * 1.5F);
         if (this.swell > this.maxSwell - 5) {
             this.swell = this.maxSwell - 5;
         }
@@ -165,12 +165,12 @@ public class Creeper extends Monster implements PowerableMob {
     }
 
     /**
-     * Sets the active target the Task system uses for tracking
+     * Sets the active target the Goal system uses for tracking
      */
     @Override
-    public void setTarget(@Nullable LivingEntity livingEntity) {
-        if (!(livingEntity instanceof Goat)) {
-            super.setTarget(livingEntity);
+    public void setTarget(@Nullable LivingEntity target) {
+        if (!(target instanceof Goat)) {
+            super.setTarget(target);
         }
     }
 
@@ -248,7 +248,7 @@ public class Creeper extends Monster implements PowerableMob {
                 );
             if (!this.level.isClientSide) {
                 this.ignite();
-                itemStack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
             }
 
             return InteractionResult.sidedSuccess(this.level.isClientSide);

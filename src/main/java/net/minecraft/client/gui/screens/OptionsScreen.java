@@ -25,9 +25,6 @@ import net.minecraft.world.Difficulty;
 public class OptionsScreen extends Screen {
     private static final Option[] OPTION_SCREEN_OPTIONS = new Option[]{Option.FOV};
     private final Screen lastScreen;
-    /**
-     * Reference to the GameSettings object.
-     */
     private final Options options;
     private CycleButton<Difficulty> difficultyButton;
     private LockIconButton lockButton;
@@ -180,16 +177,16 @@ public class OptionsScreen extends Screen {
         );
     }
 
-    public static CycleButton<Difficulty> createDifficultyButton(int i, int j, int k, String string, Minecraft minecraft) {
+    public static CycleButton<Difficulty> createDifficultyButton(int amount, int width, int height, String translatableKey, Minecraft minecraft) {
         return CycleButton.builder(Difficulty::getDisplayName)
             .withValues(Difficulty.values())
             .withInitialValue(minecraft.level.getDifficulty())
             .create(
-                j / 2 - 155 + i % 2 * 160,
-                k / 6 - 12 + 24 * (i >> 1),
+                width / 2 - 155 + amount % 2 * 160,
+                height / 6 - 12 + 24 * (amount >> 1),
                 150,
                 20,
-                new TranslatableComponent(string),
+                new TranslatableComponent(translatableKey),
                 (cycleButton, difficulty) -> minecraft.getConnection().send(new ServerboundChangeDifficultyPacket(difficulty))
             );
     }

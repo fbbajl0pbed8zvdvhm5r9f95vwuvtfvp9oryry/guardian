@@ -66,8 +66,8 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         return blockState.getValue(AGE) == 25;
     }
 
-    protected BlockState updateBodyAfterConvertedFromHead(BlockState blockState, BlockState blockState2) {
-        return blockState2;
+    protected BlockState updateBodyAfterConvertedFromHead(BlockState head, BlockState body) {
+        return body;
     }
 
     /**

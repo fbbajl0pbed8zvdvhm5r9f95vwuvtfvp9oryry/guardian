@@ -170,18 +170,18 @@ public interface Component extends Message, FormattedText {
             }
         });
 
-        public MutableComponent deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            if (jsonElement.isJsonPrimitive()) {
-                return new TextComponent(jsonElement.getAsString());
+        public MutableComponent deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
+            if (json.isJsonPrimitive()) {
+                return new TextComponent(json.getAsString());
             }
 
-            if (!jsonElement.isJsonObject()) {
-                if (jsonElement.isJsonArray()) {
-                    JsonArray jsonArray3 = jsonElement.getAsJsonArray();
+            if (!json.isJsonObject()) {
+                if (json.isJsonArray()) {
+                    JsonArray jsonArray3 = json.getAsJsonArray();
                     MutableComponent mutableComponent13 = null;
 
-                    for (JsonElement jsonElement2 : jsonArray3) {
-                        MutableComponent mutableComponent14 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
+                    for (JsonElement jsonElement : jsonArray3) {
+                        MutableComponent mutableComponent14 = this.deserialize(jsonElement, jsonElement.getClass(), context);
                         if (mutableComponent13 == null) {
                             mutableComponent13 = mutableComponent14;
                         } else {
@@ -191,10 +191,10 @@ public interface Component extends Message, FormattedText {
 
                     return mutableComponent13;
                 } else {
-                    throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
+                    throw new JsonParseException("Don't know how to turn " + json + " into a Component");
                 }
             } else {
-                JsonObject jsonObject = jsonElement.getAsJsonObject();
+                JsonObject jsonObject = json.getAsJsonObject();
                 MutableComponent mutableComponent;
                 if (jsonObject.has("text")) {
                     mutableComponent = new TextComponent(GsonHelper.getAsString(jsonObject, "text"));
@@ -205,7 +205,7 @@ public interface Component extends Message, FormattedText {
                         Object[] objects = new Object[jsonArray.size()];
 
                         for (int i = 0; i < objects.length; i++) {
-                            objects[i] = this.deserialize(jsonArray.get(i), type, jsonDeserializationContext);
+                            objects[i] = this.deserialize(jsonArray.get(i), typeOfT, context);
                             if (objects[i] instanceof TextComponent textComponent
                                 && textComponent.getStyle().isEmpty()
                                 && textComponent.getSiblings().isEmpty()) {
@@ -225,17 +225,17 @@ public interface Component extends Message, FormattedText {
 
                     mutableComponent = new ScoreComponent(GsonHelper.getAsString(jsonObject2, "name"), GsonHelper.getAsString(jsonObject2, "objective"));
                 } else if (jsonObject.has("selector")) {
-                    Optional<Component> optional = this.parseSeparator(type, jsonDeserializationContext, jsonObject);
+                    Optional<Component> optional = this.parseSeparator(typeOfT, context, jsonObject);
                     mutableComponent = new SelectorComponent(GsonHelper.getAsString(jsonObject, "selector"), optional);
                 } else if (jsonObject.has("keybind")) {
                     mutableComponent = new KeybindComponent(GsonHelper.getAsString(jsonObject, "keybind"));
                 } else {
                     if (!jsonObject.has("nbt")) {
-                        throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
+                        throw new JsonParseException("Don't know how to turn " + json + " into a Component");
                     }
 
                     String string2 = GsonHelper.getAsString(jsonObject, "nbt");
-                    Optional<Component> optional2 = this.parseSeparator(type, jsonDeserializationContext, jsonObject);
+                    Optional<Component> optional2 = this.parseSeparator(typeOfT, context, jsonObject);
                     boolean bl = GsonHelper.getAsBoolean(jsonObject, "interpret", false);
                     if (jsonObject.has("block")) {
                         mutableComponent = new NbtComponent.BlockNbtComponent(string2, bl, GsonHelper.getAsString(jsonObject, "block"), optional2);
@@ -243,7 +243,7 @@ public interface Component extends Message, FormattedText {
                         mutableComponent = new NbtComponent.EntityNbtComponent(string2, bl, GsonHelper.getAsString(jsonObject, "entity"), optional2);
                     } else {
                         if (!jsonObject.has("storage")) {
-                            throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
+                            throw new JsonParseException("Don't know how to turn " + json + " into a Component");
                         }
 
                         mutableComponent = new NbtComponent.StorageNbtComponent(
@@ -259,11 +259,11 @@ public interface Component extends Message, FormattedText {
                     }
 
                     for (int j = 0; j < jsonArray2.size(); j++) {
-                        mutableComponent.append(this.deserialize(jsonArray2.get(j), type, jsonDeserializationContext));
+                        mutableComponent.append(this.deserialize(jsonArray2.get(j), typeOfT, context));
                     }
                 }
 
-                mutableComponent.setStyle(jsonDeserializationContext.deserialize(jsonElement, Style.class));
+                mutableComponent.setStyle(context.deserialize(json, Style.class));
                 return mutableComponent;
             }
         }
@@ -283,32 +283,32 @@ public interface Component extends Message, FormattedText {
             }
         }
 
-        public JsonElement serialize(Component component, Type type, JsonSerializationContext jsonSerializationContext) {
+        public JsonElement serialize(Component src, Type typeOfSrc, JsonSerializationContext context) {
             JsonObject jsonObject = new JsonObject();
-            if (!component.getStyle().isEmpty()) {
-                this.serializeStyle(component.getStyle(), jsonObject, jsonSerializationContext);
+            if (!src.getStyle().isEmpty()) {
+                this.serializeStyle(src.getStyle(), jsonObject, context);
             }
 
-            if (!component.getSiblings().isEmpty()) {
+            if (!src.getSiblings().isEmpty()) {
                 JsonArray jsonArray = new JsonArray();
 
-                for (Component component2 : component.getSiblings()) {
-                    jsonArray.add(this.serialize(component2, component2.getClass(), jsonSerializationContext));
+                for (Component component : src.getSiblings()) {
+                    jsonArray.add(this.serialize(component, component.getClass(), context));
                 }
 
                 jsonObject.add("extra", jsonArray);
             }
 
-            if (component instanceof TextComponent) {
-                jsonObject.addProperty("text", ((TextComponent)component).getText());
-            } else if (component instanceof TranslatableComponent translatableComponent) {
+            if (src instanceof TextComponent) {
+                jsonObject.addProperty("text", ((TextComponent)src).getText());
+            } else if (src instanceof TranslatableComponent translatableComponent) {
                 jsonObject.addProperty("translate", translatableComponent.getKey());
                 if (translatableComponent.getArgs() != null && translatableComponent.getArgs().length > 0) {
                     JsonArray jsonArray2 = new JsonArray();
 
                     for (Object object : translatableComponent.getArgs()) {
                         if (object instanceof Component) {
-                            jsonArray2.add(this.serialize((Component)object, object.getClass(), jsonSerializationContext));
+                            jsonArray2.add(this.serialize((Component)object, object.getClass(), context));
                         } else {
                             jsonArray2.add(new JsonPrimitive(String.valueOf(object)));
                         }
@@ -316,31 +316,31 @@ public interface Component extends Message, FormattedText {
 
                     jsonObject.add("with", jsonArray2);
                 }
-            } else if (component instanceof ScoreComponent scoreComponent) {
+            } else if (src instanceof ScoreComponent scoreComponent) {
                 JsonObject jsonObject2 = new JsonObject();
                 jsonObject2.addProperty("name", scoreComponent.getName());
                 jsonObject2.addProperty("objective", scoreComponent.getObjective());
                 jsonObject.add("score", jsonObject2);
-            } else if (component instanceof SelectorComponent selectorComponent) {
+            } else if (src instanceof SelectorComponent selectorComponent) {
                 jsonObject.addProperty("selector", selectorComponent.getPattern());
-                this.serializeSeparator(jsonSerializationContext, jsonObject, selectorComponent.getSeparator());
-            } else if (component instanceof KeybindComponent keybindComponent) {
+                this.serializeSeparator(context, jsonObject, selectorComponent.getSeparator());
+            } else if (src instanceof KeybindComponent keybindComponent) {
                 jsonObject.addProperty("keybind", keybindComponent.getName());
             } else {
-                if (!(component instanceof NbtComponent nbtComponent)) {
-                    throw new IllegalArgumentException("Don't know how to serialize " + component + " as a Component");
+                if (!(src instanceof NbtComponent nbtComponent)) {
+                    throw new IllegalArgumentException("Don't know how to serialize " + src + " as a Component");
                 }
 
                 jsonObject.addProperty("nbt", nbtComponent.getNbtPath());
                 jsonObject.addProperty("interpret", nbtComponent.isInterpreting());
-                this.serializeSeparator(jsonSerializationContext, jsonObject, nbtComponent.separator);
-                if (component instanceof NbtComponent.BlockNbtComponent blockNbtComponent) {
+                this.serializeSeparator(context, jsonObject, nbtComponent.separator);
+                if (src instanceof NbtComponent.BlockNbtComponent blockNbtComponent) {
                     jsonObject.addProperty("block", blockNbtComponent.getPos());
-                } else if (component instanceof NbtComponent.EntityNbtComponent entityNbtComponent) {
+                } else if (src instanceof NbtComponent.EntityNbtComponent entityNbtComponent) {
                     jsonObject.addProperty("entity", entityNbtComponent.getSelector());
                 } else {
-                    if (!(component instanceof NbtComponent.StorageNbtComponent storageNbtComponent)) {
-                        throw new IllegalArgumentException("Don't know how to serialize " + component + " as a Component");
+                    if (!(src instanceof NbtComponent.StorageNbtComponent storageNbtComponent)) {
+                        throw new IllegalArgumentException("Don't know how to serialize " + src + " as a Component");
                     }
 
                     jsonObject.addProperty("storage", storageNbtComponent.getId().toString());
@@ -350,8 +350,8 @@ public interface Component extends Message, FormattedText {
             return jsonObject;
         }
 
-        private void serializeSeparator(JsonSerializationContext jsonSerializationContext, JsonObject jsonObject, Optional<Component> optional) {
-            optional.ifPresent(component -> jsonObject.add("separator", this.serialize(component, component.getClass(), jsonSerializationContext)));
+        private void serializeSeparator(JsonSerializationContext context, JsonObject json, Optional<Component> separator) {
+            separator.ifPresent(component -> json.add("separator", this.serialize(component, component.getClass(), context)));
         }
 
         /**
@@ -376,8 +376,8 @@ public interface Component extends Message, FormattedText {
         }
 
         @Nullable
-        public static MutableComponent fromJsonLenient(String string) {
-            return GsonHelper.fromJson(GSON, string, MutableComponent.class, true);
+        public static MutableComponent fromJsonLenient(String json) {
+            return GsonHelper.fromJson(GSON, json, MutableComponent.class, true);
         }
 
         public static MutableComponent fromJson(com.mojang.brigadier.StringReader reader) {

@@ -23,8 +23,8 @@ public class PlayerItemInHandLayer<T extends Player, M extends EntityModel<T> & 
     private static final float X_ROT_MIN = (float) (-Math.PI / 6);
     private static final float X_ROT_MAX = (float) (Math.PI / 2);
 
-    public PlayerItemInHandLayer(RenderLayerParent<T, M> renderLayerParent) {
-        super(renderLayerParent);
+    public PlayerItemInHandLayer(RenderLayerParent<T, M> renderer) {
+        super(renderer);
     }
 
     @Override
@@ -32,20 +32,20 @@ public class PlayerItemInHandLayer<T extends Player, M extends EntityModel<T> & 
         LivingEntity livingEntity,
         ItemStack itemStack,
         ItemTransforms.TransformType transformType,
-        HumanoidArm humanoidArm,
+        HumanoidArm arm,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i
+        MultiBufferSource buffer,
+        int packedLight
     ) {
         if (itemStack.is(Items.SPYGLASS) && livingEntity.getUseItem() == itemStack && livingEntity.swingTime == 0) {
-            this.renderArmWithSpyglass(livingEntity, itemStack, humanoidArm, poseStack, multiBufferSource, i);
+            this.renderArmWithSpyglass(livingEntity, itemStack, arm, poseStack, buffer, packedLight);
         } else {
-            super.renderArmWithItem(livingEntity, itemStack, transformType, humanoidArm, poseStack, multiBufferSource, i);
+            super.renderArmWithItem(livingEntity, itemStack, transformType, arm, poseStack, buffer, packedLight);
         }
     }
 
     private void renderArmWithSpyglass(
-        LivingEntity livingEntity, ItemStack itemStack, HumanoidArm humanoidArm, PoseStack poseStack, MultiBufferSource multiBufferSource, int i
+        LivingEntity livingEntity, ItemStack itemStack, HumanoidArm humanoidArm, PoseStack poseStack, MultiBufferSource buffer, int i
     ) {
         poseStack.pushPose();
         ModelPart modelPart = this.getParentModel().getHead();
@@ -56,9 +56,7 @@ public class PlayerItemInHandLayer<T extends Player, M extends EntityModel<T> & 
         CustomHeadLayer.translateToHead(poseStack, false);
         boolean bl = humanoidArm == HumanoidArm.LEFT;
         poseStack.translate((bl ? -2.5F : 2.5F) / 16.0F, -0.0625, 0.0);
-        Minecraft.getInstance()
-            .getItemInHandRenderer()
-            .renderItem(livingEntity, itemStack, ItemTransforms.TransformType.HEAD, false, poseStack, multiBufferSource, i);
+        Minecraft.getInstance().getItemInHandRenderer().renderItem(livingEntity, itemStack, ItemTransforms.TransformType.HEAD, false, poseStack, buffer, i);
         poseStack.popPose();
     }
 }

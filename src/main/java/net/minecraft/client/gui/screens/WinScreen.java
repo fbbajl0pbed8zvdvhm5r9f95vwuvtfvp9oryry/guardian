@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.BufferedReader;
@@ -32,12 +33,11 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.GsonHelper;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class WinScreen extends Screen {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation LOGO_LOCATION = new ResourceLocation("textures/gui/title/minecraft.png");
     private static final ResourceLocation EDITION_LOCATION = new ResourceLocation("textures/gui/title/edition.png");
     private static final ResourceLocation VIGNETTE_LOCATION = new ResourceLocation("textures/misc/vignette.png");
@@ -137,13 +137,13 @@ public class WinScreen extends Screen {
         }
     }
 
-    private void wrapCreditsIO(String string, WinScreen.CreditsReader creditsReader) {
+    private void wrapCreditsIO(String creditsLocation, WinScreen.CreditsReader reader) {
         Resource resource = null;
 
         try {
-            resource = this.minecraft.getResourceManager().getResource(new ResourceLocation(string));
+            resource = this.minecraft.getResourceManager().getResource(new ResourceLocation(creditsLocation));
             InputStreamReader inputStreamReader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-            creditsReader.read(inputStreamReader);
+            reader.read(inputStreamReader);
         } catch (Exception exception) {
             LOGGER.error("Couldn't load credits", exception);
         } finally {
@@ -151,8 +151,8 @@ public class WinScreen extends Screen {
         }
     }
 
-    private void addPoemFile(InputStreamReader inputStreamReader) throws IOException {
-        BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
+    private void addPoemFile(InputStreamReader reader) throws IOException {
+        BufferedReader bufferedReader = new BufferedReader(reader);
         Random random = new Random(8124371L);
 
         String string;
@@ -175,8 +175,8 @@ public class WinScreen extends Screen {
         }
     }
 
-    private void addCreditsFile(InputStreamReader inputStreamReader) {
-        for (JsonElement jsonElement : GsonHelper.parseArray(inputStreamReader)) {
+    private void addCreditsFile(InputStreamReader reader) {
+        for (JsonElement jsonElement : GsonHelper.parseArray(reader)) {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             String string = jsonObject.get("section").getAsString();
             this.addCreditsLine(SECTION_HEADING, true);
@@ -210,12 +210,12 @@ public class WinScreen extends Screen {
         this.lines.addAll(this.minecraft.font.split(new TextComponent(text), 274));
     }
 
-    private void addCreditsLine(Component component, boolean bl) {
-        if (bl) {
+    private void addCreditsLine(Component creditsLine, boolean centered) {
+        if (centered) {
             this.centeredLines.add(this.lines.size());
         }
 
-        this.lines.add(component.getVisualOrderText());
+        this.lines.add(creditsLine.getVisualOrderText());
     }
 
     private void renderBg() {
@@ -312,7 +312,7 @@ public class WinScreen extends Screen {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface CreditsReader {
-        void read(InputStreamReader inputStreamReader) throws IOException;
+        void read(InputStreamReader reader) throws IOException;
     }
 }
 

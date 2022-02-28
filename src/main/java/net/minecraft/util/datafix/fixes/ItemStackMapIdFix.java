@@ -14,8 +14,8 @@ import java.util.Optional;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class ItemStackMapIdFix extends DataFix {
-    public ItemStackMapIdFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ItemStackMapIdFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

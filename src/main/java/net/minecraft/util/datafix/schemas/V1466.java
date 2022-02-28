@@ -8,13 +8,13 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V1466 extends NamespacedSchema {
-    public V1466(int i, Schema schema) {
-        super(i, schema);
+    public V1466(int versionKey, Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
-        super.registerTypes(schema, map, map2);
+    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> entityTypes, Map<String, Supplier<TypeTemplate>> blockEntityTypes) {
+        super.registerTypes(schema, entityTypes, blockEntityTypes);
         schema.registerType(
             false,
             References.CHUNK,
@@ -24,7 +24,7 @@ public class V1466 extends NamespacedSchema {
                     "Entities",
                     DSL.list(References.ENTITY_TREE.in(schema)),
                     "TileEntities",
-                    DSL.list(References.BLOCK_ENTITY.in(schema)),
+                    DSL.list(DSL.or(References.BLOCK_ENTITY.in(schema), DSL.remainder())),
                     "TileTicks",
                     DSL.list(DSL.fields("i", References.BLOCK_NAME.in(schema))),
                     "Sections",

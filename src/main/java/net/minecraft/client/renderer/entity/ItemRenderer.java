@@ -73,12 +73,10 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     private final ItemColors itemColors;
     private final BlockEntityWithoutLevelRenderer blockEntityRenderer;
 
-    public ItemRenderer(
-        TextureManager textureManager, ModelManager modelManager, ItemColors itemColors, BlockEntityWithoutLevelRenderer blockEntityWithoutLevelRenderer
-    ) {
+    public ItemRenderer(TextureManager textureManager, ModelManager modelManager, ItemColors itemColors, BlockEntityWithoutLevelRenderer blockEntityRenderer) {
         this.textureManager = textureManager;
         this.itemModelShaper = new ItemModelShaper(modelManager);
-        this.blockEntityRenderer = blockEntityWithoutLevelRenderer;
+        this.blockEntityRenderer = blockEntityRenderer;
 
         for (Item item : Registry.ITEM) {
             if (!IGNORED.contains(item)) {
@@ -110,14 +108,14 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         ItemStack itemStack,
         ItemTransforms.TransformType transformType,
         boolean leftHand,
-        PoseStack matrixStack,
+        PoseStack poseStack,
         MultiBufferSource buffer,
         int combinedLight,
         int combinedOverlay,
         BakedModel model
     ) {
         if (!itemStack.isEmpty()) {
-            matrixStack.pushPose();
+            poseStack.pushPose();
             boolean bl = transformType == ItemTransforms.TransformType.GUI
                 || transformType == ItemTransforms.TransformType.GROUND
                 || transformType == ItemTransforms.TransformType.FIXED;
@@ -129,8 +127,8 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                 }
             }
 
-            model.getTransforms().getTransform(transformType).apply(leftHand, matrixStack);
-            matrixStack.translate(-0.5, -0.5, -0.5);
+            model.getTransforms().getTransform(transformType).apply(leftHand, poseStack);
+            poseStack.translate(-0.5, -0.5, -0.5);
             if (!model.isCustomRenderer() && (!itemStack.is(Items.TRIDENT) || bl)) {
                 boolean bl2;
                 if (transformType != ItemTransforms.TransformType.GUI && !transformType.firstPerson() && itemStack.getItem() instanceof BlockItem) {
@@ -143,8 +141,8 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                 RenderType renderType = ItemBlockRenderTypes.getRenderType(itemStack, bl2);
                 VertexConsumer vertexConsumer;
                 if (itemStack.is(Items.COMPASS) && itemStack.hasFoil()) {
-                    matrixStack.pushPose();
-                    PoseStack.Pose pose = matrixStack.last();
+                    poseStack.pushPose();
+                    PoseStack.Pose pose = poseStack.last();
                     if (transformType == ItemTransforms.TransformType.GUI) {
                         pose.pose().multiply(0.5F);
                     } else if (transformType.firstPerson()) {
@@ -157,19 +155,19 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                         vertexConsumer = getCompassFoilBuffer(buffer, renderType, pose);
                     }
 
-                    matrixStack.popPose();
+                    poseStack.popPose();
                 } else if (bl2) {
                     vertexConsumer = getFoilBufferDirect(buffer, renderType, true, itemStack.hasFoil());
                 } else {
                     vertexConsumer = getFoilBuffer(buffer, renderType, true, itemStack.hasFoil());
                 }
 
-                this.renderModelLists(model, itemStack, combinedLight, combinedOverlay, matrixStack, vertexConsumer);
+                this.renderModelLists(model, itemStack, combinedLight, combinedOverlay, poseStack, vertexConsumer);
             } else {
-                this.blockEntityRenderer.renderByItem(itemStack, transformType, matrixStack, buffer, combinedLight, combinedOverlay);
+                this.blockEntityRenderer.renderByItem(itemStack, transformType, poseStack, buffer, combinedLight, combinedOverlay);
             }
 
-            matrixStack.popPose();
+            poseStack.popPose();
         }
     }
 
@@ -208,11 +206,9 @@ public class ItemRenderer implements ResourceManagerReloadListener {
             : buffer.getBuffer(renderType);
     }
 
-    private void renderQuadList(
-        PoseStack matrixStack, VertexConsumer buffer, List<BakedQuad> quads, ItemStack itemStack, int combinedLight, int combinedOverlay
-    ) {
+    private void renderQuadList(PoseStack poseStack, VertexConsumer buffer, List<BakedQuad> quads, ItemStack itemStack, int combinedLight, int combinedOverlay) {
         boolean bl = !itemStack.isEmpty();
-        PoseStack.Pose pose = matrixStack.last();
+        PoseStack.Pose pose = poseStack.last();
 
         for (BakedQuad bakedQuad : quads) {
             int i = -1;
@@ -243,26 +239,32 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     }
 
     public void renderStatic(
-        ItemStack itemStack, ItemTransforms.TransformType transformType, int i, int j, PoseStack poseStack, MultiBufferSource multiBufferSource, int k
+        ItemStack itemStack,
+        ItemTransforms.TransformType transformType,
+        int combinedLight,
+        int combinedOverlay,
+        PoseStack poseStack,
+        MultiBufferSource buffer,
+        int i
     ) {
-        this.renderStatic(null, itemStack, transformType, false, poseStack, multiBufferSource, null, i, j, k);
+        this.renderStatic(null, itemStack, transformType, false, poseStack, buffer, null, combinedLight, combinedOverlay, i);
     }
 
     public void renderStatic(
         @Nullable LivingEntity livingEntity,
         ItemStack itemStack,
         ItemTransforms.TransformType transformType,
-        boolean bl,
+        boolean leftHand,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        MultiBufferSource buffer,
         @Nullable Level level,
-        int i,
-        int j,
-        int k
+        int combinedLight,
+        int combinedOverlay,
+        int i
     ) {
         if (!itemStack.isEmpty()) {
-            BakedModel bakedModel = this.getModel(itemStack, level, livingEntity, k);
-            this.render(itemStack, transformType, bl, poseStack, multiBufferSource, i, j, bakedModel);
+            BakedModel bakedModel = this.getModel(itemStack, level, livingEntity, i);
+            this.render(itemStack, transformType, leftHand, poseStack, buffer, combinedLight, combinedOverlay, bakedModel);
         }
     }
 
@@ -270,7 +272,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         this.renderGuiItem(stack, x, y, this.getModel(stack, null, null, 0));
     }
 
-    protected void renderGuiItem(ItemStack stack, int x, int y, BakedModel bakedmodel) {
+    protected void renderGuiItem(ItemStack stack, int x, int y, BakedModel bakedModel) {
         this.textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS).setFilter(false, false);
         RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
         RenderSystem.enableBlend();
@@ -285,12 +287,12 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         RenderSystem.applyModelViewMatrix();
         PoseStack poseStack2 = new PoseStack();
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        boolean bl = !bakedmodel.usesBlockLight();
+        boolean bl = !bakedModel.usesBlockLight();
         if (bl) {
             Lighting.setupForFlatItems();
         }
 
-        this.render(stack, ItemTransforms.TransformType.GUI, false, poseStack2, bufferSource, 15728880, OverlayTexture.NO_OVERLAY, bakedmodel);
+        this.render(stack, ItemTransforms.TransformType.GUI, false, poseStack2, bufferSource, 15728880, OverlayTexture.NO_OVERLAY, bakedModel);
         bufferSource.endBatch();
         RenderSystem.enableDepthTest();
         if (bl) {
@@ -305,44 +307,44 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         this.tryRenderGuiItem(Minecraft.getInstance().player, stack, xPosition, yPosition, 0);
     }
 
-    public void renderAndDecorateItem(ItemStack itemStack, int i, int j, int k) {
-        this.tryRenderGuiItem(Minecraft.getInstance().player, itemStack, i, j, k);
+    public void renderAndDecorateItem(ItemStack stack, int x, int y, int i) {
+        this.tryRenderGuiItem(Minecraft.getInstance().player, stack, x, y, i);
     }
 
-    public void renderAndDecorateItem(ItemStack itemStack, int i, int j, int k, int l) {
-        this.tryRenderGuiItem(Minecraft.getInstance().player, itemStack, i, j, k, l);
+    public void renderAndDecorateItem(ItemStack stack, int x, int y, int i, int j) {
+        this.tryRenderGuiItem(Minecraft.getInstance().player, stack, x, y, i, j);
     }
 
     public void renderAndDecorateFakeItem(ItemStack stack, int x, int y) {
         this.tryRenderGuiItem(null, stack, x, y, 0);
     }
 
-    public void renderAndDecorateItem(LivingEntity livingEntity, ItemStack itemStack, int i, int j, int k) {
-        this.tryRenderGuiItem(livingEntity, itemStack, i, j, k);
+    public void renderAndDecorateItem(LivingEntity livingEntity, ItemStack stack, int x, int y, int i) {
+        this.tryRenderGuiItem(livingEntity, stack, x, y, i);
     }
 
-    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, ItemStack itemStack, int i, int j, int k) {
-        this.tryRenderGuiItem(livingEntity, itemStack, i, j, k, 0);
+    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, ItemStack stack, int x, int y, int i) {
+        this.tryRenderGuiItem(livingEntity, stack, x, y, i, 0);
     }
 
-    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, ItemStack itemStack, int i, int j, int k, int l) {
-        if (!itemStack.isEmpty()) {
-            BakedModel bakedModel = this.getModel(itemStack, null, livingEntity, k);
-            this.blitOffset = bakedModel.isGui3d() ? this.blitOffset + 50.0F + l : this.blitOffset + 50.0F;
+    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, ItemStack stack, int x, int y, int i, int j) {
+        if (!stack.isEmpty()) {
+            BakedModel bakedModel = this.getModel(stack, null, livingEntity, i);
+            this.blitOffset = bakedModel.isGui3d() ? this.blitOffset + 50.0F + j : this.blitOffset + 50.0F;
 
             try {
-                this.renderGuiItem(itemStack, i, j, bakedModel);
+                this.renderGuiItem(stack, x, y, bakedModel);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering item");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Item being rendered");
-                crashReportCategory.setDetail("Item Type", () -> String.valueOf(itemStack.getItem()));
-                crashReportCategory.setDetail("Item Damage", () -> String.valueOf(itemStack.getDamageValue()));
-                crashReportCategory.setDetail("Item NBT", () -> String.valueOf(itemStack.getTag()));
-                crashReportCategory.setDetail("Item Foil", () -> String.valueOf(itemStack.hasFoil()));
+                crashReportCategory.setDetail("Item Type", () -> String.valueOf(stack.getItem()));
+                crashReportCategory.setDetail("Item Damage", () -> String.valueOf(stack.getDamageValue()));
+                crashReportCategory.setDetail("Item NBT", () -> String.valueOf(stack.getTag()));
+                crashReportCategory.setDetail("Item Foil", () -> String.valueOf(stack.hasFoil()));
                 throw new ReportedException(crashReport);
             }
 
-            this.blitOffset = bakedModel.isGui3d() ? this.blitOffset - 50.0F - l : this.blitOffset - 50.0F;
+            this.blitOffset = bakedModel.isGui3d() ? this.blitOffset - 50.0F - j : this.blitOffset - 50.0F;
         }
     }
 

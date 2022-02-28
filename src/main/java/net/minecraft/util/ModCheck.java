@@ -19,8 +19,8 @@ public record ModCheck(ModCheck.Confidence confidence, String description) {
         return this.confidence.shouldReportAsModified;
     }
 
-    public ModCheck merge(ModCheck modCheck) {
-        return new ModCheck(ObjectUtils.max(this.confidence, modCheck.confidence), this.description + "; " + modCheck.description);
+    public ModCheck merge(ModCheck other) {
+        return new ModCheck(ObjectUtils.max(this.confidence, other.confidence), this.description + "; " + other.description);
     }
 
     public String fullDescription() {
@@ -35,9 +35,9 @@ public record ModCheck(ModCheck.Confidence confidence, String description) {
         final String description;
         final boolean shouldReportAsModified;
 
-        Confidence(String string, boolean bl) {
-            this.description = string;
-            this.shouldReportAsModified = bl;
+        Confidence(String description, boolean shouldReportAsModified) {
+            this.description = description;
+            this.shouldReportAsModified = shouldReportAsModified;
         }
     }
 }

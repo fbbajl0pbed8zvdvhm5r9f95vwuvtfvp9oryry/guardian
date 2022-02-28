@@ -9,34 +9,34 @@ public class StringDecomposer {
     private static final char REPLACEMENT_CHAR = '�';
     private static final Optional<Object> STOP_ITERATION = Optional.of(Unit.INSTANCE);
 
-    private static boolean feedChar(Style style, FormattedCharSink formattedCharSink, int i, char c) {
-        return Character.isSurrogate(c) ? formattedCharSink.accept(i, style, 65533) : formattedCharSink.accept(i, style, c);
+    private static boolean feedChar(Style style, FormattedCharSink sink, int position, char character) {
+        return Character.isSurrogate(character) ? sink.accept(position, style, 65533) : sink.accept(position, style, character);
     }
 
-    public static boolean iterate(String string, Style style, FormattedCharSink formattedCharSink) {
-        int i = string.length();
+    public static boolean iterate(String text, Style style, FormattedCharSink sink) {
+        int i = text.length();
 
         for (int j = 0; j < i; j++) {
-            char c = string.charAt(j);
+            char c = text.charAt(j);
             if (Character.isHighSurrogate(c)) {
                 if (j + 1 >= i) {
-                    if (!formattedCharSink.accept(j, style, 65533)) {
+                    if (!sink.accept(j, style, 65533)) {
                         return false;
                     }
                     break;
                 }
 
-                char d = string.charAt(j + 1);
+                char d = text.charAt(j + 1);
                 if (Character.isLowSurrogate(d)) {
-                    if (!formattedCharSink.accept(j, style, Character.toCodePoint(c, d))) {
+                    if (!sink.accept(j, style, Character.toCodePoint(c, d))) {
                         return false;
                     }
 
                     j++;
-                } else if (!formattedCharSink.accept(j, style, 65533)) {
+                } else if (!sink.accept(j, style, 65533)) {
                     return false;
                 }
-            } else if (!feedChar(style, formattedCharSink, j, c)) {
+            } else if (!feedChar(style, sink, j, c)) {
                 return false;
             }
         }
@@ -44,28 +44,28 @@ public class StringDecomposer {
         return true;
     }
 
-    public static boolean iterateBackwards(String string, Style style, FormattedCharSink formattedCharSink) {
-        int i = string.length();
+    public static boolean iterateBackwards(String text, Style style, FormattedCharSink sink) {
+        int i = text.length();
 
         for (int j = i - 1; j >= 0; j--) {
-            char c = string.charAt(j);
+            char c = text.charAt(j);
             if (Character.isLowSurrogate(c)) {
                 if (j - 1 < 0) {
-                    if (!formattedCharSink.accept(0, style, 65533)) {
+                    if (!sink.accept(0, style, 65533)) {
                         return false;
                     }
                     break;
                 }
 
-                char d = string.charAt(j - 1);
+                char d = text.charAt(j - 1);
                 if (Character.isHighSurrogate(d)) {
-                    if (!formattedCharSink.accept(--j, style, Character.toCodePoint(d, c))) {
+                    if (!sink.accept(--j, style, Character.toCodePoint(d, c))) {
                         return false;
                     }
-                } else if (!formattedCharSink.accept(j, style, 65533)) {
+                } else if (!sink.accept(j, style, 65533)) {
                     return false;
                 }
-            } else if (!feedChar(style, formattedCharSink, j, c)) {
+            } else if (!feedChar(style, sink, j, c)) {
                 return false;
             }
         }
@@ -73,51 +73,66 @@ public class StringDecomposer {
         return true;
     }
 
-    public static boolean iterateFormatted(String string, Style style, FormattedCharSink formattedCharSink) {
-        return iterateFormatted(string, 0, style, formattedCharSink);
+    /**
+     * Iterate a String while applying legacy formatting codes starting with a {@code §} sign.
+     */
+    public static boolean iterateFormatted(String text, Style style, FormattedCharSink sink) {
+        return iterateFormatted(text, 0, style, sink);
     }
 
-    public static boolean iterateFormatted(String string, int i, Style style, FormattedCharSink formattedCharSink) {
-        return iterateFormatted(string, i, style, style, formattedCharSink);
+    /**
+     * Iterate a String while applying legacy formatting codes starting with a {@code §} sign.
+     * 
+     * @param skip The amount of characters to skip from the beginning.
+     */
+    public static boolean iterateFormatted(String text, int skip, Style style, FormattedCharSink sink) {
+        return iterateFormatted(text, skip, style, style, sink);
     }
 
-    public static boolean iterateFormatted(String string, int i, Style style, Style style2, FormattedCharSink formattedCharSink) {
-        int j = string.length();
-        Style style3 = style;
+    /**
+     * Iterate a String while applying legacy formatting codes starting with a {@code §} sign.
+     * 
+     * @param skip The amount of character to skip from the beginning.
+     * @param currentStyle The current style at the starting position after the skip.
+     * @param defaultStyle The default style for the sequence that should be applied after a reset format code ({@code §r})
+     */
+    public static boolean iterateFormatted(String text, int skip, Style currentStyle, Style defaultStyle, FormattedCharSink sink) {
+        int i = text.length();
+        Style style = currentStyle;
 
-        for (int k = i; k < j; k++) {
-            char c = string.charAt(k);
+        for (int j = skip; j < i; j++) {
+            char c = text.charAt(j);
             if (c == 167) {
-                if (k + 1 >= j) {
+                if (j + 1 >= i) {
                     break;
                 }
 
-                char d = string.charAt(k + 1);
+                char d = text.charAt(j + 1);
                 ChatFormatting chatFormatting = ChatFormatting.getByCode(d);
                 if (chatFormatting != null) {
-                    style3 = chatFormatting == ChatFormatting.RESET ? style2 : style3.applyLegacyFormat(chatFormatting);
+                    style = chatFormatting == ChatFormatting.RESET ? defaultStyle : style.applyLegacyFormat(chatFormatting);
                 }
 
-                k++;
+                j++;
             } else if (Character.isHighSurrogate(c)) {
-                if (k + 1 >= j) {
-                    if (!formattedCharSink.accept(k, style3, 65533)) {
+                if (j + 1 >= i) {
+                    if (!sink.accept(j, style, 65533)) {
                         return false;
                     }
                     break;
                 }
 
-                char e = string.charAt(k + 1);
+                char e = text.charAt(j + 1);
                 if (Character.isLowSurrogate(e)) {
-                    if (!formattedCharSink.accept(k, style3, Character.toCodePoint(c, e))) {
+                    if (!sink.accept(j, style, Character.toCodePoint(c, e))) {
                         return false;
                     }
 
-                    k++;
-                } else if (!formattedCharSink.accept(k, style3, 65533)) {
+                    j++;
+                } else if (!sink.accept(j, style, 65533)) {
                     return false;
                 }
-            } else if (!feedChar(style3, formattedCharSink, k, c)) {
+            } else if (!feedChar(style, sink, j, c)) {
                 return false;
             }
         }
@@ -125,24 +140,23 @@ public class StringDecomposer {
         return true;
     }
 
-    public static boolean iterateFormatted(FormattedText formattedText, Style style, FormattedCharSink formattedCharSink) {
-        return !formattedText.visit((stylex, string) -> iterateFormatted(string, 0, stylex, formattedCharSink) ? Optional.empty() : STOP_ITERATION, style)
-            .isPresent();
+    public static boolean iterateFormatted(FormattedText text, Style style, FormattedCharSink sink) {
+        return !text.visit((stylex, string) -> iterateFormatted(string, 0, stylex, sink) ? Optional.empty() : STOP_ITERATION, style).isPresent();
     }
 
-    public static String filterBrokenSurrogates(String string) {
+    public static String filterBrokenSurrogates(String text) {
         StringBuilder stringBuilder = new StringBuilder();
-        iterate(string, Style.EMPTY, (i, style, j) -> {
-            stringBuilder.appendCodePoint(j);
+        iterate(text, Style.EMPTY, (position, style, codePoint) -> {
+            stringBuilder.appendCodePoint(codePoint);
             return true;
         });
         return stringBuilder.toString();
     }
 
-    public static String getPlainText(FormattedText formattedText) {
+    public static String getPlainText(FormattedText text) {
         StringBuilder stringBuilder = new StringBuilder();
-        iterateFormatted(formattedText, Style.EMPTY, (i, style, j) -> {
-            stringBuilder.appendCodePoint(j);
+        iterateFormatted(text, Style.EMPTY, (position, style, codePoint) -> {
+            stringBuilder.appendCodePoint(codePoint);
             return true;
         });
         return stringBuilder.toString();

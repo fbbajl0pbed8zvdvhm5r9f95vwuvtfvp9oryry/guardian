@@ -20,8 +20,8 @@ public class VillagerRebuildLevelAndXpFix extends DataFix {
         return LEVEL_XP_THRESHOLDS[Mth.clamp(i - 1, 0, LEVEL_XP_THRESHOLDS.length - 1)];
     }
 
-    public VillagerRebuildLevelAndXpFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public VillagerRebuildLevelAndXpFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

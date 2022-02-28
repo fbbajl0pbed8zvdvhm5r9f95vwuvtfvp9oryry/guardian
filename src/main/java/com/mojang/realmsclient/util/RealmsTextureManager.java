@@ -7,6 +7,7 @@ import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.logging.LogUtils;
 import com.mojang.util.UUIDTypeAdapter;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -28,16 +29,15 @@ import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.io.IOUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.lwjgl.BufferUtils;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsTextureManager {
     private static final Map<String, RealmsTextureManager.RealmsTexture> TEXTURES = Maps.newHashMap();
     static final Map<String, Boolean> SKIN_FETCH_STATUS = Maps.newHashMap();
     static final Map<String, String> FETCHED_SKINS = Maps.newHashMap();
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation TEMPLATE_ICON_LOCATION = new ResourceLocation("textures/gui/presets/isles.png");
 
     public static void bindWorldTemplate(String string, @Nullable String string2) {
@@ -130,9 +130,9 @@ public class RealmsTextureManager {
         }
     }
 
-    private static int getTextureId(String string, String string2) {
-        RealmsTextureManager.RealmsTexture realmsTexture = TEXTURES.get(string);
-        if (realmsTexture != null && realmsTexture.image.equals(string2)) {
+    private static int getTextureId(String name, String image) {
+        RealmsTextureManager.RealmsTexture realmsTexture = TEXTURES.get(name);
+        if (realmsTexture != null && realmsTexture.image.equals(image)) {
             return realmsTexture.textureId;
         }
 
@@ -143,11 +143,11 @@ public class RealmsTextureManager {
             i = GlStateManager._genTexture();
         }
 
-        RealmsTextureManager.TextureData textureData = RealmsTextureManager.TextureData.load(string2);
+        RealmsTextureManager.TextureData textureData = RealmsTextureManager.TextureData.load(image);
         RenderSystem.activeTexture(33984);
         RenderSystem.bindTextureForSetup(i);
         TextureUtil.initTexture(textureData.data, textureData.width, textureData.height);
-        TEXTURES.put(string, new RealmsTextureManager.RealmsTexture(string2, i));
+        TEXTURES.put(name, new RealmsTextureManager.RealmsTexture(image, i));
         return i;
     }
 
@@ -156,9 +156,9 @@ public class RealmsTextureManager {
         final String image;
         final int textureId;
 
-        public RealmsTexture(String string, int i) {
-            this.image = string;
-            this.textureId = i;
+        public RealmsTexture(String image, int textureId) {
+            this.image = image;
+            this.textureId = textureId;
         }
     }
 
@@ -187,10 +187,10 @@ public class RealmsTextureManager {
             return new RealmsTextureManager.TextureData(16, 16, intBuffer);
         });
 
-        private TextureData(int i, int j, IntBuffer intBuffer) {
-            this.width = i;
-            this.height = j;
-            this.data = intBuffer;
+        private TextureData(int width, int height, IntBuffer data) {
+            this.width = width;
+            this.height = height;
+            this.data = data;
         }
 
         public static RealmsTextureManager.TextureData load(String string) {

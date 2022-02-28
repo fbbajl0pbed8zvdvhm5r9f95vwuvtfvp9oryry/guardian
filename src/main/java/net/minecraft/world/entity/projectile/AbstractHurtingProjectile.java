@@ -24,25 +24,25 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     }
 
     public AbstractHurtingProjectile(
-        EntityType<? extends AbstractHurtingProjectile> entityType, double d, double e, double f, double g, double h, double i, Level level
+        EntityType<? extends AbstractHurtingProjectile> entityType, double x, double y, double z, double offsetX, double offsetY, double offsetZ, Level level
     ) {
         this(entityType, level);
-        this.moveTo(d, e, f, this.getYRot(), this.getXRot());
+        this.moveTo(x, y, z, this.getYRot(), this.getXRot());
         this.reapplyPosition();
-        double j = Math.sqrt(g * g + h * h + i * i);
-        if (j != 0.0) {
-            this.xPower = g / j * 0.1;
-            this.yPower = h / j * 0.1;
-            this.zPower = i / j * 0.1;
+        double d = Math.sqrt(offsetX * offsetX + offsetY * offsetY + offsetZ * offsetZ);
+        if (d != 0.0) {
+            this.xPower = offsetX / d * 0.1;
+            this.yPower = offsetY / d * 0.1;
+            this.zPower = offsetZ / d * 0.1;
         }
     }
 
     public AbstractHurtingProjectile(
-        EntityType<? extends AbstractHurtingProjectile> entityType, LivingEntity livingEntity, double d, double e, double f, Level level
+        EntityType<? extends AbstractHurtingProjectile> entityType, LivingEntity shooter, double offsetX, double offsetY, double offsetZ, Level level
     ) {
-        this(entityType, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), d, e, f, level);
-        this.setOwner(livingEntity);
-        this.setRot(livingEntity.getYRot(), livingEntity.getXRot());
+        this(entityType, shooter.getX(), shooter.getY(), shooter.getZ(), offsetX, offsetY, offsetZ, level);
+        this.setOwner(shooter);
+        this.setRot(shooter.getYRot(), shooter.getXRot());
     }
 
     @Override
@@ -105,8 +105,8 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     }
 
     @Override
-    protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) && !entity.noPhysics;
+    protected boolean canHitEntity(Entity target) {
+        return super.canHitEntity(target) && !target.noPhysics;
     }
 
     protected boolean shouldBurn() {
@@ -166,20 +166,23 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     public boolean hurt(DamageSource source, float amount) {
         if (this.isInvulnerableTo(source)) {
             return false;
-        } else {
-            this.markHurt();
-            Entity entity = source.getEntity();
-            if (entity != null) {
+        }
+
+        this.markHurt();
+        Entity entity = source.getEntity();
+        if (entity != null) {
+            if (!this.level.isClientSide) {
                 Vec3 vec3 = entity.getLookAngle();
                 this.setDeltaMovement(vec3);
                 this.xPower = vec3.x * 0.1;
                 this.yPower = vec3.y * 0.1;
                 this.zPower = vec3.z * 0.1;
                 this.setOwner(entity);
-                return true;
-            } else {
-                return false;
             }
+
+            return true;
+        } else {
+            return false;
         }
     }
 

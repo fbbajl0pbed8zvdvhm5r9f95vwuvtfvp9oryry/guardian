@@ -9,8 +9,8 @@ import net.minecraft.network.chat.TextComponent;
 public interface ErrorCallback {
     void error(Component error);
 
-    default void error(String string) {
-        this.error(new TextComponent(string));
+    default void error(String error) {
+        this.error(new TextComponent(error));
     }
 }
 

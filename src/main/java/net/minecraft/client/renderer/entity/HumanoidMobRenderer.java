@@ -13,13 +13,13 @@ import net.minecraft.world.entity.Mob;
 public class HumanoidMobRenderer<T extends Mob, M extends HumanoidModel<T>> extends MobRenderer<T, M> {
     private static final ResourceLocation DEFAULT_LOCATION = new ResourceLocation("textures/entity/steve.png");
 
-    public HumanoidMobRenderer(EntityRendererProvider.Context context, M humanoidModel, float f) {
-        this(context, humanoidModel, f, 1.0F, 1.0F, 1.0F);
+    public HumanoidMobRenderer(EntityRendererProvider.Context context, M model, float shadowRadius) {
+        this(context, model, shadowRadius, 1.0F, 1.0F, 1.0F);
     }
 
-    public HumanoidMobRenderer(EntityRendererProvider.Context context, M humanoidModel, float f, float g, float h, float i) {
-        super(context, humanoidModel, f);
-        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), g, h, i));
+    public HumanoidMobRenderer(EntityRendererProvider.Context context, M model, float shadowRadius, float scaleX, float scaleY, float scaleZ) {
+        super(context, model, shadowRadius);
+        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), scaleX, scaleY, scaleZ));
         this.addLayer(new ElytraLayer<>(this, context.getModelSet()));
         this.addLayer(new ItemInHandLayer<>(this));
     }

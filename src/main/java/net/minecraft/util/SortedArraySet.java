@@ -14,13 +14,13 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     T[] contents;
     int size;
 
-    private SortedArraySet(int i, Comparator<T> comparator) {
+    private SortedArraySet(int initialCapacity, Comparator<T> comparator) {
         this.comparator = comparator;
-        if (i < 0) {
-            throw new IllegalArgumentException("Initial capacity (" + i + ") is negative");
+        if (initialCapacity < 0) {
+            throw new IllegalArgumentException("Initial capacity (" + initialCapacity + ") is negative");
         }
 
-        this.contents = (T[])castRawArray(new Object[i]);
+        this.contents = (T[])castRawArray(new Object[initialCapacity]);
     }
 
     public static <T extends Comparable<T>> SortedArraySet<T> create() {
@@ -35,8 +35,8 @@ public class SortedArraySet<T> extends AbstractSet<T> {
         return create(comparator, 10);
     }
 
-    public static <T> SortedArraySet<T> create(Comparator<T> comparator, int i) {
-        return new SortedArraySet<>(i, comparator);
+    public static <T> SortedArraySet<T> create(Comparator<T> comparator, int initialCapacity) {
+        return new SortedArraySet<>(initialCapacity, comparator);
     }
 
     private static <T> T[] castRawArray(Object[] array) {
@@ -52,14 +52,14 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     }
 
     @Override
-    public boolean add(T object) {
-        int i = this.findIndex(object);
+    public boolean add(T element) {
+        int i = this.findIndex(element);
         if (i >= 0) {
             return false;
         }
 
         int j = getInsertionPosition(i);
-        this.addInternal(object, j);
+        this.addInternal(element, j);
         return true;
     }
 
@@ -77,42 +77,42 @@ public class SortedArraySet<T> extends AbstractSet<T> {
         }
     }
 
-    private void addInternal(T object, int i) {
+    private void addInternal(T element, int index) {
         this.grow(this.size + 1);
-        if (i != this.size) {
-            System.arraycopy(this.contents, i, this.contents, i + 1, this.size - i);
+        if (index != this.size) {
+            System.arraycopy(this.contents, index, this.contents, index + 1, this.size - index);
         }
 
-        this.contents[i] = object;
+        this.contents[index] = element;
         this.size++;
     }
 
-    void removeInternal(int i) {
+    void removeInternal(int index) {
         this.size--;
-        if (i != this.size) {
-            System.arraycopy(this.contents, i + 1, this.contents, i, this.size - i);
+        if (index != this.size) {
+            System.arraycopy(this.contents, index + 1, this.contents, index, this.size - index);
         }
 
         this.contents[this.size] = null;
     }
 
-    private T getInternal(int i) {
-        return this.contents[i];
+    private T getInternal(int index) {
+        return this.contents[index];
     }
 
-    public T addOrGet(T object) {
-        int i = this.findIndex(object);
+    public T addOrGet(T element) {
+        int i = this.findIndex(element);
         if (i >= 0) {
             return this.getInternal(i);
         }
 
-        this.addInternal(object, getInsertionPosition(i));
-        return object;
+        this.addInternal(element, getInsertionPosition(i));
+        return element;
     }
 
     @Override
-    public boolean remove(Object object) {
-        int i = this.findIndex((T)object);
+    public boolean remove(Object element) {
+        int i = this.findIndex((T)element);
         if (i >= 0) {
             this.removeInternal(i);
             return true;
@@ -122,8 +122,8 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     }
 
     @Nullable
-    public T get(T object) {
-        int i = this.findIndex(object);
+    public T get(T element) {
+        int i = this.findIndex(element);
         return i >= 0 ? this.getInternal(i) : null;
     }
 
@@ -180,13 +180,13 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return object instanceof SortedArraySet<?> sortedArraySet && this.comparator.equals(sortedArraySet.comparator)
+            return other instanceof SortedArraySet<?> sortedArraySet && this.comparator.equals(sortedArraySet.comparator)
                 ? this.size == sortedArraySet.size && Arrays.equals(this.contents, sortedArraySet.contents)
-                : super.equals(object);
+                : super.equals(other);
         }
     }
 

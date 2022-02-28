@@ -18,8 +18,8 @@ public class EntityPaintingMotiveFix extends NamedEntityFix {
         hashMap.put("skullandroses", "skull_and_roses");
     });
 
-    public EntityPaintingMotiveFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityPaintingMotiveFix", References.ENTITY, "minecraft:painting");
+    public EntityPaintingMotiveFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "EntityPaintingMotiveFix", References.ENTITY, "minecraft:painting");
     }
 
     public Dynamic<?> fixTag(Dynamic<?> dynamic) {

@@ -16,7 +16,7 @@ public abstract class ContainerOpenersCounter {
 
     protected abstract void onClose(Level level, BlockPos pos, BlockState state);
 
-    protected abstract void openerCountChanged(Level level, BlockPos pos, BlockState state, int i, int j);
+    protected abstract void openerCountChanged(Level level, BlockPos pos, BlockState state, int count, int openCount);
 
     protected abstract boolean isOwnContainer(Player player);
 

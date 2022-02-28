@@ -25,8 +25,8 @@ public class PoiType {
     private static final Supplier<Set<PoiType>> ALL_JOB_POI_TYPES = Suppliers.memoize(
         () -> Registry.VILLAGER_PROFESSION.stream().map(VillagerProfession::getJobPoiType).collect(Collectors.toSet())
     );
-    public static final Predicate<PoiType> ALL_JOBS = poiType -> ALL_JOB_POI_TYPES.get().contains(poiType);
-    public static final Predicate<PoiType> ALL = poiType -> true;
+    public static final Predicate<PoiType> ALL_JOBS = job -> ALL_JOB_POI_TYPES.get().contains(job);
+    public static final Predicate<PoiType> ALL = job -> true;
     private static final Set<BlockState> BEDS = ImmutableList.of(
             Blocks.RED_BED,
             Blocks.BLACK_BED,
@@ -87,20 +87,20 @@ public class PoiType {
         return ImmutableSet.copyOf(block.getStateDefinition().getPossibleStates());
     }
 
-    private PoiType(String string, Set<BlockState> set, int i, Predicate<PoiType> predicate, int j) {
-        this.name = string;
-        this.matchingStates = ImmutableSet.copyOf(set);
-        this.maxTickets = i;
+    private PoiType(String name, Set<BlockState> matchingStates, int maxTickets, Predicate<PoiType> predicate, int validRange) {
+        this.name = name;
+        this.matchingStates = ImmutableSet.copyOf(matchingStates);
+        this.maxTickets = maxTickets;
         this.predicate = predicate;
-        this.validRange = j;
+        this.validRange = validRange;
     }
 
-    private PoiType(String string, Set<BlockState> set, int i, int j) {
-        this.name = string;
-        this.matchingStates = ImmutableSet.copyOf(set);
-        this.maxTickets = i;
-        this.predicate = poiType -> poiType == this;
-        this.validRange = j;
+    private PoiType(String name, Set<BlockState> matchingStates, int maxTickets, int validRange) {
+        this.name = name;
+        this.matchingStates = ImmutableSet.copyOf(matchingStates);
+        this.maxTickets = maxTickets;
+        this.predicate = type -> type == this;
+        this.validRange = validRange;
     }
 
     public String getName() {
@@ -115,8 +115,8 @@ public class PoiType {
         return this.predicate;
     }
 
-    public boolean is(BlockState blockState) {
-        return this.matchingStates.contains(blockState);
+    public boolean is(BlockState state) {
+        return this.matchingStates.contains(state);
     }
 
     public int getValidRange() {
@@ -140,14 +140,14 @@ public class PoiType {
         );
     }
 
-    private static PoiType registerBlockStates(PoiType poit) {
-        poit.matchingStates.forEach(blockState -> {
-            PoiType poiType2 = TYPE_BY_STATE.put(blockState, poit);
+    private static PoiType registerBlockStates(PoiType poiType) {
+        poiType.matchingStates.forEach(state -> {
+            PoiType poiType2 = TYPE_BY_STATE.put(state, poiType);
             if (poiType2 != null) {
-                throw (IllegalStateException)Util.pauseInIde(new IllegalStateException(String.format("%s is defined in too many tags", blockState)));
+                throw (IllegalStateException)Util.pauseInIde(new IllegalStateException(String.format("%s is defined in too many tags", state)));
             }
         });
-        return poit;
+        return poiType;
     }
 
     public static Optional<PoiType> forState(BlockState state) {

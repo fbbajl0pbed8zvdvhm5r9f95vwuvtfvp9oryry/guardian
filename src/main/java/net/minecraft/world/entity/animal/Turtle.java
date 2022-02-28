@@ -69,7 +69,7 @@ public class Turtle extends Animal {
     private static final EntityDataAccessor<Boolean> TRAVELLING = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
     public static final Ingredient FOOD_ITEMS = Ingredient.of(Blocks.SEAGRASS.asItem());
     int layEggCounter;
-    public static final Predicate<LivingEntity> BABY_ON_LAND_SELECTOR = livingEntity -> livingEntity.isBaby() && !livingEntity.isInWater();
+    public static final Predicate<LivingEntity> BABY_ON_LAND_SELECTOR = entity -> entity.isBaby() && !entity.isInWater();
 
     public Turtle(EntityType<? extends Turtle> entityType, Level level) {
         super(entityType, level);
@@ -81,16 +81,16 @@ public class Turtle extends Animal {
         this.maxUpStep = 1.0F;
     }
 
-    public void setHomePos(BlockPos position) {
-        this.entityData.set(HOME_POS, position);
+    public void setHomePos(BlockPos homePos) {
+        this.entityData.set(HOME_POS, homePos);
     }
 
     BlockPos getHomePos() {
         return this.entityData.get(HOME_POS);
     }
 
-    void setTravelPos(BlockPos position) {
-        this.entityData.set(TRAVEL_POS, position);
+    void setTravelPos(BlockPos travelPos) {
+        this.entityData.set(TRAVEL_POS, travelPos);
     }
 
     BlockPos getTravelPos() {
@@ -109,9 +109,9 @@ public class Turtle extends Animal {
         return this.entityData.get(LAYING_EGG);
     }
 
-    void setLayingEgg(boolean isDigging) {
-        this.layEggCounter = isDigging ? 1 : 0;
-        this.entityData.set(LAYING_EGG, isDigging);
+    void setLayingEgg(boolean isLayingEgg) {
+        this.layEggCounter = isLayingEgg ? 1 : 0;
+        this.entityData.set(LAYING_EGG, isLayingEgg);
     }
 
     boolean isGoingHome() {
@@ -180,12 +180,8 @@ public class Turtle extends Animal {
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    public static boolean checkTurtleSpawnRules(
-        EntityType<Turtle> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        return blockPos.getY() < levelAccessor.getSeaLevel() + 4
-            && TurtleEggBlock.onSand(levelAccessor, blockPos)
-            && isBrightEnoughToSpawn(levelAccessor, blockPos);
+    public static boolean checkTurtleSpawnRules(EntityType<Turtle> turtle, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        return pos.getY() < level.getSeaLevel() + 4 && TurtleEggBlock.onSand(level, pos) && isBrightEnoughToSpawn(level, pos);
     }
 
     @Override
@@ -284,8 +280,8 @@ public class Turtle extends Animal {
 
     @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.TURTLE.create(serverLevel);
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.TURTLE.create(level);
     }
 
     /**
@@ -306,7 +302,7 @@ public class Turtle extends Animal {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -333,7 +329,7 @@ public class Turtle extends Animal {
             this.moveRelative(0.1F, travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
-            if (this.getTarget() == null && (!this.isGoingHome() || !this.getHomePos().closerThan(this.position(), 20.0))) {
+            if (this.getTarget() == null && (!this.isGoingHome() || !this.getHomePos().closerToCenterThan(this.position(), 20.0))) {
                 this.setDeltaMovement(this.getDeltaMovement().add(0.0, -0.005, 0.0));
             }
         } else {
@@ -354,8 +350,8 @@ public class Turtle extends Animal {
     static class TurtleBreedGoal extends BreedGoal {
         private final Turtle turtle;
 
-        TurtleBreedGoal(Turtle turtle, double d) {
-            super(turtle, d);
+        TurtleBreedGoal(Turtle turtle, double speedModifier) {
+            super(turtle, speedModifier);
             this.turtle = turtle;
         }
 
@@ -399,9 +395,9 @@ public class Turtle extends Animal {
         private int closeToHomeTryTicks;
         private static final int GIVE_UP_TICKS = 600;
 
-        TurtleGoHomeGoal(Turtle turtle, double d) {
+        TurtleGoHomeGoal(Turtle turtle, double speedModifier) {
             this.turtle = turtle;
-            this.speedModifier = d;
+            this.speedModifier = speedModifier;
         }
 
         /**
@@ -414,7 +410,9 @@ public class Turtle extends Animal {
             } else if (this.turtle.hasEgg()) {
                 return true;
             } else {
-                return this.turtle.getRandom().nextInt(reducedTickDelay(700)) != 0 ? false : !this.turtle.getHomePos().closerThan(this.turtle.position(), 64.0);
+                return this.turtle.getRandom().nextInt(reducedTickDelay(700)) != 0
+                    ? false
+                    : !this.turtle.getHomePos().closerToCenterThan(this.turtle.position(), 64.0);
             }
         }
 
@@ -441,7 +439,9 @@ public class Turtle extends Animal {
          */
         @Override
         public boolean canContinueToUse() {
-            return !this.turtle.getHomePos().closerThan(this.turtle.position(), 7.0) && !this.stuck && this.closeToHomeTryTicks <= this.adjustedTickDelay(600);
+            return !this.turtle.getHomePos().closerToCenterThan(this.turtle.position(), 7.0)
+                && !this.stuck
+                && this.closeToHomeTryTicks <= this.adjustedTickDelay(600);
         }
 
         /**
@@ -450,7 +450,7 @@ public class Turtle extends Animal {
         @Override
         public void tick() {
             BlockPos blockPos = this.turtle.getHomePos();
-            boolean bl = blockPos.closerThan(this.turtle.position(), 16.0);
+            boolean bl = blockPos.closerToCenterThan(this.turtle.position(), 16.0);
             if (bl) {
                 this.closeToHomeTryTicks++;
             }
@@ -480,8 +480,8 @@ public class Turtle extends Animal {
         private static final int GIVE_UP_TICKS = 1200;
         private final Turtle turtle;
 
-        TurtleGoToWaterGoal(Turtle turtle, double d) {
-            super(turtle, turtle.isBaby() ? 2.0 : d, 24);
+        TurtleGoToWaterGoal(Turtle turtle, double speedModifier) {
+            super(turtle, turtle.isBaby() ? 2.0 : speedModifier, 24);
             this.turtle = turtle;
             this.verticalSearchStart = -1;
         }
@@ -523,8 +523,8 @@ public class Turtle extends Animal {
     static class TurtleLayEggGoal extends MoveToBlockGoal {
         private final Turtle turtle;
 
-        TurtleLayEggGoal(Turtle turtle, double d) {
-            super(turtle, d, 16);
+        TurtleLayEggGoal(Turtle turtle, double speedModifier) {
+            super(turtle, speedModifier, 16);
             this.turtle = turtle;
         }
 
@@ -533,7 +533,7 @@ public class Turtle extends Animal {
          */
         @Override
         public boolean canUse() {
-            return this.turtle.hasEgg() && this.turtle.getHomePos().closerThan(this.turtle.position(), 9.0) ? super.canUse() : false;
+            return this.turtle.hasEgg() && this.turtle.getHomePos().closerToCenterThan(this.turtle.position(), 9.0) ? super.canUse() : false;
         }
 
         /**
@@ -541,7 +541,7 @@ public class Turtle extends Animal {
          */
         @Override
         public boolean canContinueToUse() {
-            return super.canContinueToUse() && this.turtle.hasEgg() && this.turtle.getHomePos().closerThan(this.turtle.position(), 9.0);
+            return super.canContinueToUse() && this.turtle.hasEgg() && this.turtle.getHomePos().closerToCenterThan(this.turtle.position(), 9.0);
         }
 
         /**
@@ -591,7 +591,7 @@ public class Turtle extends Animal {
         private void updateSpeed() {
             if (this.turtle.isInWater()) {
                 this.turtle.setDeltaMovement(this.turtle.getDeltaMovement().add(0.0, 0.005, 0.0));
-                if (!this.turtle.getHomePos().closerThan(this.turtle.position(), 16.0)) {
+                if (!this.turtle.getHomePos().closerToCenterThan(this.turtle.position(), 16.0)) {
                     this.turtle.setSpeed(Math.max(this.turtle.getSpeed() / 2.0F, 0.08F));
                 }
 
@@ -625,8 +625,8 @@ public class Turtle extends Animal {
     }
 
     static class TurtlePanicGoal extends PanicGoal {
-        TurtlePanicGoal(Turtle turtle, double d) {
-            super(turtle, d);
+        TurtlePanicGoal(Turtle turtle, double speedModifier) {
+            super(turtle, speedModifier);
         }
 
         /**
@@ -634,7 +634,7 @@ public class Turtle extends Animal {
          */
         @Override
         public boolean canUse() {
-            if (this.mob.getLastHurtByMob() == null && !this.mob.isOnFire()) {
+            if (!this.shouldPanic()) {
                 return false;
             } else {
                 BlockPos blockPos = this.lookForWater(this.mob.level, this.mob, 7);
@@ -664,9 +664,9 @@ public class Turtle extends Animal {
         }
 
         @Override
-        protected PathFinder createPathFinder(int i) {
+        protected PathFinder createPathFinder(int maxVisitedNodes) {
             this.nodeEvaluator = new AmphibiousNodeEvaluator(true);
-            return new PathFinder(this.nodeEvaluator, i);
+            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
         }
 
         @Override
@@ -680,8 +680,8 @@ public class Turtle extends Animal {
     static class TurtleRandomStrollGoal extends RandomStrollGoal {
         private final Turtle turtle;
 
-        TurtleRandomStrollGoal(Turtle turtle, double d, int i) {
-            super(turtle, d, i);
+        TurtleRandomStrollGoal(Turtle turtle, double speedModifier, int interval) {
+            super(turtle, speedModifier, interval);
             this.turtle = turtle;
         }
 
@@ -699,9 +699,9 @@ public class Turtle extends Animal {
         private final double speedModifier;
         private boolean stuck;
 
-        TurtleTravelGoal(Turtle turtle, double d) {
+        TurtleTravelGoal(Turtle turtle, double speedModifier) {
             this.turtle = turtle;
-            this.speedModifier = d;
+            this.speedModifier = speedModifier;
         }
 
         /**

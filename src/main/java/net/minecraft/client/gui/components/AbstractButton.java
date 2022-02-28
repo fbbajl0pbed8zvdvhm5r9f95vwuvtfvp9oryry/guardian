@@ -7,8 +7,8 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractButton extends AbstractWidget {
-    public AbstractButton(int i, int j, int k, int l, Component component) {
-        super(i, j, k, l, component);
+    public AbstractButton(int x, int y, int width, int height, Component message) {
+        super(x, y, width, height, message);
     }
 
     public abstract void onPress();

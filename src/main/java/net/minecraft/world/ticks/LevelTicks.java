@@ -47,9 +47,9 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
         }
     };
 
-    public LevelTicks(LongPredicate longPredicate, Supplier<ProfilerFiller> supplier) {
-        this.tickCheck = longPredicate;
-        this.profiler = supplier;
+    public LevelTicks(LongPredicate tickCheck, Supplier<ProfilerFiller> profiler) {
+        this.tickCheck = tickCheck;
+        this.profiler = profiler;
     }
 
     public void addContainer(ChunkPos chunkPos, LevelChunkTicks<T> levelChunkTicks) {
@@ -73,13 +73,13 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
     }
 
     @Override
-    public void schedule(ScheduledTick<T> scheduledTick) {
-        long l = ChunkPos.asLong(scheduledTick.pos());
+    public void schedule(ScheduledTick<T> tick) {
+        long l = ChunkPos.asLong(tick.pos());
         LevelChunkTicks<T> levelChunkTicks = this.allContainers.get(l);
         if (levelChunkTicks == null) {
-            Util.pauseInIde(new IllegalStateException("Trying to schedule tick in not loaded position " + scheduledTick.pos()));
+            Util.pauseInIde(new IllegalStateException("Trying to schedule tick in not loaded position " + tick.pos()));
         } else {
-            levelChunkTicks.schedule(scheduledTick);
+            levelChunkTicks.schedule(tick);
         }
     }
 
@@ -174,8 +174,8 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
         }
     }
 
-    private void scheduleForThisTick(ScheduledTick<T> scheduledTick) {
-        this.toRunThisTick.add(scheduledTick);
+    private void scheduleForThisTick(ScheduledTick<T> tick) {
+        this.toRunThisTick.add(tick);
     }
 
     private boolean canScheduleMoreTicks(int i) {
@@ -202,15 +202,15 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos blockPos, T object) {
-        LevelChunkTicks<T> levelChunkTicks = this.allContainers.get(ChunkPos.asLong(blockPos));
-        return levelChunkTicks != null && levelChunkTicks.hasScheduledTick(blockPos, object);
+    public boolean hasScheduledTick(BlockPos pos, T type) {
+        LevelChunkTicks<T> levelChunkTicks = this.allContainers.get(ChunkPos.asLong(pos));
+        return levelChunkTicks != null && levelChunkTicks.hasScheduledTick(pos, type);
     }
 
     @Override
-    public boolean willTickThisTick(BlockPos blockPos, T object) {
+    public boolean willTickThisTick(BlockPos pos, T type) {
         this.calculateTickSetIfNeeded();
-        return this.toRunThisTickSet.contains(ScheduledTick.probe(object, blockPos));
+        return this.toRunThisTickSet.contains(ScheduledTick.probe(type, pos));
     }
 
     private void calculateTickSetIfNeeded() {

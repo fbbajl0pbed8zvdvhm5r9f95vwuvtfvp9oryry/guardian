@@ -16,8 +16,8 @@ public class BlockPredicate implements Predicate<BlockState> {
         return new BlockPredicate(block);
     }
 
-    public boolean test(@Nullable BlockState blockState) {
-        return blockState != null && blockState.is(this.block);
+    public boolean test(@Nullable BlockState state) {
+        return state != null && state.is(this.block);
     }
 }
 

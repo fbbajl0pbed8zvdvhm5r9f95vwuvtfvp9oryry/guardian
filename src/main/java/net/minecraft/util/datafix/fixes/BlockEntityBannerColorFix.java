@@ -7,8 +7,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class BlockEntityBannerColorFix extends NamedEntityFix {
-    public BlockEntityBannerColorFix(Schema schema, boolean bl) {
-        super(schema, bl, "BlockEntityBannerColorFix", References.BLOCK_ENTITY, "minecraft:banner");
+    public BlockEntityBannerColorFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "BlockEntityBannerColorFix", References.BLOCK_ENTITY, "minecraft:banner");
     }
 
     public Dynamic<?> fixTag(Dynamic<?> dynamic) {

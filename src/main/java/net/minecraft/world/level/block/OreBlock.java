@@ -16,9 +16,9 @@ public class OreBlock extends Block {
         this(properties, UniformInt.of(0, 0));
     }
 
-    public OreBlock(BlockBehaviour.Properties properties, UniformInt uniformInt) {
+    public OreBlock(BlockBehaviour.Properties properties, UniformInt xpRange) {
         super(properties);
-        this.xpRange = uniformInt;
+        this.xpRange = xpRange;
     }
 
     /**

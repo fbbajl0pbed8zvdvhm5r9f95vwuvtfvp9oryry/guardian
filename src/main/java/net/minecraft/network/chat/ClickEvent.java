@@ -28,13 +28,13 @@ public class ClickEvent {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         }
 
-        if (object != null && this.getClass() == object.getClass()) {
-            ClickEvent clickEvent = (ClickEvent)object;
+        if (other != null && this.getClass() == other.getClass()) {
+            ClickEvent clickEvent = (ClickEvent)other;
             if (this.action != clickEvent.action) {
                 return false;
             } else {
@@ -72,9 +72,9 @@ public class ClickEvent {
          */
         private final String name;
 
-        Action(String string, boolean bl) {
-            this.name = string;
-            this.allowFromServer = bl;
+        Action(String name, boolean allowFromServer) {
+            this.name = name;
+            this.allowFromServer = allowFromServer;
         }
 
         /**

@@ -15,14 +15,14 @@ public abstract class StateTestingPredicate implements BlockPredicate {
         return instance.group(Vec3i.offsetCodec(16).optionalFieldOf("offset", Vec3i.ZERO).forGetter(stateTestingPredicate -> stateTestingPredicate.offset));
     }
 
-    protected StateTestingPredicate(Vec3i vec3i) {
-        this.offset = vec3i;
+    protected StateTestingPredicate(Vec3i offset) {
+        this.offset = offset;
     }
 
     public final boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
         return this.test(worldGenLevel.getBlockState(blockPos.offset(this.offset)));
     }
 
-    protected abstract boolean test(BlockState blockState);
+    protected abstract boolean test(BlockState state);
 }
 

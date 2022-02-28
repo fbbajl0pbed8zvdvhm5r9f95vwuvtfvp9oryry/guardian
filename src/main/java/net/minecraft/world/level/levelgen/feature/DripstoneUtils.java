@@ -120,6 +120,10 @@ public class DripstoneUtils {
         return state.isAir() || state.is(Blocks.WATER);
     }
 
+    public static boolean isNeitherEmptyNorWater(BlockState state) {
+        return !state.isAir() && !state.is(Blocks.WATER);
+    }
+
     public static boolean isEmptyOrWaterOrLava(BlockState state) {
         return state.isAir() || state.is(Blocks.WATER) || state.is(Blocks.LAVA);
     }

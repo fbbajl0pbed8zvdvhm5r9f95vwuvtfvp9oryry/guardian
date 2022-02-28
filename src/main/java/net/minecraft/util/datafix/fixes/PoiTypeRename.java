@@ -12,8 +12,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 public abstract class PoiTypeRename extends DataFix {
-    public PoiTypeRename(Schema schema, boolean bl) {
-        super(schema, bl);
+    public PoiTypeRename(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

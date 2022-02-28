@@ -22,8 +22,8 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         super(entityType, level);
     }
 
-    public ThrownEnderpearl(Level level, LivingEntity livingEntity) {
-        super(EntityType.ENDER_PEARL, livingEntity, level);
+    public ThrownEnderpearl(Level level, LivingEntity shooter) {
+        super(EntityType.ENDER_PEARL, shooter, level);
     }
 
     @Override

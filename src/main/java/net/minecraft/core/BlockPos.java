@@ -1,6 +1,7 @@
 package net.minecraft.core;
 
 import com.google.common.collect.AbstractIterator;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
 import java.util.Random;
@@ -16,8 +17,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Immutable
 public class BlockPos extends Vec3i {
@@ -27,7 +27,7 @@ public class BlockPos extends Vec3i {
             blockPos -> IntStream.of(blockPos.getX(), blockPos.getY(), blockPos.getZ())
         )
         .stable();
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     /**
      * An immutable BlockPos with zero as all coordinates.
      */
@@ -46,8 +46,8 @@ public class BlockPos extends Vec3i {
         super(x, y, z);
     }
 
-    public BlockPos(double d, double e, double f) {
-        super(d, e, f);
+    public BlockPos(double x, double y, double z) {
+        super(x, y, z);
     }
 
     public BlockPos(Vec3 vector) {
@@ -254,9 +254,16 @@ public class BlockPos extends Vec3i {
         return new BlockPos.MutableBlockPos(this.getX(), this.getY(), this.getZ());
     }
 
-    public static Iterable<BlockPos> randomInCube(Random random, int amount, BlockPos blockPos, int i) {
+    public static Iterable<BlockPos> randomInCube(Random random, int amount, BlockPos center, int radius) {
         return randomBetweenClosed(
-            random, amount, blockPos.getX() - i, blockPos.getY() - i, blockPos.getZ() - i, blockPos.getX() + i, blockPos.getY() + i, blockPos.getZ() + i
+            random,
+            amount,
+            center.getX() - radius,
+            center.getY() - radius,
+            center.getZ() - radius,
+            center.getX() + radius,
+            center.getY() + radius,
+            center.getZ() + radius
         );
     }
 
@@ -418,11 +425,11 @@ public class BlockPos extends Vec3i {
         };
     }
 
-    public static Iterable<BlockPos.MutableBlockPos> spiralAround(BlockPos blockPos, int i, Direction direction, Direction direction2) {
+    public static Iterable<BlockPos.MutableBlockPos> spiralAround(BlockPos pos, int i, Direction direction, Direction direction2) {
         Validate.validState(direction.getAxis() != direction2.getAxis(), "The two directions cannot be on the same axis");
         return () -> new AbstractIterator<BlockPos.MutableBlockPos>() {
             private final Direction[] directions = new Direction[]{direction, direction2, direction.getOpposite(), direction2.getOpposite()};
-            private final BlockPos.MutableBlockPos cursor = blockPos.mutable().move(direction2);
+            private final BlockPos.MutableBlockPos cursor = pos.mutable().move(direction2);
             private final int legs = 4 * i;
             private int leg = -1;
             private int legSize;
@@ -457,12 +464,12 @@ public class BlockPos extends Vec3i {
             this(0, 0, 0);
         }
 
-        public MutableBlockPos(int i, int j, int k) {
-            super(i, j, k);
+        public MutableBlockPos(int x, int y, int z) {
+            super(x, y, z);
         }
 
-        public MutableBlockPos(double d, double e, double f) {
-            this(Mth.floor(d), Mth.floor(e), Mth.floor(f));
+        public MutableBlockPos(double x, double y, double z) {
+            this(Mth.floor(x), Mth.floor(y), Mth.floor(z));
         }
 
         @Override
@@ -529,8 +536,8 @@ public class BlockPos extends Vec3i {
             return this.set(vector.getX() + offsetX, vector.getY() + offsetY, vector.getZ() + offsetZ);
         }
 
-        public BlockPos.MutableBlockPos setWithOffset(Vec3i vec3i, Vec3i vec3i2) {
-            return this.set(vec3i.getX() + vec3i2.getX(), vec3i.getY() + vec3i2.getY(), vec3i.getZ() + vec3i2.getZ());
+        public BlockPos.MutableBlockPos setWithOffset(Vec3i pos, Vec3i offset) {
+            return this.set(pos.getX() + offset.getX(), pos.getY() + offset.getY(), pos.getZ() + offset.getZ());
         }
 
         public BlockPos.MutableBlockPos move(Direction direction) {
@@ -545,8 +552,8 @@ public class BlockPos extends Vec3i {
             return this.set(this.getX() + x, this.getY() + y, this.getZ() + z);
         }
 
-        public BlockPos.MutableBlockPos move(Vec3i vec3i) {
-            return this.set(this.getX() + vec3i.getX(), this.getY() + vec3i.getY(), this.getZ() + vec3i.getZ());
+        public BlockPos.MutableBlockPos move(Vec3i offset) {
+            return this.set(this.getX() + offset.getX(), this.getY() + offset.getY(), this.getZ() + offset.getZ());
         }
 
         public BlockPos.MutableBlockPos clamp(Direction.Axis axis, int min, int max) {

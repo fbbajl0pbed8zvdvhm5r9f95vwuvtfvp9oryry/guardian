@@ -16,8 +16,8 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & ArmedModel> extends RenderLayer<T, M> {
-    public ItemInHandLayer(RenderLayerParent<T, M> renderLayerParent) {
-        super(renderLayerParent);
+    public ItemInHandLayer(RenderLayerParent<T, M> renderer) {
+        super(renderer);
     }
 
     public void render(
@@ -57,19 +57,19 @@ public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & 
         LivingEntity livingEntity,
         ItemStack itemStack,
         ItemTransforms.TransformType transformType,
-        HumanoidArm humanoidArm,
+        HumanoidArm arm,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i
+        MultiBufferSource buffer,
+        int packedLight
     ) {
         if (!itemStack.isEmpty()) {
             poseStack.pushPose();
-            this.getParentModel().translateToHand(humanoidArm, poseStack);
+            this.getParentModel().translateToHand(arm, poseStack);
             poseStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F));
             poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
-            boolean bl = humanoidArm == HumanoidArm.LEFT;
+            boolean bl = arm == HumanoidArm.LEFT;
             poseStack.translate((bl ? -1 : 1) / 16.0F, 0.125, -0.625);
-            Minecraft.getInstance().getItemInHandRenderer().renderItem(livingEntity, itemStack, transformType, bl, poseStack, multiBufferSource, i);
+            Minecraft.getInstance().getItemInHandRenderer().renderItem(livingEntity, itemStack, transformType, bl, poseStack, buffer, packedLight);
             poseStack.popPose();
         }
     }

@@ -78,10 +78,10 @@ public class AABB {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (!(object instanceof AABB aABB)) {
+        } else if (!(other instanceof AABB aABB)) {
             return false;
         } else if (Double.compare(aABB.minX, this.minX) != 0) {
             return false;

@@ -1,6 +1,5 @@
 package net.minecraft.nbt;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.DataInput;
 import java.io.DataInputStream;
@@ -18,6 +17,7 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.util.FastBufferedInputStream;
 
 public class NbtIo {
     public static CompoundTag readCompressed(File file) throws IOException {
@@ -26,13 +26,29 @@ public class NbtIo {
         }
     }
 
+    private static DataInputStream createDecompressorStream(InputStream zippedStream) throws IOException {
+        return new DataInputStream(new FastBufferedInputStream(new GZIPInputStream(zippedStream)));
+    }
+
     /**
      * Reads a compressed compound tag from a GNU zipped file.
      * @see #readCompressed(File)
      */
     public static CompoundTag readCompressed(InputStream zippedStream) throws IOException {
-        try (DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(zippedStream)))) {
+        try (DataInputStream dataInputStream = createDecompressorStream(zippedStream)) {
             return read(dataInputStream, NbtAccounter.UNLIMITED);
+        }
+    }
+
+    public static void parseCompressed(File file, StreamTagVisitor visitor) throws IOException {
+        try (InputStream inputStream = new FileInputStream(file)) {
+            parseCompressed(inputStream, visitor);
+        }
+    }
+
+    public static void parseCompressed(InputStream zippedStream, StreamTagVisitor visitor) throws IOException {
+        try (DataInputStream dataInputStream = createDecompressorStream(zippedStream)) {
+            parse(dataInputStream, visitor);
         }
     }
 
@@ -99,24 +115,24 @@ public class NbtIo {
         writeUnnamedTag(compoundTag, output);
     }
 
-    public static void parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
-        TagType<?> tagType = TagTypes.getType(dataInput.readByte());
+    public static void parse(DataInput input, StreamTagVisitor visitor) throws IOException {
+        TagType<?> tagType = TagTypes.getType(input.readByte());
         if (tagType == EndTag.TYPE) {
-            if (streamTagVisitor.visitRootEntry(EndTag.TYPE) == StreamTagVisitor.ValueResult.CONTINUE) {
-                streamTagVisitor.visitEnd();
+            if (visitor.visitRootEntry(EndTag.TYPE) == StreamTagVisitor.ValueResult.CONTINUE) {
+                visitor.visitEnd();
             }
         } else {
-            switch (streamTagVisitor.visitRootEntry(tagType)) {
+            switch (visitor.visitRootEntry(tagType)) {
                 case HALT:
                 default:
                     break;
                 case BREAK:
-                    StringTag.skipString(dataInput);
-                    tagType.skip(dataInput);
+                    StringTag.skipString(input);
+                    tagType.skip(input);
                     break;
                 case CONTINUE:
-                    StringTag.skipString(dataInput);
-                    tagType.parse(dataInput, streamTagVisitor);
+                    StringTag.skipString(input);
+                    tagType.parse(input, visitor);
             }
         }
     }

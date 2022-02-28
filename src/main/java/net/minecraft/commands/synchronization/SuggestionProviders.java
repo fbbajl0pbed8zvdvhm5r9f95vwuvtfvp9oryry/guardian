@@ -20,7 +20,7 @@ public class SuggestionProviders {
     private static final Map<ResourceLocation, SuggestionProvider<SharedSuggestionProvider>> PROVIDERS_BY_NAME = Maps.newHashMap();
     private static final ResourceLocation DEFAULT_NAME = new ResourceLocation("ask_server");
     public static final SuggestionProvider<SharedSuggestionProvider> ASK_SERVER = register(
-        DEFAULT_NAME, (context, builder) -> context.getSource().customSuggestion(context, builder)
+        DEFAULT_NAME, (context, builder) -> context.getSource().customSuggestion(context)
     );
     public static final SuggestionProvider<CommandSourceStack> ALL_RECIPES = register(
         new ResourceLocation("all_recipes"), (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().getRecipeNames(), builder)
@@ -29,19 +29,13 @@ public class SuggestionProviders {
         new ResourceLocation("available_sounds"),
         (context, builder) -> SharedSuggestionProvider.suggestResource(context.getSource().getAvailableSoundEvents(), builder)
     );
-    public static final SuggestionProvider<CommandSourceStack> AVAILABLE_BIOMES = register(
-        new ResourceLocation("available_biomes"),
-        (context, builder) -> SharedSuggestionProvider.suggestResource(
-            context.getSource().registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).keySet(), builder
-        )
-    );
     public static final SuggestionProvider<CommandSourceStack> SUMMONABLE_ENTITIES = register(
         new ResourceLocation("summonable_entities"),
-        (context, builder) -> SharedSuggestionProvider.suggestResource(
+        (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
             Registry.ENTITY_TYPE.stream().filter(EntityType::canSummon),
-            builder,
+            suggestionsBuilder,
             EntityType::getKey,
-            type -> new TranslatableComponent(Util.makeDescriptionId("entity", EntityType.getKey(type)))
+            entityType -> new TranslatableComponent(Util.makeDescriptionId("entity", EntityType.getKey(entityType)))
         )
     );
 

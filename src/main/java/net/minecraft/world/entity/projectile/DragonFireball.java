@@ -21,8 +21,8 @@ public class DragonFireball extends AbstractHurtingProjectile {
         super(entityType, level);
     }
 
-    public DragonFireball(Level level, LivingEntity livingEntity, double d, double e, double f) {
-        super(EntityType.DRAGON_FIREBALL, livingEntity, d, e, f, level);
+    public DragonFireball(Level level, LivingEntity shooter, double offsetX, double offsetY, double offsetZ) {
+        super(EntityType.DRAGON_FIREBALL, shooter, offsetX, offsetY, offsetZ, level);
     }
 
     /**

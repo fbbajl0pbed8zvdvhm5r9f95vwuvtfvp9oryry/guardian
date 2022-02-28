@@ -8,11 +8,11 @@ import net.minecraft.core.particles.ParticleTypes;
 
 public class AmbientParticleSettings {
     public static final Codec<AmbientParticleSettings> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                ParticleTypes.CODEC.fieldOf("options").forGetter(ambientParticleSettings -> ambientParticleSettings.options),
-                Codec.FLOAT.fieldOf("probability").forGetter(ambientParticleSettings -> ambientParticleSettings.probability)
+        codec -> codec.group(
+                ParticleTypes.CODEC.fieldOf("options").forGetter(settings -> settings.options),
+                Codec.FLOAT.fieldOf("probability").forGetter(settings -> settings.probability)
             )
-            .apply(instance, AmbientParticleSettings::new)
+            .apply(codec, AmbientParticleSettings::new)
     );
     private final ParticleOptions options;
     private final float probability;

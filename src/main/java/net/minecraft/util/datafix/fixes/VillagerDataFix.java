@@ -8,8 +8,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class VillagerDataFix extends NamedEntityFix {
-    public VillagerDataFix(Schema schema, String string) {
-        super(schema, false, "Villager profession data fix (" + string + ")", References.ENTITY, string);
+    public VillagerDataFix(Schema outputSchema, String entityName) {
+        super(outputSchema, false, "Villager profession data fix (" + entityName + ")", References.ENTITY, entityName);
     }
 
     @Override

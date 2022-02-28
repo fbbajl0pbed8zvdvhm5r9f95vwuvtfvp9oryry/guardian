@@ -184,116 +184,115 @@ public class MultifaceBlock extends Block {
         }
     }
 
-    private BlockState mapDirections(BlockState blockState, Function<Direction, Direction> function) {
-        BlockState blockState2 = blockState;
+    private BlockState mapDirections(BlockState state, Function<Direction, Direction> directionalFunction) {
+        BlockState blockState = state;
 
         for (Direction direction : DIRECTIONS) {
             if (this.isFaceSupported(direction)) {
-                blockState2 = blockState2.setValue(getFaceProperty(function.apply(direction)), blockState.getValue(getFaceProperty(direction)));
+                blockState = blockState.setValue(getFaceProperty(directionalFunction.apply(direction)), state.getValue(getFaceProperty(direction)));
             }
         }
 
-        return blockState2;
+        return blockState;
     }
 
-    public boolean spreadFromRandomFaceTowardRandomDirection(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+    public boolean spreadFromRandomFaceTowardRandomDirection(BlockState state, ServerLevel level, BlockPos pos, Random random) {
         List<Direction> list = Lists.newArrayList(DIRECTIONS);
         Collections.shuffle(list);
         return list.stream()
-            .filter(direction -> hasFace(blockState, direction))
-            .anyMatch(direction -> this.spreadFromFaceTowardRandomDirection(blockState, serverLevel, blockPos, direction, random, false));
+            .filter(dir -> hasFace(state, dir))
+            .anyMatch(dir -> this.spreadFromFaceTowardRandomDirection(state, level, pos, dir, random, false));
     }
 
     public boolean spreadFromFaceTowardRandomDirection(
-        BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, Direction direction, Random random, boolean bl
+        BlockState state, LevelAccessor level, BlockPos pos, Direction face, Random random, boolean postProcessing
     ) {
         List<Direction> list = Arrays.asList(DIRECTIONS);
         Collections.shuffle(list, random);
-        return list.stream().anyMatch(direction2 -> this.spreadFromFaceTowardDirection(blockState, levelAccessor, blockPos, direction, direction2, bl));
+        return list.stream().anyMatch(matched -> this.spreadFromFaceTowardDirection(state, level, pos, face, matched, postProcessing));
     }
 
     public boolean spreadFromFaceTowardDirection(
-        BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, Direction direction, Direction direction2, boolean bl
+        BlockState state, LevelAccessor level, BlockPos pos, Direction face, Direction direction, boolean postProcessing
     ) {
-        Optional<Pair<BlockPos, Direction>> optional = this.getSpreadFromFaceTowardDirection(blockState, levelAccessor, blockPos, direction, direction2);
+        Optional<Pair<BlockPos, Direction>> optional = this.getSpreadFromFaceTowardDirection(state, level, pos, face, direction);
         if (optional.isPresent()) {
             Pair<BlockPos, Direction> pair = optional.get();
-            return this.spreadToFace(levelAccessor, pair.getFirst(), pair.getSecond(), bl);
+            return this.spreadToFace(level, pair.getFirst(), pair.getSecond(), postProcessing);
         } else {
             return false;
         }
     }
 
-    protected boolean canSpread(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return Stream.of(DIRECTIONS)
-            .anyMatch(direction2 -> this.getSpreadFromFaceTowardDirection(blockState, blockGetter, blockPos, direction, direction2).isPresent());
+    protected boolean canSpread(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return Stream.of(DIRECTIONS).anyMatch(matched -> this.getSpreadFromFaceTowardDirection(state, level, pos, direction, matched).isPresent());
     }
 
     private Optional<Pair<BlockPos, Direction>> getSpreadFromFaceTowardDirection(
-        BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction, Direction direction2
+        BlockState state, BlockGetter level, BlockPos pos, Direction direction, Direction matched
     ) {
-        if (direction2.getAxis() == direction.getAxis() || !hasFace(blockState, direction) || hasFace(blockState, direction2)) {
+        if (matched.getAxis() == direction.getAxis() || !hasFace(state, direction) || hasFace(state, matched)) {
             return Optional.empty();
         }
 
-        if (this.canSpreadToFace(blockGetter, blockPos, direction2)) {
-            return Optional.of(Pair.of(blockPos, direction2));
+        if (this.canSpreadToFace(level, pos, matched)) {
+            return Optional.of(Pair.of(pos, matched));
         }
 
-        BlockPos blockPos2 = blockPos.relative(direction2);
-        if (this.canSpreadToFace(blockGetter, blockPos2, direction)) {
-            return Optional.of(Pair.of(blockPos2, direction));
+        BlockPos blockPos = pos.relative(matched);
+        if (this.canSpreadToFace(level, blockPos, direction)) {
+            return Optional.of(Pair.of(blockPos, direction));
         }
 
-        BlockPos blockPos3 = blockPos2.relative(direction);
-        Direction direction3 = direction2.getOpposite();
-        return this.canSpreadToFace(blockGetter, blockPos3, direction3) ? Optional.of(Pair.of(blockPos3, direction3)) : Optional.empty();
+        BlockPos blockPos2 = blockPos.relative(direction);
+        Direction direction2 = matched.getOpposite();
+        return this.canSpreadToFace(level, blockPos2, direction2) ? Optional.of(Pair.of(blockPos2, direction2)) : Optional.empty();
     }
 
-    private boolean canSpreadToFace(BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        BlockState blockState = blockGetter.getBlockState(blockPos);
+    private boolean canSpreadToFace(BlockGetter level, BlockPos pos, Direction direction) {
+        BlockState blockState = level.getBlockState(pos);
         if (!this.canSpreadInto(blockState)) {
             return false;
         }
 
-        BlockState blockState2 = this.getStateForPlacement(blockState, blockGetter, blockPos, direction);
+        BlockState blockState2 = this.getStateForPlacement(blockState, level, pos, direction);
         return blockState2 != null;
     }
 
-    private boolean spreadToFace(LevelAccessor levelAccessor, BlockPos blockPos, Direction direction, boolean bl) {
-        BlockState blockState = levelAccessor.getBlockState(blockPos);
-        BlockState blockState2 = this.getStateForPlacement(blockState, levelAccessor, blockPos, direction);
+    private boolean spreadToFace(LevelAccessor accessor, BlockPos pos, Direction face, boolean postProcessing) {
+        BlockState blockState = accessor.getBlockState(pos);
+        BlockState blockState2 = this.getStateForPlacement(blockState, accessor, pos, face);
         if (blockState2 != null) {
-            if (bl) {
-                levelAccessor.getChunk(blockPos).markPosForPostprocessing(blockPos);
+            if (postProcessing) {
+                accessor.getChunk(pos).markPosForPostprocessing(pos);
             }
 
-            return levelAccessor.setBlock(blockPos, blockState2, 2);
+            return accessor.setBlock(pos, blockState2, 2);
         } else {
             return false;
         }
     }
 
-    private boolean canSpreadInto(BlockState blockState) {
-        return blockState.isAir() || blockState.is(this) || blockState.is(Blocks.WATER) && blockState.getFluidState().isSource();
+    private boolean canSpreadInto(BlockState state) {
+        return state.isAir() || state.is(this) || state.is(Blocks.WATER) && state.getFluidState().isSource();
     }
 
-    private static boolean hasFace(BlockState blockState, Direction direction) {
+    private static boolean hasFace(BlockState state, Direction direction) {
         BooleanProperty booleanProperty = getFaceProperty(direction);
-        return blockState.hasProperty(booleanProperty) && blockState.getValue(booleanProperty);
+        return state.hasProperty(booleanProperty) && state.getValue(booleanProperty);
     }
 
-    private static boolean canAttachTo(BlockGetter blockGetter, Direction direction, BlockPos blockPos, BlockState blockState) {
-        return Block.isFaceFull(blockState.getCollisionShape(blockGetter, blockPos), direction.getOpposite());
+    private static boolean canAttachTo(BlockGetter level, Direction direction, BlockPos pos, BlockState state) {
+        return Block.isFaceFull(state.getCollisionShape(level, pos), direction.getOpposite());
     }
 
     private boolean isWaterloggable() {
         return this.stateDefinition.getProperties().contains(BlockStateProperties.WATERLOGGED);
     }
 
-    private static BlockState removeFace(BlockState blockState, BooleanProperty booleanProperty) {
-        BlockState blockState2 = blockState.setValue(booleanProperty, false);
-        return hasAnyFace(blockState2) ? blockState2 : Blocks.AIR.defaultBlockState();
+    private static BlockState removeFace(BlockState state, BooleanProperty faceProp) {
+        BlockState blockState = state.setValue(faceProp, false);
+        return hasAnyFace(blockState) ? blockState : Blocks.AIR.defaultBlockState();
     }
 
     public static BooleanProperty getFaceProperty(Direction direction) {
@@ -312,11 +311,11 @@ public class MultifaceBlock extends Block {
         return blockState;
     }
 
-    private static VoxelShape calculateMultifaceShape(BlockState blockState) {
+    private static VoxelShape calculateMultifaceShape(BlockState state) {
         VoxelShape voxelShape = Shapes.empty();
 
         for (Direction direction : DIRECTIONS) {
-            if (hasFace(blockState, direction)) {
+            if (hasFace(state, direction)) {
                 voxelShape = Shapes.or(voxelShape, SHAPE_BY_DIRECTION.get(direction));
             }
         }
@@ -324,12 +323,12 @@ public class MultifaceBlock extends Block {
         return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
     }
 
-    protected static boolean hasAnyFace(BlockState blockState) {
-        return Arrays.stream(DIRECTIONS).anyMatch(direction -> hasFace(blockState, direction));
+    protected static boolean hasAnyFace(BlockState state) {
+        return Arrays.stream(DIRECTIONS).anyMatch(direction -> hasFace(state, direction));
     }
 
-    private static boolean hasAnyVacantFace(BlockState blockState) {
-        return Arrays.stream(DIRECTIONS).anyMatch(direction -> !hasFace(blockState, direction));
+    private static boolean hasAnyVacantFace(BlockState state) {
+        return Arrays.stream(DIRECTIONS).anyMatch(direction -> !hasFace(state, direction));
     }
 }
 

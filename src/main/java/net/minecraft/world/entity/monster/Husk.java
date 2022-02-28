@@ -20,11 +20,8 @@ public class Husk extends Zombie {
         super(entityType, level);
     }
 
-    public static boolean checkHuskSpawnRules(
-        EntityType<Husk> entityType, ServerLevelAccessor serverLevelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        return checkMonsterSpawnRules(entityType, serverLevelAccessor, mobSpawnType, blockPos, random)
-            && (mobSpawnType == MobSpawnType.SPAWNER || serverLevelAccessor.canSeeSky(blockPos));
+    public static boolean checkHuskSpawnRules(EntityType<Husk> husk, ServerLevelAccessor serverLevel, MobSpawnType spawnType, BlockPos pos, Random random) {
+        return checkMonsterSpawnRules(husk, serverLevel, spawnType, pos, random) && (spawnType == MobSpawnType.SPAWNER || serverLevel.canSeeSky(pos));
     }
 
     @Override

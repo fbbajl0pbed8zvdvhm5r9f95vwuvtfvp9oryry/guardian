@@ -2,6 +2,7 @@ package com.mojang.realmsclient.gui.screens;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.WorldTemplate;
@@ -24,12 +25,11 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsLabel;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsResetWorldScreen extends RealmsScreen {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private final Screen lastScreen;
     private final RealmsServer serverData;
     private Component subtitle = new TranslatableComponent("mco.reset.world.warning");
@@ -234,7 +234,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
-    void drawFrame(PoseStack poseStack, int i, int j, Component component, ResourceLocation resourceLocation, boolean bl, boolean bl2) {
+    void drawFrame(PoseStack poseStack, int x, int y, Component text, ResourceLocation resourceLocation, boolean bl, boolean bl2) {
         RenderSystem.setShaderTexture(0, resourceLocation);
         if (bl) {
             RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
@@ -242,7 +242,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
-        GuiComponent.blit(poseStack, i + 2, j + 14, 0.0F, 0.0F, 56, 56, 56, 56);
+        GuiComponent.blit(poseStack, x + 2, y + 14, 0.0F, 0.0F, 56, 56, 56, 56);
         RenderSystem.setShaderTexture(0, SLOT_FRAME_LOCATION);
         if (bl) {
             RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
@@ -250,32 +250,30 @@ public class RealmsResetWorldScreen extends RealmsScreen {
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
-        GuiComponent.blit(poseStack, i, j + 12, 0.0F, 0.0F, 60, 60, 60, 60);
-        int k = bl ? 10526880 : 16777215;
-        drawCenteredString(poseStack, this.font, component, i + 30, j, k);
+        GuiComponent.blit(poseStack, x, y + 12, 0.0F, 0.0F, 60, 60, 60, 60);
+        int i = bl ? 10526880 : 16777215;
+        drawCenteredString(poseStack, this.font, text, x + 30, y, i);
     }
 
-    private void startTask(LongRunningTask longRunningTask) {
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, longRunningTask));
+    private void startTask(LongRunningTask task) {
+        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, task));
     }
 
     public void switchSlot(Runnable runnable) {
         this.startTask(new SwitchSlotTask(this.serverData.id, this.slot, () -> this.minecraft.execute(runnable)));
     }
 
-    private void templateSelectionCallback(@Nullable WorldTemplate worldTemplate) {
+    private void templateSelectionCallback(@Nullable WorldTemplate template) {
         this.minecraft.setScreen(this);
-        if (worldTemplate != null) {
-            this.resetWorld(() -> this.startTask(new ResettingTemplateWorldTask(worldTemplate, this.serverData.id, this.resetTitle, this.resetWorldRunnable)));
+        if (template != null) {
+            this.resetWorld(() -> this.startTask(new ResettingTemplateWorldTask(template, this.serverData.id, this.resetTitle, this.resetWorldRunnable)));
         }
     }
 
-    private void generationSelectionCallback(@Nullable WorldGenerationInfo worldGenerationInfo) {
+    private void generationSelectionCallback(@Nullable WorldGenerationInfo generationInfo) {
         this.minecraft.setScreen(this);
-        if (worldGenerationInfo != null) {
-            this.resetWorld(
-                () -> this.startTask(new ResettingGeneratedWorldTask(worldGenerationInfo, this.serverData.id, this.resetTitle, this.resetWorldRunnable))
-            );
+        if (generationInfo != null) {
+            this.resetWorld(() -> this.startTask(new ResettingGeneratedWorldTask(generationInfo, this.serverData.id, this.resetTitle, this.resetWorldRunnable)));
         }
     }
 
@@ -291,9 +289,9 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     class FrameButton extends Button {
         private final ResourceLocation image;
 
-        public FrameButton(int i, int j, Component component, ResourceLocation resourceLocation, Button.OnPress onPress) {
-            super(i, j, 60, 72, component, onPress);
-            this.image = resourceLocation;
+        public FrameButton(int x, int y, Component message, ResourceLocation image, Button.OnPress onPress) {
+            super(x, y, 60, 72, message, onPress);
+            this.image = image;
         }
 
         @Override

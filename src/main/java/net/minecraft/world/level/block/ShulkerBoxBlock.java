@@ -152,9 +152,9 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
         BlockEntity blockEntity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
-            builder = builder.withDynamicDrop(CONTENTS, (lootContext, consumer) -> {
+            builder = builder.withDynamicDrop(CONTENTS, (lootContext, stackConsumer) -> {
                 for (int i = 0; i < shulkerBoxBlockEntity.getContainerSize(); i++) {
-                    consumer.accept(shulkerBoxBlockEntity.getItem(i));
+                    stackConsumer.accept(shulkerBoxBlockEntity.getItem(i));
                 }
             });
         }
@@ -254,7 +254,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     @Override
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
         ItemStack itemStack = super.getCloneItemStack(level, pos, state);
-        level.getBlockEntity(pos, BlockEntityType.SHULKER_BOX).ifPresent(shulkerBoxBlockEntity -> shulkerBoxBlockEntity.saveToItem(itemStack));
+        level.getBlockEntity(pos, BlockEntityType.SHULKER_BOX).ifPresent(blockEntity -> blockEntity.saveToItem(itemStack));
         return itemStack;
     }
 

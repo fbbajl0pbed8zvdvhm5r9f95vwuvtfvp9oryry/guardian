@@ -169,25 +169,25 @@ public class EnchantmentHelper {
         return i > 0 ? SweepingEdgeEnchantment.getSweepingDamageRatio(i) : 0.0F;
     }
 
-    public static void doPostHurtEffects(LivingEntity user, Entity attacker) {
-        EnchantmentHelper.EnchantmentVisitor enchantmentVisitor = (enchantment, level) -> enchantment.doPostHurt(user, attacker, level);
-        if (user != null) {
-            runIterationOnInventory(enchantmentVisitor, user.getAllSlots());
+    public static void doPostHurtEffects(LivingEntity target, Entity attacker) {
+        EnchantmentHelper.EnchantmentVisitor enchantmentVisitor = (enchantment, level) -> enchantment.doPostHurt(target, attacker, level);
+        if (target != null) {
+            runIterationOnInventory(enchantmentVisitor, target.getAllSlots());
         }
 
         if (attacker instanceof Player) {
-            runIterationOnItem(enchantmentVisitor, user.getMainHandItem());
+            runIterationOnItem(enchantmentVisitor, target.getMainHandItem());
         }
     }
 
-    public static void doPostDamageEffects(LivingEntity user, Entity target) {
-        EnchantmentHelper.EnchantmentVisitor enchantmentVisitor = (enchantment, level) -> enchantment.doPostAttack(user, target, level);
-        if (user != null) {
-            runIterationOnInventory(enchantmentVisitor, user.getAllSlots());
+    public static void doPostDamageEffects(LivingEntity attacker, Entity target) {
+        EnchantmentHelper.EnchantmentVisitor enchantmentVisitor = (enchantment, level) -> enchantment.doPostAttack(attacker, target, level);
+        if (attacker != null) {
+            runIterationOnInventory(enchantmentVisitor, attacker.getAllSlots());
         }
 
-        if (user instanceof Player) {
-            runIterationOnItem(enchantmentVisitor, user.getMainHandItem());
+        if (attacker instanceof Player) {
+            runIterationOnItem(enchantmentVisitor, attacker.getMainHandItem());
         }
     }
 

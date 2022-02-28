@@ -21,8 +21,8 @@ public final class SimpleMenuProvider implements MenuProvider {
     }
 
     @Override
-    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
-        return this.menuConstructor.createMenu(containerId, inventory, player);
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        return this.menuConstructor.createMenu(containerId, playerInventory, player);
     }
 }
 

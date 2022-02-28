@@ -15,10 +15,10 @@ public class IglooFeature extends StructureFeature<NoneFeatureConfiguration> {
         super(codec, PieceGeneratorSupplier.simple(PieceGeneratorSupplier.checkForBiomeOnTop(Heightmap.Types.WORLD_SURFACE_WG), IglooFeature::generatePieces));
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, PieceGenerator.Context<NoneFeatureConfiguration> context) {
+    private static void generatePieces(StructurePiecesBuilder builder, PieceGenerator.Context<NoneFeatureConfiguration> context) {
         BlockPos blockPos = new BlockPos(context.chunkPos().getMinBlockX(), 90, context.chunkPos().getMinBlockZ());
         Rotation rotation = Rotation.getRandom(context.random());
-        IglooPieces.addPieces(context.structureManager(), blockPos, rotation, structurePiecesBuilder, context.random());
+        IglooPieces.addPieces(context.structureManager(), blockPos, rotation, builder, context.random());
     }
 }
 

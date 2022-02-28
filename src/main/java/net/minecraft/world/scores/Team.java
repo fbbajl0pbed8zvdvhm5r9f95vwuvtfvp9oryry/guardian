@@ -23,7 +23,7 @@ public abstract class Team {
      */
     public abstract String getName();
 
-    public abstract MutableComponent getFormattedName(Component component);
+    public abstract MutableComponent getFormattedName(Component formattedName);
 
     /**
      * Checks whether members of this team can see other members that are invisible.
@@ -76,9 +76,9 @@ public abstract class Team {
             return BY_NAME.get(name);
         }
 
-        CollisionRule(String string, int i) {
-            this.name = string;
-            this.id = i;
+        CollisionRule(String name, int id) {
+            this.name = name;
+            this.id = id;
         }
 
         public Component getDisplayName() {
@@ -106,9 +106,9 @@ public abstract class Team {
             return BY_NAME.get(name);
         }
 
-        Visibility(String string, int i) {
-            this.name = string;
-            this.id = i;
+        Visibility(String name, int id) {
+            this.name = name;
+            this.id = id;
         }
 
         public Component getDisplayName() {

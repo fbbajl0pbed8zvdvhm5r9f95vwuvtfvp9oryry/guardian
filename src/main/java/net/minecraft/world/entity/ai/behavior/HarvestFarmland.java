@@ -101,7 +101,7 @@ public class HarvestFarmland extends Behavior<Villager> {
     }
 
     protected void tick(ServerLevel level, Villager owner, long gameTime) {
-        if (this.aboveFarmlandPos == null || this.aboveFarmlandPos.closerThan(owner.position(), 1.0)) {
+        if (this.aboveFarmlandPos == null || this.aboveFarmlandPos.closerToCenterThan(owner.position(), 1.0)) {
             if (this.aboveFarmlandPos != null && gameTime > this.nextOkStartTime) {
                 BlockState blockState = level.getBlockState(this.aboveFarmlandPos);
                 Block block = blockState.getBlock();

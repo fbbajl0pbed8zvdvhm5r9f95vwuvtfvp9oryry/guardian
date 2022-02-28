@@ -31,14 +31,14 @@ public class ExperienceOrb extends Entity {
     private int count = 1;
     private Player followingPlayer;
 
-    public ExperienceOrb(Level level, double d, double e, double f, int i) {
+    public ExperienceOrb(Level level, double x, double y, double z, int value) {
         this(EntityType.EXPERIENCE_ORB, level);
-        this.setPos(d, e, f);
+        this.setPos(x, y, z);
         this.setYRot((float)(this.random.nextDouble() * 360.0));
         this.setDeltaMovement(
             (this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0
         );
-        this.value = i;
+        this.value = value;
     }
 
     public ExperienceOrb(EntityType<? extends ExperienceOrb> entityType, Level level) {
@@ -128,20 +128,20 @@ public class ExperienceOrb extends Entity {
         }
     }
 
-    public static void award(ServerLevel serverLevel, Vec3 vec3, int i) {
-        while (i > 0) {
-            int j = getExperienceValue(i);
-            i -= j;
-            if (!tryMergeToExisting(serverLevel, vec3, j)) {
-                serverLevel.addFreshEntity(new ExperienceOrb(serverLevel, vec3.x(), vec3.y(), vec3.z(), j));
+    public static void award(ServerLevel level, Vec3 pos, int amount) {
+        while (amount > 0) {
+            int i = getExperienceValue(amount);
+            amount -= i;
+            if (!tryMergeToExisting(level, pos, i)) {
+                level.addFreshEntity(new ExperienceOrb(level, pos.x(), pos.y(), pos.z(), i));
             }
         }
     }
 
-    private static boolean tryMergeToExisting(ServerLevel serverLevel, Vec3 vec3, int i) {
-        AABB aABB = AABB.ofSize(vec3, 1.0, 1.0, 1.0);
-        int j = serverLevel.getRandom().nextInt(40);
-        List<ExperienceOrb> list = serverLevel.getEntities(EntityTypeTest.forClass(ExperienceOrb.class), aABB, experienceOrbx -> canMerge(experienceOrbx, j, i));
+    private static boolean tryMergeToExisting(ServerLevel level, Vec3 pos, int amount) {
+        AABB aABB = AABB.ofSize(pos, 1.0, 1.0, 1.0);
+        int i = level.getRandom().nextInt(40);
+        List<ExperienceOrb> list = level.getEntities(EntityTypeTest.forClass(ExperienceOrb.class), aABB, orb -> canMerge(orb, i, amount));
         if (!list.isEmpty()) {
             ExperienceOrb experienceOrb = list.get(0);
             experienceOrb.count++;
@@ -152,18 +152,18 @@ public class ExperienceOrb extends Entity {
         }
     }
 
-    private boolean canMerge(ExperienceOrb experienceOrb) {
-        return experienceOrb != this && canMerge(experienceOrb, this.getId(), this.value);
+    private boolean canMerge(ExperienceOrb orb) {
+        return orb != this && canMerge(orb, this.getId(), this.value);
     }
 
-    private static boolean canMerge(ExperienceOrb experienceOrb, int i, int j) {
-        return !experienceOrb.isRemoved() && (experienceOrb.getId() - i) % 40 == 0 && experienceOrb.value == j;
+    private static boolean canMerge(ExperienceOrb orb, int amount, int other) {
+        return !orb.isRemoved() && (orb.getId() - amount) % 40 == 0 && orb.value == other;
     }
 
-    private void merge(ExperienceOrb experienceOrb) {
-        this.count = this.count + experienceOrb.count;
-        this.age = Math.min(this.age, experienceOrb.age);
-        experienceOrb.discard();
+    private void merge(ExperienceOrb orb) {
+        this.count = this.count + orb.count;
+        this.age = Math.min(this.age, orb.age);
+        orb.discard();
     }
 
     private void setUnderwaterMovement() {
@@ -185,6 +185,10 @@ public class ExperienceOrb extends Entity {
     public boolean hurt(DamageSource source, float amount) {
         if (this.isInvulnerableTo(source)) {
             return false;
+        }
+
+        if (this.level.isClientSide) {
+            return true;
         }
 
         this.markHurt();
@@ -237,16 +241,16 @@ public class ExperienceOrb extends Entity {
         }
     }
 
-    private int repairPlayerItems(Player player, int i) {
+    private int repairPlayerItems(Player player, int repairAmount) {
         Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.MENDING, player, ItemStack::isDamaged);
         if (entry != null) {
             ItemStack itemStack = entry.getValue();
-            int j = Math.min(this.xpToDurability(this.value), itemStack.getDamageValue());
-            itemStack.setDamageValue(itemStack.getDamageValue() - j);
-            int k = i - this.durabilityToXp(j);
-            return k > 0 ? this.repairPlayerItems(player, k) : 0;
+            int i = Math.min(this.xpToDurability(this.value), itemStack.getDamageValue());
+            itemStack.setDamageValue(itemStack.getDamageValue() - i);
+            int j = repairAmount - this.durabilityToXp(i);
+            return j > 0 ? this.repairPlayerItems(player, j) : 0;
         } else {
-            return i;
+            return repairAmount;
         }
     }
 

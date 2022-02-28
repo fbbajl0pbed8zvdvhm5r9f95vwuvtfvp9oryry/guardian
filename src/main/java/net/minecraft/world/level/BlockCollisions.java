@@ -27,38 +27,38 @@ public class BlockCollisions extends AbstractIterator<VoxelShape> {
     private BlockGetter cachedBlockGetter;
     private long cachedBlockGetterPos;
 
-    public BlockCollisions(CollisionGetter collisionGetter, @Nullable Entity entity, AABB aABB) {
-        this(collisionGetter, entity, aABB, false);
+    public BlockCollisions(CollisionGetter collisionGetter, @Nullable Entity entity, AABB box) {
+        this(collisionGetter, entity, box, false);
     }
 
-    public BlockCollisions(CollisionGetter collisionGetter, @Nullable Entity entity, AABB aABB, boolean bl) {
+    public BlockCollisions(CollisionGetter collisionGetter, @Nullable Entity entity, AABB box, boolean onlySuffocatingBlocks) {
         this.context = entity == null ? CollisionContext.empty() : CollisionContext.of(entity);
         this.pos = new BlockPos.MutableBlockPos();
-        this.entityShape = Shapes.create(aABB);
+        this.entityShape = Shapes.create(box);
         this.collisionGetter = collisionGetter;
-        this.box = aABB;
-        this.onlySuffocatingBlocks = bl;
-        int i = Mth.floor(aABB.minX - 1.0E-7) - 1;
-        int j = Mth.floor(aABB.maxX + 1.0E-7) + 1;
-        int k = Mth.floor(aABB.minY - 1.0E-7) - 1;
-        int l = Mth.floor(aABB.maxY + 1.0E-7) + 1;
-        int m = Mth.floor(aABB.minZ - 1.0E-7) - 1;
-        int n = Mth.floor(aABB.maxZ + 1.0E-7) + 1;
+        this.box = box;
+        this.onlySuffocatingBlocks = onlySuffocatingBlocks;
+        int i = Mth.floor(box.minX - 1.0E-7) - 1;
+        int j = Mth.floor(box.maxX + 1.0E-7) + 1;
+        int k = Mth.floor(box.minY - 1.0E-7) - 1;
+        int l = Mth.floor(box.maxY + 1.0E-7) + 1;
+        int m = Mth.floor(box.minZ - 1.0E-7) - 1;
+        int n = Mth.floor(box.maxZ + 1.0E-7) + 1;
         this.cursor = new Cursor3D(i, k, m, j, l, n);
     }
 
     @Nullable
-    private BlockGetter getChunk(int i, int j) {
-        int k = SectionPos.blockToSectionCoord(i);
-        int l = SectionPos.blockToSectionCoord(j);
-        long m = ChunkPos.asLong(k, l);
-        if (this.cachedBlockGetter != null && this.cachedBlockGetterPos == m) {
+    private BlockGetter getChunk(int x, int z) {
+        int i = SectionPos.blockToSectionCoord(x);
+        int j = SectionPos.blockToSectionCoord(z);
+        long l = ChunkPos.asLong(i, j);
+        if (this.cachedBlockGetter != null && this.cachedBlockGetterPos == l) {
             return this.cachedBlockGetter;
         }
 
-        BlockGetter blockGetter = this.collisionGetter.getChunkForCollisions(k, l);
+        BlockGetter blockGetter = this.collisionGetter.getChunkForCollisions(i, j);
         this.cachedBlockGetter = blockGetter;
-        this.cachedBlockGetterPos = m;
+        this.cachedBlockGetterPos = l;
         return blockGetter;
     }
 

@@ -15,8 +15,8 @@ public class CreeperPowerLayer extends EnergySwirlLayer<Creeper, CreeperModel<Cr
     private static final ResourceLocation POWER_LOCATION = new ResourceLocation("textures/entity/creeper/creeper_armor.png");
     private final CreeperModel<Creeper> model;
 
-    public CreeperPowerLayer(RenderLayerParent<Creeper, CreeperModel<Creeper>> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
+    public CreeperPowerLayer(RenderLayerParent<Creeper, CreeperModel<Creeper>> renderer, EntityModelSet entityModelSet) {
+        super(renderer);
         this.model = new CreeperModel<>(entityModelSet.bakeLayer(ModelLayers.CREEPER_ARMOR));
     }
 

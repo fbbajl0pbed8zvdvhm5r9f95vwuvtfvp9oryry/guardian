@@ -20,12 +20,12 @@ public class Snowball extends ThrowableItemProjectile {
         super(entityType, level);
     }
 
-    public Snowball(Level level, LivingEntity livingEntity) {
-        super(EntityType.SNOWBALL, livingEntity, level);
+    public Snowball(Level level, LivingEntity shooter) {
+        super(EntityType.SNOWBALL, shooter, level);
     }
 
-    public Snowball(Level level, double d, double e, double f) {
-        super(EntityType.SNOWBALL, d, e, f, level);
+    public Snowball(Level level, double x, double y, double z) {
+        super(EntityType.SNOWBALL, x, y, z, level);
     }
 
     @Override
@@ -39,7 +39,7 @@ public class Snowball extends ThrowableItemProjectile {
     }
 
     /**
-     * Handler for {@link World#setEntityState}
+     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
      */
     @Override
     public void handleEntityEvent(byte id) {

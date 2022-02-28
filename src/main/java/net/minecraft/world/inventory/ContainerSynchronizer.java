@@ -4,12 +4,12 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 
 public interface ContainerSynchronizer {
-    void sendInitialData(AbstractContainerMenu abstractContainerMenu, NonNullList<ItemStack> nonNullList, ItemStack itemStack, int[] is);
+    void sendInitialData(AbstractContainerMenu container, NonNullList<ItemStack> items, ItemStack carriedItem, int[] is);
 
-    void sendSlotChange(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack);
+    void sendSlotChange(AbstractContainerMenu container, int slot, ItemStack itemStack);
 
-    void sendCarriedChange(AbstractContainerMenu abstractContainerMenu, ItemStack itemStack);
+    void sendCarriedChange(AbstractContainerMenu containerMenu, ItemStack stack);
 
-    void sendDataChange(AbstractContainerMenu abstractContainerMenu, int i, int j);
+    void sendDataChange(AbstractContainerMenu container, int id, int value);
 }
 

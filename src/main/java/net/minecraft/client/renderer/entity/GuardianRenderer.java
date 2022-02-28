@@ -31,8 +31,8 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
         this(context, 0.5F, ModelLayers.GUARDIAN);
     }
 
-    protected GuardianRenderer(EntityRendererProvider.Context context, float f, ModelLayerLocation modelLayerLocation) {
-        super(context, new GuardianModel(context.bakeLayer(modelLayerLocation)), f);
+    protected GuardianRenderer(EntityRendererProvider.Context context, float shadowRadius, ModelLayerLocation modelLayerLocation) {
+        super(context, new GuardianModel(context.bakeLayer(modelLayerLocation)), shadowRadius);
     }
 
     public boolean shouldRender(Guardian livingEntity, Frustum camera, double camX, double camY, double camZ) {
@@ -52,11 +52,11 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
         return false;
     }
 
-    private Vec3 getPosition(LivingEntity livingEntity, double d, float f) {
-        double e = Mth.lerp(f, livingEntity.xOld, livingEntity.getX());
-        double g = Mth.lerp(f, livingEntity.yOld, livingEntity.getY()) + d;
-        double h = Mth.lerp(f, livingEntity.zOld, livingEntity.getZ());
-        return new Vec3(e, g, h);
+    private Vec3 getPosition(LivingEntity livingEntity, double yOffset, float partialTick) {
+        double d = Mth.lerp(partialTick, livingEntity.xOld, livingEntity.getX());
+        double e = Mth.lerp(partialTick, livingEntity.yOld, livingEntity.getY()) + yOffset;
+        double f = Mth.lerp(partialTick, livingEntity.zOld, livingEntity.getZ());
+        return new Vec3(d, e, f);
     }
 
     public void render(Guardian entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {

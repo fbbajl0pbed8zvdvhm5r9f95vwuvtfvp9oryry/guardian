@@ -17,10 +17,10 @@ public class NetherForestVegetationConfig extends BlockPileConfiguration {
     public final int spreadWidth;
     public final int spreadHeight;
 
-    public NetherForestVegetationConfig(BlockStateProvider blockStateProvider, int i, int j) {
-        super(blockStateProvider);
-        this.spreadWidth = i;
-        this.spreadHeight = j;
+    public NetherForestVegetationConfig(BlockStateProvider stateProvider, int spreadWidth, int spreadHeight) {
+        super(stateProvider);
+        this.spreadWidth = spreadWidth;
+        this.spreadHeight = spreadHeight;
     }
 }
 

@@ -13,9 +13,9 @@ public enum ChatVisiblity {
     private final int id;
     private final String key;
 
-    ChatVisiblity(int i, String string) {
-        this.id = i;
-        this.key = string;
+    ChatVisiblity(int id, String key) {
+        this.id = id;
+        this.key = key;
     }
 
     public int getId() {
@@ -26,8 +26,8 @@ public enum ChatVisiblity {
         return this.key;
     }
 
-    public static ChatVisiblity byId(int i) {
-        return BY_ID[Mth.positiveModulo(i, BY_ID.length)];
+    public static ChatVisiblity byId(int id) {
+        return BY_ID[Mth.positiveModulo(id, BY_ID.length)];
     }
 }
 

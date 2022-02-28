@@ -35,8 +35,8 @@ public class PortalForcer {
     private static final int NOTHING_FOUND = -1;
     private final ServerLevel level;
 
-    public PortalForcer(ServerLevel serverLevel) {
-        this.level = serverLevel;
+    public PortalForcer(ServerLevel level) {
+        this.level = level;
     }
 
     public Optional<BlockUtil.FoundRectangle> findPortalAround(BlockPos pos, boolean isNether, WorldBorder worldBorder) {

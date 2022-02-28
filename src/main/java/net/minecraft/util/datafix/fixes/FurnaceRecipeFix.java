@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.Optional;
 
 public class FurnaceRecipeFix extends DataFix {
-    public FurnaceRecipeFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public FurnaceRecipeFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

@@ -119,9 +119,9 @@ public class RedstoneTorchBlock extends TorchBlock {
         builder.add(LIT);
     }
 
-    private static boolean isToggledTooFrequently(Level level, BlockPos levelConflicting, boolean bl) {
-        List<RedstoneTorchBlock.Toggle> list = RECENT_TOGGLES.computeIfAbsent(level, blockGetter -> Lists.newArrayList());
-        if (bl) {
+    private static boolean isToggledTooFrequently(Level level, BlockPos levelConflicting, boolean addToggle) {
+        List<RedstoneTorchBlock.Toggle> list = RECENT_TOGGLES.computeIfAbsent(level, toggles -> Lists.newArrayList());
+        if (addToggle) {
             list.add(new RedstoneTorchBlock.Toggle(levelConflicting.immutable(), level.getGameTime()));
         }
 

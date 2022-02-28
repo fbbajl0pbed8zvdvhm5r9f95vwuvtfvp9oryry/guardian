@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.entity;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.logging.LogUtils;
 import com.mojang.math.Vector3f;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -24,20 +25,19 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.scores.Team;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer<T extends LivingEntity, M extends EntityModel<T>> extends EntityRenderer<T> implements RenderLayerParent<T, M> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final float EYE_BED_OFFSET = 0.1F;
     protected M model;
     protected final List<RenderLayer<T, M>> layers = Lists.newArrayList();
 
-    public LivingEntityRenderer(EntityRendererProvider.Context context, M entityModel, float f) {
+    public LivingEntityRenderer(EntityRendererProvider.Context context, M model, float shadowRadius) {
         super(context);
-        this.model = entityModel;
-        this.shadowRadius = f;
+        this.model = model;
+        this.shadowRadius = shadowRadius;
     }
 
     protected final boolean addLayer(RenderLayer<T, M> layer) {
@@ -135,14 +135,14 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
     }
 
     @Nullable
-    protected RenderType getRenderType(T livingEntity, boolean bl, boolean bl2, boolean bl3) {
+    protected RenderType getRenderType(T livingEntity, boolean bodyVisible, boolean translucent, boolean glowing) {
         ResourceLocation resourceLocation = this.getTextureLocation(livingEntity);
-        if (bl2) {
+        if (translucent) {
             return RenderType.itemEntityTranslucentCull(resourceLocation);
-        } else if (bl) {
+        } else if (bodyVisible) {
             return this.model.renderType(resourceLocation);
         } else {
-            return bl3 ? RenderType.outline(resourceLocation) : null;
+            return glowing ? RenderType.outline(resourceLocation) : null;
         }
     }
 
@@ -169,8 +169,8 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
     }
 
-    protected boolean isShaking(T livingEntity) {
-        return livingEntity.isFullyFrozen();
+    protected boolean isShaking(T entity) {
+        return entity.isFullyFrozen();
     }
 
     protected void setupRotations(T entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
@@ -264,11 +264,11 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         return Minecraft.renderNames() && entity != minecraft.getCameraEntity() && bl && !entity.isVehicle();
     }
 
-    public static boolean isEntityUpsideDown(LivingEntity livingEntity) {
-        if (livingEntity instanceof Player || livingEntity.hasCustomName()) {
-            String string = ChatFormatting.stripFormatting(livingEntity.getName().getString());
+    public static boolean isEntityUpsideDown(LivingEntity entity) {
+        if (entity instanceof Player || entity.hasCustomName()) {
+            String string = ChatFormatting.stripFormatting(entity.getName().getString());
             if ("Dinnerbone".equals(string) || "Grumm".equals(string)) {
-                return !(livingEntity instanceof Player) || ((Player)livingEntity).isModelPartShown(PlayerModelPart.CAPE);
+                return !(entity instanceof Player) || ((Player)entity).isModelPartShown(PlayerModelPart.CAPE);
             }
         }
 

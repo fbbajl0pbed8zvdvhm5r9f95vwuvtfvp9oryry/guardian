@@ -13,17 +13,12 @@ public class ZombieRenderer extends AbstractZombieRenderer<Zombie, ZombieModel<Z
         this(context, ModelLayers.ZOMBIE, ModelLayers.ZOMBIE_INNER_ARMOR, ModelLayers.ZOMBIE_OUTER_ARMOR);
     }
 
-    public ZombieRenderer(
-        EntityRendererProvider.Context context,
-        ModelLayerLocation modelLayerLocation,
-        ModelLayerLocation modelLayerLocation2,
-        ModelLayerLocation modelLayerLocation3
-    ) {
+    public ZombieRenderer(EntityRendererProvider.Context context, ModelLayerLocation zombieLayer, ModelLayerLocation innerArmor, ModelLayerLocation outerArmor) {
         super(
             context,
-            new ZombieModel<>(context.bakeLayer(modelLayerLocation)),
-            new ZombieModel<>(context.bakeLayer(modelLayerLocation2)),
-            new ZombieModel<>(context.bakeLayer(modelLayerLocation3))
+            new ZombieModel<>(context.bakeLayer(zombieLayer)),
+            new ZombieModel<>(context.bakeLayer(innerArmor)),
+            new ZombieModel<>(context.bakeLayer(outerArmor))
         );
     }
 }

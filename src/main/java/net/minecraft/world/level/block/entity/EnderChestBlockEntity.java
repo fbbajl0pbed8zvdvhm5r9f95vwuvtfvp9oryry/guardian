@@ -40,8 +40,8 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
         }
 
         @Override
-        protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int i, int j) {
-            level.blockEvent(EnderChestBlockEntity.this.worldPosition, Blocks.ENDER_CHEST, 1, j);
+        protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int count, int openCount) {
+            level.blockEvent(EnderChestBlockEntity.this.worldPosition, Blocks.ENDER_CHEST, 1, openCount);
         }
 
         @Override
@@ -50,8 +50,8 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
         }
     };
 
-    public EnderChestBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.ENDER_CHEST, worldPosition, blockState);
+    public EnderChestBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.ENDER_CHEST, pos, blockState);
     }
 
     public static void lidAnimateTick(Level level, BlockPos pos, BlockState state, EnderChestBlockEntity blockEntity) {

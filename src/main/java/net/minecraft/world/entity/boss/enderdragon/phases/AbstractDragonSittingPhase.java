@@ -15,12 +15,12 @@ public abstract class AbstractDragonSittingPhase extends AbstractDragonPhaseInst
     }
 
     @Override
-    public float onHurt(DamageSource damageSource, float f) {
+    public float onHurt(DamageSource damageSource, float amount) {
         if (damageSource.getDirectEntity() instanceof AbstractArrow) {
             damageSource.getDirectEntity().setSecondsOnFire(1);
             return 0.0F;
         } else {
-            return super.onHurt(damageSource, f);
+            return super.onHurt(damageSource, amount);
         }
     }
 }

@@ -2,6 +2,7 @@ package net.minecraft.world.level.chunk.storage;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.DataFixer;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.io.IOException;
@@ -23,11 +24,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.entity.ChunkEntities;
 import net.minecraft.world.level.entity.EntityPersistentStorage;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class EntityStorage implements EntityPersistentStorage<Entity> {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String ENTITIES_TAG = "Entities";
     private static final String POSITION_TAG = "Position";
     private final ServerLevel level;
@@ -47,14 +47,14 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
     public CompletableFuture<ChunkEntities<Entity>> loadEntities(ChunkPos pos) {
         return this.emptyChunks.contains(pos.toLong())
             ? CompletableFuture.completedFuture(emptyChunk(pos))
-            : this.worker.loadAsync(pos).thenApplyAsync(compoundTag -> {
-                if (compoundTag == null) {
+            : this.worker.loadAsync(pos).thenApplyAsync(tag -> {
+                if (tag == null) {
                     this.emptyChunks.add(pos.toLong());
                     return emptyChunk(pos);
                 }
 
                 try {
-                    ChunkPos chunkPos2 = readChunkPos(compoundTag);
+                    ChunkPos chunkPos2 = readChunkPos(tag);
                     if (!Objects.equals(pos, chunkPos2)) {
                         LOGGER.error("Chunk file at {} is in the wrong location. (Expected {}, got {})", pos, pos, chunkPos2);
                     }
@@ -62,8 +62,8 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
                     LOGGER.warn("Failed to parse chunk {} position info", pos, exception);
                 }
 
-                CompoundTag compoundTag2 = this.upgradeChunkTag(compoundTag);
-                ListTag listTag = compoundTag2.getList("Entities", 10);
+                CompoundTag compoundTag = this.upgradeChunkTag(tag);
+                ListTag listTag = compoundTag.getList("Entities", 10);
                 List<Entity> list = EntityType.loadEntitiesRecursive(listTag, this.level).collect(ImmutableList.toImmutableList());
                 return new ChunkEntities<>(pos, list);
             }, this.entityDeserializerQueue::tell);
@@ -101,8 +101,8 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
             compoundTag.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
             compoundTag.put("Entities", listTag);
             writeChunkPos(compoundTag, chunkPos);
-            this.worker.store(chunkPos, compoundTag).exceptionally(throwable -> {
-                LOGGER.error("Failed to store chunk {}", chunkPos, throwable);
+            this.worker.store(chunkPos, compoundTag).exceptionally(exception -> {
+                LOGGER.error("Failed to store chunk {}", chunkPos, exception);
                 return null;
             });
             this.emptyChunks.remove(chunkPos.toLong());
@@ -110,8 +110,8 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
     }
 
     @Override
-    public void flush(boolean bl) {
-        this.worker.synchronize(bl).join();
+    public void flush(boolean synchronize) {
+        this.worker.synchronize(synchronize).join();
         this.entityDeserializerQueue.runAll();
     }
 

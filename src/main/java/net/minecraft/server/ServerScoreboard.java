@@ -83,11 +83,11 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     @Override
-    public boolean addPlayerToTeam(String string, PlayerTeam playerTeam) {
-        if (super.addPlayerToTeam(string, playerTeam)) {
+    public boolean addPlayerToTeam(String playerName, PlayerTeam team) {
+        if (super.addPlayerToTeam(playerName, team)) {
             this.server
                 .getPlayerList()
-                .broadcastAll(ClientboundSetPlayerTeamPacket.createPlayerPacket(playerTeam, string, ClientboundSetPlayerTeamPacket.Action.ADD));
+                .broadcastAll(ClientboundSetPlayerTeamPacket.createPlayerPacket(team, playerName, ClientboundSetPlayerTeamPacket.Action.ADD));
             this.setDirty();
             return true;
         } else {

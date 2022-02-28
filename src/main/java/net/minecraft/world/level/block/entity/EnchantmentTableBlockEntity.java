@@ -26,8 +26,8 @@ public class EnchantmentTableBlockEntity extends BlockEntity implements Nameable
     private static final Random RANDOM = new Random();
     private Component name;
 
-    public EnchantmentTableBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.ENCHANTING_TABLE, worldPosition, blockState);
+    public EnchantmentTableBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.ENCHANTING_TABLE, pos, blockState);
     }
 
     @Override

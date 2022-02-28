@@ -4,16 +4,20 @@ import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
+import com.mojang.logging.LogUtils;
 import java.util.Locale;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ConfiguredStructureTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -21,21 +25,20 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.phys.Vec3;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 /**
  * Convert any empty maps into explorer maps that lead to a structure that is nearest to the current {@linkplain LootContextParams.ORIGIN}, if present.
  */
 public class ExplorationMapFunction extends LootItemConditionalFunction {
-    static final Logger LOGGER = LogManager.getLogger();
-    public static final StructureFeature<?> DEFAULT_FEATURE = StructureFeature.BURIED_TREASURE;
+    static final Logger LOGGER = LogUtils.getLogger();
+    public static final TagKey<ConfiguredStructureFeature<?, ?>> DEFAULT_FEATURE = ConfiguredStructureTags.ON_TREASURE_MAPS;
     public static final String DEFAULT_DECORATION_NAME = "mansion";
     public static final MapDecoration.Type DEFAULT_DECORATION = MapDecoration.Type.MANSION;
     public static final byte DEFAULT_ZOOM = 2;
     public static final int DEFAULT_SEARCH_RADIUS = 50;
     public static final boolean DEFAULT_SKIP_EXISTING = true;
-    final StructureFeature<?> destination;
+    final TagKey<ConfiguredStructureFeature<?, ?>> destination;
     final MapDecoration.Type mapDecoration;
     final byte zoom;
     final int searchRadius;
@@ -43,7 +46,7 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
 
     ExplorationMapFunction(
         LootItemCondition[] conditions,
-        StructureFeature<?> destination,
+        TagKey<ConfiguredStructureFeature<?, ?>> destination,
         MapDecoration.Type mapDecoration,
         byte zoom,
         int searchRadius,
@@ -87,7 +90,6 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
                 ItemStack itemStack = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), this.zoom, true, true);
                 MapItem.renderBiomePreviewMap(serverLevel, itemStack);
                 MapItemSavedData.addTargetDecoration(itemStack, blockPos, "+", this.mapDecoration);
-                itemStack.setHoverName(new TranslatableComponent("filled_map." + this.destination.getFeatureName().toLowerCase(Locale.ROOT)));
                 return itemStack;
             }
         }
@@ -100,7 +102,7 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<ExplorationMapFunction.Builder> {
-        private StructureFeature<?> destination = ExplorationMapFunction.DEFAULT_FEATURE;
+        private TagKey<ConfiguredStructureFeature<?, ?>> destination = ExplorationMapFunction.DEFAULT_FEATURE;
         private MapDecoration.Type mapDecoration = ExplorationMapFunction.DEFAULT_DECORATION;
         private byte zoom = 2;
         private int searchRadius = 50;
@@ -110,28 +112,28 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
             return this;
         }
 
-        public ExplorationMapFunction.Builder setDestination(StructureFeature<?> structureFeature) {
-            this.destination = structureFeature;
+        public ExplorationMapFunction.Builder setDestination(TagKey<ConfiguredStructureFeature<?, ?>> destination) {
+            this.destination = destination;
             return this;
         }
 
-        public ExplorationMapFunction.Builder setMapDecoration(MapDecoration.Type type) {
-            this.mapDecoration = type;
+        public ExplorationMapFunction.Builder setMapDecoration(MapDecoration.Type mapDecoration) {
+            this.mapDecoration = mapDecoration;
             return this;
         }
 
-        public ExplorationMapFunction.Builder setZoom(byte b) {
-            this.zoom = b;
+        public ExplorationMapFunction.Builder setZoom(byte zoom) {
+            this.zoom = zoom;
             return this;
         }
 
-        public ExplorationMapFunction.Builder setSearchRadius(int i) {
-            this.searchRadius = i;
+        public ExplorationMapFunction.Builder setSearchRadius(int searchRadius) {
+            this.searchRadius = searchRadius;
             return this;
         }
 
-        public ExplorationMapFunction.Builder setSkipKnownStructures(boolean bl) {
-            this.skipKnownStructures = bl;
+        public ExplorationMapFunction.Builder setSkipKnownStructures(boolean skipKnownStructures) {
+            this.skipKnownStructures = skipKnownStructures;
             return this;
         }
 
@@ -150,7 +152,7 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
         public void serialize(JsonObject json, ExplorationMapFunction value, JsonSerializationContext serializationContext) {
             super.serialize(json, value, serializationContext);
             if (!value.destination.equals(ExplorationMapFunction.DEFAULT_FEATURE)) {
-                json.add("destination", serializationContext.serialize(value.destination.getFeatureName()));
+                json.addProperty("destination", value.destination.location().toString());
             }
 
             if (value.mapDecoration != ExplorationMapFunction.DEFAULT_DECORATION) {
@@ -171,7 +173,7 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
         }
 
         public ExplorationMapFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            StructureFeature<?> structureFeature = readStructure(object);
+            TagKey<ConfiguredStructureFeature<?, ?>> tagKey = readStructure(object);
             String string = object.has("decoration") ? GsonHelper.getAsString(object, "decoration") : "mansion";
             MapDecoration.Type type = ExplorationMapFunction.DEFAULT_DECORATION;
 
@@ -185,19 +187,16 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
             byte b = GsonHelper.getAsByte(object, "zoom", (byte)2);
             int i = GsonHelper.getAsInt(object, "search_radius", 50);
             boolean bl = GsonHelper.getAsBoolean(object, "skip_existing_chunks", true);
-            return new ExplorationMapFunction(conditions, structureFeature, type, b, i, bl);
+            return new ExplorationMapFunction(conditions, tagKey, type, b, i, bl);
         }
 
-        private static StructureFeature<?> readStructure(JsonObject jsonObject) {
+        private static TagKey<ConfiguredStructureFeature<?, ?>> readStructure(JsonObject jsonObject) {
             if (jsonObject.has("destination")) {
                 String string = GsonHelper.getAsString(jsonObject, "destination");
-                StructureFeature<?> structureFeature = StructureFeature.STRUCTURES_REGISTRY.get(string.toLowerCase(Locale.ROOT));
-                if (structureFeature != null) {
-                    return structureFeature;
-                }
+                return TagKey.create(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, new ResourceLocation(string));
+            } else {
+                return ExplorationMapFunction.DEFAULT_FEATURE;
             }
-
-            return ExplorationMapFunction.DEFAULT_FEATURE;
         }
     }
 }

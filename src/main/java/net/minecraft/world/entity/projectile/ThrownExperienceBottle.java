@@ -16,12 +16,12 @@ public class ThrownExperienceBottle extends ThrowableItemProjectile {
         super(entityType, level);
     }
 
-    public ThrownExperienceBottle(Level level, LivingEntity livingEntity) {
-        super(EntityType.EXPERIENCE_BOTTLE, livingEntity, level);
+    public ThrownExperienceBottle(Level level, LivingEntity shooter) {
+        super(EntityType.EXPERIENCE_BOTTLE, shooter, level);
     }
 
-    public ThrownExperienceBottle(Level level, double d, double e, double f) {
-        super(EntityType.EXPERIENCE_BOTTLE, d, e, f, level);
+    public ThrownExperienceBottle(Level level, double x, double y, double z) {
+        super(EntityType.EXPERIENCE_BOTTLE, x, y, z, level);
     }
 
     @Override

@@ -20,10 +20,10 @@ public class ShipwreckFeature extends StructureFeature<ShipwreckConfiguration> {
         return context.validBiomeOnTop(types);
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, PieceGenerator.Context<ShipwreckConfiguration> context) {
+    private static void generatePieces(StructurePiecesBuilder builder, PieceGenerator.Context<ShipwreckConfiguration> context) {
         Rotation rotation = Rotation.getRandom(context.random());
         BlockPos blockPos = new BlockPos(context.chunkPos().getMinBlockX(), 90, context.chunkPos().getMinBlockZ());
-        ShipwreckPieces.addPieces(context.structureManager(), blockPos, rotation, structurePiecesBuilder, context.random(), context.config());
+        ShipwreckPieces.addPieces(context.structureManager(), blockPos, rotation, builder, context.random(), context.config());
     }
 }
 

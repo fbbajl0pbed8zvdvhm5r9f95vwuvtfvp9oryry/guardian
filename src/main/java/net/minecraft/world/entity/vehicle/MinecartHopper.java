@@ -27,8 +27,8 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
         super(entityType, level);
     }
 
-    public MinecartHopper(Level level, double d, double e, double f) {
-        super(EntityType.HOPPER_MINECART, d, e, f, level);
+    public MinecartHopper(Level level, double x, double y, double z) {
+        super(EntityType.HOPPER_MINECART, x, y, z, level);
     }
 
     @Override
@@ -75,8 +75,8 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     /**
      * Set whether this hopper minecart is being blocked by an activator rail.
      */
-    public void setEnabled(boolean blocked) {
-        this.enabled = blocked;
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 
     /**
@@ -169,8 +169,8 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     /**
      * Sets the transfer ticker, used to determine the delay between transfers.
      */
-    public void setCooldown(int transferTicker) {
-        this.cooldownTime = transferTicker;
+    public void setCooldown(int cooldownTime) {
+        this.cooldownTime = cooldownTime;
     }
 
     /**

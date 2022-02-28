@@ -18,18 +18,18 @@ public class ClassInstanceMultiMap<T> extends AbstractCollection<T> {
     private final Class<T> baseClass;
     private final List<T> allInstances = Lists.newArrayList();
 
-    public ClassInstanceMultiMap(Class<T> class_) {
-        this.baseClass = class_;
-        this.byClass.put(class_, this.allInstances);
+    public ClassInstanceMultiMap(Class<T> baseClass) {
+        this.baseClass = baseClass;
+        this.byClass.put(baseClass, this.allInstances);
     }
 
     @Override
-    public boolean add(T object) {
+    public boolean add(T value) {
         boolean bl = false;
 
         for (Entry<Class<?>, List<T>> entry : this.byClass.entrySet()) {
-            if (entry.getKey().isInstance(object)) {
-                bl |= entry.getValue().add(object);
+            if (entry.getKey().isInstance(value)) {
+                bl |= entry.getValue().add(value);
             }
         }
 
@@ -37,13 +37,13 @@ public class ClassInstanceMultiMap<T> extends AbstractCollection<T> {
     }
 
     @Override
-    public boolean remove(Object object) {
+    public boolean remove(Object key) {
         boolean bl = false;
 
         for (Entry<Class<?>, List<T>> entry : this.byClass.entrySet()) {
-            if (entry.getKey().isInstance(object)) {
+            if (entry.getKey().isInstance(key)) {
                 List<T> list = entry.getValue();
-                bl |= list.remove(object);
+                bl |= list.remove(key);
             }
         }
 
@@ -51,8 +51,8 @@ public class ClassInstanceMultiMap<T> extends AbstractCollection<T> {
     }
 
     @Override
-    public boolean contains(Object object) {
-        return this.find(object.getClass()).contains(object);
+    public boolean contains(Object key) {
+        return this.find(key.getClass()).contains(key);
     }
 
     public <S> Collection<S> find(Class<S> class_) {

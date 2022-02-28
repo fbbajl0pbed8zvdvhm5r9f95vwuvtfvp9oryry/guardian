@@ -160,12 +160,12 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         this.inventory.removeAllItems().forEach(this::spawnAtLocation);
     }
 
-    protected ItemStack addToInventory(ItemStack itemStack) {
-        return this.inventory.addItem(itemStack);
+    protected ItemStack addToInventory(ItemStack stack) {
+        return this.inventory.addItem(stack);
     }
 
-    protected boolean canAddToInventory(ItemStack itemStack) {
-        return this.inventory.canAddItem(itemStack);
+    protected boolean canAddToInventory(ItemStack stack) {
+        return this.inventory.canAddItem(stack);
     }
 
     @Override
@@ -188,10 +188,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 16.0).add(Attributes.MOVEMENT_SPEED, 0.35F).add(Attributes.ATTACK_DAMAGE, 5.0);
     }
 
-    public static boolean checkPiglinSpawnRules(
-        EntityType<Piglin> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        return !levelAccessor.getBlockState(blockPos.below()).is(Blocks.NETHER_WART_BLOCK);
+    public static boolean checkPiglinSpawnRules(EntityType<Piglin> piglin, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        return !level.getBlockState(pos.below()).is(Blocks.NETHER_WART_BLOCK);
     }
 
     @Nullable
@@ -236,9 +234,9 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         }
     }
 
-    private void maybeWearArmor(EquipmentSlot equipmentSlot, ItemStack itemStack) {
+    private void maybeWearArmor(EquipmentSlot slot, ItemStack stack) {
         if (this.level.random.nextFloat() < 0.1F) {
-            this.setItemSlot(equipmentSlot, itemStack);
+            this.setItemSlot(slot, stack);
         }
     }
 
@@ -308,8 +306,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         return this.getEntityData().get(DATA_BABY_ID);
     }
 
-    private void setCannotHunt(boolean bl) {
-        this.cannotHunt = bl;
+    private void setCannotHunt(boolean cannotHunt) {
+        this.cannotHunt = cannotHunt;
     }
 
     @Override
@@ -378,8 +376,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         return this.entityData.get(DATA_IS_DANCING);
     }
 
-    public void setDancing(boolean bl) {
-        this.entityData.set(DATA_IS_DANCING, bl);
+    public void setDancing(boolean dancing) {
+        this.entityData.set(DATA_IS_DANCING, dancing);
     }
 
     /**
@@ -408,37 +406,37 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    public void shootCrossbowProjectile(LivingEntity livingEntity, ItemStack itemStack, Projectile projectile, float f) {
-        this.shootCrossbowProjectile(this, livingEntity, projectile, f, 1.6F);
+    public void shootCrossbowProjectile(LivingEntity target, ItemStack crossbowStack, Projectile projectile, float projectileAngle) {
+        this.shootCrossbowProjectile(this, target, projectile, projectileAngle, 1.6F);
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeaponItem) {
-        return projectileWeaponItem == Items.CROSSBOW;
+    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeapon) {
+        return projectileWeapon == Items.CROSSBOW;
     }
 
-    protected void holdInMainHand(ItemStack itemStack) {
-        this.setItemSlotAndDropWhenKilled(EquipmentSlot.MAINHAND, itemStack);
+    protected void holdInMainHand(ItemStack stack) {
+        this.setItemSlotAndDropWhenKilled(EquipmentSlot.MAINHAND, stack);
     }
 
-    protected void holdInOffHand(ItemStack itemStack) {
-        if (itemStack.is(PiglinAi.BARTERING_ITEM)) {
-            this.setItemSlot(EquipmentSlot.OFFHAND, itemStack);
+    protected void holdInOffHand(ItemStack stack) {
+        if (stack.is(PiglinAi.BARTERING_ITEM)) {
+            this.setItemSlot(EquipmentSlot.OFFHAND, stack);
             this.setGuaranteedDrop(EquipmentSlot.OFFHAND);
         } else {
-            this.setItemSlotAndDropWhenKilled(EquipmentSlot.OFFHAND, itemStack);
+            this.setItemSlotAndDropWhenKilled(EquipmentSlot.OFFHAND, stack);
         }
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack itemStack) {
-        return this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && this.canPickUpLoot() && PiglinAi.wantsToPickup(this, itemStack);
+    public boolean wantsToPickUp(ItemStack stack) {
+        return this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && this.canPickUpLoot() && PiglinAi.wantsToPickup(this, stack);
     }
 
-    protected boolean canReplaceCurrentItem(ItemStack itemStack) {
-        EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemStack);
-        ItemStack itemStack2 = this.getItemBySlot(equipmentSlot);
-        return this.canReplaceCurrentItem(itemStack, itemStack2);
+    protected boolean canReplaceCurrentItem(ItemStack candidate) {
+        EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(candidate);
+        ItemStack itemStack = this.getItemBySlot(equipmentSlot);
+        return this.canReplaceCurrentItem(candidate, itemStack);
     }
 
     @Override
@@ -478,9 +476,9 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         return super.startRiding(entity, force);
     }
 
-    private Entity getTopPassenger(Entity entity, int i) {
-        List<Entity> list = entity.getPassengers();
-        return i != 1 && !list.isEmpty() ? this.getTopPassenger(list.get(0), i - 1) : entity;
+    private Entity getTopPassenger(Entity vehicle, int maxPosition) {
+        List<Entity> list = vehicle.getPassengers();
+        return maxPosition != 1 && !list.isEmpty() ? this.getTopPassenger(list.get(0), maxPosition - 1) : vehicle;
     }
 
     @Override
@@ -503,8 +501,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         this.playSound(SoundEvents.PIGLIN_STEP, 0.15F, 1.0F);
     }
 
-    protected void playSound(SoundEvent soundEvent) {
-        this.playSound(soundEvent, this.getSoundVolume(), this.getVoicePitch());
+    protected void playSound(SoundEvent sound) {
+        this.playSound(sound, this.getSoundVolume(), this.getVoicePitch());
     }
 
     @Override

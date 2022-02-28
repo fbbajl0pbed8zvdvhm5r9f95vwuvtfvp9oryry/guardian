@@ -19,8 +19,8 @@ import java.util.List;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class MissingDimensionFix extends DataFix {
-    public MissingDimensionFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public MissingDimensionFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     protected static <A> Type<Pair<A, Dynamic<?>>> fields(String string, Type<A> type) {

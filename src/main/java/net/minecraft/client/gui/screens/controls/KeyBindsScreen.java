@@ -22,8 +22,8 @@ public class KeyBindsScreen extends OptionsSubScreen {
     private KeyBindsList keyBindsList;
     private Button resetButton;
 
-    public KeyBindsScreen(Screen screen, Options options) {
-        super(screen, options, new TranslatableComponent("controls.keybinds.title"));
+    public KeyBindsScreen(Screen lastScreen, Options options) {
+        super(lastScreen, options, new TranslatableComponent("controls.keybinds.title"));
     }
 
     @Override

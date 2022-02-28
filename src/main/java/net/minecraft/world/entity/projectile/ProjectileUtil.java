@@ -19,18 +19,18 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class ProjectileUtil {
-    public static HitResult getHitResult(Entity entity, Predicate<Entity> predicate) {
-        Vec3 vec3 = entity.getDeltaMovement();
-        Level level = entity.level;
-        Vec3 vec32 = entity.position();
+    public static HitResult getHitResult(Entity projectile, Predicate<Entity> filter) {
+        Vec3 vec3 = projectile.getDeltaMovement();
+        Level level = projectile.level;
+        Vec3 vec32 = projectile.position();
         Vec3 vec33 = vec32.add(vec3);
-        HitResult hitResult = level.clip(new ClipContext(vec32, vec33, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+        HitResult hitResult = level.clip(new ClipContext(vec32, vec33, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, projectile));
         if (hitResult.getType() != HitResult.Type.MISS) {
             vec33 = hitResult.getLocation();
         }
 
         HitResult hitResult2 = getEntityHitResult(
-            level, entity, vec32, vec33, entity.getBoundingBox().expandTowards(entity.getDeltaMovement()).inflate(1.0), predicate
+            level, projectile, vec32, vec33, projectile.getBoundingBox().expandTowards(projectile.getDeltaMovement()).inflate(1.0), filter
         );
         if (hitResult2 != null) {
             hitResult = hitResult2;
@@ -140,14 +140,14 @@ public final class ProjectileUtil {
         }
     }
 
-    public static InteractionHand getWeaponHoldingHand(LivingEntity living, Item item) {
-        return living.getMainHandItem().is(item) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+    public static InteractionHand getWeaponHoldingHand(LivingEntity shooter, Item weapon) {
+        return shooter.getMainHandItem().is(weapon) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
     }
 
-    public static AbstractArrow getMobArrow(LivingEntity shooter, ItemStack arrowStack, float distanceFactor) {
+    public static AbstractArrow getMobArrow(LivingEntity shooter, ItemStack arrowStack, float velocity) {
         ArrowItem arrowItem = (ArrowItem)(arrowStack.getItem() instanceof ArrowItem ? arrowStack.getItem() : Items.ARROW);
         AbstractArrow abstractArrow = arrowItem.createArrow(shooter.level, arrowStack, shooter);
-        abstractArrow.setEnchantmentEffectsFromEntity(shooter, distanceFactor);
+        abstractArrow.setEnchantmentEffectsFromEntity(shooter, velocity);
         if (arrowStack.is(Items.TIPPED_ARROW) && abstractArrow instanceof Arrow) {
             ((Arrow)abstractArrow).setEffectsFromItem(arrowStack);
         }

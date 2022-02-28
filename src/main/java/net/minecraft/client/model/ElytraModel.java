@@ -78,9 +78,9 @@ public class ElytraModel<T extends LivingEntity> extends AgeableListModel<T> {
 
         this.leftWing.y = h;
         if (entity instanceof AbstractClientPlayer abstractClientPlayer) {
-            abstractClientPlayer.elytraRotX = (float)(abstractClientPlayer.elytraRotX + (f - abstractClientPlayer.elytraRotX) * 0.1);
-            abstractClientPlayer.elytraRotY = (float)(abstractClientPlayer.elytraRotY + (i - abstractClientPlayer.elytraRotY) * 0.1);
-            abstractClientPlayer.elytraRotZ = (float)(abstractClientPlayer.elytraRotZ + (g - abstractClientPlayer.elytraRotZ) * 0.1);
+            abstractClientPlayer.elytraRotX = abstractClientPlayer.elytraRotX + (f - abstractClientPlayer.elytraRotX) * 0.1F;
+            abstractClientPlayer.elytraRotY = abstractClientPlayer.elytraRotY + (i - abstractClientPlayer.elytraRotY) * 0.1F;
+            abstractClientPlayer.elytraRotZ = abstractClientPlayer.elytraRotZ + (g - abstractClientPlayer.elytraRotZ) * 0.1F;
             this.leftWing.xRot = abstractClientPlayer.elytraRotX;
             this.leftWing.yRot = abstractClientPlayer.elytraRotY;
             this.leftWing.zRot = abstractClientPlayer.elytraRotZ;

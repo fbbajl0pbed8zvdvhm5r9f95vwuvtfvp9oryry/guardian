@@ -4,9 +4,6 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSet.Builder;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StreamTagVisitor;
@@ -15,57 +12,57 @@ import net.minecraft.nbt.TagType;
 public class CollectFields extends CollectToTag {
     private int fieldsToGetCount;
     private final Set<TagType<?>> wantedTypes;
-    private final Deque<CollectFields.StackFrame> stack = new ArrayDeque<>();
+    private final Deque<FieldTree> stack = new ArrayDeque<>();
 
-    public CollectFields(CollectFields.WantedField... wantedFields) {
-        this.fieldsToGetCount = wantedFields.length;
+    public CollectFields(FieldSelector... selectors) {
+        this.fieldsToGetCount = selectors.length;
         Builder<TagType<?>> builder = ImmutableSet.builder();
-        CollectFields.StackFrame stackFrame = new CollectFields.StackFrame(1);
+        FieldTree fieldTree = FieldTree.createRoot();
 
-        for (CollectFields.WantedField wantedField : wantedFields) {
-            stackFrame.addEntry(wantedField);
-            builder.add(wantedField.type);
+        for (FieldSelector fieldSelector : selectors) {
+            fieldTree.addEntry(fieldSelector);
+            builder.add(fieldSelector.type());
         }
 
-        this.stack.push(stackFrame);
+        this.stack.push(fieldTree);
         builder.add(CompoundTag.TYPE);
         this.wantedTypes = builder.build();
     }
 
     @Override
-    public StreamTagVisitor.ValueResult visitRootEntry(TagType<?> tagType) {
-        return tagType != CompoundTag.TYPE ? StreamTagVisitor.ValueResult.HALT : super.visitRootEntry(tagType);
+    public StreamTagVisitor.ValueResult visitRootEntry(TagType<?> type) {
+        return type != CompoundTag.TYPE ? StreamTagVisitor.ValueResult.HALT : super.visitRootEntry(type);
     }
 
     @Override
-    public StreamTagVisitor.EntryResult visitEntry(TagType<?> tagType) {
-        CollectFields.StackFrame stackFrame = this.stack.element();
-        if (this.depth() > stackFrame.depth()) {
-            return super.visitEntry(tagType);
+    public StreamTagVisitor.EntryResult visitEntry(TagType<?> type) {
+        FieldTree fieldTree = this.stack.element();
+        if (this.depth() > fieldTree.depth()) {
+            return super.visitEntry(type);
         } else if (this.fieldsToGetCount <= 0) {
             return StreamTagVisitor.EntryResult.HALT;
         } else {
-            return !this.wantedTypes.contains(tagType) ? StreamTagVisitor.EntryResult.SKIP : super.visitEntry(tagType);
+            return !this.wantedTypes.contains(type) ? StreamTagVisitor.EntryResult.SKIP : super.visitEntry(type);
         }
     }
 
     @Override
-    public StreamTagVisitor.EntryResult visitEntry(TagType<?> tagType, String string) {
-        CollectFields.StackFrame stackFrame = this.stack.element();
-        if (this.depth() > stackFrame.depth()) {
-            return super.visitEntry(tagType, string);
+    public StreamTagVisitor.EntryResult visitEntry(TagType<?> type, String id) {
+        FieldTree fieldTree = this.stack.element();
+        if (this.depth() > fieldTree.depth()) {
+            return super.visitEntry(type, id);
         }
 
-        if (stackFrame.fieldsToGet.remove(string, tagType)) {
+        if (fieldTree.selectedFields().remove(id, type)) {
             this.fieldsToGetCount--;
-            return super.visitEntry(tagType, string);
+            return super.visitEntry(type, id);
         }
 
-        if (tagType == CompoundTag.TYPE) {
-            CollectFields.StackFrame stackFrame2 = stackFrame.fieldsToRecurse.get(string);
-            if (stackFrame2 != null) {
-                this.stack.push(stackFrame2);
-                return super.visitEntry(tagType, string);
+        if (type == CompoundTag.TYPE) {
+            FieldTree fieldTree2 = fieldTree.fieldsToRecurse().get(id);
+            if (fieldTree2 != null) {
+                this.stack.push(fieldTree2);
+                return super.visitEntry(type, id);
             }
         }
 
@@ -83,36 +80,6 @@ public class CollectFields extends CollectToTag {
 
     public int getMissingFieldCount() {
         return this.fieldsToGetCount;
-    }
-
-    record StackFrame(int depth, Map<String, TagType<?>> fieldsToGet, Map<String, CollectFields.StackFrame> fieldsToRecurse) {
-        public StackFrame(int i) {
-            this(i, new HashMap<>(), new HashMap<>());
-        }
-
-        public void addEntry(CollectFields.WantedField wantedField) {
-            if (this.depth <= wantedField.path.size()) {
-                this.fieldsToRecurse
-                    .computeIfAbsent(wantedField.path.get(this.depth - 1), string -> new CollectFields.StackFrame(this.depth + 1))
-                    .addEntry(wantedField);
-            } else {
-                this.fieldsToGet.put(wantedField.name, wantedField.type);
-            }
-        }
-    }
-
-    public record WantedField(List<String> path, TagType<?> type, String name) {
-        public WantedField(TagType<?> tagType, String string) {
-            this(List.of(), tagType, string);
-        }
-
-        public WantedField(String string, TagType<?> tagType, String string2) {
-            this(List.of(string), tagType, string2);
-        }
-
-        public WantedField(String string, String string2, TagType<?> tagType, String string3) {
-            this(List.of(string, string2), tagType, string3);
-        }
     }
 }
 

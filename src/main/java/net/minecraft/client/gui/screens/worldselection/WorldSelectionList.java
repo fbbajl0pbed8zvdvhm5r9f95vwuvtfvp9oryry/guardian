@@ -5,6 +5,7 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -39,16 +40,14 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.WorldStem;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.DataPackConfig;
-import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageException;
@@ -56,12 +55,11 @@ import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.WorldListEntry> {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     static final DateFormat DATE_FORMAT = new SimpleDateFormat();
     static final ResourceLocation ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
     static final ResourceLocation ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/world_selection.png");
@@ -83,7 +81,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
         int y0,
         int y1,
         int itemHeight,
-        Supplier<String> supplier,
+        Supplier<String> filterLevelSupplier,
         @Nullable WorldSelectionList worldSelectionList
     ) {
         super(minecraft, width, height, y0, y1, itemHeight);
@@ -92,13 +90,13 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
             this.cachedList = worldSelectionList.cachedList;
         }
 
-        this.refreshList(supplier, false);
+        this.refreshList(filterLevelSupplier, false);
     }
 
-    public void refreshList(Supplier<String> supplier, boolean bl) {
+    public void refreshList(Supplier<String> filterLevelSupplier, boolean updateCache) {
         this.clearEntries();
         LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
-        if (this.cachedList == null || bl) {
+        if (this.cachedList == null || updateCache) {
             try {
                 this.cachedList = levelStorageSource.getLevelList();
             } catch (LevelStorageException levelStorageException) {
@@ -112,9 +110,9 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
         }
 
         if (this.cachedList.isEmpty()) {
-            this.minecraft.setScreen(CreateWorldScreen.create(null));
+            this.minecraft.setScreen(CreateWorldScreen.createFresh(null));
         } else {
-            String string = supplier.get().toLowerCase(Locale.ROOT);
+            String string = filterLevelSupplier.get().toLowerCase(Locale.ROOT);
 
             for (LevelSummary levelSummary : this.cachedList) {
                 if (levelSummary.getLevelName().toLowerCase(Locale.ROOT).contains(string)
@@ -178,15 +176,15 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
         private final DynamicTexture icon;
         private long lastClickTime;
 
-        public WorldListEntry(WorldSelectionList worldSelectionList2, LevelSummary levelSummary) {
-            this.screen = worldSelectionList2.getScreen();
-            this.summary = levelSummary;
+        public WorldListEntry(WorldSelectionList worldSelectionList, LevelSummary summary) {
+            this.screen = worldSelectionList.getScreen();
+            this.summary = summary;
             this.minecraft = Minecraft.getInstance();
-            String string = levelSummary.getLevelId();
+            String string = summary.getLevelId();
             this.iconLocation = new ResourceLocation(
                 "minecraft", "worlds/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
             );
-            this.iconFile = levelSummary.getIcon();
+            this.iconFile = summary.getIcon();
             if (!this.iconFile.isFile()) {
                 this.iconFile = null;
             }
@@ -369,8 +367,8 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
             this.minecraft
                 .setScreen(
                     new ConfirmScreen(
-                        bl -> {
-                            if (bl) {
+                        confirmed -> {
+                            if (confirmed) {
                                 this.minecraft.setScreen(new ProgressScreen(true));
                                 this.doDeleteWorld();
                             }
@@ -426,16 +424,12 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
 
         public void recreateWorld() {
             this.queueLoadScreen();
-            RegistryAccess.RegistryHolder registryHolder = RegistryAccess.builtin();
 
             try (
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.summary.getLevelId());
-                Minecraft.ServerStem serverStem = this.minecraft
-                    .makeServerStem(registryHolder, Minecraft::loadDataPacks, Minecraft::loadWorldData, false, levelStorageAccess);
+                WorldStem worldStem = this.minecraft.makeWorldStem(levelStorageAccess, false);
             ) {
-                LevelSettings levelSettings = serverStem.worldData().getLevelSettings();
-                DataPackConfig dataPackConfig = levelSettings.getDataPackConfig();
-                WorldGenSettings worldGenSettings = serverStem.worldData().worldGenSettings();
+                WorldGenSettings worldGenSettings = worldStem.worldData().worldGenSettings();
                 Path path = CreateWorldScreen.createTempDataPackDirFromExistingWorld(
                     levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR), this.minecraft
                 );
@@ -443,12 +437,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
                     this.minecraft
                         .setScreen(
                             new ConfirmScreen(
-                                bl -> this.minecraft
-                                    .setScreen(
-                                        bl
-                                            ? new CreateWorldScreen(this.screen, levelSettings, worldGenSettings, path, dataPackConfig, registryHolder)
-                                            : this.screen
-                                    ),
+                                bl -> this.minecraft.setScreen(bl ? CreateWorldScreen.createFromExisting(this.screen, worldStem, path) : this.screen),
                                 new TranslatableComponent("selectWorld.recreate.customized.title"),
                                 new TranslatableComponent("selectWorld.recreate.customized.text"),
                                 CommonComponents.GUI_PROCEED,
@@ -456,7 +445,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.W
                             )
                         );
                 } else {
-                    this.minecraft.setScreen(new CreateWorldScreen(this.screen, levelSettings, worldGenSettings, path, dataPackConfig, registryHolder));
+                    this.minecraft.setScreen(CreateWorldScreen.createFromExisting(this.screen, worldStem, path));
                 }
             } catch (Exception exception) {
                 WorldSelectionList.LOGGER.error("Unable to recreate world", exception);

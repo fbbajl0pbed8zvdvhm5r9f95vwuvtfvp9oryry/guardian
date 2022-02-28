@@ -1,5 +1,6 @@
 package net.minecraft.core.dispenser;
 
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -69,12 +70,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public interface DispenseItemBehavior {
-    Logger LOGGER = LogManager.getLogger();
-    DispenseItemBehavior NOOP = (blockSource, itemStack) -> itemStack;
+    Logger LOGGER = LogUtils.getLogger();
+    DispenseItemBehavior NOOP = (source, stack) -> stack;
 
     ItemStack dispense(BlockSource source, ItemStack stack);
 
@@ -256,7 +256,7 @@ public interface DispenseItemBehavior {
                         .getEntitiesOfClass(
                             LivingEntity.class,
                             new AABB(blockPos),
-                            livingEntity -> !(livingEntity instanceof Saddleable saddleable) ? false : !saddleable.isSaddled() && saddleable.isSaddleable()
+                            entity -> !(entity instanceof Saddleable saddleable) ? false : !saddleable.isSaddled() && saddleable.isSaddleable()
                         );
                     if (!list.isEmpty()) {
                         ((Saddleable)list.get(0)).equipSaddle(SoundSource.BLOCKS);
@@ -320,11 +320,7 @@ public interface DispenseItemBehavior {
                     BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
 
                     for (AbstractChestedHorse abstractChestedHorse : source.getLevel()
-                        .getEntitiesOfClass(
-                            AbstractChestedHorse.class,
-                            new AABB(blockPos),
-                            abstractChestedHorsex -> abstractChestedHorsex.isAlive() && !abstractChestedHorsex.hasChest()
-                        )) {
+                        .getEntitiesOfClass(AbstractChestedHorse.class, new AABB(blockPos), entity -> entity.isAlive() && !entity.hasChest())) {
                         if (abstractChestedHorse.isTamed() && abstractChestedHorse.getSlot(499).set(stack)) {
                             stack.shrink(1);
                             this.setSuccess(true);
@@ -376,7 +372,7 @@ public interface DispenseItemBehavior {
                 double h = random.nextGaussian() * 0.05 + direction.getStepY();
                 double i = random.nextGaussian() * 0.05 + direction.getStepZ();
                 SmallFireball smallFireball = new SmallFireball(level, d, e, f, g, h, i);
-                level.addFreshEntity(Util.make(smallFireball, smallFireballx -> smallFireballx.setItem(stack)));
+                level.addFreshEntity(Util.make(smallFireball, fireball -> fireball.setItem(stack)));
                 stack.shrink(1);
                 return stack;
             }
@@ -630,7 +626,7 @@ public interface DispenseItemBehavior {
                     ServerLevel serverLevel = source.getLevel();
                     BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
                     BlockState blockState = serverLevel.getBlockState(blockPos);
-                    if (blockState.is(BlockTags.BEEHIVES, blockStateBase -> blockStateBase.hasProperty(BeehiveBlock.HONEY_LEVEL))
+                    if (blockState.is(BlockTags.BEEHIVES, hive -> hive.hasProperty(BeehiveBlock.HONEY_LEVEL) && hive.getBlock() instanceof BeehiveBlock)
                         && blockState.getValue(BeehiveBlock.HONEY_LEVEL) >= 5) {
                         ((BeehiveBlock)blockState.getBlock())
                             .releaseBeesAndResetHoneyLevel(serverLevel, blockState, blockPos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);

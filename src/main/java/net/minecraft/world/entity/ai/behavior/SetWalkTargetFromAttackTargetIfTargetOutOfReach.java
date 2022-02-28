@@ -14,11 +14,11 @@ public class SetWalkTargetFromAttackTargetIfTargetOutOfReach extends Behavior<Mo
     private static final int PROJECTILE_ATTACK_RANGE_BUFFER = 1;
     private final Function<LivingEntity, Float> speedModifier;
 
-    public SetWalkTargetFromAttackTargetIfTargetOutOfReach(float f) {
-        this(livingEntity -> f);
+    public SetWalkTargetFromAttackTargetIfTargetOutOfReach(float speedModifier) {
+        this(entity -> speedModifier);
     }
 
-    public SetWalkTargetFromAttackTargetIfTargetOutOfReach(Function<LivingEntity, Float> function) {
+    public SetWalkTargetFromAttackTargetIfTargetOutOfReach(Function<LivingEntity, Float> speedModifier) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.WALK_TARGET,
@@ -31,7 +31,7 @@ public class SetWalkTargetFromAttackTargetIfTargetOutOfReach extends Behavior<Mo
                 MemoryStatus.REGISTERED
             )
         );
-        this.speedModifier = function;
+        this.speedModifier = speedModifier;
     }
 
     protected void start(ServerLevel level, Mob entity, long gameTime) {
@@ -43,10 +43,10 @@ public class SetWalkTargetFromAttackTargetIfTargetOutOfReach extends Behavior<Mo
         }
     }
 
-    private void setWalkAndLookTarget(LivingEntity livingEntity, LivingEntity target) {
-        Brain<?> brain = livingEntity.getBrain();
+    private void setWalkAndLookTarget(LivingEntity entity, LivingEntity target) {
+        Brain<?> brain = entity.getBrain();
         brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(target, true));
-        WalkTarget walkTarget = new WalkTarget(new EntityTracker(target, false), this.speedModifier.apply(livingEntity), 0);
+        WalkTarget walkTarget = new WalkTarget(new EntityTracker(target, false), this.speedModifier.apply(entity), 0);
         brain.setMemory(MemoryModuleType.WALK_TARGET, walkTarget);
     }
 

@@ -6,51 +6,51 @@ import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TypeTemplate;
 import com.mojang.datafixers.types.templates.Hook.HookFunction;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class V99 extends Schema {
-    private static final Logger LOGGER = LogManager.getLogger();
-    static final Map<String, String> ITEM_TO_BLOCKENTITY = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("minecraft:furnace", "Furnace");
-        hashMap.put("minecraft:lit_furnace", "Furnace");
-        hashMap.put("minecraft:chest", "Chest");
-        hashMap.put("minecraft:trapped_chest", "Chest");
-        hashMap.put("minecraft:ender_chest", "EnderChest");
-        hashMap.put("minecraft:jukebox", "RecordPlayer");
-        hashMap.put("minecraft:dispenser", "Trap");
-        hashMap.put("minecraft:dropper", "Dropper");
-        hashMap.put("minecraft:sign", "Sign");
-        hashMap.put("minecraft:mob_spawner", "MobSpawner");
-        hashMap.put("minecraft:noteblock", "Music");
-        hashMap.put("minecraft:brewing_stand", "Cauldron");
-        hashMap.put("minecraft:enhanting_table", "EnchantTable");
-        hashMap.put("minecraft:command_block", "CommandBlock");
-        hashMap.put("minecraft:beacon", "Beacon");
-        hashMap.put("minecraft:skull", "Skull");
-        hashMap.put("minecraft:daylight_detector", "DLDetector");
-        hashMap.put("minecraft:hopper", "Hopper");
-        hashMap.put("minecraft:banner", "Banner");
-        hashMap.put("minecraft:flower_pot", "FlowerPot");
-        hashMap.put("minecraft:repeating_command_block", "CommandBlock");
-        hashMap.put("minecraft:chain_command_block", "CommandBlock");
-        hashMap.put("minecraft:standing_sign", "Sign");
-        hashMap.put("minecraft:wall_sign", "Sign");
-        hashMap.put("minecraft:piston_head", "Piston");
-        hashMap.put("minecraft:daylight_detector_inverted", "DLDetector");
-        hashMap.put("minecraft:unpowered_comparator", "Comparator");
-        hashMap.put("minecraft:powered_comparator", "Comparator");
-        hashMap.put("minecraft:wall_banner", "Banner");
-        hashMap.put("minecraft:standing_banner", "Banner");
-        hashMap.put("minecraft:structure_block", "Structure");
-        hashMap.put("minecraft:end_portal", "Airportal");
-        hashMap.put("minecraft:end_gateway", "EndGateway");
-        hashMap.put("minecraft:shield", "Banner");
+    private static final Logger LOGGER = LogUtils.getLogger();
+    static final Map<String, String> ITEM_TO_BLOCKENTITY = DataFixUtils.make(Maps.newHashMap(), map -> {
+        map.put("minecraft:furnace", "Furnace");
+        map.put("minecraft:lit_furnace", "Furnace");
+        map.put("minecraft:chest", "Chest");
+        map.put("minecraft:trapped_chest", "Chest");
+        map.put("minecraft:ender_chest", "EnderChest");
+        map.put("minecraft:jukebox", "RecordPlayer");
+        map.put("minecraft:dispenser", "Trap");
+        map.put("minecraft:dropper", "Dropper");
+        map.put("minecraft:sign", "Sign");
+        map.put("minecraft:mob_spawner", "MobSpawner");
+        map.put("minecraft:noteblock", "Music");
+        map.put("minecraft:brewing_stand", "Cauldron");
+        map.put("minecraft:enhanting_table", "EnchantTable");
+        map.put("minecraft:command_block", "CommandBlock");
+        map.put("minecraft:beacon", "Beacon");
+        map.put("minecraft:skull", "Skull");
+        map.put("minecraft:daylight_detector", "DLDetector");
+        map.put("minecraft:hopper", "Hopper");
+        map.put("minecraft:banner", "Banner");
+        map.put("minecraft:flower_pot", "FlowerPot");
+        map.put("minecraft:repeating_command_block", "CommandBlock");
+        map.put("minecraft:chain_command_block", "CommandBlock");
+        map.put("minecraft:standing_sign", "Sign");
+        map.put("minecraft:wall_sign", "Sign");
+        map.put("minecraft:piston_head", "Piston");
+        map.put("minecraft:daylight_detector_inverted", "DLDetector");
+        map.put("minecraft:unpowered_comparator", "Comparator");
+        map.put("minecraft:powered_comparator", "Comparator");
+        map.put("minecraft:wall_banner", "Banner");
+        map.put("minecraft:standing_banner", "Banner");
+        map.put("minecraft:structure_block", "Structure");
+        map.put("minecraft:end_portal", "Airportal");
+        map.put("minecraft:end_gateway", "EndGateway");
+        map.put("minecraft:shield", "Banner");
     });
     protected static final HookFunction ADD_NAMES = new HookFunction() {
         @Override
@@ -59,8 +59,8 @@ public class V99 extends Schema {
         }
     };
 
-    public V99(int i, Schema schema) {
-        super(i, schema);
+    public V99(int versionKey, Schema parent) {
+        super(versionKey, parent);
     }
 
     protected static TypeTemplate equipment(Schema schema) {
@@ -246,7 +246,7 @@ public class V99 extends Schema {
                     "Entities",
                     DSL.list(References.ENTITY_TREE.in(schema)),
                     "TileEntities",
-                    DSL.list(References.BLOCK_ENTITY.in(schema)),
+                    DSL.list(DSL.or(References.BLOCK_ENTITY.in(schema), DSL.remainder())),
                     "TileTicks",
                     DSL.list(DSL.fields("i", References.BLOCK_NAME.in(schema)))
                 )

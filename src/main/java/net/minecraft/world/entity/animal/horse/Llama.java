@@ -374,8 +374,8 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     @Nullable
-    private static DyeColor getDyeColor(ItemStack itemStack) {
-        Block block = Block.byItem(itemStack.getItem());
+    private static DyeColor getDyeColor(ItemStack stack) {
+        Block block = Block.byItem(stack.getItem());
         return block instanceof WoolCarpetBlock ? ((WoolCarpetBlock)block).getColor() : null;
     }
 
@@ -398,10 +398,10 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return otherAnimal != this && otherAnimal instanceof Llama && this.canParent() && ((Llama)otherAnimal).canParent();
     }
 
-    public Llama getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public Llama getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         Llama llama = this.makeBabyLlama();
-        this.setOffspringAttributes(ageableMob, llama);
-        Llama llama2 = (Llama)ageableMob;
+        this.setOffspringAttributes(otherParent, llama);
+        Llama llama2 = (Llama)otherParent;
         int i = this.random.nextInt(Math.max(this.getStrength(), llama2.getStrength())) + 1;
         if (this.random.nextFloat() < 0.03F) {
             i++;
@@ -523,7 +523,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     static class LlamaAttackWolfGoal extends NearestAttackableTargetGoal<Wolf> {
         public LlamaAttackWolfGoal(Llama llama) {
-            super(llama, Wolf.class, 16, false, true, livingEntity -> !((Wolf)livingEntity).isTame());
+            super(llama, Wolf.class, 16, false, true, entity -> !((Wolf)entity).isTame());
         }
 
         @Override
@@ -535,9 +535,9 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     static class LlamaGroupData extends AgeableMob.AgeableMobGroupData {
         public final int variant;
 
-        LlamaGroupData(int i) {
+        LlamaGroupData(int variant) {
             super(true);
-            this.variant = i;
+            this.variant = variant;
         }
     }
 

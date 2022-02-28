@@ -16,11 +16,11 @@ public class RenderRegionCache {
     private final Long2ObjectMap<RenderRegionCache.ChunkInfo> chunkInfoCache = new Long2ObjectOpenHashMap<>();
 
     @Nullable
-    public RenderChunkRegion createRegion(Level level, BlockPos blockPos, BlockPos blockPos2, int i) {
-        int j = SectionPos.blockToSectionCoord(blockPos.getX() - i);
-        int k = SectionPos.blockToSectionCoord(blockPos.getZ() - i);
-        int l = SectionPos.blockToSectionCoord(blockPos2.getX() + i);
-        int m = SectionPos.blockToSectionCoord(blockPos2.getZ() + i);
+    public RenderChunkRegion createRegion(Level level, BlockPos start, BlockPos end, int i) {
+        int j = SectionPos.blockToSectionCoord(start.getX() - i);
+        int k = SectionPos.blockToSectionCoord(start.getZ() - i);
+        int l = SectionPos.blockToSectionCoord(end.getX() + i);
+        int m = SectionPos.blockToSectionCoord(end.getZ() + i);
         RenderRegionCache.ChunkInfo[][] chunkInfos = new RenderRegionCache.ChunkInfo[l - j + 1][m - k + 1];
 
         for (int n = j; n <= l; n++) {
@@ -30,7 +30,7 @@ public class RenderRegionCache {
             }
         }
 
-        if (isAllEmpty(blockPos, blockPos2, j, k, chunkInfos)) {
+        if (isAllEmpty(start, end, j, k, chunkInfos)) {
             return null;
         }
 
@@ -45,16 +45,16 @@ public class RenderRegionCache {
         return new RenderChunkRegion(level, j, k, renderChunks);
     }
 
-    private static boolean isAllEmpty(BlockPos blockPos, BlockPos blockPos2, int i, int j, RenderRegionCache.ChunkInfo[][] chunkInfos) {
-        int k = SectionPos.blockToSectionCoord(blockPos.getX());
-        int l = SectionPos.blockToSectionCoord(blockPos.getZ());
-        int m = SectionPos.blockToSectionCoord(blockPos2.getX());
-        int n = SectionPos.blockToSectionCoord(blockPos2.getZ());
+    private static boolean isAllEmpty(BlockPos start, BlockPos end, int i, int j, RenderRegionCache.ChunkInfo[][] infos) {
+        int k = SectionPos.blockToSectionCoord(start.getX());
+        int l = SectionPos.blockToSectionCoord(start.getZ());
+        int m = SectionPos.blockToSectionCoord(end.getX());
+        int n = SectionPos.blockToSectionCoord(end.getZ());
 
         for (int o = k; o <= m; o++) {
             for (int p = l; p <= n; p++) {
-                LevelChunk levelChunk = chunkInfos[o - i][p - j].chunk();
-                if (!levelChunk.isYSpaceEmpty(blockPos.getY(), blockPos2.getY())) {
+                LevelChunk levelChunk = infos[o - i][p - j].chunk();
+                if (!levelChunk.isYSpaceEmpty(start.getY(), end.getY())) {
                     return false;
                 }
             }
@@ -69,8 +69,8 @@ public class RenderRegionCache {
         @Nullable
         private RenderChunk renderChunk;
 
-        ChunkInfo(LevelChunk levelChunk) {
-            this.chunk = levelChunk;
+        ChunkInfo(LevelChunk chunk) {
+            this.chunk = chunk;
         }
 
         public LevelChunk chunk() {

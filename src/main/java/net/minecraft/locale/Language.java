@@ -7,6 +7,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -22,11 +23,10 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.StringDecomposer;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public abstract class Language {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Gson GSON = new Gson();
     /**
      * Pattern that matches numeric variable placeholders in a resource string, such as "%d", "%3$d", "%.2f"
@@ -49,13 +49,13 @@ public abstract class Language {
         final Map<String, String> map = builder.build();
         return new Language() {
             @Override
-            public String getOrDefault(String string) {
-                return map.getOrDefault(string, string);
+            public String getOrDefault(String id) {
+                return map.getOrDefault(id, id);
             }
 
             @Override
-            public boolean has(String string) {
-                return map.containsKey(string);
+            public boolean has(String id) {
+                return map.containsKey(id);
             }
 
             @Override
@@ -64,8 +64,8 @@ public abstract class Language {
             }
 
             @Override
-            public FormattedCharSequence getVisualOrder(FormattedText formattedText) {
-                return formattedCharSink -> formattedText.visit(
+            public FormattedCharSequence getVisualOrder(FormattedText text) {
+                return formattedCharSink -> text.visit(
                         (style, stringx) -> StringDecomposer.iterateFormatted(stringx, style, formattedCharSink)
                             ? Optional.empty()
                             : FormattedText.STOP_ITERATION,
@@ -96,13 +96,13 @@ public abstract class Language {
         instance = language;
     }
 
-    public abstract String getOrDefault(String string);
+    public abstract String getOrDefault(String id);
 
-    public abstract boolean has(String string);
+    public abstract boolean has(String id);
 
     public abstract boolean isDefaultRightToLeft();
 
-    public abstract FormattedCharSequence getVisualOrder(FormattedText formattedText);
+    public abstract FormattedCharSequence getVisualOrder(FormattedText text);
 
     public List<FormattedCharSequence> getVisualOrder(List<FormattedText> list) {
         return list.stream().map(this::getVisualOrder).collect(ImmutableList.toImmutableList());

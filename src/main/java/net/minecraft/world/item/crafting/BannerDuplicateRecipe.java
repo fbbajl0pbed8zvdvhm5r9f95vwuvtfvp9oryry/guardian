@@ -10,8 +10,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 
 public class BannerDuplicateRecipe extends CustomRecipe {
-    public BannerDuplicateRecipe(ResourceLocation resourceLocation) {
-        super(resourceLocation);
+    public BannerDuplicateRecipe(ResourceLocation id) {
+        super(id);
     }
 
     /**

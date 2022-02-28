@@ -93,8 +93,8 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeaponItem) {
-        return projectileWeaponItem == Items.CROSSBOW;
+    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeapon) {
+        return projectileWeapon == Items.CROSSBOW;
     }
 
     public boolean isChargingCrossbow() {
@@ -187,8 +187,8 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    protected void enchantSpawnedWeapon(float f) {
-        super.enchantSpawnedWeapon(f);
+    protected void enchantSpawnedWeapon(float chanceMultiplier) {
+        super.enchantSpawnedWeapon(chanceMultiplier);
         if (this.random.nextInt(300) == 0) {
             ItemStack itemStack = this.getMainHandItem();
             if (itemStack.is(Items.CROSSBOW)) {
@@ -238,8 +238,8 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    public void shootCrossbowProjectile(LivingEntity livingEntity, ItemStack itemStack, Projectile projectile, float f) {
-        this.shootCrossbowProjectile(this, livingEntity, projectile, f, 1.6F);
+    public void shootCrossbowProjectile(LivingEntity target, ItemStack crossbowStack, Projectile projectile, float projectileAngle) {
+        this.shootCrossbowProjectile(this, target, projectile, projectileAngle, 1.6F);
     }
 
     @Override
@@ -266,8 +266,8 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
         }
     }
 
-    private boolean wantsItem(ItemStack itemStack) {
-        return this.hasActiveRaid() && itemStack.is(Items.WHITE_BANNER);
+    private boolean wantsItem(ItemStack item) {
+        return this.hasActiveRaid() && item.is(Items.WHITE_BANNER);
     }
 
     @Override
@@ -277,10 +277,10 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    public void applyRaidBuffs(int wave, boolean bl) {
+    public void applyRaidBuffs(int wave, boolean unusedFalse) {
         Raid raid = this.getCurrentRaid();
-        boolean bl2 = this.random.nextFloat() <= raid.getEnchantOdds();
-        if (bl2) {
+        boolean bl = this.random.nextFloat() <= raid.getEnchantOdds();
+        if (bl) {
             ItemStack itemStack = new ItemStack(Items.CROSSBOW);
             Map<Enchantment, Integer> map = Maps.newHashMap();
             if (wave > raid.getNumGroups(Difficulty.NORMAL)) {

@@ -9,58 +9,53 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.text.DecimalFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.RegistryLookupCodec;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.VisibleForDebug;
-import net.minecraft.world.level.levelgen.NoiseSampler;
-import net.minecraft.world.level.levelgen.TerrainInfo;
-import net.minecraft.world.level.levelgen.blending.Blender;
 
 public class MultiNoiseBiomeSource extends BiomeSource {
     public static final MapCodec<MultiNoiseBiomeSource> DIRECT_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        codec -> codec.group(
                 ExtraCodecs.<Pair<Climate.ParameterPoint, T>>nonEmptyList(
                         RecordCodecBuilder.create(
-                                instancex -> instancex.group(
+                                codecx -> codecx.group(
                                         Climate.ParameterPoint.CODEC.fieldOf("parameters").forGetter(Pair::getFirst),
                                         Biome.CODEC.fieldOf("biome").forGetter(Pair::getSecond)
                                     )
-                                    .apply(instancex, Pair::of)
+                                    .apply(codecx, Pair::of)
                             )
                             .listOf()
                     )
                     .xmap(Climate.ParameterList::new, Climate.ParameterList::values)
                     .fieldOf("biomes")
-                    .forGetter(multiNoiseBiomeSource -> multiNoiseBiomeSource.parameters)
+                    .forGetter(multiSource -> multiSource.parameters)
             )
-            .apply(instance, MultiNoiseBiomeSource::new)
+            .apply(codec, MultiNoiseBiomeSource::new)
     );
     public static final Codec<MultiNoiseBiomeSource> CODEC = Codec.mapEither(MultiNoiseBiomeSource.PresetInstance.CODEC, DIRECT_CODEC)
         .xmap(
-            either -> either.map(MultiNoiseBiomeSource.PresetInstance::biomeSource, Function.identity()),
-            multiNoiseBiomeSource -> multiNoiseBiomeSource.preset().map(Either::left).orElseGet(() -> Either.right(multiNoiseBiomeSource))
+            codec -> codec.map(MultiNoiseBiomeSource.PresetInstance::biomeSource, Function.identity()),
+            codec -> codec.preset().map(Either::left).orElseGet(() -> Either.right(codec))
         )
         .codec();
-    private final Climate.ParameterList<Supplier<Biome>> parameters;
+    private final Climate.ParameterList<Holder<Biome>> parameters;
     private final Optional<MultiNoiseBiomeSource.PresetInstance> preset;
 
-    private MultiNoiseBiomeSource(Climate.ParameterList<Supplier<Biome>> parameters) {
+    private MultiNoiseBiomeSource(Climate.ParameterList<Holder<Biome>> parameters) {
         this(parameters, Optional.empty());
     }
 
-    MultiNoiseBiomeSource(Climate.ParameterList<Supplier<Biome>> parameters, Optional<MultiNoiseBiomeSource.PresetInstance> preset) {
+    MultiNoiseBiomeSource(Climate.ParameterList<Holder<Biome>> parameters, Optional<MultiNoiseBiomeSource.PresetInstance> preset) {
         super(parameters.values().stream().map(Pair::getSecond));
         this.preset = preset;
         this.parameters = parameters;
@@ -85,20 +80,20 @@ public class MultiNoiseBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Biome getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
-        return this.getNoiseBiome(sampler.sample(i, j, k));
+    public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
+        return this.getNoiseBiome(sampler.sample(x, y, z));
     }
 
     @VisibleForDebug
-    public Biome getNoiseBiome(Climate.TargetPoint targetPoint) {
-        return this.parameters.findValue(targetPoint, () -> net.minecraft.data.worldgen.biome.Biomes.THE_VOID).get();
+    public Holder<Biome> getNoiseBiome(Climate.TargetPoint targetPoint) {
+        return this.parameters.findValue(targetPoint);
     }
 
     @Override
-    public void addMultinoiseDebugInfo(List<String> list, BlockPos blockPos, Climate.Sampler sampler) {
-        int i = QuartPos.fromBlock(blockPos.getX());
-        int j = QuartPos.fromBlock(blockPos.getY());
-        int k = QuartPos.fromBlock(blockPos.getZ());
+    public void addDebugInfo(List<String> info, BlockPos pos, Climate.Sampler sampler) {
+        int i = QuartPos.fromBlock(pos.getX());
+        int j = QuartPos.fromBlock(pos.getY());
+        int k = QuartPos.fromBlock(pos.getZ());
         Climate.TargetPoint targetPoint = sampler.sample(i, j, k);
         float f = Climate.unquantizeCoord(targetPoint.continentalness());
         float g = Climate.unquantizeCoord(targetPoint.erosion());
@@ -106,21 +101,8 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         float l = Climate.unquantizeCoord(targetPoint.humidity());
         float m = Climate.unquantizeCoord(targetPoint.weirdness());
         double d = TerrainShaper.peaksAndValleys(m);
-        DecimalFormat decimalFormat = new DecimalFormat("0.000");
-        list.add(
-            "Multinoise C: "
-                + decimalFormat.format(f)
-                + " E: "
-                + decimalFormat.format(g)
-                + " T: "
-                + decimalFormat.format(h)
-                + " H: "
-                + decimalFormat.format(l)
-                + " W: "
-                + decimalFormat.format(m)
-        );
         OverworldBiomeBuilder overworldBiomeBuilder = new OverworldBiomeBuilder();
-        list.add(
+        info.add(
             "Biome builder PV: "
                 + OverworldBiomeBuilder.getDebugStringForPeaksAndValleys(d)
                 + " C: "
@@ -132,60 +114,43 @@ public class MultiNoiseBiomeSource extends BiomeSource {
                 + " H: "
                 + overworldBiomeBuilder.getDebugStringForHumidity(l)
         );
-        if (sampler instanceof NoiseSampler noiseSampler) {
-            TerrainInfo terrainInfo = noiseSampler.terrainInfo(blockPos.getX(), blockPos.getZ(), f, m, g, Blender.empty());
-            list.add(
-                "Terrain PV: "
-                    + decimalFormat.format(d)
-                    + " O: "
-                    + decimalFormat.format(terrainInfo.offset())
-                    + " F: "
-                    + decimalFormat.format(terrainInfo.factor())
-                    + " JA: "
-                    + decimalFormat.format(terrainInfo.jaggedness())
-            );
-        }
     }
 
     public static class Preset {
         static final Map<ResourceLocation, MultiNoiseBiomeSource.Preset> BY_NAME = Maps.newHashMap();
         public static final MultiNoiseBiomeSource.Preset NETHER = new MultiNoiseBiomeSource.Preset(
             new ResourceLocation("nether"),
-            registry -> new Climate.ParameterList<>(
+            paramSource -> new Climate.ParameterList<>(
                 ImmutableList.of(
-                    Pair.of(Climate.parameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), () -> registry.getOrThrow(Biomes.NETHER_WASTES)),
-                    Pair.of(Climate.parameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), () -> registry.getOrThrow(Biomes.SOUL_SAND_VALLEY)),
-                    Pair.of(Climate.parameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), () -> registry.getOrThrow(Biomes.CRIMSON_FOREST)),
-                    Pair.of(Climate.parameters(0.0F, 0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.375F), () -> registry.getOrThrow(Biomes.WARPED_FOREST)),
-                    Pair.of(Climate.parameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.175F), () -> registry.getOrThrow(Biomes.BASALT_DELTAS))
+                    Pair.of(Climate.parameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), paramSource.getOrCreateHolder(Biomes.NETHER_WASTES)),
+                    Pair.of(Climate.parameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), paramSource.getOrCreateHolder(Biomes.SOUL_SAND_VALLEY)),
+                    Pair.of(Climate.parameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), paramSource.getOrCreateHolder(Biomes.CRIMSON_FOREST)),
+                    Pair.of(Climate.parameters(0.0F, 0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.375F), paramSource.getOrCreateHolder(Biomes.WARPED_FOREST)),
+                    Pair.of(Climate.parameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.175F), paramSource.getOrCreateHolder(Biomes.BASALT_DELTAS))
                 )
             )
         );
-        public static final MultiNoiseBiomeSource.Preset OVERWORLD = new MultiNoiseBiomeSource.Preset(
-            new ResourceLocation("overworld"),
-            registry -> {
-                Builder<Pair<Climate.ParameterPoint, Supplier<Biome>>> builder = ImmutableList.builder();
-                new OverworldBiomeBuilder()
-                    .addBiomes(pair -> builder.add(pair.mapSecond(resourceKey -> () -> registry.getOrThrow((ResourceKey<Biome>)resourceKey))));
-                return new Climate.ParameterList<>(builder.build());
-            }
-        );
+        public static final MultiNoiseBiomeSource.Preset OVERWORLD = new MultiNoiseBiomeSource.Preset(new ResourceLocation("overworld"), paramSource -> {
+            Builder<Pair<Climate.ParameterPoint, Holder<Biome>>> builder = ImmutableList.builder();
+            new OverworldBiomeBuilder().addBiomes(consumer -> builder.add(consumer.mapSecond(paramSource::getOrCreateHolder)));
+            return new Climate.ParameterList<>(builder.build());
+        });
         final ResourceLocation name;
-        private final Function<Registry<Biome>, Climate.ParameterList<Supplier<Biome>>> parameterSource;
+        private final Function<Registry<Biome>, Climate.ParameterList<Holder<Biome>>> parameterSource;
 
-        public Preset(ResourceLocation name, Function<Registry<Biome>, Climate.ParameterList<Supplier<Biome>>> parameterSource) {
+        public Preset(ResourceLocation name, Function<Registry<Biome>, Climate.ParameterList<Holder<Biome>>> parameterSource) {
             this.name = name;
             this.parameterSource = parameterSource;
             BY_NAME.put(name, this);
         }
 
-        MultiNoiseBiomeSource biomeSource(MultiNoiseBiomeSource.PresetInstance presetInstance, boolean bl) {
-            Climate.ParameterList<Supplier<Biome>> parameterList = this.parameterSource.apply(presetInstance.biomes());
-            return new MultiNoiseBiomeSource(parameterList, bl ? Optional.of(presetInstance) : Optional.empty());
+        MultiNoiseBiomeSource biomeSource(MultiNoiseBiomeSource.PresetInstance presetInstance, boolean hasParams) {
+            Climate.ParameterList<Holder<Biome>> parameterList = this.parameterSource.apply(presetInstance.biomes());
+            return new MultiNoiseBiomeSource(parameterList, hasParams ? Optional.of(presetInstance) : Optional.empty());
         }
 
-        public MultiNoiseBiomeSource biomeSource(Registry<Biome> registry, boolean bl) {
-            return this.biomeSource(new MultiNoiseBiomeSource.PresetInstance(this, registry), bl);
+        public MultiNoiseBiomeSource biomeSource(Registry<Biome> biomes, boolean hasParams) {
+            return this.biomeSource(new MultiNoiseBiomeSource.PresetInstance(this, biomes), hasParams);
         }
 
         public MultiNoiseBiomeSource biomeSource(Registry<Biome> registry) {
@@ -195,20 +160,20 @@ public class MultiNoiseBiomeSource extends BiomeSource {
 
     record PresetInstance(MultiNoiseBiomeSource.Preset preset, Registry<Biome> biomes) {
         public static final MapCodec<MultiNoiseBiomeSource.PresetInstance> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            codec -> codec.group(
                     ResourceLocation.CODEC
                         .flatXmap(
-                            resourceLocation -> Optional.ofNullable(MultiNoiseBiomeSource.Preset.BY_NAME.get(resourceLocation))
+                            id -> Optional.ofNullable(MultiNoiseBiomeSource.Preset.BY_NAME.get(id))
                                 .map(DataResult::success)
-                                .orElseGet(() -> DataResult.error("Unknown preset: " + resourceLocation)),
-                            preset -> DataResult.success(preset.name)
+                                .orElseGet(() -> DataResult.error("Unknown preset: " + id)),
+                            data -> DataResult.success(data.name)
                         )
                         .fieldOf("preset")
                         .stable()
                         .forGetter(MultiNoiseBiomeSource.PresetInstance::preset),
-                    RegistryLookupCodec.create(Registry.BIOME_REGISTRY).forGetter(MultiNoiseBiomeSource.PresetInstance::biomes)
+                    RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY).forGetter(MultiNoiseBiomeSource.PresetInstance::biomes)
                 )
-                .apply(instance, instance.stable(MultiNoiseBiomeSource.PresetInstance::new))
+                .apply(codec, codec.stable(MultiNoiseBiomeSource.PresetInstance::new))
         );
 
         public MultiNoiseBiomeSource biomeSource() {

@@ -1,5 +1,6 @@
 package net.minecraft.util.profiling.jfr;
 
+import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -37,11 +38,10 @@ import net.minecraft.util.profiling.jfr.event.ServerTickTimeEvent;
 import net.minecraft.util.profiling.jfr.event.WorldLoadFinishedEvent;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class JfrProfiler implements JvmProfiler {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ROOT_CATEGORY = "Minecraft";
     public static final String WORLD_GEN_CATEGORY = "World Generation";
     public static final String TICK_CATEGORY = "Ticking";
@@ -83,7 +83,7 @@ public class JfrProfiler implements JvmProfiler {
     }
 
     @Override
-    public boolean start(Environment environment) {
+    public boolean start(Environment enviroment) {
         URL uRL = JfrProfiler.class.getResource("/flightrecorder-config.jfc");
         if (uRL == null) {
             LOGGER.warn("Could not find default flight recorder config at {}", "/flightrecorder-config.jfc");
@@ -91,7 +91,7 @@ public class JfrProfiler implements JvmProfiler {
         }
 
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(uRL.openStream()))) {
-            return this.start(bufferedReader, environment);
+            return this.start(bufferedReader, enviroment);
         } catch (IOException iOException) {
             LOGGER.warn("Failed to start flight recorder using configuration at {}", uRL, iOException);
             return false;
@@ -120,7 +120,7 @@ public class JfrProfiler implements JvmProfiler {
         return FlightRecorder.isAvailable();
     }
 
-    private boolean start(Reader reader, Environment environment) {
+    private boolean start(Reader reader, Environment enviroment) {
         if (this.isRunning()) {
             LOGGER.warn("Profiling already in progress");
             return false;
@@ -133,9 +133,9 @@ public class JfrProfiler implements JvmProfiler {
                 CUSTOM_EVENTS.forEach(recording::enable);
                 recording.setDumpOnExit(true);
                 recording.setToDisk(true);
-                recording.setName("%s-%s-%s".formatted(environment.getDescription(), SharedConstants.getCurrentVersion().getName(), string));
+                recording.setName("%s-%s-%s".formatted(enviroment.getDescription(), SharedConstants.getCurrentVersion().getName(), string));
             });
-            Path path = Paths.get("debug/%s-%s.jfr".formatted(environment.getDescription(), string));
+            Path path = Paths.get("debug/%s-%s.jfr".formatted(enviroment.getDescription(), string));
             if (!Files.exists(path.getParent())) {
                 Files.createDirectories(path.getParent());
             }
@@ -172,36 +172,36 @@ public class JfrProfiler implements JvmProfiler {
     }
 
     @Override
-    public void onServerTick(float f) {
+    public void onServerTick(float currentAverageTickTime) {
         if (ServerTickTimeEvent.TYPE.isEnabled()) {
-            this.currentAverageTickTime = f;
+            this.currentAverageTickTime = currentAverageTickTime;
         }
     }
 
     @Override
-    public void onPacketReceived(int i, int j, SocketAddress socketAddress, int k) {
+    public void onPacketReceived(int protocolId, int packetId, SocketAddress remoteAddress, int bytes) {
         if (PacketReceivedEvent.TYPE.isEnabled()) {
-            new PacketReceivedEvent(i, j, socketAddress, k).commit();
+            new PacketReceivedEvent(protocolId, packetId, remoteAddress, bytes).commit();
         }
 
         if (NetworkSummaryEvent.TYPE.isEnabled()) {
-            this.networkStatFor(socketAddress).trackReceivedPacket(k);
+            this.networkStatFor(remoteAddress).trackReceivedPacket(bytes);
         }
     }
 
     @Override
-    public void onPacketSent(int i, int j, SocketAddress socketAddress, int k) {
+    public void onPacketSent(int protocolId, int packetId, SocketAddress remoteAddress, int bytes) {
         if (PacketSentEvent.TYPE.isEnabled()) {
-            new PacketSentEvent(i, j, socketAddress, k).commit();
+            new PacketSentEvent(protocolId, packetId, remoteAddress, bytes).commit();
         }
 
         if (NetworkSummaryEvent.TYPE.isEnabled()) {
-            this.networkStatFor(socketAddress).trackSentPacket(k);
+            this.networkStatFor(remoteAddress).trackSentPacket(bytes);
         }
     }
 
-    private NetworkSummaryEvent.SumAggregation networkStatFor(SocketAddress socketAddress) {
-        return this.networkTrafficByAddress.computeIfAbsent(socketAddress.toString(), NetworkSummaryEvent.SumAggregation::new);
+    private NetworkSummaryEvent.SumAggregation networkStatFor(SocketAddress remoteAddress) {
+        return this.networkTrafficByAddress.computeIfAbsent(remoteAddress.toString(), NetworkSummaryEvent.SumAggregation::new);
     }
 
     @Nullable
@@ -218,12 +218,12 @@ public class JfrProfiler implements JvmProfiler {
 
     @Nullable
     @Override
-    public ProfiledDuration onChunkGenerate(ChunkPos chunkPos, ResourceKey<Level> resourceKey, String string) {
+    public ProfiledDuration onChunkGenerate(ChunkPos chunkPos, ResourceKey<Level> level, String name) {
         if (!ChunkGenerationEvent.TYPE.isEnabled()) {
             return null;
         }
 
-        ChunkGenerationEvent chunkGenerationEvent = new ChunkGenerationEvent(chunkPos, resourceKey, string);
+        ChunkGenerationEvent chunkGenerationEvent = new ChunkGenerationEvent(chunkPos, level, name);
         chunkGenerationEvent.begin();
         return chunkGenerationEvent::commit;
     }

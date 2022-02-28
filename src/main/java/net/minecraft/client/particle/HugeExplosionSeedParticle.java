@@ -11,8 +11,8 @@ public class HugeExplosionSeedParticle extends NoRenderParticle {
     private int life;
     private final int lifeTime = 8;
 
-    HugeExplosionSeedParticle(ClientLevel clientLevel, double d, double e, double f) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+    HugeExplosionSeedParticle(ClientLevel level, double x, double y, double z) {
+        super(level, x, y, z, 0.0, 0.0, 0.0);
     }
 
     @Override

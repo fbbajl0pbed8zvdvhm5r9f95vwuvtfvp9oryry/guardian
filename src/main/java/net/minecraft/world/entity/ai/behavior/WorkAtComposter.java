@@ -32,8 +32,8 @@ public class WorkAtComposter extends WorkAtPoi {
         }
     }
 
-    private void compostItems(ServerLevel level, Villager villager, GlobalPos globalPos, BlockState state) {
-        BlockPos blockPos = globalPos.pos();
+    private void compostItems(ServerLevel level, Villager villager, GlobalPos global, BlockState state) {
+        BlockPos blockPos = global.pos();
         if (state.getValue(ComposterBlock.LEVEL) == 8) {
             state = ComposterBlock.extractProduce(state, level, blockPos);
         }
@@ -70,8 +70,8 @@ public class WorkAtComposter extends WorkAtPoi {
         this.spawnComposterFillEffects(level, state, blockPos, blockState);
     }
 
-    private void spawnComposterFillEffects(ServerLevel serverLevel, BlockState blockState, BlockPos blockPos, BlockState blockState2) {
-        serverLevel.levelEvent(1500, blockPos, blockState2 != blockState ? 1 : 0);
+    private void spawnComposterFillEffects(ServerLevel level, BlockState preState, BlockPos pos, BlockState postState) {
+        level.levelEvent(1500, pos, postState != preState ? 1 : 0);
     }
 
     private void makeBread(Villager villager) {

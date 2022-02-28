@@ -12,10 +12,10 @@ public class DismountOrSkipMounting<E extends LivingEntity, T extends Entity> ex
     private final int maxWalkDistToRideTarget;
     private final BiPredicate<E, Entity> dontRideIf;
 
-    public DismountOrSkipMounting(int i, BiPredicate<E, Entity> biPredicate) {
+    public DismountOrSkipMounting(int maxWalkDistToRideTarget, BiPredicate<E, Entity> dontRideIf) {
         super(ImmutableMap.of(MemoryModuleType.RIDE_TARGET, MemoryStatus.REGISTERED));
-        this.maxWalkDistToRideTarget = i;
-        this.dontRideIf = biPredicate;
+        this.maxWalkDistToRideTarget = maxWalkDistToRideTarget;
+        this.dontRideIf = dontRideIf;
     }
 
     @Override
@@ -30,8 +30,8 @@ public class DismountOrSkipMounting<E extends LivingEntity, T extends Entity> ex
         return !this.isVehicleValid(owner, entity3) || this.dontRideIf.test(owner, entity3);
     }
 
-    private boolean isVehicleValid(E livingEntity, Entity entity) {
-        return entity.isAlive() && entity.closerThan(livingEntity, this.maxWalkDistToRideTarget) && entity.level == livingEntity.level;
+    private boolean isVehicleValid(E entity, Entity vehicle) {
+        return vehicle.isAlive() && vehicle.closerThan(entity, this.maxWalkDistToRideTarget) && vehicle.level == entity.level;
     }
 
     @Override

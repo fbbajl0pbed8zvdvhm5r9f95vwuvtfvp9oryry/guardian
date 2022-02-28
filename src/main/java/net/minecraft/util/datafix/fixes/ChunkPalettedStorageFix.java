@@ -8,6 +8,7 @@ import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -26,8 +27,7 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
 import net.minecraft.util.datafix.PackedBitStorage;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class ChunkPalettedStorageFix extends DataFix {
     private static final int NORTH_WEST_MASK = 128;
@@ -38,7 +38,7 @@ public class ChunkPalettedStorageFix extends DataFix {
     private static final int EAST_MASK = 4;
     private static final int NORTH_EAST_MASK = 2;
     private static final int NORTH_MASK = 1;
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     static final BitSet VIRTUAL = new BitSet(256);
     static final BitSet FIX = new BitSet(256);
     static final Dynamic<?> PUMPKIN = BlockStateData.parse("{Name:'minecraft:pumpkin'}");
@@ -51,90 +51,90 @@ public class ChunkPalettedStorageFix extends DataFix {
     static final Dynamic<?> UPPER_LARGE_FERN = BlockStateData.parse("{Name:'minecraft:large_fern',Properties:{half:'upper'}}");
     static final Dynamic<?> UPPER_ROSE_BUSH = BlockStateData.parse("{Name:'minecraft:rose_bush',Properties:{half:'upper'}}");
     static final Dynamic<?> UPPER_PEONY = BlockStateData.parse("{Name:'minecraft:peony',Properties:{half:'upper'}}");
-    static final Map<String, Dynamic<?>> FLOWER_POT_MAP = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("minecraft:air0", BlockStateData.parse("{Name:'minecraft:flower_pot'}"));
-        hashMap.put("minecraft:red_flower0", BlockStateData.parse("{Name:'minecraft:potted_poppy'}"));
-        hashMap.put("minecraft:red_flower1", BlockStateData.parse("{Name:'minecraft:potted_blue_orchid'}"));
-        hashMap.put("minecraft:red_flower2", BlockStateData.parse("{Name:'minecraft:potted_allium'}"));
-        hashMap.put("minecraft:red_flower3", BlockStateData.parse("{Name:'minecraft:potted_azure_bluet'}"));
-        hashMap.put("minecraft:red_flower4", BlockStateData.parse("{Name:'minecraft:potted_red_tulip'}"));
-        hashMap.put("minecraft:red_flower5", BlockStateData.parse("{Name:'minecraft:potted_orange_tulip'}"));
-        hashMap.put("minecraft:red_flower6", BlockStateData.parse("{Name:'minecraft:potted_white_tulip'}"));
-        hashMap.put("minecraft:red_flower7", BlockStateData.parse("{Name:'minecraft:potted_pink_tulip'}"));
-        hashMap.put("minecraft:red_flower8", BlockStateData.parse("{Name:'minecraft:potted_oxeye_daisy'}"));
-        hashMap.put("minecraft:yellow_flower0", BlockStateData.parse("{Name:'minecraft:potted_dandelion'}"));
-        hashMap.put("minecraft:sapling0", BlockStateData.parse("{Name:'minecraft:potted_oak_sapling'}"));
-        hashMap.put("minecraft:sapling1", BlockStateData.parse("{Name:'minecraft:potted_spruce_sapling'}"));
-        hashMap.put("minecraft:sapling2", BlockStateData.parse("{Name:'minecraft:potted_birch_sapling'}"));
-        hashMap.put("minecraft:sapling3", BlockStateData.parse("{Name:'minecraft:potted_jungle_sapling'}"));
-        hashMap.put("minecraft:sapling4", BlockStateData.parse("{Name:'minecraft:potted_acacia_sapling'}"));
-        hashMap.put("minecraft:sapling5", BlockStateData.parse("{Name:'minecraft:potted_dark_oak_sapling'}"));
-        hashMap.put("minecraft:red_mushroom0", BlockStateData.parse("{Name:'minecraft:potted_red_mushroom'}"));
-        hashMap.put("minecraft:brown_mushroom0", BlockStateData.parse("{Name:'minecraft:potted_brown_mushroom'}"));
-        hashMap.put("minecraft:deadbush0", BlockStateData.parse("{Name:'minecraft:potted_dead_bush'}"));
-        hashMap.put("minecraft:tallgrass2", BlockStateData.parse("{Name:'minecraft:potted_fern'}"));
-        hashMap.put("minecraft:cactus0", BlockStateData.getTag(2240));
+    static final Map<String, Dynamic<?>> FLOWER_POT_MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
+        map.put("minecraft:air0", BlockStateData.parse("{Name:'minecraft:flower_pot'}"));
+        map.put("minecraft:red_flower0", BlockStateData.parse("{Name:'minecraft:potted_poppy'}"));
+        map.put("minecraft:red_flower1", BlockStateData.parse("{Name:'minecraft:potted_blue_orchid'}"));
+        map.put("minecraft:red_flower2", BlockStateData.parse("{Name:'minecraft:potted_allium'}"));
+        map.put("minecraft:red_flower3", BlockStateData.parse("{Name:'minecraft:potted_azure_bluet'}"));
+        map.put("minecraft:red_flower4", BlockStateData.parse("{Name:'minecraft:potted_red_tulip'}"));
+        map.put("minecraft:red_flower5", BlockStateData.parse("{Name:'minecraft:potted_orange_tulip'}"));
+        map.put("minecraft:red_flower6", BlockStateData.parse("{Name:'minecraft:potted_white_tulip'}"));
+        map.put("minecraft:red_flower7", BlockStateData.parse("{Name:'minecraft:potted_pink_tulip'}"));
+        map.put("minecraft:red_flower8", BlockStateData.parse("{Name:'minecraft:potted_oxeye_daisy'}"));
+        map.put("minecraft:yellow_flower0", BlockStateData.parse("{Name:'minecraft:potted_dandelion'}"));
+        map.put("minecraft:sapling0", BlockStateData.parse("{Name:'minecraft:potted_oak_sapling'}"));
+        map.put("minecraft:sapling1", BlockStateData.parse("{Name:'minecraft:potted_spruce_sapling'}"));
+        map.put("minecraft:sapling2", BlockStateData.parse("{Name:'minecraft:potted_birch_sapling'}"));
+        map.put("minecraft:sapling3", BlockStateData.parse("{Name:'minecraft:potted_jungle_sapling'}"));
+        map.put("minecraft:sapling4", BlockStateData.parse("{Name:'minecraft:potted_acacia_sapling'}"));
+        map.put("minecraft:sapling5", BlockStateData.parse("{Name:'minecraft:potted_dark_oak_sapling'}"));
+        map.put("minecraft:red_mushroom0", BlockStateData.parse("{Name:'minecraft:potted_red_mushroom'}"));
+        map.put("minecraft:brown_mushroom0", BlockStateData.parse("{Name:'minecraft:potted_brown_mushroom'}"));
+        map.put("minecraft:deadbush0", BlockStateData.parse("{Name:'minecraft:potted_dead_bush'}"));
+        map.put("minecraft:tallgrass2", BlockStateData.parse("{Name:'minecraft:potted_fern'}"));
+        map.put("minecraft:cactus0", BlockStateData.getTag(2240));
     });
-    static final Map<String, Dynamic<?>> SKULL_MAP = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
-        mapSkull(hashMap, 0, "skeleton", "skull");
-        mapSkull(hashMap, 1, "wither_skeleton", "skull");
-        mapSkull(hashMap, 2, "zombie", "head");
-        mapSkull(hashMap, 3, "player", "head");
-        mapSkull(hashMap, 4, "creeper", "head");
-        mapSkull(hashMap, 5, "dragon", "head");
+    static final Map<String, Dynamic<?>> SKULL_MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
+        mapSkull(map, 0, "skeleton", "skull");
+        mapSkull(map, 1, "wither_skeleton", "skull");
+        mapSkull(map, 2, "zombie", "head");
+        mapSkull(map, 3, "player", "head");
+        mapSkull(map, 4, "creeper", "head");
+        mapSkull(map, 5, "dragon", "head");
     });
-    static final Map<String, Dynamic<?>> DOOR_MAP = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
-        mapDoor(hashMap, "oak_door", 1024);
-        mapDoor(hashMap, "iron_door", 1136);
-        mapDoor(hashMap, "spruce_door", 3088);
-        mapDoor(hashMap, "birch_door", 3104);
-        mapDoor(hashMap, "jungle_door", 3120);
-        mapDoor(hashMap, "acacia_door", 3136);
-        mapDoor(hashMap, "dark_oak_door", 3152);
+    static final Map<String, Dynamic<?>> DOOR_MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
+        mapDoor(map, "oak_door", 1024);
+        mapDoor(map, "iron_door", 1136);
+        mapDoor(map, "spruce_door", 3088);
+        mapDoor(map, "birch_door", 3104);
+        mapDoor(map, "jungle_door", 3120);
+        mapDoor(map, "acacia_door", 3136);
+        mapDoor(map, "dark_oak_door", 3152);
     });
-    static final Map<String, Dynamic<?>> NOTE_BLOCK_MAP = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
+    static final Map<String, Dynamic<?>> NOTE_BLOCK_MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
         for (int i = 0; i < 26; i++) {
-            hashMap.put("true" + i, BlockStateData.parse("{Name:'minecraft:note_block',Properties:{powered:'true',note:'" + i + "'}}"));
-            hashMap.put("false" + i, BlockStateData.parse("{Name:'minecraft:note_block',Properties:{powered:'false',note:'" + i + "'}}"));
+            map.put("true" + i, BlockStateData.parse("{Name:'minecraft:note_block',Properties:{powered:'true',note:'" + i + "'}}"));
+            map.put("false" + i, BlockStateData.parse("{Name:'minecraft:note_block',Properties:{powered:'false',note:'" + i + "'}}"));
         }
     });
-    private static final Int2ObjectMap<String> DYE_COLOR_MAP = DataFixUtils.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
-        int2ObjectOpenHashMap.put(0, "white");
-        int2ObjectOpenHashMap.put(1, "orange");
-        int2ObjectOpenHashMap.put(2, "magenta");
-        int2ObjectOpenHashMap.put(3, "light_blue");
-        int2ObjectOpenHashMap.put(4, "yellow");
-        int2ObjectOpenHashMap.put(5, "lime");
-        int2ObjectOpenHashMap.put(6, "pink");
-        int2ObjectOpenHashMap.put(7, "gray");
-        int2ObjectOpenHashMap.put(8, "light_gray");
-        int2ObjectOpenHashMap.put(9, "cyan");
-        int2ObjectOpenHashMap.put(10, "purple");
-        int2ObjectOpenHashMap.put(11, "blue");
-        int2ObjectOpenHashMap.put(12, "brown");
-        int2ObjectOpenHashMap.put(13, "green");
-        int2ObjectOpenHashMap.put(14, "red");
-        int2ObjectOpenHashMap.put(15, "black");
+    private static final Int2ObjectMap<String> DYE_COLOR_MAP = DataFixUtils.make(new Int2ObjectOpenHashMap<>(), map -> {
+        map.put(0, "white");
+        map.put(1, "orange");
+        map.put(2, "magenta");
+        map.put(3, "light_blue");
+        map.put(4, "yellow");
+        map.put(5, "lime");
+        map.put(6, "pink");
+        map.put(7, "gray");
+        map.put(8, "light_gray");
+        map.put(9, "cyan");
+        map.put(10, "purple");
+        map.put(11, "blue");
+        map.put(12, "brown");
+        map.put(13, "green");
+        map.put(14, "red");
+        map.put(15, "black");
     });
-    static final Map<String, Dynamic<?>> BED_BLOCK_MAP = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
+    static final Map<String, Dynamic<?>> BED_BLOCK_MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
         for (Entry<String> entry : DYE_COLOR_MAP.int2ObjectEntrySet()) {
             if (!Objects.equals(entry.getValue(), "red")) {
-                addBeds(hashMap, entry.getIntKey(), entry.getValue());
+                addBeds(map, entry.getIntKey(), entry.getValue());
             }
         }
     });
-    static final Map<String, Dynamic<?>> BANNER_BLOCK_MAP = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
+    static final Map<String, Dynamic<?>> BANNER_BLOCK_MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
         for (Entry<String> entry : DYE_COLOR_MAP.int2ObjectEntrySet()) {
             if (!Objects.equals(entry.getValue(), "white")) {
-                addBanners(hashMap, 15 - entry.getIntKey(), entry.getValue());
+                addBanners(map, 15 - entry.getIntKey(), entry.getValue());
             }
         }
     });
     static final Dynamic<?> AIR = BlockStateData.getTag(0);
     private static final int SIZE = 4096;
 
-    public ChunkPalettedStorageFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkPalettedStorageFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     private static void mapSkull(Map<String, Dynamic<?>> map, int i, String string, String string2) {
@@ -527,10 +527,10 @@ public class ChunkPalettedStorageFix extends DataFix {
             this.data = new byte[2048];
         }
 
-        public DataLayer(byte[] bs) {
-            this.data = bs;
-            if (bs.length != 2048) {
-                throw new IllegalArgumentException("ChunkNibbleArrays should be 2048 bytes not: " + bs.length);
+        public DataLayer(byte[] data) {
+            this.data = data;
+            if (data.length != 2048) {
+                throw new IllegalArgumentException("ChunkNibbleArrays should be 2048 bytes not: " + data.length);
             }
         }
 
@@ -584,8 +584,8 @@ public class ChunkPalettedStorageFix extends DataFix {
 
             private final int step;
 
-            AxisDirection(int i) {
-                this.step = i;
+            AxisDirection(int step) {
+                this.step = step;
             }
 
             public int getStep() {
@@ -605,16 +605,16 @@ public class ChunkPalettedStorageFix extends DataFix {
         private final Set<Dynamic<?>> seen = Sets.newIdentityHashSet();
         private final int[] buffer = new int[4096];
 
-        public Section(Dynamic<?> dynamic) {
+        public Section(Dynamic<?> section) {
             this.listTag = Lists.newArrayList();
-            this.section = dynamic;
-            this.y = dynamic.get("Y").asInt(0);
-            this.hasData = dynamic.get("Blocks").result().isPresent();
+            this.section = section;
+            this.y = section.get("Y").asInt(0);
+            this.hasData = section.get("Blocks").result().isPresent();
         }
 
-        public Dynamic<?> getBlock(int i) {
-            if (i >= 0 && i <= 4095) {
-                Dynamic<?> dynamic = this.palette.byId(this.buffer[i]);
+        public Dynamic<?> getBlock(int id) {
+            if (id >= 0 && id <= 4095) {
+                Dynamic<?> dynamic = this.palette.byId(this.buffer[id]);
                 return dynamic == null ? ChunkPalettedStorageFix.AIR : dynamic;
             } else {
                 return ChunkPalettedStorageFix.AIR;
@@ -714,22 +714,22 @@ public class ChunkPalettedStorageFix extends DataFix {
         private final int z;
         private final Int2ObjectMap<Dynamic<?>> blockEntities = new Int2ObjectLinkedOpenHashMap<>(16);
 
-        public UpgradeChunk(Dynamic<?> dynamic) {
-            this.level = dynamic;
-            this.x = dynamic.get("xPos").asInt(0) << 4;
-            this.z = dynamic.get("zPos").asInt(0) << 4;
-            dynamic.get("TileEntities").asStreamOpt().result().ifPresent(stream -> stream.forEach(dynamicx -> {
-                int ix = dynamicx.get("x").asInt(0) - this.x & 15;
-                int j = dynamicx.get("y").asInt(0);
-                int k = dynamicx.get("z").asInt(0) - this.z & 15;
+        public UpgradeChunk(Dynamic<?> level) {
+            this.level = level;
+            this.x = level.get("xPos").asInt(0) << 4;
+            this.z = level.get("zPos").asInt(0) << 4;
+            level.get("TileEntities").asStreamOpt().result().ifPresent(stream -> stream.forEach(dynamic -> {
+                int ix = dynamic.get("x").asInt(0) - this.x & 15;
+                int j = dynamic.get("y").asInt(0);
+                int k = dynamic.get("z").asInt(0) - this.z & 15;
                 int l = j << 8 | k << 4 | ix;
-                if (this.blockEntities.put(l, dynamicx) != null) {
+                if (this.blockEntities.put(l, (Dynamic<?>)dynamic) != null) {
                     ChunkPalettedStorageFix.LOGGER.warn("In chunk: {}x{} found a duplicate block entity at position: [{}, {}, {}]", this.x, this.z, ix, j, k);
                 }
             }));
-            boolean bl = dynamic.get("convertedFromAlphaFormat").asBoolean(false);
-            dynamic.get("Sections").asStreamOpt().result().ifPresent(stream -> stream.forEach(dynamicx -> {
-                ChunkPalettedStorageFix.Section sectionx = new ChunkPalettedStorageFix.Section(dynamicx);
+            boolean bl = level.get("convertedFromAlphaFormat").asBoolean(false);
+            level.get("Sections").asStreamOpt().result().ifPresent(stream -> stream.forEach(dynamic -> {
+                ChunkPalettedStorageFix.Section sectionx = new ChunkPalettedStorageFix.Section((Dynamic<?>)dynamic);
                 this.sides = sectionx.upgrade(this.sides);
                 this.sections[sectionx.y] = sectionx;
             }));
@@ -742,8 +742,8 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 2:
                                 for (int j : entry.getValue()) {
                                     j |= i;
-                                    Dynamic<?> dynamic2 = this.getBlock(j);
-                                    if ("minecraft:grass_block".equals(ChunkPalettedStorageFix.getName(dynamic2))) {
+                                    Dynamic<?> dynamic = this.getBlock(j);
+                                    if ("minecraft:grass_block".equals(ChunkPalettedStorageFix.getName(dynamic))) {
                                         String string = ChunkPalettedStorageFix.getName(this.getBlock(relative(j, ChunkPalettedStorageFix.Direction.UP)));
                                         if ("minecraft:snow".equals(string) || "minecraft:snow_layer".equals(string)) {
                                             this.setBlock(j, ChunkPalettedStorageFix.SNOWY_GRASS);
@@ -754,8 +754,8 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 3:
                                 for (int k : entry.getValue()) {
                                     k |= i;
-                                    Dynamic<?> dynamic3 = this.getBlock(k);
-                                    if ("minecraft:podzol".equals(ChunkPalettedStorageFix.getName(dynamic3))) {
+                                    Dynamic<?> dynamic2 = this.getBlock(k);
+                                    if ("minecraft:podzol".equals(ChunkPalettedStorageFix.getName(dynamic2))) {
                                         String string2 = ChunkPalettedStorageFix.getName(this.getBlock(relative(k, ChunkPalettedStorageFix.Direction.UP)));
                                         if ("minecraft:snow".equals(string2) || "minecraft:snow_layer".equals(string2)) {
                                             this.setBlock(k, ChunkPalettedStorageFix.SNOWY_PODZOL);
@@ -766,10 +766,10 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 25:
                                 for (int m : entry.getValue()) {
                                     m |= i;
-                                    Dynamic<?> dynamic5 = this.removeBlockEntity(m);
-                                    if (dynamic5 != null) {
-                                        String string4 = Boolean.toString(dynamic5.get("powered").asBoolean(false))
-                                            + (byte)Math.min(Math.max(dynamic5.get("note").asInt(0), 0), 24);
+                                    Dynamic<?> dynamic4 = this.removeBlockEntity(m);
+                                    if (dynamic4 != null) {
+                                        String string4 = Boolean.toString(dynamic4.get("powered").asBoolean(false))
+                                            + (byte)Math.min(Math.max(dynamic4.get("note").asInt(0), 0), 24);
                                         this.setBlock(
                                             m,
                                             ChunkPalettedStorageFix.NOTE_BLOCK_MAP.getOrDefault(string4, ChunkPalettedStorageFix.NOTE_BLOCK_MAP.get("false0"))
@@ -780,14 +780,14 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 26:
                                 for (int n : entry.getValue()) {
                                     n |= i;
-                                    Dynamic<?> dynamic6 = this.getBlockEntity(n);
-                                    Dynamic<?> dynamic7 = this.getBlock(n);
-                                    if (dynamic6 != null) {
-                                        int o = dynamic6.get("color").asInt(0);
+                                    Dynamic<?> dynamic5 = this.getBlockEntity(n);
+                                    Dynamic<?> dynamic6 = this.getBlock(n);
+                                    if (dynamic5 != null) {
+                                        int o = dynamic5.get("color").asInt(0);
                                         if (o != 14 && o >= 0 && o < 16) {
-                                            String string5 = ChunkPalettedStorageFix.getProperty(dynamic7, "facing")
-                                                + ChunkPalettedStorageFix.getProperty(dynamic7, "occupied")
-                                                + ChunkPalettedStorageFix.getProperty(dynamic7, "part")
+                                            String string5 = ChunkPalettedStorageFix.getProperty(dynamic6, "facing")
+                                                + ChunkPalettedStorageFix.getProperty(dynamic6, "occupied")
+                                                + ChunkPalettedStorageFix.getProperty(dynamic6, "part")
                                                 + o;
                                             if (ChunkPalettedStorageFix.BED_BLOCK_MAP.containsKey(string5)) {
                                                 this.setBlock(n, ChunkPalettedStorageFix.BED_BLOCK_MAP.get(string5));
@@ -805,18 +805,18 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 197:
                                 for (int u : entry.getValue()) {
                                     u |= i;
-                                    Dynamic<?> dynamic13 = this.getBlock(u);
-                                    if (ChunkPalettedStorageFix.getName(dynamic13).endsWith("_door")) {
-                                        Dynamic<?> dynamic14 = this.getBlock(u);
-                                        if ("lower".equals(ChunkPalettedStorageFix.getProperty(dynamic14, "half"))) {
+                                    Dynamic<?> dynamic12 = this.getBlock(u);
+                                    if (ChunkPalettedStorageFix.getName(dynamic12).endsWith("_door")) {
+                                        Dynamic<?> dynamic13 = this.getBlock(u);
+                                        if ("lower".equals(ChunkPalettedStorageFix.getProperty(dynamic13, "half"))) {
                                             int v = relative(u, ChunkPalettedStorageFix.Direction.UP);
-                                            Dynamic<?> dynamic15 = this.getBlock(v);
-                                            String string13 = ChunkPalettedStorageFix.getName(dynamic14);
-                                            if (string13.equals(ChunkPalettedStorageFix.getName(dynamic15))) {
-                                                String string14 = ChunkPalettedStorageFix.getProperty(dynamic14, "facing");
-                                                String string15 = ChunkPalettedStorageFix.getProperty(dynamic14, "open");
-                                                String string16 = bl ? "left" : ChunkPalettedStorageFix.getProperty(dynamic15, "hinge");
-                                                String string17 = bl ? "false" : ChunkPalettedStorageFix.getProperty(dynamic15, "powered");
+                                            Dynamic<?> dynamic14 = this.getBlock(v);
+                                            String string13 = ChunkPalettedStorageFix.getName(dynamic13);
+                                            if (string13.equals(ChunkPalettedStorageFix.getName(dynamic14))) {
+                                                String string14 = ChunkPalettedStorageFix.getProperty(dynamic13, "facing");
+                                                String string15 = ChunkPalettedStorageFix.getProperty(dynamic13, "open");
+                                                String string16 = bl ? "left" : ChunkPalettedStorageFix.getProperty(dynamic14, "hinge");
+                                                String string17 = bl ? "false" : ChunkPalettedStorageFix.getProperty(dynamic14, "powered");
                                                 this.setBlock(
                                                     u, ChunkPalettedStorageFix.DOOR_MAP.get(string13 + string14 + "lower" + string16 + string15 + string17)
                                                 );
@@ -831,8 +831,8 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 86:
                                 for (int r : entry.getValue()) {
                                     r |= i;
-                                    Dynamic<?> dynamic10 = this.getBlock(r);
-                                    if ("minecraft:carved_pumpkin".equals(ChunkPalettedStorageFix.getName(dynamic10))) {
+                                    Dynamic<?> dynamic9 = this.getBlock(r);
+                                    if ("minecraft:carved_pumpkin".equals(ChunkPalettedStorageFix.getName(dynamic9))) {
                                         String string7 = ChunkPalettedStorageFix.getName(this.getBlock(relative(r, ChunkPalettedStorageFix.Direction.DOWN)));
                                         if ("minecraft:grass_block".equals(string7) || "minecraft:dirt".equals(string7)) {
                                             this.setBlock(r, ChunkPalettedStorageFix.PUMPKIN);
@@ -843,8 +843,8 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 110:
                                 for (int l : entry.getValue()) {
                                     l |= i;
-                                    Dynamic<?> dynamic4 = this.getBlock(l);
-                                    if ("minecraft:mycelium".equals(ChunkPalettedStorageFix.getName(dynamic4))) {
+                                    Dynamic<?> dynamic3 = this.getBlock(l);
+                                    if ("minecraft:mycelium".equals(ChunkPalettedStorageFix.getName(dynamic3))) {
                                         String string3 = ChunkPalettedStorageFix.getName(this.getBlock(relative(l, ChunkPalettedStorageFix.Direction.UP)));
                                         if ("minecraft:snow".equals(string3) || "minecraft:snow_layer".equals(string3)) {
                                             this.setBlock(l, ChunkPalettedStorageFix.SNOWY_MYCELIUM);
@@ -855,9 +855,9 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 140:
                                 for (int s : entry.getValue()) {
                                     s |= i;
-                                    Dynamic<?> dynamic11 = this.removeBlockEntity(s);
-                                    if (dynamic11 != null) {
-                                        String string8 = dynamic11.get("Item").asString("") + dynamic11.get("Data").asInt(0);
+                                    Dynamic<?> dynamic10 = this.removeBlockEntity(s);
+                                    if (dynamic10 != null) {
+                                        String string8 = dynamic10.get("Item").asString("") + dynamic10.get("Data").asInt(0);
                                         this.setBlock(
                                             s,
                                             ChunkPalettedStorageFix.FLOWER_POT_MAP
@@ -869,20 +869,20 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 144:
                                 for (int t : entry.getValue()) {
                                     t |= i;
-                                    Dynamic<?> dynamic12 = this.getBlockEntity(t);
-                                    if (dynamic12 != null) {
-                                        String string9 = String.valueOf(dynamic12.get("SkullType").asInt(0));
+                                    Dynamic<?> dynamic11 = this.getBlockEntity(t);
+                                    if (dynamic11 != null) {
+                                        String string9 = String.valueOf(dynamic11.get("SkullType").asInt(0));
                                         String string10 = ChunkPalettedStorageFix.getProperty(this.getBlock(t), "facing");
                                         String string12;
                                         if (!"up".equals(string10) && !"down".equals(string10)) {
                                             string12 = string9 + string10;
                                         } else {
-                                            string12 = string9 + dynamic12.get("Rot").asInt(0);
+                                            string12 = string9 + dynamic11.get("Rot").asInt(0);
                                         }
 
-                                        dynamic12.remove("SkullType");
-                                        dynamic12.remove("facing");
-                                        dynamic12.remove("Rot");
+                                        dynamic11.remove("SkullType");
+                                        dynamic11.remove("facing");
+                                        dynamic11.remove("Rot");
                                         this.setBlock(
                                             t, ChunkPalettedStorageFix.SKULL_MAP.getOrDefault(string12, ChunkPalettedStorageFix.SKULL_MAP.get("0north"))
                                         );
@@ -892,10 +892,10 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 175:
                                 for (int w : entry.getValue()) {
                                     w |= i;
-                                    Dynamic<?> dynamic16 = this.getBlock(w);
-                                    if ("upper".equals(ChunkPalettedStorageFix.getProperty(dynamic16, "half"))) {
-                                        Dynamic<?> dynamic17 = this.getBlock(relative(w, ChunkPalettedStorageFix.Direction.DOWN));
-                                        String string18 = ChunkPalettedStorageFix.getName(dynamic17);
+                                    Dynamic<?> dynamic15 = this.getBlock(w);
+                                    if ("upper".equals(ChunkPalettedStorageFix.getProperty(dynamic15, "half"))) {
+                                        Dynamic<?> dynamic16 = this.getBlock(relative(w, ChunkPalettedStorageFix.Direction.DOWN));
+                                        String string18 = ChunkPalettedStorageFix.getName(dynamic16);
                                         if ("minecraft:sunflower".equals(string18)) {
                                             this.setBlock(w, ChunkPalettedStorageFix.UPPER_SUNFLOWER);
                                         } else if ("minecraft:lilac".equals(string18)) {
@@ -916,12 +916,12 @@ public class ChunkPalettedStorageFix extends DataFix {
                             case 177:
                                 for (int p : entry.getValue()) {
                                     p |= i;
-                                    Dynamic<?> dynamic8 = this.getBlockEntity(p);
-                                    Dynamic<?> dynamic9 = this.getBlock(p);
-                                    if (dynamic8 != null) {
-                                        int q = dynamic8.get("Base").asInt(0);
+                                    Dynamic<?> dynamic7 = this.getBlockEntity(p);
+                                    Dynamic<?> dynamic8 = this.getBlock(p);
+                                    if (dynamic7 != null) {
+                                        int q = dynamic7.get("Base").asInt(0);
                                         if (q != 15 && q >= 0 && q < 16) {
-                                            String string6 = ChunkPalettedStorageFix.getProperty(dynamic9, entry.getKey() == 176 ? "rotation" : "facing")
+                                            String string6 = ChunkPalettedStorageFix.getProperty(dynamic8, entry.getKey() == 176 ? "rotation" : "facing")
                                                 + "_"
                                                 + q;
                                             if (ChunkPalettedStorageFix.BANNER_BLOCK_MAP.containsKey(string6)) {

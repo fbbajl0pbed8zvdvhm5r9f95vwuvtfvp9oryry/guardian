@@ -22,10 +22,10 @@ public class GroundPathNavigation extends PathNavigation {
     }
 
     @Override
-    protected PathFinder createPathFinder(int i) {
+    protected PathFinder createPathFinder(int maxVisitedNodes) {
         this.nodeEvaluator = new WalkNodeEvaluator();
         this.nodeEvaluator.setCanPassDoors(true);
-        return new PathFinder(this.nodeEvaluator, i);
+        return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
     }
 
     /**
@@ -81,8 +81,8 @@ public class GroundPathNavigation extends PathNavigation {
      * Returns a path to the given entity or null
      */
     @Override
-    public Path createPath(Entity entity, int i) {
-        return this.createPath(entity.blockPosition(), i);
+    public Path createPath(Entity entity, int accuracy) {
+        return this.createPath(entity.blockPosition(), accuracy);
     }
 
     /**
@@ -128,11 +128,11 @@ public class GroundPathNavigation extends PathNavigation {
         }
     }
 
-    protected boolean hasValidPathType(BlockPathTypes blockPathTypes) {
-        if (blockPathTypes == BlockPathTypes.WATER) {
+    protected boolean hasValidPathType(BlockPathTypes pathType) {
+        if (pathType == BlockPathTypes.WATER) {
             return false;
         } else {
-            return blockPathTypes == BlockPathTypes.LAVA ? false : blockPathTypes != BlockPathTypes.OPEN;
+            return pathType == BlockPathTypes.LAVA ? false : pathType != BlockPathTypes.OPEN;
         }
     }
 
@@ -144,8 +144,8 @@ public class GroundPathNavigation extends PathNavigation {
         return this.nodeEvaluator.canPassDoors();
     }
 
-    public void setCanPassDoors(boolean bl) {
-        this.nodeEvaluator.setCanPassDoors(bl);
+    public void setCanPassDoors(boolean passDoors) {
+        this.nodeEvaluator.setCanPassDoors(passDoors);
     }
 
     public boolean canOpenDoors() {

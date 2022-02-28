@@ -17,22 +17,22 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
     private int nextId;
     private int size;
 
-    private CrudeIncrementalIntIdentityHashBiMap(int i) {
-        this.keys = (K[])(new Object[i]);
-        this.values = new int[i];
-        this.byId = (K[])(new Object[i]);
+    private CrudeIncrementalIntIdentityHashBiMap(int size) {
+        this.keys = (K[])(new Object[size]);
+        this.values = new int[size];
+        this.byId = (K[])(new Object[size]);
     }
 
-    private CrudeIncrementalIntIdentityHashBiMap(K[] objects, int[] is, K[] objects2, int i, int j) {
-        this.keys = objects;
-        this.values = is;
-        this.byId = objects2;
-        this.nextId = i;
-        this.size = j;
+    private CrudeIncrementalIntIdentityHashBiMap(K[] keys, int[] values, K[] byId, int nextId, int size) {
+        this.keys = keys;
+        this.values = values;
+        this.byId = byId;
+        this.nextId = nextId;
+        this.size = size;
     }
 
-    public static <A> CrudeIncrementalIntIdentityHashBiMap<A> create(int i) {
-        return new CrudeIncrementalIntIdentityHashBiMap((int)(i / 0.8F));
+    public static <A> CrudeIncrementalIntIdentityHashBiMap<A> create(int size) {
+        return new CrudeIncrementalIntIdentityHashBiMap((int)(size / 0.8F));
     }
 
     /**

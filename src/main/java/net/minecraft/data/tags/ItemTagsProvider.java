@@ -1,13 +1,12 @@
 package net.minecraft.data.tags;
 
-import java.nio.file.Path;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -16,7 +15,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
     /**
      * A function that resolves block tag builders.
      */
-    private final Function<Tag.Named<Block>, Tag.Builder> blockTags;
+    private final Function<TagKey<Block>, Tag.Builder> blockTags;
 
     public ItemTagsProvider(DataGenerator generator, BlockTagsProvider blockTagsProvider) {
         super(generator, Registry.ITEM);
@@ -190,18 +189,10 @@ public class ItemTagsProvider extends TagsProvider<Item> {
     /**
      * Copies the entries from a block tag into an item tag.
      */
-    protected void copy(Tag.Named<Block> blockTag, Tag.Named<Item> itemTag) {
+    protected void copy(TagKey<Block> blockTag, TagKey<Item> itemTag) {
         Tag.Builder builder = this.getOrCreateRawBuilder(itemTag);
         Tag.Builder builder2 = this.blockTags.apply(blockTag);
         builder2.getEntries().forEach(builder::add);
-    }
-
-    /**
-     * Resolves a Path for the location to save the given tag.
-     */
-    @Override
-    protected Path getPath(ResourceLocation id) {
-        return this.generator.getOutputFolder().resolve("data/" + id.getNamespace() + "/tags/items/" + id.getPath() + ".json");
     }
 
     /**

@@ -13,8 +13,8 @@ import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public abstract class EyesLayer<T extends Entity, M extends EntityModel<T>> extends RenderLayer<T, M> {
-    public EyesLayer(RenderLayerParent<T, M> renderLayerParent) {
-        super(renderLayerParent);
+    public EyesLayer(RenderLayerParent<T, M> renderer) {
+        super(renderer);
     }
 
     @Override

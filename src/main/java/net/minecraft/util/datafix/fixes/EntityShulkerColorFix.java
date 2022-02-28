@@ -6,8 +6,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class EntityShulkerColorFix extends NamedEntityFix {
-    public EntityShulkerColorFix(Schema schema, boolean bl) {
-        super(schema, bl, "EntityShulkerColorFix", References.ENTITY, "minecraft:shulker");
+    public EntityShulkerColorFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType, "EntityShulkerColorFix", References.ENTITY, "minecraft:shulker");
     }
 
     public Dynamic<?> fixTag(Dynamic<?> dynamic) {

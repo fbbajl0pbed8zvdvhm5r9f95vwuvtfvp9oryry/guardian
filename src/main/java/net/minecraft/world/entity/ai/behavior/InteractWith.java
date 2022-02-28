@@ -22,7 +22,13 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
     private final MemoryModuleType<T> memory;
 
     public InteractWith(
-        EntityType<? extends T> entityType, int i, Predicate<E> predicate, Predicate<T> predicate2, MemoryModuleType<T> memoryModuleType, float f, int j
+        EntityType<? extends T> type,
+        int interactionRange,
+        Predicate<E> selfFilter,
+        Predicate<T> targetFilter,
+        MemoryModuleType<T> memory,
+        float speedModifier,
+        int maxDist
     ) {
         super(
             ImmutableMap.of(
@@ -34,25 +40,25 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
                 MemoryStatus.VALUE_PRESENT
             )
         );
-        this.type = entityType;
-        this.speedModifier = f;
-        this.interactionRangeSqr = i * i;
-        this.maxDist = j;
-        this.targetFilter = predicate2;
-        this.selfFilter = predicate;
-        this.memory = memoryModuleType;
+        this.type = type;
+        this.speedModifier = speedModifier;
+        this.interactionRangeSqr = interactionRange * interactionRange;
+        this.maxDist = maxDist;
+        this.targetFilter = targetFilter;
+        this.selfFilter = selfFilter;
+        this.memory = memory;
     }
 
     public static <T extends LivingEntity> InteractWith<LivingEntity, T> of(
-        EntityType<? extends T> entityType, int i, MemoryModuleType<T> memoryModuleType, float f, int j
+        EntityType<? extends T> type, int interactionRange, MemoryModuleType<T> memory, float speedModifier, int maxDist
     ) {
-        return new InteractWith<>(entityType, i, livingEntity -> true, livingEntity -> true, memoryModuleType, f, j);
+        return new InteractWith<>(type, interactionRange, livingEntity -> true, livingEntity -> true, memory, speedModifier, maxDist);
     }
 
     public static <T extends LivingEntity> InteractWith<LivingEntity, T> of(
-        EntityType<? extends T> entityType, int i, Predicate<T> predicate, MemoryModuleType<T> memoryModuleType, float f, int j
+        EntityType<? extends T> type, int interactionRange, Predicate<T> targerFilter, MemoryModuleType<T> memory, float speedModifier, int maxDist
     ) {
-        return new InteractWith<>(entityType, i, livingEntity -> true, predicate, memoryModuleType, f, j);
+        return new InteractWith<>(type, interactionRange, livingEntity -> true, targerFilter, memory, speedModifier, maxDist);
     }
 
     @Override

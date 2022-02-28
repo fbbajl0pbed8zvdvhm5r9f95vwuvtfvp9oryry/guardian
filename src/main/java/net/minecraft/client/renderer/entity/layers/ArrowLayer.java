@@ -17,25 +17,27 @@ import net.minecraft.world.entity.projectile.Arrow;
 public class ArrowLayer<T extends LivingEntity, M extends PlayerModel<T>> extends StuckInBodyLayer<T, M> {
     private final EntityRenderDispatcher dispatcher;
 
-    public ArrowLayer(EntityRendererProvider.Context context, LivingEntityRenderer<T, M> livingEntityRenderer) {
-        super(livingEntityRenderer);
+    public ArrowLayer(EntityRendererProvider.Context context, LivingEntityRenderer<T, M> renderer) {
+        super(renderer);
         this.dispatcher = context.getEntityRenderDispatcher();
     }
 
     @Override
-    protected int numStuck(T livingEntity) {
-        return livingEntity.getArrowCount();
+    protected int numStuck(T entity) {
+        return entity.getArrowCount();
     }
 
     @Override
-    protected void renderStuckItem(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Entity entity, float f, float g, float h, float j) {
-        float k = Mth.sqrt(f * f + h * h);
+    protected void renderStuckItem(
+        PoseStack poseStack, MultiBufferSource buffer, int packedLight, Entity entity, float f, float partialTick, float ageInTicks, float g
+    ) {
+        float h = Mth.sqrt(f * f + ageInTicks * ageInTicks);
         Arrow arrow = new Arrow(entity.level, entity.getX(), entity.getY(), entity.getZ());
-        arrow.setYRot((float)(Math.atan2(f, h) * 180.0F / (float)Math.PI));
-        arrow.setXRot((float)(Math.atan2(g, k) * 180.0F / (float)Math.PI));
+        arrow.setYRot((float)(Math.atan2(f, ageInTicks) * 180.0F / (float)Math.PI));
+        arrow.setXRot((float)(Math.atan2(partialTick, h) * 180.0F / (float)Math.PI));
         arrow.yRotO = arrow.getYRot();
         arrow.xRotO = arrow.getXRot();
-        this.dispatcher.render(arrow, 0.0, 0.0, 0.0, 0.0F, j, poseStack, multiBufferSource, i);
+        this.dispatcher.render(arrow, 0.0, 0.0, 0.0, 0.0F, g, poseStack, buffer, packedLight);
     }
 }
 

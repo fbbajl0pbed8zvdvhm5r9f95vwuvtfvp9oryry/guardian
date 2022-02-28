@@ -1,20 +1,22 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import java.util.Optional;
+import java.util.Random;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.LevelWriter;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockColumnConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockPileConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
@@ -155,26 +157,19 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     }
 
     public Feature(Codec<FC> codec) {
-        this.configuredCodec = codec.fieldOf("config")
-            .xmap(config -> new ConfiguredFeature<>(this, (FC)config), configuredFeature -> configuredFeature.config)
-            .codec();
+        this.configuredCodec = codec.fieldOf("config").xmap(config -> new ConfiguredFeature<>(this, (FC)config), ConfiguredFeature::config).codec();
     }
 
     public Codec<ConfiguredFeature<FC, Feature<FC>>> configuredCodec() {
         return this.configuredCodec;
     }
 
-    public ConfiguredFeature<FC, ?> configured(FC config) {
-        return new ConfiguredFeature<>(this, config);
-    }
-
     protected void setBlock(LevelWriter level, BlockPos pos, BlockState state) {
         level.setBlock(pos, state, 3);
     }
 
-    public static Predicate<BlockState> isReplaceable(ResourceLocation blockTag) {
-        Tag<Block> tag = BlockTags.getAllTags().getTag(blockTag);
-        return tag == null ? state -> true : state -> !state.is(tag);
+    public static Predicate<BlockState> isReplaceable(TagKey<Block> blockTag) {
+        return blockState -> !blockState.is(blockTag);
     }
 
     protected void safeSetBlock(WorldGenLevel level, BlockPos pos, BlockState state, Predicate<BlockState> oldState) {
@@ -190,6 +185,10 @@ public abstract class Feature<FC extends FeatureConfiguration> {
      * @param context A context object with a reference to the level and the position the feature is being placed at
      */
     public abstract boolean place(FeaturePlaceContext<FC> context);
+
+    public boolean place(FC config, WorldGenLevel level, ChunkGenerator chunkGenerator, Random random, BlockPos origin) {
+        return level.ensureCanWrite(origin) ? this.place(new FeaturePlaceContext<>(Optional.empty(), level, chunkGenerator, random, origin, config)) : false;
+    }
 
     protected static boolean isStone(BlockState state) {
         return state.is(BlockTags.BASE_STONE_OVERWORLD);

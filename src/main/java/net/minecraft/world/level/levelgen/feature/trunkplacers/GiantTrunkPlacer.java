@@ -15,8 +15,8 @@ import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 public class GiantTrunkPlacer extends TrunkPlacer {
     public static final Codec<GiantTrunkPlacer> CODEC = RecordCodecBuilder.create(instance -> trunkPlacerParts(instance).apply(instance, GiantTrunkPlacer::new));
 
-    public GiantTrunkPlacer(int i, int j, int k) {
-        super(i, j, k);
+    public GiantTrunkPlacer(int baseHeight, int heightRandA, int heightRandB) {
+        super(baseHeight, heightRandA, heightRandB);
     }
 
     @Override

@@ -6,7 +6,6 @@ import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.stream.Collectors;
@@ -16,6 +15,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ConfiguredStructureTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
@@ -40,7 +41,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
+import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
@@ -61,8 +62,8 @@ public class VillagerTrades {
     private static final float HIGH_TIER_PRICE_MULTIPLIER = 0.2F;
     public static final Map<VillagerProfession, Int2ObjectMap<VillagerTrades.ItemListing[]>> TRADES = Util.make(
         Maps.newHashMap(),
-        hashMap -> {
-            hashMap.put(
+        map -> {
+            map.put(
                 VillagerProfession.FARMER,
                 toIntMap(
                     ImmutableMap.of(
@@ -102,7 +103,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.FISHERMAN,
                 toIntMap(
                     ImmutableMap.of(
@@ -147,7 +148,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.SHEPHERD,
                 toIntMap(
                     ImmutableMap.of(
@@ -253,7 +254,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.FLETCHER,
                 toIntMap(
                     ImmutableMap.of(
@@ -284,7 +285,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.LIBRARIAN,
                 toIntMap(
                     ImmutableMap.<Integer, VillagerTrades.ItemListing[]>builder()
@@ -325,7 +326,7 @@ public class VillagerTrades {
                         .build()
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.CARTOGRAPHER,
                 toIntMap(
                     ImmutableMap.of(
@@ -336,12 +337,16 @@ public class VillagerTrades {
                         2,
                         new VillagerTrades.ItemListing[]{
                             new VillagerTrades.EmeraldForItems(Items.GLASS_PANE, 11, 16, 10),
-                            new VillagerTrades.TreasureMapForEmeralds(13, StructureFeature.OCEAN_MONUMENT, MapDecoration.Type.MONUMENT, 12, 5)
+                            new VillagerTrades.TreasureMapForEmeralds(
+                                13, ConfiguredStructureTags.ON_OCEAN_EXPLORER_MAPS, "filled_map.monument", MapDecoration.Type.MONUMENT, 12, 5
+                            )
                         },
                         3,
                         new VillagerTrades.ItemListing[]{
                             new VillagerTrades.EmeraldForItems(Items.COMPASS, 1, 12, 20),
-                            new VillagerTrades.TreasureMapForEmeralds(14, StructureFeature.WOODLAND_MANSION, MapDecoration.Type.MANSION, 12, 10)
+                            new VillagerTrades.TreasureMapForEmeralds(
+                                14, ConfiguredStructureTags.ON_WOODLAND_EXPLORER_MAPS, "filled_map.mansion", MapDecoration.Type.MANSION, 12, 10
+                            )
                         },
                         4,
                         new VillagerTrades.ItemListing[]{
@@ -368,7 +373,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.CLERIC,
                 toIntMap(
                     ImmutableMap.of(
@@ -399,7 +404,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.ARMORER,
                 toIntMap(
                     ImmutableMap.of(
@@ -439,7 +444,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.WEAPONSMITH,
                 toIntMap(
                     ImmutableMap.of(
@@ -466,7 +471,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.TOOLSMITH,
                 toIntMap(
                     ImmutableMap.of(
@@ -502,7 +507,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.BUTCHER,
                 toIntMap(
                     ImmutableMap.of(
@@ -530,7 +535,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.LEATHERWORKER,
                 toIntMap(
                     ImmutableMap.of(
@@ -564,7 +569,7 @@ public class VillagerTrades {
                     )
                 )
             );
-            hashMap.put(
+            map.put(
                 VillagerProfession.MASON,
                 toIntMap(
                     ImmutableMap.of(
@@ -788,8 +793,8 @@ public class VillagerTrades {
         private final int villagerXp;
 
         public EmeraldsForVillagerTypeItem(int cost, int maxUses, int villagerXp, Map<VillagerType, Item> trades) {
-            Registry.VILLAGER_TYPE.stream().filter(villagerType -> !trades.containsKey(villagerType)).findAny().ifPresent(villagerType -> {
-                throw new IllegalStateException("Missing trade for villager type: " + Registry.VILLAGER_TYPE.getKey(villagerType));
+            Registry.VILLAGER_TYPE.stream().filter(type -> !trades.containsKey(type)).findAny().ifPresent(type -> {
+                throw new IllegalStateException("Missing trade for villager type: " + Registry.VILLAGER_TYPE.getKey(type));
             });
             this.trades = trades;
             this.cost = cost;
@@ -866,7 +871,7 @@ public class VillagerTrades {
 
     public interface ItemListing {
         @Nullable
-        MerchantOffer getOffer(Entity trader, Random rand);
+        MerchantOffer getOffer(Entity trader, Random random);
     }
 
     static class ItemsAndEmeraldsToItems implements VillagerTrades.ItemListing {
@@ -879,12 +884,12 @@ public class VillagerTrades {
         private final int villagerXp;
         private final float priceMultiplier;
 
-        public ItemsAndEmeraldsToItems(ItemLike forItem, int fromCount, Item toItem, int toCount, int maxUses, int villagerXp) {
-            this(forItem, fromCount, 1, toItem, toCount, maxUses, villagerXp);
+        public ItemsAndEmeraldsToItems(ItemLike fromItem, int fromCount, Item toItem, int toCount, int maxUses, int villagerXp) {
+            this(fromItem, fromCount, 1, toItem, toCount, maxUses, villagerXp);
         }
 
-        public ItemsAndEmeraldsToItems(ItemLike forItem, int fromCount, int emeraldCost, Item toItem, int toCount, int maxUses, int villagerXp) {
-            this.fromItem = new ItemStack(forItem);
+        public ItemsAndEmeraldsToItems(ItemLike fromItem, int fromCount, int emeraldCost, Item toItem, int toCount, int maxUses, int villagerXp) {
+            this.fromItem = new ItemStack(fromItem);
             this.fromCount = fromCount;
             this.emeraldCost = emeraldCost;
             this.toItem = new ItemStack(toItem);
@@ -968,7 +973,7 @@ public class VillagerTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity trader, Random rand) {
+        public MerchantOffer getOffer(Entity trader, Random random) {
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
             SuspiciousStewItem.saveMobEffect(itemStack, this.effect, this.duration);
             return new MerchantOffer(new ItemStack(Items.EMERALD, 1), itemStack, 12, this.xp, this.priceMultiplier);
@@ -1014,14 +1019,23 @@ public class VillagerTrades {
 
     static class TreasureMapForEmeralds implements VillagerTrades.ItemListing {
         private final int emeraldCost;
-        private final StructureFeature<?> destination;
+        private final TagKey<ConfiguredStructureFeature<?, ?>> destination;
+        private final String displayName;
         private final MapDecoration.Type destinationType;
         private final int maxUses;
         private final int villagerXp;
 
-        public TreasureMapForEmeralds(int emeraldCost, StructureFeature<?> destination, MapDecoration.Type destinationType, int maxUses, int villagerXp) {
+        public TreasureMapForEmeralds(
+            int emeraldCost,
+            TagKey<ConfiguredStructureFeature<?, ?>> destination,
+            String displayName,
+            MapDecoration.Type destinationType,
+            int maxUses,
+            int villagerXp
+        ) {
             this.emeraldCost = emeraldCost;
             this.destination = destination;
+            this.displayName = displayName;
             this.destinationType = destinationType;
             this.maxUses = maxUses;
             this.villagerXp = villagerXp;
@@ -1038,7 +1052,7 @@ public class VillagerTrades {
                     ItemStack itemStack = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
                     MapItem.renderBiomePreviewMap(serverLevel, itemStack);
                     MapItemSavedData.addTargetDecoration(itemStack, blockPos, "+", this.destinationType);
-                    itemStack.setHoverName(new TranslatableComponent("filled_map." + this.destination.getFeatureName().toLowerCase(Locale.ROOT)));
+                    itemStack.setHoverName(new TranslatableComponent(this.displayName));
                     return new MerchantOffer(
                         new ItemStack(Items.EMERALD, this.emeraldCost), new ItemStack(Items.COMPASS), itemStack, this.maxUses, this.villagerXp, 0.2F
                     );

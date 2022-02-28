@@ -1,55 +1,46 @@
 package net.minecraft.world.level.levelgen;
 
-import com.google.common.collect.Maps;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Supplier;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.data.worldgen.SurfaceRuleData;
-import net.minecraft.data.worldgen.TerrainProvider;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.StructureFeatureConfiguration;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
-public final class NoiseGeneratorSettings {
+public record NoiseGeneratorSettings(
+    NoiseSettings noiseSettings,
+    BlockState defaultBlock,
+    BlockState defaultFluid,
+    NoiseRouterWithOnlyNoises noiseRouter,
+    SurfaceRules.RuleSource surfaceRule,
+    int seaLevel,
+    @Deprecated boolean disableMobGeneration,
+    boolean aquifersEnabled,
+    boolean oreVeinsEnabled,
+    boolean useLegacyRandomSource
+) {
     public static final Codec<NoiseGeneratorSettings> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                StructureSettings.CODEC.fieldOf("structures").forGetter(NoiseGeneratorSettings::structureSettings),
                 NoiseSettings.CODEC.fieldOf("noise").forGetter(NoiseGeneratorSettings::noiseSettings),
-                BlockState.CODEC.fieldOf("default_block").forGetter(NoiseGeneratorSettings::getDefaultBlock),
-                BlockState.CODEC.fieldOf("default_fluid").forGetter(NoiseGeneratorSettings::getDefaultFluid),
+                BlockState.CODEC.fieldOf("default_block").forGetter(NoiseGeneratorSettings::defaultBlock),
+                BlockState.CODEC.fieldOf("default_fluid").forGetter(NoiseGeneratorSettings::defaultFluid),
+                NoiseRouterWithOnlyNoises.CODEC.fieldOf("noise_router").forGetter(NoiseGeneratorSettings::noiseRouter),
                 SurfaceRules.RuleSource.CODEC.fieldOf("surface_rule").forGetter(NoiseGeneratorSettings::surfaceRule),
                 Codec.INT.fieldOf("sea_level").forGetter(NoiseGeneratorSettings::seaLevel),
                 Codec.BOOL.fieldOf("disable_mob_generation").forGetter(NoiseGeneratorSettings::disableMobGeneration),
                 Codec.BOOL.fieldOf("aquifers_enabled").forGetter(NoiseGeneratorSettings::isAquifersEnabled),
-                Codec.BOOL.fieldOf("noise_caves_enabled").forGetter(NoiseGeneratorSettings::isNoiseCavesEnabled),
-                Codec.BOOL.fieldOf("ore_veins_enabled").forGetter(NoiseGeneratorSettings::isOreVeinsEnabled),
-                Codec.BOOL.fieldOf("noodle_caves_enabled").forGetter(NoiseGeneratorSettings::isNoodleCavesEnabled),
+                Codec.BOOL.fieldOf("ore_veins_enabled").forGetter(NoiseGeneratorSettings::oreVeinsEnabled),
                 Codec.BOOL.fieldOf("legacy_random_source").forGetter(NoiseGeneratorSettings::useLegacyRandomSource)
             )
             .apply(instance, NoiseGeneratorSettings::new)
     );
-    public static final Codec<Supplier<NoiseGeneratorSettings>> CODEC = RegistryFileCodec.create(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, DIRECT_CODEC);
-    private final WorldgenRandom.Algorithm randomSource;
-    private final StructureSettings structureSettings;
-    private final NoiseSettings noiseSettings;
-    private final BlockState defaultBlock;
-    private final BlockState defaultFluid;
-    private final SurfaceRules.RuleSource surfaceRule;
-    private final int seaLevel;
-    private final boolean disableMobGeneration;
-    private final boolean aquifersEnabled;
-    private final boolean noiseCavesEnabled;
-    private final boolean oreVeinsEnabled;
-    private final boolean noodleCavesEnabled;
+    public static final Codec<Holder<NoiseGeneratorSettings>> CODEC = RegistryFileCodec.create(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, DIRECT_CODEC);
     public static final ResourceKey<NoiseGeneratorSettings> OVERWORLD = ResourceKey.create(
         Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, new ResourceLocation("overworld")
     );
@@ -70,126 +61,35 @@ public final class NoiseGeneratorSettings {
         Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, new ResourceLocation("floating_islands")
     );
 
-    private NoiseGeneratorSettings(
-        StructureSettings structureSettings,
-        NoiseSettings noiseSettings,
-        BlockState defaultBlock,
-        BlockState defaultFluid,
-        SurfaceRules.RuleSource surfaceRule,
-        int seaLevel,
-        boolean disableMobGeneration,
-        boolean aquifersEnabled,
-        boolean noiseCavesEnabled,
-        boolean oreVeinsEnabled,
-        boolean noodleCavesEnabled,
-        boolean legacyRandomSource
-    ) {
-        this.structureSettings = structureSettings;
-        this.noiseSettings = noiseSettings;
-        this.defaultBlock = defaultBlock;
-        this.defaultFluid = defaultFluid;
-        this.surfaceRule = surfaceRule;
-        this.seaLevel = seaLevel;
-        this.disableMobGeneration = disableMobGeneration;
-        this.aquifersEnabled = aquifersEnabled;
-        this.noiseCavesEnabled = noiseCavesEnabled;
-        this.oreVeinsEnabled = oreVeinsEnabled;
-        this.noodleCavesEnabled = noodleCavesEnabled;
-        this.randomSource = legacyRandomSource ? WorldgenRandom.Algorithm.LEGACY : WorldgenRandom.Algorithm.XOROSHIRO;
-    }
-
-    public StructureSettings structureSettings() {
-        return this.structureSettings;
-    }
-
-    public NoiseSettings noiseSettings() {
-        return this.noiseSettings;
-    }
-
-    public BlockState getDefaultBlock() {
-        return this.defaultBlock;
-    }
-
-    public BlockState getDefaultFluid() {
-        return this.defaultFluid;
-    }
-
-    public SurfaceRules.RuleSource surfaceRule() {
-        return this.surfaceRule;
-    }
-
-    public int seaLevel() {
-        return this.seaLevel;
-    }
-
-    @Deprecated
-    protected boolean disableMobGeneration() {
-        return this.disableMobGeneration;
-    }
-
     public boolean isAquifersEnabled() {
         return this.aquifersEnabled;
     }
 
-    public boolean isNoiseCavesEnabled() {
-        return this.noiseCavesEnabled;
-    }
-
-    public boolean isOreVeinsEnabled() {
-        return this.oreVeinsEnabled;
-    }
-
-    public boolean isNoodleCavesEnabled() {
-        return this.noodleCavesEnabled;
-    }
-
-    public boolean useLegacyRandomSource() {
-        return this.randomSource == WorldgenRandom.Algorithm.LEGACY;
-    }
-
-    public RandomSource createRandomSource(long l) {
-        return this.getRandomSource().newInstance(l);
-    }
-
     public WorldgenRandom.Algorithm getRandomSource() {
-        return this.randomSource;
+        return this.useLegacyRandomSource ? WorldgenRandom.Algorithm.LEGACY : WorldgenRandom.Algorithm.XOROSHIRO;
     }
 
-    public boolean stable(ResourceKey<NoiseGeneratorSettings> settings) {
-        return Objects.equals(this, BuiltinRegistries.NOISE_GENERATOR_SETTINGS.get(settings));
+    public NoiseRouter createNoiseRouter(Registry<NormalNoise.NoiseParameters> registry, long l) {
+        return NoiseRouterData.createNoiseRouter(this.noiseSettings, l, registry, this.getRandomSource(), this.noiseRouter);
     }
 
     private static void register(ResourceKey<NoiseGeneratorSettings> key, NoiseGeneratorSettings settings) {
         BuiltinRegistries.register(BuiltinRegistries.NOISE_GENERATOR_SETTINGS, key.location(), settings);
     }
 
-    public static NoiseGeneratorSettings bootstrap() {
-        return BuiltinRegistries.NOISE_GENERATOR_SETTINGS.iterator().next();
+    public static Holder<NoiseGeneratorSettings> bootstrap() {
+        return BuiltinRegistries.NOISE_GENERATOR_SETTINGS.holders().iterator().next();
     }
 
     private static NoiseGeneratorSettings end() {
         return new NoiseGeneratorSettings(
-            new StructureSettings(false),
-            NoiseSettings.create(
-                0,
-                128,
-                new NoiseSamplingSettings(2.0, 1.0, 80.0, 160.0),
-                new NoiseSlider(-23.4375, 64, -46),
-                new NoiseSlider(-0.234375, 7, 1),
-                2,
-                1,
-                true,
-                false,
-                false,
-                TerrainProvider.end()
-            ),
+            NoiseSettings.END_NOISE_SETTINGS,
             Blocks.END_STONE.defaultBlockState(),
             Blocks.AIR.defaultBlockState(),
+            NoiseRouterData.end(NoiseSettings.END_NOISE_SETTINGS),
             SurfaceRuleData.end(),
             0,
             true,
-            false,
-            false,
             false,
             false,
             true
@@ -197,29 +97,13 @@ public final class NoiseGeneratorSettings {
     }
 
     private static NoiseGeneratorSettings nether() {
-        Map<StructureFeature<?>, StructureFeatureConfiguration> map = Maps.newHashMap(StructureSettings.DEFAULTS);
-        map.put(StructureFeature.RUINED_PORTAL, new StructureFeatureConfiguration(25, 10, 34222645));
         return new NoiseGeneratorSettings(
-            new StructureSettings(Optional.empty(), map),
-            NoiseSettings.create(
-                0,
-                128,
-                new NoiseSamplingSettings(1.0, 3.0, 80.0, 60.0),
-                new NoiseSlider(0.9375, 3, 0),
-                new NoiseSlider(2.5, 4, -1),
-                1,
-                2,
-                false,
-                false,
-                false,
-                TerrainProvider.nether()
-            ),
+            NoiseSettings.NETHER_NOISE_SETTINGS,
             Blocks.NETHERRACK.defaultBlockState(),
             Blocks.LAVA.defaultBlockState(),
+            NoiseRouterData.nether(NoiseSettings.NETHER_NOISE_SETTINGS),
             SurfaceRuleData.nether(),
             32,
-            false,
-            false,
             false,
             false,
             false,
@@ -228,28 +112,15 @@ public final class NoiseGeneratorSettings {
     }
 
     private static NoiseGeneratorSettings overworld(boolean bl, boolean bl2) {
+        NoiseSettings noiseSettings = NoiseSettings.overworldNoiseSettings(bl);
         return new NoiseGeneratorSettings(
-            new StructureSettings(true),
-            NoiseSettings.create(
-                -64,
-                384,
-                new NoiseSamplingSettings(1.0, 1.0, 80.0, 160.0),
-                new NoiseSlider(-0.078125, 2, bl ? 0 : 8),
-                new NoiseSlider(bl ? 0.4 : 0.1171875, 3, 0),
-                1,
-                2,
-                false,
-                bl,
-                bl2,
-                TerrainProvider.overworld(bl)
-            ),
+            noiseSettings,
             Blocks.STONE.defaultBlockState(),
             Blocks.WATER.defaultBlockState(),
+            NoiseRouterData.overworld(noiseSettings, bl2),
             SurfaceRuleData.overworld(),
             63,
             false,
-            true,
-            true,
             true,
             true,
             false
@@ -258,26 +129,12 @@ public final class NoiseGeneratorSettings {
 
     private static NoiseGeneratorSettings caves() {
         return new NoiseGeneratorSettings(
-            new StructureSettings(false),
-            NoiseSettings.create(
-                -64,
-                192,
-                new NoiseSamplingSettings(1.0, 3.0, 80.0, 60.0),
-                new NoiseSlider(0.9375, 3, 0),
-                new NoiseSlider(2.5, 4, -1),
-                1,
-                2,
-                false,
-                false,
-                false,
-                TerrainProvider.caves()
-            ),
+            NoiseSettings.CAVES_NOISE_SETTINGS,
             Blocks.STONE.defaultBlockState(),
             Blocks.WATER.defaultBlockState(),
+            NoiseRouterData.overworldWithoutCaves(NoiseSettings.CAVES_NOISE_SETTINGS),
             SurfaceRuleData.overworldLike(false, true, true),
             32,
-            false,
-            false,
             false,
             false,
             false,
@@ -287,26 +144,12 @@ public final class NoiseGeneratorSettings {
 
     private static NoiseGeneratorSettings floatingIslands() {
         return new NoiseGeneratorSettings(
-            new StructureSettings(true),
-            NoiseSettings.create(
-                0,
-                256,
-                new NoiseSamplingSettings(2.0, 1.0, 80.0, 160.0),
-                new NoiseSlider(-23.4375, 64, -46),
-                new NoiseSlider(-0.234375, 7, 1),
-                2,
-                1,
-                false,
-                false,
-                false,
-                TerrainProvider.floatingIslands()
-            ),
+            NoiseSettings.FLOATING_ISLANDS_NOISE_SETTINGS,
             Blocks.STONE.defaultBlockState(),
             Blocks.WATER.defaultBlockState(),
+            NoiseRouterData.overworldWithoutCaves(NoiseSettings.FLOATING_ISLANDS_NOISE_SETTINGS),
             SurfaceRuleData.overworldLike(false, false, false),
             -64,
-            false,
-            false,
             false,
             false,
             false,

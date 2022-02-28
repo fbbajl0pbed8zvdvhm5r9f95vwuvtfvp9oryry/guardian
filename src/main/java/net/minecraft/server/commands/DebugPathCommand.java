@@ -19,8 +19,8 @@ public class DebugPathCommand {
     private static final SimpleCommandExceptionType ERROR_NO_PATH = new SimpleCommandExceptionType(new TextComponent("Path not found"));
     private static final SimpleCommandExceptionType ERROR_NOT_COMPLETE = new SimpleCommandExceptionType(new TextComponent("Target not reached"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("debugpath")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                 .then(
@@ -30,13 +30,13 @@ public class DebugPathCommand {
         );
     }
 
-    private static int fillBlocks(CommandSourceStack commandSourceStack, BlockPos blockPos) throws CommandSyntaxException {
-        if (!(commandSourceStack.getEntity() instanceof Mob mob)) {
+    private static int fillBlocks(CommandSourceStack stack, BlockPos pos) throws CommandSyntaxException {
+        if (!(stack.getEntity() instanceof Mob mob)) {
             throw ERROR_NOT_MOB.create();
         } else {
-            PathNavigation pathNavigation = new GroundPathNavigation(mob, commandSourceStack.getLevel());
-            Path path = pathNavigation.createPath(blockPos, 0);
-            DebugPackets.sendPathFindingPacket(commandSourceStack.getLevel(), mob, path, pathNavigation.getMaxDistanceToWaypoint());
+            PathNavigation pathNavigation = new GroundPathNavigation(mob, stack.getLevel());
+            Path path = pathNavigation.createPath(pos, 0);
+            DebugPackets.sendPathFindingPacket(stack.getLevel(), mob, path, pathNavigation.getMaxDistanceToWaypoint());
             if (path == null) {
                 throw ERROR_NO_PATH.create();
             }
@@ -45,7 +45,7 @@ public class DebugPathCommand {
                 throw ERROR_NOT_COMPLETE.create();
             }
 
-            commandSourceStack.sendSuccess(new TextComponent("Made path"), true);
+            stack.sendSuccess(new TextComponent("Made path"), true);
             return 1;
         }
     }

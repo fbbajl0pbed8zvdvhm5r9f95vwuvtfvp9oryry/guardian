@@ -266,6 +266,23 @@ public class Font {
         float x,
         float y,
         int color,
+        boolean dropShadow,
+        Matrix4f pose,
+        MultiBufferSource bufferSource,
+        boolean seeThrough,
+        int backgroundColor,
+        int packedLightCoords
+    ) {
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(bufferSource, x, y, color, dropShadow, pose, seeThrough, packedLightCoords);
+        StringDecomposer.iterateFormatted(text, Style.EMPTY, stringRenderOutput);
+        return stringRenderOutput.finish(backgroundColor, x);
+    }
+
+    private float renderText(
+        FormattedCharSequence processor,
+        float x,
+        float y,
+        int color,
         boolean isShadow,
         Matrix4f matrix,
         MultiBufferSource buffer,
@@ -274,25 +291,8 @@ public class Font {
         int packedLight
     ) {
         Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(buffer, x, y, color, isShadow, matrix, isTransparent, packedLight);
-        StringDecomposer.iterateFormatted(text, Style.EMPTY, stringRenderOutput);
+        processor.accept(stringRenderOutput);
         return stringRenderOutput.finish(colorBackground, x);
-    }
-
-    private float renderText(
-        FormattedCharSequence formattedCharSequence,
-        float f,
-        float g,
-        int i,
-        boolean bl,
-        Matrix4f matrix4f,
-        MultiBufferSource multiBufferSource,
-        boolean bl2,
-        int j,
-        int k
-    ) {
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(multiBufferSource, f, g, i, bl, matrix4f, bl2, k);
-        formattedCharSequence.accept(stringRenderOutput);
-        return stringRenderOutput.finish(j, f);
     }
 
     void renderChar(
@@ -331,8 +331,8 @@ public class Font {
         return Mth.ceil(this.splitter.stringWidth(text));
     }
 
-    public String plainSubstrByWidth(String text, int maxWidth, boolean bl) {
-        return bl ? this.splitter.plainTailByWidth(text, maxWidth, Style.EMPTY) : this.splitter.plainHeadByWidth(text, maxWidth, Style.EMPTY);
+    public String plainSubstrByWidth(String text, int maxWidth, boolean tail) {
+        return tail ? this.splitter.plainTailByWidth(text, maxWidth, Style.EMPTY) : this.splitter.plainHeadByWidth(text, maxWidth, Style.EMPTY);
     }
 
     public String plainSubstrByWidth(String text, int maxWidth) {
@@ -407,9 +407,9 @@ public class Font {
         }
 
         public StringRenderOutput(
-            MultiBufferSource bufferSource, float x, float y, int color, boolean dropShadow, Matrix4f pose, boolean bl, int packedLightCoords
+            MultiBufferSource bufferSource, float x, float y, int color, boolean dropShadow, Matrix4f pose, boolean seeThrough, int packedLightCoords
         ) {
-            this(bufferSource, x, y, color, dropShadow, pose, bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, packedLightCoords);
+            this(bufferSource, x, y, color, dropShadow, pose, seeThrough ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, packedLightCoords);
         }
 
         public StringRenderOutput(
@@ -429,58 +429,62 @@ public class Font {
             this.packedLightCoords = packedLightCoords;
         }
 
+        /**
+         * Accepts a single code point from from a {@link net.minecraft.util.FormattedCharSequence}.
+         * @return {@code true} to accept more characters, {@code false} to stop traversing the sequence.
+         * 
+         * @param positionInCurrentSequence Contains the relative position of the character in the current sub-sequence. If multiple formatted char sequences have been combined, this value will reset to {@code 0} after each sequence has been fully consumed.
+         */
         @Override
-        public boolean accept(int i, Style lastSpaceStyle, int codePoint) {
-            FontSet fontSet = Font.this.getFontSet(lastSpaceStyle.getFont());
+        public boolean accept(int positionInCurrentSequence, Style style, int codePoint) {
+            FontSet fontSet = Font.this.getFontSet(style.getFont());
             GlyphInfo glyphInfo = fontSet.getGlyphInfo(codePoint);
-            BakedGlyph bakedGlyph = lastSpaceStyle.isObfuscated() && codePoint != 32 ? fontSet.getRandomGlyph(glyphInfo) : fontSet.getGlyph(codePoint);
-            boolean bl = lastSpaceStyle.isBold();
+            BakedGlyph bakedGlyph = style.isObfuscated() && codePoint != 32 ? fontSet.getRandomGlyph(glyphInfo) : fontSet.getGlyph(codePoint);
+            boolean bl = style.isBold();
             float f = this.a;
-            TextColor textColor = lastSpaceStyle.getColor();
+            TextColor textColor = style.getColor();
             float g;
             float h;
-            float k;
+            float j;
             if (textColor != null) {
-                int j = textColor.getValue();
-                g = (j >> 16 & 0xFF) / 255.0F * this.dimFactor;
-                h = (j >> 8 & 0xFF) / 255.0F * this.dimFactor;
-                k = (j & 0xFF) / 255.0F * this.dimFactor;
+                int i = textColor.getValue();
+                g = (i >> 16 & 0xFF) / 255.0F * this.dimFactor;
+                h = (i >> 8 & 0xFF) / 255.0F * this.dimFactor;
+                j = (i & 0xFF) / 255.0F * this.dimFactor;
             } else {
                 g = this.r;
                 h = this.g;
-                k = this.b;
+                j = this.b;
             }
 
             if (!(bakedGlyph instanceof EmptyGlyph)) {
-                float o = bl ? glyphInfo.getBoldOffset() : 0.0F;
-                float p = this.dropShadow ? glyphInfo.getShadowOffset() : 0.0F;
+                float n = bl ? glyphInfo.getBoldOffset() : 0.0F;
+                float o = this.dropShadow ? glyphInfo.getShadowOffset() : 0.0F;
                 VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
-                Font.this.renderChar(
-                    bakedGlyph, bl, lastSpaceStyle.isItalic(), o, this.x + p, this.y + p, this.pose, vertexConsumer, g, h, k, f, this.packedLightCoords
-                );
+                Font.this.renderChar(bakedGlyph, bl, style.isItalic(), n, this.x + o, this.y + o, this.pose, vertexConsumer, g, h, j, f, this.packedLightCoords);
             }
 
-            float q = glyphInfo.getAdvance(bl);
-            float r = this.dropShadow ? 1.0F : 0.0F;
-            if (lastSpaceStyle.isStrikethrough()) {
-                this.addEffect(new BakedGlyph.Effect(this.x + r - 1.0F, this.y + r + 4.5F, this.x + r + q, this.y + r + 4.5F - 1.0F, 0.01F, g, h, k, f));
+            float p = glyphInfo.getAdvance(bl);
+            float q = this.dropShadow ? 1.0F : 0.0F;
+            if (style.isStrikethrough()) {
+                this.addEffect(new BakedGlyph.Effect(this.x + q - 1.0F, this.y + q + 4.5F, this.x + q + p, this.y + q + 4.5F - 1.0F, 0.01F, g, h, j, f));
             }
 
-            if (lastSpaceStyle.isUnderlined()) {
-                this.addEffect(new BakedGlyph.Effect(this.x + r - 1.0F, this.y + r + 9.0F, this.x + r + q, this.y + r + 9.0F - 1.0F, 0.01F, g, h, k, f));
+            if (style.isUnderlined()) {
+                this.addEffect(new BakedGlyph.Effect(this.x + q - 1.0F, this.y + q + 9.0F, this.x + q + p, this.y + q + 9.0F - 1.0F, 0.01F, g, h, j, f));
             }
 
-            this.x += q;
+            this.x += p;
             return true;
         }
 
-        public float finish(int i, float f) {
-            if (i != 0) {
-                float g = (i >> 24 & 0xFF) / 255.0F;
-                float h = (i >> 16 & 0xFF) / 255.0F;
-                float j = (i >> 8 & 0xFF) / 255.0F;
-                float k = (i & 0xFF) / 255.0F;
-                this.addEffect(new BakedGlyph.Effect(f - 1.0F, this.y + 9.0F, this.x + 1.0F, this.y - 1.0F, 0.01F, h, j, k, g));
+        public float finish(int backgroundColor, float x) {
+            if (backgroundColor != 0) {
+                float f = (backgroundColor >> 24 & 0xFF) / 255.0F;
+                float g = (backgroundColor >> 16 & 0xFF) / 255.0F;
+                float h = (backgroundColor >> 8 & 0xFF) / 255.0F;
+                float i = (backgroundColor & 0xFF) / 255.0F;
+                this.addEffect(new BakedGlyph.Effect(x - 1.0F, this.y + 9.0F, this.x + 1.0F, this.y - 1.0F, 0.01F, g, h, i, f));
             }
 
             if (this.effects != null) {

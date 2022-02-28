@@ -19,7 +19,7 @@ public class AssignProfessionFromJobSite extends Behavior<Villager> {
 
     protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {
         BlockPos blockPos = owner.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).get().pos();
-        return blockPos.closerThan(owner.position(), 2.0) || owner.assignProfessionWhenSpawned();
+        return blockPos.closerToCenterThan(owner.position(), 2.0) || owner.assignProfessionWhenSpawned();
     }
 
     protected void start(ServerLevel level, Villager entity, long gameTime) {
@@ -30,12 +30,10 @@ public class AssignProfessionFromJobSite extends Behavior<Villager> {
         if (entity.getVillagerData().getProfession() == VillagerProfession.NONE) {
             MinecraftServer minecraftServer = level.getServer();
             Optional.ofNullable(minecraftServer.getLevel(globalPos.dimension()))
-                .flatMap(serverLevel -> serverLevel.getPoiManager().getType(globalPos.pos()))
-                .flatMap(
-                    poiType -> Registry.VILLAGER_PROFESSION.stream().filter(villagerProfession -> villagerProfession.getJobPoiType() == poiType).findFirst()
-                )
-                .ifPresent(villagerProfession -> {
-                    entity.setVillagerData(entity.getVillagerData().setProfession(villagerProfession));
+                .flatMap(levelx -> levelx.getPoiManager().getType(globalPos.pos()))
+                .flatMap(poiType -> Registry.VILLAGER_PROFESSION.stream().filter(profession -> profession.getJobPoiType() == poiType).findFirst())
+                .ifPresent(prof -> {
+                    entity.setVillagerData(entity.getVillagerData().setProfession(prof));
                     entity.refreshBrain(level);
                 });
         }

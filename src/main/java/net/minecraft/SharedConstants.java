@@ -34,7 +34,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getWorldVersion()} instead.
      */
     @Deprecated
-    public static final int WORLD_VERSION = 2865;
+    public static final int WORLD_VERSION = 2975;
     @Deprecated
     public static final String SERIES = "main";
     /**
@@ -44,7 +44,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getName()} instead.
      */
     @Deprecated
-    public static final String VERSION_STRING = "1.18.1";
+    public static final String VERSION_STRING = "1.18.2";
     /**
      * The human readable version target for this game version.
      * 
@@ -52,7 +52,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getReleaseTarget()} instead.
      */
     @Deprecated
-    public static final String RELEASE_TARGET = "1.18.1";
+    public static final String RELEASE_TARGET = "1.18.2";
     /**
      * The numeric format number for the networking protocol used by the release target of this game version.
      * 
@@ -62,7 +62,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 757;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 758;
     /**
      * The numeric format number for the networking protocol used by the snapshot of this game verison.
      * 
@@ -74,14 +74,15 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 64;
-    public static final int SNBT_NAG_VERSION = 2830;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 73;
+    public static final int SNBT_NAG_VERSION = 2965;
     /**
      * The bit in the networking protocol version for denoting {@linkplain #SNAPSHOT snapshot versions}.
      * 
      * @see #SNAPSHOT_NETWORK_PROTOCOL_VERSION
      */
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
+    public static final boolean THROW_ON_TASK_FAILURE = false;
     /**
      * The format of the resource packs used by this game version. Resource packs contain client-side assets, such as translation files, models, and textures.
      * 
@@ -97,7 +98,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#DATA instead.
      */
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 8;
+    public static final int DATA_PACK_FORMAT = 9;
     /**
      * The key for the NBT tag which contains the data version of some data, for use in datafixing.
      * 
@@ -160,13 +161,11 @@ public class SharedConstants {
     public static final boolean DEBUG_ONLY_GENERATE_HALF_THE_WORLD = false;
     public static final boolean DEBUG_DISABLE_FLUID_GENERATION = false;
     public static final boolean DEBUG_DISABLE_AQUIFERS = false;
-    public static final boolean DEBUG_DISABLE_NOISE_CAVES = false;
     public static final boolean DEBUG_DISABLE_SURFACE = false;
     public static final boolean DEBUG_DISABLE_CARVERS = false;
     public static final boolean DEBUG_DISABLE_STRUCTURES = false;
     public static final boolean DEBUG_DISABLE_FEATURES = false;
     public static final boolean DEBUG_DISABLE_ORE_VEINS = false;
-    public static final boolean DEBUG_DISABLE_NOODLE_CAVES = false;
     public static final boolean DEBUG_DISABLE_BLENDING = false;
     public static final boolean DEBUG_DISABLE_BELOW_ZERO_RETROGENERATION = false;
     /**
@@ -297,7 +296,7 @@ public class SharedConstants {
      * <p>For releases, this will be equivalent to {@link #RELEASE_NETWORK_PROTOCOL_VERSION}. For snapshot verisons, this will be the combination (bitwise OR) of {@link #SNAPSHOT_NETWORK_PROTOCOL_VERSION} and the bit marked by {@link #SNAPSHOT_PROTOCOL_BIT}.</p>
      */
     public static int getProtocolVersion() {
-        return 757;
+        return 758;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

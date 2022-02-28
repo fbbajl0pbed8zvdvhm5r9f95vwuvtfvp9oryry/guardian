@@ -13,24 +13,24 @@ public class GoToWantedItem<E extends LivingEntity> extends Behavior<E> {
     private final int maxDistToWalk;
     private final float speedModifier;
 
-    public GoToWantedItem(float f, boolean bl, int i) {
-        this(livingEntity -> true, f, bl, i);
+    public GoToWantedItem(float speedModifier, boolean hasTarget, int maxDistToWalk) {
+        this(livingEntity -> true, speedModifier, hasTarget, maxDistToWalk);
     }
 
-    public GoToWantedItem(Predicate<E> predicate, float f, boolean bl, int i) {
+    public GoToWantedItem(Predicate<E> predicate, float speedModifier, boolean hasTarget, int maxDistToWalk) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.LOOK_TARGET,
                 MemoryStatus.REGISTERED,
                 MemoryModuleType.WALK_TARGET,
-                bl ? MemoryStatus.REGISTERED : MemoryStatus.VALUE_ABSENT,
+                hasTarget ? MemoryStatus.REGISTERED : MemoryStatus.VALUE_ABSENT,
                 MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM,
                 MemoryStatus.VALUE_PRESENT
             )
         );
         this.predicate = predicate;
-        this.maxDistToWalk = i;
-        this.speedModifier = f;
+        this.maxDistToWalk = maxDistToWalk;
+        this.speedModifier = speedModifier;
     }
 
     @Override

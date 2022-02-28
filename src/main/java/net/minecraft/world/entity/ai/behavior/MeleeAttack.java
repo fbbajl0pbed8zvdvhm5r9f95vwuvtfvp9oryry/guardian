@@ -13,7 +13,7 @@ import net.minecraft.world.item.ProjectileWeaponItem;
 public class MeleeAttack extends Behavior<Mob> {
     private final int cooldownBetweenAttacks;
 
-    public MeleeAttack(int i) {
+    public MeleeAttack(int cooldownBetweenAttacks) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.LOOK_TARGET,
@@ -24,7 +24,7 @@ public class MeleeAttack extends Behavior<Mob> {
                 MemoryStatus.VALUE_ABSENT
             )
         );
-        this.cooldownBetweenAttacks = i;
+        this.cooldownBetweenAttacks = cooldownBetweenAttacks;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Mob owner) {

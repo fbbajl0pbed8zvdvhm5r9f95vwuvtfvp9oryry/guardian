@@ -27,17 +27,17 @@ public class GameRuleCommand {
         dispatcher.register(literalArgumentBuilder);
     }
 
-    static <T extends GameRules.Value<T>> int setRule(CommandContext<CommandSourceStack> commandContext, GameRules.Key<T> key) {
-        CommandSourceStack commandSourceStack = commandContext.getSource();
-        T value = commandSourceStack.getServer().getGameRules().getRule(key);
-        value.setFromArgument(commandContext, "value");
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.gamerule.set", key.getId(), value.toString()), true);
+    static <T extends GameRules.Value<T>> int setRule(CommandContext<CommandSourceStack> source, GameRules.Key<T> gameRule) {
+        CommandSourceStack commandSourceStack = source.getSource();
+        T value = commandSourceStack.getServer().getGameRules().getRule(gameRule);
+        value.setFromArgument(source, "value");
+        commandSourceStack.sendSuccess(new TranslatableComponent("commands.gamerule.set", gameRule.getId(), value.toString()), true);
         return value.getCommandResult();
     }
 
-    static <T extends GameRules.Value<T>> int queryRule(CommandSourceStack commandSourceStack, GameRules.Key<T> key) {
-        T value = commandSourceStack.getServer().getGameRules().getRule(key);
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.gamerule.query", key.getId(), value.toString()), false);
+    static <T extends GameRules.Value<T>> int queryRule(CommandSourceStack source, GameRules.Key<T> gameRule) {
+        T value = source.getServer().getGameRules().getRule(gameRule);
+        source.sendSuccess(new TranslatableComponent("commands.gamerule.query", gameRule.getId(), value.toString()), false);
         return value.getCommandResult();
     }
 }

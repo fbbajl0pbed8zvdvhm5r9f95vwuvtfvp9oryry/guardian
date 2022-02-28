@@ -53,13 +53,13 @@ public class LoomMenu extends AbstractContainerMenu {
         }
     };
 
-    public LoomMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public LoomMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, ContainerLevelAccess.NULL);
     }
 
-    public LoomMenu(int i, Inventory inventory, final ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.LOOM, i);
-        this.access = containerLevelAccess;
+    public LoomMenu(int containerId, Inventory playerInventory, final ContainerLevelAccess access) {
+        super(MenuType.LOOM, containerId);
+        this.access = access;
         this.bannerSlot = this.addSlot(new Slot(this.inputContainer, 0, 13, 26) {
             /**
              * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
@@ -104,7 +104,7 @@ public class LoomMenu extends AbstractContainerMenu {
                     LoomMenu.this.selectedBannerPatternIndex.set(0);
                 }
 
-                containerLevelAccess.execute((level, blockPos) -> {
+                access.execute((level, blockPos) -> {
                     long l = level.getGameTime();
                     if (LoomMenu.this.lastSoundTime != l) {
                         level.playSound(null, blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -115,14 +115,14 @@ public class LoomMenu extends AbstractContainerMenu {
             }
         });
 
-        for (int j = 0; j < 3; j++) {
-            for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int l = 0; l < 9; l++) {
-            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
         }
 
         this.addDataSlot(this.selectedBannerPatternIndex);
@@ -189,8 +189,8 @@ public class LoomMenu extends AbstractContainerMenu {
         this.broadcastChanges();
     }
 
-    public void registerUpdateListener(Runnable runnable) {
-        this.slotUpdateListener = runnable;
+    public void registerUpdateListener(Runnable listener) {
+        this.slotUpdateListener = listener;
     }
 
     /**

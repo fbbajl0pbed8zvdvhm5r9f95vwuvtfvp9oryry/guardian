@@ -26,10 +26,10 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
     private final A innerModel;
     private final A outerModel;
 
-    public HumanoidArmorLayer(RenderLayerParent<T, M> renderLayerParent, A humanoidModel, A humanoidModel2) {
-        super(renderLayerParent);
-        this.innerModel = humanoidModel;
-        this.outerModel = humanoidModel2;
+    public HumanoidArmorLayer(RenderLayerParent<T, M> renderer, A innerModel, A outerModel) {
+        super(renderer);
+        this.innerModel = innerModel;
+        this.outerModel = outerModel;
     }
 
     public void render(
@@ -50,24 +50,24 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
         this.renderArmorPiece(matrixStack, buffer, livingEntity, EquipmentSlot.HEAD, packedLight, this.getArmorModel(EquipmentSlot.HEAD));
     }
 
-    private void renderArmorPiece(PoseStack poseStack, MultiBufferSource multiBufferSource, T livingEntity, EquipmentSlot equipmentSlot, int i, A humanoidModel) {
-        ItemStack itemStack = livingEntity.getItemBySlot(equipmentSlot);
+    private void renderArmorPiece(PoseStack poseStack, MultiBufferSource buffer, T livingEntity, EquipmentSlot slot, int i, A model) {
+        ItemStack itemStack = livingEntity.getItemBySlot(slot);
         if (itemStack.getItem() instanceof ArmorItem) {
             ArmorItem armorItem = (ArmorItem)itemStack.getItem();
-            if (armorItem.getSlot() == equipmentSlot) {
-                this.getParentModel().copyPropertiesTo(humanoidModel);
-                this.setPartVisibility(humanoidModel, equipmentSlot);
-                boolean bl = this.usesInnerModel(equipmentSlot);
+            if (armorItem.getSlot() == slot) {
+                this.getParentModel().copyPropertiesTo(model);
+                this.setPartVisibility(model, slot);
+                boolean bl = this.usesInnerModel(slot);
                 boolean bl2 = itemStack.hasFoil();
                 if (armorItem instanceof DyeableArmorItem) {
                     int j = ((DyeableArmorItem)armorItem).getColor(itemStack);
                     float f = (j >> 16 & 0xFF) / 255.0F;
                     float g = (j >> 8 & 0xFF) / 255.0F;
                     float h = (j & 0xFF) / 255.0F;
-                    this.renderModel(poseStack, multiBufferSource, i, armorItem, bl2, humanoidModel, bl, f, g, h, null);
-                    this.renderModel(poseStack, multiBufferSource, i, armorItem, bl2, humanoidModel, bl, 1.0F, 1.0F, 1.0F, "overlay");
+                    this.renderModel(poseStack, buffer, i, armorItem, bl2, model, bl, f, g, h, null);
+                    this.renderModel(poseStack, buffer, i, armorItem, bl2, model, bl, 1.0F, 1.0F, 1.0F, "overlay");
                 } else {
-                    this.renderModel(poseStack, multiBufferSource, i, armorItem, bl2, humanoidModel, bl, 1.0F, 1.0F, 1.0F, null);
+                    this.renderModel(poseStack, buffer, i, armorItem, bl2, model, bl, 1.0F, 1.0F, 1.0F, null);
                 }
             }
         }
@@ -98,11 +98,11 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
 
     private void renderModel(
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        MultiBufferSource buffer,
         int i,
         ArmorItem armorItem,
         boolean bl,
-        A humanoidModel,
+        A model,
         boolean bl2,
         float f,
         float g,
@@ -110,13 +110,13 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
         @Nullable String string
     ) {
         VertexConsumer vertexConsumer = ItemRenderer.getArmorFoilBuffer(
-            multiBufferSource, RenderType.armorCutoutNoCull(this.getArmorLocation(armorItem, bl2, string)), false, bl
+            buffer, RenderType.armorCutoutNoCull(this.getArmorLocation(armorItem, bl2, string)), false, bl
         );
-        humanoidModel.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, f, g, h, 1.0F);
+        model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, f, g, h, 1.0F);
     }
 
-    private A getArmorModel(EquipmentSlot equipmentSlot) {
-        return this.usesInnerModel(equipmentSlot) ? this.innerModel : this.outerModel;
+    private A getArmorModel(EquipmentSlot slot) {
+        return this.usesInnerModel(slot) ? this.innerModel : this.outerModel;
     }
 
     private boolean usesInnerModel(EquipmentSlot slot) {

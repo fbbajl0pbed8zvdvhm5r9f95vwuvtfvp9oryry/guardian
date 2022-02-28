@@ -66,8 +66,13 @@ public enum DragonRespawnAnimation {
                         );
                         SpikeConfiguration spikeConfiguration = new SpikeConfiguration(true, ImmutableList.of(endSpike), new BlockPos(0, 128, 0));
                         Feature.END_SPIKE
-                            .configured(spikeConfiguration)
-                            .place(level, level.getChunkSource().getGenerator(), new Random(), new BlockPos(endSpike.getCenterX(), 45, endSpike.getCenterZ()));
+                            .place(
+                                spikeConfiguration,
+                                level,
+                                level.getChunkSource().getGenerator(),
+                                new Random(),
+                                new BlockPos(endSpike.getCenterX(), 45, endSpike.getCenterZ())
+                            );
                     }
                 } else if (bl) {
                     manager.setRespawnStage(SUMMONING_DRAGON);

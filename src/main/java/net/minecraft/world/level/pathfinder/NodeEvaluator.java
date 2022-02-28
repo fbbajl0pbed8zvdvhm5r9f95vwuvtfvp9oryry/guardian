@@ -19,8 +19,8 @@ public abstract class NodeEvaluator {
     protected boolean canOpenDoors;
     protected boolean canFloat;
 
-    public void prepare(PathNavigationRegion pathNavigationRegion, Mob mob) {
-        this.level = pathNavigationRegion;
+    public void prepare(PathNavigationRegion level, Mob mob) {
+        this.level = level;
         this.mob = mob;
         this.nodes.clear();
         this.entityWidth = Mth.floor(mob.getBbWidth() + 1.0F);
@@ -37,8 +37,8 @@ public abstract class NodeEvaluator {
         this.mob = null;
     }
 
-    protected Node getNode(BlockPos blockPos) {
-        return this.getNode(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    protected Node getNode(BlockPos pos) {
+        return this.getNode(pos.getX(), pos.getY(), pos.getZ());
     }
 
     /**
@@ -50,7 +50,7 @@ public abstract class NodeEvaluator {
 
     public abstract Node getStart();
 
-    public abstract Target getGoal(double d, double e, double f);
+    public abstract Target getGoal(double x, double y, double z);
 
     public abstract int getNeighbors(Node[] nodes, Node node);
 

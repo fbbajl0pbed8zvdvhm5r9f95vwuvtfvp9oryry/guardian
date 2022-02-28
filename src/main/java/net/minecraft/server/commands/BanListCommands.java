@@ -16,21 +16,16 @@ public class BanListCommands {
             Commands.literal("banlist")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
                 .executes(
-                    commandContext -> {
-                        PlayerList playerList = commandContext.getSource().getServer().getPlayerList();
+                    context -> {
+                        PlayerList playerList = context.getSource().getServer().getPlayerList();
                         return showList(
-                            commandContext.getSource(),
-                            Lists.newArrayList(Iterables.concat(playerList.getBans().getEntries(), playerList.getIpBans().getEntries()))
+                            context.getSource(), Lists.newArrayList(Iterables.concat(playerList.getBans().getEntries(), playerList.getIpBans().getEntries()))
                         );
                     }
                 )
                 .then(
                     Commands.literal("ips")
-                        .executes(
-                            commandContext -> showList(
-                                commandContext.getSource(), commandContext.getSource().getServer().getPlayerList().getIpBans().getEntries()
-                            )
-                        )
+                        .executes(context -> showList(context.getSource(), context.getSource().getServer().getPlayerList().getIpBans().getEntries()))
                 )
                 .then(
                     Commands.literal("players")

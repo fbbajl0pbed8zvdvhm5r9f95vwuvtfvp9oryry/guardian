@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
+import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
@@ -9,11 +10,10 @@ import net.minecraft.world.entity.projectile.DragonFireball;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int FIREBALL_CHARGE_AMOUNT = 5;
     private int fireballCharge;
     @Nullable
@@ -24,8 +24,8 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
     private LivingEntity attackTarget;
     private boolean holdingPatternClockwise;
 
-    public DragonStrafePlayerPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public DragonStrafePlayerPhase(EnderDragon dragon) {
+        super(dragon);
     }
 
     /**
@@ -161,8 +161,8 @@ public class DragonStrafePlayerPhase extends AbstractDragonPhaseInstance {
         this.attackTarget = null;
     }
 
-    public void setTarget(LivingEntity livingEntity) {
-        this.attackTarget = livingEntity;
+    public void setTarget(LivingEntity attackTarget) {
+        this.attackTarget = attackTarget;
         int i = this.dragon.findClosestNode();
         int j = this.dragon.findClosestNode(this.attackTarget.getX(), this.attackTarget.getY(), this.attackTarget.getZ());
         int k = this.attackTarget.getBlockX();

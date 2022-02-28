@@ -27,14 +27,14 @@ public class EvokerFangsRenderer extends EntityRenderer<EvokerFangs> {
         if (f != 0.0F) {
             float g = 2.0F;
             if (f > 0.9F) {
-                g = (float)(g * ((1.0 - f) / 0.1F));
+                g *= (1.0F - f) / 0.1F;
             }
 
             matrixStack.pushPose();
             matrixStack.mulPose(Vector3f.YP.rotationDegrees(90.0F - entity.getYRot()));
             matrixStack.scale(-g, -g, g);
             float h = 0.03125F;
-            matrixStack.translate(0.0, -0.626F, 0.0);
+            matrixStack.translate(0.0, -0.626, 0.0);
             matrixStack.scale(0.5F, 0.5F, 0.5F);
             this.model.setupAnim(entity, f, 0.0F, 0.0F, entity.getYRot(), entity.getXRot());
             VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(TEXTURE_LOCATION));

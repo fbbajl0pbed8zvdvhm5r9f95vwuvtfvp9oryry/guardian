@@ -58,12 +58,12 @@ public abstract class Goal {
         return this.flags;
     }
 
-    protected int adjustedTickDelay(int i) {
-        return this.requiresUpdateEveryTick() ? i : reducedTickDelay(i);
+    protected int adjustedTickDelay(int adjustment) {
+        return this.requiresUpdateEveryTick() ? adjustment : reducedTickDelay(adjustment);
     }
 
-    protected static int reducedTickDelay(int i) {
-        return Mth.positiveCeilDiv(i, 2);
+    protected static int reducedTickDelay(int reduction) {
+        return Mth.positiveCeilDiv(reduction, 2);
     }
 
     public enum Flag {

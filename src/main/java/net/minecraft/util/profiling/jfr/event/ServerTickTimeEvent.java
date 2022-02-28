@@ -24,8 +24,8 @@ public class ServerTickTimeEvent extends Event {
     @Timespan
     public final long averageTickDurationNanos;
 
-    public ServerTickTimeEvent(float f) {
-        this.averageTickDurationNanos = (long)(1000000.0F * f);
+    public ServerTickTimeEvent(float averageTickDurationMs) {
+        this.averageTickDurationNanos = (long)(1000000.0F * averageTickDurationMs);
     }
 
     public static class Fields {

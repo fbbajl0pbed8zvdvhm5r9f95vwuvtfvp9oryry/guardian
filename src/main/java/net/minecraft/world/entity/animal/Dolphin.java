@@ -14,6 +14,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ConfiguredStructureTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
@@ -57,7 +58,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 
@@ -93,7 +93,7 @@ public class Dolphin extends WaterAnimal {
     }
 
     @Override
-    protected void handleAirSupply(int i) {
+    protected void handleAirSupply(int airSupply) {
     }
 
     public void setTreasurePos(BlockPos pos) {
@@ -108,16 +108,16 @@ public class Dolphin extends WaterAnimal {
         return this.entityData.get(GOT_FISH);
     }
 
-    public void setGotFish(boolean bl) {
-        this.entityData.set(GOT_FISH, bl);
+    public void setGotFish(boolean gotFish) {
+        this.entityData.set(GOT_FISH, gotFish);
     }
 
     public int getMoistnessLevel() {
         return this.entityData.get(MOISTNESS_LEVEL);
     }
 
-    public void setMoisntessLevel(int i) {
-        this.entityData.set(MOISTNESS_LEVEL, i);
+    public void setMoisntessLevel(int moistnessLevel) {
+        this.entityData.set(MOISTNESS_LEVEL, moistnessLevel);
     }
 
     @Override
@@ -300,12 +300,12 @@ public class Dolphin extends WaterAnimal {
         }
     }
 
-    private void addParticlesAroundSelf(ParticleOptions particleOptions) {
+    private void addParticlesAroundSelf(ParticleOptions particleOption) {
         for (int i = 0; i < 7; i++) {
             double d = this.random.nextGaussian() * 0.01;
             double e = this.random.nextGaussian() * 0.01;
             double f = this.random.nextGaussian() * 0.01;
-            this.level.addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 0.2, this.getRandomZ(1.0), d, e, f);
+            this.level.addParticle(particleOption, this.getRandomX(1.0), this.getRandomY() + 0.2, this.getRandomZ(1.0), d, e, f);
         }
     }
 
@@ -357,7 +357,7 @@ public class Dolphin extends WaterAnimal {
 
     protected boolean closeToNextPos() {
         BlockPos blockPos = this.getNavigation().getTargetPos();
-        return blockPos != null ? blockPos.closerThan(this.position(), 12.0) : false;
+        return blockPos != null ? blockPos.closerToCenterThan(this.position(), 12.0) : false;
     }
 
     @Override
@@ -407,7 +407,7 @@ public class Dolphin extends WaterAnimal {
         @Override
         public boolean canContinueToUse() {
             BlockPos blockPos = this.dolphin.getTreasurePos();
-            return !new BlockPos(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerThan(this.dolphin.position(), 4.0)
+            return !new BlockPos(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0)
                 && !this.stuck
                 && this.dolphin.getAirSupply() >= 100;
         }
@@ -421,24 +421,13 @@ public class Dolphin extends WaterAnimal {
                 this.stuck = false;
                 this.dolphin.getNavigation().stop();
                 BlockPos blockPos = this.dolphin.blockPosition();
-                StructureFeature<?> structureFeature = serverLevel.random.nextFloat() >= 0.5 ? StructureFeature.OCEAN_RUIN : StructureFeature.SHIPWRECK;
-                BlockPos blockPos2 = serverLevel.findNearestMapFeature(structureFeature, blockPos, 50, false);
-                if (blockPos2 == null) {
-                    StructureFeature<?> structureFeature2 = structureFeature.equals(StructureFeature.OCEAN_RUIN)
-                        ? StructureFeature.SHIPWRECK
-                        : StructureFeature.OCEAN_RUIN;
-                    BlockPos blockPos3 = serverLevel.findNearestMapFeature(structureFeature2, blockPos, 50, false);
-                    if (blockPos3 == null) {
-                        this.stuck = true;
-                        return;
-                    }
-
-                    this.dolphin.setTreasurePos(blockPos3);
-                } else {
+                BlockPos blockPos2 = serverLevel.findNearestMapFeature(ConfiguredStructureTags.DOLPHIN_LOCATED, blockPos, 50, false);
+                if (blockPos2 != null) {
                     this.dolphin.setTreasurePos(blockPos2);
+                    serverLevel.broadcastEntityEvent(this.dolphin, (byte)38);
+                } else {
+                    this.stuck = true;
                 }
-
-                serverLevel.broadcastEntityEvent(this.dolphin, (byte)38);
             }
         }
 
@@ -448,7 +437,7 @@ public class Dolphin extends WaterAnimal {
         @Override
         public void stop() {
             BlockPos blockPos = this.dolphin.getTreasurePos();
-            if (new BlockPos(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerThan(this.dolphin.position(), 4.0) || this.stuck) {
+            if (new BlockPos(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0) || this.stuck) {
                 this.dolphin.setGotFish(false);
             }
         }
@@ -494,9 +483,9 @@ public class Dolphin extends WaterAnimal {
         @Nullable
         private Player player;
 
-        DolphinSwimWithPlayerGoal(Dolphin dolphin, double d) {
+        DolphinSwimWithPlayerGoal(Dolphin dolphin, double speedModifier) {
             this.dolphin = dolphin;
-            this.speedModifier = d;
+            this.speedModifier = speedModifier;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
@@ -613,10 +602,10 @@ public class Dolphin extends WaterAnimal {
             }
         }
 
-        private void drop(ItemStack itemStack) {
-            if (!itemStack.isEmpty()) {
+        private void drop(ItemStack stack) {
+            if (!stack.isEmpty()) {
                 double d = Dolphin.this.getEyeY() - 0.3F;
-                ItemEntity itemEntity = new ItemEntity(Dolphin.this.level, Dolphin.this.getX(), d, Dolphin.this.getZ(), itemStack);
+                ItemEntity itemEntity = new ItemEntity(Dolphin.this.level, Dolphin.this.getX(), d, Dolphin.this.getZ(), stack);
                 itemEntity.setPickUpDelay(40);
                 itemEntity.setThrower(Dolphin.this.getUUID());
                 float f = 0.3F;

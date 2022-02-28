@@ -15,9 +15,9 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 public class InsideBrownianWalk extends Behavior<PathfinderMob> {
     private final float speedModifier;
 
-    public InsideBrownianWalk(float f) {
+    public InsideBrownianWalk(float speedModifier) {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
-        this.speedModifier = f;
+        this.speedModifier = speedModifier;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob owner) {

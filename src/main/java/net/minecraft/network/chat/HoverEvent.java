@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -20,11 +21,10 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class HoverEvent {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private final HoverEvent.Action<?> action;
     private final Object value;
 
@@ -46,11 +46,11 @@ public class HoverEvent {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            HoverEvent hoverEvent = (HoverEvent)object;
+        } else if (other != null && this.getClass() == other.getClass()) {
+            HoverEvent hoverEvent = (HoverEvent)other;
             return this.action == hoverEvent.action && Objects.equals(this.value, hoverEvent.value);
         } else {
             return false;
@@ -114,12 +114,18 @@ public class HoverEvent {
         private final Function<T, JsonElement> argSerializer;
         private final Function<Component, T> legacyArgDeserializer;
 
-        public Action(String string, boolean bl, Function<JsonElement, T> function, Function<T, JsonElement> function2, Function<Component, T> function3) {
-            this.name = string;
-            this.allowFromServer = bl;
-            this.argDeserializer = function;
-            this.argSerializer = function2;
-            this.legacyArgDeserializer = function3;
+        public Action(
+            String name,
+            boolean allowFromServer,
+            Function<JsonElement, T> argDeserializer,
+            Function<T, JsonElement> argSerializer,
+            Function<Component, T> legacyArgSerializer
+        ) {
+            this.name = name;
+            this.allowFromServer = allowFromServer;
+            this.argDeserializer = argDeserializer;
+            this.argSerializer = argSerializer;
+            this.legacyArgDeserializer = legacyArgSerializer;
         }
 
         /**
@@ -236,11 +242,11 @@ public class HoverEvent {
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(Object other) {
+            if (this == other) {
                 return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                HoverEvent.EntityTooltipInfo entityTooltipInfo = (HoverEvent.EntityTooltipInfo)object;
+            } else if (other != null && this.getClass() == other.getClass()) {
+                HoverEvent.EntityTooltipInfo entityTooltipInfo = (HoverEvent.EntityTooltipInfo)other;
                 return this.type.equals(entityTooltipInfo.type) && this.id.equals(entityTooltipInfo.id) && Objects.equals(this.name, entityTooltipInfo.name);
             } else {
                 return false;
@@ -274,11 +280,11 @@ public class HoverEvent {
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(Object other) {
+            if (this == other) {
                 return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                HoverEvent.ItemStackInfo itemStackInfo = (HoverEvent.ItemStackInfo)object;
+            } else if (other != null && this.getClass() == other.getClass()) {
+                HoverEvent.ItemStackInfo itemStackInfo = (HoverEvent.ItemStackInfo)other;
                 return this.count == itemStackInfo.count && this.item.equals(itemStackInfo.item) && Objects.equals(this.tag, itemStackInfo.tag);
             } else {
                 return false;

@@ -35,32 +35,32 @@ public class ListTag extends CollectionTag<Tag> {
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
-            TagType<?> tagType = TagTypes.getType(dataInput.readByte());
-            int i = dataInput.readInt();
-            switch (streamTagVisitor.visitList(tagType, i)) {
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
+            TagType<?> tagType = TagTypes.getType(input.readByte());
+            int i = input.readInt();
+            switch (visitor.visitList(tagType, i)) {
                 case HALT:
                     return StreamTagVisitor.ValueResult.HALT;
                 case BREAK:
-                    tagType.skip(dataInput, i);
-                    return streamTagVisitor.visitContainerEnd();
+                    tagType.skip(input, i);
+                    return visitor.visitContainerEnd();
                 default:
                     int j = 0;
 
                     while (true) {
                         label41: {
                             if (j < i) {
-                                switch (streamTagVisitor.visitElement(tagType, j)) {
+                                switch (visitor.visitElement(tagType, j)) {
                                     case HALT:
                                         return StreamTagVisitor.ValueResult.HALT;
                                     case BREAK:
-                                        tagType.skip(dataInput);
+                                        tagType.skip(input);
                                         break;
                                     case SKIP:
-                                        tagType.skip(dataInput);
+                                        tagType.skip(input);
                                         break label41;
                                     default:
-                                        switch (tagType.parse(dataInput, streamTagVisitor)) {
+                                        switch (tagType.parse(input, visitor)) {
                                             case HALT:
                                                 return StreamTagVisitor.ValueResult.HALT;
                                             case BREAK:
@@ -73,10 +73,10 @@ public class ListTag extends CollectionTag<Tag> {
 
                             int k = i - 1 - j;
                             if (k > 0) {
-                                tagType.skip(dataInput, k);
+                                tagType.skip(input, k);
                             }
 
-                            return streamTagVisitor.visitContainerEnd();
+                            return visitor.visitContainerEnd();
                         }
 
                         j++;
@@ -85,10 +85,10 @@ public class ListTag extends CollectionTag<Tag> {
         }
 
         @Override
-        public void skip(DataInput dataInput) throws IOException {
-            TagType<?> tagType = TagTypes.getType(dataInput.readByte());
-            int i = dataInput.readInt();
-            tagType.skip(dataInput, i);
+        public void skip(DataInput input) throws IOException {
+            TagType<?> tagType = TagTypes.getType(input.readByte());
+            int i = input.readInt();
+            tagType.skip(input, i);
         }
 
         @Override
@@ -352,35 +352,35 @@ public class ListTag extends CollectionTag<Tag> {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        switch (streamTagVisitor.visitList(TagTypes.getType(this.type), this.list.size())) {
+    public StreamTagVisitor.ValueResult accept(StreamTagVisitor visitor) {
+        switch (visitor.visitList(TagTypes.getType(this.type), this.list.size())) {
             case HALT:
                 return StreamTagVisitor.ValueResult.HALT;
             case BREAK:
-                return streamTagVisitor.visitContainerEnd();
+                return visitor.visitContainerEnd();
             default:
                 int i = 0;
 
                 while (i < this.list.size()) {
                     Tag tag = this.list.get(i);
-                    switch (streamTagVisitor.visitElement(tag.getType(), i)) {
+                    switch (visitor.visitElement(tag.getType(), i)) {
                         case HALT:
                             return StreamTagVisitor.ValueResult.HALT;
                         case BREAK:
-                            return streamTagVisitor.visitContainerEnd();
+                            return visitor.visitContainerEnd();
                         default:
-                            switch (tag.accept(streamTagVisitor)) {
+                            switch (tag.accept(visitor)) {
                                 case HALT:
                                     return StreamTagVisitor.ValueResult.HALT;
                                 case BREAK:
-                                    return streamTagVisitor.visitContainerEnd();
+                                    return visitor.visitContainerEnd();
                             }
                         case SKIP:
                             i++;
                     }
                 }
 
-                return streamTagVisitor.visitContainerEnd();
+                return visitor.visitContainerEnd();
         }
     }
 }

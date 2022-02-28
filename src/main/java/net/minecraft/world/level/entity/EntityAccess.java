@@ -15,7 +15,7 @@ public interface EntityAccess {
 
     AABB getBoundingBox();
 
-    void setLevelCallback(EntityInLevelCallback entityInLevelCallback);
+    void setLevelCallback(EntityInLevelCallback levelCallback);
 
     Stream<? extends EntityAccess> getSelfAndPassengers();
 

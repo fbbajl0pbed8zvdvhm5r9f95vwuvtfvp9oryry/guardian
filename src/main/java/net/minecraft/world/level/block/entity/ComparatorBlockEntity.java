@@ -7,8 +7,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class ComparatorBlockEntity extends BlockEntity {
     private int output;
 
-    public ComparatorBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        super(BlockEntityType.COMPARATOR, worldPosition, blockState);
+    public ComparatorBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.COMPARATOR, pos, blockState);
     }
 
     @Override

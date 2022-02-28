@@ -62,10 +62,8 @@ public class MushroomCow extends Cow implements Shearable {
         return level.getBlockState(pos.below()).is(Blocks.MYCELIUM) ? 10.0F : level.getBrightness(pos) - 0.5F;
     }
 
-    public static boolean checkMushroomSpawnRules(
-        EntityType<MushroomCow> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.MOOSHROOMS_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+    public static boolean checkMushroomSpawnRules(EntityType<MushroomCow> mushroomCow, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        return level.getBlockState(pos.below()).is(BlockTags.MOOSHROOMS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
     @Override
@@ -115,7 +113,7 @@ public class MushroomCow extends Cow implements Shearable {
             this.shear(SoundSource.PLAYERS);
             this.gameEvent(GameEvent.SHEAR, player);
             if (!this.level.isClientSide) {
-                itemStack.hurtAndBreak(1, player, playerx -> playerx.broadcastBreakEvent(hand));
+                itemStack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
             }
 
             return InteractionResult.sidedSuccess(this.level.isClientSide);
@@ -230,8 +228,8 @@ public class MushroomCow extends Cow implements Shearable {
         }
     }
 
-    private Optional<Pair<MobEffect, Integer>> getEffectFromItemStack(ItemStack itemStack) {
-        Item item = itemStack.getItem();
+    private Optional<Pair<MobEffect, Integer>> getEffectFromItemStack(ItemStack stack) {
+        Item item = stack.getItem();
         return item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof FlowerBlock flowerBlock
             ? Optional.of(Pair.of(flowerBlock.getSuspiciousStewEffect(), flowerBlock.getEffectDuration()))
             : Optional.empty();
@@ -245,15 +243,15 @@ public class MushroomCow extends Cow implements Shearable {
         return MushroomCow.MushroomType.byType(this.entityData.get(DATA_TYPE));
     }
 
-    public MushroomCow getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        MushroomCow mushroomCow = EntityType.MOOSHROOM.create(serverLevel);
-        mushroomCow.setMushroomType(this.getOffspringType((MushroomCow)ageableMob));
+    public MushroomCow getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        MushroomCow mushroomCow = EntityType.MOOSHROOM.create(level);
+        mushroomCow.setMushroomType(this.getOffspringType((MushroomCow)otherParent));
         return mushroomCow;
     }
 
-    private MushroomCow.MushroomType getOffspringType(MushroomCow mushroomCow) {
+    private MushroomCow.MushroomType getOffspringType(MushroomCow mate) {
         MushroomCow.MushroomType mushroomType = this.getMushroomType();
-        MushroomCow.MushroomType mushroomType2 = mushroomCow.getMushroomType();
+        MushroomCow.MushroomType mushroomType2 = mate.getMushroomType();
         MushroomCow.MushroomType mushroomType3;
         if (mushroomType == mushroomType2 && this.random.nextInt(1024) == 0) {
             mushroomType3 = mushroomType == MushroomCow.MushroomType.BROWN ? MushroomCow.MushroomType.RED : MushroomCow.MushroomType.BROWN;
@@ -271,8 +269,8 @@ public class MushroomCow extends Cow implements Shearable {
         final String type;
         final BlockState blockState;
 
-        MushroomType(String string, BlockState blockState) {
-            this.type = string;
+        MushroomType(String type, BlockState blockState) {
+            this.type = type;
             this.blockState = blockState;
         }
 

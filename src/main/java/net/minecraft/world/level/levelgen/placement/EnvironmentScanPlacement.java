@@ -26,25 +26,27 @@ public class EnvironmentScanPlacement extends PlacementModifier {
             .apply(instance, EnvironmentScanPlacement::new)
     );
 
-    private EnvironmentScanPlacement(Direction direction, BlockPredicate blockPredicate, BlockPredicate blockPredicate2, int i) {
-        this.directionOfSearch = direction;
-        this.targetCondition = blockPredicate;
-        this.allowedSearchCondition = blockPredicate2;
-        this.maxSteps = i;
+    private EnvironmentScanPlacement(Direction directionOfSearch, BlockPredicate targetCondition, BlockPredicate allowedSearchCondition, int maxSteps) {
+        this.directionOfSearch = directionOfSearch;
+        this.targetCondition = targetCondition;
+        this.allowedSearchCondition = allowedSearchCondition;
+        this.maxSteps = maxSteps;
     }
 
-    public static EnvironmentScanPlacement scanningFor(Direction direction, BlockPredicate blockPredicate, BlockPredicate blockPredicate2, int i) {
-        return new EnvironmentScanPlacement(direction, blockPredicate, blockPredicate2, i);
+    public static EnvironmentScanPlacement scanningFor(
+        Direction directionOfSearch, BlockPredicate targetCondition, BlockPredicate allowedSearchCondition, int maxSteps
+    ) {
+        return new EnvironmentScanPlacement(directionOfSearch, targetCondition, allowedSearchCondition, maxSteps);
     }
 
-    public static EnvironmentScanPlacement scanningFor(Direction direction, BlockPredicate blockPredicate, int i) {
-        return scanningFor(direction, blockPredicate, BlockPredicate.alwaysTrue(), i);
+    public static EnvironmentScanPlacement scanningFor(Direction directionOfSearch, BlockPredicate targetCondition, int maxSteps) {
+        return scanningFor(directionOfSearch, targetCondition, BlockPredicate.alwaysTrue(), maxSteps);
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, Random random, BlockPos blockPos) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        WorldGenLevel worldGenLevel = placementContext.getLevel();
+    public Stream<BlockPos> getPositions(PlacementContext context, Random random, BlockPos pos) {
+        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
+        WorldGenLevel worldGenLevel = context.getLevel();
         if (!this.allowedSearchCondition.test(worldGenLevel, mutableBlockPos)) {
             return Stream.of();
         }

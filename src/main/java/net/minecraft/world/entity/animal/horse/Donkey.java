@@ -58,10 +58,10 @@ public class Donkey extends AbstractChestedHorse {
     }
 
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        EntityType<? extends AbstractHorse> entityType = ageableMob instanceof Horse ? EntityType.MULE : EntityType.DONKEY;
-        AbstractHorse abstractHorse = entityType.create(serverLevel);
-        this.setOffspringAttributes(ageableMob, abstractHorse);
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        EntityType<? extends AbstractHorse> entityType = otherParent instanceof Horse ? EntityType.MULE : EntityType.DONKEY;
+        AbstractHorse abstractHorse = entityType.create(level);
+        this.setOffspringAttributes(otherParent, abstractHorse);
         return abstractHorse;
     }
 }

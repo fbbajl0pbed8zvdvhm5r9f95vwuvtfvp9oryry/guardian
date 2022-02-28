@@ -110,13 +110,13 @@ public class ScoreComponent extends BaseComponent implements ContextAwareCompone
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof ScoreComponent scoreComponent)
+            return !(other instanceof ScoreComponent scoreComponent)
                 ? false
-                : this.name.equals(scoreComponent.name) && this.objective.equals(scoreComponent.objective) && super.equals(object);
+                : this.name.equals(scoreComponent.name) && this.objective.equals(scoreComponent.objective) && super.equals(other);
         }
     }
 

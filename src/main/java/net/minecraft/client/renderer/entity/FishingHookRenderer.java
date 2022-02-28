@@ -101,8 +101,8 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
         }
     }
 
-    private static float fraction(int i, int j) {
-        return (float)i / j;
+    private static float fraction(int numerator, int denominator) {
+        return (float)numerator / denominator;
     }
 
     private static void vertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, int i, float f, int j, int k, int l) {

@@ -279,7 +279,7 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     private String getPosDescription(BeeDebugRenderer.BeeInfo beeInfo, BlockPos pos) {
-        double d = Math.sqrt(pos.distSqr(beeInfo.pos.x(), beeInfo.pos.y(), beeInfo.pos.z(), true));
+        double d = Math.sqrt(pos.distToCenterSqr(beeInfo.pos));
         double e = Math.round(d * 10.0) / 10.0;
         return pos.toShortString() + " (dist " + e + ")";
     }

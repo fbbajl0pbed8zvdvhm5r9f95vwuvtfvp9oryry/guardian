@@ -18,8 +18,8 @@ import net.minecraft.world.level.material.Fluids;
 public class StandingSignBlock extends SignBlock {
     public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
 
-    public StandingSignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
-        super(properties, woodType);
+    public StandingSignBlock(BlockBehaviour.Properties properties, WoodType type) {
+        super(properties, type);
         this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0).setValue(WATERLOGGED, false));
     }
 

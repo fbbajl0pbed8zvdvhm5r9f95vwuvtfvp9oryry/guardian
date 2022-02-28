@@ -21,22 +21,28 @@ public class StrollToPoiList extends Behavior<Villager> {
     @Nullable
     private GlobalPos targetPos;
 
-    public StrollToPoiList(MemoryModuleType<List<GlobalPos>> memoryModuleType, float f, int i, int j, MemoryModuleType<GlobalPos> memoryModuleType2) {
+    public StrollToPoiList(
+        MemoryModuleType<List<GlobalPos>> strollMemoryType,
+        float speedModifier,
+        int closeEnoughDist,
+        int maxDistanceFromPoi,
+        MemoryModuleType<GlobalPos> mustBeCloseToMemoryType
+    ) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.WALK_TARGET,
                 MemoryStatus.REGISTERED,
-                memoryModuleType,
+                strollMemoryType,
                 MemoryStatus.VALUE_PRESENT,
-                memoryModuleType2,
+                mustBeCloseToMemoryType,
                 MemoryStatus.VALUE_PRESENT
             )
         );
-        this.strollToMemoryType = memoryModuleType;
-        this.speedModifier = f;
-        this.closeEnoughDist = i;
-        this.maxDistanceFromPoi = j;
-        this.mustBeCloseToMemoryType = memoryModuleType2;
+        this.strollToMemoryType = strollMemoryType;
+        this.speedModifier = speedModifier;
+        this.closeEnoughDist = closeEnoughDist;
+        this.maxDistanceFromPoi = maxDistanceFromPoi;
+        this.mustBeCloseToMemoryType = mustBeCloseToMemoryType;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {
@@ -48,7 +54,7 @@ public class StrollToPoiList extends Behavior<Villager> {
                 this.targetPos = list.get(level.getRandom().nextInt(list.size()));
                 return this.targetPos != null
                     && level.dimension() == this.targetPos.dimension()
-                    && optional2.get().pos().closerThan(owner.position(), this.maxDistanceFromPoi);
+                    && optional2.get().pos().closerToCenterThan(owner.position(), this.maxDistanceFromPoi);
             }
         }
 

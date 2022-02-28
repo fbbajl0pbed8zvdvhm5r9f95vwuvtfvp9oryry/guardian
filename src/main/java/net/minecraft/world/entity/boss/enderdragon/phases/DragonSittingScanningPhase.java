@@ -15,9 +15,9 @@ public class DragonSittingScanningPhase extends AbstractDragonSittingPhase {
     private final TargetingConditions scanTargeting;
     private int scanningTime;
 
-    public DragonSittingScanningPhase(EnderDragon enderDragon) {
-        super(enderDragon);
-        this.scanTargeting = TargetingConditions.forCombat().range(20.0).selector(livingEntity -> Math.abs(livingEntity.getY() - enderDragon.getY()) <= 10.0);
+    public DragonSittingScanningPhase(EnderDragon dragon) {
+        super(dragon);
+        this.scanTargeting = TargetingConditions.forCombat().range(20.0).selector(entity -> Math.abs(entity.getY() - dragon.getY()) <= 10.0);
     }
 
     /**
@@ -52,7 +52,7 @@ public class DragonSittingScanningPhase extends AbstractDragonSittingPhase {
                         i = 40.0F;
                     }
 
-                    this.dragon.yRotA = (float)(this.dragon.yRotA + h * (0.7F / i / j));
+                    this.dragon.yRotA += (float)h * (0.7F / i / j);
                     this.dragon.setYRot(this.dragon.getYRot() + this.dragon.yRotA);
                 }
             }

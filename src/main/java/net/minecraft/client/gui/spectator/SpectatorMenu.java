@@ -35,7 +35,7 @@ public class SpectatorMenu {
         }
 
         @Override
-        public void renderIcon(PoseStack poseStack, float f, int i) {
+        public void renderIcon(PoseStack poseStack, float shadeColor, int alpha) {
         }
 
         @Override
@@ -126,7 +126,7 @@ public class SpectatorMenu {
         }
 
         @Override
-        public void renderIcon(PoseStack poseStack, float f, int i) {
+        public void renderIcon(PoseStack poseStack, float shadeColor, int alpha) {
             RenderSystem.setShaderTexture(0, SpectatorGui.SPECTATOR_LOCATION);
             GuiComponent.blit(poseStack, 0, 0, 128.0F, 0.0F, 16, 16, 256, 256);
         }
@@ -158,7 +158,7 @@ public class SpectatorMenu {
         }
 
         @Override
-        public void renderIcon(PoseStack poseStack, float f, int i) {
+        public void renderIcon(PoseStack poseStack, float shadeColor, int alpha) {
             RenderSystem.setShaderTexture(0, SpectatorGui.SPECTATOR_LOCATION);
             if (this.direction < 0) {
                 GuiComponent.blit(poseStack, 0, 0, 144.0F, 0.0F, 16, 16, 256, 256);

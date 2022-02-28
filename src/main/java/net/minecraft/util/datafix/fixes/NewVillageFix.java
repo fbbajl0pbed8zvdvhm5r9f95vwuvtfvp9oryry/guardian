@@ -17,8 +17,8 @@ import java.util.stream.Collectors;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class NewVillageFix extends DataFix {
-    public NewVillageFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public NewVillageFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

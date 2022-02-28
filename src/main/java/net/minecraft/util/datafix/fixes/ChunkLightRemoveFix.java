@@ -8,8 +8,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 
 public class ChunkLightRemoveFix extends DataFix {
-    public ChunkLightRemoveFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkLightRemoveFix(Schema outputSchema, boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override

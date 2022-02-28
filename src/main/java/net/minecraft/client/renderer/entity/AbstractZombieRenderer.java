@@ -11,9 +11,9 @@ import net.minecraft.world.entity.monster.Zombie;
 public abstract class AbstractZombieRenderer<T extends Zombie, M extends ZombieModel<T>> extends HumanoidMobRenderer<T, M> {
     private static final ResourceLocation ZOMBIE_LOCATION = new ResourceLocation("textures/entity/zombie/zombie.png");
 
-    protected AbstractZombieRenderer(EntityRendererProvider.Context context, M zombieModel, M zombieModel2, M zombieModel3) {
-        super(context, zombieModel, 0.5F);
-        this.addLayer(new HumanoidArmorLayer<>(this, zombieModel2, zombieModel3));
+    protected AbstractZombieRenderer(EntityRendererProvider.Context context, M model, M innerModel, M outerModel) {
+        super(context, model, 0.5F);
+        this.addLayer(new HumanoidArmorLayer<>(this, innerModel, outerModel));
     }
 
     /**
@@ -23,8 +23,8 @@ public abstract class AbstractZombieRenderer<T extends Zombie, M extends ZombieM
         return ZOMBIE_LOCATION;
     }
 
-    protected boolean isShaking(T zombie) {
-        return super.isShaking(zombie) || zombie.isUnderWaterConverting();
+    protected boolean isShaking(T entity) {
+        return super.isShaking(entity) || entity.isUnderWaterConverting();
     }
 }
 

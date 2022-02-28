@@ -3,7 +3,7 @@ package net.minecraft.world.level.levelgen.feature;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.function.Supplier;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
@@ -34,15 +34,15 @@ public class FossilFeatureConfiguration implements FeatureConfiguration {
     );
     public final List<ResourceLocation> fossilStructures;
     public final List<ResourceLocation> overlayStructures;
-    public final Supplier<StructureProcessorList> fossilProcessors;
-    public final Supplier<StructureProcessorList> overlayProcessors;
+    public final Holder<StructureProcessorList> fossilProcessors;
+    public final Holder<StructureProcessorList> overlayProcessors;
     public final int maxEmptyCornersAllowed;
 
     public FossilFeatureConfiguration(
         List<ResourceLocation> fossilStructures,
         List<ResourceLocation> overlayStructures,
-        Supplier<StructureProcessorList> fossilProcessors,
-        Supplier<StructureProcessorList> overlayProcessors,
+        Holder<StructureProcessorList> fossilProcessors,
+        Holder<StructureProcessorList> overlayProcessors,
         int maxEmptyCornersAllowed
     ) {
         if (fossilStructures.isEmpty()) {
@@ -58,16 +58,6 @@ public class FossilFeatureConfiguration implements FeatureConfiguration {
         this.fossilProcessors = fossilProcessors;
         this.overlayProcessors = overlayProcessors;
         this.maxEmptyCornersAllowed = maxEmptyCornersAllowed;
-    }
-
-    public FossilFeatureConfiguration(
-        List<ResourceLocation> fossileStructures,
-        List<ResourceLocation> overlayStructures,
-        StructureProcessorList fossileProcessors,
-        StructureProcessorList overlayProcessors,
-        int maxEmptyCornersAllowed
-    ) {
-        this(fossileStructures, overlayStructures, () -> fossileProcessors, () -> overlayProcessors, maxEmptyCornersAllowed);
     }
 }
 

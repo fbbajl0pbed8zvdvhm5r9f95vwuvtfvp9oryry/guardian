@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Nameable;
@@ -58,12 +58,12 @@ public class Inventory implements Container, Nameable {
         return 9;
     }
 
-    private boolean hasRemainingSpaceForItem(ItemStack stack1, ItemStack stack2) {
-        return !stack1.isEmpty()
-            && ItemStack.isSameItemSameTags(stack1, stack2)
-            && stack1.isStackable()
-            && stack1.getCount() < stack1.getMaxStackSize()
-            && stack1.getCount() < this.getMaxStackSize();
+    private boolean hasRemainingSpaceForItem(ItemStack destination, ItemStack origin) {
+        return !destination.isEmpty()
+            && ItemStack.isSameItemSameTags(destination, origin)
+            && destination.isStackable()
+            && destination.getCount() < destination.getMaxStackSize()
+            && destination.getCount() < this.getMaxStackSize();
     }
 
     /**
@@ -124,14 +124,14 @@ public class Inventory implements Container, Nameable {
         return -1;
     }
 
-    public int findSlotMatchingUnusedItem(ItemStack itemStack) {
+    public int findSlotMatchingUnusedItem(ItemStack stack) {
         for (int i = 0; i < this.items.size(); i++) {
-            ItemStack itemStack2 = this.items.get(i);
+            ItemStack itemStack = this.items.get(i);
             if (!this.items.get(i).isEmpty()
-                && ItemStack.isSameItemSameTags(itemStack, this.items.get(i))
+                && ItemStack.isSameItemSameTags(stack, this.items.get(i))
                 && !this.items.get(i).isDamaged()
-                && !itemStack2.isEnchanted()
-                && !itemStack2.hasCustomHoverName()) {
+                && !itemStack.isEnchanted()
+                && !itemStack.hasCustomHoverName()) {
                 return i;
             }
         }
@@ -157,16 +157,12 @@ public class Inventory implements Container, Nameable {
         return this.selected;
     }
 
+    /**
+     * Change the selected item in the hotbar after a mouse scroll. Select the slot to the left if {@code direction} is positive, or to the right if negative.
+     */
     public void swapPaint(double direction) {
-        if (direction > 0.0) {
-            direction = 1.0;
-        }
-
-        if (direction < 0.0) {
-            direction = -1.0;
-        }
-
-        this.selected = (int)(this.selected - direction);
+        int i = (int)Math.signum(direction);
+        this.selected -= i;
 
         while (this.selected < 0) {
             this.selected += 9;
@@ -177,78 +173,78 @@ public class Inventory implements Container, Nameable {
         }
     }
 
-    public int clearOrCountMatchingItems(Predicate<ItemStack> predicate, int i, Container container) {
-        int j = 0;
-        boolean bl = i == 0;
-        j += ContainerHelper.clearOrCountMatchingItems(this, predicate, i - j, bl);
-        j += ContainerHelper.clearOrCountMatchingItems(container, predicate, i - j, bl);
+    public int clearOrCountMatchingItems(Predicate<ItemStack> stackPredicate, int maxCount, Container inventory) {
+        int i = 0;
+        boolean bl = maxCount == 0;
+        i += ContainerHelper.clearOrCountMatchingItems(this, stackPredicate, maxCount - i, bl);
+        i += ContainerHelper.clearOrCountMatchingItems(inventory, stackPredicate, maxCount - i, bl);
         ItemStack itemStack = this.player.containerMenu.getCarried();
-        j += ContainerHelper.clearOrCountMatchingItems(itemStack, predicate, i - j, bl);
+        i += ContainerHelper.clearOrCountMatchingItems(itemStack, stackPredicate, maxCount - i, bl);
         if (itemStack.isEmpty()) {
             this.player.containerMenu.setCarried(ItemStack.EMPTY);
         }
 
-        return j;
+        return i;
     }
 
     /**
      * This function stores as many items of an ItemStack as possible in a matching slot and returns the quantity of left over items.
      */
-    private int addResource(ItemStack itemStack) {
-        int i = this.getSlotWithRemainingSpace(itemStack);
+    private int addResource(ItemStack stack) {
+        int i = this.getSlotWithRemainingSpace(stack);
         if (i == -1) {
             i = this.getFreeSlot();
         }
 
-        return i == -1 ? itemStack.getCount() : this.addResource(i, itemStack);
+        return i == -1 ? stack.getCount() : this.addResource(i, stack);
     }
 
-    private int addResource(int i, ItemStack itemStack) {
-        Item item = itemStack.getItem();
-        int j = itemStack.getCount();
-        ItemStack itemStack2 = this.getItem(i);
-        if (itemStack2.isEmpty()) {
-            itemStack2 = new ItemStack(item, 0);
-            if (itemStack.hasTag()) {
-                itemStack2.setTag(itemStack.getTag().copy());
+    private int addResource(int slot, ItemStack stack) {
+        Item item = stack.getItem();
+        int i = stack.getCount();
+        ItemStack itemStack = this.getItem(slot);
+        if (itemStack.isEmpty()) {
+            itemStack = new ItemStack(item, 0);
+            if (stack.hasTag()) {
+                itemStack.setTag(stack.getTag().copy());
             }
 
-            this.setItem(i, itemStack2);
+            this.setItem(slot, itemStack);
         }
 
-        int k = j;
-        if (k > itemStack2.getMaxStackSize() - itemStack2.getCount()) {
-            k = itemStack2.getMaxStackSize() - itemStack2.getCount();
+        int j = i;
+        if (j > itemStack.getMaxStackSize() - itemStack.getCount()) {
+            j = itemStack.getMaxStackSize() - itemStack.getCount();
         }
 
-        if (k > this.getMaxStackSize() - itemStack2.getCount()) {
-            k = this.getMaxStackSize() - itemStack2.getCount();
+        if (j > this.getMaxStackSize() - itemStack.getCount()) {
+            j = this.getMaxStackSize() - itemStack.getCount();
         }
 
-        if (k == 0) {
-            return j;
+        if (j == 0) {
+            return i;
         }
 
-        j -= k;
-        itemStack2.grow(k);
-        itemStack2.setPopTime(5);
-        return j;
+        i -= j;
+        itemStack.grow(j);
+        itemStack.setPopTime(5);
+        return i;
     }
 
     /**
      * Stores a stack in the player's inventory. It first tries to place it in the selected slot in the player's hotbar, then the offhand slot, then any available/empty slot in the player's inventory.
      */
-    public int getSlotWithRemainingSpace(ItemStack itemStack) {
-        if (this.hasRemainingSpaceForItem(this.getItem(this.selected), itemStack)) {
+    public int getSlotWithRemainingSpace(ItemStack stack) {
+        if (this.hasRemainingSpaceForItem(this.getItem(this.selected), stack)) {
             return this.selected;
         }
 
-        if (this.hasRemainingSpaceForItem(this.getItem(40), itemStack)) {
+        if (this.hasRemainingSpaceForItem(this.getItem(40), stack)) {
             return 40;
         }
 
         for (int i = 0; i < this.items.size(); i++) {
-            if (this.hasRemainingSpaceForItem(this.items.get(i), itemStack)) {
+            if (this.hasRemainingSpaceForItem(this.items.get(i), stack)) {
                 return i;
             }
         }
@@ -272,8 +268,8 @@ public class Inventory implements Container, Nameable {
     /**
      * Adds the stack to the first empty slot in the player's inventory. Returns {@code false} if it's not possible to place the entire stack in the inventory.
      */
-    public boolean add(ItemStack itemStack) {
-        return this.add(-1, itemStack);
+    public boolean add(ItemStack stack) {
+        return this.add(-1, stack);
     }
 
     /**
@@ -329,24 +325,24 @@ public class Inventory implements Container, Nameable {
         }
     }
 
-    public void placeItemBackInInventory(ItemStack itemStack) {
-        this.placeItemBackInInventory(itemStack, true);
+    public void placeItemBackInInventory(ItemStack stack) {
+        this.placeItemBackInInventory(stack, true);
     }
 
-    public void placeItemBackInInventory(ItemStack itemStack, boolean bl) {
-        while (!itemStack.isEmpty()) {
-            int i = this.getSlotWithRemainingSpace(itemStack);
+    public void placeItemBackInInventory(ItemStack stack, boolean sendPacket) {
+        while (!stack.isEmpty()) {
+            int i = this.getSlotWithRemainingSpace(stack);
             if (i == -1) {
                 i = this.getFreeSlot();
             }
 
             if (i == -1) {
-                this.player.drop(itemStack, false);
+                this.player.drop(stack, false);
                 break;
             }
 
-            int j = itemStack.getMaxStackSize() - this.getItem(i).getCount();
-            if (this.add(i, itemStack.split(j)) && bl && this.player instanceof ServerPlayer) {
+            int j = stack.getMaxStackSize() - this.getItem(i).getCount();
+            if (this.add(i, stack.split(j)) && sendPacket && this.player instanceof ServerPlayer) {
                 ((ServerPlayer)this.player).connection.send(new ClientboundContainerSetSlotPacket(-2, 0, i, this.getItem(i)));
             }
         }
@@ -435,13 +431,13 @@ public class Inventory implements Container, Nameable {
     /**
      * Writes the inventory out as a list of compound tags. This is where the slot indices are used (+100 for armor, +80 for crafting).
      */
-    public ListTag save(ListTag nbtTagList) {
+    public ListTag save(ListTag listTag) {
         for (int i = 0; i < this.items.size(); i++) {
             if (!this.items.get(i).isEmpty()) {
                 CompoundTag compoundTag = new CompoundTag();
                 compoundTag.putByte("Slot", (byte)i);
                 this.items.get(i).save(compoundTag);
-                nbtTagList.add(compoundTag);
+                listTag.add(compoundTag);
             }
         }
 
@@ -450,7 +446,7 @@ public class Inventory implements Container, Nameable {
                 CompoundTag compoundTag2 = new CompoundTag();
                 compoundTag2.putByte("Slot", (byte)(j + 100));
                 this.armor.get(j).save(compoundTag2);
-                nbtTagList.add(compoundTag2);
+                listTag.add(compoundTag2);
             }
         }
 
@@ -459,23 +455,23 @@ public class Inventory implements Container, Nameable {
                 CompoundTag compoundTag3 = new CompoundTag();
                 compoundTag3.putByte("Slot", (byte)(k + 150));
                 this.offhand.get(k).save(compoundTag3);
-                nbtTagList.add(compoundTag3);
+                listTag.add(compoundTag3);
             }
         }
 
-        return nbtTagList;
+        return listTag;
     }
 
     /**
      * Reads from the given tag list and fills the slots in the inventory with the correct items.
      */
-    public void load(ListTag nbtTagList) {
+    public void load(ListTag listTag) {
         this.items.clear();
         this.armor.clear();
         this.offhand.clear();
 
-        for (int i = 0; i < nbtTagList.size(); i++) {
-            CompoundTag compoundTag = nbtTagList.getCompound(i);
+        for (int i = 0; i < listTag.size(); i++) {
+            CompoundTag compoundTag = listTag.getCompound(i);
             int j = compoundTag.getByte("Slot") & 255;
             ItemStack itemStack = ItemStack.of(compoundTag);
             if (!itemStack.isEmpty()) {
@@ -546,13 +542,13 @@ public class Inventory implements Container, Nameable {
     }
 
     /**
-     * returns a player armor item (as itemstack) contained in specified armor slot.
+     * @return a player armor item (as an {@code ItemStack}) contained in specified armor slot
      */
     public ItemStack getArmor(int slot) {
         return this.armor.get(slot);
     }
 
-    public void hurtArmor(DamageSource damageSource, float f, int[] is) {
+    public void hurtArmor(DamageSource source, float f, int[] is) {
         if (!(f <= 0.0F)) {
             f /= 4.0F;
             if (f < 1.0F) {
@@ -561,8 +557,8 @@ public class Inventory implements Container, Nameable {
 
             for (int i : is) {
                 ItemStack itemStack = this.armor.get(i);
-                if ((!damageSource.isFire() || !itemStack.getItem().isFireResistant()) && itemStack.getItem() instanceof ArmorItem) {
-                    itemStack.hurtAndBreak((int)f, this.player, player -> player.broadcastBreakEvent(EquipmentSlot.byTypeAndIndex(EquipmentSlot.Type.ARMOR, i)));
+                if ((!source.isFire() || !itemStack.getItem().isFireResistant()) && itemStack.getItem() instanceof ArmorItem) {
+                    itemStack.hurtAndBreak((int)f, this.player, entity -> entity.broadcastBreakEvent(EquipmentSlot.byTypeAndIndex(EquipmentSlot.Type.ARMOR, i)));
                 }
             }
         }
@@ -606,10 +602,10 @@ public class Inventory implements Container, Nameable {
     /**
      * Returns true if the specified ItemStack exists in the inventory.
      */
-    public boolean contains(ItemStack itemStack) {
+    public boolean contains(ItemStack stack) {
         for (List<ItemStack> list : this.compartments) {
-            for (ItemStack itemStack2 : list) {
-                if (!itemStack2.isEmpty() && itemStack2.sameItem(itemStack)) {
+            for (ItemStack itemStack : list) {
+                if (!itemStack.isEmpty() && itemStack.sameItem(stack)) {
                     return true;
                 }
             }
@@ -618,10 +614,10 @@ public class Inventory implements Container, Nameable {
         return false;
     }
 
-    public boolean contains(Tag<Item> itemTag) {
+    public boolean contains(TagKey<Item> tag) {
         for (List<ItemStack> list : this.compartments) {
             for (ItemStack itemStack : list) {
-                if (!itemStack.isEmpty() && itemStack.is(itemTag)) {
+                if (!itemStack.isEmpty() && itemStack.is(tag)) {
                     return true;
                 }
             }
@@ -648,9 +644,9 @@ public class Inventory implements Container, Nameable {
         }
     }
 
-    public void fillStackedContents(StackedContents stackedContents) {
+    public void fillStackedContents(StackedContents stackedContent) {
         for (ItemStack itemStack : this.items) {
-            stackedContents.accountSimpleStack(itemStack);
+            stackedContent.accountSimpleStack(itemStack);
         }
     }
 

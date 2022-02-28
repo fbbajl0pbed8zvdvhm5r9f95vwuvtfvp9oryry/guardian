@@ -15,8 +15,8 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class PandaHoldsItemLayer extends RenderLayer<Panda, PandaModel<Panda>> {
-    public PandaHoldsItemLayer(RenderLayerParent<Panda, PandaModel<Panda>> renderLayerParent) {
-        super(renderLayerParent);
+    public PandaHoldsItemLayer(RenderLayerParent<Panda, PandaModel<Panda>> renderer) {
+        super(renderer);
     }
 
     public void render(

@@ -46,7 +46,7 @@ public class ResetUniversalAngerTargetGoal<T extends Mob & NeutralMob> extends G
             this.getNearbyMobsOfSameType()
                 .stream()
                 .filter(mob -> mob != this.mob)
-                .map(mob -> (NeutralMob)mob)
+                .map(entity -> (NeutralMob)entity)
                 .forEach(NeutralMob::forgetCurrentTargetAndRefreshUniversalAnger);
         }
 

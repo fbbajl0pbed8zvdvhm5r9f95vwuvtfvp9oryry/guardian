@@ -71,9 +71,9 @@ public abstract class EntityRenderer<T extends Entity> {
         return Vec3.ZERO;
     }
 
-    public void render(T entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+    public void render(T entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         if (this.shouldShowName(entity)) {
-            this.renderNameTag(entity, entity.getDisplayName(), matrixStack, buffer, packedLight);
+            this.renderNameTag(entity, entity.getDisplayName(), poseStack, buffer, packedLight);
         }
     }
 

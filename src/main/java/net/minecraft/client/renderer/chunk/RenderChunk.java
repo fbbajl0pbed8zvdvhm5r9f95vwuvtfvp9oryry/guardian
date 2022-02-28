@@ -28,14 +28,14 @@ class RenderChunk {
     private final boolean debug;
     private final LevelChunk wrapped;
 
-    RenderChunk(LevelChunk levelChunk) {
-        this.wrapped = levelChunk;
-        this.debug = levelChunk.getLevel().isDebug();
-        this.blockEntities = ImmutableMap.copyOf(levelChunk.getBlockEntities());
-        if (levelChunk instanceof EmptyLevelChunk) {
+    RenderChunk(LevelChunk wrapped) {
+        this.wrapped = wrapped;
+        this.debug = wrapped.getLevel().isDebug();
+        this.blockEntities = ImmutableMap.copyOf(wrapped.getBlockEntities());
+        if (wrapped instanceof EmptyLevelChunk) {
             this.sections = null;
         } else {
-            LevelChunkSection[] levelChunkSections = levelChunk.getSections();
+            LevelChunkSection[] levelChunkSections = wrapped.getSections();
             this.sections = new ArrayList<>(levelChunkSections.length);
 
             for (LevelChunkSection levelChunkSection : levelChunkSections) {
@@ -45,14 +45,14 @@ class RenderChunk {
     }
 
     @Nullable
-    public BlockEntity getBlockEntity(BlockPos blockPos) {
-        return this.blockEntities.get(blockPos);
+    public BlockEntity getBlockEntity(BlockPos pos) {
+        return this.blockEntities.get(pos);
     }
 
-    public BlockState getBlockState(BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
+    public BlockState getBlockState(BlockPos pos) {
+        int i = pos.getX();
+        int j = pos.getY();
+        int k = pos.getZ();
         if (this.debug) {
             BlockState blockState = null;
             if (j == 60) {

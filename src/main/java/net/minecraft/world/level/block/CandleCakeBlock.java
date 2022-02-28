@@ -130,7 +130,7 @@ public class CandleCakeBlock extends AbstractCandleBlock {
     }
 
     public static boolean canLight(BlockState state) {
-        return state.is(BlockTags.CANDLE_CAKES, blockStateBase -> blockStateBase.hasProperty(LIT) && !state.getValue(LIT));
+        return state.is(BlockTags.CANDLE_CAKES, statex -> statex.hasProperty(LIT) && !state.getValue(LIT));
     }
 }
 

@@ -8,12 +8,12 @@ public enum Environment {
 
     private final String description;
 
-    Environment(String string) {
-        this.description = string;
+    Environment(String description) {
+        this.description = description;
     }
 
-    public static Environment from(MinecraftServer minecraftServer) {
-        return minecraftServer.isDedicatedServer() ? SERVER : CLIENT;
+    public static Environment from(MinecraftServer server) {
+        return server.isDedicatedServer() ? SERVER : CLIENT;
     }
 
     public String getDescription() {

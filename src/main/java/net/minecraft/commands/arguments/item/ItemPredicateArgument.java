@@ -17,9 +17,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -39,13 +37,13 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
             ItemPredicateArgument.ItemPredicate itemPredicate = new ItemPredicateArgument.ItemPredicate(itemParser.getItem(), itemParser.getNbt());
             return context -> itemPredicate;
         } else {
-            ResourceLocation resourceLocation = itemParser.getTag();
-            return context -> {
-                Tag<Item> tag = context.getSource()
-                    .getServer()
-                    .getTags()
-                    .getTagOrThrow(Registry.ITEM_REGISTRY, resourceLocation, tagx -> ERROR_UNKNOWN_TAG.create(tagx.toString()));
-                return new ItemPredicateArgument.TagPredicate(tag, itemParser.getNbt());
+            TagKey<Item> tagKey = itemParser.getTag();
+            return commandContext -> {
+                if (!Registry.ITEM.isKnownTagName(tagKey)) {
+                    throw ERROR_UNKNOWN_TAG.create(tagKey);
+                } else {
+                    return new ItemPredicateArgument.TagPredicate(tagKey, itemParser.getNbt());
+                }
             };
         }
     }
@@ -65,7 +63,7 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
         } catch (CommandSyntaxException var6) {
         }
 
-        return itemParser.fillSuggestions(builder, ItemTags.getAllTags());
+        return itemParser.fillSuggestions(builder, Registry.ITEM);
     }
 
     @Override
@@ -93,11 +91,11 @@ public class ItemPredicateArgument implements ArgumentType<ItemPredicateArgument
     }
 
     static class TagPredicate implements Predicate<ItemStack> {
-        private final Tag<Item> tag;
+        private final TagKey<Item> tag;
         @Nullable
         private final CompoundTag nbt;
 
-        public TagPredicate(Tag<Item> tag, @Nullable CompoundTag nbt) {
+        public TagPredicate(TagKey<Item> tag, @Nullable CompoundTag nbt) {
             this.tag = tag;
             this.nbt = nbt;
         }

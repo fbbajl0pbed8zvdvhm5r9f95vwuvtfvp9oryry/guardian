@@ -236,9 +236,9 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         if (this.displayPatterns) {
             int i = TOTAL_PATTERN_ROWS - 4;
-            this.scrollOffs = (float)(this.scrollOffs - delta / i);
-            this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
-            this.startIndex = 1 + (int)(this.scrollOffs * i + 0.5) * 4;
+            float f = (float)delta / i;
+            this.scrollOffs = Mth.clamp(this.scrollOffs - f, 0.0F, 1.0F);
+            this.startIndex = 1 + (int)(this.scrollOffs * i + 0.5F) * 4;
         }
 
         return true;

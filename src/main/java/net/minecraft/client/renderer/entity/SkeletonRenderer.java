@@ -36,8 +36,8 @@ public class SkeletonRenderer extends HumanoidMobRenderer<AbstractSkeleton, Skel
         return SKELETON_LOCATION;
     }
 
-    protected boolean isShaking(AbstractSkeleton abstractSkeleton) {
-        return abstractSkeleton.isShaking();
+    protected boolean isShaking(AbstractSkeleton entity) {
+        return entity.isShaking();
     }
 }
 

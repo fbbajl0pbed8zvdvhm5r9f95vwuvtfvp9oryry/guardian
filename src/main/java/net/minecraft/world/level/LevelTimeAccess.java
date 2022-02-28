@@ -9,7 +9,7 @@ public interface LevelTimeAccess extends LevelReader {
         return DimensionType.MOON_BRIGHTNESS_PER_PHASE[this.dimensionType().moonPhase(this.dayTime())];
     }
 
-    default float getTimeOfDay(float f) {
+    default float getTimeOfDay(float partialTick) {
         return this.dimensionType().timeOfDay(this.dayTime());
     }
 

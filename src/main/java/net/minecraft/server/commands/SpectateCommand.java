@@ -19,8 +19,8 @@ public class SpectateCommand {
         object -> new TranslatableComponent("commands.spectate.not_spectator", object)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("spectate")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                 .executes(commandContext -> spectate(commandContext.getSource(), null, commandContext.getSource().getPlayerOrException()))
@@ -47,20 +47,20 @@ public class SpectateCommand {
         );
     }
 
-    private static int spectate(CommandSourceStack commandSourceStack, @Nullable Entity entity, ServerPlayer serverPlayer) throws CommandSyntaxException {
-        if (serverPlayer == entity) {
+    private static int spectate(CommandSourceStack source, @Nullable Entity target, ServerPlayer player) throws CommandSyntaxException {
+        if (player == target) {
             throw ERROR_SELF.create();
         }
 
-        if (serverPlayer.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
-            throw ERROR_NOT_SPECTATOR.create(serverPlayer.getDisplayName());
+        if (player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
+            throw ERROR_NOT_SPECTATOR.create(player.getDisplayName());
         }
 
-        serverPlayer.setCamera(entity);
-        if (entity != null) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.spectate.success.started", entity.getDisplayName()), false);
+        player.setCamera(target);
+        if (target != null) {
+            source.sendSuccess(new TranslatableComponent("commands.spectate.success.started", target.getDisplayName()), false);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.spectate.success.stopped"), false);
+            source.sendSuccess(new TranslatableComponent("commands.spectate.success.stopped"), false);
         }
 
         return 1;

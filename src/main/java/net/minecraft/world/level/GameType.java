@@ -48,26 +48,26 @@ public enum GameType {
     }
 
     /**
-     * Configures the player capabilities based on the game type
+     * Configures the player abilities based on the game type
      */
-    public void updatePlayerAbilities(Abilities capabilities) {
+    public void updatePlayerAbilities(Abilities abilities) {
         if (this == CREATIVE) {
-            capabilities.mayfly = true;
-            capabilities.instabuild = true;
-            capabilities.invulnerable = true;
+            abilities.mayfly = true;
+            abilities.instabuild = true;
+            abilities.invulnerable = true;
         } else if (this == SPECTATOR) {
-            capabilities.mayfly = true;
-            capabilities.instabuild = false;
-            capabilities.invulnerable = true;
-            capabilities.flying = true;
+            abilities.mayfly = true;
+            abilities.instabuild = false;
+            abilities.invulnerable = true;
+            abilities.flying = true;
         } else {
-            capabilities.mayfly = false;
-            capabilities.instabuild = false;
-            capabilities.invulnerable = false;
-            capabilities.flying = false;
+            abilities.mayfly = false;
+            abilities.instabuild = false;
+            abilities.invulnerable = false;
+            abilities.flying = false;
         }
 
-        capabilities.mayBuild = !this.isBlockPlacingRestricted();
+        abilities.mayBuild = !this.isBlockPlacingRestricted();
     }
 
     /**

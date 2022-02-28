@@ -10,17 +10,16 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.feature.NoiseEffect;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
-import net.minecraft.world.level.levelgen.feature.structures.JigsawJunction;
-import net.minecraft.world.level.levelgen.feature.structures.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 /**
  * Modifies terrain noise to be flatter near structures such as villages.
  */
-public class Beardifier implements NoiseChunk.NoiseFiller {
+public class Beardifier implements DensityFunctions.BeardifierOrMarker {
     public static final int BEARD_KERNEL_RADIUS = 12;
     private static final int BEARD_KERNEL_SIZE = 24;
     private static final float[] BEARD_KERNEL = Util.make(new float[13824], array -> {
@@ -43,38 +42,37 @@ public class Beardifier implements NoiseChunk.NoiseFiller {
         int j = chunkPos.getMinBlockZ();
         this.junctions = new ObjectArrayList<>(32);
         this.rigids = new ObjectArrayList<>(10);
-
-        for (StructureFeature<?> structureFeature : StructureFeature.NOISE_AFFECTING_FEATURES) {
-            structureFeatureManager.startsForFeature(SectionPos.bottomOf(chunk), structureFeature).forEach(structureStart -> {
-                for (StructurePiece structurePiece : structureStart.getPieces()) {
-                    if (structurePiece.isCloseToChunk(chunkPos, 12)) {
-                        if (structurePiece instanceof PoolElementStructurePiece poolElementStructurePiece) {
-                            StructureTemplatePool.Projection projection = poolElementStructurePiece.getElement().getProjection();
-                            if (projection == StructureTemplatePool.Projection.RIGID) {
-                                this.rigids.add(poolElementStructurePiece);
-                            }
-
-                            for (JigsawJunction jigsawJunction : poolElementStructurePiece.getJunctions()) {
-                                int k = jigsawJunction.getSourceX();
-                                int l = jigsawJunction.getSourceZ();
-                                if (k > i - 12 && l > j - 12 && k < i + 15 + 12 && l < j + 15 + 12) {
-                                    this.junctions.add(jigsawJunction);
-                                }
-                            }
-                        } else {
-                            this.rigids.add(structurePiece);
+        structureFeatureManager.startsForFeature(SectionPos.bottomOf(chunk), feature -> feature.adaptNoise).forEach(start -> {
+            for (StructurePiece structurePiece : start.getPieces()) {
+                if (structurePiece.isCloseToChunk(chunkPos, 12)) {
+                    if (structurePiece instanceof PoolElementStructurePiece poolElementStructurePiece) {
+                        StructureTemplatePool.Projection projection = poolElementStructurePiece.getElement().getProjection();
+                        if (projection == StructureTemplatePool.Projection.RIGID) {
+                            this.rigids.add(poolElementStructurePiece);
                         }
+
+                        for (JigsawJunction jigsawJunction : poolElementStructurePiece.getJunctions()) {
+                            int k = jigsawJunction.getSourceX();
+                            int l = jigsawJunction.getSourceZ();
+                            if (k > i - 12 && l > j - 12 && k < i + 15 + 12 && l < j + 15 + 12) {
+                                this.junctions.add(jigsawJunction);
+                            }
+                        }
+                    } else {
+                        this.rigids.add(structurePiece);
                     }
                 }
-            });
-        }
-
+            }
+        });
         this.pieceIterator = this.rigids.iterator();
         this.junctionIterator = this.junctions.iterator();
     }
 
     @Override
-    public double calculateNoise(int i, int j, int k) {
+    public double compute(DensityFunction.FunctionContext context) {
+        int i = context.blockX();
+        int j = context.blockY();
+        int k = context.blockZ();
         double d = 0.0;
 
         while (this.pieceIterator.hasNext()) {
@@ -107,6 +105,16 @@ public class Beardifier implements NoiseChunk.NoiseFiller {
 
         this.junctionIterator.back(this.junctions.size());
         return d;
+    }
+
+    @Override
+    public double minValue() {
+        return Double.NEGATIVE_INFINITY;
+    }
+
+    @Override
+    public double maxValue() {
+        return Double.POSITIVE_INFINITY;
     }
 
     private static double getBuryContribution(int x, int y, int z) {

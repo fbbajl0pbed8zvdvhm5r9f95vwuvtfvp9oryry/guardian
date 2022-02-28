@@ -13,8 +13,8 @@ public class LegacyRandomSource implements BitRandomSource {
     private final AtomicLong seed = new AtomicLong();
     private final MarsagliaPolarGaussian gaussianSource = new MarsagliaPolarGaussian(this);
 
-    public LegacyRandomSource(long l) {
-        this.setSeed(l);
+    public LegacyRandomSource(long seed) {
+        this.setSeed(seed);
     }
 
     @Override
@@ -37,13 +37,13 @@ public class LegacyRandomSource implements BitRandomSource {
     }
 
     @Override
-    public int next(int i) {
+    public int next(int size) {
         long l = this.seed.get();
         long m = l * 25214903917L + 11L & 281474976710655L;
         if (!this.seed.compareAndSet(l, m)) {
             throw ThreadingDetector.makeThreadingException("LegacyRandomSource", null);
         } else {
-            return (int)(m >> 48 - i);
+            return (int)(m >> 48 - size);
         }
     }
 
@@ -55,27 +55,27 @@ public class LegacyRandomSource implements BitRandomSource {
     public static class LegacyPositionalRandomFactory implements PositionalRandomFactory {
         private final long seed;
 
-        public LegacyPositionalRandomFactory(long l) {
-            this.seed = l;
+        public LegacyPositionalRandomFactory(long seed) {
+            this.seed = seed;
         }
 
         @Override
-        public RandomSource at(int i, int j, int k) {
-            long l = Mth.getSeed(i, j, k);
+        public RandomSource at(int x, int y, int z) {
+            long l = Mth.getSeed(x, y, z);
             long m = l ^ this.seed;
             return new LegacyRandomSource(m);
         }
 
         @Override
-        public RandomSource fromHashOf(String string) {
-            int i = string.hashCode();
+        public RandomSource fromHashOf(String name) {
+            int i = name.hashCode();
             return new LegacyRandomSource(i ^ this.seed);
         }
 
         @VisibleForTesting
         @Override
-        public void parityConfigString(StringBuilder stringBuilder) {
-            stringBuilder.append("LegacyPositionalRandomFactory{").append(this.seed).append("}");
+        public void parityConfigString(StringBuilder builder) {
+            builder.append("LegacyPositionalRandomFactory{").append(this.seed).append("}");
         }
     }
 }

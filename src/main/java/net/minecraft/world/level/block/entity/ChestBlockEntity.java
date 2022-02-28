@@ -39,8 +39,8 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
         }
 
         @Override
-        protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int i, int j) {
-            ChestBlockEntity.this.signalOpenCount(level, pos, state, i, j);
+        protected void openerCountChanged(Level level, BlockPos pos, BlockState state, int count, int openCount) {
+            ChestBlockEntity.this.signalOpenCount(level, pos, state, count, openCount);
         }
 
         @Override
@@ -56,12 +56,12 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     };
     private final ChestLidController chestLidController = new ChestLidController();
 
-    protected ChestBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    protected ChestBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
+        super(type, pos, blockState);
     }
 
-    public ChestBlockEntity(BlockPos worldPosition, BlockState blockState) {
-        this(BlockEntityType.CHEST, worldPosition, blockState);
+    public ChestBlockEntity(BlockPos pos, BlockState blockState) {
+        this(BlockEntityType.CHEST, pos, blockState);
     }
 
     /**
@@ -182,9 +182,9 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
         }
     }
 
-    protected void signalOpenCount(Level level, BlockPos pos, BlockState state, int i, int j) {
+    protected void signalOpenCount(Level level, BlockPos pos, BlockState state, int eventId, int eventParam) {
         Block block = state.getBlock();
-        level.blockEvent(pos, block, 1, j);
+        level.blockEvent(pos, block, 1, eventParam);
     }
 }
 

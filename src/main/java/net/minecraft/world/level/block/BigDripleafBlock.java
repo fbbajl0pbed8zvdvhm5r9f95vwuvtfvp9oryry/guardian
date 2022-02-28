@@ -43,11 +43,11 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
     private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final EnumProperty<Tilt> TILT = BlockStateProperties.TILT;
     private static final int NO_TICK = -1;
-    private static final Object2IntMap<Tilt> DELAY_UNTIL_NEXT_TILT_STATE = Util.make(new Object2IntArrayMap<>(), object2IntArrayMap -> {
-        object2IntArrayMap.defaultReturnValue(-1);
-        object2IntArrayMap.put(Tilt.UNSTABLE, 10);
-        object2IntArrayMap.put(Tilt.PARTIAL, 10);
-        object2IntArrayMap.put(Tilt.FULL, 100);
+    private static final Object2IntMap<Tilt> DELAY_UNTIL_NEXT_TILT_STATE = Util.make(new Object2IntArrayMap<>(), map -> {
+        map.defaultReturnValue(-1);
+        map.put(Tilt.UNSTABLE, 10);
+        map.put(Tilt.PARTIAL, 10);
+        map.put(Tilt.FULL, 100);
     });
     private static final int MAX_GEN_HEIGHT = 5;
     private static final int STEM_WIDTH = 6;

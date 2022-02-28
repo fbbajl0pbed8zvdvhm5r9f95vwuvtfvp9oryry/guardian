@@ -25,20 +25,20 @@ public class LongArrayTag extends CollectionTag<LongTag> {
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
-            int i = dataInput.readInt();
+        public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
+            int i = input.readInt();
             long[] ls = new long[i];
 
             for (int j = 0; j < i; j++) {
-                ls[j] = dataInput.readLong();
+                ls[j] = input.readLong();
             }
 
-            return streamTagVisitor.visit(ls);
+            return visitor.visit(ls);
         }
 
         @Override
-        public void skip(DataInput dataInput) throws IOException {
-            dataInput.skipBytes(dataInput.readInt() * 8);
+        public void skip(DataInput input) throws IOException {
+            input.skipBytes(input.readInt() * 8);
         }
 
         @Override
@@ -184,8 +184,8 @@ public class LongArrayTag extends CollectionTag<LongTag> {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.data);
+    public StreamTagVisitor.ValueResult accept(StreamTagVisitor visitor) {
+        return visitor.visit(this.data);
     }
 }
 

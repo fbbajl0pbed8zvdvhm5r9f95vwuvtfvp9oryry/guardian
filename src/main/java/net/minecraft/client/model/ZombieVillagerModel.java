@@ -15,8 +15,8 @@ import net.minecraft.world.entity.monster.Zombie;
 public class ZombieVillagerModel<T extends Zombie> extends HumanoidModel<T> implements VillagerHeadModel {
     private final ModelPart hatRim = this.hat.getChild("hat_rim");
 
-    public ZombieVillagerModel(ModelPart modelPart) {
-        super(modelPart);
+    public ZombieVillagerModel(ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer() {

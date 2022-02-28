@@ -1,5 +1,6 @@
 package net.minecraft.world.level;
 
+import com.mojang.logging.LogUtils;
 import java.util.Optional;
 import java.util.Random;
 import java.util.function.Function;
@@ -19,11 +20,10 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.phys.AABB;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public abstract class BaseSpawner {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int EVENT_SPAWN = 1;
     private int spawnDelay = 20;
     private SimpleWeightedRandomList<SpawnData> spawnPotentials = SimpleWeightedRandomList.empty();
@@ -173,7 +173,7 @@ public abstract class BaseSpawner {
             this.spawnDelay = this.minSpawnDelay + this.random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        this.spawnPotentials.getRandom(this.random).ifPresent(wrapper -> this.setNextSpawnData(level, pos, wrapper.getData()));
+        this.spawnPotentials.getRandom(this.random).ifPresent(data -> this.setNextSpawnData(level, pos, data.getData()));
         this.broadcastEvent(level, pos, 1);
     }
 
@@ -186,7 +186,7 @@ public abstract class BaseSpawner {
             if (bl2) {
                 spawnData = SpawnData.CODEC
                     .parse(NbtOps.INSTANCE, tag.getCompound("SpawnData"))
-                    .resultOrPartial(string -> LOGGER.warn("Invalid SpawnData: {}", string))
+                    .resultOrPartial(data -> LOGGER.warn("Invalid SpawnData: {}", data))
                     .orElseGet(SpawnData::new);
             } else {
                 spawnData = new SpawnData();
@@ -198,16 +198,16 @@ public abstract class BaseSpawner {
             ListTag listTag = tag.getList("SpawnPotentials", 10);
             this.spawnPotentials = SpawnData.LIST_CODEC
                 .parse(NbtOps.INSTANCE, listTag)
-                .resultOrPartial(string -> LOGGER.warn("Invalid SpawnPotentials list: {}", string))
+                .resultOrPartial(potentials -> LOGGER.warn("Invalid SpawnPotentials list: {}", potentials))
                 .orElseGet(SimpleWeightedRandomList::empty);
             if (bl2) {
                 SpawnData spawnData3 = SpawnData.CODEC
                     .parse(NbtOps.INSTANCE, tag.getCompound("SpawnData"))
-                    .resultOrPartial(string -> LOGGER.warn("Invalid SpawnData: {}", string))
+                    .resultOrPartial(data -> LOGGER.warn("Invalid SpawnData: {}", data))
                     .orElseGet(SpawnData::new);
                 this.setNextSpawnData(level, pos, spawnData3);
             } else {
-                this.spawnPotentials.getRandom(this.random).ifPresent(wrapper -> this.setNextSpawnData(level, pos, wrapper.getData()));
+                this.spawnPotentials.getRandom(this.random).ifPresent(data -> this.setNextSpawnData(level, pos, data.getData()));
             }
         }
 
@@ -258,8 +258,8 @@ public abstract class BaseSpawner {
         return this.displayEntity;
     }
 
-    public boolean onEventTriggered(Level level, int i) {
-        if (i == 1) {
+    public boolean onEventTriggered(Level level, int id) {
+        if (id == 1) {
             if (level.isClientSide) {
                 this.spawnDelay = this.minSpawnDelay;
             }
@@ -274,7 +274,7 @@ public abstract class BaseSpawner {
         this.nextSpawnData = nextSpawnData;
     }
 
-    public abstract void broadcastEvent(Level level, BlockPos pos, int i);
+    public abstract void broadcastEvent(Level level, BlockPos pos, int eventId);
 
     public double getSpin() {
         return this.spin;

@@ -59,14 +59,14 @@ public class StonecutterMenu extends AbstractContainerMenu {
      */
     final ResultContainer resultContainer = new ResultContainer();
 
-    public StonecutterMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public StonecutterMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, ContainerLevelAccess.NULL);
     }
 
-    public StonecutterMenu(int i, Inventory inventory, final ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.STONECUTTER, i);
-        this.access = containerLevelAccess;
-        this.level = inventory.player.level;
+    public StonecutterMenu(int containerId, Inventory playerInventory, final ContainerLevelAccess access) {
+        super(MenuType.STONECUTTER, containerId);
+        this.access = access;
+        this.level = playerInventory.player.level;
         this.inputSlot = this.addSlot(new Slot(this.container, 0, 20, 33));
         this.resultSlot = this.addSlot(new Slot(this.resultContainer, 1, 143, 33) {
             /**
@@ -86,7 +86,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
                     StonecutterMenu.this.setupResultSlot();
                 }
 
-                containerLevelAccess.execute((level, blockPos) -> {
+                access.execute((level, blockPos) -> {
                     long l = level.getGameTime();
                     if (StonecutterMenu.this.lastSoundTime != l) {
                         level.playSound(null, blockPos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -97,14 +97,14 @@ public class StonecutterMenu extends AbstractContainerMenu {
             }
         });
 
-        for (int j = 0; j < 3; j++) {
-            for (int k = 0; k < 9; k++) {
-                this.addSlot(new Slot(inventory, k + j * 9 + 9, 8 + k * 18, 84 + j * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int l = 0; l < 9; l++) {
-            this.addSlot(new Slot(inventory, l, 8 + l * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
         }
 
         this.addDataSlot(this.selectedRecipeIndex);
@@ -150,8 +150,8 @@ public class StonecutterMenu extends AbstractContainerMenu {
         return true;
     }
 
-    private boolean isValidRecipeIndex(int i) {
-        return i >= 0 && i < this.recipes.size();
+    private boolean isValidRecipeIndex(int recipeIndex) {
+        return recipeIndex >= 0 && recipeIndex < this.recipes.size();
     }
 
     /**
@@ -166,12 +166,12 @@ public class StonecutterMenu extends AbstractContainerMenu {
         }
     }
 
-    private void setupRecipeList(Container inventory, ItemStack stack) {
+    private void setupRecipeList(Container container, ItemStack stack) {
         this.recipes.clear();
         this.selectedRecipeIndex.set(-1);
         this.resultSlot.set(ItemStack.EMPTY);
         if (!stack.isEmpty()) {
-            this.recipes = this.level.getRecipeManager().getRecipesFor(RecipeType.STONECUTTING, inventory, this.level);
+            this.recipes = this.level.getRecipeManager().getRecipesFor(RecipeType.STONECUTTING, container, this.level);
         }
     }
 

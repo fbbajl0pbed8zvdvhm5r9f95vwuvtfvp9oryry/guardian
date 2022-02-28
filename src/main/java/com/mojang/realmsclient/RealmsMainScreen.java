@@ -6,6 +6,7 @@ import com.google.common.util.concurrent.RateLimiter;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import com.mojang.math.Vector3f;
 import com.mojang.realmsclient.client.Ping;
 import com.mojang.realmsclient.client.RealmsClient;
@@ -54,12 +55,11 @@ import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsMainScreen extends RealmsScreen {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation ON_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/on_icon.png");
     private static final ResourceLocation OFF_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/off_icon.png");
     private static final ResourceLocation EXPIRED_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/expired_icon.png");
@@ -138,12 +138,11 @@ public class RealmsMainScreen extends RealmsScreen {
     private int carouselTick;
     private boolean hasSwitchedCarouselImage;
     private List<KeyCombo> keyCombos;
-    int clicks;
+    long lastClickTime;
     private ReentrantLock connectLock = new ReentrantLock();
     private MultiLineLabel formattedPopup = MultiLineLabel.EMPTY;
     RealmsMainScreen.HoveredElement hoveredElement;
     private Button showPopupButton;
-    @Nullable
     private RealmsMainScreen.PendingInvitesButton pendingInvitesButton;
     private Button newsButton;
     private Button createTrialButton;
@@ -220,10 +219,7 @@ public class RealmsMainScreen extends RealmsScreen {
             }
 
             this.showingPopup = false;
-            if (hasParentalConsent() && this.hasFetchedServers) {
-                this.addButtons();
-            }
-
+            this.addButtons();
             this.realmSelectionList = new RealmsMainScreen.RealmSelectionList();
             if (lastScrollYPosition != -1) {
                 this.realmSelectionList.setScrollAmount(lastScrollYPosition);
@@ -312,22 +308,38 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     void updateButtonStates(@Nullable RealmsServer realmsServer) {
-        this.playButton.active = this.shouldPlayButtonBeActive(realmsServer) && !this.shouldShowPopup();
-        this.renewButton.visible = this.shouldRenewButtonBeActive(realmsServer);
-        this.configureButton.visible = this.shouldConfigureButtonBeVisible(realmsServer);
-        this.leaveButton.visible = this.shouldLeaveButtonBeVisible(realmsServer);
-        boolean bl = this.shouldShowPopup() && this.trialsAvailable && !this.createdTrial;
-        this.createTrialButton.visible = bl;
-        this.createTrialButton.active = bl;
-        this.buyARealmButton.visible = this.shouldShowPopup();
-        this.closeButton.visible = this.shouldShowPopup() && this.popupOpenedByUser;
-        this.renewButton.active = !this.shouldShowPopup();
-        this.configureButton.active = !this.shouldShowPopup();
-        this.leaveButton.active = !this.shouldShowPopup();
-        this.newsButton.active = true;
-        this.pendingInvitesButton.active = true;
         this.backButton.active = true;
-        this.showPopupButton.active = !this.shouldShowPopup();
+        if (hasParentalConsent() && this.hasFetchedServers) {
+            this.playButton.visible = true;
+            this.playButton.active = this.shouldPlayButtonBeActive(realmsServer) && !this.shouldShowPopup();
+            this.renewButton.visible = this.shouldRenewButtonBeActive(realmsServer);
+            this.configureButton.visible = this.shouldConfigureButtonBeVisible(realmsServer);
+            this.leaveButton.visible = this.shouldLeaveButtonBeVisible(realmsServer);
+            boolean bl = this.shouldShowPopup() && this.trialsAvailable && !this.createdTrial;
+            this.createTrialButton.visible = bl;
+            this.createTrialButton.active = bl;
+            this.buyARealmButton.visible = this.shouldShowPopup();
+            this.closeButton.visible = this.shouldShowPopup() && this.popupOpenedByUser;
+            this.renewButton.active = !this.shouldShowPopup();
+            this.configureButton.active = !this.shouldShowPopup();
+            this.leaveButton.active = !this.shouldShowPopup();
+            this.newsButton.active = true;
+            this.pendingInvitesButton.active = true;
+            this.showPopupButton.active = !this.shouldShowPopup();
+        } else {
+            hideWidgets(
+                this.playButton,
+                this.renewButton,
+                this.configureButton,
+                this.createTrialButton,
+                this.buyARealmButton,
+                this.closeButton,
+                this.newsButton,
+                this.pendingInvitesButton,
+                this.showPopupButton,
+                this.leaveButton
+            );
+        }
     }
 
     private boolean shouldShowPopupButton() {
@@ -359,11 +371,6 @@ public class RealmsMainScreen extends RealmsScreen {
 
         this.justClosedPopup = false;
         this.animTick++;
-        this.clicks--;
-        if (this.clicks < 0) {
-            this.clicks = 0;
-        }
-
         if (hasParentalConsent()) {
             REALMS_DATA_FETCHER.init();
             if (REALMS_DATA_FETCHER.isFetchedSinceLastTry(RealmsDataFetcher.Task.SERVER_LIST)) {
@@ -405,7 +412,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 }
 
                 if (bl) {
-                    this.addButtons();
+                    this.updateButtonStates(null);
                 } else {
                     this.realmSelectionList.setSelected(entry);
                 }
@@ -453,6 +460,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
             if (this.showPopupButton != null) {
                 this.showPopupButton.visible = this.shouldShowPopupButton();
+                this.showPopupButton.active = this.showPopupButton.visible;
             }
         }
     }
@@ -704,8 +712,7 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     void removeServer(RealmsServer realmsServer) {
-        REALMS_DATA_FETCHER.removeItem(realmsServer);
-        this.realmsServers.remove(realmsServer);
+        this.realmsServers = REALMS_DATA_FETCHER.removeItem(realmsServer);
         this.realmSelectionList.children().removeIf(entry -> {
             RealmsServer realmsServer2 = entry.getServer();
             return realmsServer2 != null && realmsServer2.id == realmsServer.id;
@@ -762,7 +769,7 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         if (this.shouldShowPopup()) {
-            this.drawPopup(poseStack, mouseX, mouseY);
+            this.drawPopup(poseStack);
         } else {
             if (this.showingPopup) {
                 this.updateButtonStates(null);
@@ -833,9 +840,9 @@ public class RealmsMainScreen extends RealmsScreen {
         return d < i - 5 || d > i + 315 || e < j - 5 || e > j + 171;
     }
 
-    private void drawPopup(PoseStack poseStack, int i, int j) {
-        int k = this.popupX0();
-        int l = this.popupY0();
+    private void drawPopup(PoseStack poseStack) {
+        int i = this.popupX0();
+        int j = this.popupY0();
         if (!this.showingPopup) {
             this.carouselIndex = 0;
             this.carouselTick = 0;
@@ -856,17 +863,17 @@ public class RealmsMainScreen extends RealmsScreen {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.7F);
         RenderSystem.enableBlend();
         RenderSystem.setShaderTexture(0, DARKEN_LOCATION);
-        int m = 0;
-        int n = 32;
+        int k = 0;
+        int l = 32;
         GuiComponent.blit(poseStack, 0, 32, 0.0F, 0.0F, this.width, this.height - 40 - 32, 310, 166);
         RenderSystem.disableBlend();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, POPUP_LOCATION);
-        GuiComponent.blit(poseStack, k, l, 0.0F, 0.0F, 310, 166, 310, 166);
+        GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 310, 166, 310, 166);
         if (!teaserImages.isEmpty()) {
             RenderSystem.setShaderTexture(0, teaserImages.get(this.carouselIndex));
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            GuiComponent.blit(poseStack, k + 7, l + 7, 0.0F, 0.0F, 195, 152, 195, 152);
+            GuiComponent.blit(poseStack, i + 7, j + 7, 0.0F, 0.0F, 195, 152, 195, 152);
             if (this.carouselTick % 95 < 5) {
                 if (!this.hasSwitchedCarouselImage) {
                     this.carouselIndex = (this.carouselIndex + 1) % teaserImages.size();
@@ -877,7 +884,7 @@ public class RealmsMainScreen extends RealmsScreen {
             }
         }
 
-        this.formattedPopup.renderLeftAlignedNoShadow(poseStack, this.width / 2 + 52, l + 7, 10, 5000268);
+        this.formattedPopup.renderLeftAlignedNoShadow(poseStack, this.width / 2 + 52, j + 7, 10, 5000268);
     }
 
     int popupX0() {
@@ -944,7 +951,7 @@ public class RealmsMainScreen extends RealmsScreen {
         return i <= d && d <= j && k <= e && e <= l;
     }
 
-    public void play(@Nullable RealmsServer realmsServer, Screen screen) {
+    public void play(@Nullable RealmsServer realmsServer, Screen lastScreen) {
         if (realmsServer != null) {
             try {
                 if (!this.connectLock.tryLock(1L, TimeUnit.SECONDS)) {
@@ -959,16 +966,17 @@ public class RealmsMainScreen extends RealmsScreen {
             }
 
             this.dontSetConnectedToRealms = true;
-            this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(screen, new GetServerDetailsTask(this, screen, realmsServer, this.connectLock)));
+            this.minecraft
+                .setScreen(new RealmsLongRunningMcoTaskScreen(lastScreen, new GetServerDetailsTask(this, lastScreen, realmsServer, this.connectLock)));
         }
     }
 
-    boolean isSelfOwnedServer(RealmsServer realmsServer) {
-        return realmsServer.ownerUUID != null && realmsServer.ownerUUID.equals(this.minecraft.getUser().getUuid());
+    boolean isSelfOwnedServer(RealmsServer server) {
+        return server.ownerUUID != null && server.ownerUUID.equals(this.minecraft.getUser().getUuid());
     }
 
-    private boolean isSelfOwnedNonExpiredServer(RealmsServer realmsServer) {
-        return this.isSelfOwnedServer(realmsServer) && !realmsServer.expired;
+    private boolean isSelfOwnedNonExpiredServer(RealmsServer server) {
+        return this.isSelfOwnedServer(server) && !server.expired;
     }
 
     void drawExpired(PoseStack poseStack, int i, int j, int k, int l) {
@@ -1050,29 +1058,29 @@ public class RealmsMainScreen extends RealmsScreen {
         }
     }
 
-    protected void renderMousehoverTooltip(PoseStack poseStack, List<Component> list, int i, int j) {
-        if (!list.isEmpty()) {
-            int k = 0;
-            int l = 0;
+    protected void renderMousehoverTooltip(PoseStack poseStack, List<Component> tooltip, int mouseX, int mouseY) {
+        if (!tooltip.isEmpty()) {
+            int i = 0;
+            int j = 0;
 
-            for (Component component : list) {
-                int m = this.font.width(component);
-                if (m > l) {
-                    l = m;
+            for (Component component : tooltip) {
+                int k = this.font.width(component);
+                if (k > j) {
+                    j = k;
                 }
             }
 
-            int n = i - l - 5;
-            int o = j;
-            if (n < 0) {
-                n = i + 12;
+            int l = mouseX - j - 5;
+            int m = mouseY;
+            if (l < 0) {
+                l = mouseX + 12;
             }
 
-            for (Component component2 : list) {
-                int p = o - (k == 0 ? 3 : 0) + k;
-                this.fillGradient(poseStack, n - 3, p, n + l + 3, o + 8 + 3 + k, -1073741824, -1073741824);
-                this.font.drawShadow(poseStack, component2, n, o + k, 16777215);
-                k += 10;
+            for (Component component2 : tooltip) {
+                int n = m - (i == 0 ? 3 : 0) + i;
+                this.fillGradient(poseStack, l - 3, n, l + j + 3, m + 8 + 3 + i, -1073741824, -1073741824);
+                this.font.drawShadow(poseStack, component2, l, m + i, 16777215);
+                i += 10;
             }
         }
     }
@@ -1150,13 +1158,11 @@ public class RealmsMainScreen extends RealmsScreen {
 
     public static void updateTeaserImages(ResourceManager resourceManager) {
         Collection<ResourceLocation> collection = resourceManager.listResources("textures/gui/images", string -> string.endsWith(".png"));
-        teaserImages = collection.stream()
-            .filter(resourceLocation -> resourceLocation.getNamespace().equals("realms"))
-            .collect(ImmutableList.toImmutableList());
+        teaserImages = collection.stream().filter(resourceLocation -> resourceLocation.getNamespace().equals("realms")).toList();
     }
 
-    void setTooltip(Component... components) {
-        this.toolTip = Arrays.asList(components);
+    void setTooltip(Component... tooltip) {
+        this.toolTip = Arrays.asList(tooltip);
     }
 
     private void pendingButtonPress(Button button) {
@@ -1274,7 +1280,6 @@ public class RealmsMainScreen extends RealmsScreen {
                 int l = k / this.itemHeight;
                 if (mouseX >= i && mouseX <= j && l >= 0 && k >= 0 && l < this.getItemCount()) {
                     this.itemClicked(k, l, mouseX, mouseY, this.width);
-                    RealmsMainScreen.this.clicks += 7;
                     this.selectItem(l);
                 }
 
@@ -1310,8 +1315,12 @@ public class RealmsMainScreen extends RealmsScreen {
                             RealmsMainScreen.this.leaveClicked(realmsServer);
                         } else if (RealmsMainScreen.this.hoveredElement == RealmsMainScreen.HoveredElement.EXPIRED) {
                             RealmsMainScreen.this.onRenew(realmsServer);
-                        } else if (RealmsMainScreen.this.clicks >= 10 && RealmsMainScreen.this.shouldPlayButtonBeActive(realmsServer)) {
-                            RealmsMainScreen.this.play(realmsServer, RealmsMainScreen.this);
+                        } else if (RealmsMainScreen.this.shouldPlayButtonBeActive(realmsServer)) {
+                            if (Util.getMillis() - RealmsMainScreen.this.lastClickTime < 250L && this.isSelectedItem(j)) {
+                                RealmsMainScreen.this.play(realmsServer, RealmsMainScreen.this);
+                            }
+
+                            RealmsMainScreen.this.lastClickTime = Util.getMillis();
                         }
                     }
                 }
@@ -1334,8 +1343,8 @@ public class RealmsMainScreen extends RealmsScreen {
         private static final int SKIN_HEAD_LARGE_WIDTH = 36;
         private final RealmsServer serverData;
 
-        public ServerEntry(RealmsServer realmsServer) {
-            this.serverData = realmsServer;
+        public ServerEntry(RealmsServer serverData) {
+            this.serverData = serverData;
         }
 
         @Override

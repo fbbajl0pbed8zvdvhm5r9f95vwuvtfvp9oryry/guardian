@@ -9,8 +9,8 @@ public class NearestHealableRaiderTargetGoal<T extends LivingEntity> extends Nea
     private static final int DEFAULT_COOLDOWN = 200;
     private int cooldown = 0;
 
-    public NearestHealableRaiderTargetGoal(Raider raider, Class<T> class_, boolean bl, @Nullable Predicate<LivingEntity> predicate) {
-        super(raider, class_, 500, bl, false, predicate);
+    public NearestHealableRaiderTargetGoal(Raider mob, Class<T> targetType, boolean mustSee, @Nullable Predicate<LivingEntity> targetPredicate) {
+        super(mob, targetType, 500, mustSee, false, targetPredicate);
     }
 
     public int getCooldown() {

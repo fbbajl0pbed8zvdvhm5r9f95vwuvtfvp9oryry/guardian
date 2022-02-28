@@ -75,13 +75,13 @@ public interface CollisionGetter extends BlockGetter {
     }
 
     @Nullable
-    private VoxelShape borderCollision(Entity entity, AABB aABB) {
+    private VoxelShape borderCollision(Entity entity, AABB box) {
         WorldBorder worldBorder = this.getWorldBorder();
-        return worldBorder.isInsideCloseToBorder(entity, aABB) ? worldBorder.getCollisionShape() : null;
+        return worldBorder.isInsideCloseToBorder(entity, box) ? worldBorder.getCollisionShape() : null;
     }
 
-    default boolean collidesWithSuffocatingBlock(@Nullable Entity entity, AABB aABB) {
-        BlockCollisions blockCollisions = new BlockCollisions(this, entity, aABB, true);
+    default boolean collidesWithSuffocatingBlock(@Nullable Entity entity, AABB box) {
+        BlockCollisions blockCollisions = new BlockCollisions(this, entity, box, true);
 
         while (blockCollisions.hasNext()) {
             if (!blockCollisions.next().isEmpty()) {
@@ -99,9 +99,9 @@ public interface CollisionGetter extends BlockGetter {
 
         AABB aABB = shape.bounds().inflate(x, y, z);
         VoxelShape voxelShape = StreamSupport.stream(this.getBlockCollisions(entity, aABB).spliterator(), false)
-            .filter(voxelShapex -> this.getWorldBorder() == null || this.getWorldBorder().isWithinBounds(voxelShapex.bounds()))
-            .flatMap(voxelShapex -> voxelShapex.toAabbs().stream())
-            .map(aABBx -> aABBx.inflate(x / 2.0, y / 2.0, z / 2.0))
+            .filter(shapex -> this.getWorldBorder() == null || this.getWorldBorder().isWithinBounds(shapex.bounds()))
+            .flatMap(shapex -> shapex.toAabbs().stream())
+            .map(shapex -> shapex.inflate(x / 2.0, y / 2.0, z / 2.0))
             .map(Shapes::create)
             .reduce(Shapes.empty(), Shapes::or);
         VoxelShape voxelShape2 = Shapes.join(shape, voxelShape, BooleanOp.ONLY_FIRST);

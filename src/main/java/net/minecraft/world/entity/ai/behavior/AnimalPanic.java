@@ -22,45 +22,45 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
     private static final int PANIC_DISTANCE_VERTICAL = 4;
     private final float speedMultiplier;
 
-    public AnimalPanic(float f) {
+    public AnimalPanic(float speedMultiplier) {
         super(ImmutableMap.of(MemoryModuleType.HURT_BY, MemoryStatus.VALUE_PRESENT), 100, 120);
-        this.speedMultiplier = f;
+        this.speedMultiplier = speedMultiplier;
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
+    protected boolean canStillUse(ServerLevel level, PathfinderMob entity, long gameTime) {
         return true;
     }
 
-    protected void start(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
-        pathfinderMob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+    protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
+        entity.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
     }
 
-    protected void tick(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
-        if (pathfinderMob.getNavigation().isDone()) {
-            Vec3 vec3 = this.getPanicPos(pathfinderMob, serverLevel);
+    protected void tick(ServerLevel level, PathfinderMob owner, long gameTime) {
+        if (owner.getNavigation().isDone()) {
+            Vec3 vec3 = this.getPanicPos(owner, level);
             if (vec3 != null) {
-                pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(vec3, this.speedMultiplier, 0));
+                owner.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(vec3, this.speedMultiplier, 0));
             }
         }
     }
 
     @Nullable
-    private Vec3 getPanicPos(PathfinderMob pathfinderMob, ServerLevel serverLevel) {
-        if (pathfinderMob.isOnFire()) {
-            Optional<Vec3> optional = this.lookForWater(serverLevel, pathfinderMob).map(Vec3::atBottomCenterOf);
+    private Vec3 getPanicPos(PathfinderMob pathfinder, ServerLevel level) {
+        if (pathfinder.isOnFire()) {
+            Optional<Vec3> optional = this.lookForWater(level, pathfinder).map(Vec3::atBottomCenterOf);
             if (optional.isPresent()) {
                 return optional.get();
             }
         }
 
-        return LandRandomPos.getPos(pathfinderMob, 5, 4);
+        return LandRandomPos.getPos(pathfinder, 5, 4);
     }
 
-    private Optional<BlockPos> lookForWater(BlockGetter blockGetter, Entity entity) {
+    private Optional<BlockPos> lookForWater(BlockGetter level, Entity entity) {
         BlockPos blockPos = entity.blockPosition();
-        return !blockGetter.getBlockState(blockPos).getCollisionShape(blockGetter, blockPos).isEmpty()
+        return !level.getBlockState(blockPos).getCollisionShape(level, blockPos).isEmpty()
             ? Optional.empty()
-            : BlockPos.findClosestMatch(blockPos, 5, 1, blockPosx -> blockGetter.getFluidState(blockPosx).is(FluidTags.WATER));
+            : BlockPos.findClosestMatch(blockPos, 5, 1, pos -> level.getFluidState(pos).is(FluidTags.WATER));
     }
 }
 

@@ -7,13 +7,13 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkStatus;
 
 public record ChunkGenStat(Duration duration, ChunkPos chunkPos, ColumnPos worldPos, ChunkStatus status, String level) implements TimedStat {
-    public static ChunkGenStat from(RecordedEvent recordedEvent) {
+    public static ChunkGenStat from(RecordedEvent event) {
         return new ChunkGenStat(
-            recordedEvent.getDuration(),
-            new ChunkPos(recordedEvent.getInt("chunkPosX"), recordedEvent.getInt("chunkPosX")),
-            new ColumnPos(recordedEvent.getInt("worldPosX"), recordedEvent.getInt("worldPosZ")),
-            ChunkStatus.byName(recordedEvent.getString("status")),
-            recordedEvent.getString("level")
+            event.getDuration(),
+            new ChunkPos(event.getInt("chunkPosX"), event.getInt("chunkPosX")),
+            new ColumnPos(event.getInt("worldPosX"), event.getInt("worldPosZ")),
+            ChunkStatus.byName(event.getString("status")),
+            event.getString("level")
         );
     }
 }

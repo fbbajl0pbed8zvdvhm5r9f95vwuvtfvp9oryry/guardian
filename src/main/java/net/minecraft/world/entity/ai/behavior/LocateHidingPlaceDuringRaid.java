@@ -5,8 +5,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.raid.Raid;
 
 public class LocateHidingPlaceDuringRaid extends LocateHidingPlace {
-    public LocateHidingPlaceDuringRaid(int i, float f) {
-        super(i, f, 1);
+    public LocateHidingPlaceDuringRaid(int radius, float speedModifier) {
+        super(radius, speedModifier, 1);
     }
 
     @Override

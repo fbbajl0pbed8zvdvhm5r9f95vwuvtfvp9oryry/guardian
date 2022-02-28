@@ -39,11 +39,11 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     public final boolean active;
     private final Player owner;
 
-    public InventoryMenu(Inventory inventory, boolean bl, Player player) {
+    public InventoryMenu(Inventory playerInventory, boolean active, Player owner) {
         super(null, 0);
-        this.active = bl;
-        this.owner = player;
-        this.addSlot(new ResultSlot(inventory.player, this.craftSlots, this.resultSlots, 0, 154, 28));
+        this.active = active;
+        this.owner = owner;
+        this.addSlot(new ResultSlot(playerInventory.player, this.craftSlots, this.resultSlots, 0, 154, 28));
 
         for (int i = 0; i < 2; i++) {
             for (int j = 0; j < 2; j++) {
@@ -53,7 +53,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
 
         for (int k = 0; k < 4; k++) {
             final EquipmentSlot equipmentSlot = SLOT_IDS[k];
-            this.addSlot(new Slot(inventory, 39 - k, 8, 8 + k * 18) {
+            this.addSlot(new Slot(playerInventory, 39 - k, 8, 8 + k * 18) {
                 /**
                  * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the case of armor slots)
                  */
@@ -88,15 +88,15 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
 
         for (int l = 0; l < 3; l++) {
             for (int m = 0; m < 9; m++) {
-                this.addSlot(new Slot(inventory, m + (l + 1) * 9, 8 + m * 18, 84 + l * 18));
+                this.addSlot(new Slot(playerInventory, m + (l + 1) * 9, 8 + m * 18, 84 + l * 18));
             }
         }
 
         for (int n = 0; n < 9; n++) {
-            this.addSlot(new Slot(inventory, n, 8 + n * 18, 142));
+            this.addSlot(new Slot(playerInventory, n, 8 + n * 18, 142));
         }
 
-        this.addSlot(new Slot(inventory, 40, 77, 62) {
+        this.addSlot(new Slot(playerInventory, 40, 77, 62) {
             @Override
             public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
                 return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
@@ -104,8 +104,8 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         });
     }
 
-    public static boolean isHotbarSlot(int i) {
-        return i >= 36 && i < 45 || i == 45;
+    public static boolean isHotbarSlot(int index) {
+        return index >= 36 && index < 45 || index == 45;
     }
 
     @Override
@@ -255,8 +255,8 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     }
 
     @Override
-    public boolean shouldMoveToInventory(int i) {
-        return i != this.getResultSlotIndex();
+    public boolean shouldMoveToInventory(int slotIndex) {
+        return slotIndex != this.getResultSlotIndex();
     }
 }
 

@@ -84,225 +84,225 @@ public class PlayerTabOverlay extends GuiComponent {
         this.visible = visible;
     }
 
-    public void render(PoseStack poseStack, int i, Scoreboard scoreboard, @Nullable Objective objective) {
+    public void render(PoseStack poseStack, int width, Scoreboard scoreboard, @Nullable Objective objective) {
         ClientPacketListener clientPacketListener = this.minecraft.player.connection;
         List<PlayerInfo> list = PLAYER_ORDERING.sortedCopy(clientPacketListener.getOnlinePlayers());
+        int i = 0;
         int j = 0;
-        int k = 0;
 
         for (PlayerInfo playerInfo : list) {
-            int l = this.minecraft.font.width(this.getNameForDisplay(playerInfo));
-            j = Math.max(j, l);
+            int k = this.minecraft.font.width(this.getNameForDisplay(playerInfo));
+            i = Math.max(i, k);
             if (objective != null && objective.getRenderType() != ObjectiveCriteria.RenderType.HEARTS) {
-                l = this.minecraft.font.width(" " + scoreboard.getOrCreatePlayerScore(playerInfo.getProfile().getName(), objective).getScore());
-                k = Math.max(k, l);
+                k = this.minecraft.font.width(" " + scoreboard.getOrCreatePlayerScore(playerInfo.getProfile().getName(), objective).getScore());
+                j = Math.max(j, k);
             }
         }
 
         list = list.subList(0, Math.min(list.size(), 80));
-        int m = list.size();
-        int n = m;
+        int l = list.size();
+        int m = l;
 
-        int o;
-        for (o = 1; n > 20; n = (m + o - 1) / o) {
-            o++;
+        int n;
+        for (n = 1; m > 20; m = (l + n - 1) / n) {
+            n++;
         }
 
         boolean bl = this.minecraft.isLocalServer() || this.minecraft.getConnection().getConnection().isEncrypted();
-        int p;
+        int o;
         if (objective != null) {
             if (objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
-                p = 90;
+                o = 90;
             } else {
-                p = k;
+                o = j;
             }
         } else {
-            p = 0;
+            o = 0;
         }
 
-        int s = Math.min(o * ((bl ? 9 : 0) + j + p + 13), i - 50) / o;
-        int t = i / 2 - (s * o + (o - 1) * 5) / 2;
-        int u = 10;
-        int v = s * o + (o - 1) * 5;
+        int r = Math.min(n * ((bl ? 9 : 0) + i + o + 13), width - 50) / n;
+        int s = width / 2 - (r * n + (n - 1) * 5) / 2;
+        int t = 10;
+        int u = r * n + (n - 1) * 5;
         List<FormattedCharSequence> list2 = null;
         if (this.header != null) {
-            list2 = this.minecraft.font.split(this.header, i - 50);
+            list2 = this.minecraft.font.split(this.header, width - 50);
 
             for (FormattedCharSequence formattedCharSequence : list2) {
-                v = Math.max(v, this.minecraft.font.width(formattedCharSequence));
+                u = Math.max(u, this.minecraft.font.width(formattedCharSequence));
             }
         }
 
         List<FormattedCharSequence> list3 = null;
         if (this.footer != null) {
-            list3 = this.minecraft.font.split(this.footer, i - 50);
+            list3 = this.minecraft.font.split(this.footer, width - 50);
 
             for (FormattedCharSequence formattedCharSequence2 : list3) {
-                v = Math.max(v, this.minecraft.font.width(formattedCharSequence2));
+                u = Math.max(u, this.minecraft.font.width(formattedCharSequence2));
             }
         }
 
         if (list2 != null) {
-            fill(poseStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list2.size() * 9, Integer.MIN_VALUE);
+            fill(poseStack, width / 2 - u / 2 - 1, t - 1, width / 2 + u / 2 + 1, t + list2.size() * 9, Integer.MIN_VALUE);
 
             for (FormattedCharSequence formattedCharSequence3 : list2) {
-                int w = this.minecraft.font.width(formattedCharSequence3);
-                this.minecraft.font.drawShadow(poseStack, formattedCharSequence3, i / 2 - w / 2, u, -1);
-                u += 9;
+                int v = this.minecraft.font.width(formattedCharSequence3);
+                this.minecraft.font.drawShadow(poseStack, formattedCharSequence3, width / 2 - v / 2, t, -1);
+                t += 9;
             }
 
-            u++;
+            t++;
         }
 
-        fill(poseStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + n * 9, Integer.MIN_VALUE);
-        int x = this.minecraft.options.getBackgroundColor(553648127);
+        fill(poseStack, width / 2 - u / 2 - 1, t - 1, width / 2 + u / 2 + 1, t + m * 9, Integer.MIN_VALUE);
+        int w = this.minecraft.options.getBackgroundColor(553648127);
 
-        for (int y = 0; y < m; y++) {
-            int z = y / n;
-            int ab = y % n;
-            int bb = t + z * s + z * 5;
-            int cb = u + ab * 9;
-            fill(poseStack, bb, cb, bb + s, cb + 8, x);
+        for (int x = 0; x < l; x++) {
+            int y = x / m;
+            int z = x % m;
+            int ab = s + y * r + y * 5;
+            int bb = t + z * 9;
+            fill(poseStack, ab, bb, ab + r, bb + 8, w);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            if (y < list.size()) {
-                PlayerInfo playerInfo2 = list.get(y);
+            if (x < list.size()) {
+                PlayerInfo playerInfo2 = list.get(x);
                 GameProfile gameProfile = playerInfo2.getProfile();
                 if (bl) {
                     Player player = this.minecraft.level.getPlayerByUUID(gameProfile.getId());
                     boolean bl2 = player != null && LivingEntityRenderer.isEntityUpsideDown(player);
                     RenderSystem.setShaderTexture(0, playerInfo2.getSkinLocation());
-                    int db = 8 + (bl2 ? 8 : 0);
-                    int eb = 8 * (bl2 ? -1 : 1);
-                    GuiComponent.blit(poseStack, bb, cb, 8, 8, 8.0F, db, 8, eb, 64, 64);
+                    int cb = 8 + (bl2 ? 8 : 0);
+                    int db = 8 * (bl2 ? -1 : 1);
+                    GuiComponent.blit(poseStack, ab, bb, 8, 8, 8.0F, cb, 8, db, 64, 64);
                     if (player != null && player.isModelPartShown(PlayerModelPart.HAT)) {
-                        int fb = 8 + (bl2 ? 8 : 0);
-                        int gb = 8 * (bl2 ? -1 : 1);
-                        GuiComponent.blit(poseStack, bb, cb, 8, 8, 40.0F, fb, 8, gb, 64, 64);
+                        int eb = 8 + (bl2 ? 8 : 0);
+                        int fb = 8 * (bl2 ? -1 : 1);
+                        GuiComponent.blit(poseStack, ab, bb, 8, 8, 40.0F, eb, 8, fb, 64, 64);
                     }
 
-                    bb += 9;
+                    ab += 9;
                 }
 
                 this.minecraft
                     .font
-                    .drawShadow(poseStack, this.getNameForDisplay(playerInfo2), bb, cb, playerInfo2.getGameMode() == GameType.SPECTATOR ? -1862270977 : -1);
+                    .drawShadow(poseStack, this.getNameForDisplay(playerInfo2), ab, bb, playerInfo2.getGameMode() == GameType.SPECTATOR ? -1862270977 : -1);
                 if (objective != null && playerInfo2.getGameMode() != GameType.SPECTATOR) {
-                    int hb = bb + j + 1;
-                    int ib = hb + p;
-                    if (ib - hb > 5) {
-                        this.renderTablistScore(objective, cb, gameProfile.getName(), hb, ib, playerInfo2, poseStack);
+                    int gb = ab + i + 1;
+                    int hb = gb + o;
+                    if (hb - gb > 5) {
+                        this.renderTablistScore(objective, bb, gameProfile.getName(), gb, hb, playerInfo2, poseStack);
                     }
                 }
 
-                this.renderPingIcon(poseStack, s, bb - (bl ? 9 : 0), cb, playerInfo2);
+                this.renderPingIcon(poseStack, r, ab - (bl ? 9 : 0), bb, playerInfo2);
             }
         }
 
         if (list3 != null) {
-            u += n * 9 + 1;
-            fill(poseStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
+            t += m * 9 + 1;
+            fill(poseStack, width / 2 - u / 2 - 1, t - 1, width / 2 + u / 2 + 1, t + list3.size() * 9, Integer.MIN_VALUE);
 
             for (FormattedCharSequence formattedCharSequence4 : list3) {
-                int jb = this.minecraft.font.width(formattedCharSequence4);
-                this.minecraft.font.drawShadow(poseStack, formattedCharSequence4, i / 2 - jb / 2, u, -1);
-                u += 9;
+                int ib = this.minecraft.font.width(formattedCharSequence4);
+                this.minecraft.font.drawShadow(poseStack, formattedCharSequence4, width / 2 - ib / 2, t, -1);
+                t += 9;
             }
         }
     }
 
-    protected void renderPingIcon(PoseStack poseStack, int i, int j, int k, PlayerInfo playerInfo) {
+    protected void renderPingIcon(PoseStack poseStack, int i, int j, int y, PlayerInfo playerInfo) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
-        int l = 0;
-        int m;
+        int k = 0;
+        int l;
         if (playerInfo.getLatency() < 0) {
-            m = 5;
+            l = 5;
         } else if (playerInfo.getLatency() < 150) {
-            m = 0;
+            l = 0;
         } else if (playerInfo.getLatency() < 300) {
-            m = 1;
+            l = 1;
         } else if (playerInfo.getLatency() < 600) {
-            m = 2;
+            l = 2;
         } else if (playerInfo.getLatency() < 1000) {
-            m = 3;
+            l = 3;
         } else {
-            m = 4;
+            l = 4;
         }
 
         this.setBlitOffset(this.getBlitOffset() + 100);
-        this.blit(poseStack, j + i - 11, k, 0, 176 + m * 8, 10, 8);
+        this.blit(poseStack, j + i - 11, y, 0, 176 + l * 8, 10, 8);
         this.setBlitOffset(this.getBlitOffset() - 100);
     }
 
-    private void renderTablistScore(Objective objective, int i, String string, int j, int k, PlayerInfo playerInfo, PoseStack poseStack) {
-        int l = objective.getScoreboard().getOrCreatePlayerScore(string, objective).getScore();
+    private void renderTablistScore(Objective objective, int y, String string, int i, int j, PlayerInfo playerInfo, PoseStack poseStack) {
+        int k = objective.getScoreboard().getOrCreatePlayerScore(string, objective).getScore();
         if (objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
             RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
-            long m = Util.getMillis();
+            long l = Util.getMillis();
             if (this.visibilityId == playerInfo.getRenderVisibilityId()) {
-                if (l < playerInfo.getLastHealth()) {
-                    playerInfo.setLastHealthTime(m);
+                if (k < playerInfo.getLastHealth()) {
+                    playerInfo.setLastHealthTime(l);
                     playerInfo.setHealthBlinkTime(this.gui.getGuiTicks() + 20);
-                } else if (l > playerInfo.getLastHealth()) {
-                    playerInfo.setLastHealthTime(m);
+                } else if (k > playerInfo.getLastHealth()) {
+                    playerInfo.setLastHealthTime(l);
                     playerInfo.setHealthBlinkTime(this.gui.getGuiTicks() + 10);
                 }
             }
 
-            if (m - playerInfo.getLastHealthTime() > 1000L || this.visibilityId != playerInfo.getRenderVisibilityId()) {
-                playerInfo.setLastHealth(l);
-                playerInfo.setDisplayHealth(l);
-                playerInfo.setLastHealthTime(m);
+            if (l - playerInfo.getLastHealthTime() > 1000L || this.visibilityId != playerInfo.getRenderVisibilityId()) {
+                playerInfo.setLastHealth(k);
+                playerInfo.setDisplayHealth(k);
+                playerInfo.setLastHealthTime(l);
             }
 
             playerInfo.setRenderVisibilityId(this.visibilityId);
-            playerInfo.setLastHealth(l);
-            int n = Mth.ceil(Math.max(l, playerInfo.getDisplayHealth()) / 2.0F);
-            int o = Math.max(Mth.ceil(l / 2), Math.max(Mth.ceil(playerInfo.getDisplayHealth() / 2), 10));
+            playerInfo.setLastHealth(k);
+            int m = Mth.ceil(Math.max(k, playerInfo.getDisplayHealth()) / 2.0F);
+            int n = Math.max(Mth.ceil(k / 2), Math.max(Mth.ceil(playerInfo.getDisplayHealth() / 2), 10));
             boolean bl = playerInfo.getHealthBlinkTime() > this.gui.getGuiTicks() && (playerInfo.getHealthBlinkTime() - this.gui.getGuiTicks()) / 3L % 2L == 1L;
-            if (n > 0) {
-                int p = Mth.floor(Math.min((float)(k - j - 4) / o, 9.0F));
-                if (p > 3) {
-                    for (int q = n; q < o; q++) {
-                        this.blit(poseStack, j + q * p, i, bl ? 25 : 16, 0, 9, 9);
+            if (m > 0) {
+                int o = Mth.floor(Math.min((float)(j - i - 4) / n, 9.0F));
+                if (o > 3) {
+                    for (int p = m; p < n; p++) {
+                        this.blit(poseStack, i + p * o, y, bl ? 25 : 16, 0, 9, 9);
                     }
 
-                    for (int r = 0; r < n; r++) {
-                        this.blit(poseStack, j + r * p, i, bl ? 25 : 16, 0, 9, 9);
+                    for (int q = 0; q < m; q++) {
+                        this.blit(poseStack, i + q * o, y, bl ? 25 : 16, 0, 9, 9);
                         if (bl) {
-                            if (r * 2 + 1 < playerInfo.getDisplayHealth()) {
-                                this.blit(poseStack, j + r * p, i, 70, 0, 9, 9);
+                            if (q * 2 + 1 < playerInfo.getDisplayHealth()) {
+                                this.blit(poseStack, i + q * o, y, 70, 0, 9, 9);
                             }
 
-                            if (r * 2 + 1 == playerInfo.getDisplayHealth()) {
-                                this.blit(poseStack, j + r * p, i, 79, 0, 9, 9);
+                            if (q * 2 + 1 == playerInfo.getDisplayHealth()) {
+                                this.blit(poseStack, i + q * o, y, 79, 0, 9, 9);
                             }
                         }
 
-                        if (r * 2 + 1 < l) {
-                            this.blit(poseStack, j + r * p, i, r >= 10 ? 160 : 52, 0, 9, 9);
+                        if (q * 2 + 1 < k) {
+                            this.blit(poseStack, i + q * o, y, q >= 10 ? 160 : 52, 0, 9, 9);
                         }
 
-                        if (r * 2 + 1 == l) {
-                            this.blit(poseStack, j + r * p, i, r >= 10 ? 169 : 61, 0, 9, 9);
+                        if (q * 2 + 1 == k) {
+                            this.blit(poseStack, i + q * o, y, q >= 10 ? 169 : 61, 0, 9, 9);
                         }
                     }
                 } else {
-                    float f = Mth.clamp(l / 20.0F, 0.0F, 1.0F);
-                    int s = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
-                    String string2 = l / 2.0F + "";
-                    if (k - this.minecraft.font.width(string2 + "hp") >= j) {
+                    float f = Mth.clamp(k / 20.0F, 0.0F, 1.0F);
+                    int r = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
+                    String string2 = k / 2.0F + "";
+                    if (j - this.minecraft.font.width(string2 + "hp") >= i) {
                         string2 = string2 + "hp";
                     }
 
-                    this.minecraft.font.drawShadow(poseStack, string2, (k + j) / 2 - this.minecraft.font.width(string2) / 2, i, s);
+                    this.minecraft.font.drawShadow(poseStack, string2, (j + i) / 2 - this.minecraft.font.width(string2) / 2, y, r);
                 }
             }
         } else {
-            String string3 = "" + ChatFormatting.YELLOW + l;
-            this.minecraft.font.drawShadow(poseStack, string3, k - this.minecraft.font.width(string3), i, 16777215);
+            String string3 = "" + ChatFormatting.YELLOW + k;
+            this.minecraft.font.drawShadow(poseStack, string3, j - this.minecraft.font.width(string3), y, 16777215);
         }
     }
 

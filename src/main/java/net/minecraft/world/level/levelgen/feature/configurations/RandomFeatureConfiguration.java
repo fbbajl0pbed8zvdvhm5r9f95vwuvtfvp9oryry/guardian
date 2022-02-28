@@ -3,8 +3,8 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.WeightedPlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -18,13 +18,9 @@ public class RandomFeatureConfiguration implements FeatureConfiguration {
         )
     );
     public final List<WeightedPlacedFeature> features;
-    public final Supplier<PlacedFeature> defaultFeature;
+    public final Holder<PlacedFeature> defaultFeature;
 
-    public RandomFeatureConfiguration(List<WeightedPlacedFeature> features, PlacedFeature defaultFeature) {
-        this(features, () -> defaultFeature);
-    }
-
-    private RandomFeatureConfiguration(List<WeightedPlacedFeature> features, Supplier<PlacedFeature> defaultFeature) {
+    public RandomFeatureConfiguration(List<WeightedPlacedFeature> features, Holder<PlacedFeature> defaultFeature) {
         this.features = features;
         this.defaultFeature = defaultFeature;
     }
@@ -32,7 +28,8 @@ public class RandomFeatureConfiguration implements FeatureConfiguration {
     @Override
     public Stream<ConfiguredFeature<?, ?>> getFeatures() {
         return Stream.concat(
-            this.features.stream().flatMap(weightedPlacedFeature -> weightedPlacedFeature.feature.get().getFeatures()), this.defaultFeature.get().getFeatures()
+            this.features.stream().flatMap(weightedPlacedFeature -> weightedPlacedFeature.feature.value().getFeatures()),
+            this.defaultFeature.value().getFeatures()
         );
     }
 }

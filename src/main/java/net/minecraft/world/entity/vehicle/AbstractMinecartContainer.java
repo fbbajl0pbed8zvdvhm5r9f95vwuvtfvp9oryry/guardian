@@ -40,8 +40,8 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
         super(entityType, level);
     }
 
-    protected AbstractMinecartContainer(EntityType<?> entityType, double d, double e, double f, Level level) {
-        super(entityType, level, d, e, f);
+    protected AbstractMinecartContainer(EntityType<?> entityType, double x, double y, double z, Level level) {
+        super(entityType, level, x, y, z);
     }
 
     @Override
@@ -123,8 +123,8 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
             }
 
             @Override
-            public boolean set(ItemStack itemStack) {
-                AbstractMinecartContainer.this.setItem(slot, itemStack);
+            public boolean set(ItemStack carried) {
+                AbstractMinecartContainer.this.setItem(slot, carried);
                 return true;
             }
         } : super.getSlot(slot);
@@ -244,15 +244,15 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
 
     @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
         if (this.lootTable != null && player.isSpectator()) {
             return null;
         }
 
-        this.unpackLootTable(inventory.player);
-        return this.createMenu(containerId, inventory);
+        this.unpackLootTable(playerInventory.player);
+        return this.createMenu(containerId, playerInventory);
     }
 
-    protected abstract AbstractContainerMenu createMenu(int id, Inventory playerInventory);
+    protected abstract AbstractContainerMenu createMenu(int containerId, Inventory playerInventory);
 }
 

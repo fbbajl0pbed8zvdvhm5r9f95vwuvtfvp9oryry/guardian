@@ -35,43 +35,43 @@ public class OverworldBiomes {
     private static Biome biome(
         Biome.Precipitation precipitation,
         Biome.BiomeCategory biomeCategory,
-        float f,
-        float g,
-        MobSpawnSettings.Builder builder,
-        BiomeGenerationSettings.Builder builder2,
-        @Nullable Music music
+        float temperature,
+        float downfall,
+        MobSpawnSettings.Builder mobSpawnSettings,
+        BiomeGenerationSettings.Builder generationSettings,
+        @Nullable Music backgroundMusic
     ) {
-        return biome(precipitation, biomeCategory, f, g, 4159204, 329011, builder, builder2, music);
+        return biome(precipitation, biomeCategory, temperature, downfall, 4159204, 329011, mobSpawnSettings, generationSettings, backgroundMusic);
     }
 
     private static Biome biome(
         Biome.Precipitation precipitation,
         Biome.BiomeCategory biomeCategory,
-        float f,
-        float g,
-        int i,
-        int j,
-        MobSpawnSettings.Builder builder,
-        BiomeGenerationSettings.Builder builder2,
-        @Nullable Music music
+        float temperature,
+        float downfall,
+        int waterColor,
+        int waterFogColor,
+        MobSpawnSettings.Builder mobSpawnSettings,
+        BiomeGenerationSettings.Builder generationSettings,
+        @Nullable Music backgroundMusic
     ) {
         return new Biome.BiomeBuilder()
             .precipitation(precipitation)
             .biomeCategory(biomeCategory)
-            .temperature(f)
-            .downfall(g)
+            .temperature(temperature)
+            .downfall(downfall)
             .specialEffects(
                 new BiomeSpecialEffects.Builder()
-                    .waterColor(i)
-                    .waterFogColor(j)
+                    .waterColor(waterColor)
+                    .waterFogColor(waterFogColor)
                     .fogColor(12638463)
-                    .skyColor(calculateSkyColor(f))
+                    .skyColor(calculateSkyColor(temperature))
                     .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
-                    .backgroundMusic(music)
+                    .backgroundMusic(backgroundMusic)
                     .build()
             )
-            .mobSpawnSettings(builder.build())
-            .generationSettings(builder2.build())
+            .mobSpawnSettings(mobSpawnSettings.build())
+            .generationSettings(generationSettings.build())
             .build();
     }
 

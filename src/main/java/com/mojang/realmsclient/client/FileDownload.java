@@ -2,6 +2,7 @@ package com.mojang.realmsclient.client;
 
 import com.google.common.hash.Hashing;
 import com.google.common.io.Files;
+import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.dto.WorldDownload;
 import com.mojang.realmsclient.exception.RealmsDefaultUncaughtExceptionHandler;
 import com.mojang.realmsclient.gui.screens.RealmsDownloadLatestWorldScreen;
@@ -40,12 +41,11 @@ import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class FileDownload {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     volatile boolean cancelled;
     volatile boolean finished;
     volatile boolean error;
@@ -85,12 +85,12 @@ public class FileDownload {
         "LPT9"
     };
 
-    public long contentLength(String string) {
+    public long contentLength(String uri) {
         CloseableHttpClient closeableHttpClient = null;
         HttpGet httpGet = null;
 
         try {
-            httpGet = new HttpGet(string);
+            httpGet = new HttpGet(uri);
             closeableHttpClient = HttpClientBuilder.create().setDefaultRequestConfig(this.requestConfig).build();
             CloseableHttpResponse closeableHttpResponse = closeableHttpClient.execute(httpGet);
             return Long.parseLong(closeableHttpResponse.getFirstHeader("Content-Length").getValue());
@@ -112,9 +112,7 @@ public class FileDownload {
         }
     }
 
-    public void download(
-        WorldDownload worldDownload, String string, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, LevelStorageSource levelStorageSource
-    ) {
+    public void download(WorldDownload download, String worldName, RealmsDownloadLatestWorldScreen.DownloadStatus status, LevelStorageSource source) {
         if (this.currentThread == null) {
             this.currentThread = new Thread(
                 () -> {
@@ -122,15 +120,13 @@ public class FileDownload {
 
                     try {
                         this.tempFile = File.createTempFile("backup", ".tar.gz");
-                        this.request = new HttpGet(worldDownload.downloadLink);
+                        this.request = new HttpGet(download.downloadLink);
                         closeableHttpClient = HttpClientBuilder.create().setDefaultRequestConfig(this.requestConfig).build();
                         HttpResponse httpResponse = closeableHttpClient.execute(this.request);
-                        downloadStatus.totalBytes = Long.parseLong(httpResponse.getFirstHeader("Content-Length").getValue());
+                        status.totalBytes = Long.parseLong(httpResponse.getFirstHeader("Content-Length").getValue());
                         if (httpResponse.getStatusLine().getStatusCode() == 200) {
                             OutputStream outputStream2 = new FileOutputStream(this.tempFile);
-                            FileDownload.ProgressListener progressListener = new FileDownload.ProgressListener(
-                                string.trim(), this.tempFile, levelStorageSource, downloadStatus
-                            );
+                            FileDownload.ProgressListener progressListener = new FileDownload.ProgressListener(worldName.trim(), this.tempFile, source, status);
                             FileDownload.DownloadCountingOutputStream downloadCountingOutputStream2 = new FileDownload.DownloadCountingOutputStream(
                                 outputStream2
                             );
@@ -152,12 +148,12 @@ public class FileDownload {
                         }
 
                         if (!this.error) {
-                            if (!worldDownload.resourcePackUrl.isEmpty() && !worldDownload.resourcePackHash.isEmpty()) {
+                            if (!download.resourcePackUrl.isEmpty() && !download.resourcePackHash.isEmpty()) {
                                 try {
                                     this.tempFile = File.createTempFile("resources", ".tar.gz");
-                                    this.request = new HttpGet(worldDownload.resourcePackUrl);
+                                    this.request = new HttpGet(download.resourcePackUrl);
                                     HttpResponse httpResponse5 = closeableHttpClient.execute(this.request);
-                                    downloadStatus.totalBytes = Long.parseLong(httpResponse5.getFirstHeader("Content-Length").getValue());
+                                    status.totalBytes = Long.parseLong(httpResponse5.getFirstHeader("Content-Length").getValue());
                                     if (httpResponse5.getStatusLine().getStatusCode() != 200) {
                                         this.error = true;
                                         this.request.abort();
@@ -166,7 +162,7 @@ public class FileDownload {
 
                                     OutputStream outputStream5 = new FileOutputStream(this.tempFile);
                                     FileDownload.ResourcePackProgressListener resourcePackProgressListener4 = new FileDownload.ResourcePackProgressListener(
-                                        this.tempFile, downloadStatus, worldDownload
+                                        this.tempFile, status, download
                                     );
                                     FileDownload.DownloadCountingOutputStream downloadCountingOutputStream5 = new FileDownload.DownloadCountingOutputStream(
                                         outputStream5
@@ -226,16 +222,22 @@ public class FileDownload {
         return this.extracting;
     }
 
-    public static String findAvailableFolderName(String string) {
-        string = string.replaceAll("[\\./\"]", "_");
+    /**
+     * Modifies a folder name to make sure it is valid to store on disk.
+     * @return the modified folder name
+     * 
+     * @param folderName The folder name to modify
+     */
+    public static String findAvailableFolderName(String folderName) {
+        folderName = folderName.replaceAll("[\\./\"]", "_");
 
-        for (String string2 : INVALID_FILE_NAMES) {
-            if (string.equalsIgnoreCase(string2)) {
-                string = "_" + string + "_";
+        for (String string : INVALID_FILE_NAMES) {
+            if (folderName.equalsIgnoreCase(string)) {
+                folderName = "_" + folderName + "_";
             }
         }
 
-        return string;
+        return folderName;
     }
 
     void untarGzipArchive(String string, @Nullable File file, LevelStorageSource levelStorageSource) throws IOException {
@@ -353,17 +355,17 @@ public class FileDownload {
         @Nullable
         private ActionListener listener;
 
-        public DownloadCountingOutputStream(OutputStream outputStream) {
-            super(outputStream);
+        public DownloadCountingOutputStream(OutputStream out) {
+            super(out);
         }
 
-        public void setListener(ActionListener actionListener) {
-            this.listener = actionListener;
+        public void setListener(ActionListener listener) {
+            this.listener = listener;
         }
 
         @Override
-        protected void afterWrite(int i) throws IOException {
-            super.afterWrite(i);
+        protected void afterWrite(int bytesWritten) throws IOException {
+            super.afterWrite(bytesWritten);
             if (this.listener != null) {
                 this.listener.actionPerformed(new ActionEvent(this, 0, null));
             }
@@ -377,16 +379,16 @@ public class FileDownload {
         private final LevelStorageSource levelStorageSource;
         private final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus;
 
-        ProgressListener(String string, File file, LevelStorageSource levelStorageSource, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus) {
-            this.worldName = string;
-            this.tempFile = file;
+        ProgressListener(String worldName, File tempFile, LevelStorageSource levelStorageSource, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus) {
+            this.worldName = worldName;
+            this.tempFile = tempFile;
             this.levelStorageSource = levelStorageSource;
             this.downloadStatus = downloadStatus;
         }
 
         @Override
-        public void actionPerformed(ActionEvent actionEvent) {
-            this.downloadStatus.bytesWritten = ((FileDownload.DownloadCountingOutputStream)actionEvent.getSource()).getByteCount();
+        public void actionPerformed(ActionEvent action) {
+            this.downloadStatus.bytesWritten = ((FileDownload.DownloadCountingOutputStream)action.getSource()).getByteCount();
             if (this.downloadStatus.bytesWritten >= this.downloadStatus.totalBytes && !FileDownload.this.cancelled && !FileDownload.this.error) {
                 try {
                     FileDownload.this.extracting = true;
@@ -405,15 +407,15 @@ public class FileDownload {
         private final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus;
         private final WorldDownload worldDownload;
 
-        ResourcePackProgressListener(File file, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, WorldDownload worldDownload) {
-            this.tempFile = file;
+        ResourcePackProgressListener(File tempFile, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, WorldDownload worldDownload) {
+            this.tempFile = tempFile;
             this.downloadStatus = downloadStatus;
             this.worldDownload = worldDownload;
         }
 
         @Override
-        public void actionPerformed(ActionEvent actionEvent) {
-            this.downloadStatus.bytesWritten = ((FileDownload.DownloadCountingOutputStream)actionEvent.getSource()).getByteCount();
+        public void actionPerformed(ActionEvent action) {
+            this.downloadStatus.bytesWritten = ((FileDownload.DownloadCountingOutputStream)action.getSource()).getByteCount();
             if (this.downloadStatus.bytesWritten >= this.downloadStatus.totalBytes && !FileDownload.this.cancelled) {
                 try {
                     String string = Hashing.sha1().hashBytes(Files.toByteArray(this.tempFile)).toString();

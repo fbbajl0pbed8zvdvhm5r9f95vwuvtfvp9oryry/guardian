@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -67,14 +68,19 @@ public class Noises {
     public static final ResourceKey<NormalNoise.NoiseParameters> NETHER_WART = createKey("nether_wart");
     public static final ResourceKey<NormalNoise.NoiseParameters> NETHER_STATE_SELECTOR = createKey("nether_state_selector");
 
-    private static ResourceKey<NormalNoise.NoiseParameters> createKey(String string) {
-        return ResourceKey.create(Registry.NOISE_REGISTRY, new ResourceLocation(string));
+    private static ResourceKey<NormalNoise.NoiseParameters> createKey(String name) {
+        return ResourceKey.create(Registry.NOISE_REGISTRY, new ResourceLocation(name));
     }
 
     public static NormalNoise instantiate(
         Registry<NormalNoise.NoiseParameters> registry, PositionalRandomFactory positionalRandomFactory, ResourceKey<NormalNoise.NoiseParameters> resourceKey
     ) {
-        return NormalNoise.create(positionalRandomFactory.fromHashOf(resourceKey.location()), registry.getOrThrow(resourceKey));
+        Holder<NormalNoise.NoiseParameters> holder = registry.getHolderOrThrow(resourceKey);
+        return instantiate(positionalRandomFactory, holder);
+    }
+
+    public static NormalNoise instantiate(PositionalRandomFactory positionalRandomFactory, Holder<NormalNoise.NoiseParameters> holder) {
+        return NormalNoise.create(positionalRandomFactory.fromHashOf(holder.unwrapKey().orElseThrow().location()), holder.value());
     }
 }
 

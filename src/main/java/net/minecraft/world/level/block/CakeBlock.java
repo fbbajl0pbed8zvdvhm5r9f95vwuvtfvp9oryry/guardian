@@ -133,8 +133,8 @@ public class CakeBlock extends Block {
         return getOutputSignal(blockState.getValue(BITES));
     }
 
-    public static int getOutputSignal(int i) {
-        return (7 - i) * 2;
+    public static int getOutputSignal(int eaten) {
+        return (7 - eaten) * 2;
     }
 
     /**

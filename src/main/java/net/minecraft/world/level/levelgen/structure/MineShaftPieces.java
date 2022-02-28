@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Random;
 import javax.annotation.Nullable;
@@ -28,14 +29,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.MineshaftFeature;
-import net.minecraft.world.level.levelgen.feature.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class MineShaftPieces {
-    static final Logger LOGGER = LogManager.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_SHAFT_WIDTH = 3;
     private static final int DEFAULT_SHAFT_HEIGHT = 3;
     private static final int DEFAULT_SHAFT_LENGTH = 5;
@@ -452,7 +452,7 @@ public class MineShaftPieces {
                     mutableBlockPos.move(Direction.DOWN);
                 }
 
-                if (this.canPlaceColumnOnTopOf(level.getBlockState(mutableBlockPos))) {
+                if (this.canPlaceColumnOnTopOf(level, mutableBlockPos, level.getBlockState(mutableBlockPos))) {
                     while (mutableBlockPos.getY() < i) {
                         mutableBlockPos.move(Direction.UP);
                         level.setBlock(mutableBlockPos, state, 2);
@@ -473,7 +473,7 @@ public class MineShaftPieces {
                         mutableBlockPos.setY(i - j);
                         BlockState blockState = level.getBlockState(mutableBlockPos);
                         boolean bl3 = this.isReplaceableByStructures(blockState) && !blockState.is(Blocks.LAVA);
-                        if (!bl3 && this.canPlaceColumnOnTopOf(blockState)) {
+                        if (!bl3 && this.canPlaceColumnOnTopOf(level, mutableBlockPos, blockState)) {
                             fillColumnBetween(level, state, mutableBlockPos, i - j + 1, i);
                             return;
                         }
@@ -503,8 +503,8 @@ public class MineShaftPieces {
             }
         }
 
-        private boolean canPlaceColumnOnTopOf(BlockState state) {
-            return !state.is(Blocks.RAIL) && !state.is(Blocks.LAVA);
+        private boolean canPlaceColumnOnTopOf(LevelReader level, BlockPos pos, BlockState state) {
+            return state.isFaceSturdy(level, pos, Direction.UP);
         }
 
         private boolean canHangChainBelow(LevelReader level, BlockPos pos, BlockState state) {
@@ -825,9 +825,9 @@ public class MineShaftPieces {
             this.type = type;
         }
 
-        public MineShaftPiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
-            this.type = MineshaftFeature.Type.byId(compoundTag.getInt("MST"));
+        public MineShaftPiece(StructurePieceType type, CompoundTag tag) {
+            super(type, tag);
+            this.type = MineshaftFeature.Type.byId(tag.getInt("MST"));
         }
 
         @Override
@@ -906,7 +906,7 @@ public class MineShaftPieces {
             if (this.isInterior(level, x, y, z, box)) {
                 BlockPos blockPos = this.getWorldPos(x, y, z);
                 BlockState blockState = level.getBlockState(blockPos);
-                if (blockState.isAir() || blockState.is(Blocks.CHAIN)) {
+                if (!blockState.isFaceSturdy(level, blockPos, Direction.UP)) {
                     level.setBlock(blockPos, plankState, 2);
                 }
             }

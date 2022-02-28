@@ -173,7 +173,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -195,10 +195,8 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         }
     }
 
-    public static boolean checkHoglinSpawnRules(
-        EntityType<Hoglin> entityType, LevelAccessor levelAccessor, MobSpawnType mobSpawnType, BlockPos blockPos, Random random
-    ) {
-        return !levelAccessor.getBlockState(blockPos.below()).is(Blocks.NETHER_WART_BLOCK);
+    public static boolean checkHoglinSpawnRules(EntityType<Hoglin> hoglin, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+        return !level.getBlockState(pos.below()).is(Blocks.NETHER_WART_BLOCK);
     }
 
     @Nullable
@@ -328,8 +326,8 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         this.setCannotBeHunted(compound.getBoolean("CannotBeHunted"));
     }
 
-    public void setImmuneToZombification(boolean bl) {
-        this.getEntityData().set(DATA_IMMUNE_TO_ZOMBIFICATION, bl);
+    public void setImmuneToZombification(boolean immuneToZombification) {
+        this.getEntityData().set(DATA_IMMUNE_TO_ZOMBIFICATION, immuneToZombification);
     }
 
     private boolean isImmuneToZombification() {
@@ -340,8 +338,8 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         return !this.level.dimensionType().piglinSafe() && !this.isImmuneToZombification() && !this.isNoAi();
     }
 
-    private void setCannotBeHunted(boolean bl) {
-        this.cannotBeHunted = bl;
+    private void setCannotBeHunted(boolean cannotBeHunted) {
+        this.cannotBeHunted = cannotBeHunted;
     }
 
     public boolean canBeHunted() {
@@ -350,8 +348,8 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
 
     @Nullable
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Hoglin hoglin = EntityType.HOGLIN.create(serverLevel);
+    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Hoglin hoglin = EntityType.HOGLIN.create(level);
         if (hoglin != null) {
             hoglin.setPersistenceRequired();
         }

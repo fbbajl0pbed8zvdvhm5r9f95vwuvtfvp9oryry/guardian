@@ -45,8 +45,8 @@ public class WorldGenSettingsFix extends DataFix {
         .put("minecraft:mansion", new WorldGenSettingsFix.StructureFeatureConfiguration(80, 20, 10387319))
         .build();
 
-    public WorldGenSettingsFix(Schema schema) {
-        super(schema, true);
+    public WorldGenSettingsFix(Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override

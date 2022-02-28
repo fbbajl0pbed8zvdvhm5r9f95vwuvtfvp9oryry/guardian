@@ -15,22 +15,25 @@ public class ClientboundLevelChunkWithLightPacket implements Packet<ClientGamePa
     private final ClientboundLightUpdatePacketData lightData;
 
     public ClientboundLevelChunkWithLightPacket(
-        LevelChunk levelChunk, LevelLightEngine levelLightEngine, @Nullable BitSet bitSet, @Nullable BitSet bitSet2, boolean bl
+        LevelChunk levelChunk, LevelLightEngine levelLightEngine, @Nullable BitSet bitSet, @Nullable BitSet bitSet2, boolean trustEdges
     ) {
         ChunkPos chunkPos = levelChunk.getPos();
         this.x = chunkPos.x;
         this.z = chunkPos.z;
         this.chunkData = new ClientboundLevelChunkPacketData(levelChunk);
-        this.lightData = new ClientboundLightUpdatePacketData(chunkPos, levelLightEngine, bitSet, bitSet2, bl);
+        this.lightData = new ClientboundLightUpdatePacketData(chunkPos, levelLightEngine, bitSet, bitSet2, trustEdges);
     }
 
-    public ClientboundLevelChunkWithLightPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.x = friendlyByteBuf.readInt();
-        this.z = friendlyByteBuf.readInt();
-        this.chunkData = new ClientboundLevelChunkPacketData(friendlyByteBuf, this.x, this.z);
-        this.lightData = new ClientboundLightUpdatePacketData(friendlyByteBuf, this.x, this.z);
+    public ClientboundLevelChunkWithLightPacket(FriendlyByteBuf buffer) {
+        this.x = buffer.readInt();
+        this.z = buffer.readInt();
+        this.chunkData = new ClientboundLevelChunkPacketData(buffer, this.x, this.z);
+        this.lightData = new ClientboundLightUpdatePacketData(buffer, this.x, this.z);
     }
 
+    /**
+     * Writes the raw packet data to the data stream.
+     */
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeInt(this.x);
@@ -39,8 +42,11 @@ public class ClientboundLevelChunkWithLightPacket implements Packet<ClientGamePa
         this.lightData.write(buffer);
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleLevelChunkWithLight(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleLevelChunkWithLight(this);
     }
 
     public int getX() {

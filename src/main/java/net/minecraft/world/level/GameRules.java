@@ -7,6 +7,7 @@ import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicLike;
 import java.util.Comparator;
 import java.util.Map;
@@ -22,13 +23,12 @@ import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 public class GameRules {
     public static final int DEFAULT_RANDOM_TICK_SPEED = 3;
-    static final Logger LOGGER = LogManager.getLogger();
-    private static final Map<GameRules.Key<?>, GameRules.Type<?>> GAME_RULE_TYPES = Maps.newTreeMap(Comparator.comparing(key -> key.id));
+    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Map<GameRules.Key<?>, GameRules.Type<?>> GAME_RULE_TYPES = Maps.newTreeMap(Comparator.comparing(entry -> entry.id));
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DOFIRETICK = register(
         "doFireTick", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true)
     );
@@ -72,10 +72,10 @@ public class GameRules {
         "sendCommandFeedback", GameRules.Category.CHAT, GameRules.BooleanValue.create(true)
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_REDUCEDDEBUGINFO = register(
-        "reducedDebugInfo", GameRules.Category.MISC, GameRules.BooleanValue.create(false, (minecraftServer, booleanValue) -> {
-            byte b = (byte)(booleanValue.get() ? 22 : 23);
+        "reducedDebugInfo", GameRules.Category.MISC, GameRules.BooleanValue.create(false, (server, value) -> {
+            byte b = (byte)(value.get() ? 22 : 23);
 
-            for (ServerPlayer serverPlayer : minecraftServer.getPlayerList().getPlayers()) {
+            for (ServerPlayer serverPlayer : server.getPlayerList().getPlayers()) {
                 serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, b));
             }
         })
@@ -111,9 +111,9 @@ public class GameRules {
         "doInsomnia", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true)
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DO_IMMEDIATE_RESPAWN = register(
-        "doImmediateRespawn", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false, (minecraftServer, booleanValue) -> {
-            for (ServerPlayer serverPlayer : minecraftServer.getPlayerList().getPlayers()) {
-                serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.IMMEDIATE_RESPAWN, booleanValue.get() ? 1.0F : 0.0F));
+        "doImmediateRespawn", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false, (server, value) -> {
+            for (ServerPlayer serverPlayer : server.getPlayerList().getPlayers()) {
+                serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.IMMEDIATE_RESPAWN, value.get() ? 1.0F : 0.0F));
             }
         })
     );
@@ -156,9 +156,9 @@ public class GameRules {
         }
     }
 
-    public GameRules(DynamicLike<?> dynamicLike) {
+    public GameRules(DynamicLike<?> tag) {
         this();
-        this.loadFromTag(dynamicLike);
+        this.loadFromTag(tag);
     }
 
     public GameRules() {
@@ -191,7 +191,7 @@ public class GameRules {
     }
 
     public static void visitGameRuleTypes(GameRules.GameRuleTypeVisitor visitor) {
-        GAME_RULE_TYPES.forEach((key, type) -> callVisitorCap(visitor, (GameRules.Key<?>)key, (GameRules.Type<?>)type));
+        GAME_RULE_TYPES.forEach((key, value) -> callVisitorCap(visitor, (GameRules.Key<?>)key, (GameRules.Type<?>)value));
     }
 
     private static <T extends GameRules.Value<T>> void callVisitorCap(GameRules.GameRuleTypeVisitor visitor, GameRules.Key<?> key, GameRules.Type<?> type) {
@@ -228,7 +228,7 @@ public class GameRules {
         }
 
         static GameRules.Type<GameRules.BooleanValue> create(boolean defaultValue) {
-            return create(defaultValue, (minecraftServer, booleanValue) -> {});
+            return create(defaultValue, (key, value) -> {});
         }
 
         public BooleanValue(GameRules.Type<GameRules.BooleanValue> type, boolean value) {
@@ -323,7 +323,7 @@ public class GameRules {
         }
 
         static GameRules.Type<GameRules.IntegerValue> create(int defaultValue) {
-            return create(defaultValue, (minecraftServer, integerValue) -> {});
+            return create(defaultValue, (key, value) -> {});
         }
 
         public IntegerValue(GameRules.Type<GameRules.IntegerValue> type, int value) {

@@ -38,8 +38,8 @@ public class LlamaDecorLayer extends RenderLayer<Llama, LlamaModel<Llama>> {
     private static final ResourceLocation TRADER_LLAMA = new ResourceLocation("textures/entity/llama/decor/trader_llama.png");
     private final LlamaModel<Llama> model;
 
-    public LlamaDecorLayer(RenderLayerParent<Llama, LlamaModel<Llama>> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
+    public LlamaDecorLayer(RenderLayerParent<Llama, LlamaModel<Llama>> renderer, EntityModelSet entityModelSet) {
+        super(renderer);
         this.model = new LlamaModel<>(entityModelSet.bakeLayer(ModelLayers.LLAMA_DECOR));
     }
 

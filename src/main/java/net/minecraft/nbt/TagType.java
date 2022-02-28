@@ -6,23 +6,23 @@ import java.io.IOException;
 public interface TagType<T extends Tag> {
     T load(DataInput input, int depth, NbtAccounter accounter) throws IOException;
 
-    StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException;
+    StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException;
 
-    default void parseRoot(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
-        switch (streamTagVisitor.visitRootEntry(this)) {
+    default void parseRoot(DataInput input, StreamTagVisitor visitor) throws IOException {
+        switch (visitor.visitRootEntry(this)) {
             case CONTINUE:
-                this.parse(dataInput, streamTagVisitor);
+                this.parse(input, visitor);
             case HALT:
             default:
                 break;
             case BREAK:
-                this.skip(dataInput);
+                this.skip(input);
         }
     }
 
-    void skip(DataInput dataInput, int i) throws IOException;
+    void skip(DataInput input, int i) throws IOException;
 
-    void skip(DataInput dataInput) throws IOException;
+    void skip(DataInput input) throws IOException;
 
     default boolean isValue() {
         return false;
@@ -43,17 +43,17 @@ public interface TagType<T extends Tag> {
             }
 
             @Override
-            public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor) throws IOException {
+            public StreamTagVisitor.ValueResult parse(DataInput input, StreamTagVisitor visitor) throws IOException {
                 throw this.createException();
             }
 
             @Override
-            public void skip(DataInput dataInput, int i) throws IOException {
+            public void skip(DataInput input, int i) throws IOException {
                 throw this.createException();
             }
 
             @Override
-            public void skip(DataInput dataInput) throws IOException {
+            public void skip(DataInput input) throws IOException {
                 throw this.createException();
             }
 
@@ -71,13 +71,13 @@ public interface TagType<T extends Tag> {
 
     interface StaticSize<T extends Tag> extends TagType<T> {
         @Override
-        default void skip(DataInput dataInput) throws IOException {
-            dataInput.skipBytes(this.size());
+        default void skip(DataInput input) throws IOException {
+            input.skipBytes(this.size());
         }
 
         @Override
-        default void skip(DataInput dataInput, int i) throws IOException {
-            dataInput.skipBytes(this.size() * i);
+        default void skip(DataInput input, int i) throws IOException {
+            input.skipBytes(this.size() * i);
         }
 
         int size();
@@ -85,9 +85,9 @@ public interface TagType<T extends Tag> {
 
     interface VariableSize<T extends Tag> extends TagType<T> {
         @Override
-        default void skip(DataInput dataInput, int i) throws IOException {
+        default void skip(DataInput input, int i) throws IOException {
             for (int j = 0; j < i; j++) {
-                this.skip(dataInput);
+                this.skip(input);
             }
         }
     }

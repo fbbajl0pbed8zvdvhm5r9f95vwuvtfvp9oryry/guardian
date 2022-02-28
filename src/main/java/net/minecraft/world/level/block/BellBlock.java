@@ -128,16 +128,16 @@ public class BellBlock extends BaseEntityBlock {
         return this.attemptToRing(null, level, pos, direction);
     }
 
-    public boolean attemptToRing(@Nullable Entity entity, Level level, BlockPos blockPos, @Nullable Direction direction) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+    public boolean attemptToRing(@Nullable Entity entity, Level level, BlockPos pos, @Nullable Direction direction) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (!level.isClientSide && blockEntity instanceof BellBlockEntity) {
             if (direction == null) {
-                direction = level.getBlockState(blockPos).getValue(FACING);
+                direction = level.getBlockState(pos).getValue(FACING);
             }
 
             ((BellBlockEntity)blockEntity).onHit(direction);
-            level.playSound(null, blockPos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
-            level.gameEvent(entity, GameEvent.RING_BELL, blockPos);
+            level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
+            level.gameEvent(entity, GameEvent.RING_BELL, pos);
             return true;
         } else {
             return false;

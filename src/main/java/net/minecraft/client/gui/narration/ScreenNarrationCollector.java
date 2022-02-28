@@ -14,9 +14,9 @@ public class ScreenNarrationCollector {
         Comparator.<ScreenNarrationCollector.EntryKey, NarratedElementType>comparing(entryKey -> entryKey.type).thenComparing(entryKey -> entryKey.depth)
     );
 
-    public void update(Consumer<NarrationElementOutput> consumer) {
+    public void update(Consumer<NarrationElementOutput> updater) {
         this.generation++;
-        consumer.accept(new ScreenNarrationCollector.Output(0));
+        updater.accept(new ScreenNarrationCollector.Output(0));
     }
 
     public String collectNarrationText(boolean bl) {
@@ -24,19 +24,19 @@ public class ScreenNarrationCollector {
         Consumer<String> consumer = new Consumer<String>() {
             private boolean firstEntry = true;
 
-            public void accept(String string) {
+            public void accept(String str) {
                 if (!this.firstEntry) {
                     stringBuilder.append(". ");
                 }
 
                 this.firstEntry = false;
-                stringBuilder.append(string);
+                stringBuilder.append(str);
             }
         };
-        this.entries.forEach((entryKey, narrationEntry) -> {
-            if (narrationEntry.generation == this.generation && (bl || !narrationEntry.alreadyNarrated)) {
-                narrationEntry.contents.getText(consumer);
-                narrationEntry.alreadyNarrated = true;
+        this.entries.forEach((key, entry) -> {
+            if (entry.generation == this.generation && (bl || !entry.alreadyNarrated)) {
+                entry.contents.getText(consumer);
+                entry.alreadyNarrated = true;
             }
         });
         return stringBuilder.toString();

@@ -46,11 +46,11 @@ public class KeybindComponent extends BaseComponent {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof KeybindComponent keybindComponent) ? false : this.name.equals(keybindComponent.name) && super.equals(object);
+            return !(other instanceof KeybindComponent keybindComponent) ? false : this.name.equals(keybindComponent.name) && super.equals(other);
         }
     }
 

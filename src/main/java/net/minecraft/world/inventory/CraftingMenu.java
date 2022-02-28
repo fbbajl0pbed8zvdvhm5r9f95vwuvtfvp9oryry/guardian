@@ -27,51 +27,48 @@ public class CraftingMenu extends RecipeBookMenu<CraftingContainer> {
     private final ContainerLevelAccess access;
     private final Player player;
 
-    public CraftingMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public CraftingMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, ContainerLevelAccess.NULL);
     }
 
-    public CraftingMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.CRAFTING, i);
-        this.access = containerLevelAccess;
-        this.player = inventory.player;
-        this.addSlot(new ResultSlot(inventory.player, this.craftSlots, this.resultSlots, 0, 124, 35));
+    public CraftingMenu(int containerId, Inventory playerInventory, ContainerLevelAccess access) {
+        super(MenuType.CRAFTING, containerId);
+        this.access = access;
+        this.player = playerInventory.player;
+        this.addSlot(new ResultSlot(playerInventory.player, this.craftSlots, this.resultSlots, 0, 124, 35));
 
-        for (int j = 0; j < 3; j++) {
-            for (int k = 0; k < 3; k++) {
-                this.addSlot(new Slot(this.craftSlots, k + j * 3, 30 + k * 18, 17 + j * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                this.addSlot(new Slot(this.craftSlots, j + i * 3, 30 + j * 18, 17 + i * 18));
             }
         }
 
-        for (int l = 0; l < 3; l++) {
-            for (int m = 0; m < 9; m++) {
-                this.addSlot(new Slot(inventory, m + l * 9 + 9, 8 + m * 18, 84 + l * 18));
+        for (int k = 0; k < 3; k++) {
+            for (int l = 0; l < 9; l++) {
+                this.addSlot(new Slot(playerInventory, l + k * 9 + 9, 8 + l * 18, 84 + k * 18));
             }
         }
 
-        for (int n = 0; n < 9; n++) {
-            this.addSlot(new Slot(inventory, n, 8 + n * 18, 142));
+        for (int m = 0; m < 9; m++) {
+            this.addSlot(new Slot(playerInventory, m, 8 + m * 18, 142));
         }
     }
 
-    protected static void slotChangedCraftingGrid(
-        AbstractContainerMenu abstractContainerMenu, Level level, Player player, CraftingContainer craftingContainer, ResultContainer resultContainer
-    ) {
+    protected static void slotChangedCraftingGrid(AbstractContainerMenu menu, Level level, Player player, CraftingContainer container, ResultContainer result) {
         if (!level.isClientSide) {
             ServerPlayer serverPlayer = (ServerPlayer)player;
             ItemStack itemStack = ItemStack.EMPTY;
-            Optional<CraftingRecipe> optional = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingContainer, level);
+            Optional<CraftingRecipe> optional = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, container, level);
             if (optional.isPresent()) {
                 CraftingRecipe craftingRecipe = optional.get();
-                if (resultContainer.setRecipeUsed(level, serverPlayer, craftingRecipe)) {
-                    itemStack = craftingRecipe.assemble(craftingContainer);
+                if (result.setRecipeUsed(level, serverPlayer, craftingRecipe)) {
+                    itemStack = craftingRecipe.assemble(container);
                 }
             }
 
-            resultContainer.setItem(0, itemStack);
-            abstractContainerMenu.setRemoteSlot(0, itemStack);
-            serverPlayer.connection
-                .send(new ClientboundContainerSetSlotPacket(abstractContainerMenu.containerId, abstractContainerMenu.incrementStateId(), 0, itemStack));
+            result.setItem(0, itemStack);
+            menu.setRemoteSlot(0, itemStack);
+            serverPlayer.connection.send(new ClientboundContainerSetSlotPacket(menu.containerId, menu.incrementStateId(), 0, itemStack));
         }
     }
 
@@ -200,8 +197,8 @@ public class CraftingMenu extends RecipeBookMenu<CraftingContainer> {
     }
 
     @Override
-    public boolean shouldMoveToInventory(int i) {
-        return i != this.getResultSlotIndex();
+    public boolean shouldMoveToInventory(int slotIndex) {
+        return slotIndex != this.getResultSlotIndex();
     }
 }
 

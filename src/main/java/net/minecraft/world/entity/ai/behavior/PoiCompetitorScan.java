@@ -12,9 +12,9 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 public class PoiCompetitorScan extends Behavior<Villager> {
     final VillagerProfession profession;
 
-    public PoiCompetitorScan(VillagerProfession villagerProfession) {
+    public PoiCompetitorScan(VillagerProfession profession) {
         super(ImmutableMap.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT));
-        this.profession = villagerProfession;
+        this.profession = profession;
     }
 
     protected void start(ServerLevel level, Villager entity, long gameTime) {
@@ -22,34 +22,34 @@ public class PoiCompetitorScan extends Behavior<Villager> {
         level.getPoiManager()
             .getType(globalPos.pos())
             .ifPresent(
-                poiType -> BehaviorUtils.getNearbyVillagersWithCondition(entity, villager -> this.competesForSameJobsite(globalPos, poiType, villager))
+                type -> BehaviorUtils.getNearbyVillagersWithCondition(entity, villager -> this.competesForSameJobsite(globalPos, type, villager))
                     .reduce(entity, PoiCompetitorScan::selectWinner)
             );
     }
 
-    private static Villager selectWinner(Villager villager, Villager villager2) {
-        Villager villager3;
-        Villager villager4;
-        if (villager.getVillagerXp() > villager2.getVillagerXp()) {
-            villager3 = villager;
-            villager4 = villager2;
+    private static Villager selectWinner(Villager villagerA, Villager villagerB) {
+        Villager villager;
+        Villager villager2;
+        if (villagerA.getVillagerXp() > villagerB.getVillagerXp()) {
+            villager = villagerA;
+            villager2 = villagerB;
         } else {
-            villager3 = villager2;
-            villager4 = villager;
+            villager = villagerB;
+            villager2 = villagerA;
         }
 
-        villager4.getBrain().eraseMemory(MemoryModuleType.JOB_SITE);
-        return villager3;
+        villager2.getBrain().eraseMemory(MemoryModuleType.JOB_SITE);
+        return villager;
     }
 
-    private boolean competesForSameJobsite(GlobalPos globalPos, PoiType poiType, Villager villager) {
+    private boolean competesForSameJobsite(GlobalPos jobSitePos, PoiType poiType, Villager villager) {
         return this.hasJobSite(villager)
-            && globalPos.equals(villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).get())
+            && jobSitePos.equals(villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).get())
             && this.hasMatchingProfession(poiType, villager.getVillagerData().getProfession());
     }
 
-    private boolean hasMatchingProfession(PoiType poiType, VillagerProfession villagerProfession) {
-        return villagerProfession.getJobPoiType().getPredicate().test(poiType);
+    private boolean hasMatchingProfession(PoiType poiType, VillagerProfession profession) {
+        return profession.getJobPoiType().getPredicate().test(poiType);
     }
 
     private boolean hasJobSite(Villager villager) {

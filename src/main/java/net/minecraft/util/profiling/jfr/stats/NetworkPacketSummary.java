@@ -18,8 +18,8 @@ public final class NetworkPacketSummary {
     private final List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> largestSizeContributors;
     private final Duration recordingDuration;
 
-    public NetworkPacketSummary(Duration duration, List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> list) {
-        this.recordingDuration = duration;
+    public NetworkPacketSummary(Duration recordingDuration, List<Pair<NetworkPacketSummary.PacketIdentification, NetworkPacketSummary.PacketCountAndSize>> list) {
+        this.recordingDuration = recordingDuration;
         this.totalPacketCountAndSize = list.stream()
             .map(Pair::getSecond)
             .reduce(NetworkPacketSummary.PacketCountAndSize::add)
@@ -35,7 +35,7 @@ public final class NetworkPacketSummary {
     }
 
     public double getSizePerSecond() {
-        return (double)this.totalPacketCountAndSize.totalCount / this.recordingDuration.getSeconds();
+        return (double)this.totalPacketCountAndSize.totalSize / this.recordingDuration.getSeconds();
     }
 
     public long getTotalCount() {
@@ -69,11 +69,11 @@ public final class NetworkPacketSummary {
             return PACKET_NAME_BY_ID.getOrDefault(this, "unknown");
         }
 
-        public static NetworkPacketSummary.PacketIdentification from(RecordedEvent recordedEvent) {
+        public static NetworkPacketSummary.PacketIdentification from(RecordedEvent event) {
             return new NetworkPacketSummary.PacketIdentification(
-                recordedEvent.getEventType().getName().equals("minecraft.PacketSent") ? PacketFlow.CLIENTBOUND : PacketFlow.SERVERBOUND,
-                recordedEvent.getInt("protocolId"),
-                recordedEvent.getInt("packetId")
+                event.getEventType().getName().equals("minecraft.PacketSent") ? PacketFlow.CLIENTBOUND : PacketFlow.SERVERBOUND,
+                event.getInt("protocolId"),
+                event.getInt("packetId")
             );
         }
 

@@ -28,22 +28,22 @@ import net.minecraft.world.entity.npc.VillagerType;
 
 @Environment(EnvType.CLIENT)
 public class VillagerProfessionLayer<T extends LivingEntity & VillagerDataHolder, M extends EntityModel<T> & VillagerHeadModel> extends RenderLayer<T, M> {
-    private static final Int2ObjectMap<ResourceLocation> LEVEL_LOCATIONS = Util.make(new Int2ObjectOpenHashMap<>(), int2ObjectOpenHashMap -> {
-        int2ObjectOpenHashMap.put(1, new ResourceLocation("stone"));
-        int2ObjectOpenHashMap.put(2, new ResourceLocation("iron"));
-        int2ObjectOpenHashMap.put(3, new ResourceLocation("gold"));
-        int2ObjectOpenHashMap.put(4, new ResourceLocation("emerald"));
-        int2ObjectOpenHashMap.put(5, new ResourceLocation("diamond"));
+    private static final Int2ObjectMap<ResourceLocation> LEVEL_LOCATIONS = Util.make(new Int2ObjectOpenHashMap<>(), map -> {
+        map.put(1, new ResourceLocation("stone"));
+        map.put(2, new ResourceLocation("iron"));
+        map.put(3, new ResourceLocation("gold"));
+        map.put(4, new ResourceLocation("emerald"));
+        map.put(5, new ResourceLocation("diamond"));
     });
     private final Object2ObjectMap<VillagerType, VillagerMetaDataSection.Hat> typeHatCache = new Object2ObjectOpenHashMap<>();
     private final Object2ObjectMap<VillagerProfession, VillagerMetaDataSection.Hat> professionHatCache = new Object2ObjectOpenHashMap<>();
     private final ResourceManager resourceManager;
     private final String path;
 
-    public VillagerProfessionLayer(RenderLayerParent<T, M> renderLayerParent, ResourceManager resourceManager, String string) {
-        super(renderLayerParent);
+    public VillagerProfessionLayer(RenderLayerParent<T, M> renderer, ResourceManager resourceManager, String path) {
+        super(renderer);
         this.resourceManager = resourceManager;
-        this.path = string;
+        this.path = path;
     }
 
     public void render(

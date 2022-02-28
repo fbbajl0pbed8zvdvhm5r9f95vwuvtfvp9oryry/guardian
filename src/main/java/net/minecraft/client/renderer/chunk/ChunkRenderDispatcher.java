@@ -9,10 +9,10 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.util.List;
 import java.util.Map;
-import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
@@ -20,7 +20,9 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
+import java.util.concurrent.PriorityBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -49,17 +51,16 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ChunkRenderDispatcher {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_WORKERS_32_BIT = 4;
     private static final VertexFormat VERTEX_FORMAT = DefaultVertexFormat.BLOCK;
     private static final int MAX_HIGH_PRIORITY_QUOTA = 2;
-    private final PriorityQueue<ChunkRenderDispatcher.RenderChunk.ChunkCompileTask> toBatchHighPriority = Queues.newPriorityQueue();
-    private final Queue<ChunkRenderDispatcher.RenderChunk.ChunkCompileTask> toBatchLowPriority = Queues.newArrayDeque();
+    private final PriorityBlockingQueue<ChunkRenderDispatcher.RenderChunk.ChunkCompileTask> toBatchHighPriority = Queues.newPriorityBlockingQueue();
+    private final Queue<ChunkRenderDispatcher.RenderChunk.ChunkCompileTask> toBatchLowPriority = Queues.newLinkedBlockingDeque();
     private int highPriorityQuota = 2;
     private final Queue<ChunkBufferBuilderPack> freeBuffers;
     private final Queue<Runnable> toUpload = Queues.newConcurrentLinkedQueue();
@@ -194,8 +195,8 @@ public class ChunkRenderDispatcher {
         }
     }
 
-    public void rebuildChunkSync(ChunkRenderDispatcher.RenderChunk renderChunk, RenderRegionCache renderRegionCache) {
-        renderChunk.compileSync(renderRegionCache);
+    public void rebuildChunkSync(ChunkRenderDispatcher.RenderChunk chunk, RenderRegionCache regionCache) {
+        chunk.compileSync(regionCache);
     }
 
     public void blockUntilClear() {
@@ -295,6 +296,7 @@ public class ChunkRenderDispatcher {
         public static final int SIZE = 16;
         public final int index;
         public final AtomicReference<ChunkRenderDispatcher.CompiledChunk> compiled = new AtomicReference<>(ChunkRenderDispatcher.CompiledChunk.UNCOMPILED);
+        final AtomicInteger initialCompilationCancelCount = new AtomicInteger(0);
         @Nullable
         private ChunkRenderDispatcher.RenderChunk.RebuildTask lastRebuildTask;
         @Nullable
@@ -303,7 +305,7 @@ public class ChunkRenderDispatcher {
         private final Map<RenderType, VertexBuffer> buffers = RenderType.chunkBufferLayers()
             .stream()
             .collect(Collectors.toMap(renderType -> (RenderType)renderType, renderType -> new VertexBuffer()));
-        public AABB bb;
+        private AABB bb;
         private boolean dirty = true;
         final BlockPos.MutableBlockPos origin = new BlockPos.MutableBlockPos(-1, -1, -1);
         private final BlockPos.MutableBlockPos[] relativeOrigins = Util.make(new BlockPos.MutableBlockPos[6], positions -> {
@@ -313,8 +315,9 @@ public class ChunkRenderDispatcher {
         });
         private boolean playerChanged;
 
-        public RenderChunk(int index) {
+        public RenderChunk(int index, int x, int y, int z) {
             this.index = index;
+            this.setOrigin(x, y, z);
         }
 
         private boolean doesChunkExistAt(BlockPos pos) {
@@ -333,19 +336,21 @@ public class ChunkRenderDispatcher {
                     && this.doesChunkExistAt(this.relativeOrigins[Direction.SOUTH.ordinal()]);
         }
 
+        public AABB getBoundingBox() {
+            return this.bb;
+        }
+
         public VertexBuffer getBuffer(RenderType renderType) {
             return this.buffers.get(renderType);
         }
 
         public void setOrigin(int x, int y, int z) {
-            if (x != this.origin.getX() || y != this.origin.getY() || z != this.origin.getZ()) {
-                this.reset();
-                this.origin.set(x, y, z);
-                this.bb = new AABB(x, y, z, x + 16, y + 16, z + 16);
+            this.reset();
+            this.origin.set(x, y, z);
+            this.bb = new AABB(x, y, z, x + 16, y + 16, z + 16);
 
-                for (Direction direction : Direction.values()) {
-                    this.relativeOrigins[direction.ordinal()].set(this.origin).move(direction, 16);
-                }
+            for (Direction direction : Direction.values()) {
+                this.relativeOrigins[direction.ordinal()].set(this.origin).move(direction, 16);
             }
         }
 
@@ -429,7 +434,6 @@ public class ChunkRenderDispatcher {
             if (this.lastResortTransparencyTask != null) {
                 this.lastResortTransparencyTask.cancel();
                 this.lastResortTransparencyTask = null;
-                bl = true;
             }
 
             return bl;
@@ -442,8 +446,13 @@ public class ChunkRenderDispatcher {
             RenderChunkRegion renderChunkRegion = renderRegionCache.createRegion(
                 ChunkRenderDispatcher.this.level, blockPos.offset(-1, -1, -1), blockPos.offset(16, 16, 16), 1
             );
+            boolean bl2 = this.compiled.get() == ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
+            if (bl2 && bl) {
+                this.initialCompilationCancelCount.incrementAndGet();
+            }
+
             this.lastRebuildTask = new ChunkRenderDispatcher.RenderChunk.RebuildTask(
-                this.getDistToPlayerSqr(), renderChunkRegion, bl || this.compiled.get() != ChunkRenderDispatcher.CompiledChunk.UNCOMPILED
+                this.getDistToPlayerSqr(), renderChunkRegion, !bl2 || this.initialCompilationCancelCount.get() > 2
             );
             return this.lastRebuildTask;
         }
@@ -499,9 +508,9 @@ public class ChunkRenderDispatcher {
             @Nullable
             protected RenderChunkRegion region;
 
-            public RebuildTask(double d, @Nullable RenderChunkRegion renderChunkRegion, boolean bl) {
-                super(d, bl);
-                this.region = renderChunkRegion;
+            public RebuildTask(double distAtCreation, @Nullable RenderChunkRegion region, boolean isHighPriority) {
+                super(distAtCreation, isHighPriority);
+                this.region = region;
             }
 
             @Override
@@ -553,6 +562,7 @@ public class ChunkRenderDispatcher {
                     }
 
                     RenderChunk.this.compiled.set(compiledChunk);
+                    RenderChunk.this.initialCompilationCancelCount.set(0);
                     ChunkRenderDispatcher.this.renderer.addRecentlyCompiledChunk(RenderChunk.this);
                     return ChunkRenderDispatcher.ChunkTaskResult.SUCCESSFUL;
                 });
@@ -585,7 +595,8 @@ public class ChunkRenderDispatcher {
                             }
                         }
 
-                        FluidState fluidState = renderChunkRegion.getFluidState(blockPos3);
+                        BlockState blockState2 = renderChunkRegion.getBlockState(blockPos3);
+                        FluidState fluidState = blockState2.getFluidState();
                         if (!fluidState.isEmpty()) {
                             RenderType renderType = ItemBlockRenderTypes.getRenderLayer(fluidState);
                             BufferBuilder bufferBuilder = buffers.builder(renderType);
@@ -593,7 +604,7 @@ public class ChunkRenderDispatcher {
                                 RenderChunk.this.beginLayer(bufferBuilder);
                             }
 
-                            if (blockRenderDispatcher.renderLiquid(blockPos3, renderChunkRegion, bufferBuilder, fluidState)) {
+                            if (blockRenderDispatcher.renderLiquid(blockPos3, renderChunkRegion, bufferBuilder, blockState2, fluidState)) {
                                 compiledChunk.isCompletelyEmpty = false;
                                 compiledChunk.hasBlocks.add(renderType);
                             }
