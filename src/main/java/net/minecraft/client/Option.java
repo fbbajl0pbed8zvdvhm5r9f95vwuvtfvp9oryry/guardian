@@ -2,9 +2,9 @@ package net.minecraft.client;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.Window;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -25,41 +25,12 @@ import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.ChatVisiblity;
 
 @Environment(EnvType.CLIENT)
 public abstract class Option {
-    protected static final int OPTIONS_TOOLTIP_WIDTH = 200;
-    public static final ProgressOption BIOME_BLEND_RADIUS = new ProgressOption("options.biomeBlendRadius", 0.0, 7.0, 1.0F, (options) -> {
-        return (double)options.biomeBlendRadius;
-    }, (options, double_) -> {
-        options.biomeBlendRadius = Mth.clamp((int)((int)double_), (int)0, (int)7);
-        Minecraft.getInstance().levelRenderer.allChanged();
-    }, (options, progressOption) -> {
-        double d = progressOption.get(options);
-        int i = (int)d * 2 + 1;
-        return progressOption.genericValueLabel(new TranslatableComponent("options.biomeBlendRadius." + i));
-    });
-    public static final ProgressOption CHAT_HEIGHT_FOCUSED = new ProgressOption("options.chat.height.focused", 0.0, 1.0, 0.0F, (options) -> {
-        return options.chatHeightFocused;
-    }, (options, double_) -> {
-        options.chatHeightFocused = double_;
-        Minecraft.getInstance().gui.getChat().rescaleChat();
-    }, (options, progressOption) -> {
-        double d = progressOption.toPct(progressOption.get(options));
-        return progressOption.pixelValueLabel(ChatComponent.getHeight(d));
-    });
-    public static final ProgressOption CHAT_HEIGHT_UNFOCUSED = new ProgressOption("options.chat.height.unfocused", 0.0, 1.0, 0.0F, (options) -> {
-        return options.chatHeightUnfocused;
-    }, (options, double_) -> {
-        options.chatHeightUnfocused = double_;
-        Minecraft.getInstance().gui.getChat().rescaleChat();
-    }, (options, progressOption) -> {
-        double d = progressOption.toPct(progressOption.get(options));
-        return progressOption.pixelValueLabel(ChatComponent.getHeight(d));
-    });
+    protected static final int TOOLTIP_WIDTH = 200;
     public static final ProgressOption CHAT_OPACITY = new ProgressOption("options.chat.opacity", 0.0, 1.0, 0.0F, (options) -> {
         return options.chatOpacity;
     }, (options, double_) -> {
@@ -102,19 +73,6 @@ public abstract class Option {
         double d = progressOption.get(options);
         return d <= 0.0 ? new TranslatableComponent("options.chat.delay_none") : new TranslatableComponent("options.chat.delay", new Object[]{String.format("%.1f", d)});
     });
-    public static final ProgressOption FOV = new ProgressOption("options.fov", 30.0, 110.0, 1.0F, (options) -> {
-        return options.fov;
-    }, (options, double_) -> {
-        options.fov = double_;
-        Minecraft.getInstance().levelRenderer.needsUpdate();
-    }, (options, progressOption) -> {
-        double d = progressOption.get(options);
-        if (d == 70.0) {
-            return progressOption.genericValueLabel(new TranslatableComponent("options.fov.min"));
-        } else {
-            return d == progressOption.getMaxValue() ? progressOption.genericValueLabel(new TranslatableComponent("options.fov.max")) : progressOption.genericValueLabel((int)d);
-        }
-    });
     private static final Component ACCESSIBILITY_TOOLTIP_FOV_EFFECT = new TranslatableComponent("options.fovEffectScale.tooltip");
     public static final ProgressOption FOV_EFFECTS_SCALE = new ProgressOption("options.fovEffectScale", 0.0, 1.0, 0.0F, (options) -> {
         return Math.pow((double)options.fovEffectScale, 2.0);
@@ -124,7 +82,9 @@ public abstract class Option {
         double d = progressOption.toPct(progressOption.get(options));
         return d == 0.0 ? progressOption.genericValueLabel(CommonComponents.OPTION_OFF) : progressOption.percentValueLabel(d);
     }, (minecraft) -> {
-        return minecraft.font.split(ACCESSIBILITY_TOOLTIP_FOV_EFFECT, 200);
+        return (double_) -> {
+            return minecraft.font.split(ACCESSIBILITY_TOOLTIP_FOV_EFFECT, 200);
+        };
     });
     private static final Component ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT = new TranslatableComponent("options.screenEffectScale.tooltip");
     public static final ProgressOption SCREEN_EFFECTS_SCALE = new ProgressOption("options.screenEffectScale", 0.0, 1.0, 0.0F, (options) -> {
@@ -135,7 +95,9 @@ public abstract class Option {
         double d = progressOption.toPct(progressOption.get(options));
         return d == 0.0 ? progressOption.genericValueLabel(CommonComponents.OPTION_OFF) : progressOption.percentValueLabel(d);
     }, (minecraft) -> {
-        return minecraft.font.split(ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT, 200);
+        return (double_) -> {
+            return minecraft.font.split(ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT, 200);
+        };
     });
     public static final ProgressOption FRAMERATE_LIMIT = new ProgressOption("options.framerateLimit", 10.0, 260.0, 10.0F, (options) -> {
         return (double)options.framerateLimit;
@@ -168,24 +130,6 @@ public abstract class Option {
     }, (options, progressOption) -> {
         double d = progressOption.get(options);
         return (Component)(d == 0.0 ? CommonComponents.optionStatus(progressOption.getCaption(), false) : progressOption.genericValueLabel((int)d));
-    });
-    public static final ProgressOption MOUSE_WHEEL_SENSITIVITY = new LogaritmicProgressOption("options.mouseWheelSensitivity", 0.01, 10.0, 0.01F, (options) -> {
-        return options.mouseWheelSensitivity;
-    }, (options, double_) -> {
-        options.mouseWheelSensitivity = double_;
-    }, (options, progressOption) -> {
-        double d = progressOption.toPct(progressOption.get(options));
-        return progressOption.genericValueLabel(new TextComponent(String.format("%.2f", progressOption.toValue(d))));
-    });
-    public static final CycleOption<Boolean> RAW_MOUSE_INPUT = CycleOption.createOnOff("options.rawMouseInput", (options) -> {
-        return options.rawMouseInput;
-    }, (options, option, boolean_) -> {
-        options.rawMouseInput = boolean_;
-        Window window = Minecraft.getInstance().getWindow();
-        if (window != null) {
-            window.updateRawMouseInput(boolean_);
-        }
-
     });
     public static final ProgressOption RENDER_DISTANCE = new ProgressOption("options.renderDistance", 2.0, 16.0, 1.0F, (options) -> {
         return (double)options.renderDistance;
@@ -232,43 +176,6 @@ public abstract class Option {
     }, (options, progressOption) -> {
         return progressOption.percentValueLabel(progressOption.toPct(progressOption.get(options)));
     });
-    public static final CycleOption<AmbientOcclusionStatus> AMBIENT_OCCLUSION = CycleOption.create("options.ao", (Object[])AmbientOcclusionStatus.values(), (ambientOcclusionStatus) -> {
-        return new TranslatableComponent(ambientOcclusionStatus.getKey());
-    }, (options) -> {
-        return options.ambientOcclusion;
-    }, (options, option, ambientOcclusionStatus) -> {
-        options.ambientOcclusion = ambientOcclusionStatus;
-        Minecraft.getInstance().levelRenderer.allChanged();
-    });
-    private static final Component PRIORITIZE_CHUNK_TOOLTIP_NONE = new TranslatableComponent("options.prioritizeChunkUpdates.none.tooltip");
-    private static final Component PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED = new TranslatableComponent("options.prioritizeChunkUpdates.byPlayer.tooltip");
-    private static final Component PRIORITIZE_CHUNK_TOOLTIP_NEARBY = new TranslatableComponent("options.prioritizeChunkUpdates.nearby.tooltip");
-    public static final CycleOption<PrioritizeChunkUpdates> PRIORITIZE_CHUNK_UPDATES = CycleOption.create("options.prioritizeChunkUpdates", (Object[])PrioritizeChunkUpdates.values(), (prioritizeChunkUpdates) -> {
-        return new TranslatableComponent(prioritizeChunkUpdates.getKey());
-    }, (options) -> {
-        return options.prioritizeChunkUpdates;
-    }, (options, option, prioritizeChunkUpdates) -> {
-        options.prioritizeChunkUpdates = prioritizeChunkUpdates;
-    }).setTooltip((minecraft) -> {
-        return (prioritizeChunkUpdates) -> {
-            Object var10000;
-            switch (prioritizeChunkUpdates) {
-                case NONE:
-                    var10000 = minecraft.font.split(PRIORITIZE_CHUNK_TOOLTIP_NONE, 200);
-                    break;
-                case PLAYER_AFFECTED:
-                    var10000 = minecraft.font.split(PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED, 200);
-                    break;
-                case NEARBY:
-                    var10000 = minecraft.font.split(PRIORITIZE_CHUNK_TOOLTIP_NEARBY, 200);
-                    break;
-                default:
-                    var10000 = ImmutableList.of();
-            }
-
-            return (List)var10000;
-        };
-    });
     public static final CycleOption<AttackIndicatorStatus> ATTACK_INDICATOR = CycleOption.create("options.attackIndicator", (Object[])AttackIndicatorStatus.values(), (attackIndicatorStatus) -> {
         return new TranslatableComponent(attackIndicatorStatus.getKey());
     }, (options) -> {
@@ -287,7 +194,7 @@ public abstract class Option {
     private static final Component GRAPHICS_TOOLTIP_FABULOUS;
     private static final Component GRAPHICS_TOOLTIP_FANCY;
     public static final CycleOption<GraphicsStatus> GRAPHICS;
-    public static final CycleOption GUI_SCALE;
+    public static final CycleOption<Integer> GUI_SCALE;
     public static final CycleOption<String> AUDIO_DEVICE;
     public static final CycleOption<HumanoidArm> MAIN_HAND;
     public static final CycleOption<NarratorStatus> NARRATOR;
@@ -311,6 +218,9 @@ public abstract class Option {
     public static final CycleOption<Boolean> ALLOW_SERVER_LISTING;
     public static final CycleOption<Boolean> REDUCED_DEBUG_INFO;
     public static final CycleOption<Boolean> SHOW_SUBTITLES;
+    private static final Component DIRECTIONAL_AUDIO_TOOLTIP_ON;
+    private static final Component DIRECTIONAL_AUDIO_TOOLTIP_OFF;
+    public static final CycleOption<Boolean> DIRECTIONAL_AUDIO;
     private static final Component MOVEMENT_TOGGLE;
     private static final Component MOVEMENT_HOLD;
     public static final CycleOption<Boolean> TOGGLE_CROUCH;
@@ -318,12 +228,16 @@ public abstract class Option {
     public static final CycleOption<Boolean> TOUCHSCREEN;
     public static final CycleOption<Boolean> USE_FULLSCREEN;
     public static final CycleOption<Boolean> VIEW_BOBBING;
-    private static final Component ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND;
-    public static final CycleOption<Boolean> DARK_MOJANG_STUDIOS_BACKGROUND_COLOR;
-    private static final Component ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES;
-    public static final CycleOption<Boolean> HIDE_LIGHTNING_FLASH;
     public static final CycleOption<Boolean> AUTOSAVE_INDICATOR;
     private final Component caption;
+
+    public static <T> Function<Minecraft, TooltipSupplier<T>> noTooltip() {
+        return (minecraft) -> {
+            return (object) -> {
+                return ImmutableList.of();
+            };
+        };
+    }
 
     public Option(String string) {
         this.caption = new TranslatableComponent(string);
@@ -333,26 +247,6 @@ public abstract class Option {
 
     protected Component getCaption() {
         return this.caption;
-    }
-
-    protected Component pixelValueLabel(int i) {
-        return new TranslatableComponent("options.pixel_value", new Object[]{this.getCaption(), i});
-    }
-
-    protected Component percentValueLabel(double d) {
-        return new TranslatableComponent("options.percent_value", new Object[]{this.getCaption(), (int)(d * 100.0)});
-    }
-
-    protected Component percentAddValueLabel(int i) {
-        return new TranslatableComponent("options.percent_add_value", new Object[]{this.getCaption(), i});
-    }
-
-    protected Component genericValueLabel(Component component) {
-        return new TranslatableComponent("options.generic_value", new Object[]{this.getCaption(), component});
-    }
-
-    protected Component genericValueLabel(int i) {
-        return this.genericValueLabel(new TextComponent(Integer.toString(i)));
     }
 
     static {
@@ -381,16 +275,22 @@ public abstract class Option {
             List<FormattedCharSequence> list2 = minecraft.font.split(GRAPHICS_TOOLTIP_FANCY, 200);
             List<FormattedCharSequence> list3 = minecraft.font.split(GRAPHICS_TOOLTIP_FABULOUS, 200);
             return (graphicsStatus) -> {
+                List var10000;
                 switch (graphicsStatus) {
                     case FANCY:
-                        return list2;
+                        var10000 = list2;
+                        break;
                     case FAST:
-                        return list;
+                        var10000 = list;
+                        break;
                     case FABULOUS:
-                        return list3;
+                        var10000 = list3;
+                        break;
                     default:
-                        return ImmutableList.of();
+                        throw new IncompatibleClassChangeError();
                 }
+
+                return var10000;
             };
         });
         GUI_SCALE = CycleOption.create("options.guiScale", () -> {
@@ -546,6 +446,20 @@ public abstract class Option {
         }, (options, option, boolean_) -> {
             options.showSubtitles = boolean_;
         });
+        DIRECTIONAL_AUDIO_TOOLTIP_ON = new TranslatableComponent("options.directionalAudio.on.tooltip");
+        DIRECTIONAL_AUDIO_TOOLTIP_OFF = new TranslatableComponent("options.directionalAudio.off.tooltip");
+        DIRECTIONAL_AUDIO = CycleOption.createOnOff("options.directionalAudio", (options) -> {
+            return options.directionalAudio;
+        }, (options, option, boolean_) -> {
+            options.directionalAudio = boolean_;
+            SoundManager soundManager = Minecraft.getInstance().getSoundManager();
+            soundManager.reload();
+            soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        }).setTooltip((minecraft) -> {
+            return (boolean_) -> {
+                return boolean_ ? minecraft.font.split(DIRECTIONAL_AUDIO_TOOLTIP_ON, 200) : minecraft.font.split(DIRECTIONAL_AUDIO_TOOLTIP_OFF, 200);
+            };
+        });
         MOVEMENT_TOGGLE = new TranslatableComponent("options.key.toggle");
         MOVEMENT_HOLD = new TranslatableComponent("options.key.hold");
         TOGGLE_CROUCH = CycleOption.createBinaryOption("key.sneak", MOVEMENT_TOGGLE, MOVEMENT_HOLD, (options) -> {
@@ -579,23 +493,16 @@ public abstract class Option {
         }, (options, option, boolean_) -> {
             options.bobView = boolean_;
         });
-        ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND = new TranslatableComponent("options.darkMojangStudiosBackgroundColor.tooltip");
-        DARK_MOJANG_STUDIOS_BACKGROUND_COLOR = CycleOption.createOnOff("options.darkMojangStudiosBackgroundColor", ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND, (options) -> {
-            return options.darkMojangStudiosBackground;
-        }, (options, option, boolean_) -> {
-            options.darkMojangStudiosBackground = boolean_;
-        });
-        ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES = new TranslatableComponent("options.hideLightningFlashes.tooltip");
-        HIDE_LIGHTNING_FLASH = CycleOption.createOnOff("options.hideLightningFlashes", ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES, (options) -> {
-            return options.hideLightningFlashes;
-        }, (options, option, boolean_) -> {
-            options.hideLightningFlashes = boolean_;
-        });
         AUTOSAVE_INDICATOR = CycleOption.createOnOff("options.autosaveIndicator", (options) -> {
             return options.showAutosaveIndicator;
         }, (options, option, boolean_) -> {
             options.showAutosaveIndicator = boolean_;
         });
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface TooltipSupplier<T> extends Function<T, List<FormattedCharSequence>> {
     }
 }
 

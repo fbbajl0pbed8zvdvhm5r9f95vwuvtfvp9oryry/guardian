@@ -17,6 +17,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceThunk;
 import net.minecraft.util.FormattedCharSequence;
 import org.slf4j.Logger;
 
@@ -39,18 +40,19 @@ public class ClientLanguage extends Language {
         while(var4.hasNext()) {
             LanguageInfo languageInfo = (LanguageInfo)var4.next();
             bl |= languageInfo.isBidirectional();
-            String string = String.format("lang/%s.json", languageInfo.getCode());
-            Iterator var7 = resourceManager.getNamespaces().iterator();
+            String string = languageInfo.getCode();
+            String string2 = String.format("lang/%s.json", string);
+            Iterator var8 = resourceManager.getNamespaces().iterator();
 
-            while(var7.hasNext()) {
-                String string2 = (String)var7.next();
+            while(var8.hasNext()) {
+                String string3 = (String)var8.next();
 
                 try {
-                    ResourceLocation resourceLocation = new ResourceLocation(string2, string);
-                    appendFrom(resourceManager.getResources(resourceLocation), map);
-                } catch (FileNotFoundException var10) {
-                } catch (Exception var11) {
-                    LOGGER.warn("Skipped language file: {}:{} ({})", string2, string, var11.toString());
+                    ResourceLocation resourceLocation = new ResourceLocation(string3, string2);
+                    appendFrom(string, resourceManager.getResourceStack(resourceLocation), map);
+                } catch (FileNotFoundException var11) {
+                } catch (Exception var12) {
+                    LOGGER.warn("Skipped language file: {}:{} ({})", string3, string2, var12.toString());
                 }
             }
         }
@@ -58,35 +60,53 @@ public class ClientLanguage extends Language {
         return new ClientLanguage(ImmutableMap.copyOf((Map)map), bl);
     }
 
-    private static void appendFrom(List<Resource> list, Map<String, String> map) {
-        Iterator var2 = list.iterator();
+    private static void appendFrom(String string, List<ResourceThunk> list, Map<String, String> map) {
+        Iterator var3 = list.iterator();
 
-        while(var2.hasNext()) {
-            Resource resource = (Resource)var2.next();
+        while(var3.hasNext()) {
+            ResourceThunk resourceThunk = (ResourceThunk)var3.next();
 
             try {
-                InputStream inputStream = resource.getInputStream();
+                Resource resource = resourceThunk.open();
 
                 try {
-                    Objects.requireNonNull(map);
-                    Language.loadFromJson(inputStream, map::put);
-                } catch (Throwable var8) {
+                    InputStream inputStream = resource.getInputStream();
+
+                    try {
+                        Objects.requireNonNull(map);
+                        Language.loadFromJson(inputStream, map::put);
+                    } catch (Throwable var11) {
+                        if (inputStream != null) {
+                            try {
+                                inputStream.close();
+                            } catch (Throwable var10) {
+                                var11.addSuppressed(var10);
+                            }
+                        }
+
+                        throw var11;
+                    }
+
                     if (inputStream != null) {
+                        inputStream.close();
+                    }
+                } catch (Throwable var12) {
+                    if (resource != null) {
                         try {
-                            inputStream.close();
-                        } catch (Throwable var7) {
-                            var8.addSuppressed(var7);
+                            resource.close();
+                        } catch (Throwable var9) {
+                            var12.addSuppressed(var9);
                         }
                     }
 
-                    throw var8;
+                    throw var12;
                 }
 
-                if (inputStream != null) {
-                    inputStream.close();
+                if (resource != null) {
+                    resource.close();
                 }
-            } catch (IOException var9) {
-                LOGGER.warn((String)"Failed to load translations from {}", (Object)resource, (Object)var9);
+            } catch (IOException var13) {
+                LOGGER.warn("Failed to load translations for {} from pack {}", string, resourceThunk.sourcePackId(), var13);
             }
         }
 

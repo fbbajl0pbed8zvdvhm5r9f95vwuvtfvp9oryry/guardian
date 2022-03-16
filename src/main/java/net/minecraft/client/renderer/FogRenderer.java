@@ -11,6 +11,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
@@ -232,7 +233,7 @@ public class FogRenderer {
                 LocalPlayer localPlayer = (LocalPlayer)entity;
                 x *= Math.max(0.25F, localPlayer.getWaterVision());
                 Holder<Biome> holder = localPlayer.level.getBiome(localPlayer.blockPosition());
-                if (Biome.getBiomeCategory(holder) == Biome.BiomeCategory.SWAMP) {
+                if (holder.is(BiomeTags.HAS_CLOSER_WATER_FOG)) {
                     x *= 0.85F;
                 }
             }

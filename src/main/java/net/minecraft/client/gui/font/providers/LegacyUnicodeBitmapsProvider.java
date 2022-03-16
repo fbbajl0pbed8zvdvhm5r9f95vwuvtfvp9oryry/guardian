@@ -3,8 +3,9 @@ package net.minecraft.client.gui.font.providers;
 import com.google.common.collect.Maps;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
-import com.mojang.blaze3d.font.RawGlyph;
+import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -13,10 +14,12 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.IllegalFormatException;
 import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -27,8 +30,9 @@ import org.slf4j.Logger;
 public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int UNICODE_SHEETS = 256;
-    private static final int CHARS_PER_SHEET = 256;
+    private static final int CODEPOINTS_PER_SHEET = 256;
     private static final int TEXTURE_SIZE = 256;
+    private static final byte NO_GLYPH = 0;
     private final ResourceManager resourceManager;
     private final byte[] sizes;
     private final String texturePattern;
@@ -125,8 +129,8 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
     }
 
     @Nullable
-    public RawGlyph getGlyph(int i) {
-        if (i >= 0 && i <= 65535) {
+    public GlyphInfo getGlyph(int i) {
+        if (i >= 0 && i < this.sizes.length) {
             byte b = this.sizes[i];
             if (b != 0) {
                 NativeImage nativeImage = (NativeImage)this.textures.computeIfAbsent(this.getSheetLocation(i), this::loadTexture);
@@ -145,7 +149,7 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
     public IntSet getSupportedGlyphs() {
         IntSet intSet = new IntOpenHashSet();
 
-        for(int i = 0; i < 65535; ++i) {
+        for(int i = 0; i < this.sizes.length; ++i) {
             if (this.sizes[i] != 0) {
                 intSet.add(i);
             }
@@ -194,43 +198,17 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Glyph implements RawGlyph {
-        private final int width;
-        private final int height;
-        private final int sourceX;
-        private final int sourceY;
-        private final NativeImage source;
-
+    static record Glyph(int sourceX, int sourceY, int width, int height, NativeImage source) implements GlyphInfo {
         Glyph(int i, int j, int k, int l, NativeImage nativeImage) {
-            this.width = k;
-            this.height = l;
             this.sourceX = i;
             this.sourceY = j;
+            this.width = k;
+            this.height = l;
             this.source = nativeImage;
-        }
-
-        public float getOversample() {
-            return 2.0F;
-        }
-
-        public int getPixelWidth() {
-            return this.width;
-        }
-
-        public int getPixelHeight() {
-            return this.height;
         }
 
         public float getAdvance() {
             return (float)(this.width / 2 + 1);
-        }
-
-        public void upload(int i, int j) {
-            this.source.upload(0, i, j, this.sourceX, this.sourceY, this.width, this.height, false, false);
-        }
-
-        public boolean isColored() {
-            return this.source.format().components() > 1;
         }
 
         public float getShadowOffset() {
@@ -239,6 +217,50 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
 
         public float getBoldOffset() {
             return 0.5F;
+        }
+
+        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
+            return (BakedGlyph)function.apply(new SheetGlyphInfo() {
+                public float getOversample() {
+                    return 2.0F;
+                }
+
+                public int getPixelWidth() {
+                    return Glyph.this.width;
+                }
+
+                public int getPixelHeight() {
+                    return Glyph.this.height;
+                }
+
+                public void upload(int i, int j) {
+                    Glyph.this.source.upload(0, i, j, Glyph.this.sourceX, Glyph.this.sourceY, Glyph.this.width, Glyph.this.height, false, false);
+                }
+
+                public boolean isColored() {
+                    return Glyph.this.source.format().components() > 1;
+                }
+            });
+        }
+
+        public int sourceX() {
+            return this.sourceX;
+        }
+
+        public int sourceY() {
+            return this.sourceY;
+        }
+
+        public int width() {
+            return this.width;
+        }
+
+        public int height() {
+            return this.height;
+        }
+
+        public NativeImage source() {
+            return this.source;
         }
     }
 
@@ -274,8 +296,7 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
 
                 LegacyUnicodeBitmapsProvider var4;
                 try {
-                    byte[] bs = new byte[65536];
-                    resource.getInputStream().read(bs);
+                    byte[] bs = resource.getInputStream().readNBytes(65536);
                     var4 = new LegacyUnicodeBitmapsProvider(resourceManager, bs, this.texturePattern);
                 } catch (Throwable var6) {
                     if (resource != null) {

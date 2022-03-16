@@ -20,7 +20,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -103,7 +103,7 @@ public abstract class StructurePiece {
     public void addChildren(StructurePiece structurePiece, StructurePieceAccessor structurePieceAccessor, Random random) {
     }
 
-    public abstract void postProcess(WorldGenLevel var1, StructureFeatureManager var2, ChunkGenerator var3, Random var4, BoundingBox var5, ChunkPos var6, BlockPos var7);
+    public abstract void postProcess(WorldGenLevel var1, StructureManager var2, ChunkGenerator var3, Random var4, BoundingBox var5, ChunkPos var6, BlockPos var7);
 
     public BoundingBox getBoundingBox() {
         return this.boundingBox;
@@ -111,6 +111,10 @@ public abstract class StructurePiece {
 
     public int getGenDepth() {
         return this.genDepth;
+    }
+
+    public void setGenDepth(int i) {
+        this.genDepth = i;
     }
 
     public boolean isCloseToChunk(ChunkPos chunkPos, int i) {
@@ -489,10 +493,10 @@ public abstract class StructurePiece {
         SHAPE_CHECK_BLOCKS = ImmutableSet.builder().add((Object)Blocks.NETHER_BRICK_FENCE).add((Object)Blocks.TORCH).add((Object)Blocks.WALL_TORCH).add((Object)Blocks.OAK_FENCE).add((Object)Blocks.SPRUCE_FENCE).add((Object)Blocks.DARK_OAK_FENCE).add((Object)Blocks.ACACIA_FENCE).add((Object)Blocks.BIRCH_FENCE).add((Object)Blocks.JUNGLE_FENCE).add((Object)Blocks.LADDER).add((Object)Blocks.IRON_BARS).build();
     }
 
-    protected abstract static class BlockSelector {
+    public abstract static class BlockSelector {
         protected BlockState next;
 
-        protected BlockSelector() {
+        public BlockSelector() {
             this.next = Blocks.AIR.defaultBlockState();
         }
 

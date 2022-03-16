@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.function.LongSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.util.profiling.ActiveProfiler;
 import net.minecraft.util.profiling.ContinuousProfiler;
+import net.minecraft.util.profiling.EmptyProfileResults;
 import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.util.profiling.ProfileCollector;
 import net.minecraft.util.profiling.ProfileResults;
@@ -71,6 +73,14 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
         }
     }
 
+    public synchronized void cancel() {
+        if (this.isRecording()) {
+            this.singleTickProfiler = InactiveProfiler.INSTANCE;
+            this.onProfilingEnd.accept(EmptyProfileResults.EMPTY);
+            this.cleanup(this.thisTickSamplers);
+        }
+    }
+
     public void startTick() {
         this.verifyStarted();
         this.thisTickSamplers = this.metricsSamplerProvider.samplers(() -> {
@@ -108,8 +118,8 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
                 }, false);
             } else {
                 this.killSwitch = false;
-                this.singleTickProfiler = InactiveProfiler.INSTANCE;
                 ProfileResults profileResults = this.taskProfiler.getResults();
+                this.singleTickProfiler = InactiveProfiler.INSTANCE;
                 this.onProfilingEnd.accept(profileResults);
                 this.scheduleSaveResults(profileResults);
             }
@@ -134,17 +144,21 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
         HashSet<MetricSampler> hashSet = new HashSet(this.thisTickSamplers);
         this.ioExecutor.execute(() -> {
             Path path = this.metricsPersister.saveReports(hashSet, this.deviationsBySampler, profileResults);
-            Iterator var4 = hashSet.iterator();
-
-            while(var4.hasNext()) {
-                MetricSampler metricSampler = (MetricSampler)var4.next();
-                metricSampler.onFinished();
-            }
-
-            this.deviationsBySampler.clear();
-            this.taskProfiler.disable();
+            this.cleanup(hashSet);
             this.onReportFinished.accept(path);
         });
+    }
+
+    private void cleanup(Collection<MetricSampler> collection) {
+        Iterator var2 = collection.iterator();
+
+        while(var2.hasNext()) {
+            MetricSampler metricSampler = (MetricSampler)var2.next();
+            metricSampler.onFinished();
+        }
+
+        this.deviationsBySampler.clear();
+        this.taskProfiler.disable();
     }
 
     public static void registerGlobalCompletionCallback(Consumer<Path> consumer) {

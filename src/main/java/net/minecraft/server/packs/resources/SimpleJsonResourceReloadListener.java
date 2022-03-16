@@ -33,17 +33,18 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
     protected Map<ResourceLocation, JsonElement> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         Map<ResourceLocation, JsonElement> map = Maps.newHashMap();
         int i = this.directory.length() + 1;
-        Iterator var5 = resourceManager.listResources(this.directory, (stringx) -> {
-            return stringx.endsWith(".json");
-        }).iterator();
+        Iterator var5 = resourceManager.listResources(this.directory, (resourceLocationx) -> {
+            return resourceLocationx.getPath().endsWith(".json");
+        }).entrySet().iterator();
 
         while(var5.hasNext()) {
-            ResourceLocation resourceLocation = (ResourceLocation)var5.next();
+            Map.Entry<ResourceLocation, ResourceThunk> entry = (Map.Entry)var5.next();
+            ResourceLocation resourceLocation = (ResourceLocation)entry.getKey();
             String string = resourceLocation.getPath();
             ResourceLocation resourceLocation2 = new ResourceLocation(resourceLocation.getNamespace(), string.substring(i, string.length() - PATH_SUFFIX_LENGTH));
 
             try {
-                Resource resource = resourceManager.getResource(resourceLocation);
+                Resource resource = ((ResourceThunk)entry.getValue()).open();
 
                 try {
                     InputStream inputStream = resource.getInputStream();
@@ -61,49 +62,49 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
                             } else {
                                 LOGGER.error((String)"Couldn't load data file {} from {} as it's null or empty", (Object)resourceLocation2, (Object)resourceLocation);
                             }
-                        } catch (Throwable var17) {
+                        } catch (Throwable var18) {
                             try {
                                 reader.close();
-                            } catch (Throwable var16) {
-                                var17.addSuppressed(var16);
+                            } catch (Throwable var17) {
+                                var18.addSuppressed(var17);
                             }
 
-                            throw var17;
+                            throw var18;
                         }
 
                         reader.close();
-                    } catch (Throwable var18) {
+                    } catch (Throwable var19) {
                         if (inputStream != null) {
                             try {
                                 inputStream.close();
-                            } catch (Throwable var15) {
-                                var18.addSuppressed(var15);
+                            } catch (Throwable var16) {
+                                var19.addSuppressed(var16);
                             }
                         }
 
-                        throw var18;
+                        throw var19;
                     }
 
                     if (inputStream != null) {
                         inputStream.close();
                     }
-                } catch (Throwable var19) {
+                } catch (Throwable var20) {
                     if (resource != null) {
                         try {
                             resource.close();
-                        } catch (Throwable var14) {
-                            var19.addSuppressed(var14);
+                        } catch (Throwable var15) {
+                            var20.addSuppressed(var15);
                         }
                     }
 
-                    throw var19;
+                    throw var20;
                 }
 
                 if (resource != null) {
                     resource.close();
                 }
-            } catch (IllegalArgumentException | IOException | JsonParseException var20) {
-                LOGGER.error("Couldn't parse data file {} from {}", resourceLocation2, resourceLocation, var20);
+            } catch (IllegalArgumentException | IOException | JsonParseException var21) {
+                LOGGER.error("Couldn't parse data file {} from {}", resourceLocation2, resourceLocation, var21);
             }
         }
 

@@ -26,7 +26,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
+import net.minecraft.world.level.levelgen.structure.Structure;
 
 public class LocateCommand {
     private static final DynamicCommandExceptionType ERROR_FAILED = new DynamicCommandExceptionType((object) -> {
@@ -39,13 +39,13 @@ public class LocateCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("locate").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(Commands.argument("structure", ResourceOrTagLocationArgument.resourceOrTag(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY)).executes((commandContext) -> {
-            return locate((CommandSourceStack)commandContext.getSource(), ResourceOrTagLocationArgument.getStructureFeature(commandContext, "structure"));
+        })).then(Commands.argument("structure", ResourceOrTagLocationArgument.resourceOrTag(Registry.STRUCTURE_REGISTRY)).executes((commandContext) -> {
+            return locate((CommandSourceStack)commandContext.getSource(), ResourceOrTagLocationArgument.getStructure(commandContext, "structure"));
         })));
     }
 
-    private static int locate(CommandSourceStack commandSourceStack, ResourceOrTagLocationArgument.Result<ConfiguredStructureFeature<?, ?>> result) throws CommandSyntaxException {
-        Registry<ConfiguredStructureFeature<?, ?>> registry = commandSourceStack.getLevel().registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
+    private static int locate(CommandSourceStack commandSourceStack, ResourceOrTagLocationArgument.Result<Structure> result) throws CommandSyntaxException {
+        Registry<Structure> registry = commandSourceStack.getLevel().registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
         Either var10000 = result.unwrap();
         Function var10001 = (resourceKey) -> {
             return registry.getHolder(resourceKey).map((holder) -> {
@@ -53,12 +53,12 @@ public class LocateCommand {
             });
         };
         Objects.requireNonNull(registry);
-        HolderSet<ConfiguredStructureFeature<?, ?>> holderSet = (HolderSet)((Optional)var10000.map(var10001, registry::getTag)).orElseThrow(() -> {
+        HolderSet<Structure> holderSet = (HolderSet)((Optional)var10000.map(var10001, registry::getTag)).orElseThrow(() -> {
             return ERROR_INVALID.create(result.asPrintable());
         });
         BlockPos blockPos = new BlockPos(commandSourceStack.getPosition());
         ServerLevel serverLevel = commandSourceStack.getLevel();
-        Pair<BlockPos, Holder<ConfiguredStructureFeature<?, ?>>> pair = serverLevel.getChunkSource().getGenerator().findNearestMapFeature(serverLevel, holderSet, blockPos, 100, false);
+        Pair<BlockPos, Holder<Structure>> pair = serverLevel.getChunkSource().getGenerator().findNearestMapStructure(serverLevel, holderSet, blockPos, 100, false);
         if (pair == null) {
             throw ERROR_FAILED.create(result.asPrintable());
         } else {

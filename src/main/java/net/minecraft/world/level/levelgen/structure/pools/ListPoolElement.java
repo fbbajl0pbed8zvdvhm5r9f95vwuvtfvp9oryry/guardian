@@ -11,13 +11,13 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 public class ListPoolElement extends StructurePoolElement {
     public static final Codec<ListPoolElement> CODEC = RecordCodecBuilder.create((instance) -> {
@@ -37,7 +37,7 @@ public class ListPoolElement extends StructurePoolElement {
         }
     }
 
-    public Vec3i getSize(StructureManager structureManager, Rotation rotation) {
+    public Vec3i getSize(StructureTemplateManager structureTemplateManager, Rotation rotation) {
         int i = 0;
         int j = 0;
         int k = 0;
@@ -45,7 +45,7 @@ public class ListPoolElement extends StructurePoolElement {
         Vec3i vec3i;
         for(Iterator var6 = this.elements.iterator(); var6.hasNext(); k = Math.max(k, vec3i.getZ())) {
             StructurePoolElement structurePoolElement = (StructurePoolElement)var6.next();
-            vec3i = structurePoolElement.getSize(structureManager, rotation);
+            vec3i = structurePoolElement.getSize(structureTemplateManager, rotation);
             i = Math.max(i, vec3i.getX());
             j = Math.max(j, vec3i.getY());
         }
@@ -53,15 +53,15 @@ public class ListPoolElement extends StructurePoolElement {
         return new Vec3i(i, j, k);
     }
 
-    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager structureManager, BlockPos blockPos, Rotation rotation, Random random) {
-        return ((StructurePoolElement)this.elements.get(0)).getShuffledJigsawBlocks(structureManager, blockPos, rotation, random);
+    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, Random random) {
+        return ((StructurePoolElement)this.elements.get(0)).getShuffledJigsawBlocks(structureTemplateManager, blockPos, rotation, random);
     }
 
-    public BoundingBox getBoundingBox(StructureManager structureManager, BlockPos blockPos, Rotation rotation) {
+    public BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation) {
         Stream<BoundingBox> stream = this.elements.stream().filter((structurePoolElement) -> {
             return structurePoolElement != EmptyPoolElement.INSTANCE;
         }).map((structurePoolElement) -> {
-            return structurePoolElement.getBoundingBox(structureManager, blockPos, rotation);
+            return structurePoolElement.getBoundingBox(structureTemplateManager, blockPos, rotation);
         });
         Objects.requireNonNull(stream);
         return (BoundingBox)BoundingBox.encapsulatingBoxes(stream::iterator).orElseThrow(() -> {
@@ -69,7 +69,7 @@ public class ListPoolElement extends StructurePoolElement {
         });
     }
 
-    public boolean place(StructureManager structureManager, WorldGenLevel worldGenLevel, StructureFeatureManager structureFeatureManager, ChunkGenerator chunkGenerator, BlockPos blockPos, BlockPos blockPos2, Rotation rotation, BoundingBox boundingBox, Random random, boolean bl) {
+    public boolean place(StructureTemplateManager structureTemplateManager, WorldGenLevel worldGenLevel, StructureManager structureManager, ChunkGenerator chunkGenerator, BlockPos blockPos, BlockPos blockPos2, Rotation rotation, BoundingBox boundingBox, Random random, boolean bl) {
         Iterator var11 = this.elements.iterator();
 
         StructurePoolElement structurePoolElement;
@@ -79,7 +79,7 @@ public class ListPoolElement extends StructurePoolElement {
             }
 
             structurePoolElement = (StructurePoolElement)var11.next();
-        } while(structurePoolElement.place(structureManager, worldGenLevel, structureFeatureManager, chunkGenerator, blockPos, blockPos2, rotation, boundingBox, random, bl));
+        } while(structurePoolElement.place(structureTemplateManager, worldGenLevel, structureManager, chunkGenerator, blockPos, blockPos2, rotation, boundingBox, random, bl));
 
         return false;
     }

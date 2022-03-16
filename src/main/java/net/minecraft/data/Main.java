@@ -11,6 +11,7 @@ import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
 import net.minecraft.SharedConstants;
 import net.minecraft.data.advancements.AdvancementProvider;
+import net.minecraft.data.info.BiomeParametersDumpReport;
 import net.minecraft.data.info.BlockListReport;
 import net.minecraft.data.info.CommandsReport;
 import net.minecraft.data.info.RegistryDumpReport;
@@ -23,11 +24,13 @@ import net.minecraft.data.structures.SnbtToNbt;
 import net.minecraft.data.structures.StructureUpdater;
 import net.minecraft.data.tags.BiomeTagsProvider;
 import net.minecraft.data.tags.BlockTagsProvider;
-import net.minecraft.data.tags.ConfiguredStructureTagsProvider;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
+import net.minecraft.data.tags.FlatLevelGeneratorPresetTagsProvider;
 import net.minecraft.data.tags.FluidTagsProvider;
 import net.minecraft.data.tags.GameEventTagsProvider;
 import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.data.tags.StructureTagsProvider;
+import net.minecraft.data.tags.WorldPresetTagsProvider;
 import net.minecraft.obfuscate.DontObfuscate;
 
 public class Main {
@@ -83,7 +86,9 @@ public class Main {
             dataGenerator.addProvider(new LootTableProvider(dataGenerator));
             dataGenerator.addProvider(new GameEventTagsProvider(dataGenerator));
             dataGenerator.addProvider(new BiomeTagsProvider(dataGenerator));
-            dataGenerator.addProvider(new ConfiguredStructureTagsProvider(dataGenerator));
+            dataGenerator.addProvider(new StructureTagsProvider(dataGenerator));
+            dataGenerator.addProvider(new WorldPresetTagsProvider(dataGenerator));
+            dataGenerator.addProvider(new FlatLevelGeneratorPresetTagsProvider(dataGenerator));
         }
 
         if (bl3) {
@@ -95,6 +100,7 @@ public class Main {
             dataGenerator.addProvider(new RegistryDumpReport(dataGenerator));
             dataGenerator.addProvider(new CommandsReport(dataGenerator));
             dataGenerator.addProvider(new WorldgenRegistryDumpReport(dataGenerator));
+            dataGenerator.addProvider(new BiomeParametersDumpReport(dataGenerator));
         }
 
         return dataGenerator;

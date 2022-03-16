@@ -25,10 +25,6 @@ public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseB
         return CODEC;
     }
 
-    public BiomeSource withSeed(long l) {
-        return this;
-    }
-
     public Holder<Biome> getNoiseBiome(int i, int j, int k, Climate.Sampler sampler) {
         return this.biome;
     }

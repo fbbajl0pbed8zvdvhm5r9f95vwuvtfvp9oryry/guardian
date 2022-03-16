@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceThunk;
 import net.minecraft.tags.Tag;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -70,27 +71,28 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
             return this.tagsLoader.load(resourceManager);
         }, executor);
         CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction>>> completableFuture2 = CompletableFuture.supplyAsync(() -> {
-            return resourceManager.listResources("functions", (string) -> {
-                return string.endsWith(".mcfunction");
+            return resourceManager.listResources("functions", (resourceLocation) -> {
+                return resourceLocation.getPath().endsWith(".mcfunction");
             });
-        }, executor).thenCompose((collection) -> {
-            Map<ResourceLocation, CompletableFuture<CommandFunction>> map = Maps.newHashMap();
+        }, executor).thenCompose((map) -> {
+            Map<ResourceLocation, CompletableFuture<CommandFunction>> map2 = Maps.newHashMap();
             CommandSourceStack commandSourceStack = new CommandSourceStack(CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, (ServerLevel)null, this.functionCompilationLevel, "", TextComponent.EMPTY, (MinecraftServer)null, (Entity)null);
-            Iterator var6 = collection.iterator();
+            Iterator var5 = map.entrySet().iterator();
 
-            while(var6.hasNext()) {
-                ResourceLocation resourceLocation = (ResourceLocation)var6.next();
+            while(var5.hasNext()) {
+                Map.Entry<ResourceLocation, ResourceThunk> entry = (Map.Entry)var5.next();
+                ResourceLocation resourceLocation = (ResourceLocation)entry.getKey();
                 String string = resourceLocation.getPath();
                 ResourceLocation resourceLocation2 = new ResourceLocation(resourceLocation.getNamespace(), string.substring(PATH_PREFIX_LENGTH, string.length() - PATH_SUFFIX_LENGTH));
-                map.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
-                    List<String> list = readLines(resourceManager, resourceLocation);
+                map2.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
+                    List<String> list = readLines((ResourceThunk)entry.getValue());
                     return CommandFunction.fromLines(resourceLocation2, this.dispatcher, commandSourceStack, list);
                 }, executor));
             }
 
-            CompletableFuture<?>[] completableFutures = (CompletableFuture[])map.values().toArray(new CompletableFuture[0]);
+            CompletableFuture<?>[] completableFutures = (CompletableFuture[])map2.values().toArray(new CompletableFuture[0]);
             return CompletableFuture.allOf(completableFutures).handle((void_, throwable) -> {
-                return map;
+                return map2;
             });
         });
         CompletableFuture var10000 = completableFuture.thenCombine(completableFuture2, Pair::of);
@@ -114,32 +116,32 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         }, executor2);
     }
 
-    private static List<String> readLines(ResourceManager resourceManager, ResourceLocation resourceLocation) {
+    private static List<String> readLines(ResourceThunk resourceThunk) {
         try {
-            Resource resource = resourceManager.getResource(resourceLocation);
+            Resource resource = resourceThunk.open();
 
-            List var3;
+            List var2;
             try {
-                var3 = IOUtils.readLines(resource.getInputStream(), StandardCharsets.UTF_8);
-            } catch (Throwable var6) {
+                var2 = IOUtils.readLines(resource.getInputStream(), StandardCharsets.UTF_8);
+            } catch (Throwable var5) {
                 if (resource != null) {
                     try {
                         resource.close();
-                    } catch (Throwable var5) {
-                        var6.addSuppressed(var5);
+                    } catch (Throwable var4) {
+                        var5.addSuppressed(var4);
                     }
                 }
 
-                throw var6;
+                throw var5;
             }
 
             if (resource != null) {
                 resource.close();
             }
 
-            return var3;
-        } catch (IOException var7) {
-            throw new CompletionException(var7);
+            return var2;
+        } catch (IOException var6) {
+            throw new CompletionException(var6);
         }
     }
 }

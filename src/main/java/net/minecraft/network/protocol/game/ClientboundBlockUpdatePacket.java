@@ -22,12 +22,12 @@ public class ClientboundBlockUpdatePacket implements Packet<ClientGamePacketList
 
     public ClientboundBlockUpdatePacket(FriendlyByteBuf friendlyByteBuf) {
         this.pos = friendlyByteBuf.readBlockPos();
-        this.blockState = (BlockState)Block.BLOCK_STATE_REGISTRY.byId(friendlyByteBuf.readVarInt());
+        this.blockState = (BlockState)friendlyByteBuf.readById(Block.BLOCK_STATE_REGISTRY);
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeBlockPos(this.pos);
-        friendlyByteBuf.writeVarInt(Block.getId(this.blockState));
+        friendlyByteBuf.writeId(Block.BLOCK_STATE_REGISTRY, this.blockState);
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {

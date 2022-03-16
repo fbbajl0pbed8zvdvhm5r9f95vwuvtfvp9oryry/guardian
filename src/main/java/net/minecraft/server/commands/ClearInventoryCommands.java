@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.function.Predicate;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -26,7 +27,7 @@ public class ClearInventoryCommands {
         return new TranslatableComponent("clear.failed.multiple", new Object[]{object});
     });
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("clear").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).executes((commandContext) -> {
@@ -37,7 +38,7 @@ public class ClearInventoryCommands {
             return clearInventory((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), (itemStack) -> {
                 return true;
             }, -1);
-        })).then(((RequiredArgumentBuilder)Commands.argument("item", ItemPredicateArgument.itemPredicate()).executes((commandContext) -> {
+        })).then(((RequiredArgumentBuilder)Commands.argument("item", ItemPredicateArgument.itemPredicate(commandBuildContext)).executes((commandContext) -> {
             return clearInventory((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), ItemPredicateArgument.getItemPredicate(commandContext, "item"), -1);
         })).then(Commands.argument("maxCount", IntegerArgumentType.integer(0)).executes((commandContext) -> {
             return clearInventory((CommandSourceStack)commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), ItemPredicateArgument.getItemPredicate(commandContext, "item"), IntegerArgumentType.getInteger(commandContext, "maxCount"));

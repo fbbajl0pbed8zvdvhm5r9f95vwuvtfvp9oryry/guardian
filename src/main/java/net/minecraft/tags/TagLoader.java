@@ -8,14 +8,13 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
-import java.io.Closeable;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -26,8 +25,8 @@ import java.util.stream.Collectors;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceThunk;
 import net.minecraft.util.GsonHelper;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 public class TagLoader<T> {
@@ -45,20 +44,22 @@ public class TagLoader<T> {
 
     public Map<ResourceLocation, Tag.Builder> load(ResourceManager resourceManager) {
         Map<ResourceLocation, Tag.Builder> map = Maps.newHashMap();
-        Iterator var3 = resourceManager.listResources(this.directory, (stringx) -> {
-            return stringx.endsWith(".json");
-        }).iterator();
+        Iterator var3 = resourceManager.listResourceStacks(this.directory, (resourceLocationx) -> {
+            return resourceLocationx.getPath().endsWith(".json");
+        }).entrySet().iterator();
 
         while(var3.hasNext()) {
-            ResourceLocation resourceLocation = (ResourceLocation)var3.next();
+            Map.Entry<ResourceLocation, List<ResourceThunk>> entry = (Map.Entry)var3.next();
+            ResourceLocation resourceLocation = (ResourceLocation)entry.getKey();
             String string = resourceLocation.getPath();
             ResourceLocation resourceLocation2 = new ResourceLocation(resourceLocation.getNamespace(), string.substring(this.directory.length() + 1, string.length() - PATH_SUFFIX_LENGTH));
+            Iterator var8 = ((List)entry.getValue()).iterator();
 
-            try {
-                Iterator var7 = resourceManager.getResources(resourceLocation).iterator();
+            while(var8.hasNext()) {
+                ResourceThunk resourceThunk = (ResourceThunk)var8.next();
 
-                while(var7.hasNext()) {
-                    Resource resource = (Resource)var7.next();
+                try {
+                    Resource resource = resourceThunk.open();
 
                     try {
                         InputStream inputStream = resource.getInputStream();
@@ -69,46 +70,56 @@ public class TagLoader<T> {
                             try {
                                 JsonObject jsonObject = (JsonObject)GsonHelper.fromJson(GSON, (Reader)reader, (Class)JsonObject.class);
                                 if (jsonObject == null) {
-                                    LOGGER.error("Couldn't load tag list {} from {} in data pack {} as it is empty or null", resourceLocation2, resourceLocation, resource.getSourceName());
-                                } else {
-                                    ((Tag.Builder)map.computeIfAbsent(resourceLocation2, (resourceLocationx) -> {
-                                        return Tag.Builder.tag();
-                                    })).addFromJson(jsonObject, resource.getSourceName());
-                                }
-                            } catch (Throwable var23) {
-                                try {
-                                    reader.close();
-                                } catch (Throwable var22) {
-                                    var23.addSuppressed(var22);
+                                    throw new NullPointerException("Invalid JSON contents");
                                 }
 
-                                throw var23;
+                                ((Tag.Builder)map.computeIfAbsent(resourceLocation2, (resourceLocationx) -> {
+                                    return Tag.Builder.tag();
+                                })).addFromJson(jsonObject, resourceThunk.sourcePackId());
+                            } catch (Throwable var18) {
+                                try {
+                                    reader.close();
+                                } catch (Throwable var17) {
+                                    var18.addSuppressed(var17);
+                                }
+
+                                throw var18;
                             }
 
                             reader.close();
-                        } catch (Throwable var24) {
+                        } catch (Throwable var19) {
                             if (inputStream != null) {
                                 try {
                                     inputStream.close();
-                                } catch (Throwable var21) {
-                                    var24.addSuppressed(var21);
+                                } catch (Throwable var16) {
+                                    var19.addSuppressed(var16);
                                 }
                             }
 
-                            throw var24;
+                            throw var19;
                         }
 
                         if (inputStream != null) {
                             inputStream.close();
                         }
-                    } catch (RuntimeException | IOException var25) {
-                        LOGGER.error("Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resource.getSourceName(), var25);
-                    } finally {
-                        IOUtils.closeQuietly((Closeable)resource);
+                    } catch (Throwable var20) {
+                        if (resource != null) {
+                            try {
+                                resource.close();
+                            } catch (Throwable var15) {
+                                var20.addSuppressed(var15);
+                            }
+                        }
+
+                        throw var20;
                     }
+
+                    if (resource != null) {
+                        resource.close();
+                    }
+                } catch (Exception var21) {
+                    LOGGER.error("Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resourceThunk.sourcePackId(), var21);
                 }
-            } catch (IOException var27) {
-                LOGGER.error("Couldn't read tag list {} from {}", resourceLocation2, resourceLocation, var27);
             }
         }
 

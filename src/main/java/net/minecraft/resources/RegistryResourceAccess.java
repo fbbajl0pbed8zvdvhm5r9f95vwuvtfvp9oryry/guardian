@@ -16,12 +16,10 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -30,84 +28,116 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 
 public interface RegistryResourceAccess {
-    <E> Collection<ResourceKey<E>> listResources(ResourceKey<? extends Registry<E>> var1);
+    <E> Map<ResourceKey<E>, EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> var1);
 
-    <E> Optional<DataResult<ParsedEntry<E>>> parseElement(DynamicOps<JsonElement> var1, ResourceKey<? extends Registry<E>> var2, ResourceKey<E> var3, Decoder<E> var4);
+    <E> Optional<EntryThunk<E>> getResource(ResourceKey<E> var1);
 
     static RegistryResourceAccess forResourceManager(final ResourceManager resourceManager) {
         return new RegistryResourceAccess() {
             private static final String JSON = ".json";
 
-            public <E> Collection<ResourceKey<E>> listResources(ResourceKey<? extends Registry<E>> resourceKey) {
-                String string = registryDirPath(resourceKey);
-                Set<ResourceKey<E>> set = new HashSet();
-                resourceManager.listResources(string, (stringx) -> {
-                    return stringx.endsWith(".json");
-                }).forEach((resourceLocation) -> {
+            public <E> Map<ResourceKey<E>, EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> resourceKey) {
+                String string = registryDirPath(resourceKey.location());
+                Map<ResourceKey<E>, EntryThunk<E>> map = Maps.newHashMap();
+                resourceManager.listResources(string, (resourceLocation) -> {
+                    return resourceLocation.getPath().endsWith(".json");
+                }).forEach((resourceLocation, resourceThunk) -> {
                     String string2 = resourceLocation.getPath();
                     String string3 = string2.substring(string.length() + 1, string2.length() - ".json".length());
-                    set.add(ResourceKey.create(resourceKey, new ResourceLocation(resourceLocation.getNamespace(), string3)));
+                    ResourceKey<E> resourceKey2 = ResourceKey.create(resourceKey, new ResourceLocation(resourceLocation.getNamespace(), string3));
+                    map.put(resourceKey2, (dynamicOps, decoder) -> {
+                        try {
+                            Resource resource = resourceThunk.open();
+
+                            DataResult var6;
+                            try {
+                                var6 = this.decodeElement(dynamicOps, decoder, resource);
+                            } catch (Throwable var9) {
+                                if (resource != null) {
+                                    try {
+                                        resource.close();
+                                    } catch (Throwable var8) {
+                                        var9.addSuppressed(var8);
+                                    }
+                                }
+
+                                throw var9;
+                            }
+
+                            if (resource != null) {
+                                resource.close();
+                            }
+
+                            return var6;
+                        } catch (JsonIOException | JsonSyntaxException | IOException var10) {
+                            return DataResult.error("Failed to parse " + resourceLocation + " file: " + var10.getMessage());
+                        }
+                    });
                 });
-                return set;
+                return map;
             }
 
-            public <E> Optional<DataResult<ParsedEntry<E>>> parseElement(DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder) {
-                ResourceLocation resourceLocation = elementPath(resourceKey, resourceKey2);
-                if (!resourceManager.hasResource(resourceLocation)) {
-                    return Optional.empty();
-                } else {
+            public <E> Optional<EntryThunk<E>> getResource(ResourceKey<E> resourceKey) {
+                ResourceLocation resourceLocation = elementPath(resourceKey);
+                return !resourceManager.hasResource(resourceLocation) ? Optional.empty() : Optional.of((dynamicOps, decoder) -> {
                     try {
                         Resource resource = resourceManager.getResource(resourceLocation);
 
-                        Optional var9;
+                        DataResult var6;
                         try {
-                            Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-
-                            try {
-                                JsonElement jsonElement = JsonParser.parseReader((Reader)reader);
-                                var9 = Optional.of(decoder.parse(dynamicOps, jsonElement).map(ParsedEntry::createWithoutId));
-                            } catch (Throwable var12) {
-                                try {
-                                    reader.close();
-                                } catch (Throwable var11) {
-                                    var12.addSuppressed(var11);
-                                }
-
-                                throw var12;
-                            }
-
-                            reader.close();
-                        } catch (Throwable var13) {
+                            var6 = this.decodeElement(dynamicOps, decoder, resource);
+                        } catch (Throwable var9) {
                             if (resource != null) {
                                 try {
                                     resource.close();
-                                } catch (Throwable var10) {
-                                    var13.addSuppressed(var10);
+                                } catch (Throwable var8) {
+                                    var9.addSuppressed(var8);
                                 }
                             }
 
-                            throw var13;
+                            throw var9;
                         }
 
                         if (resource != null) {
                             resource.close();
                         }
 
-                        return var9;
-                    } catch (JsonIOException | JsonSyntaxException | IOException var14) {
-                        return Optional.of(DataResult.error("Failed to parse " + resourceLocation + " file: " + var14.getMessage()));
+                        return var6;
+                    } catch (JsonIOException | JsonSyntaxException | IOException var10) {
+                        return DataResult.error("Failed to parse " + resourceLocation + " file: " + var10.getMessage());
                     }
+                });
+            }
+
+            private <E> DataResult<ParsedEntry<E>> decodeElement(DynamicOps<JsonElement> dynamicOps, Decoder<E> decoder, Resource resource) throws IOException {
+                Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+
+                DataResult var6;
+                try {
+                    JsonElement jsonElement = JsonParser.parseReader((Reader)reader);
+                    var6 = decoder.parse(dynamicOps, jsonElement).map(ParsedEntry::createWithoutId);
+                } catch (Throwable var8) {
+                    try {
+                        reader.close();
+                    } catch (Throwable var7) {
+                        var8.addSuppressed(var7);
+                    }
+
+                    throw var8;
                 }
+
+                reader.close();
+                return var6;
             }
 
-            private static String registryDirPath(ResourceKey<? extends Registry<?>> resourceKey) {
-                return resourceKey.location().getPath();
+            private static String registryDirPath(ResourceLocation resourceLocation) {
+                return resourceLocation.getPath();
             }
 
-            private static <E> ResourceLocation elementPath(ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2) {
-                String var10002 = resourceKey2.location().getNamespace();
-                String var10003 = registryDirPath(resourceKey);
-                return new ResourceLocation(var10002, var10003 + "/" + resourceKey2.location().getPath() + ".json");
+            private static <E> ResourceLocation elementPath(ResourceKey<E> resourceKey) {
+                String var10002 = resourceKey.location().getNamespace();
+                String var10003 = registryDirPath(resourceKey.registry());
+                return new ResourceLocation(var10002, var10003 + "/" + resourceKey.location().getPath() + ".json");
             }
 
             public String toString() {
@@ -131,17 +161,29 @@ public interface RegistryResourceAccess {
 
         }
 
-        public <E> Collection<ResourceKey<E>> listResources(ResourceKey<? extends Registry<E>> resourceKey) {
-            return (Collection)this.entries.keySet().stream().flatMap((resourceKey2) -> {
-                return resourceKey2.cast(resourceKey).stream();
-            }).collect(Collectors.toList());
+        public <E> Map<ResourceKey<E>, EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> resourceKey) {
+            return (Map)this.entries.entrySet().stream().filter((entry) -> {
+                return ((ResourceKey)entry.getKey()).isFor(resourceKey);
+            }).collect(Collectors.toMap((entry) -> {
+                return (ResourceKey)entry.getKey();
+            }, (entry) -> {
+                Entry var10000 = (Entry)entry.getValue();
+                Objects.requireNonNull(var10000);
+                return var10000::parse;
+            }));
         }
 
-        public <E> Optional<DataResult<ParsedEntry<E>>> parseElement(DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder) {
-            Entry entry = (Entry)this.entries.get(resourceKey2);
-            return entry == null ? Optional.of(DataResult.error("Unknown element: " + resourceKey2)) : Optional.of(decoder.parse(dynamicOps, entry.data).setLifecycle(entry.lifecycle).map((object) -> {
-                return RegistryResourceAccess.ParsedEntry.createWithId(object, entry.id);
-            }));
+        public <E> Optional<EntryThunk<E>> getResource(ResourceKey<E> resourceKey) {
+            Entry entry = (Entry)this.entries.get(resourceKey);
+            if (entry == null) {
+                DataResult<ParsedEntry<E>> dataResult = DataResult.error("Unknown element: " + resourceKey);
+                return Optional.of((dynamicOps, decoder) -> {
+                    return dataResult;
+                });
+            } else {
+                Objects.requireNonNull(entry);
+                return Optional.of(entry::parse);
+            }
         }
 
         private static record Entry(JsonElement data, int id, Lifecycle lifecycle) {
@@ -149,6 +191,12 @@ public interface RegistryResourceAccess {
                 this.data = jsonElement;
                 this.id = i;
                 this.lifecycle = lifecycle;
+            }
+
+            public <E> DataResult<ParsedEntry<E>> parse(DynamicOps<JsonElement> dynamicOps, Decoder<E> decoder) {
+                return decoder.parse(dynamicOps, this.data).setLifecycle(this.lifecycle).map((object) -> {
+                    return RegistryResourceAccess.ParsedEntry.createWithId(object, this.id);
+                });
             }
 
             public JsonElement data() {
@@ -163,6 +211,11 @@ public interface RegistryResourceAccess {
                 return this.lifecycle;
             }
         }
+    }
+
+    @FunctionalInterface
+    public interface EntryThunk<E> {
+        DataResult<ParsedEntry<E>> parseElement(DynamicOps<JsonElement> var1, Decoder<E> var2);
     }
 
     public static record ParsedEntry<E>(E value, OptionalInt fixedId) {

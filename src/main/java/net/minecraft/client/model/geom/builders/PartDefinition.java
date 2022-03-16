@@ -42,6 +42,7 @@ public class PartDefinition {
             return cubeDefinition.bake(i, j);
         }).collect(ImmutableList.toImmutableList());
         ModelPart modelPart = new ModelPart(list, object2ObjectArrayMap);
+        modelPart.setInitialPose(this.partPose);
         modelPart.loadPose(this.partPose);
         return modelPart;
     }

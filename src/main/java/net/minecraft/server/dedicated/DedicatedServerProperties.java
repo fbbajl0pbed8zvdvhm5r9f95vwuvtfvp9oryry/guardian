@@ -1,19 +1,40 @@
 package net.minecraft.server.dedicated;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JsonOps;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Properties;
+import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import org.slf4j.Logger;
 
 public class DedicatedServerProperties extends Settings<DedicatedServerProperties> {
+    static final Logger LOGGER = LogUtils.getLogger();
     public final boolean onlineMode = this.get("online-mode", true);
     public final boolean preventProxyConnections = this.get("prevent-proxy-connections", false);
     public final String serverIp = this.get("server-ip", "");
@@ -50,6 +71,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final int opPermissionLevel;
     public final int functionPermissionLevel;
     public final long maxTickTime;
+    public final int maxChainedNeighborUpdates;
     public final int rateLimitPacketsPerSecond;
     public final int viewDistance;
     public final int simulationDistance;
@@ -93,6 +115,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.opPermissionLevel = this.get("op-permission-level", 4);
         this.functionPermissionLevel = this.get("function-permission-level", 2);
         this.maxTickTime = this.get("max-tick-time", TimeUnit.MINUTES.toMillis(1L));
+        this.maxChainedNeighborUpdates = this.get("max-chained-neighbor-updates", 1000000);
         this.rateLimitPacketsPerSecond = this.get("rate-limit", 0);
         this.viewDistance = this.get("view-distance", 10);
         this.simulationDistance = this.get("simulation-distance", 10);
@@ -117,7 +140,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
             return GsonHelper.parse(!string.isEmpty() ? string : "{}");
         }, new JsonObject()), this.get("generate-structures", true), (String)this.get("level-type", (string) -> {
             return string.toLowerCase(Locale.ROOT);
-        }, "default"));
+        }, WorldPresets.NORMAL.location().toString()));
     }
 
     public static DedicatedServerProperties fromFile(Path path) {
@@ -132,18 +155,56 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
 
     public WorldGenSettings getWorldGenSettings(RegistryAccess registryAccess) {
         if (this.worldGenSettings == null) {
-            this.worldGenSettings = WorldGenSettings.create(registryAccess, this.worldGenProperties);
+            this.worldGenSettings = this.worldGenProperties.create(registryAccess);
         }
 
         return this.worldGenSettings;
     }
 
     public static record WorldGenProperties(String levelSeed, JsonObject generatorSettings, boolean generateStructures, String levelType) {
+        private static final Map<String, ResourceKey<WorldPreset>> LEGACY_PRESET_NAMES;
+
         public WorldGenProperties(String string, JsonObject jsonObject, boolean bl, String string2) {
             this.levelSeed = string;
             this.generatorSettings = jsonObject;
             this.generateStructures = bl;
             this.levelType = string2;
+        }
+
+        public WorldGenSettings create(RegistryAccess registryAccess) {
+            long l = WorldGenSettings.parseSeed(this.levelSeed()).orElse((new Random()).nextLong());
+            Registry<WorldPreset> registry = registryAccess.registryOrThrow(Registry.WORLD_PRESET_REGISTRY);
+            Holder<WorldPreset> holder = (Holder)registry.getHolder(WorldPresets.NORMAL).or(() -> {
+                return registry.holders().findAny();
+            }).orElseThrow(() -> {
+                return new IllegalStateException("Invalid datapack contents: can't find default preset");
+            });
+            Optional var10000 = Optional.ofNullable(ResourceLocation.tryParse(this.levelType)).map((resourceLocation) -> {
+                return ResourceKey.create(Registry.WORLD_PRESET_REGISTRY, resourceLocation);
+            }).or(() -> {
+                return Optional.ofNullable((ResourceKey)LEGACY_PRESET_NAMES.get(this.levelType));
+            });
+            Objects.requireNonNull(registry);
+            Holder<WorldPreset> holder2 = (Holder)var10000.flatMap(registry::getHolder).orElseGet(() -> {
+                DedicatedServerProperties.LOGGER.warn((String)"Failed to parse level-type {}, defaulting to {}", (Object)this.levelType, (Object)holder.unwrapKey().map((resourceKey) -> {
+                    return resourceKey.location().toString();
+                }).orElse("[unnamed]"));
+                return holder;
+            });
+            WorldGenSettings worldGenSettings = ((WorldPreset)holder2.value()).createWorldGenSettings(l, this.generateStructures, false);
+            if (holder2.is(WorldPresets.FLAT)) {
+                RegistryOps<JsonElement> registryOps = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
+                DataResult var11 = FlatLevelGeneratorSettings.CODEC.parse(new Dynamic(registryOps, this.generatorSettings()));
+                Logger var10001 = DedicatedServerProperties.LOGGER;
+                Objects.requireNonNull(var10001);
+                Optional<FlatLevelGeneratorSettings> optional = var11.resultOrPartial(var10001::error);
+                if (optional.isPresent()) {
+                    Registry<StructureSet> registry2 = registryAccess.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
+                    return WorldGenSettings.replaceOverworldGenerator(registryAccess, worldGenSettings, new FlatLevelSource(registry2, (FlatLevelGeneratorSettings)optional.get()));
+                }
+            }
+
+            return worldGenSettings;
         }
 
         public String levelSeed() {
@@ -160,6 +221,10 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
 
         public String levelType() {
             return this.levelType;
+        }
+
+        static {
+            LEGACY_PRESET_NAMES = Map.of("default", WorldPresets.NORMAL, "largebiomes", WorldPresets.LARGE_BIOMES);
         }
     }
 }

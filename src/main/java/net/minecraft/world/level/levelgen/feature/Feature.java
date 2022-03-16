@@ -28,10 +28,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.DripstoneCluste
 import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.GeodeConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.GlowLichenConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.LargeDripstoneConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.LayerConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.MultifaceGrowthConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.NetherForestVegetationConfig;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
@@ -43,6 +43,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConf
 import net.minecraft.world.level.levelgen.feature.configurations.ReplaceBlockConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ReplaceSphereConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RootSystemConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SculkPatchConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleRandomFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
@@ -75,7 +76,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<VegetationPatchConfiguration> VEGETATION_PATCH;
     public static final Feature<VegetationPatchConfiguration> WATERLOGGED_VEGETATION_PATCH;
     public static final Feature<RootSystemConfiguration> ROOT_SYSTEM;
-    public static final Feature<GlowLichenConfiguration> GLOW_LICHEN;
+    public static final Feature<MultifaceGrowthConfiguration> MULTIFACE_GROWTH;
     public static final Feature<UnderwaterMagmaConfiguration> UNDERWATER_MAGMA;
     public static final Feature<NoneFeatureConfiguration> MONSTER_ROOM;
     public static final Feature<NoneFeatureConfiguration> BLUE_ICE;
@@ -114,6 +115,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<DripstoneClusterConfiguration> DRIPSTONE_CLUSTER;
     public static final Feature<LargeDripstoneConfiguration> LARGE_DRIPSTONE;
     public static final Feature<PointedDripstoneConfiguration> POINTED_DRIPSTONE;
+    public static final Feature<SculkPatchConfiguration> SCULK_PATCH;
     private final Codec<ConfiguredFeature<FC, Feature<FC>>> configuredCodec;
 
     private static <C extends FeatureConfiguration, F extends Feature<C>> F register(String string, F feature) {
@@ -226,7 +228,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         VEGETATION_PATCH = register("vegetation_patch", new VegetationPatchFeature(VegetationPatchConfiguration.CODEC));
         WATERLOGGED_VEGETATION_PATCH = register("waterlogged_vegetation_patch", new WaterloggedVegetationPatchFeature(VegetationPatchConfiguration.CODEC));
         ROOT_SYSTEM = register("root_system", new RootSystemFeature(RootSystemConfiguration.CODEC));
-        GLOW_LICHEN = register("glow_lichen", new GlowLichenFeature(GlowLichenConfiguration.CODEC));
+        MULTIFACE_GROWTH = register("glow_lichen", new MultifaceGrowthFeature(MultifaceGrowthConfiguration.CODEC));
         UNDERWATER_MAGMA = register("underwater_magma", new UnderwaterMagmaFeature(UnderwaterMagmaConfiguration.CODEC));
         MONSTER_ROOM = register("monster_room", new MonsterRoomFeature(NoneFeatureConfiguration.CODEC));
         BLUE_ICE = register("blue_ice", new BlueIceFeature(NoneFeatureConfiguration.CODEC));
@@ -265,6 +267,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         DRIPSTONE_CLUSTER = register("dripstone_cluster", new DripstoneClusterFeature(DripstoneClusterConfiguration.CODEC));
         LARGE_DRIPSTONE = register("large_dripstone", new LargeDripstoneFeature(LargeDripstoneConfiguration.CODEC));
         POINTED_DRIPSTONE = register("pointed_dripstone", new PointedDripstoneFeature(PointedDripstoneConfiguration.CODEC));
+        SCULK_PATCH = register("sculk_patch", new SculkPatchFeature(SculkPatchConfiguration.CODEC));
     }
 }
 

@@ -3,8 +3,8 @@ package net.minecraft.server.packs.resources;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
-import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -57,12 +57,16 @@ public class ReloadableResourceManager implements ResourceManager, AutoCloseable
         return this.resources.hasResource(resourceLocation);
     }
 
-    public List<Resource> getResources(ResourceLocation resourceLocation) throws IOException {
-        return this.resources.getResources(resourceLocation);
+    public List<ResourceThunk> getResourceStack(ResourceLocation resourceLocation) throws IOException {
+        return this.resources.getResourceStack(resourceLocation);
     }
 
-    public Collection<ResourceLocation> listResources(String string, Predicate<String> predicate) {
+    public Map<ResourceLocation, ResourceThunk> listResources(String string, Predicate<ResourceLocation> predicate) {
         return this.resources.listResources(string, predicate);
+    }
+
+    public Map<ResourceLocation, List<ResourceThunk>> listResourceStacks(String string, Predicate<ResourceLocation> predicate) {
+        return this.resources.listResourceStacks(string, predicate);
     }
 
     public Stream<PackResources> listPacks() {

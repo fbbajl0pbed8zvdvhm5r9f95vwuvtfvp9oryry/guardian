@@ -66,6 +66,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -250,7 +251,6 @@ public class DebugScreenOverlay extends GuiComponent {
             list.add(String.format("Chunk: %d %d %d [%d %d in r.%d.%d.mca]", chunkPos.x, SectionPos.blockToSectionCoord(blockPos.getY()), chunkPos.z, chunkPos.getRegionLocalX(), chunkPos.getRegionLocalZ(), chunkPos.getRegionX(), chunkPos.getRegionZ()));
             list.add(String.format(Locale.ROOT, "Facing: %s (%s) (%.1f / %.1f)", direction, string7, Mth.wrapDegrees(entity.getYRot()), Mth.wrapDegrees(entity.getXRot())));
             LevelChunk levelChunk = this.getClientChunk();
-            int m;
             if (levelChunk.isEmpty()) {
                 list.add("Waiting for chunk...");
             } else {
@@ -263,9 +263,10 @@ public class DebugScreenOverlay extends GuiComponent {
                 Heightmap.Types[] var21 = Heightmap.Types.values();
                 int var22 = var21.length;
 
+                int var23;
                 Heightmap.Types types2;
-                for(m = 0; m < var22; ++m) {
-                    types2 = var21[m];
+                for(var23 = 0; var23 < var22; ++var23) {
+                    types2 = var21[var23];
                     if (types2.sendToClient()) {
                         stringBuilder.append(" ").append((String)HEIGHTMAP_NAMES.get(types2)).append(": ").append(levelChunk.getHeight(types2, blockPos.getX(), blockPos.getZ()));
                     }
@@ -277,8 +278,8 @@ public class DebugScreenOverlay extends GuiComponent {
                 var21 = Heightmap.Types.values();
                 var22 = var21.length;
 
-                for(m = 0; m < var22; ++m) {
-                    types2 = var21[m];
+                for(var23 = 0; var23 < var22; ++var23) {
+                    types2 = var21[var23];
                     if (types2.keepAfterWorldgen()) {
                         stringBuilder.append(" ").append((String)HEIGHTMAP_NAMES.get(types2)).append(": ");
                         if (levelChunk2 != null) {
@@ -303,20 +304,25 @@ public class DebugScreenOverlay extends GuiComponent {
                     DifficultyInstance difficultyInstance = new DifficultyInstance(level.getDifficulty(), level.getDayTime(), l, h);
                     list.add(String.format(Locale.ROOT, "Local Difficulty: %.2f // %.2f (Day %d)", difficultyInstance.getEffectiveDifficulty(), difficultyInstance.getSpecialMultiplier(), this.minecraft.level.getDayTime() / 24000L));
                 }
+
+                if (levelChunk2 != null) {
+                    list.add(String.format("Blending: %s", levelChunk2.isOldNoiseGeneration() ? "Old" : "New"));
+                }
             }
 
             ServerLevel serverLevel = this.getServerLevel();
             if (serverLevel != null) {
                 ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
                 ChunkGenerator chunkGenerator = serverChunkCache.getGenerator();
-                chunkGenerator.addDebugScreenInfo(list, blockPos);
-                Climate.Sampler sampler = chunkGenerator.climateSampler();
+                RandomState randomState = serverChunkCache.randomState();
+                chunkGenerator.addDebugScreenInfo(list, randomState, blockPos);
+                Climate.Sampler sampler = randomState.sampler();
                 BiomeSource biomeSource = chunkGenerator.getBiomeSource();
                 biomeSource.addDebugInfo(list, blockPos, sampler);
                 NaturalSpawner.SpawnState spawnState = serverChunkCache.getLastSpawnState();
                 if (spawnState != null) {
                     Object2IntMap<MobCategory> object2IntMap = spawnState.getMobCategoryCounts();
-                    m = spawnState.getSpawnableChunkCount();
+                    int m = spawnState.getSpawnableChunkCount();
                     list.add("SC: " + m + ", " + (String)Stream.of(MobCategory.values()).map((mobCategory) -> {
                         char var10000 = Character.toUpperCase(mobCategory.getName().charAt(0));
                         return "" + var10000 + ": " + object2IntMap.getInt(mobCategory);

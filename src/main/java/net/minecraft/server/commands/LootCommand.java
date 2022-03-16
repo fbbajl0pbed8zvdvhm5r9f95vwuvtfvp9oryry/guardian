@@ -14,6 +14,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -58,13 +59,13 @@ public class LootCommand {
         return new TranslatableComponent("commands.drop.no_loot_table", new Object[]{object});
     });
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register((LiteralArgumentBuilder)addTargets((LiteralArgumentBuilder)Commands.literal("loot").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         }), (argumentBuilder, dropConsumer) -> {
             return argumentBuilder.then(Commands.literal("fish").then(Commands.argument("loot_table", ResourceLocationArgument.id()).suggests(SUGGEST_LOOT_TABLE).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
                 return dropFishingLoot(commandContext, ResourceLocationArgument.getId(commandContext, "loot_table"), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), ItemStack.EMPTY, dropConsumer);
-            })).then(Commands.argument("tool", ItemArgument.item()).executes((commandContext) -> {
+            })).then(Commands.argument("tool", ItemArgument.item(commandBuildContext)).executes((commandContext) -> {
                 return dropFishingLoot(commandContext, ResourceLocationArgument.getId(commandContext, "loot_table"), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), ItemArgument.getItem(commandContext, "tool").createItemStack(1, false), dropConsumer);
             }))).then(Commands.literal("mainhand").executes((commandContext) -> {
                 return dropFishingLoot(commandContext, ResourceLocationArgument.getId(commandContext, "loot_table"), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), getSourceHandItem((CommandSourceStack)commandContext.getSource(), EquipmentSlot.MAINHAND), dropConsumer);
@@ -76,7 +77,7 @@ public class LootCommand {
                 return dropKillLoot(commandContext, EntityArgument.getEntity(commandContext, "target"), dropConsumer);
             }))).then(Commands.literal("mine").then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
                 return dropBlockLoot(commandContext, BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), ItemStack.EMPTY, dropConsumer);
-            })).then(Commands.argument("tool", ItemArgument.item()).executes((commandContext) -> {
+            })).then(Commands.argument("tool", ItemArgument.item(commandBuildContext)).executes((commandContext) -> {
                 return dropBlockLoot(commandContext, BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), ItemArgument.getItem(commandContext, "tool").createItemStack(1, false), dropConsumer);
             }))).then(Commands.literal("mainhand").executes((commandContext) -> {
                 return dropBlockLoot(commandContext, BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), getSourceHandItem((CommandSourceStack)commandContext.getSource(), EquipmentSlot.MAINHAND), dropConsumer);

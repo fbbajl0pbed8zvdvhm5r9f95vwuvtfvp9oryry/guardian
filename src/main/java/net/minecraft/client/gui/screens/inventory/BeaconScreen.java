@@ -166,7 +166,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         public void onPress() {
-            BeaconScreen.this.minecraft.getConnection().send((Packet)(new ServerboundSetBeaconPacket(MobEffect.getId(BeaconScreen.this.primary), MobEffect.getId(BeaconScreen.this.secondary))));
+            BeaconScreen.this.minecraft.getConnection().send((Packet)(new ServerboundSetBeaconPacket(BeaconScreen.this.primary, BeaconScreen.this.secondary)));
             BeaconScreen.this.minecraft.player.closeContainer();
         }
 

@@ -21,6 +21,8 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.data.BuiltinRegistries;
@@ -77,18 +79,20 @@ import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicateType;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.feature.featuresize.FeatureSizeType;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPreset;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProviderType;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType;
@@ -156,6 +160,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final ResourceKey<Registry<LootNumberProviderType>> LOOT_NUMBER_PROVIDER_REGISTRY;
     public static final ResourceKey<Registry<LootNbtProviderType>> LOOT_NBT_PROVIDER_REGISTRY;
     public static final ResourceKey<Registry<LootScoreProviderType>> LOOT_SCORE_PROVIDER_REGISTRY;
+    public static final ResourceKey<Registry<ArgumentTypeInfo<?, ?>>> COMMAND_ARGUMENT_TYPE_REGISTRY;
     public static final ResourceKey<Registry<DimensionType>> DIMENSION_TYPE_REGISTRY;
     public static final ResourceKey<Registry<Level>> DIMENSION_REGISTRY;
     public static final ResourceKey<Registry<LevelStem>> LEVEL_STEM_REGISTRY;
@@ -180,6 +185,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final Registry<RecipeSerializer<?>> RECIPE_SERIALIZER;
     public static final Registry<Attribute> ATTRIBUTE;
     public static final Registry<PositionSourceType<?>> POSITION_SOURCE_TYPE;
+    public static final Registry<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPE;
     public static final Registry<StatType<?>> STAT_TYPE;
     public static final DefaultedRegistry<VillagerType> VILLAGER_TYPE;
     public static final DefaultedRegistry<VillagerProfession> VILLAGER_PROFESSION;
@@ -206,23 +212,25 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final ResourceKey<Registry<ConfiguredWorldCarver<?>>> CONFIGURED_CARVER_REGISTRY;
     public static final ResourceKey<Registry<ConfiguredFeature<?, ?>>> CONFIGURED_FEATURE_REGISTRY;
     public static final ResourceKey<Registry<PlacedFeature>> PLACED_FEATURE_REGISTRY;
-    public static final ResourceKey<Registry<ConfiguredStructureFeature<?, ?>>> CONFIGURED_STRUCTURE_FEATURE_REGISTRY;
+    public static final ResourceKey<Registry<Structure>> STRUCTURE_REGISTRY;
     public static final ResourceKey<Registry<StructureSet>> STRUCTURE_SET_REGISTRY;
     public static final ResourceKey<Registry<StructureProcessorList>> PROCESSOR_LIST_REGISTRY;
     public static final ResourceKey<Registry<StructureTemplatePool>> TEMPLATE_POOL_REGISTRY;
     public static final ResourceKey<Registry<Biome>> BIOME_REGISTRY;
     public static final ResourceKey<Registry<NormalNoise.NoiseParameters>> NOISE_REGISTRY;
     public static final ResourceKey<Registry<DensityFunction>> DENSITY_FUNCTION_REGISTRY;
+    public static final ResourceKey<Registry<WorldPreset>> WORLD_PRESET_REGISTRY;
+    public static final ResourceKey<Registry<FlatLevelGeneratorPreset>> FLAT_LEVEL_GENERATOR_PRESET_REGISTRY;
     public static final ResourceKey<Registry<WorldCarver<?>>> CARVER_REGISTRY;
     public static final Registry<WorldCarver<?>> CARVER;
     public static final ResourceKey<Registry<Feature<?>>> FEATURE_REGISTRY;
     public static final Registry<Feature<?>> FEATURE;
-    public static final ResourceKey<Registry<StructureFeature<?>>> STRUCTURE_FEATURE_REGISTRY;
-    public static final Registry<StructureFeature<?>> STRUCTURE_FEATURE;
     public static final ResourceKey<Registry<StructurePlacementType<?>>> STRUCTURE_PLACEMENT_TYPE_REGISTRY;
     public static final Registry<StructurePlacementType<?>> STRUCTURE_PLACEMENT_TYPE;
     public static final ResourceKey<Registry<StructurePieceType>> STRUCTURE_PIECE_REGISTRY;
     public static final Registry<StructurePieceType> STRUCTURE_PIECE;
+    public static final ResourceKey<Registry<StructureType<?>>> STRUCTURE_TYPE_REGISTRY;
+    public static final Registry<StructureType<?>> STRUCTURE_TYPES;
     public static final ResourceKey<Registry<PlacementModifierType<?>>> PLACEMENT_MODIFIER_REGISTRY;
     public static final Registry<PlacementModifierType<?>> PLACEMENT_MODIFIERS;
     public static final ResourceKey<Registry<BlockStateProviderType<?>>> BLOCK_STATE_PROVIDER_TYPE_REGISTRY;
@@ -417,6 +425,8 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
 
     public abstract Set<Map.Entry<ResourceKey<T>, T>> entrySet();
 
+    public abstract Set<ResourceKey<T>> registryKeySet();
+
     public abstract Optional<Holder<T>> getRandom(Random var1);
 
     public Stream<T> stream() {
@@ -541,6 +551,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         LOOT_NUMBER_PROVIDER_REGISTRY = createRegistryKey("loot_number_provider_type");
         LOOT_NBT_PROVIDER_REGISTRY = createRegistryKey("loot_nbt_provider_type");
         LOOT_SCORE_PROVIDER_REGISTRY = createRegistryKey("loot_score_provider_type");
+        COMMAND_ARGUMENT_TYPE_REGISTRY = createRegistryKey("command_argument_type");
         DIMENSION_TYPE_REGISTRY = createRegistryKey("dimension_type");
         DIMENSION_REGISTRY = createRegistryKey("dimension");
         LEVEL_STEM_REGISTRY = createRegistryKey("dimension");
@@ -607,6 +618,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         POSITION_SOURCE_TYPE = registerSimple(POSITION_SOURCE_TYPE_REGISTRY, (registry) -> {
             return PositionSourceType.BLOCK;
         });
+        COMMAND_ARGUMENT_TYPE = registerSimple(COMMAND_ARGUMENT_TYPE_REGISTRY, ArgumentTypeInfos::bootstrap);
         STAT_TYPE = registerSimple(STAT_TYPE_REGISTRY, (registry) -> {
             return Stats.ITEM_USED;
         });
@@ -669,13 +681,15 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         CONFIGURED_CARVER_REGISTRY = createRegistryKey("worldgen/configured_carver");
         CONFIGURED_FEATURE_REGISTRY = createRegistryKey("worldgen/configured_feature");
         PLACED_FEATURE_REGISTRY = createRegistryKey("worldgen/placed_feature");
-        CONFIGURED_STRUCTURE_FEATURE_REGISTRY = createRegistryKey("worldgen/configured_structure_feature");
+        STRUCTURE_REGISTRY = createRegistryKey("worldgen/structure");
         STRUCTURE_SET_REGISTRY = createRegistryKey("worldgen/structure_set");
         PROCESSOR_LIST_REGISTRY = createRegistryKey("worldgen/processor_list");
         TEMPLATE_POOL_REGISTRY = createRegistryKey("worldgen/template_pool");
         BIOME_REGISTRY = createRegistryKey("worldgen/biome");
         NOISE_REGISTRY = createRegistryKey("worldgen/noise");
         DENSITY_FUNCTION_REGISTRY = createRegistryKey("worldgen/density_function");
+        WORLD_PRESET_REGISTRY = createRegistryKey("worldgen/world_preset");
+        FLAT_LEVEL_GENERATOR_PRESET_REGISTRY = createRegistryKey("worldgen/flat_level_generator_preset");
         CARVER_REGISTRY = createRegistryKey("worldgen/carver");
         CARVER = registerSimple(CARVER_REGISTRY, (registry) -> {
             return WorldCarver.CAVE;
@@ -684,10 +698,6 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         FEATURE = registerSimple(FEATURE_REGISTRY, (registry) -> {
             return Feature.ORE;
         });
-        STRUCTURE_FEATURE_REGISTRY = createRegistryKey("worldgen/structure_feature");
-        STRUCTURE_FEATURE = registerSimple(STRUCTURE_FEATURE_REGISTRY, (registry) -> {
-            return StructureFeature.MINESHAFT;
-        });
         STRUCTURE_PLACEMENT_TYPE_REGISTRY = createRegistryKey("worldgen/structure_placement");
         STRUCTURE_PLACEMENT_TYPE = registerSimple(STRUCTURE_PLACEMENT_TYPE_REGISTRY, (registry) -> {
             return StructurePlacementType.RANDOM_SPREAD;
@@ -695,6 +705,10 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         STRUCTURE_PIECE_REGISTRY = createRegistryKey("worldgen/structure_piece");
         STRUCTURE_PIECE = registerSimple(STRUCTURE_PIECE_REGISTRY, (registry) -> {
             return StructurePieceType.MINE_SHAFT_ROOM;
+        });
+        STRUCTURE_TYPE_REGISTRY = createRegistryKey("worldgen/structure_type");
+        STRUCTURE_TYPES = registerSimple(STRUCTURE_TYPE_REGISTRY, (registry) -> {
+            return StructureType.JIGSAW;
         });
         PLACEMENT_MODIFIER_REGISTRY = createRegistryKey("worldgen/placement_modifier_type");
         PLACEMENT_MODIFIERS = registerSimple(PLACEMENT_MODIFIER_REGISTRY, (registry) -> {

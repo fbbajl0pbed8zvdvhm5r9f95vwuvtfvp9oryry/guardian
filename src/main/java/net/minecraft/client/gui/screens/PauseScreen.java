@@ -55,7 +55,7 @@ public class PauseScreen extends Screen {
                 this.minecraft.setScreen(this);
             }, string, true));
         }));
-        this.addRenderableWidget(new Button(this.width / 2 + 4, this.height / 4 + 72 + -16, 98, 20, new TranslatableComponent("menu.reportBugs"), (buttonx) -> {
+        Button button = (Button)this.addRenderableWidget(new Button(this.width / 2 + 4, this.height / 4 + 72 + -16, 98, 20, new TranslatableComponent("menu.reportBugs"), (buttonx) -> {
             this.minecraft.setScreen(new ConfirmLinkScreen((bl) -> {
                 if (bl) {
                     Util.getPlatform().openUri("https://aka.ms/snapshotbugs?ref=game");
@@ -64,13 +64,14 @@ public class PauseScreen extends Screen {
                 this.minecraft.setScreen(this);
             }, "https://aka.ms/snapshotbugs?ref=game", true));
         }));
+        button.active = !SharedConstants.getCurrentVersion().getDataVersion().isSideSeries();
         this.addRenderableWidget(new Button(this.width / 2 - 102, this.height / 4 + 96 + -16, 98, 20, new TranslatableComponent("menu.options"), (buttonx) -> {
             this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options));
         }));
-        Button button = (Button)this.addRenderableWidget(new Button(this.width / 2 + 4, this.height / 4 + 96 + -16, 98, 20, new TranslatableComponent("menu.shareToLan"), (buttonx) -> {
+        Button button2 = (Button)this.addRenderableWidget(new Button(this.width / 2 + 4, this.height / 4 + 96 + -16, 98, 20, new TranslatableComponent("menu.shareToLan"), (buttonx) -> {
             this.minecraft.setScreen(new ShareToLanScreen(this));
         }));
-        button.active = this.minecraft.hasSingleplayerServer() && !this.minecraft.getSingleplayerServer().isPublished();
+        button2.active = this.minecraft.hasSingleplayerServer() && !this.minecraft.getSingleplayerServer().isPublished();
         Component component = this.minecraft.isLocalServer() ? new TranslatableComponent("menu.returnToMenu") : new TranslatableComponent("menu.disconnect");
         this.addRenderableWidget(new Button(this.width / 2 - 102, this.height / 4 + 120 + -16, 204, 20, component, (buttonx) -> {
             boolean bl = this.minecraft.isLocalServer();

@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.axolotl.AxolotlAi;
+import net.minecraft.world.entity.animal.frog.FrogAi;
 import net.minecraft.world.entity.animal.goat.GoatAi;
 
 public class SensorType<U extends Sensor<?>> {
@@ -28,6 +29,11 @@ public class SensorType<U extends Sensor<?>> {
     public static final SensorType<TemptingSensor> GOAT_TEMPTATIONS = register("goat_temptations", () -> {
         return new TemptingSensor(GoatAi.getTemptations());
     });
+    public static final SensorType<TemptingSensor> FROG_TEMPTATIONS = register("frog_temptations", () -> {
+        return new TemptingSensor(FrogAi.getTemptations());
+    });
+    public static final SensorType<FrogAttackablesSensor> FROG_ATTACKABLES = register("frog_attackables", FrogAttackablesSensor::new);
+    public static final SensorType<IsInWaterSensor> IS_IN_WATER = register("is_in_water", IsInWaterSensor::new);
     private final Supplier<U> factory;
 
     private SensorType(Supplier<U> supplier) {

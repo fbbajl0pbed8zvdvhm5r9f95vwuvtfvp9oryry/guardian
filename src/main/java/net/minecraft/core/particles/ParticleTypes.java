@@ -33,6 +33,9 @@ public class ParticleTypes {
     public static final SimpleParticleType FIREWORK;
     public static final SimpleParticleType FISHING;
     public static final SimpleParticleType FLAME;
+    public static final SimpleParticleType SCULK_SOUL;
+    public static final ParticleType<SculkChargeParticleOptions> SCULK_CHARGE;
+    public static final SimpleParticleType SCULK_CHARGE_POP;
     public static final SimpleParticleType SOUL_FIRE_FLAME;
     public static final SimpleParticleType SOUL;
     public static final SimpleParticleType FLASH;
@@ -99,8 +102,12 @@ public class ParticleTypes {
         return (SimpleParticleType)Registry.register(Registry.PARTICLE_TYPE, (String)string, new SimpleParticleType(bl));
     }
 
-    private static <T extends ParticleOptions> ParticleType<T> register(String string, ParticleOptions.Deserializer<T> deserializer, final Function<ParticleType<T>, Codec<T>> function) {
-        return (ParticleType)Registry.register(Registry.PARTICLE_TYPE, (String)string, new ParticleType<T>(false, deserializer) {
+    private static <T extends ParticleOptions> ParticleType<T> register(String string, ParticleOptions.Deserializer<T> deserializer, Function<ParticleType<T>, Codec<T>> function) {
+        return register(string, deserializer, function, false);
+    }
+
+    private static <T extends ParticleOptions> ParticleType<T> register(String string, ParticleOptions.Deserializer<T> deserializer, final Function<ParticleType<T>, Codec<T>> function, boolean bl) {
+        return (ParticleType)Registry.register(Registry.PARTICLE_TYPE, (String)string, new ParticleType<T>(bl, deserializer) {
             public Codec<T> codec() {
                 return (Codec)function.apply(this);
             }
@@ -138,6 +145,11 @@ public class ParticleTypes {
         FIREWORK = register("firework", false);
         FISHING = register("fishing", false);
         FLAME = register("flame", false);
+        SCULK_SOUL = register("sculk_soul", false);
+        SCULK_CHARGE = register("sculk_charge", SculkChargeParticleOptions.DESERIALIZER, (particleType) -> {
+            return SculkChargeParticleOptions.CODEC;
+        }, true);
+        SCULK_CHARGE_POP = register("sculk_charge_pop", true);
         SOUL_FIRE_FLAME = register("soul_fire_flame", false);
         SOUL = register("soul", false);
         FLASH = register("flash", false);

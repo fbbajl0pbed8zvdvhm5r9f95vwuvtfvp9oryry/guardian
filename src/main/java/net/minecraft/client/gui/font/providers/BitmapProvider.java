@@ -4,8 +4,9 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
-import com.mojang.blaze3d.font.RawGlyph;
+import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -14,9 +15,11 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
 import java.io.IOException;
 import java.util.List;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -39,8 +42,8 @@ public class BitmapProvider implements GlyphProvider {
     }
 
     @Nullable
-    public RawGlyph getGlyph(int i) {
-        return (RawGlyph)this.glyphs.get(i);
+    public GlyphInfo getGlyph(int i) {
+        return (GlyphInfo)this.glyphs.get(i);
     }
 
     public IntSet getSupportedGlyphs() {
@@ -48,16 +51,7 @@ public class BitmapProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    private static final class Glyph implements RawGlyph {
-        private final float scale;
-        private final NativeImage image;
-        private final int offsetX;
-        private final int offsetY;
-        private final int width;
-        private final int height;
-        private final int advance;
-        private final int ascent;
-
+    private static record Glyph(float scale, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) implements GlyphInfo {
         Glyph(float f, NativeImage nativeImage, int i, int j, int k, int l, int m, int n) {
             this.scale = f;
             this.image = nativeImage;
@@ -69,32 +63,68 @@ public class BitmapProvider implements GlyphProvider {
             this.ascent = n;
         }
 
-        public float getOversample() {
-            return 1.0F / this.scale;
-        }
-
-        public int getPixelWidth() {
-            return this.width;
-        }
-
-        public int getPixelHeight() {
-            return this.height;
-        }
-
         public float getAdvance() {
             return (float)this.advance;
         }
 
-        public float getBearingY() {
-            return RawGlyph.super.getBearingY() + 7.0F - (float)this.ascent;
+        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
+            return (BakedGlyph)function.apply(new SheetGlyphInfo() {
+                public float getOversample() {
+                    return 1.0F / Glyph.this.scale;
+                }
+
+                public int getPixelWidth() {
+                    return Glyph.this.width;
+                }
+
+                public int getPixelHeight() {
+                    return Glyph.this.height;
+                }
+
+                public float getBearingY() {
+                    return SheetGlyphInfo.super.getBearingY() + 7.0F - (float)Glyph.this.ascent;
+                }
+
+                public void upload(int i, int j) {
+                    Glyph.this.image.upload(0, i, j, Glyph.this.offsetX, Glyph.this.offsetY, Glyph.this.width, Glyph.this.height, false, false);
+                }
+
+                public boolean isColored() {
+                    return Glyph.this.image.format().components() > 1;
+                }
+            });
         }
 
-        public void upload(int i, int j) {
-            this.image.upload(0, i, j, this.offsetX, this.offsetY, this.width, this.height, false, false);
+        public float scale() {
+            return this.scale;
         }
 
-        public boolean isColored() {
-            return this.image.format().components() > 1;
+        public NativeImage image() {
+            return this.image;
+        }
+
+        public int offsetX() {
+            return this.offsetX;
+        }
+
+        public int offsetY() {
+            return this.offsetY;
+        }
+
+        public int width() {
+            return this.width;
+        }
+
+        public int height() {
+            return this.height;
+        }
+
+        public int advance() {
+            return this.advance;
+        }
+
+        public int ascent() {
+            return this.ascent;
         }
     }
 

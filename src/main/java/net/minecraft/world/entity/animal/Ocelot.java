@@ -262,7 +262,7 @@ public class Ocelot extends Animal {
     }
 
     public boolean isSteppingCarefully() {
-        return this.getPose() == Pose.CROUCHING || super.isSteppingCarefully();
+        return this.isCrouching() || super.isSteppingCarefully();
     }
 
     static {

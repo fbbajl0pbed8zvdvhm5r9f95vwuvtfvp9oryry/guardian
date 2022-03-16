@@ -23,6 +23,7 @@ import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
@@ -143,6 +144,15 @@ public class WorldUpgrader {
                                     compoundTag2.remove("Heightmaps");
                                     bl3 = bl3 || compoundTag2.contains("isLightOn");
                                     compoundTag2.remove("isLightOn");
+                                    ListTag listTag = compoundTag2.getList("sections", 10);
+
+                                    for(int j = 0; j < listTag.size(); ++j) {
+                                        CompoundTag compoundTag3 = listTag.getCompound(j);
+                                        bl3 = bl3 || compoundTag3.contains("BlockLight");
+                                        compoundTag3.remove("BlockLight");
+                                        bl3 = bl3 || compoundTag3.contains("SkyLight");
+                                        compoundTag3.remove("SkyLight");
+                                    }
                                 }
 
                                 if (bl3) {
@@ -150,15 +160,15 @@ public class WorldUpgrader {
                                     bl2 = true;
                                 }
                             }
-                        } catch (ReportedException var24) {
-                            Throwable throwable = var24.getCause();
+                        } catch (ReportedException var27) {
+                            Throwable throwable = var27.getCause();
                             if (!(throwable instanceof IOException)) {
-                                throw var24;
+                                throw var27;
                             }
 
                             LOGGER.error((String)"Error upgrading chunk {}", (Object)chunkPos, (Object)throwable);
-                        } catch (IOException var25) {
-                            LOGGER.error((String)"Error upgrading chunk {}", (Object)chunkPos, (Object)var25);
+                        } catch (IOException var28) {
+                            LOGGER.error((String)"Error upgrading chunk {}", (Object)chunkPos, (Object)var28);
                         }
 
                         if (bl2) {
@@ -181,15 +191,15 @@ public class WorldUpgrader {
             }
 
             this.status = new TranslatableComponent("optimizeWorld.stage.finished");
-            UnmodifiableIterator var31 = immutableMap2.values().iterator();
+            UnmodifiableIterator var34 = immutableMap2.values().iterator();
 
-            while(var31.hasNext()) {
-                ChunkStorage chunkStorage2 = (ChunkStorage)var31.next();
+            while(var34.hasNext()) {
+                ChunkStorage chunkStorage2 = (ChunkStorage)var34.next();
 
                 try {
                     chunkStorage2.close();
-                } catch (IOException var23) {
-                    LOGGER.error((String)"Error upgrading chunk", (Throwable)var23);
+                } catch (IOException var26) {
+                    LOGGER.error((String)"Error upgrading chunk", (Throwable)var26);
                 }
             }
 

@@ -13,6 +13,7 @@ import it.unimi.dsi.fastutil.doubles.Double2DoubleFunction;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -20,12 +21,12 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.CubicSpline;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.ToFloatFunction;
-import net.minecraft.world.level.biome.TerrainShaper;
-import net.minecraft.world.level.biome.TheEndBiomeSource;
+import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -80,7 +81,6 @@ public final class DensityFunctions {
         }
 
         register(registry, "spline", DensityFunctions.Spline.CODEC);
-        register(registry, "terrain_shaper_spline", DensityFunctions.TerrainShaperSpline.CODEC);
         register(registry, "constant", DensityFunctions.Constant.CODEC);
         return register(registry, "y_clamped_gradient", DensityFunctions.YClampedGradient.CODEC);
     }
@@ -206,8 +206,8 @@ public final class DensityFunctions {
         return DensityFunctions.TwoArgumentSimpleFunction.create(DensityFunctions.TwoArgumentSimpleFunction.Type.MAX, densityFunction, densityFunction2);
     }
 
-    public static DensityFunction terrainShaperSpline(DensityFunction densityFunction, DensityFunction densityFunction2, DensityFunction densityFunction3, TerrainShaperSpline.SplineType splineType, double d, double e) {
-        return new TerrainShaperSpline(densityFunction, densityFunction2, densityFunction3, (TerrainShaper)null, splineType, d, e);
+    public static DensityFunction spline(CubicSpline<Spline.Point, Spline.Coordinate> cubicSpline) {
+        return new Spline(cubicSpline);
     }
 
     public static DensityFunction zero() {
@@ -447,7 +447,8 @@ public final class DensityFunctions {
 
     protected static final class EndIslandDensityFunction implements DensityFunction.SimpleFunction {
         public static final Codec<EndIslandDensityFunction> CODEC = Codec.unit((Object)(new EndIslandDensityFunction(0L)));
-        final SimplexNoise islandNoise;
+        private static final float ISLAND_THRESHOLD = -0.9F;
+        private final SimplexNoise islandNoise;
 
         public EndIslandDensityFunction(long l) {
             RandomSource randomSource = new LegacyRandomSource(l);
@@ -455,8 +456,34 @@ public final class DensityFunctions {
             this.islandNoise = new SimplexNoise(randomSource);
         }
 
+        private static float getHeightValue(SimplexNoise simplexNoise, int i, int j) {
+            int k = i / 2;
+            int l = j / 2;
+            int m = i % 2;
+            int n = j % 2;
+            float f = 100.0F - Mth.sqrt((float)(i * i + j * j)) * 8.0F;
+            f = Mth.clamp(f, -100.0F, 80.0F);
+
+            for(int o = -12; o <= 12; ++o) {
+                for(int p = -12; p <= 12; ++p) {
+                    long q = (long)(k + o);
+                    long r = (long)(l + p);
+                    if (q * q + r * r > 4096L && simplexNoise.getValue((double)q, (double)r) < -0.8999999761581421) {
+                        float g = (Mth.abs((float)q) * 3439.0F + Mth.abs((float)r) * 147.0F) % 13.0F + 9.0F;
+                        float h = (float)(m - o * 2);
+                        float s = (float)(n - p * 2);
+                        float t = 100.0F - Mth.sqrt(h * h + s * s) * g;
+                        t = Mth.clamp(t, -100.0F, 80.0F);
+                        f = Math.max(f, t);
+                    }
+                }
+            }
+
+            return f;
+        }
+
         public double compute(DensityFunction.FunctionContext functionContext) {
-            return ((double)TheEndBiomeSource.getHeightValue(this.islandNoise, functionContext.blockX() / 8, functionContext.blockZ() / 8) - 8.0) / 128.0;
+            return ((double)getHeightValue(this.islandNoise, functionContext.blockX() / 8, functionContext.blockZ() / 8) - 8.0) / 128.0;
         }
 
         public double minValue() {
@@ -1142,20 +1169,25 @@ public final class DensityFunctions {
         }
     }
 
-    public static record Spline(CubicSpline<TerrainShaper.PointCustom> spline, double minValue, double maxValue) implements DensityFunction {
-        private static final MapCodec<Spline> DATA_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
-            return instance.group(TerrainShaper.SPLINE_CUSTOM_CODEC.fieldOf("spline").forGetter(Spline::spline), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min_value").forGetter(Spline::minValue), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max_value").forGetter(Spline::maxValue)).apply(instance, (Function3)(Spline::new));
-        });
+    public static record Spline(CubicSpline<Point, Coordinate> spline) implements DensityFunction {
+        private static final Codec<CubicSpline<Point, Coordinate>> SPLINE_CODEC;
+        private static final MapCodec<Spline> DATA_CODEC;
         public static final Codec<Spline> CODEC;
 
-        public Spline(CubicSpline<TerrainShaper.PointCustom> cubicSpline, double d, double e) {
+        public Spline(CubicSpline<Point, Coordinate> cubicSpline) {
             this.spline = cubicSpline;
-            this.minValue = d;
-            this.maxValue = e;
         }
 
         public double compute(DensityFunction.FunctionContext functionContext) {
-            return Mth.clamp((double)this.spline.apply(TerrainShaper.makePoint(functionContext)), this.minValue, this.maxValue);
+            return (double)this.spline.apply(new Point(functionContext));
+        }
+
+        public double minValue() {
+            return (double)this.spline.minValue();
+        }
+
+        public double maxValue() {
+            return (double)this.spline.maxValue();
         }
 
         public void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
@@ -1163,144 +1195,89 @@ public final class DensityFunctions {
         }
 
         public DensityFunction mapAll(DensityFunction.Visitor visitor) {
-            return (DensityFunction)visitor.apply(new Spline(this.spline.mapAll((toFloatFunction) -> {
-                Object var10000;
-                if (toFloatFunction instanceof TerrainShaper.CoordinateCustom coordinateCustom) {
-                    var10000 = coordinateCustom.mapAll(visitor);
-                } else {
-                    var10000 = toFloatFunction;
+            return (DensityFunction)visitor.apply(new Spline(this.spline.mapAll((coordinate) -> {
+                return coordinate.mapAll(visitor);
+            })));
+        }
+
+        public Codec<? extends DensityFunction> codec() {
+            return CODEC;
+        }
+
+        public CubicSpline<Point, Coordinate> spline() {
+            return this.spline;
+        }
+
+        static {
+            SPLINE_CODEC = CubicSpline.codec(DensityFunctions.Spline.Coordinate.CODEC);
+            DATA_CODEC = SPLINE_CODEC.fieldOf("spline").xmap(Spline::new, Spline::spline);
+            CODEC = DensityFunctions.makeCodec(DATA_CODEC);
+        }
+
+        public static record Point(DensityFunction.FunctionContext context) {
+            public Point(DensityFunction.FunctionContext functionContext) {
+                this.context = functionContext;
+            }
+
+            public DensityFunction.FunctionContext context() {
+                return this.context;
+            }
+        }
+
+        public static record Coordinate(Holder<DensityFunction> function) implements ToFloatFunction<Point> {
+            public static final Codec<Coordinate> CODEC;
+
+            public Coordinate(Holder<DensityFunction> holder) {
+                this.function = holder;
+            }
+
+            public String toString() {
+                Optional<ResourceKey<DensityFunction>> optional = this.function.unwrapKey();
+                if (optional.isPresent()) {
+                    ResourceKey<DensityFunction> resourceKey = (ResourceKey)optional.get();
+                    if (resourceKey == NoiseRouterData.CONTINENTS) {
+                        return "continents";
+                    }
+
+                    if (resourceKey == NoiseRouterData.EROSION) {
+                        return "erosion";
+                    }
+
+                    if (resourceKey == NoiseRouterData.RIDGES) {
+                        return "weirdness";
+                    }
+
+                    if (resourceKey == NoiseRouterData.RIDGES_FOLDED) {
+                        return "ridges";
+                    }
                 }
 
-                return (ToFloatFunction)var10000;
-            }), this.minValue, this.maxValue));
-        }
-
-        public Codec<? extends DensityFunction> codec() {
-            return CODEC;
-        }
-
-        public CubicSpline<TerrainShaper.PointCustom> spline() {
-            return this.spline;
-        }
-
-        public double minValue() {
-            return this.minValue;
-        }
-
-        public double maxValue() {
-            return this.maxValue;
-        }
-
-        static {
-            CODEC = DensityFunctions.makeCodec(DATA_CODEC);
-        }
-    }
-
-    /** @deprecated */
-    @Deprecated
-    public static record TerrainShaperSpline(DensityFunction continentalness, DensityFunction erosion, DensityFunction weirdness, @Nullable TerrainShaper shaper, SplineType spline, double minValue, double maxValue) implements DensityFunction {
-        private static final MapCodec<TerrainShaperSpline> DATA_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
-            return instance.group(DensityFunction.HOLDER_HELPER_CODEC.fieldOf("continentalness").forGetter(TerrainShaperSpline::continentalness), DensityFunction.HOLDER_HELPER_CODEC.fieldOf("erosion").forGetter(TerrainShaperSpline::erosion), DensityFunction.HOLDER_HELPER_CODEC.fieldOf("weirdness").forGetter(TerrainShaperSpline::weirdness), DensityFunctions.TerrainShaperSpline.SplineType.CODEC.fieldOf("spline").forGetter(TerrainShaperSpline::spline), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min_value").forGetter(TerrainShaperSpline::minValue), DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max_value").forGetter(TerrainShaperSpline::maxValue)).apply(instance, (Function6)(TerrainShaperSpline::createUnseeded));
-        });
-        public static final Codec<TerrainShaperSpline> CODEC;
-
-        public TerrainShaperSpline(DensityFunction densityFunction, DensityFunction densityFunction2, DensityFunction densityFunction3, @Nullable TerrainShaper terrainShaper, SplineType splineType, double d, double e) {
-            this.continentalness = densityFunction;
-            this.erosion = densityFunction2;
-            this.weirdness = densityFunction3;
-            this.shaper = terrainShaper;
-            this.spline = splineType;
-            this.minValue = d;
-            this.maxValue = e;
-        }
-
-        public static TerrainShaperSpline createUnseeded(DensityFunction densityFunction, DensityFunction densityFunction2, DensityFunction densityFunction3, SplineType splineType, double d, double e) {
-            return new TerrainShaperSpline(densityFunction, densityFunction2, densityFunction3, (TerrainShaper)null, splineType, d, e);
-        }
-
-        public double compute(DensityFunction.FunctionContext functionContext) {
-            return this.shaper == null ? 0.0 : Mth.clamp((double)this.spline.spline.apply(this.shaper, TerrainShaper.makePoint((float)this.continentalness.compute(functionContext), (float)this.erosion.compute(functionContext), (float)this.weirdness.compute(functionContext))), this.minValue, this.maxValue);
-        }
-
-        public void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
-            for(int i = 0; i < ds.length; ++i) {
-                ds[i] = this.compute(contextProvider.forIndex(i));
+                return "Coordinate[" + this.function + "]";
             }
 
-        }
-
-        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
-            return (DensityFunction)visitor.apply(new TerrainShaperSpline(this.continentalness.mapAll(visitor), this.erosion.mapAll(visitor), this.weirdness.mapAll(visitor), this.shaper, this.spline, this.minValue, this.maxValue));
-        }
-
-        public Codec<? extends DensityFunction> codec() {
-            return CODEC;
-        }
-
-        public DensityFunction continentalness() {
-            return this.continentalness;
-        }
-
-        public DensityFunction erosion() {
-            return this.erosion;
-        }
-
-        public DensityFunction weirdness() {
-            return this.weirdness;
-        }
-
-        @Nullable
-        public TerrainShaper shaper() {
-            return this.shaper;
-        }
-
-        public SplineType spline() {
-            return this.spline;
-        }
-
-        public double minValue() {
-            return this.minValue;
-        }
-
-        public double maxValue() {
-            return this.maxValue;
-        }
-
-        static {
-            CODEC = DensityFunctions.makeCodec(DATA_CODEC);
-        }
-
-        public static enum SplineType implements StringRepresentable {
-            OFFSET("offset", TerrainShaper::offset),
-            FACTOR("factor", TerrainShaper::factor),
-            JAGGEDNESS("jaggedness", TerrainShaper::jaggedness);
-
-            private static final Map<String, SplineType> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(SplineType::getSerializedName, (splineType) -> {
-                return splineType;
-            }));
-            public static final Codec<SplineType> CODEC;
-            private final String name;
-            final Spline spline;
-
-            private SplineType(String string, Spline spline) {
-                this.name = string;
-                this.spline = spline;
+            public float apply(Point point) {
+                return (float)((DensityFunction)this.function.value()).compute(point.context());
             }
 
-            public String getSerializedName() {
-                return this.name;
+            public float minValue() {
+                return (float)((DensityFunction)this.function.value()).minValue();
+            }
+
+            public float maxValue() {
+                return (float)((DensityFunction)this.function.value()).maxValue();
+            }
+
+            public Coordinate mapAll(DensityFunction.Visitor visitor) {
+                return new Coordinate(new Holder.Direct(((DensityFunction)this.function.value()).mapAll(visitor)));
+            }
+
+            public Holder<DensityFunction> function() {
+                return this.function;
             }
 
             static {
-                Supplier var10000 = SplineType::values;
-                Map var10001 = BY_NAME;
-                Objects.requireNonNull(var10001);
-                CODEC = StringRepresentable.fromEnum(var10000, var10001::get);
+                CODEC = DensityFunction.CODEC.xmap(Coordinate::new, Coordinate::function);
             }
-        }
-
-        interface Spline {
-            float apply(TerrainShaper var1, TerrainShaper.Point var2);
         }
     }
 
@@ -1491,7 +1468,7 @@ public final class DensityFunctions {
         }
     }
 
-    private static record MulOrAdd(Type specificType, DensityFunction input, double minValue, double maxValue, double argument) implements TwoArgumentSimpleFunction, PureTransformer {
+    private static record MulOrAdd(Type specificType, DensityFunction input, double minValue, double maxValue, double argument) implements PureTransformer, TwoArgumentSimpleFunction {
         MulOrAdd(Type type, DensityFunction densityFunction, double d, double e, double f) {
             this.specificType = type;
             this.input = densityFunction;
@@ -1607,8 +1584,9 @@ public final class DensityFunctions {
         }
     }
 
-    protected static record HolderHolder(Holder<DensityFunction> function) implements DensityFunction {
-        protected HolderHolder(Holder<DensityFunction> holder) {
+    @VisibleForDebug
+    public static record HolderHolder(Holder<DensityFunction> function) implements DensityFunction {
+        public HolderHolder(Holder<DensityFunction> holder) {
             this.function = holder;
         }
 

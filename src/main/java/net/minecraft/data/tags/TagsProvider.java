@@ -40,6 +40,10 @@ public abstract class TagsProvider<T> implements DataProvider {
         this.registry = registry;
     }
 
+    public final String getName() {
+        return "Tags for " + this.registry.key().location();
+    }
+
     protected abstract void addTags();
 
     public void run(HashCache hashCache) {

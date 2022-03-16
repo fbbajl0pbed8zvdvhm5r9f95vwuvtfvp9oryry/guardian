@@ -119,6 +119,7 @@ public class EntityRenderers {
         register(EntityType.FIREWORK_ROCKET, FireworkEntityRenderer::new);
         register(EntityType.FISHING_BOBBER, FishingHookRenderer::new);
         register(EntityType.FOX, FoxRenderer::new);
+        register(EntityType.FROG, FrogRenderer::new);
         register(EntityType.FURNACE_MINECART, (context) -> {
             return new MinecartRenderer(context, ModelLayers.FURNACE_MINECART);
         });
@@ -200,6 +201,7 @@ public class EntityRenderers {
         });
         register(EntityType.STRAY, StrayRenderer::new);
         register(EntityType.STRIDER, StriderRenderer::new);
+        register(EntityType.TADPOLE, TadpoleRenderer::new);
         register(EntityType.TNT, TntRenderer::new);
         register(EntityType.TNT_MINECART, TntMinecartRenderer::new);
         register(EntityType.TRADER_LLAMA, (context) -> {

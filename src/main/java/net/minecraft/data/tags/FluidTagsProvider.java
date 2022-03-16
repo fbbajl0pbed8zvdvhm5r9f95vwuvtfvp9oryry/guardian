@@ -15,9 +15,5 @@ public class FluidTagsProvider extends TagsProvider<Fluid> {
         this.tag(FluidTags.WATER).add((Object[])(Fluids.WATER, Fluids.FLOWING_WATER));
         this.tag(FluidTags.LAVA).add((Object[])(Fluids.LAVA, Fluids.FLOWING_LAVA));
     }
-
-    public String getName() {
-        return "Fluid Tags";
-    }
 }
 

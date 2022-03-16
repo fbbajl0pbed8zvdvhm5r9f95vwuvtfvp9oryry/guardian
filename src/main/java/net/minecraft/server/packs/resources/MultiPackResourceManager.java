@@ -1,44 +1,88 @@
 package net.minecraft.server.packs.resources;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import com.mojang.logging.LogUtils;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
+import org.slf4j.Logger;
 
 public class MultiPackResourceManager implements CloseableResourceManager {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Map<String, FallbackResourceManager> namespacedManagers;
     private final List<PackResources> packs;
 
     public MultiPackResourceManager(PackType packType, List<PackResources> list) {
         this.packs = List.copyOf(list);
         Map<String, FallbackResourceManager> map = new HashMap();
-        Iterator var4 = list.iterator();
+        List<String> list2 = list.stream().flatMap((packResourcesx) -> {
+            return packResourcesx.getNamespaces(packType).stream();
+        }).toList();
+        Iterator var5 = list.iterator();
 
-        while(var4.hasNext()) {
-            PackResources packResources = (PackResources)var4.next();
-            Iterator var6 = packResources.getNamespaces(packType).iterator();
+        label57:
+        while(var5.hasNext()) {
+            PackResources packResources = (PackResources)var5.next();
+            ResourceFilterSection resourceFilterSection = this.getPackFilterSection(packResources);
+            Set<String> set = packResources.getNamespaces(packType);
+            Predicate<ResourceLocation> predicate = resourceFilterSection != null ? (resourceLocation) -> {
+                return resourceFilterSection.isPathFiltered(resourceLocation.getPath());
+            } : null;
+            Iterator var10 = list2.iterator();
 
-            while(var6.hasNext()) {
-                String string = (String)var6.next();
-                ((FallbackResourceManager)map.computeIfAbsent(string, (stringx) -> {
-                    return new FallbackResourceManager(packType, stringx);
-                })).add(packResources);
+            while(true) {
+                while(true) {
+                    String string;
+                    boolean bl;
+                    boolean bl2;
+                    do {
+                        if (!var10.hasNext()) {
+                            continue label57;
+                        }
+
+                        string = (String)var10.next();
+                        bl = set.contains(string);
+                        bl2 = resourceFilterSection != null && resourceFilterSection.isNamespaceFiltered(string);
+                    } while(!bl && !bl2);
+
+                    FallbackResourceManager fallbackResourceManager = (FallbackResourceManager)map.get(string);
+                    if (fallbackResourceManager == null) {
+                        fallbackResourceManager = new FallbackResourceManager(packType, string);
+                        map.put(string, fallbackResourceManager);
+                    }
+
+                    if (bl && bl2) {
+                        fallbackResourceManager.push(packResources, predicate);
+                    } else if (bl) {
+                        fallbackResourceManager.push(packResources);
+                    } else {
+                        fallbackResourceManager.pushFilterOnly(packResources.getName(), predicate);
+                    }
+                }
             }
         }
 
         this.namespacedManagers = map;
+    }
+
+    @Nullable
+    private ResourceFilterSection getPackFilterSection(PackResources packResources) {
+        try {
+            return (ResourceFilterSection)packResources.getMetadataSection(ResourceFilterSection.SERIALIZER);
+        } catch (IOException var3) {
+            LOGGER.error((String)"Failed to get filter section from pack {}", (Object)packResources.getName());
+            return null;
+        }
     }
 
     public Set<String> getNamespaces() {
@@ -59,27 +103,37 @@ public class MultiPackResourceManager implements CloseableResourceManager {
         return resourceManager != null ? resourceManager.hasResource(resourceLocation) : false;
     }
 
-    public List<Resource> getResources(ResourceLocation resourceLocation) throws IOException {
+    public List<ResourceThunk> getResourceStack(ResourceLocation resourceLocation) throws IOException {
         ResourceManager resourceManager = (ResourceManager)this.namespacedManagers.get(resourceLocation.getNamespace());
         if (resourceManager != null) {
-            return resourceManager.getResources(resourceLocation);
+            return resourceManager.getResourceStack(resourceLocation);
         } else {
             throw new FileNotFoundException(resourceLocation.toString());
         }
     }
 
-    public Collection<ResourceLocation> listResources(String string, Predicate<String> predicate) {
-        Set<ResourceLocation> set = Sets.newHashSet();
+    public Map<ResourceLocation, ResourceThunk> listResources(String string, Predicate<ResourceLocation> predicate) {
+        Map<ResourceLocation, ResourceThunk> map = new TreeMap();
         Iterator var4 = this.namespacedManagers.values().iterator();
 
         while(var4.hasNext()) {
             FallbackResourceManager fallbackResourceManager = (FallbackResourceManager)var4.next();
-            set.addAll(fallbackResourceManager.listResources(string, predicate));
+            map.putAll(fallbackResourceManager.listResources(string, predicate));
         }
 
-        List<ResourceLocation> list = Lists.newArrayList((Iterable)set);
-        Collections.sort(list);
-        return list;
+        return map;
+    }
+
+    public Map<ResourceLocation, List<ResourceThunk>> listResourceStacks(String string, Predicate<ResourceLocation> predicate) {
+        Map<ResourceLocation, List<ResourceThunk>> map = new TreeMap();
+        Iterator var4 = this.namespacedManagers.values().iterator();
+
+        while(var4.hasNext()) {
+            FallbackResourceManager fallbackResourceManager = (FallbackResourceManager)var4.next();
+            map.putAll(fallbackResourceManager.listResourceStacks(string, predicate));
+        }
+
+        return map;
     }
 
     public Stream<PackResources> listPacks() {

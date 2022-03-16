@@ -34,6 +34,7 @@ public class Items {
     public static final Item COARSE_DIRT;
     public static final Item PODZOL;
     public static final Item ROOTED_DIRT;
+    public static final Item MUD;
     public static final Item CRIMSON_NYLIUM;
     public static final Item WARPED_NYLIUM;
     public static final Item COBBLESTONE;
@@ -43,6 +44,7 @@ public class Items {
     public static final Item JUNGLE_PLANKS;
     public static final Item ACACIA_PLANKS;
     public static final Item DARK_OAK_PLANKS;
+    public static final Item MANGROVE_PLANKS;
     public static final Item CRIMSON_PLANKS;
     public static final Item WARPED_PLANKS;
     public static final Item OAK_SAPLING;
@@ -51,6 +53,7 @@ public class Items {
     public static final Item JUNGLE_SAPLING;
     public static final Item ACACIA_SAPLING;
     public static final Item DARK_OAK_SAPLING;
+    public static final Item MANGROVE_PROPAGULE;
     public static final Item BEDROCK;
     public static final Item SAND;
     public static final Item RED_SAND;
@@ -122,6 +125,9 @@ public class Items {
     public static final Item JUNGLE_LOG;
     public static final Item ACACIA_LOG;
     public static final Item DARK_OAK_LOG;
+    public static final Item MANGROVE_LOG;
+    public static final Item MANGROVE_ROOTS;
+    public static final Item MUDDY_MANGROVE_ROOTS;
     public static final Item CRIMSON_STEM;
     public static final Item WARPED_STEM;
     public static final Item STRIPPED_OAK_LOG;
@@ -132,6 +138,7 @@ public class Items {
     public static final Item STRIPPED_DARK_OAK_LOG;
     public static final Item STRIPPED_CRIMSON_STEM;
     public static final Item STRIPPED_WARPED_STEM;
+    public static final Item STRIPPED_MANGROVE_LOG;
     public static final Item STRIPPED_OAK_WOOD;
     public static final Item STRIPPED_SPRUCE_WOOD;
     public static final Item STRIPPED_BIRCH_WOOD;
@@ -140,6 +147,7 @@ public class Items {
     public static final Item STRIPPED_DARK_OAK_WOOD;
     public static final Item STRIPPED_CRIMSON_HYPHAE;
     public static final Item STRIPPED_WARPED_HYPHAE;
+    public static final Item STRIPPED_MANGROVE_WOOD;
     public static final Item OAK_WOOD;
     public static final Item SPRUCE_WOOD;
     public static final Item BIRCH_WOOD;
@@ -148,12 +156,14 @@ public class Items {
     public static final Item DARK_OAK_WOOD;
     public static final Item CRIMSON_HYPHAE;
     public static final Item WARPED_HYPHAE;
+    public static final Item MANGROVE_WOOD;
     public static final Item OAK_LEAVES;
     public static final Item SPRUCE_LEAVES;
     public static final Item BIRCH_LEAVES;
     public static final Item JUNGLE_LEAVES;
     public static final Item ACACIA_LEAVES;
     public static final Item DARK_OAK_LEAVES;
+    public static final Item MANGROVE_LEAVES;
     public static final Item AZALEA_LEAVES;
     public static final Item FLOWERING_AZALEA_LEAVES;
     public static final Item SPONGE;
@@ -225,6 +235,7 @@ public class Items {
     public static final Item JUNGLE_SLAB;
     public static final Item ACACIA_SLAB;
     public static final Item DARK_OAK_SLAB;
+    public static final Item MANGROVE_SLAB;
     public static final Item CRIMSON_SLAB;
     public static final Item WARPED_SLAB;
     public static final Item STONE_SLAB;
@@ -235,6 +246,7 @@ public class Items {
     public static final Item COBBLESTONE_SLAB;
     public static final Item BRICK_SLAB;
     public static final Item STONE_BRICK_SLAB;
+    public static final Item MUD_BRICK_SLAB;
     public static final Item NETHER_BRICK_SLAB;
     public static final Item QUARTZ_SLAB;
     public static final Item RED_SANDSTONE_SLAB;
@@ -278,6 +290,7 @@ public class Items {
     public static final Item JUNGLE_FENCE;
     public static final Item ACACIA_FENCE;
     public static final Item DARK_OAK_FENCE;
+    public static final Item MANGROVE_FENCE;
     public static final Item CRIMSON_FENCE;
     public static final Item WARPED_FENCE;
     public static final Item PUMPKIN;
@@ -302,6 +315,8 @@ public class Items {
     public static final Item MOSSY_STONE_BRICKS;
     public static final Item CRACKED_STONE_BRICKS;
     public static final Item CHISELED_STONE_BRICKS;
+    public static final Item PACKED_MUD;
+    public static final Item MUD_BRICKS;
     public static final Item DEEPSLATE_BRICKS;
     public static final Item CRACKED_DEEPSLATE_BRICKS;
     public static final Item DEEPSLATE_TILES;
@@ -318,6 +333,7 @@ public class Items {
     public static final Item GLOW_LICHEN;
     public static final Item BRICK_STAIRS;
     public static final Item STONE_BRICK_STAIRS;
+    public static final Item MUD_BRICK_STAIRS;
     public static final Item MYCELIUM;
     public static final Item LILY_PAD;
     public static final Item NETHER_BRICKS;
@@ -325,6 +341,9 @@ public class Items {
     public static final Item CHISELED_NETHER_BRICKS;
     public static final Item NETHER_BRICK_FENCE;
     public static final Item NETHER_BRICK_STAIRS;
+    public static final Item SCULK;
+    public static final Item SCULK_VEIN;
+    public static final Item SCULK_CATALYST;
     public static final Item ENCHANTING_TABLE;
     public static final Item END_PORTAL_FRAME;
     public static final Item END_STONE;
@@ -348,6 +367,7 @@ public class Items {
     public static final Item MOSSY_STONE_BRICK_WALL;
     public static final Item GRANITE_WALL;
     public static final Item STONE_BRICK_WALL;
+    public static final Item MUD_BRICK_WALL;
     public static final Item NETHER_BRICK_WALL;
     public static final Item ANDESITE_WALL;
     public static final Item RED_NETHER_BRICK_WALL;
@@ -408,6 +428,7 @@ public class Items {
     public static final Item PACKED_ICE;
     public static final Item ACACIA_STAIRS;
     public static final Item DARK_OAK_STAIRS;
+    public static final Item MANGROVE_STAIRS;
     public static final Item DIRT_PATH;
     public static final Item SUNFLOWER;
     public static final Item LILAC;
@@ -632,6 +653,7 @@ public class Items {
     public static final Item JUNGLE_BUTTON;
     public static final Item ACACIA_BUTTON;
     public static final Item DARK_OAK_BUTTON;
+    public static final Item MANGROVE_BUTTON;
     public static final Item CRIMSON_BUTTON;
     public static final Item WARPED_BUTTON;
     public static final Item STONE_PRESSURE_PLATE;
@@ -644,6 +666,7 @@ public class Items {
     public static final Item JUNGLE_PRESSURE_PLATE;
     public static final Item ACACIA_PRESSURE_PLATE;
     public static final Item DARK_OAK_PRESSURE_PLATE;
+    public static final Item MANGROVE_PRESSURE_PLATE;
     public static final Item CRIMSON_PRESSURE_PLATE;
     public static final Item WARPED_PRESSURE_PLATE;
     public static final Item IRON_DOOR;
@@ -653,6 +676,7 @@ public class Items {
     public static final Item JUNGLE_DOOR;
     public static final Item ACACIA_DOOR;
     public static final Item DARK_OAK_DOOR;
+    public static final Item MANGROVE_DOOR;
     public static final Item CRIMSON_DOOR;
     public static final Item WARPED_DOOR;
     public static final Item IRON_TRAPDOOR;
@@ -662,6 +686,7 @@ public class Items {
     public static final Item JUNGLE_TRAPDOOR;
     public static final Item ACACIA_TRAPDOOR;
     public static final Item DARK_OAK_TRAPDOOR;
+    public static final Item MANGROVE_TRAPDOOR;
     public static final Item CRIMSON_TRAPDOOR;
     public static final Item WARPED_TRAPDOOR;
     public static final Item OAK_FENCE_GATE;
@@ -670,6 +695,7 @@ public class Items {
     public static final Item JUNGLE_FENCE_GATE;
     public static final Item ACACIA_FENCE_GATE;
     public static final Item DARK_OAK_FENCE_GATE;
+    public static final Item MANGROVE_FENCE_GATE;
     public static final Item CRIMSON_FENCE_GATE;
     public static final Item WARPED_FENCE_GATE;
     public static final Item POWERED_RAIL;
@@ -691,6 +717,7 @@ public class Items {
     public static final Item JUNGLE_BOAT;
     public static final Item ACACIA_BOAT;
     public static final Item DARK_OAK_BOAT;
+    public static final Item MANGROVE_BOAT;
     public static final Item STRUCTURE_BLOCK;
     public static final Item JIGSAW;
     public static final Item TURTLE_HELMET;
@@ -789,6 +816,7 @@ public class Items {
     public static final Item JUNGLE_SIGN;
     public static final Item ACACIA_SIGN;
     public static final Item DARK_OAK_SIGN;
+    public static final Item MANGROVE_SIGN;
     public static final Item CRIMSON_SIGN;
     public static final Item WARPED_SIGN;
     public static final Item BUCKET;
@@ -803,6 +831,7 @@ public class Items {
     public static final Item COD_BUCKET;
     public static final Item TROPICAL_FISH_BUCKET;
     public static final Item AXOLOTL_BUCKET;
+    public static final Item TADPOLE_BUCKET;
     public static final Item BRICK;
     public static final Item CLAY_BALL;
     public static final Item DRIED_KELP_BLOCK;
@@ -906,6 +935,7 @@ public class Items {
     public static final Item ENDERMITE_SPAWN_EGG;
     public static final Item EVOKER_SPAWN_EGG;
     public static final Item FOX_SPAWN_EGG;
+    public static final Item FROG_SPAWN_EGG;
     public static final Item GHAST_SPAWN_EGG;
     public static final Item GLOW_SQUID_SPAWN_EGG;
     public static final Item GOAT_SPAWN_EGG;
@@ -940,6 +970,7 @@ public class Items {
     public static final Item SQUID_SPAWN_EGG;
     public static final Item STRAY_SPAWN_EGG;
     public static final Item STRIDER_SPAWN_EGG;
+    public static final Item TADPOLE_SPAWN_EGG;
     public static final Item TRADER_LLAMA_SPAWN_EGG;
     public static final Item TROPICAL_FISH_SPAWN_EGG;
     public static final Item TURTLE_SPAWN_EGG;
@@ -1116,6 +1147,11 @@ public class Items {
     public static final Item LARGE_AMETHYST_BUD;
     public static final Item AMETHYST_CLUSTER;
     public static final Item POINTED_DRIPSTONE;
+    public static final Item SCULK_SHRIEKER;
+    public static final Item OCHRE_FROGLIGHT;
+    public static final Item VERDANT_FROGLIGHT;
+    public static final Item PEARLESCENT_FROGLIGHT;
+    public static final Item FROGSPAWN;
 
     private static <T> Optional<T> ifPart2(T object) {
         return Optional.empty();
@@ -1190,6 +1226,7 @@ public class Items {
         COARSE_DIRT = registerBlock(Blocks.COARSE_DIRT, CreativeModeTab.TAB_BUILDING_BLOCKS);
         PODZOL = registerBlock(Blocks.PODZOL, CreativeModeTab.TAB_BUILDING_BLOCKS);
         ROOTED_DIRT = registerBlock(Blocks.ROOTED_DIRT, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MUD = registerBlock(Blocks.MUD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRIMSON_NYLIUM = registerBlock(Blocks.CRIMSON_NYLIUM, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WARPED_NYLIUM = registerBlock(Blocks.WARPED_NYLIUM, CreativeModeTab.TAB_BUILDING_BLOCKS);
         COBBLESTONE = registerBlock(Blocks.COBBLESTONE, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1199,6 +1236,7 @@ public class Items {
         JUNGLE_PLANKS = registerBlock(Blocks.JUNGLE_PLANKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         ACACIA_PLANKS = registerBlock(Blocks.ACACIA_PLANKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         DARK_OAK_PLANKS = registerBlock(Blocks.DARK_OAK_PLANKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MANGROVE_PLANKS = registerBlock(Blocks.MANGROVE_PLANKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRIMSON_PLANKS = registerBlock(Blocks.CRIMSON_PLANKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WARPED_PLANKS = registerBlock(Blocks.WARPED_PLANKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         OAK_SAPLING = registerBlock(Blocks.OAK_SAPLING, CreativeModeTab.TAB_DECORATIONS);
@@ -1207,6 +1245,7 @@ public class Items {
         JUNGLE_SAPLING = registerBlock(Blocks.JUNGLE_SAPLING, CreativeModeTab.TAB_DECORATIONS);
         ACACIA_SAPLING = registerBlock(Blocks.ACACIA_SAPLING, CreativeModeTab.TAB_DECORATIONS);
         DARK_OAK_SAPLING = registerBlock(Blocks.DARK_OAK_SAPLING, CreativeModeTab.TAB_DECORATIONS);
+        MANGROVE_PROPAGULE = registerBlock(Blocks.MANGROVE_PROPAGULE, CreativeModeTab.TAB_DECORATIONS);
         BEDROCK = registerBlock(Blocks.BEDROCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
         SAND = registerBlock(Blocks.SAND, CreativeModeTab.TAB_BUILDING_BLOCKS);
         RED_SAND = registerBlock(Blocks.RED_SAND, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1278,6 +1317,9 @@ public class Items {
         JUNGLE_LOG = registerBlock(Blocks.JUNGLE_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
         ACACIA_LOG = registerBlock(Blocks.ACACIA_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
         DARK_OAK_LOG = registerBlock(Blocks.DARK_OAK_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MANGROVE_LOG = registerBlock(Blocks.MANGROVE_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MANGROVE_ROOTS = registerBlock(Blocks.MANGROVE_ROOTS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MUDDY_MANGROVE_ROOTS = registerBlock(Blocks.MUDDY_MANGROVE_ROOTS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRIMSON_STEM = registerBlock(Blocks.CRIMSON_STEM, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WARPED_STEM = registerBlock(Blocks.WARPED_STEM, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STRIPPED_OAK_LOG = registerBlock(Blocks.STRIPPED_OAK_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1288,6 +1330,7 @@ public class Items {
         STRIPPED_DARK_OAK_LOG = registerBlock(Blocks.STRIPPED_DARK_OAK_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STRIPPED_CRIMSON_STEM = registerBlock(Blocks.STRIPPED_CRIMSON_STEM, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STRIPPED_WARPED_STEM = registerBlock(Blocks.STRIPPED_WARPED_STEM, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        STRIPPED_MANGROVE_LOG = registerBlock(Blocks.STRIPPED_MANGROVE_LOG, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STRIPPED_OAK_WOOD = registerBlock(Blocks.STRIPPED_OAK_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STRIPPED_SPRUCE_WOOD = registerBlock(Blocks.STRIPPED_SPRUCE_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STRIPPED_BIRCH_WOOD = registerBlock(Blocks.STRIPPED_BIRCH_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1296,6 +1339,7 @@ public class Items {
         STRIPPED_DARK_OAK_WOOD = registerBlock(Blocks.STRIPPED_DARK_OAK_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STRIPPED_CRIMSON_HYPHAE = registerBlock(Blocks.STRIPPED_CRIMSON_HYPHAE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STRIPPED_WARPED_HYPHAE = registerBlock(Blocks.STRIPPED_WARPED_HYPHAE, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        STRIPPED_MANGROVE_WOOD = registerBlock(Blocks.STRIPPED_MANGROVE_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         OAK_WOOD = registerBlock(Blocks.OAK_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         SPRUCE_WOOD = registerBlock(Blocks.SPRUCE_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BIRCH_WOOD = registerBlock(Blocks.BIRCH_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1304,12 +1348,14 @@ public class Items {
         DARK_OAK_WOOD = registerBlock(Blocks.DARK_OAK_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRIMSON_HYPHAE = registerBlock(Blocks.CRIMSON_HYPHAE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WARPED_HYPHAE = registerBlock(Blocks.WARPED_HYPHAE, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MANGROVE_WOOD = registerBlock(Blocks.MANGROVE_WOOD, CreativeModeTab.TAB_BUILDING_BLOCKS);
         OAK_LEAVES = registerBlock(Blocks.OAK_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         SPRUCE_LEAVES = registerBlock(Blocks.SPRUCE_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         BIRCH_LEAVES = registerBlock(Blocks.BIRCH_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         JUNGLE_LEAVES = registerBlock(Blocks.JUNGLE_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         ACACIA_LEAVES = registerBlock(Blocks.ACACIA_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         DARK_OAK_LEAVES = registerBlock(Blocks.DARK_OAK_LEAVES, CreativeModeTab.TAB_DECORATIONS);
+        MANGROVE_LEAVES = registerBlock(Blocks.MANGROVE_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         AZALEA_LEAVES = registerBlock(Blocks.AZALEA_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         FLOWERING_AZALEA_LEAVES = registerBlock(Blocks.FLOWERING_AZALEA_LEAVES, CreativeModeTab.TAB_DECORATIONS);
         SPONGE = registerBlock(Blocks.SPONGE, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1381,6 +1427,7 @@ public class Items {
         JUNGLE_SLAB = registerBlock(Blocks.JUNGLE_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         ACACIA_SLAB = registerBlock(Blocks.ACACIA_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         DARK_OAK_SLAB = registerBlock(Blocks.DARK_OAK_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MANGROVE_SLAB = registerBlock(Blocks.MANGROVE_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRIMSON_SLAB = registerBlock(Blocks.CRIMSON_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WARPED_SLAB = registerBlock(Blocks.WARPED_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STONE_SLAB = registerBlock(Blocks.STONE_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1391,6 +1438,7 @@ public class Items {
         COBBLESTONE_SLAB = registerBlock(Blocks.COBBLESTONE_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BRICK_SLAB = registerBlock(Blocks.BRICK_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STONE_BRICK_SLAB = registerBlock(Blocks.STONE_BRICK_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MUD_BRICK_SLAB = registerBlock(Blocks.MUD_BRICK_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         NETHER_BRICK_SLAB = registerBlock(Blocks.NETHER_BRICK_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         QUARTZ_SLAB = registerBlock(Blocks.QUARTZ_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
         RED_SANDSTONE_SLAB = registerBlock(Blocks.RED_SANDSTONE_SLAB, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1434,6 +1482,7 @@ public class Items {
         JUNGLE_FENCE = registerBlock(Blocks.JUNGLE_FENCE, CreativeModeTab.TAB_DECORATIONS);
         ACACIA_FENCE = registerBlock(Blocks.ACACIA_FENCE, CreativeModeTab.TAB_DECORATIONS);
         DARK_OAK_FENCE = registerBlock(Blocks.DARK_OAK_FENCE, CreativeModeTab.TAB_DECORATIONS);
+        MANGROVE_FENCE = registerBlock(Blocks.MANGROVE_FENCE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRIMSON_FENCE = registerBlock(Blocks.CRIMSON_FENCE, CreativeModeTab.TAB_DECORATIONS);
         WARPED_FENCE = registerBlock(Blocks.WARPED_FENCE, CreativeModeTab.TAB_DECORATIONS);
         PUMPKIN = registerBlock(Blocks.PUMPKIN, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1458,6 +1507,8 @@ public class Items {
         MOSSY_STONE_BRICKS = registerBlock(Blocks.MOSSY_STONE_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRACKED_STONE_BRICKS = registerBlock(Blocks.CRACKED_STONE_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CHISELED_STONE_BRICKS = registerBlock(Blocks.CHISELED_STONE_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        PACKED_MUD = registerBlock(Blocks.PACKED_MUD, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MUD_BRICKS = registerBlock(Blocks.MUD_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         DEEPSLATE_BRICKS = registerBlock(Blocks.DEEPSLATE_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRACKED_DEEPSLATE_BRICKS = registerBlock(Blocks.CRACKED_DEEPSLATE_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         DEEPSLATE_TILES = registerBlock(Blocks.DEEPSLATE_TILES, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1474,13 +1525,17 @@ public class Items {
         GLOW_LICHEN = registerBlock(Blocks.GLOW_LICHEN, CreativeModeTab.TAB_DECORATIONS);
         BRICK_STAIRS = registerBlock(Blocks.BRICK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         STONE_BRICK_STAIRS = registerBlock(Blocks.STONE_BRICK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MUD_BRICK_STAIRS = registerBlock(Blocks.MUD_BRICK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         MYCELIUM = registerBlock(Blocks.MYCELIUM, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        LILY_PAD = registerBlock((BlockItem)(new WaterLilyBlockItem(Blocks.LILY_PAD, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS))));
+        LILY_PAD = registerBlock((BlockItem)(new PlaceOnWaterBlockItem(Blocks.LILY_PAD, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS))));
         NETHER_BRICKS = registerBlock(Blocks.NETHER_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRACKED_NETHER_BRICKS = registerBlock(Blocks.CRACKED_NETHER_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CHISELED_NETHER_BRICKS = registerBlock(Blocks.CHISELED_NETHER_BRICKS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         NETHER_BRICK_FENCE = registerBlock(Blocks.NETHER_BRICK_FENCE, CreativeModeTab.TAB_DECORATIONS);
         NETHER_BRICK_STAIRS = registerBlock(Blocks.NETHER_BRICK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        SCULK = registerBlock(Blocks.SCULK, CreativeModeTab.TAB_DECORATIONS);
+        SCULK_VEIN = registerBlock(Blocks.SCULK_VEIN, CreativeModeTab.TAB_DECORATIONS);
+        SCULK_CATALYST = registerBlock(Blocks.SCULK_CATALYST, CreativeModeTab.TAB_DECORATIONS);
         ENCHANTING_TABLE = registerBlock(Blocks.ENCHANTING_TABLE, CreativeModeTab.TAB_DECORATIONS);
         END_PORTAL_FRAME = registerBlock(Blocks.END_PORTAL_FRAME, CreativeModeTab.TAB_DECORATIONS);
         END_STONE = registerBlock(Blocks.END_STONE, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -1504,6 +1559,7 @@ public class Items {
         MOSSY_STONE_BRICK_WALL = registerBlock(Blocks.MOSSY_STONE_BRICK_WALL, CreativeModeTab.TAB_DECORATIONS);
         GRANITE_WALL = registerBlock(Blocks.GRANITE_WALL, CreativeModeTab.TAB_DECORATIONS);
         STONE_BRICK_WALL = registerBlock(Blocks.STONE_BRICK_WALL, CreativeModeTab.TAB_DECORATIONS);
+        MUD_BRICK_WALL = registerBlock(Blocks.MUD_BRICK_WALL, CreativeModeTab.TAB_DECORATIONS);
         NETHER_BRICK_WALL = registerBlock(Blocks.NETHER_BRICK_WALL, CreativeModeTab.TAB_DECORATIONS);
         ANDESITE_WALL = registerBlock(Blocks.ANDESITE_WALL, CreativeModeTab.TAB_DECORATIONS);
         RED_NETHER_BRICK_WALL = registerBlock(Blocks.RED_NETHER_BRICK_WALL, CreativeModeTab.TAB_DECORATIONS);
@@ -1564,6 +1620,7 @@ public class Items {
         PACKED_ICE = registerBlock(Blocks.PACKED_ICE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         ACACIA_STAIRS = registerBlock(Blocks.ACACIA_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         DARK_OAK_STAIRS = registerBlock(Blocks.DARK_OAK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MANGROVE_STAIRS = registerBlock(Blocks.MANGROVE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         DIRT_PATH = registerBlock(Blocks.DIRT_PATH, CreativeModeTab.TAB_DECORATIONS);
         SUNFLOWER = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.SUNFLOWER, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS))));
         LILAC = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.LILAC, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS))));
@@ -1774,7 +1831,7 @@ public class Items {
         LEVER = registerBlock(Blocks.LEVER, CreativeModeTab.TAB_REDSTONE);
         LIGHTNING_ROD = registerBlock(Blocks.LIGHTNING_ROD, CreativeModeTab.TAB_REDSTONE);
         DAYLIGHT_DETECTOR = registerBlock(Blocks.DAYLIGHT_DETECTOR, CreativeModeTab.TAB_REDSTONE);
-        SCULK_SENSOR = registerBlock(Blocks.SCULK_SENSOR, ifPart2(CreativeModeTab.TAB_REDSTONE));
+        SCULK_SENSOR = registerBlock(Blocks.SCULK_SENSOR, CreativeModeTab.TAB_REDSTONE);
         TRIPWIRE_HOOK = registerBlock(Blocks.TRIPWIRE_HOOK, CreativeModeTab.TAB_REDSTONE);
         TRAPPED_CHEST = registerBlock(Blocks.TRAPPED_CHEST, CreativeModeTab.TAB_REDSTONE);
         TNT = registerBlock(Blocks.TNT, CreativeModeTab.TAB_REDSTONE);
@@ -1788,6 +1845,7 @@ public class Items {
         JUNGLE_BUTTON = registerBlock(Blocks.JUNGLE_BUTTON, CreativeModeTab.TAB_REDSTONE);
         ACACIA_BUTTON = registerBlock(Blocks.ACACIA_BUTTON, CreativeModeTab.TAB_REDSTONE);
         DARK_OAK_BUTTON = registerBlock(Blocks.DARK_OAK_BUTTON, CreativeModeTab.TAB_REDSTONE);
+        MANGROVE_BUTTON = registerBlock(Blocks.MANGROVE_BUTTON, CreativeModeTab.TAB_REDSTONE);
         CRIMSON_BUTTON = registerBlock(Blocks.CRIMSON_BUTTON, CreativeModeTab.TAB_REDSTONE);
         WARPED_BUTTON = registerBlock(Blocks.WARPED_BUTTON, CreativeModeTab.TAB_REDSTONE);
         STONE_PRESSURE_PLATE = registerBlock(Blocks.STONE_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
@@ -1800,6 +1858,7 @@ public class Items {
         JUNGLE_PRESSURE_PLATE = registerBlock(Blocks.JUNGLE_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
         ACACIA_PRESSURE_PLATE = registerBlock(Blocks.ACACIA_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
         DARK_OAK_PRESSURE_PLATE = registerBlock(Blocks.DARK_OAK_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
+        MANGROVE_PRESSURE_PLATE = registerBlock(Blocks.MANGROVE_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
         CRIMSON_PRESSURE_PLATE = registerBlock(Blocks.CRIMSON_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
         WARPED_PRESSURE_PLATE = registerBlock(Blocks.WARPED_PRESSURE_PLATE, CreativeModeTab.TAB_REDSTONE);
         IRON_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.IRON_DOOR, (new Item.Properties()).tab(CreativeModeTab.TAB_REDSTONE))));
@@ -1809,6 +1868,7 @@ public class Items {
         JUNGLE_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.JUNGLE_DOOR, (new Item.Properties()).tab(CreativeModeTab.TAB_REDSTONE))));
         ACACIA_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.ACACIA_DOOR, (new Item.Properties()).tab(CreativeModeTab.TAB_REDSTONE))));
         DARK_OAK_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.DARK_OAK_DOOR, (new Item.Properties()).tab(CreativeModeTab.TAB_REDSTONE))));
+        MANGROVE_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.MANGROVE_DOOR, (new Item.Properties()).tab(CreativeModeTab.TAB_REDSTONE))));
         CRIMSON_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.CRIMSON_DOOR, (new Item.Properties()).tab(CreativeModeTab.TAB_REDSTONE))));
         WARPED_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.WARPED_DOOR, (new Item.Properties()).tab(CreativeModeTab.TAB_REDSTONE))));
         IRON_TRAPDOOR = registerBlock(Blocks.IRON_TRAPDOOR, CreativeModeTab.TAB_REDSTONE);
@@ -1818,6 +1878,7 @@ public class Items {
         JUNGLE_TRAPDOOR = registerBlock(Blocks.JUNGLE_TRAPDOOR, CreativeModeTab.TAB_REDSTONE);
         ACACIA_TRAPDOOR = registerBlock(Blocks.ACACIA_TRAPDOOR, CreativeModeTab.TAB_REDSTONE);
         DARK_OAK_TRAPDOOR = registerBlock(Blocks.DARK_OAK_TRAPDOOR, CreativeModeTab.TAB_REDSTONE);
+        MANGROVE_TRAPDOOR = registerBlock(Blocks.MANGROVE_TRAPDOOR, CreativeModeTab.TAB_REDSTONE);
         CRIMSON_TRAPDOOR = registerBlock(Blocks.CRIMSON_TRAPDOOR, CreativeModeTab.TAB_REDSTONE);
         WARPED_TRAPDOOR = registerBlock(Blocks.WARPED_TRAPDOOR, CreativeModeTab.TAB_REDSTONE);
         OAK_FENCE_GATE = registerBlock(Blocks.OAK_FENCE_GATE, CreativeModeTab.TAB_REDSTONE);
@@ -1826,6 +1887,7 @@ public class Items {
         JUNGLE_FENCE_GATE = registerBlock(Blocks.JUNGLE_FENCE_GATE, CreativeModeTab.TAB_REDSTONE);
         ACACIA_FENCE_GATE = registerBlock(Blocks.ACACIA_FENCE_GATE, CreativeModeTab.TAB_REDSTONE);
         DARK_OAK_FENCE_GATE = registerBlock(Blocks.DARK_OAK_FENCE_GATE, CreativeModeTab.TAB_REDSTONE);
+        MANGROVE_FENCE_GATE = registerBlock(Blocks.MANGROVE_FENCE_GATE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRIMSON_FENCE_GATE = registerBlock(Blocks.CRIMSON_FENCE_GATE, CreativeModeTab.TAB_REDSTONE);
         WARPED_FENCE_GATE = registerBlock(Blocks.WARPED_FENCE_GATE, CreativeModeTab.TAB_REDSTONE);
         POWERED_RAIL = registerBlock(Blocks.POWERED_RAIL, CreativeModeTab.TAB_TRANSPORTATION);
@@ -1847,6 +1909,7 @@ public class Items {
         JUNGLE_BOAT = registerItem((String)"jungle_boat", new BoatItem(Boat.Type.JUNGLE, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_TRANSPORTATION)));
         ACACIA_BOAT = registerItem((String)"acacia_boat", new BoatItem(Boat.Type.ACACIA, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_TRANSPORTATION)));
         DARK_OAK_BOAT = registerItem((String)"dark_oak_boat", new BoatItem(Boat.Type.DARK_OAK, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_TRANSPORTATION)));
+        MANGROVE_BOAT = registerItem((String)"mangrove_boat", new BoatItem(Boat.Type.MANGROVE, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_TRANSPORTATION)));
         STRUCTURE_BLOCK = registerBlock((BlockItem)(new GameMasterBlockItem(Blocks.STRUCTURE_BLOCK, (new Item.Properties()).rarity(Rarity.EPIC))));
         JIGSAW = registerBlock((BlockItem)(new GameMasterBlockItem(Blocks.JIGSAW, (new Item.Properties()).rarity(Rarity.EPIC))));
         TURTLE_HELMET = registerItem((String)"turtle_helmet", new ArmorItem(ArmorMaterials.TURTLE, EquipmentSlot.HEAD, (new Item.Properties()).tab(CreativeModeTab.TAB_COMBAT)));
@@ -1945,6 +2008,7 @@ public class Items {
         JUNGLE_SIGN = registerItem((String)"jungle_sign", new SignItem((new Item.Properties()).stacksTo(16).tab(CreativeModeTab.TAB_DECORATIONS), Blocks.JUNGLE_SIGN, Blocks.JUNGLE_WALL_SIGN));
         ACACIA_SIGN = registerItem((String)"acacia_sign", new SignItem((new Item.Properties()).stacksTo(16).tab(CreativeModeTab.TAB_DECORATIONS), Blocks.ACACIA_SIGN, Blocks.ACACIA_WALL_SIGN));
         DARK_OAK_SIGN = registerItem((String)"dark_oak_sign", new SignItem((new Item.Properties()).stacksTo(16).tab(CreativeModeTab.TAB_DECORATIONS), Blocks.DARK_OAK_SIGN, Blocks.DARK_OAK_WALL_SIGN));
+        MANGROVE_SIGN = registerItem((String)"mangrove_sign", new SignItem((new Item.Properties()).stacksTo(16).tab(CreativeModeTab.TAB_DECORATIONS), Blocks.MANGROVE_SIGN, Blocks.MANGROVE_WALL_SIGN));
         CRIMSON_SIGN = registerItem((String)"crimson_sign", new SignItem((new Item.Properties()).stacksTo(16).tab(CreativeModeTab.TAB_DECORATIONS), Blocks.CRIMSON_SIGN, Blocks.CRIMSON_WALL_SIGN));
         WARPED_SIGN = registerItem((String)"warped_sign", new SignItem((new Item.Properties()).stacksTo(16).tab(CreativeModeTab.TAB_DECORATIONS), Blocks.WARPED_SIGN, Blocks.WARPED_WALL_SIGN));
         BUCKET = registerItem((String)"bucket", new BucketItem(Fluids.EMPTY, (new Item.Properties()).stacksTo(16).tab(CreativeModeTab.TAB_MISC)));
@@ -1959,6 +2023,7 @@ public class Items {
         COD_BUCKET = registerItem((String)"cod_bucket", new MobBucketItem(EntityType.COD, Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         TROPICAL_FISH_BUCKET = registerItem((String)"tropical_fish_bucket", new MobBucketItem(EntityType.TROPICAL_FISH, Fluids.WATER, SoundEvents.BUCKET_EMPTY_FISH, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         AXOLOTL_BUCKET = registerItem((String)"axolotl_bucket", new MobBucketItem(EntityType.AXOLOTL, Fluids.WATER, SoundEvents.BUCKET_EMPTY_AXOLOTL, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
+        TADPOLE_BUCKET = registerItem((String)"tadpole_bucket", new MobBucketItem(EntityType.TADPOLE, Fluids.WATER, SoundEvents.BUCKET_EMPTY_TADPOLE, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         BRICK = registerItem("brick", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         CLAY_BALL = registerItem("clay_ball", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
         DRIED_KELP_BLOCK = registerBlock(Blocks.DRIED_KELP_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -2062,6 +2127,7 @@ public class Items {
         ENDERMITE_SPAWN_EGG = registerItem((String)"endermite_spawn_egg", new SpawnEggItem(EntityType.ENDERMITE, 1447446, 7237230, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         EVOKER_SPAWN_EGG = registerItem((String)"evoker_spawn_egg", new SpawnEggItem(EntityType.EVOKER, 9804699, 1973274, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         FOX_SPAWN_EGG = registerItem((String)"fox_spawn_egg", new SpawnEggItem(EntityType.FOX, 14005919, 13396256, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
+        FROG_SPAWN_EGG = registerItem((String)"frog_spawn_egg", new SpawnEggItem(EntityType.FROG, 13661252, 16762748, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         GHAST_SPAWN_EGG = registerItem((String)"ghast_spawn_egg", new SpawnEggItem(EntityType.GHAST, 16382457, 12369084, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         GLOW_SQUID_SPAWN_EGG = registerItem((String)"glow_squid_spawn_egg", new SpawnEggItem(EntityType.GLOW_SQUID, 611926, 8778172, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         GOAT_SPAWN_EGG = registerItem((String)"goat_spawn_egg", new SpawnEggItem(EntityType.GOAT, 10851452, 5589310, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
@@ -2096,6 +2162,7 @@ public class Items {
         SQUID_SPAWN_EGG = registerItem((String)"squid_spawn_egg", new SpawnEggItem(EntityType.SQUID, 2243405, 7375001, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         STRAY_SPAWN_EGG = registerItem((String)"stray_spawn_egg", new SpawnEggItem(EntityType.STRAY, 6387319, 14543594, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         STRIDER_SPAWN_EGG = registerItem((String)"strider_spawn_egg", new SpawnEggItem(EntityType.STRIDER, 10236982, 5065037, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
+        TADPOLE_SPAWN_EGG = registerItem((String)"tadpole_spawn_egg", new SpawnEggItem(EntityType.TADPOLE, 7164733, 1444352, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         TRADER_LLAMA_SPAWN_EGG = registerItem((String)"trader_llama_spawn_egg", new SpawnEggItem(EntityType.TRADER_LLAMA, 15377456, 4547222, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         TROPICAL_FISH_SPAWN_EGG = registerItem((String)"tropical_fish_spawn_egg", new SpawnEggItem(EntityType.TROPICAL_FISH, 15690005, 16775663, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         TURTLE_SPAWN_EGG = registerItem((String)"turtle_spawn_egg", new SpawnEggItem(EntityType.TURTLE, 15198183, 44975, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
@@ -2272,6 +2339,11 @@ public class Items {
         LARGE_AMETHYST_BUD = registerBlock(Blocks.LARGE_AMETHYST_BUD, CreativeModeTab.TAB_DECORATIONS);
         AMETHYST_CLUSTER = registerBlock(Blocks.AMETHYST_CLUSTER, CreativeModeTab.TAB_DECORATIONS);
         POINTED_DRIPSTONE = registerBlock(Blocks.POINTED_DRIPSTONE, CreativeModeTab.TAB_DECORATIONS);
+        SCULK_SHRIEKER = registerBlock(Blocks.SCULK_SHRIEKER, CreativeModeTab.TAB_DECORATIONS);
+        OCHRE_FROGLIGHT = registerBlock(Blocks.OCHRE_FROGLIGHT, CreativeModeTab.TAB_DECORATIONS);
+        VERDANT_FROGLIGHT = registerBlock(Blocks.VERDANT_FROGLIGHT, CreativeModeTab.TAB_DECORATIONS);
+        PEARLESCENT_FROGLIGHT = registerBlock(Blocks.PEARLESCENT_FROGLIGHT, CreativeModeTab.TAB_DECORATIONS);
+        FROGSPAWN = registerBlock((BlockItem)(new PlaceOnWaterBlockItem(Blocks.FROGSPAWN, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC))));
     }
 }
 

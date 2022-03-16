@@ -17,8 +17,9 @@ public class SimpleResource implements Resource {
     private final String sourceName;
     private final ResourceLocation location;
     private final InputStream resourceStream;
-    private final InputStream metadataStream;
-    private boolean triedMetadata;
+    @Nullable
+    private InputStream metadataStream;
+    @Nullable
     private JsonObject metadata;
 
     public SimpleResource(String string, ResourceLocation resourceLocation, InputStream inputStream, @Nullable InputStream inputStream2) {
@@ -37,70 +38,34 @@ public class SimpleResource implements Resource {
     }
 
     public boolean hasMetadata() {
-        return this.metadataStream != null;
+        return this.metadata != null || this.metadataStream != null;
     }
 
     @Nullable
     public <T> T getMetadata(MetadataSectionSerializer<T> metadataSectionSerializer) {
-        if (!this.hasMetadata()) {
+        if (this.metadata == null && this.metadataStream != null) {
+            BufferedReader bufferedReader = null;
+
+            try {
+                bufferedReader = new BufferedReader(new InputStreamReader(this.metadataStream, StandardCharsets.UTF_8));
+                this.metadata = GsonHelper.parse((Reader)bufferedReader);
+            } finally {
+                IOUtils.closeQuietly((Reader)bufferedReader);
+            }
+
+            this.metadataStream = null;
+        }
+
+        if (this.metadata == null) {
             return null;
         } else {
-            if (this.metadata == null && !this.triedMetadata) {
-                this.triedMetadata = true;
-                BufferedReader bufferedReader = null;
-
-                try {
-                    bufferedReader = new BufferedReader(new InputStreamReader(this.metadataStream, StandardCharsets.UTF_8));
-                    this.metadata = GsonHelper.parse((Reader)bufferedReader);
-                } finally {
-                    IOUtils.closeQuietly((Reader)bufferedReader);
-                }
-            }
-
-            if (this.metadata == null) {
-                return null;
-            } else {
-                String string = metadataSectionSerializer.getMetadataSectionName();
-                return this.metadata.has(string) ? metadataSectionSerializer.fromJson(GsonHelper.getAsJsonObject(this.metadata, string)) : null;
-            }
+            String string = metadataSectionSerializer.getMetadataSectionName();
+            return this.metadata.has(string) ? metadataSectionSerializer.fromJson(GsonHelper.getAsJsonObject(this.metadata, string)) : null;
         }
     }
 
     public String getSourceName() {
         return this.sourceName;
-    }
-
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (!(object instanceof SimpleResource)) {
-            return false;
-        } else {
-            SimpleResource simpleResource = (SimpleResource)object;
-            if (this.location != null) {
-                if (!this.location.equals(simpleResource.location)) {
-                    return false;
-                }
-            } else if (simpleResource.location != null) {
-                return false;
-            }
-
-            if (this.sourceName != null) {
-                if (!this.sourceName.equals(simpleResource.sourceName)) {
-                    return false;
-                }
-            } else if (simpleResource.sourceName != null) {
-                return false;
-            }
-
-            return true;
-        }
-    }
-
-    public int hashCode() {
-        int i = this.sourceName != null ? this.sourceName.hashCode() : 0;
-        i = 31 * i + (this.location != null ? this.location.hashCode() : 0);
-        return i;
     }
 
     public void close() throws IOException {

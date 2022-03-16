@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
+import java.util.Collection;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -127,7 +128,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         CycleButton<Boolean> cycleButton = (CycleButton)this.addRenderableWidget(CycleButton.onOffBuilder(this.pvp).create(i, row(1), this.columnWidth, 20, new TranslatableComponent("mco.configure.world.pvp"), (cycleButtonx, boolean_) -> {
             this.pvp = boolean_;
         }));
-        this.addRenderableWidget(CycleButton.builder(GameType::getShortDisplayName).withValues(GAME_MODES).withInitialValue(this.gameMode).create(this.column1X, row(3), this.columnWidth, 20, new TranslatableComponent("selectWorld.gameMode"), (cycleButtonx, gameType) -> {
+        this.addRenderableWidget(CycleButton.builder(GameType::getShortDisplayName).withValues((Collection)GAME_MODES).withInitialValue(this.gameMode).create(this.column1X, row(3), this.columnWidth, 20, new TranslatableComponent("selectWorld.gameMode"), (cycleButtonx, gameType) -> {
             this.gameMode = gameType;
         }));
         CycleButton<Boolean> cycleButton2 = (CycleButton)this.addRenderableWidget(CycleButton.onOffBuilder(this.spawnAnimals).create(i, row(3), this.columnWidth, 20, new TranslatableComponent("mco.configure.world.spawnAnimals"), (cycleButtonx, boolean_) -> {
@@ -136,7 +137,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         CycleButton<Boolean> cycleButton3 = CycleButton.onOffBuilder(this.difficulty != Difficulty.PEACEFUL && this.spawnMonsters).create(i, row(5), this.columnWidth, 20, new TranslatableComponent("mco.configure.world.spawnMonsters"), (cycleButtonx, boolean_) -> {
             this.spawnMonsters = boolean_;
         });
-        this.addRenderableWidget(CycleButton.builder(Difficulty::getDisplayName).withValues(DIFFICULTIES).withInitialValue(this.difficulty).create(this.column1X, row(5), this.columnWidth, 20, new TranslatableComponent("options.difficulty"), (cycleButton2x, difficulty) -> {
+        this.addRenderableWidget(CycleButton.builder(Difficulty::getDisplayName).withValues((Collection)DIFFICULTIES).withInitialValue(this.difficulty).create(this.column1X, row(5), this.columnWidth, 20, new TranslatableComponent("options.difficulty"), (cycleButton2x, difficulty) -> {
             this.difficulty = difficulty;
             if (this.worldType == RealmsServer.WorldType.NORMAL) {
                 boolean bl = this.difficulty != Difficulty.PEACEFUL;

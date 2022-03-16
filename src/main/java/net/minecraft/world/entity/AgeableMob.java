@@ -148,6 +148,10 @@ public abstract class AgeableMob extends PathfinderMob {
         this.setAge(bl ? -24000 : 0);
     }
 
+    public static int getSpeedUpSecondsWhenFeeding(int i) {
+        return (int)((float)(i / 20) * 0.1F);
+    }
+
     static {
         DATA_BABY_ID = SynchedEntityData.defineId(AgeableMob.class, EntityDataSerializers.BOOLEAN);
     }

@@ -211,7 +211,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         return true;
     }
 
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         return this.xpReward;
     }
 

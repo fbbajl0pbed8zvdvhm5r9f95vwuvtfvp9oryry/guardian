@@ -57,6 +57,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 
@@ -105,7 +106,7 @@ public class LevelStorageSource {
         Objects.requireNonNull(var10002);
         return Pair.of((WorldGenSettings)dataResult.resultOrPartial(Util.prefix("WorldGenSettings: ", var10002::error)).orElseGet(() -> {
             RegistryAccess registryAccess = RegistryAccess.readFromDisk(dynamic3);
-            return WorldGenSettings.makeDefault(registryAccess);
+            return WorldPresets.createNormalWorldFromPreset(registryAccess);
         }), dataResult.lifecycle());
     }
 

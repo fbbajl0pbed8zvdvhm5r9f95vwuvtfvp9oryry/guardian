@@ -15,14 +15,18 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
+import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.VisibleForDebug;
+import net.minecraft.world.level.levelgen.NoiseRouterData;
 
 public class MultiNoiseBiomeSource extends BiomeSource {
     public static final MapCodec<MultiNoiseBiomeSource> DIRECT_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
@@ -48,10 +52,6 @@ public class MultiNoiseBiomeSource extends BiomeSource {
 
     protected Codec<? extends BiomeSource> codec() {
         return CODEC;
-    }
-
-    public BiomeSource withSeed(long l) {
-        return this;
     }
 
     private Optional<PresetInstance> preset() {
@@ -81,7 +81,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         float h = Climate.unquantizeCoord(targetPoint.temperature());
         float l = Climate.unquantizeCoord(targetPoint.humidity());
         float m = Climate.unquantizeCoord(targetPoint.weirdness());
-        double d = (double)TerrainShaper.peaksAndValleys(m);
+        double d = (double)NoiseRouterData.peaksAndValleys(m);
         OverworldBiomeBuilder overworldBiomeBuilder = new OverworldBiomeBuilder();
         String var10001 = OverworldBiomeBuilder.getDebugStringForPeaksAndValleys(d);
         list.add("Biome builder PV: " + var10001 + " C: " + overworldBiomeBuilder.getDebugStringForContinentalness((double)f) + " E: " + overworldBiomeBuilder.getDebugStringForErosion((double)g) + " T: " + overworldBiomeBuilder.getDebugStringForTemperature((double)h) + " H: " + overworldBiomeBuilder.getDebugStringForHumidity((double)l));
@@ -148,6 +148,13 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             BY_NAME.put(resourceLocation, this);
         }
 
+        @VisibleForDebug
+        public static Stream<Pair<ResourceLocation, Preset>> getPresets() {
+            return BY_NAME.entrySet().stream().map((entry) -> {
+                return Pair.of((ResourceLocation)entry.getKey(), (Preset)entry.getValue());
+            });
+        }
+
         MultiNoiseBiomeSource biomeSource(PresetInstance presetInstance, boolean bl) {
             Climate.ParameterList<Holder<Biome>> parameterList = (Climate.ParameterList)this.parameterSource.apply(presetInstance.biomes());
             return new MultiNoiseBiomeSource(parameterList, bl ? Optional.of(presetInstance) : Optional.empty());
@@ -159,6 +166,12 @@ public class MultiNoiseBiomeSource extends BiomeSource {
 
         public MultiNoiseBiomeSource biomeSource(Registry<Biome> registry) {
             return this.biomeSource(registry, true);
+        }
+
+        public Stream<ResourceKey<Biome>> possibleBiomes() {
+            return this.biomeSource(BuiltinRegistries.BIOME).possibleBiomes().stream().flatMap((holder) -> {
+                return holder.unwrapKey().stream();
+            });
         }
     }
 }

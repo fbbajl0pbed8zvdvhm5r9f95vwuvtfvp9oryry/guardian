@@ -99,7 +99,7 @@ public class EditWorldScreen extends Screen {
         this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120 + 5, 200, 20, new TranslatableComponent("selectWorld.edit.export_worldgen_settings"), (buttonx) -> {
             DataResult dataResult2;
             try {
-                WorldStem worldStem = this.minecraft.makeWorldStem(this.levelAccess, false);
+                WorldStem worldStem = this.minecraft.createWorldOpenFlows().loadWorldStem(this.levelAccess, false);
 
                 try {
                     DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, worldStem.registryAccess());

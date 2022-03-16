@@ -26,7 +26,6 @@ import net.minecraft.world.Difficulty;
 
 @Environment(EnvType.CLIENT)
 public class OptionsScreen extends Screen {
-    private static final Option[] OPTION_SCREEN_OPTIONS;
     private final Screen lastScreen;
     private final Options options;
     private CycleButton<Difficulty> difficultyButton;
@@ -40,7 +39,7 @@ public class OptionsScreen extends Screen {
 
     protected void init() {
         int i = 0;
-        Option[] var2 = OPTION_SCREEN_OPTIONS;
+        Option[] var2 = new Option[]{this.options.fov()};
         int var3 = var2.length;
 
         for(int var4 = 0; var4 < var3; ++var4) {
@@ -148,10 +147,6 @@ public class OptionsScreen extends Screen {
         this.renderBackground(poseStack);
         drawCenteredString(poseStack, this.font, this.title, this.width / 2, 15, 16777215);
         super.render(poseStack, i, j, f);
-    }
-
-    static {
-        OPTION_SCREEN_OPTIONS = new Option[]{Option.FOV};
     }
 }
 

@@ -21,12 +21,11 @@ import net.minecraft.resources.RegistryFixedCodec;
 import net.minecraft.resources.RegistryLoader;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 public class RegistryCodecs {
     private static <T> MapCodec<RegistryEntry<T>> withNameAndId(ResourceKey<? extends Registry<T>> resourceKey, MapCodec<T> mapCodec) {
         return RecordCodecBuilder.mapCodec((instance) -> {
-            return instance.group(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location).fieldOf("name").forGetter(RegistryEntry::key), Codec.INT.fieldOf("id").forGetter(RegistryEntry::id), mapCodec.forGetter(RegistryEntry::value)).apply(instance, (Function3)(RegistryEntry::new));
+            return instance.group(ResourceKey.codec(resourceKey).fieldOf("name").forGetter(RegistryEntry::key), Codec.INT.fieldOf("id").forGetter(RegistryEntry::id), mapCodec.forGetter(RegistryEntry::value)).apply(instance, (Function3)(RegistryEntry::new));
         });
     }
 
@@ -99,7 +98,7 @@ public class RegistryCodecs {
     }
 
     private static <T> Codec<Map<ResourceKey<T>, T>> directCodec(ResourceKey<? extends Registry<T>> resourceKey, Codec<T> codec) {
-        return Codec.unboundedMap(ResourceLocation.CODEC.xmap(ResourceKey.elementKey(resourceKey), ResourceKey::location), codec);
+        return Codec.unboundedMap(ResourceKey.codec(resourceKey), codec);
     }
 
     public static <E> Codec<HolderSet<E>> homogeneousList(ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec) {

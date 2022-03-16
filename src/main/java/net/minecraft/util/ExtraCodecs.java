@@ -22,6 +22,8 @@ import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.HolderSet;
@@ -37,6 +39,7 @@ public class ExtraCodecs {
     public static final Codec<Float> POSITIVE_FLOAT = floatRangeMinExclusiveWithMessage(0.0F, Float.MAX_VALUE, (float_) -> {
         return "Value must be positive: " + float_;
     });
+    public static final Codec<Pattern> PATTERN;
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> codec, Codec<S> codec2) {
         return new XorCodec(codec, codec2);
@@ -238,6 +241,16 @@ public class ExtraCodecs {
 
             return DataResult.success(collection, Lifecycle.stable());
         };
+    }
+
+    static {
+        PATTERN = Codec.STRING.comapFlatMap((string) -> {
+            try {
+                return DataResult.success(Pattern.compile(string));
+            } catch (PatternSyntaxException var2) {
+                return DataResult.error("Invalid regex pattern '" + string + "': " + var2.getMessage());
+            }
+        }, Pattern::pattern);
     }
 
     private static final class XorCodec<F, S> implements Codec<Either<F, S>> {

@@ -165,7 +165,7 @@ public class Camera {
     public NearPlane getNearPlane() {
         Minecraft minecraft = Minecraft.getInstance();
         double d = (double)minecraft.getWindow().getWidth() / (double)minecraft.getWindow().getHeight();
-        double e = Math.tan(minecraft.options.fov * 0.01745329238474369 / 2.0) * 0.05000000074505806;
+        double e = Math.tan((double)((float)(Integer)minecraft.options.fov().get() * 0.017453292F) / 2.0) * 0.05000000074505806;
         double f = e * d;
         Vec3 vec3 = (new Vec3(this.forwards)).scale(0.05000000074505806);
         Vec3 vec32 = (new Vec3(this.left)).scale(f);

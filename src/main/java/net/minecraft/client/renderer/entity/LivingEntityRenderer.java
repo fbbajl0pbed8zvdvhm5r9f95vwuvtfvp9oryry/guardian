@@ -86,7 +86,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
 
         float p;
-        if (livingEntity.getPose() == Pose.SLEEPING) {
+        if (livingEntity.hasPose(Pose.SLEEPING)) {
             Direction direction = livingEntity.getBedOrientation();
             if (direction != null) {
                 p = livingEntity.getEyeHeight(Pose.STANDING) - 0.1F;
@@ -183,8 +183,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             g += (float)(Math.cos((double)livingEntity.tickCount * 3.25) * Math.PI * 0.4000000059604645);
         }
 
-        Pose pose = livingEntity.getPose();
-        if (pose != Pose.SLEEPING) {
+        if (!livingEntity.hasPose(Pose.SLEEPING)) {
             poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - g));
         }
 
@@ -199,7 +198,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         } else if (livingEntity.isAutoSpinAttack()) {
             poseStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F - livingEntity.getXRot()));
             poseStack.mulPose(Vector3f.YP.rotationDegrees(((float)livingEntity.tickCount + h) * -75.0F));
-        } else if (pose == Pose.SLEEPING) {
+        } else if (livingEntity.hasPose(Pose.SLEEPING)) {
             Direction direction = livingEntity.getBedOrientation();
             float j = direction != null ? sleepDirectionToRotation(direction) : g;
             poseStack.mulPose(Vector3f.YP.rotationDegrees(j));

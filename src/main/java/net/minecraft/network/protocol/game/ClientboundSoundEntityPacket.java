@@ -25,7 +25,7 @@ public class ClientboundSoundEntityPacket implements Packet<ClientGamePacketList
     }
 
     public ClientboundSoundEntityPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.sound = (SoundEvent)Registry.SOUND_EVENT.byId(friendlyByteBuf.readVarInt());
+        this.sound = (SoundEvent)friendlyByteBuf.readById(Registry.SOUND_EVENT);
         this.source = (SoundSource)friendlyByteBuf.readEnum(SoundSource.class);
         this.id = friendlyByteBuf.readVarInt();
         this.volume = friendlyByteBuf.readFloat();
@@ -33,7 +33,7 @@ public class ClientboundSoundEntityPacket implements Packet<ClientGamePacketList
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(Registry.SOUND_EVENT.getId(this.sound));
+        friendlyByteBuf.writeId(Registry.SOUND_EVENT, this.sound);
         friendlyByteBuf.writeEnum(this.source);
         friendlyByteBuf.writeVarInt(this.id);
         friendlyByteBuf.writeFloat(this.volume);

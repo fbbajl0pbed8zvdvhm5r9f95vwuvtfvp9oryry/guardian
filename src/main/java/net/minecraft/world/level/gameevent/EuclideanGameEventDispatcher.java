@@ -1,9 +1,11 @@
 package net.minecraft.world.level.gameevent;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -12,6 +14,9 @@ import net.minecraft.world.level.Level;
 
 public class EuclideanGameEventDispatcher implements GameEventDispatcher {
     private final List<GameEventListener> listeners = Lists.newArrayList();
+    private final Set<GameEventListener> listenersToRemove = Sets.newHashSet();
+    private final List<GameEventListener> listenersToAdd = Lists.newArrayList();
+    private boolean processing = false;
     private final Level level;
 
     public EuclideanGameEventDispatcher(Level level) {
@@ -23,23 +28,51 @@ public class EuclideanGameEventDispatcher implements GameEventDispatcher {
     }
 
     public void register(GameEventListener gameEventListener) {
-        this.listeners.add(gameEventListener);
+        if (this.processing) {
+            this.listenersToAdd.add(gameEventListener);
+        } else {
+            this.listeners.add(gameEventListener);
+        }
+
         DebugPackets.sendGameEventListenerInfo(this.level, gameEventListener);
     }
 
     public void unregister(GameEventListener gameEventListener) {
-        this.listeners.remove(gameEventListener);
+        if (this.processing) {
+            this.listenersToRemove.add(gameEventListener);
+        } else {
+            this.listeners.remove(gameEventListener);
+        }
+
     }
 
     public void post(GameEvent gameEvent, @Nullable Entity entity, BlockPos blockPos) {
         boolean bl = false;
-        Iterator var5 = this.listeners.iterator();
+        this.processing = true;
 
-        while(var5.hasNext()) {
-            GameEventListener gameEventListener = (GameEventListener)var5.next();
-            if (this.postToListener(this.level, gameEvent, entity, blockPos, gameEventListener)) {
-                bl = true;
+        try {
+            Iterator<GameEventListener> iterator = this.listeners.iterator();
+
+            while(iterator.hasNext()) {
+                GameEventListener gameEventListener = (GameEventListener)iterator.next();
+                if (this.listenersToRemove.remove(gameEventListener)) {
+                    iterator.remove();
+                } else if (this.postToListener(this.level, gameEvent, entity, blockPos, gameEventListener)) {
+                    bl = true;
+                }
             }
+        } finally {
+            this.processing = false;
+        }
+
+        if (!this.listenersToAdd.isEmpty()) {
+            this.listeners.addAll(this.listenersToAdd);
+            this.listenersToAdd.clear();
+        }
+
+        if (!this.listenersToRemove.isEmpty()) {
+            this.listeners.removeAll(this.listenersToRemove);
+            this.listenersToRemove.clear();
         }
 
         if (bl) {
@@ -50,7 +83,7 @@ public class EuclideanGameEventDispatcher implements GameEventDispatcher {
 
     private boolean postToListener(Level level, GameEvent gameEvent, @Nullable Entity entity, BlockPos blockPos, GameEventListener gameEventListener) {
         Optional<BlockPos> optional = gameEventListener.getListenerSource().getPosition(level);
-        if (!optional.isPresent()) {
+        if (optional.isEmpty()) {
             return false;
         } else {
             double d = ((BlockPos)optional.get()).distSqr(blockPos);

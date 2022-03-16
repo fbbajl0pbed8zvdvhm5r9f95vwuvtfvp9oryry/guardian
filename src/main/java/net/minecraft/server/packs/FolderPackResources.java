@@ -89,30 +89,31 @@ public class FolderPackResources extends AbstractPackResources {
     public void close() {
     }
 
-    public Collection<ResourceLocation> getResources(PackType packType, String string, String string2, int i, Predicate<String> predicate) {
+    public Collection<ResourceLocation> getResources(PackType packType, String string, String string2, Predicate<ResourceLocation> predicate) {
         File file = new File(this.file, packType.getDirectory());
         List<ResourceLocation> list = Lists.newArrayList();
-        this.listResources(new File(new File(file, string), string2), i, string, list, string2 + "/", predicate);
+        this.listResources(new File(new File(file, string), string2), string, list, string2 + "/", predicate);
         return list;
     }
 
-    private void listResources(File file, int i, String string, List<ResourceLocation> list, String string2, Predicate<String> predicate) {
+    private void listResources(File file, String string, List<ResourceLocation> list, String string2, Predicate<ResourceLocation> predicate) {
         File[] files = file.listFiles();
         if (files != null) {
-            File[] var8 = files;
-            int var9 = files.length;
+            File[] var7 = files;
+            int var8 = files.length;
 
-            for(int var10 = 0; var10 < var9; ++var10) {
-                File file2 = var8[var10];
+            for(int var9 = 0; var9 < var8; ++var9) {
+                File file2 = var7[var9];
                 if (file2.isDirectory()) {
-                    if (i > 0) {
-                        this.listResources(file2, i - 1, string, list, string2 + file2.getName() + "/", predicate);
-                    }
-                } else if (!file2.getName().endsWith(".mcmeta") && predicate.test(file2.getName())) {
+                    this.listResources(file2, string, list, string2 + file2.getName() + "/", predicate);
+                } else if (!file2.getName().endsWith(".mcmeta")) {
                     try {
-                        list.add(new ResourceLocation(string, string2 + file2.getName()));
-                    } catch (ResourceLocationException var13) {
-                        LOGGER.error(var13.getMessage());
+                        ResourceLocation resourceLocation = new ResourceLocation(string, string2 + file2.getName());
+                        if (predicate.test(resourceLocation)) {
+                            list.add(resourceLocation);
+                        }
+                    } catch (ResourceLocationException var12) {
+                        LOGGER.error(var12.getMessage());
                     }
                 }
             }

@@ -383,7 +383,7 @@ public class SurfaceRules {
         }
 
         public Condition apply(final Context context) {
-            final NormalNoise normalNoise = context.system.getOrCreateNoise(this.noise);
+            final NormalNoise normalNoise = context.randomState.getOrCreateNoise(this.noise);
 
             class NoiseThresholdCondition extends LazyXZCondition {
                 NoiseThresholdCondition() {
@@ -430,7 +430,7 @@ public class SurfaceRules {
         public Condition apply(final Context context) {
             final int i = this.trueAtAndBelow().resolveY(context.context);
             final int j = this.falseAtAndAbove().resolveY(context.context);
-            final PositionalRandomFactory positionalRandomFactory = context.system.getOrCreateRandomFactory(this.randomName());
+            final PositionalRandomFactory positionalRandomFactory = context.randomState.getOrCreateRandomFactory(this.randomName());
 
             class VerticalGradientCondition extends LazyYCondition {
                 VerticalGradientCondition() {
@@ -793,6 +793,7 @@ public class SurfaceRules {
         final Condition steep = new SteepMaterialCondition(this);
         final Condition hole = new HoleCondition(this);
         final Condition abovePreliminarySurface = new AbovePreliminarySurfaceCondition();
+        final RandomState randomState;
         final ChunkAccess chunk;
         private final NoiseChunk noiseChunk;
         private final Function<BlockPos, Holder<Biome>> biomeGetter;
@@ -815,12 +816,13 @@ public class SurfaceRules {
         int stoneDepthBelow;
         int stoneDepthAbove;
 
-        protected Context(SurfaceSystem surfaceSystem, ChunkAccess chunkAccess, NoiseChunk noiseChunk, Function<BlockPos, Holder<Biome>> function, Registry<Biome> registry, WorldGenerationContext worldGenerationContext) {
+        protected Context(SurfaceSystem surfaceSystem, RandomState randomState, ChunkAccess chunkAccess, NoiseChunk noiseChunk, Function<BlockPos, Holder<Biome>> function, Registry<Biome> registry, WorldGenerationContext worldGenerationContext) {
             this.lastSurfaceDepth2Update = this.lastUpdateXZ - 1L;
             this.lastMinSurfaceLevelUpdate = this.lastUpdateXZ - 1L;
             this.lastUpdateY = -9223372036854775807L;
             this.pos = new BlockPos.MutableBlockPos();
             this.system = surfaceSystem;
+            this.randomState = randomState;
             this.chunk = chunkAccess;
             this.noiseChunk = noiseChunk;
             this.biomeGetter = function;

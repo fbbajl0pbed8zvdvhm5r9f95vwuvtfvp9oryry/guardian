@@ -105,7 +105,7 @@ import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -117,7 +117,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.storage.EntityStorage;
-import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.world.level.entity.EntityPersistentStorage;
 import net.minecraft.world.level.entity.EntityTickList;
@@ -129,13 +129,15 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListenerRegistrar;
 import net.minecraft.world.level.gameevent.vibrations.VibrationPath;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheck;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.portal.PortalForcer;
+import net.minecraft.world.level.redstone.CollectingNeighborUpdater;
+import net.minecraft.world.level.redstone.NeighborUpdater;
 import net.minecraft.world.level.saveddata.maps.MapIndex;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
@@ -168,6 +170,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final ServerLevelData serverLevelData;
     final EntityTickList entityTickList;
     private final PersistentEntitySectionManager<Entity> entityManager;
+    private final NeighborUpdater neighborUpdater;
     public boolean noSave;
     private final SleepStatus sleepStatus;
     private int emptyTime;
@@ -184,13 +187,14 @@ public class ServerLevel extends Level implements WorldGenLevel {
     @Nullable
     private final EndDragonFight dragonFight;
     final Int2ObjectMap<EnderDragonPart> dragonParts;
-    private final StructureFeatureManager structureFeatureManager;
+    private final StructureManager structureManager;
     private final StructureCheck structureCheck;
     private final boolean tickTime;
 
-    public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, Holder<DimensionType> holder, ChunkProgressListener chunkProgressListener, ChunkGenerator chunkGenerator, boolean bl, long l, List<CustomSpawner> list, boolean bl2) {
+    public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, LevelStem levelStem, ChunkProgressListener chunkProgressListener, boolean bl, long l, List<CustomSpawner> list, boolean bl2) {
+        Holder var10003 = levelStem.typeHolder();
         Objects.requireNonNull(minecraftServer);
-        super(serverLevelData, resourceKey, holder, minecraftServer::getProfiler, false, bl, l);
+        super(serverLevelData, resourceKey, var10003, minecraftServer::getProfiler, false, bl, l);
         this.players = Lists.newArrayList();
         this.entityTickList = new EntityTickList();
         this.blockTicks = new LevelTicks(this::isPositionTickingWithEntitiesLoaded, this.getProfilerSupplier());
@@ -203,12 +207,13 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.server = minecraftServer;
         this.customSpawners = list;
         this.serverLevelData = serverLevelData;
-        chunkGenerator.ensureStructuresGenerated();
+        ChunkGenerator chunkGenerator = levelStem.generator();
         boolean bl3 = minecraftServer.forceSynchronousWrites();
         DataFixer dataFixer = minecraftServer.getFixerUpper();
         EntityPersistentStorage<Entity> entityPersistentStorage = new EntityStorage(this, levelStorageAccess.getDimensionPath(resourceKey).resolve("entities"), dataFixer, bl3, minecraftServer);
         this.entityManager = new PersistentEntitySectionManager(Entity.class, new EntityCallbacks(), entityPersistentStorage);
-        StructureManager var10006 = minecraftServer.getStructureManager();
+        this.neighborUpdater = new CollectingNeighborUpdater(this);
+        StructureTemplateManager var10006 = minecraftServer.getStructureManager();
         int var10009 = minecraftServer.getPlayerList().getViewDistance();
         int var10010 = minecraftServer.getPlayerList().getSimulationDistance();
         PersistentEntitySectionManager var10013 = this.entityManager;
@@ -216,6 +221,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.chunkSource = new ServerChunkCache(this, levelStorageAccess, dataFixer, var10006, executor, chunkGenerator, var10009, var10010, bl3, chunkProgressListener, var10013::updateChunkStatus, () -> {
             return minecraftServer.overworld().getDataStorage();
         });
+        chunkGenerator.ensureStructuresGenerated(this.chunkSource.randomState());
         this.portalForcer = new PortalForcer(this);
         this.updateSkyBrightness();
         this.prepareWeather();
@@ -230,8 +236,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
         }
 
         long m = minecraftServer.getWorldData().worldGenSettings().seed();
-        this.structureCheck = new StructureCheck(this.chunkSource.chunkScanner(), this.registryAccess(), minecraftServer.getStructureManager(), resourceKey, chunkGenerator, this, chunkGenerator.getBiomeSource(), m, dataFixer);
-        this.structureFeatureManager = new StructureFeatureManager(this, minecraftServer.getWorldData().worldGenSettings(), this.structureCheck);
+        this.structureCheck = new StructureCheck(this.chunkSource.chunkScanner(), this.registryAccess(), minecraftServer.getStructureManager(), resourceKey, chunkGenerator, this.chunkSource.randomState(), this, chunkGenerator.getBiomeSource(), m, dataFixer);
+        this.structureManager = new StructureManager(this, minecraftServer.getWorldData().worldGenSettings(), this.structureCheck);
         if (this.dimensionType().createDragonFight()) {
             this.dragonFight = new EndDragonFight(this, m, minecraftServer.getWorldData().endDragonFightData());
         } else {
@@ -250,11 +256,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public Holder<Biome> getUncachedNoiseBiome(int i, int j, int k) {
-        return this.getChunkSource().getGenerator().getNoiseBiome(i, j, k);
+        return this.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(i, j, k, this.getChunkSource().randomState().sampler());
     }
 
-    public StructureFeatureManager structureFeatureManager() {
-        return this.structureFeatureManager;
+    public StructureManager structureManager() {
+        return this.structureManager;
     }
 
     public void tick(BooleanSupplier booleanSupplier) {
@@ -956,7 +962,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         while(!this.blockEvents.isEmpty()) {
             BlockEventData blockEventData = (BlockEventData)this.blockEvents.removeFirst();
-            if (this.shouldTickBlocksAt(ChunkPos.asLong(blockEventData.pos()))) {
+            if (this.shouldTickBlocksAt(blockEventData.pos())) {
                 if (this.doBlockEvent(blockEventData)) {
                     this.server.getPlayerList().broadcast((Player)null, (double)blockEventData.pos().getX(), (double)blockEventData.pos().getY(), (double)blockEventData.pos().getZ(), 64.0, this.dimension(), new ClientboundBlockEventPacket(blockEventData.pos(), blockEventData.block(), blockEventData.paramA(), blockEventData.paramB()));
                 }
@@ -990,7 +996,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         return this.portalForcer;
     }
 
-    public StructureManager getStructureManager() {
+    public StructureTemplateManager getStructureManager() {
         return this.server.getStructureManager();
     }
 
@@ -1054,15 +1060,15 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     @Nullable
-    public BlockPos findNearestMapFeature(TagKey<ConfiguredStructureFeature<?, ?>> tagKey, BlockPos blockPos, int i, boolean bl) {
-        if (!this.server.getWorldData().worldGenSettings().generateFeatures()) {
+    public BlockPos findNearestMapStructure(TagKey<Structure> tagKey, BlockPos blockPos, int i, boolean bl) {
+        if (!this.server.getWorldData().worldGenSettings().generateStructures()) {
             return null;
         } else {
-            Optional<HolderSet.Named<ConfiguredStructureFeature<?, ?>>> optional = this.registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY).getTag(tagKey);
+            Optional<HolderSet.Named<Structure>> optional = this.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY).getTag(tagKey);
             if (optional.isEmpty()) {
                 return null;
             } else {
-                Pair<BlockPos, Holder<ConfiguredStructureFeature<?, ?>>> pair = this.getChunkSource().getGenerator().findNearestMapFeature(this, (HolderSet)optional.get(), blockPos, i, bl);
+                Pair<BlockPos, Holder<Structure>> pair = this.getChunkSource().getGenerator().findNearestMapStructure(this, (HolderSet)optional.get(), blockPos, i, bl);
                 return pair != null ? (BlockPos)pair.getFirst() : null;
             }
         }
@@ -1070,7 +1076,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @Nullable
     public Pair<BlockPos, Holder<Biome>> findNearestBiome(Predicate<Holder<Biome>> predicate, BlockPos blockPos, int i, int j) {
-        return this.getChunkSource().getGenerator().getBiomeSource().findBiomeHorizontal(blockPos.getX(), blockPos.getY(), blockPos.getZ(), i, j, predicate, this.random, true, this.getChunkSource().getGenerator().climateSampler());
+        return this.getChunkSource().getGenerator().getBiomeSource().findBiomeHorizontal(blockPos.getX(), blockPos.getY(), blockPos.getZ(), i, j, predicate, this.random, true, this.getChunkSource().randomState().sampler());
+    }
+
+    public NeighborUpdater getNeighborUpdater() {
+        return this.neighborUpdater;
     }
 
     public RecipeManager getRecipeManager() {
@@ -1241,8 +1251,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var15) {
-                    var22.addSuppressed(var15);
+                } catch (Throwable var13) {
+                    var22.addSuppressed(var13);
                 }
             }
 
@@ -1259,16 +1269,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var21) {
+        } catch (Throwable var17) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                } catch (Throwable var11) {
+                    var17.addSuppressed(var11);
                 }
             }
 
-            throw var21;
+            throw var17;
         }
 
         if (writer2 != null) {
@@ -1280,16 +1290,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             chunkMap.dumpChunks(writer3);
-        } catch (Throwable var17) {
+        } catch (Throwable var19) {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var11) {
-                    var17.addSuppressed(var11);
+                } catch (Throwable var12) {
+                    var19.addSuppressed(var12);
                 }
             }
 
-            throw var17;
+            throw var19;
         }
 
         if (writer3 != null) {
@@ -1305,8 +1315,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var12) {
-                    var18.addSuppressed(var12);
+                } catch (Throwable var15) {
+                    var18.addSuppressed(var15);
                 }
             }
 
@@ -1322,16 +1332,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var19) {
+        } catch (Throwable var21) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var13) {
-                    var19.addSuppressed(var13);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var19;
+            throw var21;
         }
 
         if (writer5 != null) {

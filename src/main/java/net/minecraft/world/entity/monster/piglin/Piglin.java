@@ -246,7 +246,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         super.customServerAiStep();
     }
 
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         return this.xpReward;
     }
 

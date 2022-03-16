@@ -15,10 +15,10 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class FossilFeature extends Feature<FossilFeatureConfiguration> {
@@ -33,9 +33,9 @@ public class FossilFeature extends Feature<FossilFeatureConfiguration> {
         Rotation rotation = Rotation.getRandom(random);
         FossilFeatureConfiguration fossilFeatureConfiguration = (FossilFeatureConfiguration)featurePlaceContext.config();
         int i = random.nextInt(fossilFeatureConfiguration.fossilStructures.size());
-        StructureManager structureManager = worldGenLevel.getLevel().getServer().getStructureManager();
-        StructureTemplate structureTemplate = structureManager.getOrCreate((ResourceLocation)fossilFeatureConfiguration.fossilStructures.get(i));
-        StructureTemplate structureTemplate2 = structureManager.getOrCreate((ResourceLocation)fossilFeatureConfiguration.overlayStructures.get(i));
+        StructureTemplateManager structureTemplateManager = worldGenLevel.getLevel().getServer().getStructureManager();
+        StructureTemplate structureTemplate = structureTemplateManager.getOrCreate((ResourceLocation)fossilFeatureConfiguration.fossilStructures.get(i));
+        StructureTemplate structureTemplate2 = structureTemplateManager.getOrCreate((ResourceLocation)fossilFeatureConfiguration.overlayStructures.get(i));
         ChunkPos chunkPos = new ChunkPos(blockPos);
         BoundingBox boundingBox = new BoundingBox(chunkPos.getMinBlockX() - 16, worldGenLevel.getMinBuildHeight(), chunkPos.getMinBlockZ() - 16, chunkPos.getMaxBlockX() + 16, worldGenLevel.getMaxBuildHeight(), chunkPos.getMaxBlockZ() + 16);
         StructurePlaceSettings structurePlaceSettings = (new StructurePlaceSettings()).setRotation(rotation).setBoundingBox(boundingBox).setRandom(random);

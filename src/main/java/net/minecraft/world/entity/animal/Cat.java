@@ -10,7 +10,6 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -20,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -64,9 +64,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -363,10 +360,7 @@ public class Cat extends TamableAnimal {
 
         Level level = serverLevelAccessor.getLevel();
         if (level instanceof ServerLevel serverLevel) {
-            Registry<ConfiguredStructureFeature<?, ?>> registry = serverLevel.registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
-            if (ChunkGenerator.allConfigurations(registry, StructureFeature.SWAMP_HUT).anyMatch((configuredStructureFeature) -> {
-                return serverLevel.structureFeatureManager().getStructureWithPieceAt(this.blockPosition(), configuredStructureFeature).isValid();
-            })) {
+            if (serverLevel.structureManager().getStructureWithPieceAt(this.blockPosition(), StructureTags.CATS_SPAWN_AS_BLACK).isValid()) {
                 this.setCatType(10);
                 this.setPersistenceRequired();
             }
@@ -462,7 +456,7 @@ public class Cat extends TamableAnimal {
     }
 
     public boolean isSteppingCarefully() {
-        return this.getPose() == Pose.CROUCHING || super.isSteppingCarefully();
+        return this.isCrouching() || super.isSteppingCarefully();
     }
 
     static {

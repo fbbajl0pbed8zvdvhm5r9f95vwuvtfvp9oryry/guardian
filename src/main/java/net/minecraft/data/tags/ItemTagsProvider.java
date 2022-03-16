@@ -41,6 +41,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.BIRCH_LOGS, ItemTags.BIRCH_LOGS);
         this.copy(BlockTags.ACACIA_LOGS, ItemTags.ACACIA_LOGS);
         this.copy(BlockTags.SPRUCE_LOGS, ItemTags.SPRUCE_LOGS);
+        this.copy(BlockTags.MANGROVE_LOGS, ItemTags.MANGROVE_LOGS);
         this.copy(BlockTags.JUNGLE_LOGS, ItemTags.JUNGLE_LOGS);
         this.copy(BlockTags.CRIMSON_STEMS, ItemTags.CRIMSON_STEMS);
         this.copy(BlockTags.WARPED_STEMS, ItemTags.WARPED_STEMS);
@@ -102,10 +103,6 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         Stream var10000 = builder2.getEntries();
         Objects.requireNonNull(builder);
         var10000.forEach(builder::add);
-    }
-
-    public String getName() {
-        return "Item Tags";
     }
 }
 

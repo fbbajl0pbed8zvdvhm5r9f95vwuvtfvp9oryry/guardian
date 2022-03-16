@@ -224,6 +224,10 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return Collections.unmodifiableSet(this.byLocation.keySet());
     }
 
+    public Set<ResourceKey<T>> registryKeySet() {
+        return Collections.unmodifiableSet(this.byKey.keySet());
+    }
+
     public Set<Map.Entry<ResourceKey<T>, T>> entrySet() {
         return Collections.unmodifiableSet(Maps.transformValues(this.byKey, Holder::value).entrySet());
     }

@@ -5,17 +5,17 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 @FunctionalInterface
 public interface PieceGenerator<C extends FeatureConfiguration> {
     void generatePieces(StructurePiecesBuilder var1, Context<C> var2);
 
-    public static record Context<C extends FeatureConfiguration>(C config, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, LevelHeightAccessor heightAccessor, WorldgenRandom random, long seed) {
-        public Context(C featureConfiguration, ChunkGenerator chunkGenerator, StructureManager structureManager, ChunkPos chunkPos, LevelHeightAccessor levelHeightAccessor, WorldgenRandom worldgenRandom, long l) {
+    public static record Context<C extends FeatureConfiguration>(C config, ChunkGenerator chunkGenerator, StructureTemplateManager structureTemplateManager, ChunkPos chunkPos, LevelHeightAccessor heightAccessor, WorldgenRandom random, long seed) {
+        public Context(C featureConfiguration, ChunkGenerator chunkGenerator, StructureTemplateManager structureTemplateManager, ChunkPos chunkPos, LevelHeightAccessor levelHeightAccessor, WorldgenRandom worldgenRandom, long l) {
             this.config = featureConfiguration;
             this.chunkGenerator = chunkGenerator;
-            this.structureManager = structureManager;
+            this.structureTemplateManager = structureTemplateManager;
             this.chunkPos = chunkPos;
             this.heightAccessor = levelHeightAccessor;
             this.random = worldgenRandom;
@@ -30,8 +30,8 @@ public interface PieceGenerator<C extends FeatureConfiguration> {
             return this.chunkGenerator;
         }
 
-        public StructureManager structureManager() {
-            return this.structureManager;
+        public StructureTemplateManager structureTemplateManager() {
+            return this.structureTemplateManager;
         }
 
         public ChunkPos chunkPos() {

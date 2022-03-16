@@ -66,7 +66,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             float w;
             double x;
             if ((this.entityRenderDispatcher.options == null || this.entityRenderDispatcher.options.getCameraType().isFirstPerson()) && player == Minecraft.getInstance().player) {
-                x = 960.0 / this.entityRenderDispatcher.options.fov;
+                x = 960.0 / (double)(Integer)this.entityRenderDispatcher.options.fov().get();
                 Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane((float)j * 0.525F, -0.1F);
                 vec3 = vec3.scale(x);
                 vec3 = vec3.yRot(k * 0.5F);

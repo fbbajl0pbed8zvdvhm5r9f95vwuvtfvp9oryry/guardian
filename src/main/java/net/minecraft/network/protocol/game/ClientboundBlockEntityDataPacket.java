@@ -32,13 +32,13 @@ public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacket
 
     public ClientboundBlockEntityDataPacket(FriendlyByteBuf friendlyByteBuf) {
         this.pos = friendlyByteBuf.readBlockPos();
-        this.type = (BlockEntityType)Registry.BLOCK_ENTITY_TYPE.byId(friendlyByteBuf.readVarInt());
+        this.type = (BlockEntityType)friendlyByteBuf.readById(Registry.BLOCK_ENTITY_TYPE);
         this.tag = friendlyByteBuf.readNbt();
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeBlockPos(this.pos);
-        friendlyByteBuf.writeVarInt(Registry.BLOCK_ENTITY_TYPE.getId(this.type));
+        friendlyByteBuf.writeId(Registry.BLOCK_ENTITY_TYPE, this.type);
         friendlyByteBuf.writeNbt(this.tag);
     }
 

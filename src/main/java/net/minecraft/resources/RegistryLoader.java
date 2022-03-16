@@ -6,7 +6,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
-import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -25,22 +24,27 @@ public class RegistryLoader {
     }
 
     public <E> DataResult<? extends Registry<E>> overrideRegistryFromResources(WritableRegistry<E> writableRegistry, ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec, DynamicOps<JsonElement> dynamicOps) {
-        Collection<ResourceKey<E>> collection = this.resources.listResources(resourceKey);
+        Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> map = this.resources.listResources(resourceKey);
         DataResult<WritableRegistry<E>> dataResult = DataResult.success(writableRegistry, Lifecycle.stable());
 
-        ResourceKey resourceKey2;
-        for(Iterator var7 = collection.iterator(); var7.hasNext(); dataResult = dataResult.flatMap((writableRegistryx) -> {
-            return this.overrideElementFromResources(writableRegistryx, resourceKey, codec, resourceKey2, dynamicOps).map((holder) -> {
+        Map.Entry entry;
+        for(Iterator var7 = map.entrySet().iterator(); var7.hasNext(); dataResult = dataResult.flatMap((writableRegistryx) -> {
+            return this.overrideElementFromResources(writableRegistryx, resourceKey, codec, (ResourceKey)entry.getKey(), Optional.of((RegistryResourceAccess.EntryThunk)entry.getValue()), dynamicOps).map((holder) -> {
                 return writableRegistryx;
             });
         })) {
-            resourceKey2 = (ResourceKey)var7.next();
+            entry = (Map.Entry)var7.next();
         }
 
         return dataResult.setPartial((Object)writableRegistry);
     }
 
     <E> DataResult<Holder<E>> overrideElementFromResources(WritableRegistry<E> writableRegistry, ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec, ResourceKey<E> resourceKey2, DynamicOps<JsonElement> dynamicOps) {
+        Optional<RegistryResourceAccess.EntryThunk<E>> optional = this.resources.getResource(resourceKey2);
+        return this.overrideElementFromResources(writableRegistry, resourceKey, codec, resourceKey2, optional, dynamicOps);
+    }
+
+    private <E> DataResult<Holder<E>> overrideElementFromResources(WritableRegistry<E> writableRegistry, ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec, ResourceKey<E> resourceKey2, Optional<RegistryResourceAccess.EntryThunk<E>> optional, DynamicOps<JsonElement> dynamicOps) {
         ReadCache<E> readCache = this.readCache(resourceKey);
         DataResult<Holder<E>> dataResult = (DataResult)readCache.values.get(resourceKey2);
         if (dataResult != null) {
@@ -48,7 +52,6 @@ public class RegistryLoader {
         } else {
             Holder<E> holder = writableRegistry.getOrCreateHolder(resourceKey2);
             readCache.values.put(resourceKey2, DataResult.success(holder));
-            Optional<DataResult<RegistryResourceAccess.ParsedEntry<E>>> optional = this.resources.parseElement(dynamicOps, resourceKey, resourceKey2, codec);
             DataResult dataResult5;
             if (optional.isEmpty()) {
                 if (writableRegistry.containsKey(resourceKey2)) {
@@ -57,7 +60,7 @@ public class RegistryLoader {
                     dataResult5 = DataResult.error("Missing referenced custom/removed registry entry for registry " + resourceKey + " named " + resourceKey2.location());
                 }
             } else {
-                DataResult<RegistryResourceAccess.ParsedEntry<E>> dataResult4 = (DataResult)optional.get();
+                DataResult<RegistryResourceAccess.ParsedEntry<E>> dataResult4 = ((RegistryResourceAccess.EntryThunk)optional.get()).parseElement(dynamicOps, codec);
                 Optional<RegistryResourceAccess.ParsedEntry<E>> optional2 = dataResult4.result();
                 if (optional2.isPresent()) {
                     RegistryResourceAccess.ParsedEntry<E> parsedEntry = (RegistryResourceAccess.ParsedEntry)optional2.get();

@@ -8,11 +8,12 @@ import net.minecraft.Util;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.feature.NoiseEffect;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -35,15 +36,13 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
     private final ObjectListIterator<StructurePiece> pieceIterator;
     private final ObjectListIterator<JigsawJunction> junctionIterator;
 
-    protected Beardifier(StructureFeatureManager structureFeatureManager, ChunkAccess chunkAccess) {
+    protected Beardifier(StructureManager structureManager, ChunkAccess chunkAccess) {
         ChunkPos chunkPos = chunkAccess.getPos();
         int i = chunkPos.getMinBlockX();
         int j = chunkPos.getMinBlockZ();
         this.junctions = new ObjectArrayList(32);
         this.rigids = new ObjectArrayList(10);
-        structureFeatureManager.startsForFeature(SectionPos.bottomOf(chunkAccess), (configuredStructureFeature) -> {
-            return configuredStructureFeature.adaptNoise;
-        }).forEach((structureStart) -> {
+        structureManager.startsForStructure(SectionPos.bottomOf(chunkAccess), Structure::adaptNoise).forEach((structureStart) -> {
             Iterator var5 = structureStart.getPieces().iterator();
 
             while(true) {

@@ -4,13 +4,13 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
-public record StructurePieceSerializationContext(ResourceManager resourceManager, RegistryAccess registryAccess, StructureManager structureManager) {
-    public StructurePieceSerializationContext(ResourceManager resourceManager, RegistryAccess registryAccess, StructureManager structureManager) {
+public record StructurePieceSerializationContext(ResourceManager resourceManager, RegistryAccess registryAccess, StructureTemplateManager structureTemplateManager) {
+    public StructurePieceSerializationContext(ResourceManager resourceManager, RegistryAccess registryAccess, StructureTemplateManager structureTemplateManager) {
         this.resourceManager = resourceManager;
         this.registryAccess = registryAccess;
-        this.structureManager = structureManager;
+        this.structureTemplateManager = structureTemplateManager;
     }
 
     public static StructurePieceSerializationContext fromLevel(ServerLevel serverLevel) {
@@ -26,8 +26,8 @@ public record StructurePieceSerializationContext(ResourceManager resourceManager
         return this.registryAccess;
     }
 
-    public StructureManager structureManager() {
-        return this.structureManager;
+    public StructureTemplateManager structureTemplateManager() {
+        return this.structureTemplateManager;
     }
 }
 

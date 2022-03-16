@@ -37,7 +37,7 @@ public abstract class WaterAnimal extends PathfinderMob {
         return 120;
     }
 
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         return 1 + this.level.random.nextInt(3);
     }
 

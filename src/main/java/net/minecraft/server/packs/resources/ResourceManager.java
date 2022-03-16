@@ -1,11 +1,9 @@
 package net.minecraft.server.packs.resources;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -17,9 +15,11 @@ public interface ResourceManager extends ResourceProvider {
 
     boolean hasResource(ResourceLocation var1);
 
-    List<Resource> getResources(ResourceLocation var1) throws IOException;
+    List<ResourceThunk> getResourceStack(ResourceLocation var1) throws IOException;
 
-    Collection<ResourceLocation> listResources(String var1, Predicate<String> var2);
+    Map<ResourceLocation, ResourceThunk> listResources(String var1, Predicate<ResourceLocation> var2);
+
+    Map<ResourceLocation, List<ResourceThunk>> listResourceStacks(String var1, Predicate<ResourceLocation> var2);
 
     Stream<PackResources> listPacks();
 
@@ -27,7 +27,7 @@ public interface ResourceManager extends ResourceProvider {
         INSTANCE;
 
         public Set<String> getNamespaces() {
-            return ImmutableSet.of();
+            return Set.of();
         }
 
         public Resource getResource(ResourceLocation resourceLocation) throws IOException {
@@ -38,12 +38,16 @@ public interface ResourceManager extends ResourceProvider {
             return false;
         }
 
-        public List<Resource> getResources(ResourceLocation resourceLocation) {
-            return ImmutableList.of();
+        public List<ResourceThunk> getResourceStack(ResourceLocation resourceLocation) throws IOException {
+            throw new FileNotFoundException(resourceLocation.toString());
         }
 
-        public Collection<ResourceLocation> listResources(String string, Predicate<String> predicate) {
-            return ImmutableSet.of();
+        public Map<ResourceLocation, ResourceThunk> listResources(String string, Predicate<ResourceLocation> predicate) {
+            return Map.of();
+        }
+
+        public Map<ResourceLocation, List<ResourceThunk>> listResourceStacks(String string, Predicate<ResourceLocation> predicate) {
+            return Map.of();
         }
 
         public Stream<PackResources> listPacks() {

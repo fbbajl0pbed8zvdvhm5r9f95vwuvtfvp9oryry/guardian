@@ -133,6 +133,18 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         }));
     }
 
+    public CompletableFuture<ChunkAccess> retainData(ChunkAccess chunkAccess) {
+        ChunkPos chunkPos = chunkAccess.getPos();
+        return CompletableFuture.supplyAsync(Util.name(() -> {
+            super.retainData(chunkPos, true);
+            return chunkAccess;
+        }, () -> {
+            return "retainData: " + chunkPos;
+        }), (runnable) -> {
+            this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, runnable);
+        });
+    }
+
     public CompletableFuture<ChunkAccess> lightChunk(ChunkAccess chunkAccess, boolean bl) {
         ChunkPos chunkPos = chunkAccess.getPos();
         chunkAccess.setLightCorrect(false);

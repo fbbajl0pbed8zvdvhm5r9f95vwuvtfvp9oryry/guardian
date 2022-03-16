@@ -9,6 +9,9 @@ public class InactiveMetricsRecorder implements MetricsRecorder {
     public void end() {
     }
 
+    public void cancel() {
+    }
+
     public void startTick() {
     }
 

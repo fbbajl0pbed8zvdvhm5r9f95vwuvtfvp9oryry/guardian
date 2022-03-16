@@ -37,6 +37,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.timers.TimerCallbacks;
 import net.minecraft.world.level.timers.TimerQueue;
@@ -82,35 +83,39 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private final TimerQueue<MinecraftServer> scheduledEvents;
 
     private PrimaryLevelData(@Nullable DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, boolean bl, int j, int k, int l, float f, long m, long n, int o, int p, int q, boolean bl2, int r, boolean bl3, boolean bl4, boolean bl5, WorldBorder.Settings settings, int s, int t, @Nullable UUID uUID, Set<String> set, TimerQueue<MinecraftServer> timerQueue, @Nullable CompoundTag compoundTag2, CompoundTag compoundTag3, LevelSettings levelSettings, WorldGenSettings worldGenSettings, Lifecycle lifecycle) {
-        this.fixerUpper = dataFixer;
-        this.wasModded = bl;
-        this.xSpawn = j;
-        this.ySpawn = k;
-        this.zSpawn = l;
-        this.spawnAngle = f;
-        this.gameTime = m;
-        this.dayTime = n;
-        this.version = o;
-        this.clearWeatherTime = p;
-        this.rainTime = q;
-        this.raining = bl2;
-        this.thunderTime = r;
-        this.thundering = bl3;
-        this.initialized = bl4;
-        this.difficultyLocked = bl5;
-        this.worldBorder = settings;
-        this.wanderingTraderSpawnDelay = s;
-        this.wanderingTraderSpawnChance = t;
-        this.wanderingTraderId = uUID;
-        this.knownServerBrands = set;
-        this.loadedPlayerTag = compoundTag;
-        this.playerDataVersion = i;
-        this.scheduledEvents = timerQueue;
-        this.customBossEvents = compoundTag2;
-        this.endDragonFightData = compoundTag3;
-        this.settings = levelSettings;
-        this.worldGenSettings = worldGenSettings;
-        this.worldGenSettingsLifecycle = lifecycle;
+        if (!worldGenSettings.dimensions().containsKey(LevelStem.OVERWORLD)) {
+            throw new IllegalStateException("Missing Overworld dimension data");
+        } else {
+            this.fixerUpper = dataFixer;
+            this.wasModded = bl;
+            this.xSpawn = j;
+            this.ySpawn = k;
+            this.zSpawn = l;
+            this.spawnAngle = f;
+            this.gameTime = m;
+            this.dayTime = n;
+            this.version = o;
+            this.clearWeatherTime = p;
+            this.rainTime = q;
+            this.raining = bl2;
+            this.thunderTime = r;
+            this.thundering = bl3;
+            this.initialized = bl4;
+            this.difficultyLocked = bl5;
+            this.worldBorder = settings;
+            this.wanderingTraderSpawnDelay = s;
+            this.wanderingTraderSpawnChance = t;
+            this.wanderingTraderId = uUID;
+            this.knownServerBrands = set;
+            this.loadedPlayerTag = compoundTag;
+            this.playerDataVersion = i;
+            this.scheduledEvents = timerQueue;
+            this.customBossEvents = compoundTag2;
+            this.endDragonFightData = compoundTag3;
+            this.settings = levelSettings;
+            this.worldGenSettings = worldGenSettings;
+            this.worldGenSettingsLifecycle = lifecycle;
+        }
     }
 
     public PrimaryLevelData(LevelSettings levelSettings, WorldGenSettings worldGenSettings, Lifecycle lifecycle) {

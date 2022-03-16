@@ -15,13 +15,31 @@ public enum Direction8 {
     NORTH_WEST(new Direction[]{Direction.NORTH, Direction.WEST});
 
     private final Set<Direction> directions;
+    private final Vec3i step;
 
     private Direction8(Direction... directions) {
         this.directions = Sets.immutableEnumSet(Arrays.asList(directions));
+        this.step = new Vec3i(0, 0, 0);
+        Direction[] var4 = directions;
+        int var5 = directions.length;
+
+        for(int var6 = 0; var6 < var5; ++var6) {
+            Direction direction = var4[var6];
+            this.step.setX(this.step.getX() + direction.getStepX()).setY(this.step.getY() + direction.getStepY()).setZ(this.step.getZ() + direction.getStepZ());
+        }
+
     }
 
     public Set<Direction> getDirections() {
         return this.directions;
+    }
+
+    public int getStepX() {
+        return this.step.getX();
+    }
+
+    public int getStepZ() {
+        return this.step.getZ();
     }
 }
 

@@ -59,15 +59,22 @@ public class BakedGlyph {
     }
 
     public RenderType renderType(Font.DisplayMode displayMode) {
+        RenderType var10000;
         switch (displayMode) {
             case NORMAL:
-            default:
-                return this.normalType;
+                var10000 = this.normalType;
+                break;
             case SEE_THROUGH:
-                return this.seeThroughType;
+                var10000 = this.seeThroughType;
+                break;
             case POLYGON_OFFSET:
-                return this.polygonOffsetType;
+                var10000 = this.polygonOffsetType;
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
         }
+
+        return var10000;
     }
 
     @Environment(EnvType.CLIENT)

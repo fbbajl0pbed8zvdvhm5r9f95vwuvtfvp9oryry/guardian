@@ -14,6 +14,7 @@ import java.io.OutputStream;
 import java.net.Proxy;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import joptsimple.OptionParser;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -142,14 +144,13 @@ public class Main {
 
             WorldStem worldStem2;
             try {
-                WorldStem.InitConfig initConfig = new WorldStem.InitConfig(packRepository, Commands.CommandSelection.DEDICATED, dedicatedServerSettings.getProperties().functionPermissionLevel, bl);
-                worldStem2 = (WorldStem)WorldStem.load(initConfig, () -> {
-                    DataPackConfig dataPackConfig = levelStorageAccess.getDataPacks();
-                    return dataPackConfig == null ? DataPackConfig.DEFAULT : dataPackConfig;
-                }, (resourceManager, dataPackConfig) -> {
+                DataPackConfig dataPackConfig = (DataPackConfig)Objects.requireNonNullElse(levelStorageAccess.getDataPacks(), DataPackConfig.DEFAULT);
+                WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, dataPackConfig, bl);
+                WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, dedicatedServerSettings.getProperties().functionPermissionLevel);
+                worldStem2 = (WorldStem)WorldStem.load(initConfig, (resourceManager, dataPackConfigx) -> {
                     RegistryAccess.Writable writable = RegistryAccess.builtinCopy();
                     DynamicOps<Tag> dynamicOps = RegistryOps.createAndLoad(NbtOps.INSTANCE, writable, (ResourceManager)resourceManager);
-                    WorldData worldData = levelStorageAccess.getDataTag(dynamicOps, dataPackConfig, writable.allElementsLifecycle());
+                    WorldData worldData = levelStorageAccess.getDataTag(dynamicOps, dataPackConfigx, writable.allElementsLifecycle());
                     if (worldData != null) {
                         return Pair.of(worldData, writable.freeze());
                     } else {
@@ -157,10 +158,10 @@ public class Main {
                         WorldGenSettings worldGenSettings2;
                         if (optionSet.has(optionSpec3)) {
                             levelSettings2 = MinecraftServer.DEMO_SETTINGS;
-                            worldGenSettings2 = WorldGenSettings.demoSettings(writable);
+                            worldGenSettings2 = WorldPresets.demoSettings(writable);
                         } else {
                             DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
-                            levelSettings2 = new LevelSettings(dedicatedServerProperties.levelName, dedicatedServerProperties.gamemode, dedicatedServerProperties.hardcore, dedicatedServerProperties.difficulty, false, new GameRules(), dataPackConfig);
+                            levelSettings2 = new LevelSettings(dedicatedServerProperties.levelName, dedicatedServerProperties.gamemode, dedicatedServerProperties.hardcore, dedicatedServerProperties.difficulty, false, new GameRules(), dataPackConfigx);
                             worldGenSettings2 = optionSet.has(optionSpec4) ? dedicatedServerProperties.getWorldGenSettings(writable).withBonusChest() : dedicatedServerProperties.getWorldGenSettings(writable);
                         }
 
@@ -170,11 +171,9 @@ public class Main {
                 }, Util.backgroundExecutor(), Runnable::run).get();
             } catch (Exception var38) {
                 LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode", (Throwable)var38);
-                packRepository.close();
                 return;
             }
 
-            worldStem2.updateGlobals();
             RegistryAccess.Frozen frozen = worldStem2.registryAccess();
             dedicatedServerSettings.getProperties().getWorldGenSettings(frozen);
             WorldData worldData = worldStem2.worldData();

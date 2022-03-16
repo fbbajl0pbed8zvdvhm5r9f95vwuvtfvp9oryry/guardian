@@ -52,6 +52,8 @@ import net.minecraft.world.entity.animal.TropicalFish;
 import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.frog.Frog;
+import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.horse.Donkey;
 import net.minecraft.world.entity.animal.horse.Horse;
@@ -183,6 +185,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     public static final EntityType<FallingBlockEntity> FALLING_BLOCK;
     public static final EntityType<FireworkRocketEntity> FIREWORK_ROCKET;
     public static final EntityType<Fox> FOX;
+    public static final EntityType<Frog> FROG;
     public static final EntityType<Ghast> GHAST;
     public static final EntityType<Giant> GIANT;
     public static final EntityType<GlowItemFrame> GLOW_ITEM_FRAME;
@@ -242,6 +245,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     public static final EntityType<Squid> SQUID;
     public static final EntityType<Stray> STRAY;
     public static final EntityType<Strider> STRIDER;
+    public static final EntityType<Tadpole> TADPOLE;
     public static final EntityType<ThrownEgg> EGG;
     public static final EntityType<ThrownEnderpearl> ENDER_PEARL;
     public static final EntityType<ThrownExperienceBottle> EXPERIENCE_BOTTLE;
@@ -448,11 +452,6 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         return this.factory.create(this, level);
     }
 
-    @Nullable
-    public static Entity create(int i, Level level) {
-        return create(level, (EntityType)Registry.ENTITY_TYPE.byId(i));
-    }
-
     public static Optional<Entity> create(CompoundTag compoundTag, Level level) {
         return Util.ifElse(by(compoundTag).map((entityType) -> {
             return entityType.create(level);
@@ -464,7 +463,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     }
 
     @Nullable
-    private static Entity create(Level level, @Nullable EntityType<?> entityType) {
+    public static Entity create(Level level, @Nullable EntityType<?> entityType) {
         return entityType == null ? null : entityType.create(level);
     }
 
@@ -606,6 +605,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         FALLING_BLOCK = register("falling_block", EntityType.Builder.of(FallingBlockEntity::new, MobCategory.MISC).sized(0.98F, 0.98F).clientTrackingRange(10).updateInterval(20));
         FIREWORK_ROCKET = register("firework_rocket", EntityType.Builder.of(FireworkRocketEntity::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
         FOX = register("fox", EntityType.Builder.of(Fox::new, MobCategory.CREATURE).sized(0.6F, 0.7F).clientTrackingRange(8).immuneTo(Blocks.SWEET_BERRY_BUSH));
+        FROG = register("frog", EntityType.Builder.of(Frog::new, MobCategory.CREATURE).sized(0.5F, 0.5F).clientTrackingRange(10));
         GHAST = register("ghast", EntityType.Builder.of(Ghast::new, MobCategory.MONSTER).fireImmune().sized(4.0F, 4.0F).clientTrackingRange(10));
         GIANT = register("giant", EntityType.Builder.of(Giant::new, MobCategory.MONSTER).sized(3.6F, 12.0F).clientTrackingRange(10));
         GLOW_ITEM_FRAME = register("glow_item_frame", EntityType.Builder.of(GlowItemFrame::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).updateInterval(Integer.MAX_VALUE));
@@ -665,6 +665,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         SQUID = register("squid", EntityType.Builder.of(Squid::new, MobCategory.WATER_CREATURE).sized(0.8F, 0.8F).clientTrackingRange(8));
         STRAY = register("stray", EntityType.Builder.of(Stray::new, MobCategory.MONSTER).sized(0.6F, 1.99F).immuneTo(Blocks.POWDER_SNOW).clientTrackingRange(8));
         STRIDER = register("strider", EntityType.Builder.of(Strider::new, MobCategory.CREATURE).fireImmune().sized(0.9F, 1.7F).clientTrackingRange(10));
+        TADPOLE = register("tadpole", EntityType.Builder.of(Tadpole::new, MobCategory.CREATURE).sized(0.5F, 0.4F).clientTrackingRange(10));
         EGG = register("egg", EntityType.Builder.of(ThrownEgg::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
         ENDER_PEARL = register("ender_pearl", EntityType.Builder.of(ThrownEnderpearl::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
         EXPERIENCE_BOTTLE = register("experience_bottle", EntityType.Builder.of(ThrownExperienceBottle::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));

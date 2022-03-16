@@ -130,8 +130,8 @@ public class Chicken extends Animal {
         return FOOD_ITEMS.test(itemStack);
     }
 
-    protected int getExperienceReward(Player player) {
-        return this.isChickenJockey() ? 10 : super.getExperienceReward(player);
+    public int getExperienceReward() {
+        return this.isChickenJockey() ? 10 : super.getExperienceReward();
     }
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {

@@ -26,6 +26,7 @@ import java.util.function.BinaryOperator;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -91,13 +92,13 @@ public class ExecuteCommand {
         return SharedSuggestionProvider.suggestResource((Iterable)predicateManager.getKeys(), suggestionsBuilder);
     };
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register((LiteralArgumentBuilder)Commands.literal("execute").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         }));
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("execute").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(Commands.literal("run").redirect(commandDispatcher.getRoot()))).then(addConditionals(literalCommandNode, Commands.literal("if"), true))).then(addConditionals(literalCommandNode, Commands.literal("unless"), false))).then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, (commandContext) -> {
+        })).then(Commands.literal("run").redirect(commandDispatcher.getRoot()))).then(addConditionals(literalCommandNode, Commands.literal("if"), true, commandBuildContext))).then(addConditionals(literalCommandNode, Commands.literal("unless"), false, commandBuildContext))).then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, (commandContext) -> {
             List<CommandSourceStack> list = Lists.newArrayList();
             Iterator var2 = EntityArgument.getOptionalEntities(commandContext, "targets").iterator();
 
@@ -250,8 +251,8 @@ public class ExecuteCommand {
         }, CALLBACK_CHAINER);
     }
 
-    private static ArgumentBuilder<CommandSourceStack, ?> addConditionals(CommandNode<CommandSourceStack> commandNode, LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder, boolean bl) {
-        ((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("block").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("block", BlockPredicateArgument.blockPredicate()), bl, (commandContext) -> {
+    private static ArgumentBuilder<CommandSourceStack, ?> addConditionals(CommandNode<CommandSourceStack> commandNode, LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder, boolean bl, CommandBuildContext commandBuildContext) {
+        ((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("block").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("block", BlockPredicateArgument.blockPredicate(commandBuildContext)), bl, (commandContext) -> {
             return BlockPredicateArgument.getBlockPredicate(commandContext, "block").test(new BlockInWorld(((CommandSourceStack)commandContext.getSource()).getLevel(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), true));
         }))))).then(Commands.literal("score").then(Commands.argument("target", ScoreHolderArgument.scoreHolder()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("targetObjective", ObjectiveArgument.objective()).then(Commands.literal("=").then(Commands.argument("source", ScoreHolderArgument.scoreHolder()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(addConditional(commandNode, Commands.argument("sourceObjective", ObjectiveArgument.objective()), bl, (commandContext) -> {
             return checkScore(commandContext, Integer::equals);
@@ -280,10 +281,10 @@ public class ExecuteCommand {
         }))))).then(Commands.literal("predicate").then(addConditional(commandNode, Commands.argument("predicate", ResourceLocationArgument.id()).suggests(SUGGEST_PREDICATE), bl, (commandContext) -> {
             return checkCustomPredicate((CommandSourceStack)commandContext.getSource(), ResourceLocationArgument.getPredicate(commandContext, "predicate"));
         })));
-        Iterator var3 = DataCommands.SOURCE_PROVIDERS.iterator();
+        Iterator var4 = DataCommands.SOURCE_PROVIDERS.iterator();
 
-        while(var3.hasNext()) {
-            DataCommands.DataProvider dataProvider = (DataCommands.DataProvider)var3.next();
+        while(var4.hasNext()) {
+            DataCommands.DataProvider dataProvider = (DataCommands.DataProvider)var4.next();
             literalArgumentBuilder.then(dataProvider.wrap(Commands.literal("data"), (argumentBuilder) -> {
                 return argumentBuilder.then(((RequiredArgumentBuilder)Commands.argument("path", NbtPathArgument.nbtPath()).fork(commandNode, (commandContext) -> {
                     return expect(commandContext, bl, checkMatchingData(dataProvider.access(commandContext), NbtPathArgument.getPath(commandContext, "path")) > 0);

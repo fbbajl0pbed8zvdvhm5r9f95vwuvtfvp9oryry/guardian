@@ -3,7 +3,6 @@ package net.minecraft.client.resources;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.FileVisitOption;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
@@ -35,43 +34,41 @@ public class DirectAssetIndex extends AssetIndex {
         return new File(this.assetsDirectory, string);
     }
 
-    public Collection<ResourceLocation> getFiles(String string, String string2, int i, Predicate<String> predicate) {
+    public Collection<ResourceLocation> getFiles(String string, String string2, Predicate<ResourceLocation> predicate) {
         Path path = this.assetsDirectory.toPath().resolve(string2);
 
         try {
-            Stream<Path> stream = Files.walk(path.resolve(string), i, new FileVisitOption[0]);
+            Stream<Path> stream = Files.walk(path.resolve(string));
 
-            Collection var7;
+            Collection var6;
             try {
-                var7 = (Collection)stream.filter((pathx) -> {
+                var6 = (Collection)stream.filter((pathx) -> {
                     return Files.isRegularFile(pathx, new LinkOption[0]);
                 }).filter((pathx) -> {
                     return !pathx.endsWith(".mcmeta");
-                }).filter((pathx) -> {
-                    return predicate.test(pathx.getFileName().toString());
                 }).map((path2) -> {
                     return new ResourceLocation(string2, path.relativize(path2).toString().replaceAll("\\\\", "/"));
-                }).collect(Collectors.toList());
-            } catch (Throwable var10) {
+                }).filter(predicate).collect(Collectors.toList());
+            } catch (Throwable var9) {
                 if (stream != null) {
                     try {
                         stream.close();
-                    } catch (Throwable var9) {
-                        var10.addSuppressed(var9);
+                    } catch (Throwable var8) {
+                        var9.addSuppressed(var8);
                     }
                 }
 
-                throw var10;
+                throw var9;
             }
 
             if (stream != null) {
                 stream.close();
             }
 
-            return var7;
-        } catch (NoSuchFileException var11) {
-        } catch (IOException var12) {
-            LOGGER.warn((String)"Unable to getFiles on {}", (Object)string, (Object)var12);
+            return var6;
+        } catch (NoSuchFileException var10) {
+        } catch (IOException var11) {
+            LOGGER.warn((String)"Unable to getFiles on {}", (Object)string, (Object)var11);
         }
 
         return Collections.emptyList();

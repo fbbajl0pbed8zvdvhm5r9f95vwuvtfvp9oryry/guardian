@@ -1,18 +1,22 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.List;
-import net.minecraft.world.level.biome.Climate;
+import com.mojang.datafixers.util.Function15;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.function.Function;
 
-public record NoiseRouter(DensityFunction barrierNoise, DensityFunction fluidLevelFloodednessNoise, DensityFunction fluidLevelSpreadNoise, DensityFunction lavaNoise, PositionalRandomFactory aquiferPositionalRandomFactory, PositionalRandomFactory oreVeinsPositionalRandomFactory, DensityFunction temperature, DensityFunction humidity, DensityFunction continents, DensityFunction erosion, DensityFunction depth, DensityFunction ridges, DensityFunction initialDensityWithoutJaggedness, DensityFunction finalDensity, DensityFunction veinToggle, DensityFunction veinRidged, DensityFunction veinGap, List<Climate.ParameterPoint> spawnTarget) {
-    public NoiseRouter(DensityFunction densityFunction, DensityFunction densityFunction2, DensityFunction densityFunction3, DensityFunction densityFunction4, PositionalRandomFactory positionalRandomFactory, PositionalRandomFactory positionalRandomFactory2, DensityFunction densityFunction5, DensityFunction densityFunction6, DensityFunction densityFunction7, DensityFunction densityFunction8, DensityFunction densityFunction9, DensityFunction densityFunction10, DensityFunction densityFunction11, DensityFunction densityFunction12, DensityFunction densityFunction13, DensityFunction densityFunction14, DensityFunction densityFunction15, List<Climate.ParameterPoint> list) {
+public record NoiseRouter(DensityFunction barrierNoise, DensityFunction fluidLevelFloodednessNoise, DensityFunction fluidLevelSpreadNoise, DensityFunction lavaNoise, DensityFunction temperature, DensityFunction vegetation, DensityFunction continents, DensityFunction erosion, DensityFunction depth, DensityFunction ridges, DensityFunction initialDensityWithoutJaggedness, DensityFunction finalDensity, DensityFunction veinToggle, DensityFunction veinRidged, DensityFunction veinGap) {
+    public static final Codec<NoiseRouter> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(field("barrier", NoiseRouter::barrierNoise), field("fluid_level_floodedness", NoiseRouter::fluidLevelFloodednessNoise), field("fluid_level_spread", NoiseRouter::fluidLevelSpreadNoise), field("lava", NoiseRouter::lavaNoise), field("temperature", NoiseRouter::temperature), field("vegetation", NoiseRouter::vegetation), field("continents", NoiseRouter::continents), field("erosion", NoiseRouter::erosion), field("depth", NoiseRouter::depth), field("ridges", NoiseRouter::ridges), field("initial_density_without_jaggedness", NoiseRouter::initialDensityWithoutJaggedness), field("final_density", NoiseRouter::finalDensity), field("vein_toggle", NoiseRouter::veinToggle), field("vein_ridged", NoiseRouter::veinRidged), field("vein_gap", NoiseRouter::veinGap)).apply(instance, (Function15)(NoiseRouter::new));
+    });
+
+    public NoiseRouter(DensityFunction densityFunction, DensityFunction densityFunction2, DensityFunction densityFunction3, DensityFunction densityFunction4, DensityFunction densityFunction5, DensityFunction densityFunction6, DensityFunction densityFunction7, DensityFunction densityFunction8, DensityFunction densityFunction9, DensityFunction densityFunction10, DensityFunction densityFunction11, DensityFunction densityFunction12, DensityFunction densityFunction13, DensityFunction densityFunction14, DensityFunction densityFunction15) {
         this.barrierNoise = densityFunction;
         this.fluidLevelFloodednessNoise = densityFunction2;
         this.fluidLevelSpreadNoise = densityFunction3;
         this.lavaNoise = densityFunction4;
-        this.aquiferPositionalRandomFactory = positionalRandomFactory;
-        this.oreVeinsPositionalRandomFactory = positionalRandomFactory2;
         this.temperature = densityFunction5;
-        this.humidity = densityFunction6;
+        this.vegetation = densityFunction6;
         this.continents = densityFunction7;
         this.erosion = densityFunction8;
         this.depth = densityFunction9;
@@ -22,7 +26,14 @@ public record NoiseRouter(DensityFunction barrierNoise, DensityFunction fluidLev
         this.veinToggle = densityFunction13;
         this.veinRidged = densityFunction14;
         this.veinGap = densityFunction15;
-        this.spawnTarget = list;
+    }
+
+    private static RecordCodecBuilder<NoiseRouter, DensityFunction> field(String string, Function<NoiseRouter, DensityFunction> function) {
+        return DensityFunction.HOLDER_HELPER_CODEC.fieldOf(string).forGetter(function);
+    }
+
+    public NoiseRouter mapAll(DensityFunction.Visitor visitor) {
+        return new NoiseRouter(this.barrierNoise.mapAll(visitor), this.fluidLevelFloodednessNoise.mapAll(visitor), this.fluidLevelSpreadNoise.mapAll(visitor), this.lavaNoise.mapAll(visitor), this.temperature.mapAll(visitor), this.vegetation.mapAll(visitor), this.continents.mapAll(visitor), this.erosion.mapAll(visitor), this.depth.mapAll(visitor), this.ridges.mapAll(visitor), this.initialDensityWithoutJaggedness.mapAll(visitor), this.finalDensity.mapAll(visitor), this.veinToggle.mapAll(visitor), this.veinRidged.mapAll(visitor), this.veinGap.mapAll(visitor));
     }
 
     public DensityFunction barrierNoise() {
@@ -41,20 +52,12 @@ public record NoiseRouter(DensityFunction barrierNoise, DensityFunction fluidLev
         return this.lavaNoise;
     }
 
-    public PositionalRandomFactory aquiferPositionalRandomFactory() {
-        return this.aquiferPositionalRandomFactory;
-    }
-
-    public PositionalRandomFactory oreVeinsPositionalRandomFactory() {
-        return this.oreVeinsPositionalRandomFactory;
-    }
-
     public DensityFunction temperature() {
         return this.temperature;
     }
 
-    public DensityFunction humidity() {
-        return this.humidity;
+    public DensityFunction vegetation() {
+        return this.vegetation;
     }
 
     public DensityFunction continents() {
@@ -91,10 +94,6 @@ public record NoiseRouter(DensityFunction barrierNoise, DensityFunction fluidLev
 
     public DensityFunction veinGap() {
         return this.veinGap;
-    }
-
-    public List<Climate.ParameterPoint> spawnTarget() {
-        return this.spawnTarget;
     }
 }
 

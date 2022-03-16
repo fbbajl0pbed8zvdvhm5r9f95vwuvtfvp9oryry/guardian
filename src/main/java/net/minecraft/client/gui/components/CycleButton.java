@@ -8,6 +8,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Option;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
@@ -29,10 +30,10 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
     private final Function<T, Component> valueStringifier;
     private final Function<CycleButton<T>, MutableComponent> narrationProvider;
     private final OnValueChange<T> onValueChange;
-    private final TooltipSupplier<T> tooltipSupplier;
+    private final Option.TooltipSupplier<T> tooltipSupplier;
     private final boolean displayOnlyValue;
 
-    CycleButton(int i, int j, int k, int l, Component component, Component component2, int m, T object, ValueListSupplier<T> valueListSupplier, Function<T, Component> function, Function<CycleButton<T>, MutableComponent> function2, OnValueChange<T> onValueChange, TooltipSupplier<T> tooltipSupplier, boolean bl) {
+    CycleButton(int i, int j, int k, int l, Component component, Component component2, int m, T object, ValueListSupplier<T> valueListSupplier, Function<T, Component> function, Function<CycleButton<T>, MutableComponent> function2, OnValueChange<T> onValueChange, Option.TooltipSupplier<T> tooltipSupplier, boolean bl) {
         super(i, j, k, l, component);
         this.name = component2;
         this.index = m;
@@ -138,13 +139,13 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
     public static Builder<Boolean> booleanBuilder(Component component, Component component2) {
         return (new Builder((boolean_) -> {
             return boolean_ ? component : component2;
-        })).withValues(BOOLEAN_OPTIONS);
+        })).withValues((Collection)BOOLEAN_OPTIONS);
     }
 
     public static Builder<Boolean> onOffBuilder() {
         return (new Builder((boolean_) -> {
             return boolean_ ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
-        })).withValues(BOOLEAN_OPTIONS);
+        })).withValues((Collection)BOOLEAN_OPTIONS);
     }
 
     public static Builder<Boolean> onOffBuilder(boolean bl) {
@@ -161,15 +162,15 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
 
         List<T> getDefaultList();
 
-        static <T> ValueListSupplier<T> create(List<T> list) {
-            final List<T> list2 = ImmutableList.copyOf((Collection)list);
+        static <T> ValueListSupplier<T> create(Collection<T> collection) {
+            final List<T> list = ImmutableList.copyOf(collection);
             return new ValueListSupplier<T>() {
                 public List<T> getSelectedList() {
-                    return list2;
+                    return list;
                 }
 
                 public List<T> getDefaultList() {
-                    return list2;
+                    return list;
                 }
             };
         }
@@ -191,12 +192,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
 
     @Environment(EnvType.CLIENT)
     public interface OnValueChange<T> {
-        void onValueChange(CycleButton var1, T var2);
-    }
-
-    @FunctionalInterface
-    @Environment(EnvType.CLIENT)
-    public interface TooltipSupplier<T> extends Function<T, List<FormattedCharSequence>> {
+        void onValueChange(CycleButton<T> var1, T var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -205,7 +201,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         @Nullable
         private T initialValue;
         private final Function<T, Component> valueStringifier;
-        private TooltipSupplier<T> tooltipSupplier = (object) -> {
+        private Option.TooltipSupplier<T> tooltipSupplier = (object) -> {
             return ImmutableList.of();
         };
         private Function<CycleButton<T>, MutableComponent> narrationProvider = CycleButton::createDefaultNarrationMessage;
@@ -216,14 +212,14 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
             this.valueStringifier = function;
         }
 
-        public Builder<T> withValues(List<T> list) {
-            this.values = CycleButton.ValueListSupplier.create(list);
+        public Builder<T> withValues(Collection<T> collection) {
+            this.values = CycleButton.ValueListSupplier.create(collection);
             return this;
         }
 
         @SafeVarargs
         public final Builder<T> withValues(T... objects) {
-            return this.withValues((List)ImmutableList.copyOf(objects));
+            return this.withValues((Collection)ImmutableList.copyOf(objects));
         }
 
         public Builder<T> withValues(List<T> list, List<T> list2) {
@@ -236,7 +232,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
             return this;
         }
 
-        public Builder<T> withTooltip(TooltipSupplier<T> tooltipSupplier) {
+        public Builder<T> withTooltip(Option.TooltipSupplier<T> tooltipSupplier) {
             this.tooltipSupplier = tooltipSupplier;
             return this;
         }

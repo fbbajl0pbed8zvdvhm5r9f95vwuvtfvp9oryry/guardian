@@ -111,7 +111,7 @@ public class DetectorRailBlock extends BaseRailBlock {
         while(var7.hasNext()) {
             BlockPos blockPos2 = (BlockPos)var7.next();
             BlockState blockState2 = level.getBlockState(blockPos2);
-            blockState2.neighborChanged(level, blockPos2, blockState2.getBlock(), blockPos, false);
+            level.neighborChanged(blockState2, blockPos2, blockState2.getBlock(), blockPos, false);
         }
 
     }

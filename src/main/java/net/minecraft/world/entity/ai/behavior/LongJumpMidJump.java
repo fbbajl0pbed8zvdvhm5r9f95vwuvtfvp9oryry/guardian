@@ -33,7 +33,7 @@ public class LongJumpMidJump extends Behavior<Mob> {
 
     protected void stop(ServerLevel serverLevel, Mob mob, long l) {
         if (mob.isOnGround()) {
-            mob.setDeltaMovement(mob.getDeltaMovement().scale(0.10000000149011612));
+            mob.setDeltaMovement(mob.getDeltaMovement().multiply(0.10000000149011612, 1.0, 0.10000000149011612));
             serverLevel.playSound((Player)null, mob, this.landingSound, SoundSource.NEUTRAL, 2.0F, 1.0F);
         }
 

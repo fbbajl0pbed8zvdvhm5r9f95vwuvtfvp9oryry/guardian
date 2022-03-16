@@ -344,32 +344,50 @@ public class ModelBakery {
                             List list3;
                             try {
                                 var25 = true;
-                                list3 = (List)this.resourceManager.getResources(resourceLocation4).stream().map((resource) -> {
+                                list3 = (List)this.resourceManager.getResourceStack(resourceLocation4).stream().map((resourceThunk) -> {
                                     try {
-                                        InputStream inputStream = resource.getInputStream();
+                                        Resource resource = resourceThunk.open();
 
-                                        Pair var3;
+                                        Pair var5;
                                         try {
-                                            var3 = Pair.of(resource.getSourceName(), BlockModelDefinition.fromStream(this.context, new InputStreamReader(inputStream, StandardCharsets.UTF_8)));
-                                        } catch (Throwable var6) {
+                                            InputStream inputStream = resource.getInputStream();
+
+                                            try {
+                                                var5 = Pair.of(resourceThunk.sourcePackId(), BlockModelDefinition.fromStream(this.context, new InputStreamReader(inputStream, StandardCharsets.UTF_8)));
+                                            } catch (Throwable var9) {
+                                                if (inputStream != null) {
+                                                    try {
+                                                        inputStream.close();
+                                                    } catch (Throwable var8) {
+                                                        var9.addSuppressed(var8);
+                                                    }
+                                                }
+
+                                                throw var9;
+                                            }
+
                                             if (inputStream != null) {
+                                                inputStream.close();
+                                            }
+                                        } catch (Throwable var10) {
+                                            if (resource != null) {
                                                 try {
-                                                    inputStream.close();
-                                                } catch (Throwable var5) {
-                                                    var6.addSuppressed(var5);
+                                                    resource.close();
+                                                } catch (Throwable var7) {
+                                                    var10.addSuppressed(var7);
                                                 }
                                             }
 
-                                            throw var6;
+                                            throw var10;
                                         }
 
-                                        if (inputStream != null) {
-                                            inputStream.close();
+                                        if (resource != null) {
+                                            resource.close();
                                         }
 
-                                        return var3;
-                                    } catch (Exception var7) {
-                                        throw new BlockStateDefinitionException(String.format("Exception loading blockstate definition: '%s' in resourcepack: '%s': %s", resource.getLocation(), resource.getSourceName(), var7.getMessage()));
+                                        return var5;
+                                    } catch (Exception var11) {
+                                        throw new BlockStateDefinitionException(String.format("Exception loading blockstate definition: '%s' in resourcepack: '%s': %s", resourceLocation4, resourceThunk.sourcePackId(), var11.getMessage()));
                                     }
                                 }).collect(Collectors.toList());
                             } catch (IOException var26) {
@@ -598,41 +616,42 @@ public class ModelBakery {
         Reader reader = null;
         Resource resource = null;
 
-        BlockModel blockModel;
+        BlockModel var11;
         try {
             String string = resourceLocation.getPath();
+            BlockModel blockModel;
             if ("builtin/generated".equals(string)) {
                 blockModel = GENERATION_MARKER;
                 return blockModel;
             }
 
-            if (!"builtin/entity".equals(string)) {
-                if (string.startsWith("builtin/")) {
-                    String string2 = string.substring("builtin/".length());
-                    String string3 = (String)BUILTIN_MODELS.get(string2);
-                    if (string3 == null) {
-                        throw new FileNotFoundException(resourceLocation.toString());
-                    }
-
-                    reader = new StringReader(string3);
-                } else {
-                    resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
-                    reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-                }
-
-                blockModel = BlockModel.fromStream((Reader)reader);
-                blockModel.name = resourceLocation.toString();
-                BlockModel var11 = blockModel;
-                return var11;
+            if ("builtin/entity".equals(string)) {
+                blockModel = BLOCK_ENTITY_MARKER;
+                return blockModel;
             }
 
-            blockModel = BLOCK_ENTITY_MARKER;
+            if (string.startsWith("builtin/")) {
+                String string2 = string.substring("builtin/".length());
+                String string3 = (String)BUILTIN_MODELS.get(string2);
+                if (string3 == null) {
+                    throw new FileNotFoundException(resourceLocation.toString());
+                }
+
+                reader = new StringReader(string3);
+            } else {
+                resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
+                reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+            }
+
+            blockModel = BlockModel.fromStream((Reader)reader);
+            blockModel.name = resourceLocation.toString();
+            var11 = blockModel;
         } finally {
             IOUtils.closeQuietly((Reader)reader);
             IOUtils.closeQuietly((Closeable)resource);
         }
 
-        return blockModel;
+        return var11;
     }
 
     public Map<ResourceLocation, BakedModel> getBakedTopLevelModels() {

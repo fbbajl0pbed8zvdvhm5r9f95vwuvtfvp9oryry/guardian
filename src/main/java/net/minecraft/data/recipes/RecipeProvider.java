@@ -170,6 +170,7 @@ public class RecipeProvider implements DataProvider {
         planksFromLogs(consumer, Blocks.OAK_PLANKS, ItemTags.OAK_LOGS);
         planksFromLogs(consumer, Blocks.SPRUCE_PLANKS, ItemTags.SPRUCE_LOGS);
         planksFromLogs(consumer, Blocks.WARPED_PLANKS, ItemTags.WARPED_STEMS);
+        planksFromLogs(consumer, Blocks.MANGROVE_PLANKS, ItemTags.MANGROVE_LOGS);
         woodFromLogs(consumer, Blocks.ACACIA_WOOD, Blocks.ACACIA_LOG);
         woodFromLogs(consumer, Blocks.BIRCH_WOOD, Blocks.BIRCH_LOG);
         woodFromLogs(consumer, Blocks.DARK_OAK_WOOD, Blocks.DARK_OAK_LOG);
@@ -178,6 +179,7 @@ public class RecipeProvider implements DataProvider {
         woodFromLogs(consumer, Blocks.SPRUCE_WOOD, Blocks.SPRUCE_LOG);
         woodFromLogs(consumer, Blocks.CRIMSON_HYPHAE, Blocks.CRIMSON_STEM);
         woodFromLogs(consumer, Blocks.WARPED_HYPHAE, Blocks.WARPED_STEM);
+        woodFromLogs(consumer, Blocks.MANGROVE_WOOD, Blocks.MANGROVE_LOG);
         woodFromLogs(consumer, Blocks.STRIPPED_ACACIA_WOOD, Blocks.STRIPPED_ACACIA_LOG);
         woodFromLogs(consumer, Blocks.STRIPPED_BIRCH_WOOD, Blocks.STRIPPED_BIRCH_LOG);
         woodFromLogs(consumer, Blocks.STRIPPED_DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_LOG);
@@ -186,12 +188,14 @@ public class RecipeProvider implements DataProvider {
         woodFromLogs(consumer, Blocks.STRIPPED_SPRUCE_WOOD, Blocks.STRIPPED_SPRUCE_LOG);
         woodFromLogs(consumer, Blocks.STRIPPED_CRIMSON_HYPHAE, Blocks.STRIPPED_CRIMSON_STEM);
         woodFromLogs(consumer, Blocks.STRIPPED_WARPED_HYPHAE, Blocks.STRIPPED_WARPED_STEM);
+        woodFromLogs(consumer, Blocks.STRIPPED_MANGROVE_WOOD, Blocks.STRIPPED_MANGROVE_LOG);
         woodenBoat(consumer, Items.ACACIA_BOAT, Blocks.ACACIA_PLANKS);
         woodenBoat(consumer, Items.BIRCH_BOAT, Blocks.BIRCH_PLANKS);
         woodenBoat(consumer, Items.DARK_OAK_BOAT, Blocks.DARK_OAK_PLANKS);
         woodenBoat(consumer, Items.JUNGLE_BOAT, Blocks.JUNGLE_PLANKS);
         woodenBoat(consumer, Items.OAK_BOAT, Blocks.OAK_PLANKS);
         woodenBoat(consumer, Items.SPRUCE_BOAT, Blocks.SPRUCE_PLANKS);
+        woodenBoat(consumer, Items.MANGROVE_BOAT, Blocks.MANGROVE_PLANKS);
         coloredWoolFromWhiteWoolAndDye(consumer, Blocks.BLACK_WOOL, Items.BLACK_DYE);
         carpet(consumer, Blocks.BLACK_CARPET, Blocks.BLACK_WOOL);
         coloredCarpetFromWhiteCarpetAndDye(consumer, Blocks.BLACK_CARPET, Items.BLACK_DYE);
@@ -383,6 +387,9 @@ public class RecipeProvider implements DataProvider {
         candle(consumer, Blocks.RED_CANDLE, Items.RED_DYE);
         candle(consumer, Blocks.WHITE_CANDLE, Items.WHITE_DYE);
         candle(consumer, Blocks.YELLOW_CANDLE, Items.YELLOW_DYE);
+        ShapelessRecipeBuilder.shapeless(Blocks.PACKED_MUD, 1).requires((ItemLike)Blocks.MUD).requires((ItemLike)Items.WHEAT).unlockedBy("has_mud", has((ItemLike)Blocks.MUD)).save(consumer);
+        ShapedRecipeBuilder.shaped(Blocks.MUD_BRICKS, 4).define('#', (ItemLike)Blocks.PACKED_MUD).pattern("##").pattern("##").unlockedBy("has_packed_mud", has((ItemLike)Blocks.PACKED_MUD)).save(consumer);
+        ShapelessRecipeBuilder.shapeless(Blocks.MUDDY_MANGROVE_ROOTS, 1).requires((ItemLike)Blocks.MUD).requires((ItemLike)Items.MANGROVE_ROOTS).unlockedBy("has_mangrove_roots", has((ItemLike)Blocks.MANGROVE_ROOTS)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.ACTIVATOR_RAIL, 6).define('#', (ItemLike)Blocks.REDSTONE_TORCH).define('S', (ItemLike)Items.STICK).define('X', (ItemLike)Items.IRON_INGOT).pattern("XSX").pattern("X#X").pattern("XSX").unlockedBy("has_rail", has((ItemLike)Blocks.RAIL)).save(consumer);
         ShapelessRecipeBuilder.shapeless(Blocks.ANDESITE, 2).requires((ItemLike)Blocks.DIORITE).requires((ItemLike)Blocks.COBBLESTONE).unlockedBy("has_stone", has((ItemLike)Blocks.DIORITE)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.ANVIL).define('I', (ItemLike)Blocks.IRON_BLOCK).define('i', (ItemLike)Items.IRON_INGOT).pattern("III").pattern(" i ").pattern("iii").unlockedBy("has_iron_block", has((ItemLike)Blocks.IRON_BLOCK)).save(consumer);
@@ -789,6 +796,9 @@ public class RecipeProvider implements DataProvider {
         stonecutterResultFromBase(consumer, Blocks.BRICK_SLAB, Blocks.BRICKS, 2);
         stonecutterResultFromBase(consumer, Blocks.BRICK_STAIRS, Blocks.BRICKS);
         stonecutterResultFromBase(consumer, Blocks.BRICK_WALL, Blocks.BRICKS);
+        stonecutterResultFromBase(consumer, Blocks.MUD_BRICK_SLAB, Blocks.MUD_BRICKS, 2);
+        stonecutterResultFromBase(consumer, Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICKS);
+        stonecutterResultFromBase(consumer, Blocks.MUD_BRICK_WALL, Blocks.MUD_BRICKS);
         stonecutterResultFromBase(consumer, Blocks.NETHER_BRICK_SLAB, Blocks.NETHER_BRICKS, 2);
         stonecutterResultFromBase(consumer, Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_BRICKS);
         stonecutterResultFromBase(consumer, Blocks.NETHER_BRICK_WALL, Blocks.NETHER_BRICKS);

@@ -9,12 +9,12 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -59,21 +59,12 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
     int arrayIndex;
     private final DensityFunction.ContextProvider sliceFillingContextProvider;
 
-    public static NoiseChunk forChunk(ChunkAccess chunkAccess, NoiseRouter noiseRouter, Supplier<DensityFunctions.BeardifierOrMarker> supplier, NoiseGeneratorSettings noiseGeneratorSettings, Aquifer.FluidPicker fluidPicker, Blender blender) {
+    public static NoiseChunk forChunk(ChunkAccess chunkAccess, NoiseRouter noiseRouter, DensityFunctions.BeardifierOrMarker beardifierOrMarker, NoiseGeneratorSettings noiseGeneratorSettings, Aquifer.FluidPicker fluidPicker, Blender blender, PositionalRandomFactory positionalRandomFactory, PositionalRandomFactory positionalRandomFactory2) {
         ChunkPos chunkPos = chunkAccess.getPos();
-        NoiseSettings noiseSettings = noiseGeneratorSettings.noiseSettings();
-        int i = Math.max(noiseSettings.minY(), chunkAccess.getMinBuildHeight());
-        int j = Math.min(noiseSettings.minY() + noiseSettings.height(), chunkAccess.getMaxBuildHeight());
-        int k = Mth.intFloorDiv(i, noiseSettings.getCellHeight());
-        int l = Mth.intFloorDiv(j - i, noiseSettings.getCellHeight());
-        return new NoiseChunk(16 / noiseSettings.getCellWidth(), l, k, noiseRouter, chunkPos.getMinBlockX(), chunkPos.getMinBlockZ(), (DensityFunctions.BeardifierOrMarker)supplier.get(), noiseGeneratorSettings, fluidPicker, blender);
+        return new NoiseChunk(16 / noiseGeneratorSettings.noiseSettings().getCellWidth(), chunkAccess, noiseRouter, chunkPos.getMinBlockX(), chunkPos.getMinBlockZ(), beardifierOrMarker, noiseGeneratorSettings, fluidPicker, blender, positionalRandomFactory, positionalRandomFactory2);
     }
 
-    public static NoiseChunk forColumn(int i, int j, int k, int l, NoiseRouter noiseRouter, NoiseGeneratorSettings noiseGeneratorSettings, Aquifer.FluidPicker fluidPicker) {
-        return new NoiseChunk(1, l, k, noiseRouter, i, j, DensityFunctions.BeardifierMarker.INSTANCE, noiseGeneratorSettings, fluidPicker, Blender.empty());
-    }
-
-    private NoiseChunk(int i, int j, int k, NoiseRouter noiseRouter, int l, int m, DensityFunctions.BeardifierOrMarker beardifierOrMarker, NoiseGeneratorSettings noiseGeneratorSettings, Aquifer.FluidPicker fluidPicker, Blender blender) {
+    public NoiseChunk(int i, LevelHeightAccessor levelHeightAccessor, NoiseRouter noiseRouter, int j, int k, DensityFunctions.BeardifierOrMarker beardifierOrMarker, NoiseGeneratorSettings noiseGeneratorSettings, Aquifer.FluidPicker fluidPicker, Blender blender, PositionalRandomFactory positionalRandomFactory, PositionalRandomFactory positionalRandomFactory2) {
         this.lastBlendingDataPos = ChunkPos.INVALID_CHUNK_POS;
         this.lastBlendingOutput = new Blender.BlendingOutput(1.0, 0.0);
         this.sliceFillingContextProvider = new DensityFunction.ContextProvider() {
@@ -97,44 +88,48 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             }
         };
         this.noiseSettings = noiseGeneratorSettings.noiseSettings();
+        int l = Math.max(this.noiseSettings.minY(), levelHeightAccessor.getMinBuildHeight());
+        int m = Math.min(this.noiseSettings.minY() + this.noiseSettings.height(), levelHeightAccessor.getMaxBuildHeight());
+        int n = Mth.intFloorDiv(l, this.noiseSettings.getCellHeight());
+        int o = Mth.intFloorDiv(m - l, this.noiseSettings.getCellHeight());
         this.cellCountXZ = i;
-        this.cellCountY = j;
-        this.cellNoiseMinY = k;
+        this.cellCountY = o;
+        this.cellNoiseMinY = n;
         this.cellWidth = this.noiseSettings.getCellWidth();
         this.cellHeight = this.noiseSettings.getCellHeight();
-        this.firstCellX = Math.floorDiv(l, this.cellWidth);
-        this.firstCellZ = Math.floorDiv(m, this.cellWidth);
+        this.firstCellX = Math.floorDiv(j, this.cellWidth);
+        this.firstCellZ = Math.floorDiv(k, this.cellWidth);
         this.interpolators = Lists.newArrayList();
         this.cellCaches = Lists.newArrayList();
-        this.firstNoiseX = QuartPos.fromBlock(l);
-        this.firstNoiseZ = QuartPos.fromBlock(m);
+        this.firstNoiseX = QuartPos.fromBlock(j);
+        this.firstNoiseZ = QuartPos.fromBlock(k);
         this.noiseSizeXZ = QuartPos.fromBlock(i * this.cellWidth);
         this.blender = blender;
         this.beardifier = beardifierOrMarker;
         this.blendAlpha = new FlatCache(new BlendAlpha(), false);
         this.blendOffset = new FlatCache(new BlendOffset(), false);
 
-        int n;
-        int u;
-        for(n = 0; n <= this.noiseSizeXZ; ++n) {
-            u = this.firstNoiseX + n;
-            int p = QuartPos.toBlock(u);
+        int p;
+        int w;
+        for(p = 0; p <= this.noiseSizeXZ; ++p) {
+            w = this.firstNoiseX + p;
+            int r = QuartPos.toBlock(w);
 
-            for(int q = 0; q <= this.noiseSizeXZ; ++q) {
-                int r = this.firstNoiseZ + q;
-                int s = QuartPos.toBlock(r);
-                Blender.BlendingOutput blendingOutput = blender.blendOffsetAndFactor(p, s);
-                this.blendAlpha.values[n][q] = blendingOutput.alpha();
-                this.blendOffset.values[n][q] = blendingOutput.blendingOffset();
+            for(int s = 0; s <= this.noiseSizeXZ; ++s) {
+                int t = this.firstNoiseZ + s;
+                int u = QuartPos.toBlock(t);
+                Blender.BlendingOutput blendingOutput = blender.blendOffsetAndFactor(r, u);
+                this.blendAlpha.values[p][s] = blendingOutput.alpha();
+                this.blendOffset.values[p][s] = blendingOutput.blendingOffset();
             }
         }
 
         if (!noiseGeneratorSettings.isAquifersEnabled()) {
             this.aquifer = Aquifer.createDisabled(fluidPicker);
         } else {
-            n = SectionPos.blockToSectionCoord(l);
-            u = SectionPos.blockToSectionCoord(m);
-            this.aquifer = Aquifer.create(this, new ChunkPos(n, u), noiseRouter.barrierNoise(), noiseRouter.fluidLevelFloodednessNoise(), noiseRouter.fluidLevelSpreadNoise(), noiseRouter.lavaNoise(), noiseRouter.aquiferPositionalRandomFactory(), k * this.cellHeight, j * this.cellHeight, fluidPicker);
+            p = SectionPos.blockToSectionCoord(j);
+            w = SectionPos.blockToSectionCoord(k);
+            this.aquifer = Aquifer.create(this, new ChunkPos(p, w), noiseRouter.barrierNoise(), noiseRouter.fluidLevelFloodednessNoise(), noiseRouter.fluidLevelSpreadNoise(), noiseRouter.lavaNoise(), positionalRandomFactory, n * this.cellHeight, o * this.cellHeight, fluidPicker);
         }
 
         ImmutableList.Builder<BlockStateFiller> builder = ImmutableList.builder();
@@ -143,15 +138,15 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
             return this.aquifer.computeSubstance(functionContext, densityFunction.compute(functionContext));
         }));
         if (noiseGeneratorSettings.oreVeinsEnabled()) {
-            builder.add((Object)OreVeinifier.create(noiseRouter.veinToggle().mapAll(this::wrap), noiseRouter.veinRidged().mapAll(this::wrap), noiseRouter.veinGap().mapAll(this::wrap), noiseRouter.oreVeinsPositionalRandomFactory()));
+            builder.add((Object)OreVeinifier.create(noiseRouter.veinToggle().mapAll(this::wrap), noiseRouter.veinRidged().mapAll(this::wrap), noiseRouter.veinGap().mapAll(this::wrap), positionalRandomFactory2));
         }
 
         this.blockStateRule = new MaterialRuleList(builder.build());
         this.initialDensityNoJaggedness = noiseRouter.initialDensityWithoutJaggedness().mapAll(this::wrap);
     }
 
-    protected Climate.Sampler cachedClimateSampler(NoiseRouter noiseRouter) {
-        return new Climate.Sampler(noiseRouter.temperature().mapAll(this::wrap), noiseRouter.humidity().mapAll(this::wrap), noiseRouter.continents().mapAll(this::wrap), noiseRouter.erosion().mapAll(this::wrap), noiseRouter.depth().mapAll(this::wrap), noiseRouter.ridges().mapAll(this::wrap), noiseRouter.spawnTarget());
+    protected Climate.Sampler cachedClimateSampler(NoiseRouter noiseRouter, List<Climate.ParameterPoint> list) {
+        return new Climate.Sampler(noiseRouter.temperature().mapAll(this::wrap), noiseRouter.vegetation().mapAll(this::wrap), noiseRouter.continents().mapAll(this::wrap), noiseRouter.erosion().mapAll(this::wrap), noiseRouter.depth().mapAll(this::wrap), noiseRouter.ridges().mapAll(this::wrap), list);
     }
 
     @Nullable

@@ -265,7 +265,7 @@ public abstract class Mob extends LivingEntity {
         this.ambientSoundTime = -this.getAmbientSoundInterval();
     }
 
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         if (this.xpReward > 0) {
             int i = this.xpReward;
 

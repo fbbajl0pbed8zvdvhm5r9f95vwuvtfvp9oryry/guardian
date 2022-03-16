@@ -104,7 +104,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         }
 
         if (this.cachedList.isEmpty()) {
-            this.minecraft.setScreen(CreateWorldScreen.createFresh((Screen)null));
+            CreateWorldScreen.openFresh(this.minecraft, (Screen)null);
         } else {
             String string = ((String)supplier.get()).toLowerCase(Locale.ROOT);
             Iterator var5 = this.cachedList.iterator();
@@ -408,6 +408,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
         }
 
         public void editWorld() {
+            this.queueLoadScreen();
             String string = this.summary.getLevelId();
 
             try {
@@ -444,7 +445,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.summary.getLevelId());
 
                 try {
-                    WorldStem worldStem = this.minecraft.makeWorldStem(levelStorageAccess, false);
+                    WorldStem worldStem = this.minecraft.createWorldOpenFlows().loadWorldStem(levelStorageAccess, false);
 
                     try {
                         WorldGenSettings worldGenSettings = worldStem.worldData().worldGenSettings();
@@ -499,7 +500,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldListEntry> {
             this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             if (this.minecraft.getLevelSource().levelExists(this.summary.getLevelId())) {
                 this.queueLoadScreen();
-                this.minecraft.loadLevel(this.summary.getLevelId());
+                this.minecraft.createWorldOpenFlows().loadLevel(this.summary.getLevelId());
             }
 
         }
