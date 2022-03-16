@@ -6,7 +6,7 @@ import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.Set;
-import java.util.Map.Entry;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -47,27 +47,22 @@ public final class LevelStem {
         return this.generator;
     }
 
+    public static Stream<ResourceKey<LevelStem>> keysInOrder(Stream<ResourceKey<LevelStem>> stream) {
+        return Stream.concat(BUILTIN_ORDER.stream(), stream.filter(resourceKey -> !BUILTIN_ORDER.contains(resourceKey)));
+    }
+
     public static Registry<LevelStem> sortMap(Registry<LevelStem> registry) {
         WritableRegistry<LevelStem> writableRegistry = new MappedRegistry<>(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental(), null);
-
-        for (ResourceKey<LevelStem> resourceKey : BUILTIN_ORDER) {
-            LevelStem levelStem = registry.get(resourceKey);
+        keysInOrder(registry.registryKeySet().stream()).forEach(resourceKey -> {
+            LevelStem levelStem = registry.get((ResourceKey<LevelStem>)resourceKey);
             if (levelStem != null) {
-                writableRegistry.register(resourceKey, levelStem, registry.lifecycle(levelStem));
+                writableRegistry.register((ResourceKey<LevelStem>)resourceKey, levelStem, registry.lifecycle(levelStem));
             }
-        }
-
-        for (Entry<ResourceKey<LevelStem>, LevelStem> entry : registry.entrySet()) {
-            ResourceKey<LevelStem> resourceKey2 = entry.getKey();
-            if (!BUILTIN_ORDER.contains(resourceKey2)) {
-                writableRegistry.register(resourceKey2, entry.getValue(), registry.lifecycle(entry.getValue()));
-            }
-        }
-
+        });
         return writableRegistry;
     }
 
-    public static boolean stable(long l, Registry<LevelStem> registry) {
+    public static boolean stable(Registry<LevelStem> registry) {
         if (registry.size() != BUILTIN_ORDER.size()) {
             return false;
         }
@@ -76,26 +71,26 @@ public final class LevelStem {
         Optional<LevelStem> optional2 = registry.getOptional(NETHER);
         Optional<LevelStem> optional3 = registry.getOptional(END);
         if (!optional.isEmpty() && !optional2.isEmpty() && !optional3.isEmpty()) {
-            if (!optional.get().typeHolder().is(DimensionType.OVERWORLD_LOCATION) && !optional.get().typeHolder().is(DimensionType.OVERWORLD_CAVES_LOCATION)) {
+            if (!optional.get().typeHolder().is(BuiltinDimensionTypes.OVERWORLD) && !optional.get().typeHolder().is(BuiltinDimensionTypes.OVERWORLD_CAVES)) {
                 return false;
             }
 
-            if (!optional2.get().typeHolder().is(DimensionType.NETHER_LOCATION)) {
+            if (!optional2.get().typeHolder().is(BuiltinDimensionTypes.NETHER)) {
                 return false;
             }
 
-            if (!optional3.get().typeHolder().is(DimensionType.END_LOCATION)) {
+            if (!optional3.get().typeHolder().is(BuiltinDimensionTypes.END)) {
                 return false;
             }
 
             if (optional2.get().generator() instanceof NoiseBasedChunkGenerator && optional3.get().generator() instanceof NoiseBasedChunkGenerator) {
                 NoiseBasedChunkGenerator noiseBasedChunkGenerator = (NoiseBasedChunkGenerator)optional2.get().generator();
                 NoiseBasedChunkGenerator noiseBasedChunkGenerator2 = (NoiseBasedChunkGenerator)optional3.get().generator();
-                if (!noiseBasedChunkGenerator.stable(l, NoiseGeneratorSettings.NETHER)) {
+                if (!noiseBasedChunkGenerator.stable(NoiseGeneratorSettings.NETHER)) {
                     return false;
                 }
 
-                if (!noiseBasedChunkGenerator2.stable(l, NoiseGeneratorSettings.END)) {
+                if (!noiseBasedChunkGenerator2.stable(NoiseGeneratorSettings.END)) {
                     return false;
                 }
 
@@ -109,16 +104,9 @@ public final class LevelStem {
                 }
 
                 BiomeSource biomeSource = optional.get().generator().getBiomeSource();
-                if (biomeSource instanceof MultiNoiseBiomeSource && !((MultiNoiseBiomeSource)biomeSource).stable(MultiNoiseBiomeSource.Preset.OVERWORLD)) {
-                    return false;
-                }
-
-                if (!(noiseBasedChunkGenerator2.getBiomeSource() instanceof TheEndBiomeSource)) {
-                    return false;
-                }
-
-                TheEndBiomeSource theEndBiomeSource = (TheEndBiomeSource)noiseBasedChunkGenerator2.getBiomeSource();
-                return theEndBiomeSource.stable(l);
+                return biomeSource instanceof MultiNoiseBiomeSource && !((MultiNoiseBiomeSource)biomeSource).stable(MultiNoiseBiomeSource.Preset.OVERWORLD)
+                    ? false
+                    : noiseBasedChunkGenerator2.getBiomeSource() instanceof TheEndBiomeSource;
             } else {
                 return false;
             }

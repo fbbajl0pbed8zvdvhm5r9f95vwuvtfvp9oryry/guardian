@@ -44,7 +44,7 @@ public class OptimizeWorldScreen extends Screen {
     public static OptimizeWorldScreen create(
         Minecraft minecraft, BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl
     ) {
-        try (WorldStem worldStem = minecraft.makeWorldStem(levelStorageAccess, false)) {
+        try (WorldStem worldStem = minecraft.createWorldOpenFlows().loadWorldStem(levelStorageAccess, false)) {
             WorldData worldData = worldStem.worldData();
             levelStorageAccess.saveDataTag(worldStem.registryAccess(), worldData);
             return new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, worldData.worldGenSettings());

@@ -15,6 +15,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceThunk;
 import net.minecraft.util.FormattedCharSequence;
 import org.slf4j.Logger;
 
@@ -35,15 +36,16 @@ public class ClientLanguage extends Language {
 
         for (LanguageInfo languageInfo : list) {
             bl |= languageInfo.isBidirectional();
-            String string = String.format("lang/%s.json", languageInfo.getCode());
+            String string = languageInfo.getCode();
+            String string2 = String.format("lang/%s.json", string);
 
-            for (String string2 : resourceManager.getNamespaces()) {
+            for (String string3 : resourceManager.getNamespaces()) {
                 try {
-                    ResourceLocation resourceLocation = new ResourceLocation(string2, string);
-                    appendFrom(resourceManager.getResources(resourceLocation), map);
-                } catch (FileNotFoundException var10) {
+                    ResourceLocation resourceLocation = new ResourceLocation(string3, string2);
+                    appendFrom(string, resourceManager.getResourceStack(resourceLocation), map);
+                } catch (FileNotFoundException var11) {
                 } catch (Exception exception) {
-                    LOGGER.warn("Skipped language file: {}:{} ({})", string2, string, exception.toString());
+                    LOGGER.warn("Skipped language file: {}:{} ({})", string3, string2, exception.toString());
                 }
             }
         }
@@ -51,12 +53,15 @@ public class ClientLanguage extends Language {
         return new ClientLanguage(ImmutableMap.copyOf(map), bl);
     }
 
-    private static void appendFrom(List<Resource> list, Map<String, String> map) {
-        for (Resource resource : list) {
-            try (InputStream inputStream = resource.getInputStream()) {
+    private static void appendFrom(String string, List<ResourceThunk> list, Map<String, String> map) {
+        for (ResourceThunk resourceThunk : list) {
+            try (
+                Resource resource = resourceThunk.open();
+                InputStream inputStream = resource.getInputStream();
+            ) {
                 Language.loadFromJson(inputStream, map::put);
             } catch (IOException iOException) {
-                LOGGER.warn("Failed to load translations from {}", resource, iOException);
+                LOGGER.warn("Failed to load translations for {} from pack {}", string, resourceThunk.sourcePackId(), iOException);
             }
         }
     }

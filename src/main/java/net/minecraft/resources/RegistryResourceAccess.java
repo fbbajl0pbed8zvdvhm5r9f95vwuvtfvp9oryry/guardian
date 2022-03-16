@@ -17,12 +17,9 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -31,55 +28,62 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 
 public interface RegistryResourceAccess {
-    <E> Collection<ResourceKey<E>> listResources(ResourceKey<? extends Registry<E>> resourceKey);
+    <E> Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> resourceKey);
 
-    <E> Optional<DataResult<RegistryResourceAccess.ParsedEntry<E>>> parseElement(
-        DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder
-    );
+    <E> Optional<RegistryResourceAccess.EntryThunk<E>> getResource(ResourceKey<E> resourceKey);
 
     static RegistryResourceAccess forResourceManager(final ResourceManager resourceManager) {
         return new RegistryResourceAccess() {
             private static final String JSON = ".json";
 
             @Override
-            public <E> Collection<ResourceKey<E>> listResources(ResourceKey<? extends Registry<E>> resourceKey) {
-                String string = registryDirPath(resourceKey);
-                Set<ResourceKey<E>> set = new HashSet<>();
-                resourceManager.listResources(string, stringx -> stringx.endsWith(".json")).forEach(resourceLocation -> {
-                    String string2 = resourceLocation.getPath();
-                    String string3 = string2.substring(string.length() + 1, string2.length() - ".json".length());
-                    set.add(ResourceKey.create(resourceKey, new ResourceLocation(resourceLocation.getNamespace(), string3)));
-                });
-                return set;
+            public <E> Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> resourceKey) {
+                String string = registryDirPath(resourceKey.location());
+                Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> map = Maps.newHashMap();
+                resourceManager.listResources(string, resourceLocation -> resourceLocation.getPath().endsWith(".json"))
+                    .forEach((resourceLocation, resourceThunk) -> {
+                        String string2 = resourceLocation.getPath();
+                        String string3 = string2.substring(string.length() + 1, string2.length() - ".json".length());
+                        ResourceKey<E> resourceKey2 = ResourceKey.create(resourceKey, new ResourceLocation(resourceLocation.getNamespace(), string3));
+                        map.put(resourceKey2, (dynamicOps, decoder) -> {
+                            try (Resource resource = resourceThunk.open()) {
+                                return this.decodeElement(dynamicOps, decoder, resource);
+                            } catch (IOException | JsonIOException | JsonSyntaxException exception) {
+                                return DataResult.error("Failed to parse " + resourceLocation + " file: " + exception.getMessage());
+                            }
+                        });
+                    });
+                return map;
             }
 
             @Override
-            public <E> Optional<DataResult<RegistryResourceAccess.ParsedEntry<E>>> parseElement(
-                DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder
-            ) {
-                ResourceLocation resourceLocation = elementPath(resourceKey, resourceKey2);
-                if (!resourceManager.hasResource(resourceLocation)) {
-                    return Optional.empty();
-                }
+            public <E> Optional<RegistryResourceAccess.EntryThunk<E>> getResource(ResourceKey<E> resourceKey) {
+                ResourceLocation resourceLocation = elementPath(resourceKey);
+                return !resourceManager.hasResource(resourceLocation) ? Optional.empty() : Optional.of((dynamicOps, decoder) -> {
+                    try (Resource resource = resourceManager.getResource(resourceLocation)) {
+                        return this.decodeElement(dynamicOps, decoder, resource);
+                    } catch (IOException | JsonIOException | JsonSyntaxException exception) {
+                        return DataResult.error("Failed to parse " + resourceLocation + " file: " + exception.getMessage());
+                    }
+                });
+            }
 
-                try (
-                    Resource resource = resourceManager.getResource(resourceLocation);
-                    Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-                ) {
+            private <E> DataResult<RegistryResourceAccess.ParsedEntry<E>> decodeElement(
+                DynamicOps<JsonElement> dynamicOps, Decoder<E> decoder, Resource resource
+            ) throws IOException {
+                try (Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8)) {
                     JsonElement jsonElement = JsonParser.parseReader(reader);
-                    return Optional.of(decoder.parse(dynamicOps, jsonElement).map(RegistryResourceAccess.ParsedEntry::createWithoutId));
-                } catch (IOException | JsonIOException | JsonSyntaxException exception) {
-                    return Optional.of(DataResult.error("Failed to parse " + resourceLocation + " file: " + exception.getMessage()));
+                    return decoder.parse(dynamicOps, jsonElement).map(RegistryResourceAccess.ParsedEntry::createWithoutId);
                 }
             }
 
-            private static String registryDirPath(ResourceKey<? extends Registry<?>> resourceKey) {
-                return resourceKey.location().getPath();
+            private static String registryDirPath(ResourceLocation resourceLocation) {
+                return resourceLocation.getPath();
             }
 
-            private static <E> ResourceLocation elementPath(ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2) {
+            private static <E> ResourceLocation elementPath(ResourceKey<E> resourceKey) {
                 return new ResourceLocation(
-                    resourceKey2.location().getNamespace(), registryDirPath(resourceKey) + "/" + resourceKey2.location().getPath() + ".json"
+                    resourceKey.location().getNamespace(), registryDirPath(resourceKey.registry()) + "/" + resourceKey.location().getPath() + ".json"
                 );
             }
 
@@ -88,6 +92,11 @@ public interface RegistryResourceAccess {
                 return "ResourceAccess[" + resourceManager + "]";
             }
         };
+    }
+
+    @FunctionalInterface
+    interface EntryThunk<E> {
+        DataResult<RegistryResourceAccess.ParsedEntry<E>> parseElement(DynamicOps<JsonElement> dynamicOps, Decoder<E> decoder);
     }
 
     final class InMemoryStorage implements RegistryResourceAccess {
@@ -105,25 +114,31 @@ public interface RegistryResourceAccess {
         }
 
         @Override
-        public <E> Collection<ResourceKey<E>> listResources(ResourceKey<? extends Registry<E>> resourceKey) {
-            return this.entries.keySet().stream().flatMap(resourceKey2 -> resourceKey2.cast(resourceKey).stream()).collect(Collectors.toList());
+        public <E> Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> listResources(ResourceKey<? extends Registry<E>> resourceKey) {
+            return this.entries
+                .entrySet()
+                .stream()
+                .filter(entry -> entry.getKey().isFor(resourceKey))
+                .collect(Collectors.toMap(entry -> (ResourceKey<E>)entry.getKey(), entry -> entry.getValue()::parse));
         }
 
         @Override
-        public <E> Optional<DataResult<RegistryResourceAccess.ParsedEntry<E>>> parseElement(
-            DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends Registry<E>> resourceKey, ResourceKey<E> resourceKey2, Decoder<E> decoder
-        ) {
-            RegistryResourceAccess.InMemoryStorage.Entry entry = this.entries.get(resourceKey2);
-            return entry == null
-                ? Optional.of(DataResult.error("Unknown element: " + resourceKey2))
-                : Optional.of(
-                    decoder.parse(dynamicOps, entry.data)
-                        .setLifecycle(entry.lifecycle)
-                        .map(object -> RegistryResourceAccess.ParsedEntry.createWithId((E)object, entry.id))
-                );
+        public <E> Optional<RegistryResourceAccess.EntryThunk<E>> getResource(ResourceKey<E> resourceKey) {
+            RegistryResourceAccess.InMemoryStorage.Entry entry = this.entries.get(resourceKey);
+            if (entry == null) {
+                DataResult<RegistryResourceAccess.ParsedEntry<E>> dataResult = DataResult.error("Unknown element: " + resourceKey);
+                return Optional.of((dynamicOps, decoder) -> dataResult);
+            } else {
+                return Optional.of(entry::parse);
+            }
         }
 
         record Entry(JsonElement data, int id, Lifecycle lifecycle) {
+            public <E> DataResult<RegistryResourceAccess.ParsedEntry<E>> parse(DynamicOps<JsonElement> dynamicOps, Decoder<E> decoder) {
+                return decoder.parse(dynamicOps, this.data)
+                    .setLifecycle(this.lifecycle)
+                    .map(object -> RegistryResourceAccess.ParsedEntry.createWithId((E)object, this.id));
+            }
         }
     }
 

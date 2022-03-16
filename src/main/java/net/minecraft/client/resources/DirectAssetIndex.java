@@ -36,16 +36,16 @@ public class DirectAssetIndex extends AssetIndex {
     }
 
     @Override
-    public Collection<ResourceLocation> getFiles(String string, String string2, int i, Predicate<String> predicate) {
+    public Collection<ResourceLocation> getFiles(String string, String string2, Predicate<ResourceLocation> predicate) {
         Path path = this.assetsDirectory.toPath().resolve(string2);
 
-        try (Stream<Path> stream = Files.walk(path.resolve(string), i)) {
+        try (Stream<Path> stream = Files.walk(path.resolve(string))) {
             return stream.filter(pathx -> Files.isRegularFile(pathx))
                 .filter(pathx -> !pathx.endsWith(".mcmeta"))
-                .filter(pathx -> predicate.test(pathx.getFileName().toString()))
                 .map(path2 -> new ResourceLocation(string2, path.relativize(path2).toString().replaceAll("\\\\", "/")))
+                .filter(predicate)
                 .collect(Collectors.toList());
-        } catch (NoSuchFileException var11) {
+        } catch (NoSuchFileException var10) {
         } catch (IOException iOException) {
             LOGGER.warn("Unable to getFiles on {}", string, iOException);
         }

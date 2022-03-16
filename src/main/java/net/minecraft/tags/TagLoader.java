@@ -8,24 +8,25 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceThunk;
 import net.minecraft.util.GsonHelper;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 public class TagLoader<T> {
@@ -44,39 +45,33 @@ public class TagLoader<T> {
     public Map<ResourceLocation, Tag.Builder> load(ResourceManager resourceManager) {
         Map<ResourceLocation, Tag.Builder> map = Maps.newHashMap();
 
-        for (ResourceLocation resourceLocation : resourceManager.listResources(this.directory, stringx -> stringx.endsWith(".json"))) {
+        for (Entry<ResourceLocation, List<ResourceThunk>> entry : resourceManager.listResourceStacks(
+                this.directory, resourceLocationx -> resourceLocationx.getPath().endsWith(".json")
+            )
+            .entrySet()) {
+            ResourceLocation resourceLocation = entry.getKey();
             String string = resourceLocation.getPath();
             ResourceLocation resourceLocation2 = new ResourceLocation(
                 resourceLocation.getNamespace(), string.substring(this.directory.length() + 1, string.length() - PATH_SUFFIX_LENGTH)
             );
 
-            try {
-                for (Resource resource : resourceManager.getResources(resourceLocation)) {
-                    try (
-                        InputStream inputStream = resource.getInputStream();
-                        Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                    ) {
-                        JsonObject jsonObject = GsonHelper.fromJson(GSON, reader, JsonObject.class);
-                        if (jsonObject == null) {
-                            LOGGER.error(
-                                "Couldn't load tag list {} from {} in data pack {} as it is empty or null",
-                                resourceLocation2,
-                                resourceLocation,
-                                resource.getSourceName()
-                            );
-                        } else {
-                            map.computeIfAbsent(resourceLocation2, resourceLocationx -> Tag.Builder.tag()).addFromJson(jsonObject, resource.getSourceName());
-                        }
-                    } catch (IOException | RuntimeException exception) {
-                        LOGGER.error(
-                            "Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resource.getSourceName(), exception
-                        );
-                    } finally {
-                        IOUtils.closeQuietly(resource);
+            for (ResourceThunk resourceThunk : entry.getValue()) {
+                try (
+                    Resource resource = resourceThunk.open();
+                    InputStream inputStream = resource.getInputStream();
+                    Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+                ) {
+                    JsonObject jsonObject = GsonHelper.fromJson(GSON, reader, JsonObject.class);
+                    if (jsonObject == null) {
+                        throw new NullPointerException("Invalid JSON contents");
                     }
+
+                    map.computeIfAbsent(resourceLocation2, resourceLocationx -> Tag.Builder.tag()).addFromJson(jsonObject, resourceThunk.sourcePackId());
+                } catch (Exception exception) {
+                    LOGGER.error(
+                        "Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resourceThunk.sourcePackId(), exception
+                    );
                 }
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't read tag list {} from {}", resourceLocation2, resourceLocation, iOException);
             }
         }
 
