@@ -12,6 +12,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Map.Entry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -33,14 +34,18 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
         Map<ResourceLocation, JsonElement> map = Maps.newHashMap();
         int i = this.directory.length() + 1;
 
-        for (ResourceLocation resourceLocation : resourceManager.listResources(this.directory, stringx -> stringx.endsWith(".json"))) {
+        for (Entry<ResourceLocation, ResourceThunk> entry : resourceManager.listResources(
+                this.directory, resourceLocationx -> resourceLocationx.getPath().endsWith(".json")
+            )
+            .entrySet()) {
+            ResourceLocation resourceLocation = entry.getKey();
             String string = resourceLocation.getPath();
             ResourceLocation resourceLocation2 = new ResourceLocation(
                 resourceLocation.getNamespace(), string.substring(i, string.length() - PATH_SUFFIX_LENGTH)
             );
 
             try (
-                Resource resource = resourceManager.getResource(resourceLocation);
+                Resource resource = entry.getValue().open();
                 InputStream inputStream = resource.getInputStream();
                 Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
             ) {

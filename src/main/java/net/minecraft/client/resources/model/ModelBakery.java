@@ -357,21 +357,24 @@ public class ModelBakery {
                 List<Pair<String, BlockModelDefinition>> list2;
                 try {
                     list2 = this.resourceManager
-                        .getResources(resourceLocation4)
+                        .getResourceStack(resourceLocation4)
                         .stream()
                         .map(
-                            resource -> {
-                                try (InputStream inputStream = resource.getInputStream()) {
+                            resourceThunk -> {
+                                try (
+                                    Resource resource = resourceThunk.open();
+                                    InputStream inputStream = resource.getInputStream();
+                                ) {
                                     return Pair.of(
-                                        resource.getSourceName(),
+                                        resourceThunk.sourcePackId(),
                                         BlockModelDefinition.fromStream(this.context, new InputStreamReader(inputStream, StandardCharsets.UTF_8))
                                     );
                                 } catch (Exception exceptionx) {
                                     throw new ModelBakery.BlockStateDefinitionException(
                                         String.format(
                                             "Exception loading blockstate definition: '%s' in resourcepack: '%s': %s",
-                                            resource.getLocation(),
-                                            resource.getSourceName(),
+                                            resourceLocation4,
+                                            resourceThunk.sourcePackId(),
                                             exceptionx.getMessage()
                                         )
                                     );

@@ -8,10 +8,10 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceThunk;
 import net.minecraft.tags.Tag;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -75,29 +76,30 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         CompletableFuture<Map<ResourceLocation, Tag.Builder>> completableFuture = CompletableFuture.supplyAsync(
             () -> this.tagsLoader.load(resourceManager), executor
         );
-        CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction>>> completableFuture2 = CompletableFuture.<Collection<ResourceLocation>>supplyAsync(
-                () -> resourceManager.listResources("functions", string -> string.endsWith(".mcfunction")), executor
+        CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction>>> completableFuture2 = CompletableFuture.<Map<ResourceLocation, ResourceThunk>>supplyAsync(
+                () -> resourceManager.listResources("functions", resourceLocation -> resourceLocation.getPath().endsWith(".mcfunction")), executor
             )
             .thenCompose(
-                collection -> {
-                    Map<ResourceLocation, CompletableFuture<CommandFunction>> map = Maps.newHashMap();
+                map -> {
+                    Map<ResourceLocation, CompletableFuture<CommandFunction>> map2 = Maps.newHashMap();
                     CommandSourceStack commandSourceStack = new CommandSourceStack(
                         CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null, this.functionCompilationLevel, "", TextComponent.EMPTY, null, null
                     );
 
-                    for (ResourceLocation resourceLocation : collection) {
+                    for (Entry<ResourceLocation, ResourceThunk> entry : map.entrySet()) {
+                        ResourceLocation resourceLocation = entry.getKey();
                         String string = resourceLocation.getPath();
                         ResourceLocation resourceLocation2 = new ResourceLocation(
                             resourceLocation.getNamespace(), string.substring(PATH_PREFIX_LENGTH, string.length() - PATH_SUFFIX_LENGTH)
                         );
-                        map.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
-                            List<String> list = readLines(resourceManager, resourceLocation);
+                        map2.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
+                            List<String> list = readLines(entry.getValue());
                             return CommandFunction.fromLines(resourceLocation2, this.dispatcher, commandSourceStack, list);
                         }, executor));
                     }
 
-                    CompletableFuture<?>[] completableFutures = map.values().toArray(new CompletableFuture[0]);
-                    return CompletableFuture.allOf(completableFutures).handle((void_, throwable) -> map);
+                    CompletableFuture<?>[] completableFutures = map2.values().toArray(new CompletableFuture[0]);
+                    return CompletableFuture.allOf(completableFutures).handle((void_, throwable) -> map2);
                 }
             );
         return completableFuture.thenCombine(completableFuture2, Pair::of).thenCompose(preparationBarrier::wait).thenAcceptAsync(pair -> {
@@ -117,8 +119,8 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         }, executor2);
     }
 
-    private static List<String> readLines(ResourceManager resourceManager, ResourceLocation resourceLocation) {
-        try (Resource resource = resourceManager.getResource(resourceLocation)) {
+    private static List<String> readLines(ResourceThunk resourceThunk) {
+        try (Resource resource = resourceThunk.open()) {
             return IOUtils.readLines(resource.getInputStream(), StandardCharsets.UTF_8);
         } catch (IOException iOException) {
             throw new CompletionException(iOException);

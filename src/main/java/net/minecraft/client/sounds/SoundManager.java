@@ -32,6 +32,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceThunk;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.GsonHelper;
@@ -63,10 +64,11 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
             profilerFiller.push(string);
 
             try {
-                for (Resource resource : resourceManager.getResources(new ResourceLocation(string, "sounds.json"))) {
-                    profilerFiller.push(resource.getSourceName());
+                for (ResourceThunk resourceThunk : resourceManager.getResourceStack(new ResourceLocation(string, "sounds.json"))) {
+                    profilerFiller.push(resourceThunk.sourcePackId());
 
                     try (
+                        Resource resource = resourceThunk.open();
                         InputStream inputStream = resource.getInputStream();
                         Reader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
                     ) {
@@ -80,12 +82,12 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
 
                         profilerFiller.pop();
                     } catch (RuntimeException runtimeException) {
-                        LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resource.getSourceName(), runtimeException);
+                        LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resourceThunk.sourcePackId(), runtimeException);
                     }
 
                     profilerFiller.pop();
                 }
-            } catch (IOException var19) {
+            } catch (IOException var22) {
             }
 
             profilerFiller.pop();

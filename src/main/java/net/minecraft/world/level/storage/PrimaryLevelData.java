@@ -33,6 +33,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.timers.TimerCallbacks;
 import net.minecraft.world.level.timers.TimerQueue;
@@ -108,6 +109,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         WorldGenSettings worldGenSettings,
         Lifecycle lifecycle
     ) {
+        if (!worldGenSettings.dimensions().containsKey(LevelStem.OVERWORLD)) {
+            throw new IllegalStateException("Missing Overworld dimension data");
+        }
+
         this.fixerUpper = dataFixer;
         this.wasModded = bl;
         this.xSpawn = j;

@@ -1,6 +1,5 @@
 package net.minecraft.client;
 
-import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
@@ -12,12 +11,13 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
+@Deprecated(forRemoval = true)
 @Environment(EnvType.CLIENT)
 public class CycleOption<T> extends Option {
     private final CycleOption.OptionSetter<T> setter;
     private final Function<Options, T> getter;
     private final Supplier<CycleButton.Builder<T>> buttonSetup;
-    private Function<Minecraft, CycleButton.TooltipSupplier<T>> tooltip = minecraft -> object -> ImmutableList.of();
+    private Function<Minecraft, Option.TooltipSupplier<T>> tooltip = noTooltip();
 
     private CycleOption(String string, Function<Options, T> function, CycleOption.OptionSetter<T> optionSetter, Supplier<CycleButton.Builder<T>> supplier) {
         super(string);
@@ -75,14 +75,14 @@ public class CycleOption<T> extends Option {
         });
     }
 
-    public CycleOption<T> setTooltip(Function<Minecraft, CycleButton.TooltipSupplier<T>> function) {
+    public CycleOption<T> setTooltip(Function<Minecraft, Option.TooltipSupplier<T>> function) {
         this.tooltip = function;
         return this;
     }
 
     @Override
     public AbstractWidget createButton(Options options, int i, int j, int k) {
-        CycleButton.TooltipSupplier<T> tooltipSupplier = this.tooltip.apply(Minecraft.getInstance());
+        Option.TooltipSupplier<T> tooltipSupplier = this.tooltip.apply(Minecraft.getInstance());
         return this.buttonSetup
             .get()
             .withTooltip(tooltipSupplier)
