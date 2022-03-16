@@ -23,6 +23,7 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
+import net.minecraft.resource.ResourceRef;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
@@ -58,10 +59,11 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
             profiler.push(string);
 
             try {
-                for (Resource resource : resourceManager.getAllResources(new Identifier(string, "sounds.json"))) {
-                    profiler.push(resource.getResourcePackName());
+                for (ResourceRef resourceRef : resourceManager.getAllResources(new Identifier(string, "sounds.json"))) {
+                    profiler.push(resourceRef.getPackName());
 
                     try (
+                        Resource resource = resourceRef.open();
                         InputStream inputStream = resource.getInputStream();
                         Reader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
                     ) {
@@ -75,12 +77,12 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
 
                         profiler.pop();
                     } catch (RuntimeException runtimeException) {
-                        LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resource.getResourcePackName(), runtimeException);
+                        LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resourceRef.getPackName(), runtimeException);
                     }
 
                     profiler.pop();
                 }
-            } catch (IOException var19) {
+            } catch (IOException var22) {
             }
 
             profiler.pop();

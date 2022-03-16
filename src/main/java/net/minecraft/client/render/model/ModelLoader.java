@@ -361,10 +361,13 @@ public class ModelLoader {
                         .getAllResources(identifier3)
                         .stream()
                         .map(
-                            resource -> {
-                                try (InputStream inputStream = resource.getInputStream()) {
+                            resourceRef -> {
+                                try (
+                                    Resource resource = resourceRef.open();
+                                    InputStream inputStream = resource.getInputStream();
+                                ) {
                                     return Pair.of(
-                                        resource.getResourcePackName(),
+                                        resourceRef.getPackName(),
                                         ModelVariantMap.fromJson(
                                             this.variantMapDeserializationContext, new InputStreamReader(inputStream, StandardCharsets.UTF_8)
                                         )
@@ -373,8 +376,8 @@ public class ModelLoader {
                                     throw new ModelLoader.ModelLoaderException(
                                         String.format(
                                             "Exception loading blockstate definition: '%s' in resourcepack: '%s': %s",
-                                            resource.getId(),
-                                            resource.getResourcePackName(),
+                                            identifier3,
+                                            resourceRef.getPackName(),
                                             exceptionx.getMessage()
                                         )
                                     );

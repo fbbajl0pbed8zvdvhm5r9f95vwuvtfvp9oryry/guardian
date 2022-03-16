@@ -12,6 +12,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Map.Entry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.profiler.Profiler;
@@ -37,12 +38,13 @@ public abstract class JsonDataLoader extends SinglePreparationResourceReloader<M
         Map<Identifier, JsonElement> map = Maps.newHashMap();
         int i = this.dataType.length() + 1;
 
-        for (Identifier identifier : resourceManager.findResources(this.dataType, path -> path.endsWith(".json"))) {
+        for (Entry<Identifier, ResourceRef> entry : resourceManager.findResources(this.dataType, id -> id.getPath().endsWith(".json")).entrySet()) {
+            Identifier identifier = entry.getKey();
             String string = identifier.getPath();
             Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(i, string.length() - FILE_SUFFIX_LENGTH));
 
             try (
-                Resource resource = resourceManager.getResource(identifier);
+                Resource resource = entry.getValue().open();
                 InputStream inputStream = resource.getInputStream();
                 Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
             ) {

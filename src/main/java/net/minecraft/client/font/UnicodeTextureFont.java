@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.IllegalFormatException;
 import java.util.Map;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,6 +28,7 @@ public class UnicodeTextureFont implements Font {
     private static final int field_32232 = 256;
     private static final int field_32233 = 256;
     private static final int field_32234 = 256;
+    private static final byte field_37905 = 0;
     private final ResourceManager resourceManager;
     private final byte[] sizes;
     private final String template;
@@ -73,8 +75,8 @@ public class UnicodeTextureFont implements Font {
 
     @Nullable
     @Override
-    public RenderableGlyph getGlyph(int codePoint) {
-        if (codePoint >= 0 && codePoint <= 65535) {
+    public Glyph getGlyph(int codePoint) {
+        if (codePoint >= 0 && codePoint < this.sizes.length) {
             byte b = this.sizes[codePoint];
             if (b != 0) {
                 NativeImage nativeImage = this.images.computeIfAbsent(this.getImageId(codePoint), this::getGlyphImage);
@@ -94,7 +96,7 @@ public class UnicodeTextureFont implements Font {
     public IntSet getProvidedGlyphs() {
         IntSet intSet = new IntOpenHashSet();
 
-        for (int i = 0; i < 65535; i++) {
+        for (int i = 0; i < this.sizes.length; i++) {
             if (this.sizes[i] != 0) {
                 intSet.add(i);
             }
@@ -150,8 +152,7 @@ public class UnicodeTextureFont implements Font {
         @Override
         public Font load(ResourceManager manager) {
             try (Resource resource = MinecraftClient.getInstance().getResourceManager().getResource(this.sizes)) {
-                byte[] bs = new byte[65536];
-                resource.getInputStream().read(bs);
+                byte[] bs = resource.getInputStream().readNBytes(65536);
                 return new UnicodeTextureFont(manager, bs, this.template);
             } catch (IOException iOException) {
                 UnicodeTextureFont.LOGGER.error("Cannot load {}, unicode glyphs will not render correctly", this.sizes);
@@ -161,49 +162,10 @@ public class UnicodeTextureFont implements Font {
     }
 
     @Environment(EnvType.CLIENT)
-    static class UnicodeTextureGlyph implements RenderableGlyph {
-        private final int width;
-        private final int height;
-        private final int unpackSkipPixels;
-        private final int unpackSkipRows;
-        private final NativeImage image;
-
-        UnicodeTextureGlyph(int unpackSkipPixels, int unpackSkipRows, int width, int height, NativeImage image) {
-            this.width = width;
-            this.height = height;
-            this.unpackSkipPixels = unpackSkipPixels;
-            this.unpackSkipRows = unpackSkipRows;
-            this.image = image;
-        }
-
-        @Override
-        public float getOversample() {
-            return 2.0F;
-        }
-
-        @Override
-        public int getWidth() {
-            return this.width;
-        }
-
-        @Override
-        public int getHeight() {
-            return this.height;
-        }
-
+    record UnicodeTextureGlyph(int unpackSkipPixels, int unpackSkipRows, int width, int height, NativeImage image) implements Glyph {
         @Override
         public float getAdvance() {
             return this.width / 2 + 1;
-        }
-
-        @Override
-        public void upload(int x, int y) {
-            this.image.upload(0, x, y, this.unpackSkipPixels, this.unpackSkipRows, this.width, this.height, false, false);
-        }
-
-        @Override
-        public boolean hasColor() {
-            return this.image.getFormat().getChannelCount() > 1;
         }
 
         @Override
@@ -214,6 +176,49 @@ public class UnicodeTextureFont implements Font {
         @Override
         public float getBoldOffset() {
             return 0.5F;
+        }
+
+        @Override
+        public GlyphRenderer bake(Function<RenderableGlyph, GlyphRenderer> glyphRendererGetter) {
+            return glyphRendererGetter.apply(
+                new RenderableGlyph() {
+                    @Override
+                    public float getOversample() {
+                        return 2.0F;
+                    }
+
+                    @Override
+                    public int getWidth() {
+                        return UnicodeTextureGlyph.this.width;
+                    }
+
+                    @Override
+                    public int getHeight() {
+                        return UnicodeTextureGlyph.this.height;
+                    }
+
+                    @Override
+                    public void upload(int x, int y) {
+                        UnicodeTextureGlyph.this.image
+                            .upload(
+                                0,
+                                x,
+                                y,
+                                UnicodeTextureGlyph.this.unpackSkipPixels,
+                                UnicodeTextureGlyph.this.unpackSkipRows,
+                                UnicodeTextureGlyph.this.width,
+                                UnicodeTextureGlyph.this.height,
+                                false,
+                                false
+                            );
+                    }
+
+                    @Override
+                    public boolean hasColor() {
+                        return UnicodeTextureGlyph.this.image.getFormat().getChannelCount() > 1;
+                    }
+                }
+            );
         }
     }
 }

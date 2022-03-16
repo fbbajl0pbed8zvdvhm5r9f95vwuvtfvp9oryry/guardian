@@ -2261,7 +2261,7 @@
   "commands.perf.reportSaved": "Hata ayıklama raporu %s'e kaydedildi",
   "commands.perf.started": "10 saniyelik performans analizi başlatıldı (erken sonlandırmak için '/perf stop' kullan)",
   "commands.perf.stopped": "Performans profillemesi %s saniye ve %s birim zaman sonra durduruldu (saniyede %s birim)",
-  "commands.placefeature.failed": "Özellik yerleştirelemedi",
+  "commands.placefeature.failed": "Özellik yerleştirilemedi",
   "commands.placefeature.invalid": "\"%s\" türünde özellik yok",
   "commands.placefeature.success": "\"%s\" %s,%s,%s konumuna yerleştirildi",
   "commands.playsound.failed": "Ses duyulmak için çok uzakta",

@@ -11,18 +11,19 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
+import net.minecraft.resource.ResourceRef;
 import net.minecraft.resource.ResourceReloader;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.util.Identifier;
@@ -46,65 +47,50 @@ public class FontManager implements AutoCloseable {
             Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
             Map<Identifier, List<Font>> map = Maps.newHashMap();
 
-            for (Identifier identifier : resourceManager.findResources("font", fileName -> fileName.endsWith(".json"))) {
+            for (Entry<Identifier, List<ResourceRef>> entry : resourceManager.findAllResources("font", id -> id.getPath().endsWith(".json")).entrySet()) {
+                Identifier identifier = entry.getKey();
                 String string = identifier.getPath();
                 Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring("font/".length(), string.length() - ".json".length()));
                 List<Font> list = map.computeIfAbsent(identifier2, id -> Lists.newArrayList(new BlankFont()));
                 profiler.push(identifier2::toString);
 
-                try {
-                    for (Resource resource : resourceManager.getAllResources(identifier)) {
-                        profiler.push(resource::getResourcePackName);
+                for (ResourceRef resourceRef : entry.getValue()) {
+                    profiler.push(resourceRef.getPackName());
 
-                        try (
-                            InputStream inputStream = resource.getInputStream();
-                            Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                        ) {
+                    try (
+                        Resource resource = resourceRef.open();
+                        InputStream inputStream = resource.getInputStream();
+                        Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+                    ) {
+                        try {
                             profiler.push("reading");
                             JsonArray jsonArray = JsonHelper.getArray(JsonHelper.deserialize(gson, reader, JsonObject.class), "providers");
                             profiler.swap("parsing");
 
                             for (int i = jsonArray.size() - 1; i >= 0; i--) {
                                 JsonObject jsonObject = JsonHelper.asObject(jsonArray.get(i), "providers[" + i + "]");
+                                String string2 = JsonHelper.getString(jsonObject, "type");
+                                FontType fontType = FontType.byId(string2);
 
                                 try {
-                                    String string2 = JsonHelper.getString(jsonObject, "type");
-                                    FontType fontType = FontType.byId(string2);
                                     profiler.push(string2);
                                     Font font = fontType.createLoader(jsonObject).load(resourceManager);
                                     if (font != null) {
                                         list.add(font);
                                     }
-
+                                } finally {
                                     profiler.pop();
-                                } catch (RuntimeException runtimeException) {
-                                    FontManager.LOGGER
-                                        .warn(
-                                            "Unable to read definition '{}' in {} in resourcepack: '{}': {}",
-                                            identifier2,
-                                            "fonts.json",
-                                            resource.getResourcePackName(),
-                                            runtimeException.getMessage()
-                                        );
                                 }
                             }
-
+                        } finally {
                             profiler.pop();
-                        } catch (RuntimeException runtimeException2) {
-                            FontManager.LOGGER
-                                .warn(
-                                    "Unable to load font '{}' in {} in resourcepack: '{}': {}",
-                                    identifier2,
-                                    "fonts.json",
-                                    resource.getResourcePackName(),
-                                    runtimeException2.getMessage()
-                                );
                         }
-
-                        profiler.pop();
+                    } catch (Exception exception) {
+                        FontManager.LOGGER
+                            .warn("Unable to load font '{}' in {} in resourcepack: '{}'", identifier2, "fonts.json", resourceRef.getPackName(), exception);
                     }
-                } catch (IOException iOException) {
-                    FontManager.LOGGER.warn("Unable to load font '{}' in {}: {}", identifier2, "fonts.json", iOException.getMessage());
+
+                    profiler.pop();
                 }
 
                 profiler.push("caching");

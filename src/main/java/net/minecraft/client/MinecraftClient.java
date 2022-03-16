@@ -3,7 +3,6 @@ package net.minecraft.client;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Queues;
-import com.google.gson.JsonElement;
 import com.mojang.authlib.AuthenticationService;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.GameProfileRepository;
@@ -16,12 +15,7 @@ import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.platform.GlDebugInfo;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.DataFixer;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.JsonOps;
-import com.mojang.serialization.Lifecycle;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,7 +37,6 @@ import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -65,25 +58,22 @@ import net.minecraft.client.font.FontManager;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlDebug;
+import net.minecraft.client.gl.GlTimer;
 import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.gl.WindowFramebuffer;
 import net.minecraft.client.gui.WorldGenerationProgressTracker;
 import net.minecraft.client.gui.hud.InGameHud;
-import net.minecraft.client.gui.screen.BackupPromptScreen;
 import net.minecraft.client.gui.screen.ChatScreen;
-import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
-import net.minecraft.client.gui.screen.DatapackFailureScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.LevelLoadingScreen;
+import net.minecraft.client.gui.screen.MessageScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
 import net.minecraft.client.gui.screen.Overlay;
 import net.minecraft.client.gui.screen.ProgressScreen;
-import net.minecraft.client.gui.screen.SaveLevelScreen;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ScreenTexts;
 import net.minecraft.client.gui.screen.SleepingChatScreen;
 import net.minecraft.client.gui.screen.SplashOverlay;
 import net.minecraft.client.gui.screen.TitleScreen;
@@ -93,7 +83,6 @@ import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.screen.multiplayer.SocialInteractionsScreen;
 import net.minecraft.client.gui.screen.recipebook.RecipeResultCollection;
-import net.minecraft.client.gui.screen.world.EditWorldScreen;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.client.network.ClientLoginNetworkHandler;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -163,6 +152,7 @@ import net.minecraft.client.toast.ToastManager;
 import net.minecraft.client.toast.TutorialToast;
 import net.minecraft.client.tutorial.TutorialManager;
 import net.minecraft.client.util.ClientSamplerSource;
+import net.minecraft.client.util.MacWindowUtil;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.client.util.Session;
@@ -196,14 +186,14 @@ import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.resource.ResourcePackProfile;
 import net.minecraft.resource.ResourcePackSource;
 import net.minecraft.resource.ResourceType;
-import net.minecraft.resource.VanillaDataPackProvider;
 import net.minecraft.resource.metadata.PackResourceMetadata;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.QueueingWorldGenerationProgressListener;
 import net.minecraft.server.SaveLoader;
-import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.server.integrated.IntegratedServerLoader;
 import net.minecraft.sound.MusicSound;
+import net.minecraft.tag.BiomeTags;
 import net.minecraft.tag.TagKey;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.KeybindText;
@@ -223,14 +213,12 @@ import net.minecraft.util.TimeHelper;
 import net.minecraft.util.Unit;
 import net.minecraft.util.UserCache;
 import net.minecraft.util.Util;
-import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.ZipCompressor;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashMemoryReserve;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
-import net.minecraft.util.dynamic.RegistryOps;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -241,22 +229,18 @@ import net.minecraft.util.math.Matrix4f;
 import net.minecraft.util.profiler.DebugRecorder;
 import net.minecraft.util.profiler.DummyProfiler;
 import net.minecraft.util.profiler.DummyRecorder;
+import net.minecraft.util.profiler.EmptyProfileResult;
 import net.minecraft.util.profiler.ProfileResult;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.ProfilerTiming;
 import net.minecraft.util.profiler.RecordDumper;
 import net.minecraft.util.profiler.Recorder;
 import net.minecraft.util.profiler.TickTimeTracker;
-import net.minecraft.util.registry.DynamicRegistryManager;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.RegistryEntry;
 import net.minecraft.util.thread.ReentrantThreadExecutor;
-import net.minecraft.world.SaveProperties;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.GeneratorOptions;
-import net.minecraft.world.level.LevelInfo;
-import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.LevelStorage;
 import org.apache.commons.io.FileUtils;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
@@ -445,7 +429,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private Overlay overlay;
     private boolean connectedToRealms;
     private Thread thread;
-    private volatile boolean running = true;
+    private volatile boolean running;
     @Nullable
     private Supplier<CrashReport> crashReportSupplier;
     private static int currentFps;
@@ -467,6 +451,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private ProfileResult tickProfilerResult;
     private Recorder recorder = DummyRecorder.INSTANCE;
     private final ResourceReloadLogger resourceReloadLogger = new ResourceReloadLogger();
+    private long metricsSampleDuration;
+    private double gpuUtilizationPercentage;
+    @Nullable
+    private GlTimer.Query currentGlTimerQuery;
     private String openProfilerSection = "root";
 
     public MinecraftClient(RunArgs args) {
@@ -513,6 +501,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.toastManager = new ToastManager(this);
         this.thread = Thread.currentThread();
         this.options = new GameOptions(this, this.runDirectory);
+        this.running = true;
         this.tutorialManager = new TutorialManager(this, this.options);
         this.creativeHotbarStorage = new HotbarStorage(this.runDirectory, this.dataFixer);
         LOGGER.info("Backend library: {}", RenderSystem.getBackendDescription());
@@ -533,14 +522,18 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.windowProvider = new WindowProvider(this);
         this.window = this.windowProvider.createWindow(windowSettings, this.options.fullscreenResolution, this.getWindowTitle());
         this.onWindowFocusChanged(true);
-        if (!IS_SYSTEM_MAC) {
-            try {
-                InputStream inputStream = this.getResourcePackProvider().getPack().open(ResourceType.CLIENT_RESOURCES, new Identifier("icons/icon_16x16.png"));
-                InputStream inputStream2 = this.getResourcePackProvider().getPack().open(ResourceType.CLIENT_RESOURCES, new Identifier("icons/icon_32x32.png"));
-                this.window.setIcon(inputStream, inputStream2);
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't set icon", iOException);
+
+        try {
+            if (IS_SYSTEM_MAC) {
+                InputStream inputStream = this.getResourcePackProvider().getPack().open(ResourceType.CLIENT_RESOURCES, new Identifier("icons/minecraft.icns"));
+                MacWindowUtil.setApplicationIconImage(inputStream);
+            } else {
+                InputStream inputStream2 = this.getResourcePackProvider().getPack().open(ResourceType.CLIENT_RESOURCES, new Identifier("icons/icon_16x16.png"));
+                InputStream inputStream3 = this.getResourcePackProvider().getPack().open(ResourceType.CLIENT_RESOURCES, new Identifier("icons/icon_32x32.png"));
+                this.window.setIcon(inputStream2, inputStream3);
             }
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't set icon", iOException);
         }
 
         this.window.setFramerateLimit(this.options.maxFps);
@@ -634,7 +627,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         this.window.setVsync(this.options.enableVsync);
-        this.window.setRawMouseMotion(this.options.rawMouseInput);
+        this.window.setRawMouseMotion(this.options.getRawMouseInput().getValue());
         this.window.logOnGlError();
         this.onResolutionChanged();
         this.gameRenderer.preloadShaders(this.getResourcePackProvider().getPack());
@@ -1060,6 +1053,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     @Override
     public void close() {
+        if (this.currentGlTimerQuery != null) {
+            this.currentGlTimerQuery.close();
+        }
+
         try {
             this.regionalComplianciesManager.close();
             this.bakedModelManager.close();
@@ -1067,7 +1064,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.gameRenderer.close();
             this.worldRenderer.close();
             this.soundManager.close();
-            this.resourcePackManager.close();
             this.particleManager.clearAtlas();
             this.statusEffectSpriteManager.close();
             this.paintingManager.close();
@@ -1122,6 +1118,17 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.soundManager.updateListenerPosition(this.gameRenderer.getCamera());
         this.profiler.pop();
         this.profiler.push("render");
+        boolean bl2;
+        if (!this.options.debugEnabled && !this.recorder.isActive()) {
+            bl2 = false;
+            this.gpuUtilizationPercentage = 0.0;
+        } else {
+            bl2 = this.currentGlTimerQuery == null || this.currentGlTimerQuery.isResultAvailable();
+            if (bl2) {
+                GlTimer.getInstance().ifPresent(GlTimer::beginProfile);
+            }
+        }
+
         MatrixStack matrixStack = RenderSystem.getModelViewStack();
         matrixStack.push();
         RenderSystem.applyModelViewMatrix();
@@ -1152,6 +1159,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         matrixStack.push();
         RenderSystem.applyModelViewMatrix();
         this.framebuffer.draw(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
+        if (bl2) {
+            GlTimer.getInstance().ifPresent(glTimer -> this.currentGlTimerQuery = glTimer.endProfile());
+        }
+
         matrixStack.pop();
         RenderSystem.applyModelViewMatrix();
         this.profiler.swap("updateDisplay");
@@ -1166,28 +1177,43 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.profiler.pop();
         this.window.setPhase("Post render");
         this.fpsCounter++;
-        boolean bl = this.isIntegratedServerRunning()
+        boolean bl3 = this.isIntegratedServerRunning()
             && (this.currentScreen != null && this.currentScreen.shouldPause() || this.overlay != null && this.overlay.pausesGame())
             && !this.server.isRemote();
-        if (this.paused != bl) {
+        if (this.paused != bl3) {
             if (this.paused) {
                 this.pausedTickDelta = this.renderTickCounter.tickDelta;
             } else {
                 this.renderTickCounter.tickDelta = this.pausedTickDelta;
             }
 
-            this.paused = bl;
+            this.paused = bl3;
         }
 
         long m = Util.getMeasuringTimeNano();
-        this.metricsData.pushSample(m - this.lastMetricsSampleTime);
+        long n = m - this.lastMetricsSampleTime;
+        if (bl2) {
+            this.metricsSampleDuration = n;
+        }
+
+        this.metricsData.pushSample(n);
         this.lastMetricsSampleTime = m;
         this.profiler.push("fpsUpdate");
+        if (this.currentGlTimerQuery != null && this.currentGlTimerQuery.isResultAvailable()) {
+            this.gpuUtilizationPercentage = this.currentGlTimerQuery.queryResult() * 100.0 / this.metricsSampleDuration;
+        }
 
         while (Util.getMeasuringTimeMs() >= this.nextDebugInfoUpdateTime + 1000L) {
+            String string;
+            if (this.gpuUtilizationPercentage > 0.0) {
+                string = " GPU: " + (this.gpuUtilizationPercentage > 100.0 ? Formatting.RED + "100%" : Math.round(this.gpuUtilizationPercentage) + "%");
+            } else {
+                string = "";
+            }
+
             currentFps = this.fpsCounter;
             this.fpsDebugString = String.format(
-                "%d fps T: %s%s%s%s B: %d",
+                "%d fps T: %s%s%s%s B: %d%s",
                 currentFps,
                 this.options.maxFps == Option.FRAMERATE_LIMIT.getMax() ? "inf" : this.options.maxFps,
                 this.options.enableVsync ? " vsync" : "",
@@ -1195,7 +1221,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 this.options.cloudRenderMode == CloudRenderMode.OFF
                     ? ""
                     : (this.options.cloudRenderMode == CloudRenderMode.FAST ? " fast-clouds" : " fancy-clouds"),
-                this.options.biomeBlendRadius
+                this.options.getBiomeBlendRadius().getValue(),
+                string
             );
             this.nextDebugInfoUpdateTime += 1000L;
             this.fpsCounter = 0;
@@ -1286,7 +1313,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 this.server.stop(true);
             }
 
-            this.disconnect(new SaveLevelScreen(new TranslatableText("menu.savingLevel")));
+            this.disconnect(new MessageScreen(new TranslatableText("menu.savingLevel")));
         } catch (Throwable var2) {
         }
 
@@ -1300,13 +1327,15 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         Consumer<ProfileResult> consumer = result -> {
-            int i = result.getTickSpan();
-            double d = (double)result.getTimeSpan() / TimeHelper.SECOND_IN_NANOS;
-            this.execute(
-                () -> chatMessageSender.accept(
-                    new TranslatableText("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", i / d))
-                )
-            );
+            if (result != EmptyProfileResult.INSTANCE) {
+                int i = result.getTickSpan();
+                double d = (double)result.getTimeSpan() / TimeHelper.SECOND_IN_NANOS;
+                this.execute(
+                    () -> chatMessageSender.accept(
+                        new TranslatableText("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", i / d))
+                    )
+                );
+            }
         };
         Consumer<Path> consumer2 = path -> {
             Text text = new LiteralText(path.toString())
@@ -1350,6 +1379,13 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.recorder.stop();
         if (this.server != null) {
             this.server.stopRecorder();
+        }
+    }
+
+    private void forceStopRecorder() {
+        this.recorder.forceStop();
+        if (this.server != null) {
+            this.server.forceStopRecorder();
         }
     }
 
@@ -1634,7 +1670,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                             case BLOCK:
                                 BlockHitResult blockHitResult = (BlockHitResult)this.crosshairTarget;
                                 int i = itemStack.getCount();
-                                ActionResult actionResult2 = this.interactionManager.interactBlock(this.player, this.world, hand, blockHitResult);
+                                ActionResult actionResult2 = this.interactionManager.interactBlock(this.player, hand, blockHitResult);
                                 if (actionResult2.isAccepted()) {
                                     if (actionResult2.shouldSwingHand()) {
                                         this.player.swingHand(hand);
@@ -1653,7 +1689,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                     }
 
                     if (!itemStack.isEmpty()) {
-                        ActionResult actionResult3 = this.interactionManager.interactItem(this.player, this.world, hand);
+                        ActionResult actionResult3 = this.interactionManager.interactItem(this.player, hand);
                         if (actionResult3.isAccepted()) {
                             if (actionResult3.shouldSwingHand()) {
                                 this.player.swingHand(hand);
@@ -1917,253 +1953,75 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return new TelemetrySender(this, this.userApiService, this.session.getXuid(), this.session.getClientId(), this.deviceSessionId);
     }
 
-    public void startIntegratedServer(String worldName) {
-        this.startIntegratedServer(
-            worldName,
-            SaveLoader.DataPackSettingsSupplier::loadFromWorld,
-            SaveLoader.SavePropertiesSupplier::loadFromWorld,
-            false,
-            MinecraftClient.WorldLoadAction.BACKUP
-        );
+    public double getGpuUtilizationPercentage() {
+        return this.gpuUtilizationPercentage;
     }
 
-    public void createWorld(String worldName, LevelInfo levelInfo, DynamicRegistryManager dynamicRegistryManager, GeneratorOptions generatorOptions) {
-        this.startIntegratedServer(
-            worldName,
-            session -> levelInfo::getDataPackSettings,
-            session -> (resourceManager, dataPackSettings) -> {
-                DynamicRegistryManager.Mutable mutable = DynamicRegistryManager.createAndLoad();
-                DynamicOps<JsonElement> dynamicOps = RegistryOps.of(JsonOps.INSTANCE, dynamicRegistryManager);
-                DynamicOps<JsonElement> dynamicOps2 = RegistryOps.ofLoaded(JsonOps.INSTANCE, mutable, resourceManager);
-                DataResult<GeneratorOptions> dataResult = GeneratorOptions.CODEC
-                    .encodeStart(dynamicOps, generatorOptions)
-                    .setLifecycle(Lifecycle.stable())
-                    .flatMap(json -> GeneratorOptions.CODEC.parse(dynamicOps2, json));
-                GeneratorOptions generatorOptions2 = dataResult.getOrThrow(
-                    false, Util.addPrefix("Error reading worldgen settings after loading data packs: ", LOGGER::error)
-                );
-                return Pair.of(new LevelProperties(levelInfo, generatorOptions2, dataResult.lifecycle()), mutable.toImmutable());
-            },
-            false,
-            MinecraftClient.WorldLoadAction.CREATE
-        );
+    public IntegratedServerLoader method_41735() {
+        return new IntegratedServerLoader(this, this.levelStorage);
     }
 
-    private void startIntegratedServer(
-        String worldName,
-        Function<LevelStorage.Session, SaveLoader.DataPackSettingsSupplier> dataPackSettingsSupplierGetter,
-        Function<LevelStorage.Session, SaveLoader.SavePropertiesSupplier> savePropertiesSupplierGetter,
-        boolean safeMode,
-        MinecraftClient.WorldLoadAction worldLoadAction
-    ) {
-        LevelStorage.Session session;
-        try {
-            session = this.levelStorage.createSession(worldName);
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to read level {} data", worldName, iOException);
-            SystemToast.addWorldAccessFailureToast(this, worldName);
-            this.setScreen(null);
-            return;
-        }
+    public void startIntegratedServer(String string, LevelStorage.Session session, ResourcePackManager resourcePackManager, SaveLoader saveLoader) {
+        this.disconnect();
+        this.worldGenProgressTracker.set(null);
 
-        ResourcePackManager resourcePackManager = createServerDataManager(session);
-
-        SaveLoader saveLoader;
         try {
-            saveLoader = this.createSaveLoader(
-                resourcePackManager, safeMode, dataPackSettingsSupplierGetter.apply(session), savePropertiesSupplierGetter.apply(session)
-            );
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to load datapacks, can't proceed with server load", exception);
-            this.setScreen(
-                new DatapackFailureScreen(
-                    () -> this.startIntegratedServer(worldName, dataPackSettingsSupplierGetter, savePropertiesSupplierGetter, true, worldLoadAction)
+            session.backupLevelDataFile(saveLoader.dynamicRegistryManager(), saveLoader.saveProperties());
+            YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.networkProxy);
+            MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
+            GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
+            UserCache userCache = new UserCache(gameProfileRepository, new File(this.runDirectory, MinecraftServer.USER_CACHE_FILE.getName()));
+            userCache.setExecutor(this);
+            SkullBlockEntity.setServices(userCache, minecraftSessionService, this);
+            UserCache.setUseRemote(false);
+            this.server = MinecraftServer.startServer(
+                thread2 -> new IntegratedServer(
+                    thread2, this, session, resourcePackManager, saveLoader, minecraftSessionService, gameProfileRepository, userCache, spawnChunkRadius -> {
+                        WorldGenerationProgressTracker worldGenerationProgressTracker = new WorldGenerationProgressTracker(spawnChunkRadius + 0);
+                        this.worldGenProgressTracker.set(worldGenerationProgressTracker);
+                        return QueueingWorldGenerationProgressListener.create(worldGenerationProgressTracker, this.renderTaskQueue::add);
+                    }
                 )
             );
+            this.integratedServerRunning = true;
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.create(throwable, "Starting integrated server");
+            CrashReportSection crashReportSection = crashReport.addElement("Starting integrated server");
+            crashReportSection.add("Level ID", string);
+            crashReportSection.add("Level Name", () -> saveLoader.saveProperties().getLevelName());
+            throw new CrashException(crashReport);
+        }
+
+        while (this.worldGenProgressTracker.get() == null) {
+            Thread.yield();
+        }
+
+        LevelLoadingScreen levelLoadingScreen = new LevelLoadingScreen(this.worldGenProgressTracker.get());
+        this.setScreen(levelLoadingScreen);
+        this.profiler.push("waitForServer");
+
+        while (!this.server.isLoading()) {
+            levelLoadingScreen.tick();
+            this.render(false);
 
             try {
-                resourcePackManager.close();
-                session.close();
-            } catch (IOException iOException2) {
-                LOGGER.warn("Failed to unlock access to level {}", worldName, iOException2);
+                Thread.sleep(16L);
+            } catch (InterruptedException var9) {
             }
 
-            return;
-        }
-
-        SaveProperties saveProperties = saveLoader.saveProperties();
-        boolean bl = saveProperties.getGeneratorOptions().isLegacyCustomizedType();
-        boolean bl2 = saveProperties.getLifecycle() != Lifecycle.stable();
-        if (worldLoadAction == MinecraftClient.WorldLoadAction.NONE || !bl && !bl2) {
-            this.disconnect();
-            this.worldGenProgressTracker.set(null);
-
-            try {
-                DynamicRegistryManager.Immutable immutable = saveLoader.dynamicRegistryManager();
-                session.backupLevelDataFile(immutable, saveProperties);
-                saveLoader.refresh();
-                YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.networkProxy);
-                MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
-                GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
-                UserCache userCache = new UserCache(gameProfileRepository, new File(this.runDirectory, MinecraftServer.USER_CACHE_FILE.getName()));
-                userCache.setExecutor(this);
-                SkullBlockEntity.setServices(userCache, minecraftSessionService, this);
-                UserCache.setUseRemote(false);
-                this.server = MinecraftServer.startServer(
-                    thread2 -> new IntegratedServer(
-                        thread2,
-                        this,
-                        session,
-                        resourcePackManager,
-                        saveLoader,
-                        minecraftSessionService,
-                        gameProfileRepository,
-                        userCache,
-                        spawnChunkRadius -> {
-                            WorldGenerationProgressTracker worldGenerationProgressTracker = new WorldGenerationProgressTracker(spawnChunkRadius + 0);
-                            this.worldGenProgressTracker.set(worldGenerationProgressTracker);
-                            return QueueingWorldGenerationProgressListener.create(worldGenerationProgressTracker, this.renderTaskQueue::add);
-                        }
-                    )
-                );
-                this.integratedServerRunning = true;
-            } catch (Throwable throwable) {
-                CrashReport crashReport = CrashReport.create(throwable, "Starting integrated server");
-                CrashReportSection crashReportSection = crashReport.addElement("Starting integrated server");
-                crashReportSection.add("Level ID", worldName);
-                crashReportSection.add("Level Name", saveProperties.getLevelName());
-                throw new CrashException(crashReport);
-            }
-
-            while (this.worldGenProgressTracker.get() == null) {
-                Thread.yield();
-            }
-
-            LevelLoadingScreen levelLoadingScreen = new LevelLoadingScreen(this.worldGenProgressTracker.get());
-            this.setScreen(levelLoadingScreen);
-            this.profiler.push("waitForServer");
-
-            while (!this.server.isLoading()) {
-                levelLoadingScreen.tick();
-                this.render(false);
-
-                try {
-                    Thread.sleep(16L);
-                } catch (InterruptedException var19) {
-                }
-
-                if (this.crashReportSupplier != null) {
-                    printCrashReport(this.crashReportSupplier.get());
-                    return;
-                }
-            }
-
-            this.profiler.pop();
-            SocketAddress socketAddress = this.server.getNetworkIo().bindLocal();
-            ClientConnection clientConnection = ClientConnection.connectLocal(socketAddress);
-            clientConnection.setPacketListener(new ClientLoginNetworkHandler(clientConnection, this, null, text -> {}));
-            clientConnection.send(new HandshakeC2SPacket(socketAddress.toString(), 0, NetworkState.LOGIN));
-            clientConnection.send(new LoginHelloC2SPacket(this.getSession().getProfile()));
-            this.integratedServerConnection = clientConnection;
-        } else {
-            this.showExperimentalWarning(
-                worldLoadAction,
-                worldName,
-                bl,
-                () -> this.startIntegratedServer(
-                    worldName, dataPackSettingsSupplierGetter, savePropertiesSupplierGetter, safeMode, MinecraftClient.WorldLoadAction.NONE
-                )
-            );
-            saveLoader.close();
-
-            try {
-                resourcePackManager.close();
-                session.close();
-            } catch (IOException iOException3) {
-                LOGGER.warn("Failed to unlock access to level {}", worldName, iOException3);
+            if (this.crashReportSupplier != null) {
+                printCrashReport(this.crashReportSupplier.get());
+                return;
             }
         }
-    }
 
-    private void showExperimentalWarning(MinecraftClient.WorldLoadAction worldLoadAction, String levelName, boolean legacyCustomized, Runnable onConfirm) {
-        if (worldLoadAction == MinecraftClient.WorldLoadAction.BACKUP) {
-            Text text;
-            Text text2;
-            if (legacyCustomized) {
-                text = new TranslatableText("selectWorld.backupQuestion.customized");
-                text2 = new TranslatableText("selectWorld.backupWarning.customized");
-            } else {
-                text = new TranslatableText("selectWorld.backupQuestion.experimental");
-                text2 = new TranslatableText("selectWorld.backupWarning.experimental");
-            }
-
-            this.setScreen(new BackupPromptScreen(null, (shouldBackup, eraseCache) -> {
-                if (shouldBackup) {
-                    EditWorldScreen.onBackupConfirm(this.levelStorage, levelName);
-                }
-
-                onConfirm.run();
-            }, text, text2, false));
-        } else {
-            this.setScreen(
-                new ConfirmScreen(
-                    confirmed -> {
-                        if (confirmed) {
-                            onConfirm.run();
-                        } else {
-                            this.setScreen(null);
-
-                            try (LevelStorage.Session session = this.levelStorage.createSession(levelName)) {
-                                session.deleteSessionLock();
-                            } catch (IOException iOException) {
-                                SystemToast.addWorldDeleteFailureToast(this, levelName);
-                                LOGGER.error("Failed to delete world {}", levelName, iOException);
-                            }
-                        }
-                    },
-                    new TranslatableText("selectWorld.backupQuestion.experimental"),
-                    new TranslatableText("selectWorld.backupWarning.experimental"),
-                    ScreenTexts.PROCEED,
-                    ScreenTexts.CANCEL
-                )
-            );
-        }
-    }
-
-    public SaveLoader createSaveLoader(LevelStorage.Session session, boolean safeMode) throws ExecutionException, InterruptedException {
-        ResourcePackManager resourcePackManager = createServerDataManager(session);
-        return this.createSaveLoader(
-            resourcePackManager, safeMode, SaveLoader.DataPackSettingsSupplier.loadFromWorld(session), SaveLoader.SavePropertiesSupplier.loadFromWorld(session)
-        );
-    }
-
-    public SaveLoader createSaveLoader(
-        ResourcePackManager dataPackManager,
-        boolean safeMode,
-        SaveLoader.DataPackSettingsSupplier dataPackSettingsSupplier,
-        SaveLoader.SavePropertiesSupplier savePropertiesSupplier
-    ) throws InterruptedException, ExecutionException {
-        try {
-            SaveLoader.FunctionLoaderConfig functionLoaderConfig = new SaveLoader.FunctionLoaderConfig(
-                dataPackManager, CommandManager.RegistrationEnvironment.INTEGRATED, 2, safeMode
-            );
-            CompletableFuture<SaveLoader> completableFuture = SaveLoader.ofLoaded(
-                functionLoaderConfig, dataPackSettingsSupplier, savePropertiesSupplier, Util.getMainWorkerExecutor(), this
-            );
-            this.runTasks(completableFuture::isDone);
-            return completableFuture.get();
-        } catch (InterruptedException | ExecutionException exception) {
-            dataPackManager.close();
-            throw exception;
-        }
-    }
-
-    private static ResourcePackManager createServerDataManager(LevelStorage.Session session) {
-        return new ResourcePackManager(
-            ResourceType.SERVER_DATA,
-            new VanillaDataPackProvider(),
-            new FileResourcePackProvider(session.getDirectory(WorldSavePath.DATAPACKS).toFile(), ResourcePackSource.PACK_SOURCE_WORLD)
-        );
+        this.profiler.pop();
+        SocketAddress socketAddress = this.server.getNetworkIo().bindLocal();
+        ClientConnection clientConnection = ClientConnection.connectLocal(socketAddress);
+        clientConnection.setPacketListener(new ClientLoginNetworkHandler(clientConnection, this, null, text -> {}));
+        clientConnection.send(new HandshakeC2SPacket(socketAddress.toString(), 0, NetworkState.LOGIN));
+        clientConnection.send(new LoginHelloC2SPacket(this.getSession().getProfile()));
+        this.integratedServerConnection = clientConnection;
     }
 
     public void joinWorld(ClientWorld world) {
@@ -2195,6 +2053,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         this.socialInteractionsManager.unloadBlockList();
+        if (this.recorder.isActive()) {
+            this.forceStopRecorder();
+        }
+
         IntegratedServer integratedServer = this.server;
         this.server = null;
         this.gameRenderer.reset();
@@ -2303,7 +2165,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     }
 
     public static boolean isAmbientOcclusionEnabled() {
-        return instance.options.ao != AoMode.OFF;
+        return instance.options.getAo().getValue() != AoMode.OFF;
     }
 
     private void doItemPick() {
@@ -2564,9 +2426,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 return this.inGameHud.getBossBarHud().shouldPlayDragonMusic() ? MusicType.DRAGON : MusicType.END;
             } else {
                 RegistryEntry<Biome> registryEntry = this.player.world.getBiome(this.player.getBlockPos());
-                Biome.Category category = Biome.getCategory(registryEntry);
                 if (!this.musicTracker.isPlayingType(MusicType.UNDERWATER)
-                    && (!this.player.isSubmergedInWater() || category != Biome.Category.OCEAN && category != Biome.Category.RIVER)) {
+                    && (!this.player.isSubmergedInWater() || !registryEntry.isIn(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
                     return this.player.world.getRegistryKey() != World.NETHER
                             && this.player.getAbilities().creativeMode
                             && this.player.getAbilities().allowFlying
@@ -2970,13 +2831,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         public abstract boolean allowsChat(boolean singlePlayer);
-    }
-
-    @Environment(EnvType.CLIENT)
-    enum WorldLoadAction {
-        NONE,
-        CREATE,
-        BACKUP;
     }
 }
 

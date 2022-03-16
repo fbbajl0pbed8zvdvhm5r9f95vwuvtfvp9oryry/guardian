@@ -1,11 +1,9 @@
 package net.minecraft.client.network;
 
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -23,6 +21,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
+import net.minecraft.network.Packet;
+import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.network.packet.c2s.play.ButtonClickC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.CraftRequestC2SPacket;
@@ -53,6 +53,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
+import org.apache.commons.lang3.mutable.MutableObject;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -69,8 +70,6 @@ public class ClientPlayerInteractionManager {
     private GameMode gameMode = GameMode.DEFAULT;
     @Nullable
     private GameMode previousGameMode;
-    private final Object2ObjectLinkedOpenHashMap<Pair<BlockPos, PlayerActionC2SPacket.Action>, Vec3d> unacknowledgedPlayerActions = new Object2ObjectLinkedOpenHashMap<>();
-    private static final int MAX_UNACKNOWLEDGED_PLAYER_ACTIONS = 50;
     private int lastSelectedSlot;
 
     public ClientPlayerInteractionManager(MinecraftClient client, ClientPlayNetworkHandler networkHandler) {
@@ -143,32 +142,42 @@ public class ClientPlayerInteractionManager {
         if (this.gameMode.isCreative()) {
             BlockState blockState = this.client.world.getBlockState(pos);
             this.client.getTutorialManager().onBlockBreaking(this.client.world, pos, blockState, 1.0F);
-            this.sendPlayerAction(PlayerActionC2SPacket.Action.START_DESTROY_BLOCK, pos, direction);
-            this.breakBlock(pos);
+            this.sendSequencedPacket(this.client.world, sequence -> {
+                this.breakBlock(pos);
+                return new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
+            });
             this.blockBreakingCooldown = 5;
         } else if (!this.breakingBlock || !this.isCurrentlyBreaking(pos)) {
             if (this.breakingBlock) {
-                this.sendPlayerAction(PlayerActionC2SPacket.Action.ABORT_DESTROY_BLOCK, this.currentBreakingPos, direction);
+                this.networkHandler.sendPacket(new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.ABORT_DESTROY_BLOCK, this.currentBreakingPos, direction));
             }
 
             BlockState blockState2 = this.client.world.getBlockState(pos);
             this.client.getTutorialManager().onBlockBreaking(this.client.world, pos, blockState2, 0.0F);
-            this.sendPlayerAction(PlayerActionC2SPacket.Action.START_DESTROY_BLOCK, pos, direction);
-            boolean bl = !blockState2.isAir();
-            if (bl && this.currentBreakingProgress == 0.0F) {
-                blockState2.onBlockBreakStart(this.client.world, pos, this.client.player);
-            }
+            this.sendSequencedPacket(
+                this.client.world,
+                sequence -> {
+                    boolean bl = !blockState2.isAir();
+                    if (bl && this.currentBreakingProgress == 0.0F) {
+                        blockState2.onBlockBreakStart(this.client.world, pos, this.client.player);
+                    }
 
-            if (bl && blockState2.calcBlockBreakingDelta(this.client.player, this.client.player.world, pos) >= 1.0F) {
-                this.breakBlock(pos);
-            } else {
-                this.breakingBlock = true;
-                this.currentBreakingPos = pos;
-                this.selectedStack = this.client.player.getMainHandStack();
-                this.currentBreakingProgress = 0.0F;
-                this.blockBreakingSoundCooldown = 0.0F;
-                this.client.world.setBlockBreakingInfo(this.client.player.getId(), this.currentBreakingPos, (int)(this.currentBreakingProgress * 10.0F) - 1);
-            }
+                    if (bl && blockState2.calcBlockBreakingDelta(this.client.player, this.client.player.world, pos) >= 1.0F) {
+                        this.breakBlock(pos);
+                    } else {
+                        this.breakingBlock = true;
+                        this.currentBreakingPos = pos;
+                        this.selectedStack = this.client.player.getMainHandStack();
+                        this.currentBreakingProgress = 0.0F;
+                        this.blockBreakingSoundCooldown = 0.0F;
+                        this.client
+                            .world
+                            .setBlockBreakingInfo(this.client.player.getId(), this.currentBreakingPos, (int)(this.currentBreakingProgress * 10.0F) - 1);
+                    }
+
+                    return new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
+                }
+            );
         }
 
         return true;
@@ -178,7 +187,8 @@ public class ClientPlayerInteractionManager {
         if (this.breakingBlock) {
             BlockState blockState = this.client.world.getBlockState(this.currentBreakingPos);
             this.client.getTutorialManager().onBlockBreaking(this.client.world, this.currentBreakingPos, blockState, -1.0F);
-            this.sendPlayerAction(PlayerActionC2SPacket.Action.ABORT_DESTROY_BLOCK, this.currentBreakingPos, Direction.DOWN);
+            this.networkHandler
+                .sendPacket(new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.ABORT_DESTROY_BLOCK, this.currentBreakingPos, Direction.DOWN));
             this.breakingBlock = false;
             this.currentBreakingProgress = 0.0F;
             this.client.world.setBlockBreakingInfo(this.client.player.getId(), this.currentBreakingPos, -1);
@@ -197,8 +207,10 @@ public class ClientPlayerInteractionManager {
             this.blockBreakingCooldown = 5;
             BlockState blockState = this.client.world.getBlockState(pos);
             this.client.getTutorialManager().onBlockBreaking(this.client.world, pos, blockState, 1.0F);
-            this.sendPlayerAction(PlayerActionC2SPacket.Action.START_DESTROY_BLOCK, pos, direction);
-            this.breakBlock(pos);
+            this.sendSequencedPacket(this.client.world, sequence -> {
+                this.breakBlock(pos);
+                return new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
+            });
             return true;
         }
 
@@ -229,8 +241,10 @@ public class ClientPlayerInteractionManager {
             this.client.getTutorialManager().onBlockBreaking(this.client.world, pos, blockState2, MathHelper.clamp(this.currentBreakingProgress, 0.0F, 1.0F));
             if (this.currentBreakingProgress >= 1.0F) {
                 this.breakingBlock = false;
-                this.sendPlayerAction(PlayerActionC2SPacket.Action.STOP_DESTROY_BLOCK, pos, direction);
-                this.breakBlock(pos);
+                this.sendSequencedPacket(this.client.world, sequence -> {
+                    this.breakBlock(pos);
+                    return new PlayerActionC2SPacket(PlayerActionC2SPacket.Action.STOP_DESTROY_BLOCK, pos, direction, sequence);
+                });
                 this.currentBreakingProgress = 0.0F;
                 this.blockBreakingSoundCooldown = 0.0F;
                 this.blockBreakingCooldown = 5;
@@ -240,6 +254,14 @@ public class ClientPlayerInteractionManager {
             return true;
         } else {
             return this.attackBlock(pos, direction);
+        }
+    }
+
+    private void sendSequencedPacket(ClientWorld world, SequencedPacketCreator packetCreator) {
+        try (PendingUpdateManager pendingUpdateManager = world.getPendingUpdateManager().incrementSequence()) {
+            int i = pendingUpdateManager.getSequence();
+            Packet<ServerPlayPacketListener> packet = packetCreator.predict(i);
+            this.networkHandler.sendPacket(packet);
         }
     }
 
@@ -276,30 +298,36 @@ public class ClientPlayerInteractionManager {
         }
     }
 
-    public ActionResult interactBlock(ClientPlayerEntity player, ClientWorld world, Hand hand, BlockHitResult hitResult) {
+    public ActionResult interactBlock(ClientPlayerEntity player, Hand hand, BlockHitResult hitResult) {
         this.syncSelectedSlot();
-        BlockPos blockPos = hitResult.getBlockPos();
-        if (!this.client.world.getWorldBorder().contains(blockPos)) {
+        if (!this.client.world.getWorldBorder().contains(hitResult.getBlockPos())) {
             return ActionResult.FAIL;
         }
 
+        MutableObject<ActionResult> mutableObject = new MutableObject<>();
+        this.sendSequencedPacket(this.client.world, sequence -> {
+            mutableObject.setValue(this.interactBlockInternal(player, hand, hitResult));
+            return new PlayerInteractBlockC2SPacket(hand, hitResult, sequence);
+        });
+        return mutableObject.getValue();
+    }
+
+    private ActionResult interactBlockInternal(ClientPlayerEntity player, Hand hand, BlockHitResult hitResult) {
+        BlockPos blockPos = hitResult.getBlockPos();
         ItemStack itemStack = player.getStackInHand(hand);
         if (this.gameMode == GameMode.SPECTATOR) {
-            this.networkHandler.sendPacket(new PlayerInteractBlockC2SPacket(hand, hitResult));
             return ActionResult.SUCCESS;
         }
 
         boolean bl = !player.getMainHandStack().isEmpty() || !player.getOffHandStack().isEmpty();
         boolean bl2 = player.shouldCancelInteraction() && bl;
         if (!bl2) {
-            ActionResult actionResult = world.getBlockState(blockPos).onUse(world, player, hand, hitResult);
+            ActionResult actionResult = this.client.world.getBlockState(blockPos).onUse(this.client.world, player, hand, hitResult);
             if (actionResult.isAccepted()) {
-                this.networkHandler.sendPacket(new PlayerInteractBlockC2SPacket(hand, hitResult));
                 return actionResult;
             }
         }
 
-        this.networkHandler.sendPacket(new PlayerInteractBlockC2SPacket(hand, hitResult));
         if (!itemStack.isEmpty() && !player.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
             ItemUsageContext itemUsageContext = new ItemUsageContext(player, hand, hitResult);
             ActionResult actionResult2;
@@ -317,7 +345,7 @@ public class ClientPlayerInteractionManager {
         }
     }
 
-    public ActionResult interactItem(PlayerEntity player, World world, Hand hand) {
+    public ActionResult interactItem(PlayerEntity player, Hand hand) {
         if (this.gameMode == GameMode.SPECTATOR) {
             return ActionResult.PASS;
         }
@@ -325,19 +353,25 @@ public class ClientPlayerInteractionManager {
         this.syncSelectedSlot();
         this.networkHandler
             .sendPacket(new PlayerMoveC2SPacket.Full(player.getX(), player.getY(), player.getZ(), player.getYaw(), player.getPitch(), player.isOnGround()));
-        this.networkHandler.sendPacket(new PlayerInteractItemC2SPacket(hand));
-        ItemStack itemStack = player.getStackInHand(hand);
-        if (player.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
-            return ActionResult.PASS;
-        }
+        MutableObject<ActionResult> mutableObject = new MutableObject<>();
+        this.sendSequencedPacket(this.client.world, sequence -> {
+            PlayerInteractItemC2SPacket playerInteractItemC2SPacket = new PlayerInteractItemC2SPacket(hand, sequence);
+            ItemStack itemStack = player.getStackInHand(hand);
+            if (player.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
+                mutableObject.setValue(ActionResult.PASS);
+                return playerInteractItemC2SPacket;
+            }
 
-        TypedActionResult<ItemStack> typedActionResult = itemStack.use(world, player, hand);
-        ItemStack itemStack2 = typedActionResult.getValue();
-        if (itemStack2 != itemStack) {
-            player.setStackInHand(hand, itemStack2);
-        }
+            TypedActionResult<ItemStack> typedActionResult = itemStack.use(this.client.world, player, hand);
+            ItemStack itemStack2 = typedActionResult.getValue();
+            if (itemStack2 != itemStack) {
+                player.setStackInHand(hand, itemStack2);
+            }
 
-        return typedActionResult.getResult();
+            mutableObject.setValue(typedActionResult.getResult());
+            return playerInteractItemC2SPacket;
+        });
+        return mutableObject.getValue();
     }
 
     public ClientPlayerEntity createPlayer(ClientWorld world, StatHandler statHandler, ClientRecipeBook recipeBook) {
@@ -465,30 +499,6 @@ public class ClientPlayerInteractionManager {
 
     public void pickFromInventory(int slot) {
         this.networkHandler.sendPacket(new PickFromInventoryC2SPacket(slot));
-    }
-
-    private void sendPlayerAction(PlayerActionC2SPacket.Action action, BlockPos pos, Direction direction) {
-        ClientPlayerEntity clientPlayerEntity = this.client.player;
-        this.unacknowledgedPlayerActions.put(Pair.of(pos, action), clientPlayerEntity.getPos());
-        this.networkHandler.sendPacket(new PlayerActionC2SPacket(action, pos, direction));
-    }
-
-    public void processPlayerActionResponse(ClientWorld world, BlockPos pos, BlockState state, PlayerActionC2SPacket.Action action, boolean approved) {
-        Vec3d vec3d = this.unacknowledgedPlayerActions.remove(Pair.of(pos, action));
-        BlockState blockState = world.getBlockState(pos);
-        if ((vec3d == null || !approved || action != PlayerActionC2SPacket.Action.START_DESTROY_BLOCK && blockState != state) && blockState != state) {
-            world.setBlockStateWithoutNeighborUpdates(pos, state);
-            PlayerEntity playerEntity = this.client.player;
-            if (vec3d != null && world == playerEntity.world && playerEntity.collidesWithStateAtPos(pos, state)) {
-                playerEntity.updatePosition(vec3d.x, vec3d.y, vec3d.z);
-            }
-        }
-
-        while (this.unacknowledgedPlayerActions.size() >= 50) {
-            Pair<BlockPos, PlayerActionC2SPacket.Action> pair = this.unacknowledgedPlayerActions.firstKey();
-            this.unacknowledgedPlayerActions.removeFirst();
-            LOGGER.error("Too many unacked block actions, dropping {}", pair);
-        }
     }
 }
 

@@ -44,7 +44,7 @@ public class OptimizeWorldScreen extends Screen {
     public static OptimizeWorldScreen create(
         MinecraftClient client, BooleanConsumer callback, DataFixer dataFixer, LevelStorage.Session storageSession, boolean eraseCache
     ) {
-        try (SaveLoader saveLoader = client.createSaveLoader(storageSession, false)) {
+        try (SaveLoader saveLoader = client.method_41735().createSaveLoader(storageSession, false)) {
             SaveProperties saveProperties = saveLoader.saveProperties();
             storageSession.backupLevelDataFile(saveLoader.dynamicRegistryManager(), saveProperties);
             return new OptimizeWorldScreen(callback, dataFixer, storageSession, saveProperties.getLevelInfo(), eraseCache, saveProperties.getGeneratorOptions());

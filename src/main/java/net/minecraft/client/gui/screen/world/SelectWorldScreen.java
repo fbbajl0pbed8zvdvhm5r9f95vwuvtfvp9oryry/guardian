@@ -69,7 +69,7 @@ public class SelectWorldScreen extends Screen {
                 150,
                 20,
                 new TranslatableText("selectWorld.create"),
-                button -> this.client.setScreen(CreateWorldScreen.create(this))
+                button -> CreateWorldScreen.create(this.client, this)
             )
         );
         this.editButton = this.addDrawableChild(

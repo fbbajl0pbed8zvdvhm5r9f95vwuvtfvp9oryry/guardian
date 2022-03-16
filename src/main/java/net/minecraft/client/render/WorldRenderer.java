@@ -32,10 +32,12 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_761$class_6600;
+import net.minecraft.block.AbstractLichenBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -79,6 +81,7 @@ import net.minecraft.item.MusicDiscItem;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.SculkChargeParticleEffect;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SynchronousResourceReloader;
 import net.minecraft.server.world.ThreadedAnvilChunkStorage;
@@ -107,6 +110,7 @@ import net.minecraft.util.math.Matrix4f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3f;
 import net.minecraft.util.math.Vector4f;
+import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
@@ -520,13 +524,12 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             String string2 = "Failed to " + string + " shader: " + identifier;
             WorldRenderer.ShaderException shaderException = new WorldRenderer.ShaderException(string2, exception);
             if (this.client.getResourcePackManager().getEnabledNames().size() > 1) {
-                Text text;
-                try {
-                    text = new LiteralText(this.client.getResourceManager().getResource(identifier).getResourcePackName());
-                } catch (IOException iOException) {
-                    text = null;
-                }
-
+                Text text = this.client
+                    .getResourceManager()
+                    .streamResourcePacks()
+                    .findFirst()
+                    .map(resourcePack -> new LiteralText(resourcePack.getName()))
+                    .orElse(null);
                 this.client.options.graphicsMode = GraphicsMode.FANCY;
                 this.client.onResourceReloadFailure(shaderException, text);
             } else {
@@ -2248,10 +2251,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             ChunkPos chunkPos = new ChunkPos(builtChunk.getOrigin());
             if (builtChunk.needsRebuild() && this.world.getChunk(chunkPos.x, chunkPos.z).shouldRenderOnUpdate()) {
                 boolean bl = false;
-                if (this.client.options.chunkBuilderMode == ChunkBuilderMode.NEARBY) {
+                if (this.client.options.getChunkBuilderMode().getValue() == ChunkBuilderMode.NEARBY) {
                     BlockPos blockPos2 = builtChunk.getOrigin().add(8, 8, 8);
                     bl = blockPos2.getSquaredDistance(blockPos) < 768.0 || builtChunk.needsImportantRebuild();
-                } else if (this.client.options.chunkBuilderMode == ChunkBuilderMode.PLAYER_AFFECTED) {
+                } else if (this.client.options.getChunkBuilderMode().getValue() == ChunkBuilderMode.PLAYER_AFFECTED) {
                     bl = builtChunk.needsImportantRebuild();
                 }
 
@@ -3039,7 +3042,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         pos, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F, false
                     );
 
-                for (int lb = 0; lb < 8; lb++) {
+                for (int bc = 0; bc < 8; bc++) {
                     this.world
                         .addParticle(
                             ParticleTypes.LARGE_SMOKE, pos.getX() + random.nextDouble(), pos.getY() + 1.2, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0
@@ -3057,21 +3060,21 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         false
                     );
 
-                for (int mb = 0; mb < 5; mb++) {
-                    double nb = pos.getX() + random.nextDouble() * 0.6 + 0.2;
-                    double ob = pos.getY() + random.nextDouble() * 0.6 + 0.2;
-                    double pb = pos.getZ() + random.nextDouble() * 0.6 + 0.2;
-                    this.world.addParticle(ParticleTypes.SMOKE, nb, ob, pb, 0.0, 0.0, 0.0);
+                for (int cc = 0; cc < 5; cc++) {
+                    double dc = pos.getX() + random.nextDouble() * 0.6 + 0.2;
+                    double ec = pos.getY() + random.nextDouble() * 0.6 + 0.2;
+                    double fc = pos.getZ() + random.nextDouble() * 0.6 + 0.2;
+                    this.world.addParticle(ParticleTypes.SMOKE, dc, ec, fc, 0.0, 0.0, 0.0);
                 }
                 break;
             case 1503:
                 this.world.playSound(pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
 
-                for (int qb = 0; qb < 16; qb++) {
-                    double rb = pos.getX() + (5.0 + random.nextDouble() * 6.0) / 16.0;
-                    double sb = pos.getY() + 0.8125;
-                    double tb = pos.getZ() + (5.0 + random.nextDouble() * 6.0) / 16.0;
-                    this.world.addParticle(ParticleTypes.SMOKE, rb, sb, tb, 0.0, 0.0, 0.0);
+                for (int gc = 0; gc < 16; gc++) {
+                    double hc = pos.getX() + (5.0 + random.nextDouble() * 6.0) / 16.0;
+                    double ic = pos.getY() + 0.8125;
+                    double jc = pos.getZ() + (5.0 + random.nextDouble() * 6.0) / 16.0;
+                    this.world.addParticle(ParticleTypes.SMOKE, hc, ic, jc, 0.0, 0.0, 0.0);
                 }
                 break;
             case 1504:
@@ -3192,17 +3195,17 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 BoneMealItem.createParticles(this.world, pos, data);
                 break;
             case 2006:
-                for (int ub = 0; ub < 200; ub++) {
-                    float vb = random.nextFloat() * 4.0F;
-                    float wb = random.nextFloat() * (float) (Math.PI * 2);
-                    double xb = MathHelper.cos(wb) * vb;
-                    double yb = 0.01 + random.nextDouble() * 0.5;
-                    double zb = MathHelper.sin(wb) * vb;
+                for (int kc = 0; kc < 200; kc++) {
+                    float lc = random.nextFloat() * 4.0F;
+                    float mc = random.nextFloat() * (float) (Math.PI * 2);
+                    double nc = MathHelper.cos(mc) * lc;
+                    double oc = 0.01 + random.nextDouble() * 0.5;
+                    double pc = MathHelper.sin(mc) * lc;
                     Particle particle2 = this.spawnParticle(
-                        ParticleTypes.DRAGON_BREATH, false, pos.getX() + xb * 0.1, pos.getY() + 0.3, pos.getZ() + zb * 0.1, xb, yb, zb
+                        ParticleTypes.DRAGON_BREATH, false, pos.getX() + nc * 0.1, pos.getY() + 0.3, pos.getZ() + pc * 0.1, nc, oc, pc
                     );
                     if (particle2 != null) {
-                        particle2.move(vb);
+                        particle2.move(lc);
                     }
                 }
 
@@ -3214,7 +3217,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 this.world.addParticle(ParticleTypes.EXPLOSION, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 break;
             case 2009:
-                for (int ac = 0; ac < 8; ac++) {
+                for (int qc = 0; qc < 8; qc++) {
                     this.world
                         .addParticle(ParticleTypes.CLOUD, pos.getX() + random.nextDouble(), pos.getY() + 1.2, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
                 }
@@ -3253,6 +3256,60 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 break;
             case 3005:
                 ParticleUtil.spawnParticle(this.world, pos, ParticleTypes.SCRAPE, UniformIntProvider.create(3, 5));
+                break;
+            case 3006:
+                int lb = data >> 6;
+                if (lb > 0) {
+                    if (random.nextFloat() < 0.3F + lb * 0.1F) {
+                        float mb = 0.15F + 0.02F * lb * lb * random.nextFloat();
+                        float nb = 0.4F + 0.3F * lb * random.nextFloat();
+                        this.world.playSound(pos, SoundEvents.BLOCK_SCULK_CHARGE, SoundCategory.BLOCKS, mb, nb, false);
+                    }
+
+                    int ob = data & 63;
+                    IntProvider intProvider = UniformIntProvider.create(0, lb);
+                    float pb = 0.005F;
+                    Supplier<Vec3d> supplier = () -> new Vec3d(
+                        MathHelper.nextDouble(random, -0.005F, 0.005F),
+                        MathHelper.nextDouble(random, -0.005F, 0.005F),
+                        MathHelper.nextDouble(random, -0.005F, 0.005F)
+                    );
+                    if (ob == 0) {
+                        for (Direction direction2 : Direction.values()) {
+                            float qb = direction2 == Direction.DOWN ? (float) Math.PI : 0.0F;
+                            double rb = direction2.getAxis() == Direction.Axis.Y ? 0.65 : 0.57;
+                            ParticleUtil.spawnParticles(this.world, pos, new SculkChargeParticleEffect(qb), intProvider, direction2, supplier, rb);
+                        }
+                    } else {
+                        for (Direction direction3 : AbstractLichenBlock.method_41437((byte)data)) {
+                            float sb = direction3 == Direction.UP ? (float) Math.PI : 0.0F;
+                            double tb = 0.35;
+                            ParticleUtil.spawnParticles(this.world, pos, new SculkChargeParticleEffect(sb), intProvider, direction3, supplier, 0.35);
+                        }
+                    }
+                } else {
+                    this.world.playSound(pos, SoundEvents.BLOCK_SCULK_CHARGE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
+                    boolean bl = this.world.getBlockState(pos).isFullCube(this.world, pos);
+                    int ub = bl ? 40 : 20;
+                    float vb = bl ? 0.45F : 0.25F;
+                    float wb = 0.07F;
+
+                    for (int xb = 0; xb < ub; xb++) {
+                        float yb = 2.0F * random.nextFloat() - 1.0F;
+                        float zb = 2.0F * random.nextFloat() - 1.0F;
+                        float ac = 2.0F * random.nextFloat() - 1.0F;
+                        this.world
+                            .addParticle(
+                                ParticleTypes.SCULK_CHARGE_POP,
+                                pos.getX() + 0.5 + yb * vb,
+                                pos.getY() + 0.5 + zb * vb,
+                                pos.getZ() + 0.5 + ac * vb,
+                                yb * 0.07F,
+                                zb * 0.07F,
+                                ac * 0.07F
+                            );
+                    }
+                }
         }
     }
 

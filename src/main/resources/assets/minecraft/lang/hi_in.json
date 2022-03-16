@@ -4109,7 +4109,7 @@
   "options.percent_add_value": "%s: +%s%%",
   "options.percent_value": "%s: %s%%",
   "options.pixel_value": "%s: %spx",
-  "options.prioritizeChunkUpdates": "खंड निर्माता",
+  "options.prioritizeChunkUpdates": "चंक निर्माता",
   "options.prioritizeChunkUpdates.byPlayer": "सेमी ब्लॉकिंग",
   "options.prioritizeChunkUpdates.byPlayer.tooltip": "एक खंड के भीतर कुछ क्रियाएं उस खंड को रीकंपाइल कर देंगी. इसमें ब्लॉक रखना और नष्ट करना शामिल है.",
   "options.prioritizeChunkUpdates.nearby": "पूरी तरह से  रुकना",

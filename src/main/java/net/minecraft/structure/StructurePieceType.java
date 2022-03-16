@@ -81,7 +81,7 @@ public interface StructurePieceType {
 
         @Override
         default StructurePiece load(StructureContext context, NbtCompound nbt) {
-            return this.load(context.structureManager(), nbt);
+            return this.load(context.structureTemplateManager(), nbt);
         }
     }
 

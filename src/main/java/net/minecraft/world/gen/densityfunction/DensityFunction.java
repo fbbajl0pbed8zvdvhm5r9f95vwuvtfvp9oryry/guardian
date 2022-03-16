@@ -12,8 +12,10 @@ public interface DensityFunction {
     Codec<DensityFunction> field_37057 = DensityFunctionTypes.field_37061;
     Codec<RegistryEntry<DensityFunction>> REGISTRY_ENTRY_CODEC = RegistryElementCodec.of(Registry.DENSITY_FUNCTION_KEY, field_37057);
     Codec<DensityFunction> field_37059 = REGISTRY_ENTRY_CODEC.xmap(
-        DensityFunctionTypes.class_7051::new,
-        densityFunction -> densityFunction instanceof DensityFunctionTypes.class_7051 record ? record.function() : new RegistryEntry.Direct<>(densityFunction)
+        DensityFunctionTypes.RegistryEntryHolder::new,
+        densityFunction -> densityFunction instanceof DensityFunctionTypes.RegistryEntryHolder registryEntryHolder
+            ? registryEntryHolder.function()
+            : new RegistryEntry.Direct<>(densityFunction)
     );
 
     double sample(DensityFunction.NoisePos pos);

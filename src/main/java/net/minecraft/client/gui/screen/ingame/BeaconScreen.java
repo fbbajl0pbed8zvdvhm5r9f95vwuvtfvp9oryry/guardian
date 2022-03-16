@@ -238,9 +238,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         public void onPress() {
             BeaconScreen.this.client
                 .getNetworkHandler()
-                .sendPacket(
-                    new UpdateBeaconC2SPacket(StatusEffect.getRawId(BeaconScreen.this.primaryEffect), StatusEffect.getRawId(BeaconScreen.this.secondaryEffect))
-                );
+                .sendPacket(new UpdateBeaconC2SPacket(BeaconScreen.this.primaryEffect, BeaconScreen.this.secondaryEffect));
             BeaconScreen.this.client.player.closeHandledScreen();
         }
 

@@ -36,16 +36,16 @@ public class DirectResourceIndex extends ResourceIndex {
     }
 
     @Override
-    public Collection<Identifier> getFilesRecursively(String prefix, String namespace, int maxDepth, Predicate<String> pathFilter) {
+    public Collection<Identifier> getFilesRecursively(String prefix, String namespace, Predicate<Identifier> allowedPathPredicate) {
         Path path = this.assetDir.toPath().resolve(namespace);
 
-        try (Stream<Path> stream = Files.walk(path.resolve(prefix), maxDepth)) {
+        try (Stream<Path> stream = Files.walk(path.resolve(prefix))) {
             return stream.filter(pathx -> Files.isRegularFile(pathx))
                 .filter(pathx -> !pathx.endsWith(".mcmeta"))
-                .filter(pathx -> pathFilter.test(pathx.getFileName().toString()))
                 .map(pathx -> new Identifier(namespace, path.relativize(pathx).toString().replaceAll("\\\\", "/")))
+                .filter(allowedPathPredicate)
                 .collect(Collectors.toList());
-        } catch (NoSuchFileException var11) {
+        } catch (NoSuchFileException var10) {
         } catch (IOException iOException) {
             field_36375.warn("Unable to getFiles on {}", prefix, iOException);
         }

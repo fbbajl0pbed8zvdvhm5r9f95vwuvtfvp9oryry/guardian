@@ -19,7 +19,6 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.StructureAccessor;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.feature.ShipwreckFeatureConfig;
 
 public class ShipwreckGenerator {
     static final BlockPos DEFAULT_POSITION = new BlockPos(4, 0, 15);
@@ -63,10 +62,10 @@ public class ShipwreckGenerator {
     );
 
     public static void addParts(
-        StructureManager structureManager, BlockPos pos, BlockRotation rotation, StructurePiecesHolder holder, Random random, ShipwreckFeatureConfig config
+        StructureManager structureManager, BlockPos pos, BlockRotation rotation, StructurePiecesHolder holder, Random random, boolean bl
     ) {
-        Identifier identifier = Util.getRandom(config.isBeached ? BEACHED_TEMPLATES : REGULAR_TEMPLATES, random);
-        holder.addPiece(new ShipwreckGenerator.Piece(structureManager, identifier, pos, rotation, config.isBeached));
+        Identifier identifier = Util.getRandom(bl ? BEACHED_TEMPLATES : REGULAR_TEMPLATES, random);
+        holder.addPiece(new ShipwreckGenerator.Piece(structureManager, identifier, pos, rotation, bl));
     }
 
     public static class Piece extends SimpleStructurePiece {

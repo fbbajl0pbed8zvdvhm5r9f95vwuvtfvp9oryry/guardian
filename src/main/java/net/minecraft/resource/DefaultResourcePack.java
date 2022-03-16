@@ -118,12 +118,12 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
     }
 
     @Override
-    public Collection<Identifier> findResources(ResourceType type, String namespace, String prefix, int maxDepth, Predicate<String> pathFilter) {
+    public Collection<Identifier> findResources(ResourceType type, String namespace, String prefix, Predicate<Identifier> allowedPathPredicate) {
         Set<Identifier> set = Sets.newHashSet();
         if (resourcePath != null) {
             try {
-                getIdentifiers(set, maxDepth, namespace, resourcePath.resolve(type.getDirectory()), prefix, pathFilter);
-            } catch (IOException var13) {
+                collectIdentifiers(set, namespace, resourcePath.resolve(type.getDirectory()), prefix, allowedPathPredicate);
+            } catch (IOException var12) {
             }
 
             if (type == ResourceType.CLIENT_RESOURCES) {
@@ -131,16 +131,16 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
 
                 try {
                     enumeration = resourceClass.getClassLoader().getResources(type.getDirectory() + "/");
-                } catch (IOException var12) {
+                } catch (IOException var11) {
                 }
 
                 while (enumeration != null && enumeration.hasMoreElements()) {
                     try {
                         URI uRI = enumeration.nextElement().toURI();
                         if ("file".equals(uRI.getScheme())) {
-                            getIdentifiers(set, maxDepth, namespace, Paths.get(uRI), prefix, pathFilter);
+                            collectIdentifiers(set, namespace, Paths.get(uRI), prefix, allowedPathPredicate);
                         }
-                    } catch (URISyntaxException | IOException var11) {
+                    } catch (URISyntaxException | IOException var10) {
                     }
                 }
             }
@@ -149,11 +149,11 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
         try {
             Path path = TYPE_TO_FILE_SYSTEM.get(type);
             if (path != null) {
-                getIdentifiers(set, maxDepth, namespace, path, prefix, pathFilter);
+                collectIdentifiers(set, namespace, path, prefix, allowedPathPredicate);
             } else {
                 LOGGER.error("Can't access assets root for type: {}", type);
             }
-        } catch (FileNotFoundException | NoSuchFileException var9) {
+        } catch (FileNotFoundException | NoSuchFileException var8) {
         } catch (IOException iOException) {
             LOGGER.error("Couldn't get a list of all vanilla resources", iOException);
         }
@@ -161,12 +161,15 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
         return set;
     }
 
-    private static void getIdentifiers(Collection<Identifier> results, int maxDepth, String namespace, Path root, String prefix, Predicate<String> pathFilter) throws IOException {
+    private static void collectIdentifiers(
+        Collection<Identifier> results, String namespace, Path root, String prefix, Predicate<Identifier> allowedPathPredicate
+    ) throws IOException {
         Path path = root.resolve(namespace);
 
-        try (Stream<Path> stream = Files.walk(path.resolve(prefix), maxDepth)) {
-            stream.filter(pathx -> !pathx.endsWith(".mcmeta") && Files.isRegularFile(pathx) && pathFilter.test(pathx.getFileName().toString()))
+        try (Stream<Path> stream = Files.walk(path.resolve(prefix))) {
+            stream.filter(pathx -> !pathx.endsWith(".mcmeta") && Files.isRegularFile(pathx))
                 .map(pathx -> new Identifier(namespace, path.relativize(pathx).toString().replaceAll("\\\\", "/")))
+                .filter(allowedPathPredicate)
                 .forEach(results::add);
         }
     }
@@ -295,7 +298,7 @@ public class DefaultResourcePack implements ResourcePack, ResourceFactory {
 
             @Override
             public String getResourcePackName() {
-                return id.toString();
+                return DefaultResourcePack.this.getName();
             }
         };
     }
