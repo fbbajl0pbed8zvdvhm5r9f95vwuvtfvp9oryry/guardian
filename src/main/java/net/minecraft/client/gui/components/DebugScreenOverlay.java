@@ -567,8 +567,9 @@ public class DebugScreenOverlay extends GuiComponent {
         this.hLine(poseStack, i, i + p - 1, v - 1, -1);
         this.vLine(poseStack, i, v - 60, v, -1);
         this.vLine(poseStack, i + p - 1, v - 60, v, -1);
-        if (bl && this.minecraft.options.framerateLimit > 0 && this.minecraft.options.framerateLimit <= 250) {
-            this.hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / this.minecraft.options.framerateLimit), -16711681);
+        int db = this.minecraft.options.framerateLimit().get();
+        if (bl && db > 0 && db <= 250) {
+            this.hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / db), -16711681);
         }
 
         String string = r + " ms min";

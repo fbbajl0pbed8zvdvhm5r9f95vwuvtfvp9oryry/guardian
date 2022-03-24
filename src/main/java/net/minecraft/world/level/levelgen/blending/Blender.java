@@ -70,10 +70,14 @@ public class Blender {
             return EMPTY;
         }
 
+        ChunkPos chunkPos = worldGenRegion.getCenter();
+        if (!worldGenRegion.isOldChunkAround(chunkPos, HEIGHT_BLENDING_RANGE_CHUNKS)) {
+            return EMPTY;
+        }
+
         Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap = new Long2ObjectOpenHashMap<>();
         Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap2 = new Long2ObjectOpenHashMap<>();
         int i = Mth.square(HEIGHT_BLENDING_RANGE_CHUNKS + 1);
-        ChunkPos chunkPos = worldGenRegion.getCenter();
 
         for (int j = -HEIGHT_BLENDING_RANGE_CHUNKS; j <= HEIGHT_BLENDING_RANGE_CHUNKS; j++) {
             for (int k = -HEIGHT_BLENDING_RANGE_CHUNKS; k <= HEIGHT_BLENDING_RANGE_CHUNKS; k++) {

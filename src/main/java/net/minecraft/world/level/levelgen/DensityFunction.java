@@ -1,11 +1,13 @@
 package net.minecraft.world.level.levelgen;
 
 import com.mojang.serialization.Codec;
-import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.RegistryFileCodec;
+import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public interface DensityFunction {
     Codec<DensityFunction> DIRECT_CODEC = DensityFunctions.DIRECT_CODEC;
@@ -27,7 +29,7 @@ public interface DensityFunction {
 
     double maxValue();
 
-    Codec<? extends DensityFunction> codec();
+    KeyDispatchDataCodec<? extends DensityFunction> codec();
 
     default DensityFunction clamp(double d, double e) {
         return new DensityFunctions.Clamp(this, d, e);
@@ -75,6 +77,23 @@ public interface DensityFunction {
         }
     }
 
+    record NoiseHolder(Holder<NormalNoise.NoiseParameters> noiseData, @Nullable NormalNoise noise) {
+        public static final Codec<DensityFunction.NoiseHolder> CODEC = NormalNoise.NoiseParameters.CODEC
+            .xmap(holder -> new DensityFunction.NoiseHolder((Holder<NormalNoise.NoiseParameters>)holder, null), DensityFunction.NoiseHolder::noiseData);
+
+        public NoiseHolder(Holder<NormalNoise.NoiseParameters> holder) {
+            this(holder, null);
+        }
+
+        public double getValue(double d, double e, double f) {
+            return this.noise == null ? 0.0 : this.noise.getValue(d, e, f);
+        }
+
+        public double maxValue() {
+            return this.noise == null ? 2.0 : this.noise.maxValue();
+        }
+    }
+
     interface SimpleFunction extends DensityFunction {
         @Override
         default void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
@@ -90,7 +109,12 @@ public interface DensityFunction {
     record SinglePointContext(int blockX, int blockY, int blockZ) implements DensityFunction.FunctionContext {
     }
 
-    interface Visitor extends Function<DensityFunction, DensityFunction> {
+    interface Visitor {
+        DensityFunction apply(DensityFunction densityFunction);
+
+        default DensityFunction.NoiseHolder visitNoise(DensityFunction.NoiseHolder noiseHolder) {
+            return noiseHolder;
+        }
     }
 }
 

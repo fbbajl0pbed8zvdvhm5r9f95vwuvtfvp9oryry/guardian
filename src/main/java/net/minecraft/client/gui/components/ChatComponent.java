@@ -51,30 +51,31 @@ public class ChatComponent extends GuiComponent {
                 poseStack.pushPose();
                 poseStack.translate(4.0, 8.0, 0.0);
                 poseStack.scale(f, f, 1.0F);
-                double d = this.minecraft.options.chatOpacity * 0.9F + 0.1F;
-                double e = this.minecraft.options.textBackgroundOpacity;
-                double g = 9.0 * (this.minecraft.options.chatLineSpacing + 1.0);
-                double h = -8.0 * (this.minecraft.options.chatLineSpacing + 1.0) + 4.0 * this.minecraft.options.chatLineSpacing;
-                int m = 0;
+                double d = this.minecraft.options.chatOpacity().get() * 0.9F + 0.1F;
+                double e = this.minecraft.options.textBackgroundOpacity().get();
+                double g = this.minecraft.options.chatLineSpacing().get();
+                double h = 9.0 * (g + 1.0);
+                double m = -8.0 * (g + 1.0) + 4.0 * g;
+                int n = 0;
 
-                for (int n = 0; n + this.chatScrollbarPos < this.trimmedMessages.size() && n < j; n++) {
-                    GuiMessage<FormattedCharSequence> guiMessage = this.trimmedMessages.get(n + this.chatScrollbarPos);
+                for (int o = 0; o + this.chatScrollbarPos < this.trimmedMessages.size() && o < j; o++) {
+                    GuiMessage<FormattedCharSequence> guiMessage = this.trimmedMessages.get(o + this.chatScrollbarPos);
                     if (guiMessage != null) {
-                        int o = i - guiMessage.getAddedTime();
-                        if (o < 200 || bl) {
-                            double p = bl ? 1.0 : getTimeFactor(o);
-                            int q = (int)(255.0 * p * d);
-                            int r = (int)(255.0 * p * e);
-                            m++;
-                            if (q > 3) {
-                                int s = 0;
-                                double t = -n * g;
+                        int p = i - guiMessage.getAddedTime();
+                        if (p < 200 || bl) {
+                            double q = bl ? 1.0 : getTimeFactor(p);
+                            int r = (int)(255.0 * q * d);
+                            int s = (int)(255.0 * q * e);
+                            n++;
+                            if (r > 3) {
+                                int t = 0;
+                                double u = -o * h;
                                 poseStack.pushPose();
                                 poseStack.translate(0.0, 0.0, 50.0);
-                                fill(poseStack, -4, (int)(t - g), 0 + l + 4, (int)t, r << 24);
+                                fill(poseStack, -4, (int)(u - h), 0 + l + 4, (int)u, s << 24);
                                 RenderSystem.enableBlend();
                                 poseStack.translate(0.0, 0.0, 50.0);
-                                this.minecraft.font.drawShadow(poseStack, guiMessage.getMessage(), 0.0F, (int)(t + h), 16777215 + (q << 24));
+                                this.minecraft.font.drawShadow(poseStack, guiMessage.getMessage(), 0.0F, (int)(u + m), 16777215 + (r << 24));
                                 RenderSystem.disableBlend();
                                 poseStack.popPose();
                             }
@@ -83,30 +84,30 @@ public class ChatComponent extends GuiComponent {
                 }
 
                 if (!this.chatQueue.isEmpty()) {
-                    int u = (int)(128.0 * d);
-                    int v = (int)(255.0 * e);
+                    int v = (int)(128.0 * d);
+                    int w = (int)(255.0 * e);
                     poseStack.pushPose();
                     poseStack.translate(0.0, 0.0, 50.0);
-                    fill(poseStack, -2, 0, l + 4, 9, v << 24);
+                    fill(poseStack, -2, 0, l + 4, 9, w << 24);
                     RenderSystem.enableBlend();
                     poseStack.translate(0.0, 0.0, 50.0);
-                    this.minecraft.font.drawShadow(poseStack, new TranslatableComponent("chat.queue", this.chatQueue.size()), 0.0F, 1.0F, 16777215 + (u << 24));
+                    this.minecraft.font.drawShadow(poseStack, new TranslatableComponent("chat.queue", this.chatQueue.size()), 0.0F, 1.0F, 16777215 + (v << 24));
                     poseStack.popPose();
                     RenderSystem.disableBlend();
                 }
 
                 if (bl) {
-                    int w = 9;
-                    int x = k * w;
-                    int y = m * w;
-                    int z = this.chatScrollbarPos * y / k;
-                    int ab = y * y / x;
-                    if (x != y) {
-                        int bb = z > 0 ? 170 : 96;
-                        int cb = this.newMessageSinceScroll ? 13382451 : 3355562;
+                    int x = 9;
+                    int y = k * x;
+                    int z = n * x;
+                    int ab = this.chatScrollbarPos * z / k;
+                    int bb = z * z / y;
+                    if (y != z) {
+                        int cb = ab > 0 ? 170 : 96;
+                        int db = this.newMessageSinceScroll ? 13382451 : 3355562;
                         poseStack.translate(-4.0, 0.0, 0.0);
-                        fill(poseStack, 0, -z, 2, -z - ab, cb + (bb << 24));
-                        fill(poseStack, 2, -z, 1, -z - ab, 13421772 + (bb << 24));
+                        fill(poseStack, 0, -ab, 2, -ab - bb, db + (cb << 24));
+                        fill(poseStack, 2, -ab, 1, -ab - bb, 13421772 + (cb << 24));
                     }
                 }
 
@@ -116,7 +117,7 @@ public class ChatComponent extends GuiComponent {
     }
 
     private boolean isChatHidden() {
-        return this.minecraft.options.chatVisibility == ChatVisiblity.HIDDEN;
+        return this.minecraft.options.chatVisibility().get() == ChatVisiblity.HIDDEN;
     }
 
     private static double getTimeFactor(int i) {
@@ -236,7 +237,7 @@ public class ChatComponent extends GuiComponent {
             double f = d - 2.0;
             double g = this.minecraft.getWindow().getGuiScaledHeight() - e - 40.0;
             f = Mth.floor(f / this.getScale());
-            g = Mth.floor(g / (this.getScale() * (this.minecraft.options.chatLineSpacing + 1.0)));
+            g = Mth.floor(g / (this.getScale() * (this.minecraft.options.chatLineSpacing().get() + 1.0)));
             if (!(f < 0.0) && !(g < 0.0)) {
                 int i = Math.min(this.getLinesPerPage(), this.trimmedMessages.size());
                 if (f <= Mth.floor(this.getWidth() / this.getScale()) && g < 9 * i + i) {
@@ -266,18 +267,18 @@ public class ChatComponent extends GuiComponent {
     }
 
     public int getWidth() {
-        return getWidth(this.minecraft.options.chatWidth);
+        return getWidth(this.minecraft.options.chatWidth().get());
     }
 
     public int getHeight() {
         return getHeight(
             this.isChatFocused() ? this.minecraft.options.chatHeightFocused().get() : this.minecraft.options.chatHeightUnfocused().get()
-                / (this.minecraft.options.chatLineSpacing + 1.0)
+                / (this.minecraft.options.chatLineSpacing().get() + 1.0)
         );
     }
 
     public double getScale() {
-        return this.minecraft.options.chatScale;
+        return this.minecraft.options.chatScale().get();
     }
 
     public static int getWidth(double d) {
@@ -303,7 +304,7 @@ public class ChatComponent extends GuiComponent {
     }
 
     private long getChatRateMillis() {
-        return (long)(this.minecraft.options.chatDelay * 1000.0);
+        return (long)(this.minecraft.options.chatDelay().get() * 1000.0);
     }
 
     private void processPendingMessages() {
@@ -317,7 +318,7 @@ public class ChatComponent extends GuiComponent {
     }
 
     public void enqueueMessage(Component component) {
-        if (this.minecraft.options.chatDelay <= 0.0) {
+        if (this.minecraft.options.chatDelay().get() <= 0.0) {
             this.addMessage(component);
         } else {
             long l = System.currentTimeMillis();
