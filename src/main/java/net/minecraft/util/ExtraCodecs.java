@@ -6,7 +6,9 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.Encoder;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
@@ -17,6 +19,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -27,18 +30,14 @@ import java.util.regex.PatternSyntaxException;
 import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.SerializableUUID;
 import org.apache.commons.lang3.mutable.MutableObject;
 
 public class ExtraCodecs {
-    public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, (integer) -> {
-        return "Value must be non-negative: " + integer;
-    });
-    public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, (integer) -> {
-        return "Value must be positive: " + integer;
-    });
-    public static final Codec<Float> POSITIVE_FLOAT = floatRangeMinExclusiveWithMessage(0.0F, Float.MAX_VALUE, (float_) -> {
-        return "Value must be positive: " + float_;
-    });
+    public static final Codec<UUID> UUID;
+    public static final Codec<Integer> NON_NEGATIVE_INT;
+    public static final Codec<Integer> POSITIVE_INT;
+    public static final Codec<Float> POSITIVE_FLOAT;
     public static final Codec<Pattern> PATTERN;
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> codec, Codec<S> codec2) {
@@ -243,7 +242,29 @@ public class ExtraCodecs {
         };
     }
 
+    public static <A> Codec<A> catchDecoderException(final Codec<A> codec) {
+        return Codec.of((Encoder)codec, (Decoder)(new Decoder<A>() {
+            public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
+                try {
+                    return codec.decode(dynamicOps, object);
+                } catch (Exception var4) {
+                    return DataResult.error("Cauch exception decoding " + object + ": " + var4.getMessage());
+                }
+            }
+        }));
+    }
+
     static {
+        UUID = SerializableUUID.CODEC;
+        NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, (integer) -> {
+            return "Value must be non-negative: " + integer;
+        });
+        POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, (integer) -> {
+            return "Value must be positive: " + integer;
+        });
+        POSITIVE_FLOAT = floatRangeMinExclusiveWithMessage(0.0F, Float.MAX_VALUE, (float_) -> {
+            return "Value must be positive: " + float_;
+        });
         PATTERN = Codec.STRING.comapFlatMap((string) -> {
             try {
                 return DataResult.success(Pattern.compile(string));

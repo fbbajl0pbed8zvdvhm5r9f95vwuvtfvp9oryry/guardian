@@ -85,7 +85,7 @@ public abstract class Projectile extends Entity {
 
     public void tick() {
         if (!this.hasBeenShot) {
-            this.gameEvent(GameEvent.PROJECTILE_SHOOT, this.getOwner(), this.blockPosition());
+            this.gameEvent(GameEvent.PROJECTILE_SHOOT, this.getOwner());
             this.hasBeenShot = true;
         }
 
@@ -142,7 +142,7 @@ public abstract class Projectile extends Entity {
         }
 
         if (type != HitResult.Type.MISS) {
-            this.gameEvent(GameEvent.PROJECTILE_LAND, this.getOwner());
+            this.gameEvent(GameEvent.PROJECTILE_LAND, this);
         }
 
     }

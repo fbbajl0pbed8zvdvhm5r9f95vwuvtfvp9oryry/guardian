@@ -6,13 +6,13 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.phys.Vec3;
 
 public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
@@ -80,7 +80,7 @@ public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
     @Nullable
     private SectionPos getRandomVillageSection() {
         ServerLevel serverLevel = (ServerLevel)this.mob.level;
-        List<SectionPos> list = (List)SectionPos.cube(SectionPos.of((Entity)this.mob), 2).filter((sectionPos) -> {
+        List<SectionPos> list = (List)SectionPos.cube(SectionPos.of((EntityAccess)this.mob), 2).filter((sectionPos) -> {
             return serverLevel.sectionsToVillage(sectionPos) == 0;
         }).collect(Collectors.toList());
         return list.isEmpty() ? null : (SectionPos)list.get(serverLevel.random.nextInt(list.size()));

@@ -79,9 +79,14 @@ public class EntityRenderers {
         register(EntityType.BAT, BatRenderer::new);
         register(EntityType.BEE, BeeRenderer::new);
         register(EntityType.BLAZE, BlazeRenderer::new);
-        register(EntityType.BOAT, BoatRenderer::new);
+        register(EntityType.BOAT, (context) -> {
+            return new BoatRenderer(context, false);
+        });
         register(EntityType.CAT, CatRenderer::new);
         register(EntityType.CAVE_SPIDER, CaveSpiderRenderer::new);
+        register(EntityType.CHEST_BOAT, (context) -> {
+            return new BoatRenderer(context, true);
+        });
         register(EntityType.CHEST_MINECART, (context) -> {
             return new MinecartRenderer(context, ModelLayers.CHEST_MINECART);
         });
@@ -213,6 +218,7 @@ public class EntityRenderers {
         register(EntityType.VEX, VexRenderer::new);
         register(EntityType.VILLAGER, VillagerRenderer::new);
         register(EntityType.VINDICATOR, VindicatorRenderer::new);
+        register(EntityType.WARDEN, WardenRenderer::new);
         register(EntityType.WANDERING_TRADER, WanderingTraderRenderer::new);
         register(EntityType.WITCH, WitchRenderer::new);
         register(EntityType.WITHER, WitherBossRenderer::new);

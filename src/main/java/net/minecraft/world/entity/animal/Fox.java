@@ -974,8 +974,8 @@ public class Fox extends Animal {
 
         public boolean canUse() {
             if (!Fox.this.isSleeping() && this.mob.getTarget() == null) {
-                if (Fox.this.level.isThundering()) {
-                    return true;
+                if (Fox.this.level.isThundering() && Fox.this.level.canSeeSky(this.mob.blockPosition())) {
+                    return this.setWantedPos();
                 } else if (this.interval > 0) {
                     --this.interval;
                     return false;

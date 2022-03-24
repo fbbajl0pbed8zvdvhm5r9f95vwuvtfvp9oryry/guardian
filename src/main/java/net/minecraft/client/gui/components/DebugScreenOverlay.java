@@ -510,17 +510,18 @@ public class DebugScreenOverlay extends GuiComponent {
         RenderSystem.defaultBlendFunc();
         bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
 
+        int db;
         for(Matrix4f matrix4f = Transformation.identity().getMatrix(); m != l; m = frameTimer.wrapIndex(m + 1)) {
-            int w = frameTimer.scaleSampleTo(ls[m], bl ? 30 : 60, bl ? 60 : 20);
+            db = frameTimer.scaleSampleTo(ls[m], bl ? 30 : 60, bl ? 60 : 20);
             int x = bl ? 100 : 60;
-            int y = this.getSampleColor(Mth.clamp((int)w, (int)0, (int)x), 0, x / 2, x);
+            int y = this.getSampleColor(Mth.clamp((int)db, (int)0, (int)x), 0, x / 2, x);
             int z = y >> 24 & 255;
             int ab = y >> 16 & 255;
             int bb = y >> 8 & 255;
             int cb = y & 255;
             bufferBuilder.vertex(matrix4f, (float)(n + 1), (float)v, 0.0F).color(ab, bb, cb, z).endVertex();
-            bufferBuilder.vertex(matrix4f, (float)(n + 1), (float)(v - w + 1), 0.0F).color(ab, bb, cb, z).endVertex();
-            bufferBuilder.vertex(matrix4f, (float)n, (float)(v - w + 1), 0.0F).color(ab, bb, cb, z).endVertex();
+            bufferBuilder.vertex(matrix4f, (float)(n + 1), (float)(v - db + 1), 0.0F).color(ab, bb, cb, z).endVertex();
+            bufferBuilder.vertex(matrix4f, (float)n, (float)(v - db + 1), 0.0F).color(ab, bb, cb, z).endVertex();
             bufferBuilder.vertex(matrix4f, (float)n, (float)v, 0.0F).color(ab, bb, cb, z).endVertex();
             ++n;
         }
@@ -545,8 +546,9 @@ public class DebugScreenOverlay extends GuiComponent {
         this.hLine(poseStack, i, i + p - 1, v - 1, -1);
         this.vLine(poseStack, i, v - 60, v, -1);
         this.vLine(poseStack, i + p - 1, v - 60, v, -1);
-        if (bl && this.minecraft.options.framerateLimit > 0 && this.minecraft.options.framerateLimit <= 250) {
-            this.hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / (double)this.minecraft.options.framerateLimit), -16711681);
+        db = (Integer)this.minecraft.options.framerateLimit().get();
+        if (bl && db > 0 && db <= 250) {
+            this.hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / (double)db), -16711681);
         }
 
         String string = "" + r + " ms min";

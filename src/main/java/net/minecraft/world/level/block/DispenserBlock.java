@@ -18,6 +18,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -77,7 +78,7 @@ public class DispenserBlock extends BaseEntityBlock {
         int i = dispenserBlockEntity.getRandomSlot();
         if (i < 0) {
             serverLevel.levelEvent(1001, blockPos, 0);
-            serverLevel.gameEvent(GameEvent.DISPENSE_FAIL, blockPos);
+            serverLevel.gameEvent((Entity)null, GameEvent.DISPENSE_FAIL, blockPos);
         } else {
             ItemStack itemStack = dispenserBlockEntity.getItem(i);
             DispenseItemBehavior dispenseItemBehavior = this.getDispenseMethod(itemStack);

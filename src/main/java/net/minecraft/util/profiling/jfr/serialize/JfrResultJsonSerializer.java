@@ -104,8 +104,8 @@ public class JfrResultJsonSerializer {
                 jsonObject.addProperty("level", chunkGenStat.level());
                 jsonObject.addProperty("chunkPosX", (Number)chunkGenStat.chunkPos().x);
                 jsonObject.addProperty("chunkPosZ", (Number)chunkGenStat.chunkPos().z);
-                jsonObject.addProperty("worldPosX", (Number)chunkGenStat.worldPos().x);
-                jsonObject.addProperty("worldPosZ", (Number)chunkGenStat.worldPos().z);
+                jsonObject.addProperty("worldPosX", (Number)chunkGenStat.worldPos().x());
+                jsonObject.addProperty("worldPosZ", (Number)chunkGenStat.worldPos().z());
                 return jsonObject;
             };
             jsonObject2.add("fastest", (JsonElement)function.apply((ChunkGenStat)timedStatSummary.fastest()));

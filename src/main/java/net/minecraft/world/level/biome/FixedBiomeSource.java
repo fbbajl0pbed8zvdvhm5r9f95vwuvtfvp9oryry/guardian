@@ -11,6 +11,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.world.level.LevelReader;
 
 public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseBiomeSource {
     public static final Codec<FixedBiomeSource> CODEC;
@@ -40,6 +41,11 @@ public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseB
         } else {
             return null;
         }
+    }
+
+    @Nullable
+    public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(BlockPos blockPos, int i, int j, int k, Predicate<Holder<Biome>> predicate, Climate.Sampler sampler, LevelReader levelReader) {
+        return predicate.test(this.biome) ? Pair.of(blockPos, this.biome) : null;
     }
 
     public Set<Holder<Biome>> getBiomesWithin(int i, int j, int k, int l, Climate.Sampler sampler) {

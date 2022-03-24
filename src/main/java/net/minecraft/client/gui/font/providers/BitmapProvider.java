@@ -201,7 +201,7 @@ public class BitmapProvider implements GlyphProvider {
                         for(int var14 = 0; var14 < var13; ++var14) {
                             int o = var12[var14];
                             int p = n++;
-                            if (o != 0 && o != 32) {
+                            if (o != 0) {
                                 int q = this.getActualGlyphWidth(nativeImage, k, l, p, m);
                                 Glyph glyph = (Glyph)int2ObjectMap.put(o, new Glyph(f, nativeImage, p * k, m * l, k, l, (int)(0.5 + (double)((float)q * f)) + 1, this.ascent));
                                 if (glyph != null) {

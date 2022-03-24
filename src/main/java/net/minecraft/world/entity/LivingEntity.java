@@ -82,6 +82,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.Item;
@@ -1560,7 +1561,7 @@ public abstract class LivingEntity extends Entity {
                 this.setHealth(i - f);
                 this.getCombatTracker().recordDamage(damageSource, i, f);
                 this.setAbsorptionAmount(this.getAbsorptionAmount() - f);
-                this.gameEvent(GameEvent.ENTITY_DAMAGED, damageSource.getEntity());
+                this.gameEvent(GameEvent.ENTITY_DAMAGED);
             }
         }
     }
@@ -3185,7 +3186,7 @@ public abstract class LivingEntity extends Entity {
 
     public ItemStack eat(Level level, ItemStack itemStack) {
         if (itemStack.isEdible()) {
-            level.gameEvent(this, GameEvent.EAT, this.eyeBlockPosition());
+            level.gameEvent(this, GameEvent.EAT, this.getEyePosition());
             level.playSound((Player)null, this.getX(), this.getY(), this.getZ(), this.getEatingSound(itemStack), SoundSource.NEUTRAL, 1.0F, 1.0F + (level.random.nextFloat() - level.random.nextFloat()) * 0.4F);
             this.addEatEffect(itemStack, level, this);
             if (!(this instanceof Player) || !((Player)this).getAbilities().instabuild) {
@@ -3321,6 +3322,10 @@ public abstract class LivingEntity extends Entity {
         this.setUUID(clientboundAddMobPacket.getUUID());
         this.absMoveTo(d, e, f, g, h);
         this.setDeltaMovement((double)((float)clientboundAddMobPacket.getXd() / 8000.0F), (double)((float)clientboundAddMobPacket.getYd() / 8000.0F), (double)((float)clientboundAddMobPacket.getZd() / 8000.0F));
+    }
+
+    public boolean canDisableShield() {
+        return this.getMainHandItem().getItem() instanceof AxeItem;
     }
 
     static {

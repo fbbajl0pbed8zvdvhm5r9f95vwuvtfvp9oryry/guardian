@@ -9,8 +9,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.dimension.DimensionType;
 
 @Environment(EnvType.CLIENT)
 public class LightTexture implements AutoCloseable {
@@ -63,6 +66,22 @@ public class LightTexture implements AutoCloseable {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    private float getDarknessGamma(float f) {
+        if (this.minecraft.player.hasEffect(MobEffects.DARKNESS)) {
+            MobEffectInstance mobEffectInstance = this.minecraft.player.getEffect(MobEffects.DARKNESS);
+            if (mobEffectInstance != null && mobEffectInstance.getFactorData().isPresent()) {
+                return ((MobEffectInstance.FactorData)mobEffectInstance.getFactorData().get()).getFactor(f);
+            }
+        }
+
+        return 0.0F;
+    }
+
+    private float calculateDarknessScale(LivingEntity livingEntity, float f, float g) {
+        float h = 0.45F * f;
+        return Math.max(0.0F, Mth.cos(((float)livingEntity.tickCount - g) * 3.1415927F * 0.025F) * h);
+    }
+
     public void updateLightTexture(float f) {
         if (this.updateLightTexture) {
             this.updateLightTexture = false;
@@ -77,69 +96,81 @@ public class LightTexture implements AutoCloseable {
                     i = g * 0.95F + 0.05F;
                 }
 
-                float j = this.minecraft.player.getWaterVision();
-                float m;
+                float j = ((Double)this.minecraft.options.darknessEffectScale().get()).floatValue();
+                float k = this.getDarknessGamma(f) * j;
+                float l = this.calculateDarknessScale(this.minecraft.player, k, f) * j;
+                float m = this.minecraft.player.getWaterVision();
+                float p;
                 if (this.minecraft.player.hasEffect(MobEffects.NIGHT_VISION)) {
-                    m = GameRenderer.getNightVisionScale(this.minecraft.player, f);
-                } else if (j > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
-                    m = j;
+                    p = GameRenderer.getNightVisionScale(this.minecraft.player, f);
+                } else if (m > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
+                    p = m;
                 } else {
-                    m = 0.0F;
+                    p = 0.0F;
                 }
 
                 Vector3f vector3f = new Vector3f(g, g, 1.0F);
                 vector3f.lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
-                float n = this.blockLightRedFlicker + 1.5F;
+                float q = this.blockLightRedFlicker + 1.5F;
                 Vector3f vector3f2 = new Vector3f();
 
-                for(int o = 0; o < 16; ++o) {
-                    for(int p = 0; p < 16; ++p) {
-                        float q = this.getBrightness(clientLevel, o) * i;
-                        float r = this.getBrightness(clientLevel, p) * n;
-                        float t = r * ((r * 0.6F + 0.4F) * 0.6F + 0.4F);
-                        float u = r * (r * r * 0.6F + 0.4F);
-                        vector3f2.set(r, t, u);
-                        float x;
+                for(int r = 0; r < 16; ++r) {
+                    for(int s = 0; s < 16; ++s) {
+                        float t = getBrightness(clientLevel.dimensionType(), r) * i;
+                        float u = getBrightness(clientLevel.dimensionType(), s) * q;
+                        float w = u * ((u * 0.6F + 0.4F) * 0.6F + 0.4F);
+                        float x = u * (u * u * 0.6F + 0.4F);
+                        vector3f2.set(u, w, x);
+                        boolean bl = clientLevel.effects().forceBrightLightmap();
+                        float ab;
                         Vector3f vector3f5;
-                        if (clientLevel.effects().forceBrightLightmap()) {
+                        if (bl) {
                             vector3f2.lerp(new Vector3f(0.99F, 1.12F, 1.0F), 0.25F);
+                            vector3f2.clamp(0.0F, 1.0F);
                         } else {
                             Vector3f vector3f3 = vector3f.copy();
-                            vector3f3.mul(q);
+                            vector3f3.mul(t);
                             vector3f2.add(vector3f3);
                             vector3f2.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
                             if (this.renderer.getDarkenWorldAmount(f) > 0.0F) {
-                                x = this.renderer.getDarkenWorldAmount(f);
+                                ab = this.renderer.getDarkenWorldAmount(f);
                                 vector3f5 = vector3f2.copy();
                                 vector3f5.mul(0.7F, 0.6F, 0.6F);
-                                vector3f2.lerp(vector3f5, x);
+                                vector3f2.lerp(vector3f5, ab);
                             }
                         }
 
-                        vector3f2.clamp(0.0F, 1.0F);
-                        float w;
-                        if (m > 0.0F) {
-                            w = Math.max(vector3f2.x(), Math.max(vector3f2.y(), vector3f2.z()));
-                            if (w < 1.0F) {
-                                x = 1.0F / w;
+                        float bb;
+                        if (p > 0.0F) {
+                            bb = Math.max(vector3f2.x(), Math.max(vector3f2.y(), vector3f2.z()));
+                            if (bb < 1.0F) {
+                                ab = 1.0F / bb;
                                 vector3f5 = vector3f2.copy();
-                                vector3f5.mul(x);
-                                vector3f2.lerp(vector3f5, m);
+                                vector3f5.mul(ab);
+                                vector3f2.lerp(vector3f5, p);
                             }
                         }
 
-                        w = (float)this.minecraft.options.gamma;
+                        if (!bl) {
+                            if (l > 0.0F) {
+                                vector3f2.add(-l, -l, -l);
+                            }
+
+                            vector3f2.clamp(0.0F, 1.0F);
+                        }
+
+                        bb = ((Double)this.minecraft.options.gamma().get()).floatValue();
                         Vector3f vector3f6 = vector3f2.copy();
                         vector3f6.map(this::notGamma);
-                        vector3f2.lerp(vector3f6, w);
+                        vector3f2.lerp(vector3f6, Math.max(0.0F, bb - k));
                         vector3f2.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
                         vector3f2.clamp(0.0F, 1.0F);
                         vector3f2.mul(255.0F);
-                        int z = true;
-                        int ab = (int)vector3f2.x();
-                        int bb = (int)vector3f2.y();
-                        int cb = (int)vector3f2.z();
-                        this.lightPixels.setPixelRGBA(p, o, -16777216 | cb << 16 | bb << 8 | ab);
+                        int cb = true;
+                        int db = (int)vector3f2.x();
+                        int eb = (int)vector3f2.y();
+                        int fb = (int)vector3f2.z();
+                        this.lightPixels.setPixelRGBA(s, r, -16777216 | fb << 16 | eb << 8 | db);
                     }
                 }
 
@@ -154,8 +185,10 @@ public class LightTexture implements AutoCloseable {
         return 1.0F - g * g * g * g;
     }
 
-    private float getBrightness(Level level, int i) {
-        return level.dimensionType().brightness(i);
+    public static float getBrightness(DimensionType dimensionType, int i) {
+        float f = (float)i / 15.0F;
+        float g = f / (4.0F - 3.0F * f);
+        return Mth.lerp(dimensionType.ambientLight(), g, 1.0F);
     }
 
     public static int pack(int i, int j) {

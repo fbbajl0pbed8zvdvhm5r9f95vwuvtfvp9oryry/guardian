@@ -16,6 +16,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -27,12 +28,14 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     private final NonNullList<ItemStack> items;
     private final int[] cookingProgress;
     private final int[] cookingTime;
+    private final RecipeManager.CachedCheck<Container, CampfireCookingRecipe> quickCheck;
 
     public CampfireBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.CAMPFIRE, blockPos, blockState);
         this.items = NonNullList.withSize(4, ItemStack.EMPTY);
         this.cookingProgress = new int[4];
         this.cookingTime = new int[4];
+        this.quickCheck = RecipeManager.createCheck(RecipeType.CAMPFIRE_COOKING);
     }
 
     public static void cookTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
@@ -45,7 +48,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
                 int var10002 = campfireBlockEntity.cookingProgress[i]++;
                 if (campfireBlockEntity.cookingProgress[i] >= campfireBlockEntity.cookingTime[i]) {
                     Container container = new SimpleContainer(new ItemStack[]{itemStack});
-                    ItemStack itemStack2 = (ItemStack)level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, container, level).map((campfireCookingRecipe) -> {
+                    ItemStack itemStack2 = (ItemStack)campfireBlockEntity.quickCheck.getRecipeFor(container, level).map((campfireCookingRecipe) -> {
                         return campfireCookingRecipe.assemble(container);
                     }).orElse(itemStack);
                     Containers.dropItemStack(level, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), itemStack2);
@@ -143,7 +146,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     }
 
     public Optional<CampfireCookingRecipe> getCookableRecipe(ItemStack itemStack) {
-        return this.items.stream().noneMatch(ItemStack::isEmpty) ? Optional.empty() : this.level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SimpleContainer(new ItemStack[]{itemStack}), this.level);
+        return this.items.stream().noneMatch(ItemStack::isEmpty) ? Optional.empty() : this.quickCheck.getRecipeFor(new SimpleContainer(new ItemStack[]{itemStack}), this.level);
     }
 
     public boolean placeFood(ItemStack itemStack, int i) {

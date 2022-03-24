@@ -13,19 +13,15 @@ import it.unimi.dsi.fastutil.ints.IntSets;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.font.glyphs.BakedGlyph;
-import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
 import net.minecraft.client.gui.font.providers.GlyphProviderBuilder;
 import net.minecraft.util.GsonHelper;
 
 @Environment(EnvType.CLIENT)
 public class SpaceProvider implements GlyphProvider {
-    static final EmptyGlyph SPACE_GLYPH = new EmptyGlyph();
-    private final Int2ObjectMap<SpaceGlyphInfo> glyphs;
+    private final Int2ObjectMap<GlyphInfo.SpaceGlyphInfo> glyphs;
 
     public SpaceProvider(Int2FloatMap int2FloatMap) {
         this.glyphs = new Int2ObjectOpenHashMap(int2FloatMap.size());
@@ -65,13 +61,6 @@ public class SpaceProvider implements GlyphProvider {
         return (resourceManager) -> {
             return new SpaceProvider(int2FloatMap);
         };
-    }
-
-    @Environment(EnvType.CLIENT)
-    private interface SpaceGlyphInfo extends GlyphInfo {
-        default BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
-            return SpaceProvider.SPACE_GLYPH;
-        }
     }
 }
 

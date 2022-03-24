@@ -315,7 +315,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 this.screen.setToolTip(list5);
             }
 
-            if (this.minecraft.options.touchscreen || bl) {
+            if ((Boolean)this.minecraft.options.touchscreen().get() || bl) {
                 RenderSystem.setShaderTexture(0, ServerSelectionList.ICON_OVERLAY_LOCATION);
                 GuiComponent.fill(poseStack, k, j, k + 32, j + 32, -1601138544);
                 RenderSystem.setShader(GameRenderer::getPositionTexShader);

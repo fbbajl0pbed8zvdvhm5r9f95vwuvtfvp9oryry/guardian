@@ -299,22 +299,23 @@ public class BookEditScreen extends Screen {
             this.pageEdit.cut();
             return true;
         } else {
+            TextFieldHelper.CursorStep cursorStep = Screen.hasControlDown() ? TextFieldHelper.CursorStep.WORD : TextFieldHelper.CursorStep.CHARACTER;
             switch (i) {
                 case 257:
                 case 335:
                     this.pageEdit.insertText("\n");
                     return true;
                 case 259:
-                    this.pageEdit.removeCharsFromCursor(-1);
+                    this.pageEdit.removeFromCursor(-1, cursorStep);
                     return true;
                 case 261:
-                    this.pageEdit.removeCharsFromCursor(1);
+                    this.pageEdit.removeFromCursor(1, cursorStep);
                     return true;
                 case 262:
-                    this.pageEdit.moveByChars(1, Screen.hasShiftDown());
+                    this.pageEdit.moveBy(1, Screen.hasShiftDown(), cursorStep);
                     return true;
                 case 263:
-                    this.pageEdit.moveByChars(-1, Screen.hasShiftDown());
+                    this.pageEdit.moveBy(-1, Screen.hasShiftDown(), cursorStep);
                     return true;
                 case 264:
                     this.keyDown();
@@ -355,16 +356,26 @@ public class BookEditScreen extends Screen {
     }
 
     private void keyHome() {
-        int i = this.pageEdit.getCursorPos();
-        int j = this.getDisplayCache().findLineStart(i);
-        this.pageEdit.setCursorPos(j, Screen.hasShiftDown());
+        if (Screen.hasControlDown()) {
+            this.pageEdit.setCursorToStart(Screen.hasShiftDown());
+        } else {
+            int i = this.pageEdit.getCursorPos();
+            int j = this.getDisplayCache().findLineStart(i);
+            this.pageEdit.setCursorPos(j, Screen.hasShiftDown());
+        }
+
     }
 
     private void keyEnd() {
-        DisplayCache displayCache = this.getDisplayCache();
-        int i = this.pageEdit.getCursorPos();
-        int j = displayCache.findLineEnd(i);
-        this.pageEdit.setCursorPos(j, Screen.hasShiftDown());
+        if (Screen.hasControlDown()) {
+            this.pageEdit.setCursorToEnd(Screen.hasShiftDown());
+        } else {
+            DisplayCache displayCache = this.getDisplayCache();
+            int i = this.pageEdit.getCursorPos();
+            int j = displayCache.findLineEnd(i);
+            this.pageEdit.setCursorPos(j, Screen.hasShiftDown());
+        }
+
     }
 
     private boolean titleKeyPressed(int i, int j, int k) {

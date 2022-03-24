@@ -91,7 +91,7 @@ public class TitleScreen extends Screen {
     }
 
     private boolean realmsNotificationsEnabled() {
-        return this.minecraft.options.realmsNotifications && this.realmsNotificationsScreen != null;
+        return (Boolean)this.minecraft.options.realmsNotifications().get() && this.realmsNotificationsScreen != null;
     }
 
     public void tick() {
@@ -158,7 +158,7 @@ public class TitleScreen extends Screen {
             this.minecraft.setScreen(new WinScreen(false, Runnables.doNothing()));
         }, this.font));
         this.minecraft.setConnectedToRealms(false);
-        if (this.minecraft.options.realmsNotifications && this.realmsNotificationsScreen == null) {
+        if ((Boolean)this.minecraft.options.realmsNotifications().get() && this.realmsNotificationsScreen == null) {
             this.realmsNotificationsScreen = new RealmsNotificationsScreen();
         }
 
@@ -215,7 +215,7 @@ public class TitleScreen extends Screen {
         boolean bl = this.checkDemoWorldPresence();
         this.addRenderableWidget(new Button(this.width / 2 - 100, i, 200, 20, new TranslatableComponent("menu.playdemo"), (button) -> {
             if (bl) {
-                this.minecraft.createWorldOpenFlows().loadLevel("Demo_World");
+                this.minecraft.createWorldOpenFlows().loadLevel(this, "Demo_World");
             } else {
                 RegistryAccess registryAccess = (RegistryAccess)RegistryAccess.BUILTIN.get();
                 this.minecraft.createWorldOpenFlows().createFreshLevel("Demo_World", MinecraftServer.DEMO_SETTINGS, registryAccess, WorldPresets.demoSettings(registryAccess));

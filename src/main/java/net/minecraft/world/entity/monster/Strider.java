@@ -177,22 +177,22 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         return (double)this.getBbHeight() - 0.19 + (double)(0.12F * Mth.cos(g * 1.5F) * 2.0F * f);
     }
 
-    public boolean canBeControlledByRider() {
-        Entity entity = this.getControllingPassenger();
-        if (!(entity instanceof Player player)) {
-            return false;
-        } else {
-            return player.getMainHandItem().is(Items.WARPED_FUNGUS_ON_A_STICK) || player.getOffhandItem().is(Items.WARPED_FUNGUS_ON_A_STICK);
-        }
-    }
-
     public boolean checkSpawnObstruction(LevelReader levelReader) {
         return levelReader.isUnobstructed(this);
     }
 
     @Nullable
     public Entity getControllingPassenger() {
-        return this.getFirstPassenger();
+        Entity entity = this.getFirstPassenger();
+        return entity != null && this.canBeControlledBy(entity) ? entity : null;
+    }
+
+    private boolean canBeControlledBy(Entity entity) {
+        if (!(entity instanceof Player player)) {
+            return false;
+        } else {
+            return player.getMainHandItem().is(Items.WARPED_FUNGUS_ON_A_STICK) || player.getOffhandItem().is(Items.WARPED_FUNGUS_ON_A_STICK);
+        }
     }
 
     public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
@@ -290,10 +290,13 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
             this.playSound(SoundEvents.STRIDER_RETREAT, 1.0F, this.getVoicePitch());
         }
 
-        BlockState blockState = this.level.getBlockState(this.blockPosition());
-        BlockState blockState2 = this.getBlockStateOn();
-        boolean bl = blockState.is(BlockTags.STRIDER_WARM_BLOCKS) || blockState2.is(BlockTags.STRIDER_WARM_BLOCKS) || this.getFluidHeight(FluidTags.LAVA) > 0.0;
-        this.setSuffocating(!bl);
+        if (!this.isNoAi()) {
+            BlockState blockState = this.level.getBlockState(this.blockPosition());
+            BlockState blockState2 = this.getBlockStateOn();
+            boolean bl = blockState.is(BlockTags.STRIDER_WARM_BLOCKS) || blockState2.is(BlockTags.STRIDER_WARM_BLOCKS) || this.getFluidHeight(FluidTags.LAVA) > 0.0;
+            this.setSuffocating(!bl);
+        }
+
         super.tick();
         this.floatStrider();
         this.checkInsideBlocks();

@@ -55,8 +55,8 @@ public class WorldOpenFlows {
         this.levelSource = levelStorageSource;
     }
 
-    public void loadLevel(String string) {
-        this.doLoadLevel(string, false, true);
+    public void loadLevel(Screen screen, String string) {
+        this.doLoadLevel(screen, string, false, true);
     }
 
     public void createFreshLevel(String string, LevelSettings levelSettings, RegistryAccess registryAccess, WorldGenSettings worldGenSettings) {
@@ -134,7 +134,7 @@ public class WorldOpenFlows {
         return (WorldStem)completableFuture.get();
     }
 
-    private void doLoadLevel(String string, boolean bl, boolean bl2) {
+    private void doLoadLevel(Screen screen, String string, boolean bl, boolean bl2) {
         LevelStorageSource.LevelStorageAccess levelStorageAccess = this.createWorldAccess(string);
         if (levelStorageAccess != null) {
             PackRepository packRepository = createPackRepository(levelStorageAccess);
@@ -142,10 +142,10 @@ public class WorldOpenFlows {
             WorldStem worldStem2;
             try {
                 worldStem2 = this.loadWorldStem(levelStorageAccess, bl, packRepository);
-            } catch (Exception var10) {
-                LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load", (Throwable)var10);
+            } catch (Exception var11) {
+                LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load", (Throwable)var11);
                 this.minecraft.setScreen(new DatapackLoadFailureScreen(() -> {
-                    this.doLoadLevel(string, true, bl2);
+                    this.doLoadLevel(screen, string, true, bl2);
                 }));
                 safeCloseAccess(levelStorageAccess, string);
                 return;
@@ -157,8 +157,8 @@ public class WorldOpenFlows {
             if (!bl2 || !bl3 && !bl4) {
                 this.minecraft.doWorldLoad(string, levelStorageAccess, packRepository, worldStem2);
             } else {
-                this.askForBackup(string, bl3, () -> {
-                    this.doLoadLevel(string, bl, false);
+                this.askForBackup(screen, string, bl3, () -> {
+                    this.doLoadLevel(screen, string, bl, false);
                 });
                 worldStem2.close();
                 safeCloseAccess(levelStorageAccess, string);
@@ -175,7 +175,7 @@ public class WorldOpenFlows {
 
     }
 
-    private void askForBackup(String string, boolean bl, Runnable runnable) {
+    private void askForBackup(Screen screen, String string, boolean bl, Runnable runnable) {
         TranslatableComponent component3;
         TranslatableComponent component4;
         if (bl) {
@@ -186,7 +186,7 @@ public class WorldOpenFlows {
             component4 = new TranslatableComponent("selectWorld.backupWarning.experimental");
         }
 
-        this.minecraft.setScreen(new BackupConfirmScreen((Screen)null, (blx, bl2) -> {
+        this.minecraft.setScreen(new BackupConfirmScreen(screen, (blx, bl2) -> {
             if (blx) {
                 EditWorldScreen.makeBackupAndShowToast(this.levelSource, string);
             }

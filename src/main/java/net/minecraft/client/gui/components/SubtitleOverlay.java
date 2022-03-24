@@ -31,10 +31,10 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
     }
 
     public void render(PoseStack poseStack) {
-        if (!this.isListening && this.minecraft.options.showSubtitles) {
+        if (!this.isListening && (Boolean)this.minecraft.options.showSubtitles().get()) {
             this.minecraft.getSoundManager().addListener(this);
             this.isListening = true;
-        } else if (this.isListening && !this.minecraft.options.showSubtitles) {
+        } else if (this.isListening && !(Boolean)this.minecraft.options.showSubtitles().get()) {
             this.minecraft.getSoundManager().removeListener(this);
             this.isListening = false;
         }

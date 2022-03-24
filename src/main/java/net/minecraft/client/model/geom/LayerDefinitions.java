@@ -74,6 +74,7 @@ import net.minecraft.client.model.TropicalFishModelB;
 import net.minecraft.client.model.TurtleModel;
 import net.minecraft.client.model.VexModel;
 import net.minecraft.client.model.VillagerModel;
+import net.minecraft.client.model.WardenModel;
 import net.minecraft.client.model.WitchModel;
 import net.minecraft.client.model.WitherBossModel;
 import net.minecraft.client.model.WolfModel;
@@ -255,6 +256,7 @@ public class LayerDefinitions {
         builder.put(ModelLayers.VEX, VexModel.createBodyLayer());
         builder.put(ModelLayers.VILLAGER, layerDefinition17);
         builder.put(ModelLayers.VINDICATOR, layerDefinition8);
+        builder.put(ModelLayers.WARDEN, WardenModel.createBodyLayer());
         builder.put(ModelLayers.WANDERING_TRADER, layerDefinition17);
         builder.put(ModelLayers.WITCH, WitchModel.createBodyLayer());
         builder.put(ModelLayers.WITHER, WitherBossModel.createBodyLayer(CubeDeformation.NONE));
@@ -277,18 +279,20 @@ public class LayerDefinitions {
         builder.put(ModelLayers.ZOMBIFIED_PIGLIN, layerDefinition11);
         builder.put(ModelLayers.ZOMBIFIED_PIGLIN_INNER_ARMOR, layerDefinition4);
         builder.put(ModelLayers.ZOMBIFIED_PIGLIN_OUTER_ARMOR, layerDefinition3);
-        LayerDefinition layerDefinition19 = BoatModel.createBodyModel();
-        Boat.Type[] var20 = Boat.Type.values();
-        int var21 = var20.length;
+        LayerDefinition layerDefinition19 = BoatModel.createBodyModel(false);
+        LayerDefinition layerDefinition20 = BoatModel.createBodyModel(true);
+        Boat.Type[] var21 = Boat.Type.values();
+        int var22 = var21.length;
 
-        for(int var22 = 0; var22 < var21; ++var22) {
-            Boat.Type type = var20[var22];
+        for(int var23 = 0; var23 < var22; ++var23) {
+            Boat.Type type = var21[var23];
             builder.put(ModelLayers.createBoatModelName(type), layerDefinition19);
+            builder.put(ModelLayers.createChestBoatModelName(type), layerDefinition20);
         }
 
-        LayerDefinition layerDefinition20 = SignRenderer.createSignLayer();
+        LayerDefinition layerDefinition21 = SignRenderer.createSignLayer();
         WoodType.values().forEach((woodType) -> {
-            builder.put(ModelLayers.createSignModelName(woodType), layerDefinition20);
+            builder.put(ModelLayers.createSignModelName(woodType), layerDefinition21);
         });
         ImmutableMap<ModelLayerLocation, LayerDefinition> immutableMap = builder.build();
         List<ModelLayerLocation> list = (List)ModelLayers.getKnownLocations().filter((modelLayerLocation) -> {

@@ -167,7 +167,7 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         this.setItem(itemStack);
     }
 
-    public float getBrightness() {
+    public float getLightLevelDependentMagicValue() {
         return 1.0F;
     }
 

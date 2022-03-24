@@ -8,7 +8,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Option;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -39,14 +39,14 @@ public class OptionsScreen extends Screen {
 
     protected void init() {
         int i = 0;
-        Option[] var2 = new Option[]{this.options.fov()};
+        OptionInstance[] var2 = new OptionInstance[]{this.options.fov()};
         int var3 = var2.length;
 
         for(int var4 = 0; var4 < var3; ++var4) {
-            Option option = var2[var4];
+            OptionInstance<?> optionInstance = var2[var4];
             int j = this.width / 2 - 155 + i % 2 * 160;
             int k = this.height / 6 - 12 + 24 * (i >> 1);
-            this.addRenderableWidget(option.createButton(this.minecraft.options, j, k, 150));
+            this.addRenderableWidget(optionInstance.createButton(this.minecraft.options, j, k, 150));
             ++i;
         }
 

@@ -57,7 +57,7 @@ public class SculkCatalystBlock extends BaseEntityBlock {
     }
 
     @Nullable
-    public <T extends BlockEntity> GameEventListener getListener(Level level, T blockEntity) {
+    public <T extends BlockEntity> GameEventListener getListener(ServerLevel serverLevel, T blockEntity) {
         if (blockEntity instanceof SculkCatalystBlockEntity sculkCatalystBlockEntity) {
             return sculkCatalystBlockEntity;
         } else {

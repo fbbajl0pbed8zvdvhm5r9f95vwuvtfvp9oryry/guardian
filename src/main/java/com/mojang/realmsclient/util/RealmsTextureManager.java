@@ -87,11 +87,16 @@ public class RealmsTextureManager {
                         RealmsTextureManager.LOGGER.debug((String)"Downloading http texture from {}", (Object)stringx);
 
                         try {
-                            httpURLConnection = (HttpURLConnection)(new URL(stringx)).openConnection(Minecraft.getInstance().getProxy());
-                            httpURLConnection.setDoInput(true);
-                            httpURLConnection.setDoOutput(false);
-                            httpURLConnection.connect();
-                            if (httpURLConnection.getResponseCode() / 100 == 2) {
+                            try {
+                                httpURLConnection = (HttpURLConnection)(new URL(stringx)).openConnection(Minecraft.getInstance().getProxy());
+                                httpURLConnection.setDoInput(true);
+                                httpURLConnection.setDoOutput(false);
+                                httpURLConnection.connect();
+                                if (httpURLConnection.getResponseCode() / 100 != 2) {
+                                    RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
+                                    return;
+                                }
+
                                 BufferedImage bufferedImage2;
                                 try {
                                     bufferedImage2 = ImageIO.read(httpURLConnection.getInputStream());
@@ -107,21 +112,17 @@ public class RealmsTextureManager {
                                 ImageIO.write(bufferedImage2, "png", byteArrayOutputStream);
                                 RealmsTextureManager.FETCHED_SKINS.put(string, (new Base64()).encodeToString(byteArrayOutputStream.toByteArray()));
                                 RealmsTextureManager.SKIN_FETCH_STATUS.put(string, true);
-                                return;
+                            } catch (Exception var19) {
+                                RealmsTextureManager.LOGGER.error((String)"Couldn't download http texture", (Throwable)var19);
+                                RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
                             }
 
-                            RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
-                        } catch (Exception var19) {
-                            RealmsTextureManager.LOGGER.error((String)"Couldn't download http texture", (Throwable)var19);
-                            RealmsTextureManager.SKIN_FETCH_STATUS.remove(string);
-                            return;
                         } finally {
                             if (httpURLConnection != null) {
                                 httpURLConnection.disconnect();
                             }
 
                         }
-
                     } else {
                         RealmsTextureManager.SKIN_FETCH_STATUS.put(string, true);
                     }

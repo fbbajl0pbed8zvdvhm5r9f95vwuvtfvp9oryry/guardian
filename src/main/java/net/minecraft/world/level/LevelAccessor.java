@@ -3,6 +3,7 @@ package net.minecraft.world.level;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
@@ -12,10 +13,13 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.redstone.NeighborUpdater;
 import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickPriority;
@@ -77,6 +81,10 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
     default void blockUpdated(BlockPos blockPos, Block block) {
     }
 
+    default void neighborShapeChanged(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j) {
+        NeighborUpdater.executeShapeUpdate(this, direction, blockState, blockPos, blockPos2, i, j - 1);
+    }
+
     void playSound(@Nullable Player var1, BlockPos var2, SoundEvent var3, SoundSource var4, float var5, float var6);
 
     void addParticle(ParticleOptions var1, double var2, double var4, double var6, double var8, double var10, double var12);
@@ -87,18 +95,10 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
         this.levelEvent((Player)null, i, blockPos, j);
     }
 
-    void gameEvent(@Nullable Entity var1, GameEvent var2, BlockPos var3);
+    void gameEvent(@Nullable Entity var1, GameEvent var2, Vec3 var3);
 
-    default void gameEvent(GameEvent gameEvent, BlockPos blockPos) {
-        this.gameEvent((Entity)null, gameEvent, (BlockPos)blockPos);
-    }
-
-    default void gameEvent(GameEvent gameEvent, Entity entity) {
-        this.gameEvent((Entity)null, gameEvent, (BlockPos)entity.blockPosition());
-    }
-
-    default void gameEvent(@Nullable Entity entity, GameEvent gameEvent, Entity entity2) {
-        this.gameEvent(entity, gameEvent, entity2.blockPosition());
+    default void gameEvent(@Nullable Entity entity, GameEvent gameEvent, BlockPos blockPos) {
+        this.gameEvent(entity, gameEvent, Vec3.atCenterOf(blockPos));
     }
 }
 

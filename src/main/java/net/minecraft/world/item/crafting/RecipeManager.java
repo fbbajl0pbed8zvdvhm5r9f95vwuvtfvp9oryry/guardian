@@ -8,6 +8,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.Collections;
@@ -18,6 +19,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -74,26 +76,40 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public <C extends Container, T extends Recipe<C>> Optional<T> getRecipeFor(RecipeType<T> recipeType, C container, Level level) {
-        return this.byType(recipeType).values().stream().flatMap((recipe) -> {
-            return recipeType.tryMatch(recipe, level, container).stream();
+        return this.byType(recipeType).values().stream().filter((recipe) -> {
+            return recipe.matches(container, level);
         }).findFirst();
     }
 
+    public <C extends Container, T extends Recipe<C>> Optional<Pair<ResourceLocation, T>> getRecipeFor(RecipeType<T> recipeType, C container, Level level, @Nullable ResourceLocation resourceLocation) {
+        Map<ResourceLocation, T> map = this.byType(recipeType);
+        if (resourceLocation != null) {
+            T recipe = (Recipe)map.get(resourceLocation);
+            if (recipe != null && recipe.matches(container, level)) {
+                return Optional.of(Pair.of(resourceLocation, recipe));
+            }
+        }
+
+        return map.entrySet().stream().filter((entry) -> {
+            return ((Recipe)entry.getValue()).matches(container, level);
+        }).findFirst().map((entry) -> {
+            return Pair.of((ResourceLocation)entry.getKey(), (Recipe)entry.getValue());
+        });
+    }
+
     public <C extends Container, T extends Recipe<C>> List<T> getAllRecipesFor(RecipeType<T> recipeType) {
-        return (List)this.byType(recipeType).values().stream().map((recipe) -> {
-            return recipe;
-        }).collect(Collectors.toList());
+        return List.copyOf(this.byType(recipeType).values());
     }
 
     public <C extends Container, T extends Recipe<C>> List<T> getRecipesFor(RecipeType<T> recipeType, C container, Level level) {
-        return (List)this.byType(recipeType).values().stream().flatMap((recipe) -> {
-            return recipeType.tryMatch(recipe, level, container).stream();
+        return (List)this.byType(recipeType).values().stream().filter((recipe) -> {
+            return recipe.matches(container, level);
         }).sorted(Comparator.comparing((recipe) -> {
             return recipe.getResultItem().getDescriptionId();
         })).collect(Collectors.toList());
     }
 
-    private <C extends Container, T extends Recipe<C>> Map<ResourceLocation, Recipe<C>> byType(RecipeType<T> recipeType) {
+    private <C extends Container, T extends Recipe<C>> Map<ResourceLocation, T> byType(RecipeType<T> recipeType) {
         return (Map)this.recipes.getOrDefault(recipeType, Collections.emptyMap());
     }
 
@@ -152,6 +168,29 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         });
         this.recipes = ImmutableMap.copyOf((Map)map);
         this.byName = builder.build();
+    }
+
+    public static <C extends Container, T extends Recipe<C>> CachedCheck<C, T> createCheck(final RecipeType<T> recipeType) {
+        return new CachedCheck<C, T>() {
+            @Nullable
+            private ResourceLocation lastRecipe;
+
+            public Optional<T> getRecipeFor(C container, Level level) {
+                RecipeManager recipeManager = level.getRecipeManager();
+                Optional<Pair<ResourceLocation, T>> optional = recipeManager.getRecipeFor(recipeType, container, level, this.lastRecipe);
+                if (optional.isPresent()) {
+                    Pair<ResourceLocation, T> pair = (Pair)optional.get();
+                    this.lastRecipe = (ResourceLocation)pair.getFirst();
+                    return Optional.of((Recipe)pair.getSecond());
+                } else {
+                    return Optional.empty();
+                }
+            }
+        };
+    }
+
+    public interface CachedCheck<C extends Container, T extends Recipe<C>> {
+        Optional<T> getRecipeFor(C var1, Level var2);
     }
 }
 

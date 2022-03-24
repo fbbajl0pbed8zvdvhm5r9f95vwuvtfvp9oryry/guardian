@@ -84,13 +84,13 @@ public class IntegratedServer extends MinecraftServer {
             this.tickPaused();
         } else {
             super.tickServer(booleanSupplier);
-            int i = Math.max(2, this.minecraft.options.renderDistance);
+            int i = Math.max(2, (Integer)this.minecraft.options.renderDistance().get());
             if (i != this.getPlayerList().getViewDistance()) {
                 LOGGER.info((String)"Changing view distance to {}, from {}", (Object)i, (Object)this.getPlayerList().getViewDistance());
                 this.getPlayerList().setViewDistance(i);
             }
 
-            int j = Math.max(2, this.minecraft.options.simulationDistance);
+            int j = Math.max(2, (Integer)this.minecraft.options.simulationDistance().get());
             if (j != this.previousSimulationDistance) {
                 LOGGER.info((String)"Changing simulation distance to {}, from {}", (Object)j, (Object)this.previousSimulationDistance);
                 this.getPlayerList().setSimulationDistance(j);
@@ -241,7 +241,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     public int getScaledTrackingDistance(int i) {
-        return (int)(this.minecraft.options.entityDistanceScaling * (float)i);
+        return (int)((Double)this.minecraft.options.entityDistanceScaling().get() * (double)i);
     }
 
     public boolean forceSynchronousWrites() {

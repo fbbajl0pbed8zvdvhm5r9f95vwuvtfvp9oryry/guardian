@@ -54,14 +54,14 @@ public class MouseHandler {
             }
 
             if (bl) {
-                if (this.minecraft.options.touchscreen && this.clickDepth++ > 0) {
+                if ((Boolean)this.minecraft.options.touchscreen().get() && this.clickDepth++ > 0) {
                     return;
                 }
 
                 this.activeButton = i;
                 this.mousePressedTime = Blaze3D.getTime();
             } else if (this.activeButton != -1) {
-                if (this.minecraft.options.touchscreen && --this.clickDepth > 0) {
+                if ((Boolean)this.minecraft.options.touchscreen().get() && --this.clickDepth > 0) {
                     return;
                 }
 
@@ -115,7 +115,7 @@ public class MouseHandler {
 
     private void onScroll(long l, double d, double e) {
         if (l == Minecraft.getInstance().getWindow().getWindow()) {
-            double f = (this.minecraft.options.discreteMouseScroll ? Math.signum(e) : e) * (Double)this.minecraft.options.mouseWheelSensitivity().get();
+            double f = ((Boolean)this.minecraft.options.discreteMouseScroll().get() ? Math.signum(e) : e) * (Double)this.minecraft.options.mouseWheelSensitivity().get();
             if (this.minecraft.getOverlay() == null) {
                 if (this.minecraft.screen != null) {
                     double g = this.xpos * (double)this.minecraft.getWindow().getGuiScaledWidth() / (double)this.minecraft.getWindow().getScreenWidth();
@@ -227,7 +227,7 @@ public class MouseHandler {
         double e = d - this.lastMouseEventTime;
         this.lastMouseEventTime = d;
         if (this.isMouseGrabbed() && this.minecraft.isWindowActive()) {
-            double f = this.minecraft.options.sensitivity * 0.6000000238418579 + 0.20000000298023224;
+            double f = (Double)this.minecraft.options.sensitivity().get() * 0.6000000238418579 + 0.20000000298023224;
             double g = f * f * f;
             double h = g * 8.0;
             double o;
@@ -252,7 +252,7 @@ public class MouseHandler {
             this.accumulatedDX = 0.0;
             this.accumulatedDY = 0.0;
             int q = 1;
-            if (this.minecraft.options.invertYMouse) {
+            if ((Boolean)this.minecraft.options.invertYMouse().get()) {
                 q = -1;
             }
 

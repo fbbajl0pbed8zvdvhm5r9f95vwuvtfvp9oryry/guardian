@@ -325,6 +325,12 @@ public abstract class BlockBehaviour {
 
     /** @deprecated */
     @Deprecated
+    public boolean isOcclusionShapeFullBlock(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return Block.isShapeFullBlock(blockState.getOcclusionShape(blockGetter, blockPos));
+    }
+
+    /** @deprecated */
+    @Deprecated
     public VoxelShape getVisualShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return this.getCollisionShape(blockState, blockGetter, blockPos, collisionContext);
     }
@@ -563,7 +569,7 @@ public abstract class BlockBehaviour {
             return this;
         }
 
-        public Properties noDrops() {
+        public Properties noLootTable() {
             this.drops = BuiltInLootTables.EMPTY;
             return this;
         }
@@ -886,9 +892,7 @@ public abstract class BlockBehaviour {
             for(int var8 = 0; var8 < var7; ++var8) {
                 Direction direction = var6[var8];
                 mutableBlockPos.setWithOffset(blockPos, (Direction)direction);
-                BlockState blockState = levelAccessor.getBlockState(mutableBlockPos);
-                BlockState blockState2 = blockState.updateShape(direction.getOpposite(), this.asState(), levelAccessor, mutableBlockPos, blockPos);
-                Block.updateOrDestroy(blockState, blockState2, levelAccessor, mutableBlockPos, i, j);
+                levelAccessor.neighborShapeChanged(direction.getOpposite(), this.asState(), mutableBlockPos, blockPos, i, j);
             }
 
         }

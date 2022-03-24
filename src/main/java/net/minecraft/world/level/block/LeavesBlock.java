@@ -16,18 +16,22 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class LeavesBlock extends Block {
+public class LeavesBlock extends Block implements SimpleWaterloggedBlock {
     public static final int DECAY_DISTANCE = 7;
     public static final IntegerProperty DISTANCE;
     public static final BooleanProperty PERSISTENT;
+    public static final BooleanProperty WATERLOGGED;
     private static final int TICK_DELAY = 1;
 
     public LeavesBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(DISTANCE, 7)).setValue(PERSISTENT, false));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(DISTANCE, 7)).setValue(PERSISTENT, false)).setValue(WATERLOGGED, false));
     }
 
     public VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
@@ -39,11 +43,15 @@ public class LeavesBlock extends Block {
     }
 
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
-        if (!(Boolean)blockState.getValue(PERSISTENT) && (Integer)blockState.getValue(DISTANCE) == 7) {
+        if (this.decaying(blockState)) {
             dropResources(blockState, serverLevel, blockPos);
             serverLevel.removeBlock(blockPos, false);
         }
 
+    }
+
+    protected boolean decaying(BlockState blockState) {
+        return !(Boolean)blockState.getValue(PERSISTENT) && (Integer)blockState.getValue(DISTANCE) == 7;
     }
 
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
@@ -55,6 +63,10 @@ public class LeavesBlock extends Block {
     }
 
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
+        if ((Boolean)blockState.getValue(WATERLOGGED)) {
+            levelAccessor.scheduleTick(blockPos, (Fluid)Fluids.WATER, Fluids.WATER.getTickDelay(levelAccessor));
+        }
+
         int i = getDistanceAt(blockState2) + 1;
         if (i != 1 || (Integer)blockState.getValue(DISTANCE) != i) {
             levelAccessor.scheduleTick(blockPos, (Block)this, 1);
@@ -89,6 +101,10 @@ public class LeavesBlock extends Block {
         }
     }
 
+    public FluidState getFluidState(BlockState blockState) {
+        return (Boolean)blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    }
+
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
         if (level.isRainingAt(blockPos.above())) {
             if (random.nextInt(15) == 1) {
@@ -105,16 +121,19 @@ public class LeavesBlock extends Block {
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(DISTANCE, PERSISTENT);
+        builder.add(DISTANCE, PERSISTENT, WATERLOGGED);
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return updateDistance((BlockState)this.defaultBlockState().setValue(PERSISTENT, true), blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos());
+        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
+        BlockState blockState = (BlockState)((BlockState)this.defaultBlockState().setValue(PERSISTENT, true)).setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+        return updateDistance(blockState, blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos());
     }
 
     static {
         DISTANCE = BlockStateProperties.DISTANCE;
         PERSISTENT = BlockStateProperties.PERSISTENT;
+        WATERLOGGED = BlockStateProperties.WATERLOGGED;
     }
 }
 

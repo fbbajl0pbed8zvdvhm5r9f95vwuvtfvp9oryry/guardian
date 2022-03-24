@@ -28,7 +28,7 @@ public class FishingRodItem extends Item implements Vanishable {
             }
 
             level.playSound((Player)null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.NEUTRAL, 1.0F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
-            level.gameEvent(player, GameEvent.FISHING_ROD_REEL_IN, player);
+            player.gameEvent(GameEvent.FISHING_ROD_REEL_IN);
         } else {
             level.playSound((Player)null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.NEUTRAL, 0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
             if (!level.isClientSide) {
@@ -38,7 +38,7 @@ public class FishingRodItem extends Item implements Vanishable {
             }
 
             player.awardStat(Stats.ITEM_USED.get(this));
-            level.gameEvent(player, GameEvent.FISHING_ROD_CAST, player);
+            player.gameEvent(GameEvent.FISHING_ROD_CAST);
         }
 
         return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());

@@ -162,8 +162,9 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return (double)this.getBbHeight() * 0.6;
     }
 
-    public boolean canBeControlledByRider() {
-        return false;
+    @Nullable
+    public LivingEntity getControllingPassenger() {
+        return null;
     }
 
     public boolean isFood(ItemStack itemStack) {
@@ -211,7 +212,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         }
 
         if (bl) {
-            this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
+            this.gameEvent(GameEvent.MOB_INTERACT);
             if (!this.isSilent()) {
                 SoundEvent soundEvent = this.getEatingSound();
                 if (soundEvent != null) {

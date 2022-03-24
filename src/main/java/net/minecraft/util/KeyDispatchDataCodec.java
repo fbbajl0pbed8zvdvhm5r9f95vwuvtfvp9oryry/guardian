@@ -1,0 +1,23 @@
+package net.minecraft.util;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+
+public record KeyDispatchDataCodec<A>(Codec<A> codec) {
+    public KeyDispatchDataCodec(Codec<A> codec) {
+        this.codec = codec;
+    }
+
+    public static <A> KeyDispatchDataCodec<A> of(Codec<A> codec) {
+        return new KeyDispatchDataCodec(codec);
+    }
+
+    public static <A> KeyDispatchDataCodec<A> of(MapCodec<A> mapCodec) {
+        return new KeyDispatchDataCodec(mapCodec.codec());
+    }
+
+    public Codec<A> codec() {
+        return this.codec;
+    }
+}
+

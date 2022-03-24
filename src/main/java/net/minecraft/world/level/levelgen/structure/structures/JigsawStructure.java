@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.mojang.datafixers.Products;
-import com.mojang.datafixers.util.Function9;
+import com.mojang.datafixers.util.Function10;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
@@ -26,17 +26,18 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public final class JigsawStructure extends Structure {
     public static final Codec<JigsawStructure> CODEC = RecordCodecBuilder.create((instance) -> {
-        return jigsawCodec(instance).apply(instance, (Function9)(JigsawStructure::new));
+        return jigsawCodec(instance).apply(instance, (Function10)(JigsawStructure::new));
     });
     private final Holder<StructureTemplatePool> startPool;
     private final int maxDepth;
     private final HeightProvider startHeight;
     private final boolean useExpansionHack;
     private final Optional<Heightmap.Types> projectStartToHeightmap;
+    private final int maxDistanceFromCenter;
 
-    public static Products.P9<RecordCodecBuilder.Mu<JigsawStructure>, HolderSet<Biome>, Map<MobCategory, StructureSpawnOverride>, GenerationStep.Decoration, Boolean, Holder<StructureTemplatePool>, Integer, HeightProvider, Boolean, Optional<Heightmap.Types>> jigsawCodec(RecordCodecBuilder.Instance<JigsawStructure> instance) {
+    public static Products.P10<RecordCodecBuilder.Mu<JigsawStructure>, HolderSet<Biome>, Map<MobCategory, StructureSpawnOverride>, GenerationStep.Decoration, Boolean, Holder<StructureTemplatePool>, Integer, HeightProvider, Boolean, Optional<Heightmap.Types>, Integer> jigsawCodec(RecordCodecBuilder.Instance<JigsawStructure> instance) {
         Products.P4<RecordCodecBuilder.Mu<JigsawStructure>, HolderSet<Biome>, Map<MobCategory, StructureSpawnOverride>, GenerationStep.Decoration, Boolean> p4 = codec(instance);
-        Products.P5<RecordCodecBuilder.Mu<JigsawStructure>, Holder<StructureTemplatePool>, Integer, HeightProvider, Boolean, Optional<Heightmap.Types>> p5 = instance.group(StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter((jigsawStructure) -> {
+        Products.P6<RecordCodecBuilder.Mu<JigsawStructure>, Holder<StructureTemplatePool>, Integer, HeightProvider, Boolean, Optional<Heightmap.Types>, Integer> p6 = instance.group(StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter((jigsawStructure) -> {
             return jigsawStructure.startPool;
         }), Codec.intRange(0, 7).fieldOf("size").forGetter((jigsawStructure) -> {
             return jigsawStructure.maxDepth;
@@ -46,25 +47,28 @@ public final class JigsawStructure extends Structure {
             return jigsawStructure.useExpansionHack;
         }), Heightmap.Types.CODEC.optionalFieldOf("project_start_to_heightmap").forGetter((jigsawStructure) -> {
             return jigsawStructure.projectStartToHeightmap;
+        }), Codec.intRange(1, 128).fieldOf("max_distance_from_center").forGetter((jigsawStructure) -> {
+            return jigsawStructure.maxDistanceFromCenter;
         }));
-        return new Products.P9(p4.t1(), p4.t2(), p4.t3(), p4.t4(), p5.t1(), p5.t2(), p5.t3(), p5.t4(), p5.t5());
+        return new Products.P10(p4.t1(), p4.t2(), p4.t3(), p4.t4(), p6.t1(), p6.t2(), p6.t3(), p6.t4(), p6.t5(), p6.t6());
     }
 
-    public JigsawStructure(HolderSet<Biome> holderSet, Map<MobCategory, StructureSpawnOverride> map, GenerationStep.Decoration decoration, boolean bl, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl2, Optional<Heightmap.Types> optional) {
+    public JigsawStructure(HolderSet<Biome> holderSet, Map<MobCategory, StructureSpawnOverride> map, GenerationStep.Decoration decoration, boolean bl, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl2, Optional<Heightmap.Types> optional, int j) {
         super(holderSet, map, decoration, bl);
         this.startPool = holder;
         this.maxDepth = i;
         this.startHeight = heightProvider;
         this.useExpansionHack = bl2;
         this.projectStartToHeightmap = optional;
+        this.maxDistanceFromCenter = j;
     }
 
     public JigsawStructure(HolderSet<Biome> holderSet, Map<MobCategory, StructureSpawnOverride> map, GenerationStep.Decoration decoration, boolean bl, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl2, Heightmap.Types types) {
-        this(holderSet, map, decoration, bl, holder, i, heightProvider, bl2, Optional.of(types));
+        this(holderSet, map, decoration, bl, holder, i, heightProvider, bl2, Optional.of(types), 80);
     }
 
     public JigsawStructure(HolderSet<Biome> holderSet, Map<MobCategory, StructureSpawnOverride> map, GenerationStep.Decoration decoration, boolean bl, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl2) {
-        this(holderSet, map, decoration, bl, holder, i, heightProvider, bl2, Optional.empty());
+        this(holderSet, map, decoration, bl, holder, i, heightProvider, bl2, Optional.empty(), 80);
     }
 
     public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
@@ -72,7 +76,7 @@ public final class JigsawStructure extends Structure {
         int i = this.startHeight.sample(generationContext.random(), new WorldGenerationContext(generationContext.chunkGenerator(), generationContext.heightAccessor()));
         BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), i, chunkPos.getMinBlockZ());
         Pools.bootstrap();
-        return JigsawPlacement.addPieces(generationContext, this.startPool, this.maxDepth, PoolElementStructurePiece::new, blockPos, this.useExpansionHack, this.projectStartToHeightmap);
+        return JigsawPlacement.addPieces(generationContext, this.startPool, this.maxDepth, PoolElementStructurePiece::new, blockPos, this.useExpansionHack, this.projectStartToHeightmap, this.maxDistanceFromCenter);
     }
 
     public StructureType<?> type() {

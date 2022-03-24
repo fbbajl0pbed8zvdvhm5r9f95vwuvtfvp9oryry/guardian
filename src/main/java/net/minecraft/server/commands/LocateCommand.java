@@ -21,7 +21,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -62,11 +61,11 @@ public class LocateCommand {
         if (pair == null) {
             throw ERROR_FAILED.create(result.asPrintable());
         } else {
-            return showLocateResult(commandSourceStack, result, blockPos, pair, "commands.locate.success");
+            return showLocateResult(commandSourceStack, result, blockPos, pair, "commands.locate.success", false);
         }
     }
 
-    public static int showLocateResult(CommandSourceStack commandSourceStack, ResourceOrTagLocationArgument.Result<?> result, BlockPos blockPos, Pair<BlockPos, ? extends Holder<?>> pair, String string) {
+    public static int showLocateResult(CommandSourceStack commandSourceStack, ResourceOrTagLocationArgument.Result<?> result, BlockPos blockPos, Pair<BlockPos, ? extends Holder<?>> pair, String string, boolean bl) {
         BlockPos blockPos2 = (BlockPos)pair.getFirst();
         String string2 = (String)result.unwrap().map((resourceKey) -> {
             return resourceKey.location().toString();
@@ -76,12 +75,10 @@ public class LocateCommand {
                 return resourceKey.location().toString();
             }).orElse("[unregistered]") + ")";
         });
-        int i = Mth.floor(dist(blockPos.getX(), blockPos.getZ(), blockPos2.getX(), blockPos2.getZ()));
-        Component component = ComponentUtils.wrapInSquareBrackets(new TranslatableComponent("chat.coordinates", new Object[]{blockPos2.getX(), "~", blockPos2.getZ()})).withStyle((style) -> {
-            Style var10000 = style.withColor(ChatFormatting.GREEN);
-            ClickEvent.Action var10003 = ClickEvent.Action.SUGGEST_COMMAND;
-            int var10004 = blockPos2.getX();
-            return var10000.withClickEvent(new ClickEvent(var10003, "/tp @s " + var10004 + " ~ " + blockPos2.getZ())).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableComponent("chat.coordinates.tooltip")));
+        int i = bl ? Mth.floor(Mth.sqrt((float)blockPos.distSqr(blockPos2))) : Mth.floor(dist(blockPos.getX(), blockPos.getZ(), blockPos2.getX(), blockPos2.getZ()));
+        String string3 = bl ? String.valueOf(blockPos2.getY()) : "~";
+        Component component = ComponentUtils.wrapInSquareBrackets(new TranslatableComponent("chat.coordinates", new Object[]{blockPos2.getX(), string3, blockPos2.getZ()})).withStyle((style) -> {
+            return style.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/tp @s " + blockPos2.getX() + " " + string3 + " " + blockPos2.getZ())).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableComponent("chat.coordinates.tooltip")));
         });
         commandSourceStack.sendSuccess(new TranslatableComponent(string, new Object[]{string2, component, i}), false);
         return i;

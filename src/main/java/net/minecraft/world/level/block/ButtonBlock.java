@@ -146,7 +146,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
                 serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, false), 3);
                 this.updateNeighbours(blockState, serverLevel, blockPos);
                 this.playSound((Player)null, serverLevel, blockPos, false);
-                serverLevel.gameEvent(GameEvent.BLOCK_UNPRESS, blockPos);
+                serverLevel.gameEvent((Entity)null, GameEvent.BLOCK_UNPRESS, blockPos);
             }
 
         }

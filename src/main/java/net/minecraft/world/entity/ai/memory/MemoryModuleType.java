@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai.memory;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Optional;
@@ -97,9 +98,21 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Boolean> ATE_RECENTLY;
     public static final MemoryModuleType<BlockPos> NEAREST_REPELLENT;
     public static final MemoryModuleType<Boolean> PACIFIED;
+    public static final MemoryModuleType<LivingEntity> ROAR_TARGET;
+    public static final MemoryModuleType<BlockPos> DISTURBANCE_LOCATION;
+    public static final MemoryModuleType<Unit> RECENT_PROJECTILE;
+    public static final MemoryModuleType<Unit> IS_SNIFFING;
+    public static final MemoryModuleType<Unit> IS_EMERGING;
+    public static final MemoryModuleType<Unit> ROAR_SOUND_DELAY;
+    public static final MemoryModuleType<Unit> DIG_COOLDOWN;
+    public static final MemoryModuleType<Unit> ROAR_SOUND_COOLDOWN;
+    public static final MemoryModuleType<Unit> SNIFF_COOLDOWN;
+    public static final MemoryModuleType<Unit> TOUCH_COOLDOWN;
+    public static final MemoryModuleType<Unit> VIBRATION_COOLDOWN;
     private final Optional<Codec<ExpirableValue<U>>> codec;
 
-    private MemoryModuleType(Optional<Codec<U>> optional) {
+    @VisibleForTesting
+    public MemoryModuleType(Optional<Codec<U>> optional) {
         this.codec = optional.map(ExpirableValue::codec);
     }
 
@@ -191,6 +204,17 @@ public class MemoryModuleType<U> {
         ATE_RECENTLY = register("ate_recently");
         NEAREST_REPELLENT = register("nearest_repellent");
         PACIFIED = register("pacified");
+        ROAR_TARGET = register("roar_target");
+        DISTURBANCE_LOCATION = register("disturbance_location");
+        RECENT_PROJECTILE = register("recent_projectile", Codec.unit((Object)Unit.INSTANCE));
+        IS_SNIFFING = register("is_sniffing", Codec.unit((Object)Unit.INSTANCE));
+        IS_EMERGING = register("is_emerging", Codec.unit((Object)Unit.INSTANCE));
+        ROAR_SOUND_DELAY = register("roar_sound_delay", Codec.unit((Object)Unit.INSTANCE));
+        DIG_COOLDOWN = register("dig_cooldown", Codec.unit((Object)Unit.INSTANCE));
+        ROAR_SOUND_COOLDOWN = register("roar_sound_cooldown", Codec.unit((Object)Unit.INSTANCE));
+        SNIFF_COOLDOWN = register("sniff_cooldown", Codec.unit((Object)Unit.INSTANCE));
+        TOUCH_COOLDOWN = register("touch_cooldown", Codec.unit((Object)Unit.INSTANCE));
+        VIBRATION_COOLDOWN = register("vibration_cooldown", Codec.unit((Object)Unit.INSTANCE));
     }
 }
 

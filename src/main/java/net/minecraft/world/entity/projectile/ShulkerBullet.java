@@ -259,7 +259,7 @@ public class ShulkerBullet extends Projectile {
         return d < 16384.0;
     }
 
-    public float getBrightness() {
+    public float getLightLevelDependentMagicValue() {
         return 1.0F;
     }
 

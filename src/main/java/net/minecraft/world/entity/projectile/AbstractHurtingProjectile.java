@@ -157,7 +157,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         }
     }
 
-    public float getBrightness() {
+    public float getLightLevelDependentMagicValue() {
         return 1.0F;
     }
 

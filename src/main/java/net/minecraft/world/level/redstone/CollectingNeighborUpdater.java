@@ -7,38 +7,43 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 
 public class CollectingNeighborUpdater implements NeighborUpdater {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final ServerLevel level;
+    private final Level level;
+    private final int maxChainedNeighborUpdates;
     private final ArrayDeque<NeighborUpdates> stack = new ArrayDeque();
     private final List<NeighborUpdates> addedThisLayer = new ArrayList();
     private int count = 0;
 
-    public CollectingNeighborUpdater(ServerLevel serverLevel) {
-        this.level = serverLevel;
+    public CollectingNeighborUpdater(Level level, int i) {
+        this.level = level;
+        this.maxChainedNeighborUpdates = i;
+    }
+
+    public void shapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j) {
+        this.addAndRun(blockPos, new ShapeUpdate(direction, blockState, blockPos.immutable(), blockPos2.immutable(), i));
     }
 
     public void neighborChanged(BlockPos blockPos, Block block, BlockPos blockPos2) {
-        this.addAndRun(blockPos, new SimpleNeighborUpdate(blockPos, block, blockPos2));
+        this.addAndRun(blockPos, new SimpleNeighborUpdate(blockPos, block, blockPos2.immutable()));
     }
 
     public void neighborChanged(BlockState blockState, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
-        this.addAndRun(blockPos, new FullNeighborUpdate(blockState, blockPos, block, blockPos2, bl));
+        this.addAndRun(blockPos, new FullNeighborUpdate(blockState, blockPos.immutable(), block, blockPos2.immutable(), bl));
     }
 
     public void updateNeighborsAtExceptFromFacing(BlockPos blockPos, Block block, @Nullable Direction direction) {
-        this.addAndRun(blockPos, new MultiNeighborUpdate(blockPos, block, direction));
+        this.addAndRun(blockPos, new MultiNeighborUpdate(blockPos.immutable(), block, direction));
     }
 
     private void addAndRun(BlockPos blockPos, NeighborUpdates neighborUpdates) {
-        int i = this.level.getServer().getMaxChainedNeighborUpdates();
         boolean bl = this.count > 0;
-        boolean bl2 = i >= 0 && this.count >= i;
+        boolean bl2 = this.maxChainedNeighborUpdates >= 0 && this.count >= this.maxChainedNeighborUpdates;
         ++this.count;
         if (!bl2) {
             if (bl) {
@@ -46,7 +51,7 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
             } else {
                 this.stack.push(neighborUpdates);
             }
-        } else if (this.count - 1 == i) {
+        } else if (this.count - 1 == this.maxChainedNeighborUpdates) {
             LOGGER.error("Too many chained neighbor updates. Skipping the rest. First skipped position: " + blockPos.toShortString());
         }
 
@@ -81,6 +86,45 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
 
     }
 
+    private static record ShapeUpdate(Direction direction, BlockState state, BlockPos pos, BlockPos neighborPos, int updateFlags) implements NeighborUpdates {
+        ShapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i) {
+            this.direction = direction;
+            this.state = blockState;
+            this.pos = blockPos;
+            this.neighborPos = blockPos2;
+            this.updateFlags = i;
+        }
+
+        public boolean runNext(Level level) {
+            NeighborUpdater.executeShapeUpdate(level, this.direction, this.state, this.pos, this.neighborPos, this.updateFlags, 512);
+            return false;
+        }
+
+        public Direction direction() {
+            return this.direction;
+        }
+
+        public BlockState state() {
+            return this.state;
+        }
+
+        public BlockPos pos() {
+            return this.pos;
+        }
+
+        public BlockPos neighborPos() {
+            return this.neighborPos;
+        }
+
+        public int updateFlags() {
+            return this.updateFlags;
+        }
+    }
+
+    interface NeighborUpdates {
+        boolean runNext(Level var1);
+    }
+
     static record SimpleNeighborUpdate(BlockPos pos, Block block, BlockPos neighborPos) implements NeighborUpdates {
         SimpleNeighborUpdate(BlockPos blockPos, Block block, BlockPos blockPos2) {
             this.pos = blockPos;
@@ -88,9 +132,9 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
             this.neighborPos = blockPos2;
         }
 
-        public boolean runNext(ServerLevel serverLevel) {
-            BlockState blockState = serverLevel.getBlockState(this.pos);
-            NeighborUpdater.executeUpdate(serverLevel, blockState, this.pos, this.block, this.neighborPos, false);
+        public boolean runNext(Level level) {
+            BlockState blockState = level.getBlockState(this.pos);
+            NeighborUpdater.executeUpdate(level, blockState, this.pos, this.block, this.neighborPos, false);
             return false;
         }
 
@@ -107,10 +151,6 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
         }
     }
 
-    interface NeighborUpdates {
-        boolean runNext(ServerLevel var1);
-    }
-
     static record FullNeighborUpdate(BlockState state, BlockPos pos, Block block, BlockPos neighborPos, boolean movedByPiston) implements NeighborUpdates {
         FullNeighborUpdate(BlockState blockState, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
             this.state = blockState;
@@ -120,8 +160,8 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
             this.movedByPiston = bl;
         }
 
-        public boolean runNext(ServerLevel serverLevel) {
-            NeighborUpdater.executeUpdate(serverLevel, this.state, this.pos, this.block, this.neighborPos, this.movedByPiston);
+        public boolean runNext(Level level) {
+            NeighborUpdater.executeUpdate(level, this.state, this.pos, this.block, this.neighborPos, this.movedByPiston);
             return false;
         }
 
@@ -163,10 +203,10 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
 
         }
 
-        public boolean runNext(ServerLevel serverLevel) {
+        public boolean runNext(Level level) {
             BlockPos blockPos = this.sourcePos.relative(NeighborUpdater.UPDATE_ORDER[this.idx++]);
-            BlockState blockState = serverLevel.getBlockState(blockPos);
-            blockState.neighborChanged(serverLevel, blockPos, this.sourceBlock, this.sourcePos, false);
+            BlockState blockState = level.getBlockState(blockPos);
+            blockState.neighborChanged(level, blockPos, this.sourceBlock, this.sourcePos, false);
             if (this.idx < NeighborUpdater.UPDATE_ORDER.length && NeighborUpdater.UPDATE_ORDER[this.idx] == this.skipDirection) {
                 ++this.idx;
             }

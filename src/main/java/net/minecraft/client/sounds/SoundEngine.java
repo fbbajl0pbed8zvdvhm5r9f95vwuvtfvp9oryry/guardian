@@ -110,7 +110,8 @@ public class SoundEngine {
     private synchronized void loadLibrary() {
         if (!this.loaded) {
             try {
-                this.library.init("".equals(this.options.soundDevice) ? null : this.options.soundDevice, this.options.directionalAudio);
+                String string = (String)this.options.soundDevice().get();
+                this.library.init("".equals(string) ? null : string, (Boolean)this.options.directionalAudio().get());
                 this.listener.reset();
                 this.listener.setGain(this.options.getSoundSourceVolume(SoundSource.MASTER));
                 CompletableFuture var10000 = this.soundBuffers.preload(this.preloadQueue);
@@ -205,7 +206,7 @@ public class SoundEngine {
             if (bl) {
                 this.lastDeviceCheckTime = l;
                 if (this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.NO_CHANGE, SoundEngine.DeviceCheckState.ONGOING)) {
-                    String string = this.options.soundDevice;
+                    String string = (String)this.options.soundDevice().get();
                     Util.ioPool().execute(() -> {
                         if ("".equals(string)) {
                             if (this.library.hasDefaultDeviceChanged()) {

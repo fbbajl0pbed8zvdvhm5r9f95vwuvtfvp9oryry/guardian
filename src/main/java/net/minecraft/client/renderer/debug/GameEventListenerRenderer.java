@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -50,10 +51,10 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             this.trackedGameEvents.clear();
             this.trackedListeners.clear();
         } else {
-            BlockPos blockPos = new BlockPos(d, 0.0, f);
+            Vec3 vec3 = new Vec3(d, 0.0, f);
             this.trackedGameEvents.removeIf(TrackedGameEvent::isExpired);
             this.trackedListeners.removeIf((trackedListenerx) -> {
-                return trackedListenerx.isExpired(level, blockPos);
+                return trackedListenerx.isExpired(level, vec3);
             });
             RenderSystem.disableTexture();
             RenderSystem.enableDepthTest();
@@ -64,15 +65,15 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
 
             while(var12.hasNext()) {
                 TrackedListener trackedListener = (TrackedListener)var12.next();
-                trackedListener.getPosition(level).ifPresent((blockPosx) -> {
-                    int i = blockPosx.getX() - trackedListener.getListenerRadius();
-                    int j = blockPosx.getY() - trackedListener.getListenerRadius();
-                    int k = blockPosx.getZ() - trackedListener.getListenerRadius();
-                    int l = blockPosx.getX() + trackedListener.getListenerRadius();
-                    int m = blockPosx.getY() + trackedListener.getListenerRadius();
-                    int n = blockPosx.getZ() + trackedListener.getListenerRadius();
+                trackedListener.getPosition(level).ifPresent((vec3x) -> {
+                    double g = vec3x.x() - (double)trackedListener.getListenerRadius();
+                    double h = vec3x.y() - (double)trackedListener.getListenerRadius();
+                    double i = vec3x.z() - (double)trackedListener.getListenerRadius();
+                    double j = vec3x.x() + (double)trackedListener.getListenerRadius();
+                    double k = vec3x.y() + (double)trackedListener.getListenerRadius();
+                    double l = vec3x.z() + (double)trackedListener.getListenerRadius();
                     Vector3f vector3f = new Vector3f(1.0F, 1.0F, 0.0F);
-                    LevelRenderer.renderVoxelShape(poseStack, vertexConsumer, Shapes.create(new AABB((double)i, (double)j, (double)k, (double)l, (double)m, (double)n)), -d, -e, -f, vector3f.x(), vector3f.y(), vector3f.z(), 0.35F);
+                    LevelRenderer.renderVoxelShape(poseStack, vertexConsumer, Shapes.create(new AABB(g, h, i, j, k, l)), -d, -e, -f, vector3f.x(), vector3f.y(), vector3f.z(), 0.35F);
                 });
             }
 
@@ -85,9 +86,9 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             TrackedListener trackedListener3;
             while(var14.hasNext()) {
                 trackedListener3 = (TrackedListener)var14.next();
-                trackedListener3.getPosition(level).ifPresent((blockPosx) -> {
+                trackedListener3.getPosition(level).ifPresent((vec3x) -> {
                     Vector3f vector3f = new Vector3f(1.0F, 1.0F, 0.0F);
-                    LevelRenderer.addChainedFilledBoxVertices(bufferBuilder, (double)((float)blockPosx.getX() - 0.25F) - d, (double)blockPosx.getY() - e, (double)((float)blockPosx.getZ() - 0.25F) - f, (double)((float)blockPosx.getX() + 0.25F) - d, (double)blockPosx.getY() - e + 1.0, (double)((float)blockPosx.getZ() + 0.25F) - f, vector3f.x(), vector3f.y(), vector3f.z(), 0.35F);
+                    LevelRenderer.addChainedFilledBoxVertices(bufferBuilder, vec3x.x() - 0.25 - d, vec3x.y() - e, vec3x.z() - 0.25 - f, vec3x.x() + 0.25 - d, vec3x.y() - e + 1.0, vec3x.z() + 0.25 - f, vector3f.x(), vector3f.y(), vector3f.z(), 0.35F);
                 });
             }
 
@@ -100,9 +101,9 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
 
             while(var14.hasNext()) {
                 trackedListener3 = (TrackedListener)var14.next();
-                trackedListener3.getPosition(level).ifPresent((blockPosx) -> {
-                    DebugRenderer.renderFloatingText("Listener Origin", (double)blockPosx.getX(), (double)((float)blockPosx.getY() + 1.8F), (double)blockPosx.getZ(), -1, 0.025F);
-                    DebugRenderer.renderFloatingText((new BlockPos(blockPosx)).toString(), (double)blockPosx.getX(), (double)((float)blockPosx.getY() + 1.5F), (double)blockPosx.getZ(), -6959665, 0.025F);
+                trackedListener3.getPosition(level).ifPresent((vec3x) -> {
+                    DebugRenderer.renderFloatingText("Listener Origin", vec3x.x(), vec3x.y() + 1.7999999523162842, vec3x.z(), -1, 0.025F);
+                    DebugRenderer.renderFloatingText((new BlockPos(vec3x)).toString(), vec3x.x(), vec3x.y() + 1.5, vec3x.z(), -6959665, 0.025F);
                 });
             }
 
@@ -110,16 +111,16 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
 
             while(var14.hasNext()) {
                 TrackedGameEvent trackedGameEvent = (TrackedGameEvent)var14.next();
-                Vec3 vec3 = trackedGameEvent.position;
+                Vec3 vec32 = trackedGameEvent.position;
                 double g = 0.20000000298023224;
-                double h = vec3.x - 0.20000000298023224;
-                double i = vec3.y - 0.20000000298023224;
-                double j = vec3.z - 0.20000000298023224;
-                double k = vec3.x + 0.20000000298023224;
-                double l = vec3.y + 0.20000000298023224 + 0.5;
-                double m = vec3.z + 0.20000000298023224;
+                double h = vec32.x - 0.20000000298023224;
+                double i = vec32.y - 0.20000000298023224;
+                double j = vec32.z - 0.20000000298023224;
+                double k = vec32.x + 0.20000000298023224;
+                double l = vec32.y + 0.20000000298023224 + 0.5;
+                double m = vec32.z + 0.20000000298023224;
                 renderTransparentFilledBox(new AABB(h, i, j, k, l, m), 1.0F, 1.0F, 1.0F, 0.2F);
-                DebugRenderer.renderFloatingText(trackedGameEvent.gameEvent.getName(), vec3.x, vec3.y + 0.8500000238418579, vec3.z, -7564911, 0.0075F);
+                DebugRenderer.renderFloatingText(trackedGameEvent.gameEvent.getName(), vec32.x, vec32.y + 0.8500000238418579, vec32.z, -7564911, 0.0075F);
             }
 
             RenderSystem.depthMask(true);
@@ -138,8 +139,8 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
         }
     }
 
-    public void trackGameEvent(GameEvent gameEvent, BlockPos blockPos) {
-        this.trackedGameEvents.add(new TrackedGameEvent(Util.getMillis(), gameEvent, Vec3.atBottomCenterOf(blockPos)));
+    public void trackGameEvent(GameEvent gameEvent, Vec3 vec3) {
+        this.trackedGameEvents.add(new TrackedGameEvent(Util.getMillis(), gameEvent, vec3));
     }
 
     public void trackListener(PositionSource positionSource, int i) {
@@ -156,12 +157,13 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             this.listenerRange = i;
         }
 
-        public boolean isExpired(Level level, BlockPos blockPos) {
-            Optional<BlockPos> optional = this.listenerSource.getPosition(level);
-            return !optional.isPresent() || ((BlockPos)optional.get()).distSqr(blockPos) <= 1024.0;
+        public boolean isExpired(Level level, Vec3 vec3) {
+            return this.listenerSource.getPosition(level).filter((vec32) -> {
+                return vec32.distanceToSqr(vec3) <= 1024.0;
+            }).isPresent();
         }
 
-        public Optional<BlockPos> getPosition(Level level) {
+        public Optional<Vec3> getPosition(Level level) {
             return this.listenerSource.getPosition(level);
         }
 
@@ -173,18 +175,14 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             return this.listenerRange;
         }
 
-        public boolean handleGameEvent(Level level, GameEvent gameEvent, @Nullable Entity entity, BlockPos blockPos) {
+        public boolean handleGameEvent(ServerLevel serverLevel, GameEvent gameEvent, @Nullable Entity entity, Vec3 vec3) {
             return false;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    private static class TrackedGameEvent {
-        public final long timeStamp;
-        public final GameEvent gameEvent;
-        public final Vec3 position;
-
-        public TrackedGameEvent(long l, GameEvent gameEvent, Vec3 vec3) {
+    private static record TrackedGameEvent(long timeStamp, GameEvent gameEvent, Vec3 position) {
+        TrackedGameEvent(long l, GameEvent gameEvent, Vec3 vec3) {
             this.timeStamp = l;
             this.gameEvent = gameEvent;
             this.position = vec3;
@@ -192,6 +190,18 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
 
         public boolean isExpired() {
             return Util.getMillis() - this.timeStamp > 3000L;
+        }
+
+        public long timeStamp() {
+            return this.timeStamp;
+        }
+
+        public GameEvent gameEvent() {
+            return this.gameEvent;
+        }
+
+        public Vec3 position() {
+            return this.position;
         }
     }
 }

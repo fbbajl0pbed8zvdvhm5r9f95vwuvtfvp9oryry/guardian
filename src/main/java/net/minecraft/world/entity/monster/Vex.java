@@ -183,7 +183,7 @@ public class Vex extends Monster {
         return SoundEvents.VEX_HURT;
     }
 
-    public float getBrightness() {
+    public float getLightLevelDependentMagicValue() {
         return 1.0F;
     }
 

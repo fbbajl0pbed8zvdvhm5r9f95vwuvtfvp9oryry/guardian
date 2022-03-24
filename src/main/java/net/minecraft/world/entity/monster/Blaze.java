@@ -70,7 +70,7 @@ public class Blaze extends Monster {
         return SoundEvents.BLAZE_DEATH;
     }
 
-    public float getBrightness() {
+    public float getLightLevelDependentMagicValue() {
         return 1.0F;
     }
 

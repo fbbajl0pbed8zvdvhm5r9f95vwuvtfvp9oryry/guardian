@@ -87,6 +87,7 @@ import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.chunk.storage.ChunkSerializer;
 import net.minecraft.world.level.chunk.storage.ChunkStorage;
 import net.minecraft.world.level.entity.ChunkStatusUpdateListener;
+import net.minecraft.world.level.entity.EntityAccess;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -996,7 +997,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             this.playerMap.addPlayer(ChunkPos.asLong(i, j), serverPlayer, bl2);
             this.updatePlayerPos(serverPlayer);
             if (!bl2) {
-                this.distanceManager.addPlayer(SectionPos.of((Entity)serverPlayer), serverPlayer);
+                this.distanceManager.addPlayer(SectionPos.of((EntityAccess)serverPlayer), serverPlayer);
             }
         } else {
             SectionPos sectionPos = serverPlayer.getLastSectionPos();
@@ -1018,7 +1019,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     private SectionPos updatePlayerPos(ServerPlayer serverPlayer) {
-        SectionPos sectionPos = SectionPos.of((Entity)serverPlayer);
+        SectionPos sectionPos = SectionPos.of((EntityAccess)serverPlayer);
         serverPlayer.setLastSectionPos(sectionPos);
         serverPlayer.connection.send(new ClientboundSetChunkCacheCenterPacket(sectionPos.x(), sectionPos.z()));
         return sectionPos;
@@ -1039,7 +1040,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         int i = SectionPos.blockToSectionCoord(serverPlayer.getBlockX());
         int j = SectionPos.blockToSectionCoord(serverPlayer.getBlockZ());
         SectionPos sectionPos = serverPlayer.getLastSectionPos();
-        SectionPos sectionPos2 = SectionPos.of((Entity)serverPlayer);
+        SectionPos sectionPos2 = SectionPos.of((EntityAccess)serverPlayer);
         long l = sectionPos.chunk().toLong();
         long m = sectionPos2.chunk().toLong();
         boolean bl = this.playerMap.ignored(serverPlayer);
@@ -1189,7 +1190,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         while(var3.hasNext()) {
             trackedEntity2 = (TrackedEntity)var3.next();
             SectionPos sectionPos = trackedEntity2.lastSectionPos;
-            SectionPos sectionPos2 = SectionPos.of(trackedEntity2.entity);
+            SectionPos sectionPos2 = SectionPos.of((EntityAccess)trackedEntity2.entity);
             boolean bl = !Objects.equals(sectionPos, sectionPos2);
             if (bl) {
                 trackedEntity2.updatePlayers(list2);
@@ -1324,7 +1325,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             this.serverEntity = new ServerEntity(ChunkMap.this.level, entity, j, bl, this::broadcast);
             this.entity = entity;
             this.range = i;
-            this.lastSectionPos = SectionPos.of(entity);
+            this.lastSectionPos = SectionPos.of((EntityAccess)entity);
         }
 
         public boolean equals(Object object) {

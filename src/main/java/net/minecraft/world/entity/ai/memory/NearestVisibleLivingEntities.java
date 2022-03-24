@@ -29,7 +29,7 @@ public class NearestVisibleLivingEntities {
             return Sensor.isEntityTargetable(livingEntity, livingEntity2);
         };
         this.lineOfSightTest = (livingEntityx) -> {
-            return object2BooleanOpenHashMap.computeBooleanIfAbsent(livingEntityx, predicate);
+            return object2BooleanOpenHashMap.computeIfAbsent(livingEntityx, (Predicate)predicate);
         };
     }
 
@@ -50,6 +50,11 @@ public class NearestVisibleLivingEntities {
         } while(!predicate.test(livingEntity) || !this.lineOfSightTest.test(livingEntity));
 
         return Optional.of(livingEntity);
+    }
+
+    @SafeVarargs
+    public final Optional<LivingEntity> findClosest(Predicate<LivingEntity>... predicates) {
+        return (Optional)Stream.of(predicates).map(this::findClosest).filter(Optional::isPresent).findAny().orElse(Optional.empty());
     }
 
     public Iterable<LivingEntity> findAll(Predicate<LivingEntity> predicate) {

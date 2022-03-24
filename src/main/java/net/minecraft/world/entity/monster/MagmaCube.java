@@ -44,7 +44,7 @@ public class MagmaCube extends Slime {
         this.getAttribute(Attributes.ARMOR).setBaseValue((double)(i * 3));
     }
 
-    public float getBrightness() {
+    public float getLightLevelDependentMagicValue() {
         return 1.0F;
     }
 

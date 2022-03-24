@@ -96,17 +96,14 @@ public class ParticleTypes {
     public static final SimpleParticleType WAX_OFF;
     public static final SimpleParticleType ELECTRIC_SPARK;
     public static final SimpleParticleType SCRAPE;
+    public static final ParticleType<ShriekParticleOption> SHRIEK;
     public static final Codec<ParticleOptions> CODEC;
 
     private static SimpleParticleType register(String string, boolean bl) {
         return (SimpleParticleType)Registry.register(Registry.PARTICLE_TYPE, (String)string, new SimpleParticleType(bl));
     }
 
-    private static <T extends ParticleOptions> ParticleType<T> register(String string, ParticleOptions.Deserializer<T> deserializer, Function<ParticleType<T>, Codec<T>> function) {
-        return register(string, deserializer, function, false);
-    }
-
-    private static <T extends ParticleOptions> ParticleType<T> register(String string, ParticleOptions.Deserializer<T> deserializer, final Function<ParticleType<T>, Codec<T>> function, boolean bl) {
+    private static <T extends ParticleOptions> ParticleType<T> register(String string, boolean bl, ParticleOptions.Deserializer<T> deserializer, final Function<ParticleType<T>, Codec<T>> function) {
         return (ParticleType)Registry.register(Registry.PARTICLE_TYPE, (String)string, new ParticleType<T>(bl, deserializer) {
             public Codec<T> codec() {
                 return (Codec)function.apply(this);
@@ -115,8 +112,8 @@ public class ParticleTypes {
     }
 
     static {
-        BLOCK = register("block", BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
-        BLOCK_MARKER = register("block_marker", BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
+        BLOCK = register("block", false, BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
+        BLOCK_MARKER = register("block_marker", false, BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
         BUBBLE = register("bubble", false);
         CLOUD = register("cloud", false);
         CRIT = register("crit", false);
@@ -127,10 +124,10 @@ public class ParticleTypes {
         LANDING_LAVA = register("landing_lava", false);
         DRIPPING_WATER = register("dripping_water", false);
         FALLING_WATER = register("falling_water", false);
-        DUST = register("dust", DustParticleOptions.DESERIALIZER, (particleType) -> {
+        DUST = register("dust", false, DustParticleOptions.DESERIALIZER, (particleType) -> {
             return DustParticleOptions.CODEC;
         });
-        DUST_COLOR_TRANSITION = register("dust_color_transition", DustColorTransitionOptions.DESERIALIZER, (particleType) -> {
+        DUST_COLOR_TRANSITION = register("dust_color_transition", false, DustColorTransitionOptions.DESERIALIZER, (particleType) -> {
             return DustColorTransitionOptions.CODEC;
         });
         EFFECT = register("effect", false);
@@ -141,14 +138,14 @@ public class ParticleTypes {
         ENTITY_EFFECT = register("entity_effect", false);
         EXPLOSION_EMITTER = register("explosion_emitter", true);
         EXPLOSION = register("explosion", true);
-        FALLING_DUST = register("falling_dust", BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
+        FALLING_DUST = register("falling_dust", false, BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
         FIREWORK = register("firework", false);
         FISHING = register("fishing", false);
         FLAME = register("flame", false);
         SCULK_SOUL = register("sculk_soul", false);
-        SCULK_CHARGE = register("sculk_charge", SculkChargeParticleOptions.DESERIALIZER, (particleType) -> {
+        SCULK_CHARGE = register("sculk_charge", true, SculkChargeParticleOptions.DESERIALIZER, (particleType) -> {
             return SculkChargeParticleOptions.CODEC;
-        }, true);
+        });
         SCULK_CHARGE_POP = register("sculk_charge_pop", true);
         SOUL_FIRE_FLAME = register("soul_fire_flame", false);
         SOUL = register("soul", false);
@@ -157,8 +154,8 @@ public class ParticleTypes {
         COMPOSTER = register("composter", false);
         HEART = register("heart", false);
         INSTANT_EFFECT = register("instant_effect", false);
-        ITEM = register("item", ItemParticleOption.DESERIALIZER, ItemParticleOption::codec);
-        VIBRATION = register("vibration", VibrationParticleOption.DESERIALIZER, (particleType) -> {
+        ITEM = register("item", false, ItemParticleOption.DESERIALIZER, ItemParticleOption::codec);
+        VIBRATION = register("vibration", true, VibrationParticleOption.DESERIALIZER, (particleType) -> {
             return VibrationParticleOption.CODEC;
         });
         ITEM_SLIME = register("item_slime", false);
@@ -212,6 +209,9 @@ public class ParticleTypes {
         WAX_OFF = register("wax_off", true);
         ELECTRIC_SPARK = register("electric_spark", true);
         SCRAPE = register("scrape", true);
+        SHRIEK = register("shriek", false, ShriekParticleOption.DESERIALIZER, (particleType) -> {
+            return ShriekParticleOption.CODEC;
+        });
         CODEC = Registry.PARTICLE_TYPE.byNameCodec().dispatch("type", ParticleOptions::getType, ParticleType::codec);
     }
 }

@@ -1,39 +1,97 @@
 package net.minecraft.world.level.levelgen;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
-public record RandomState(PositionalRandomFactory random, long legacyLevelSeed, Registry<NormalNoise.NoiseParameters> noises, NoiseRouter router, Climate.Sampler sampler, SurfaceSystem surfaceSystem, PositionalRandomFactory aquiferRandom, PositionalRandomFactory oreRandom, Map<ResourceKey<NormalNoise.NoiseParameters>, NormalNoise> noiseIntances, Map<ResourceLocation, PositionalRandomFactory> positionalRandoms) {
-    /** @deprecated */
-    @Deprecated
-    public RandomState(PositionalRandomFactory positionalRandomFactory, long l, Registry<NormalNoise.NoiseParameters> registry, NoiseRouter noiseRouter, Climate.Sampler sampler, SurfaceSystem surfaceSystem, PositionalRandomFactory positionalRandomFactory2, PositionalRandomFactory positionalRandomFactory3, Map<ResourceKey<NormalNoise.NoiseParameters>, NormalNoise> map, Map<ResourceLocation, PositionalRandomFactory> map2) {
-        this.random = positionalRandomFactory;
-        this.legacyLevelSeed = l;
-        this.noises = registry;
-        this.router = noiseRouter;
-        this.sampler = sampler;
-        this.surfaceSystem = surfaceSystem;
-        this.aquiferRandom = positionalRandomFactory2;
-        this.oreRandom = positionalRandomFactory3;
-        this.noiseIntances = map;
-        this.positionalRandoms = map2;
-    }
+public final class RandomState {
+    final PositionalRandomFactory random;
+    private final long legacyLevelSeed;
+    private final Registry<NormalNoise.NoiseParameters> noises;
+    private final NoiseRouter router;
+    private final Climate.Sampler sampler;
+    private final SurfaceSystem surfaceSystem;
+    private final PositionalRandomFactory aquiferRandom;
+    private final PositionalRandomFactory oreRandom;
+    private final Map<ResourceKey<NormalNoise.NoiseParameters>, NormalNoise> noiseIntances;
+    private final Map<ResourceLocation, PositionalRandomFactory> positionalRandoms;
 
     public static RandomState create(RegistryAccess registryAccess, ResourceKey<NoiseGeneratorSettings> resourceKey, long l) {
         return create((NoiseGeneratorSettings)registryAccess.registryOrThrow(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY).getOrThrow(resourceKey), registryAccess.registryOrThrow(Registry.NOISE_REGISTRY), l);
     }
 
     public static RandomState create(NoiseGeneratorSettings noiseGeneratorSettings, Registry<NormalNoise.NoiseParameters> registry, long l) {
-        PositionalRandomFactory positionalRandomFactory = noiseGeneratorSettings.getRandomSource().newInstance(l).forkPositional();
-        NoiseRouter noiseRouter = noiseGeneratorSettings.createNoiseRouter(registry, new RandomWithLegacy(positionalRandomFactory, noiseGeneratorSettings.useLegacyRandomSource(), l));
-        Climate.Sampler sampler = new Climate.Sampler(noiseRouter.temperature(), noiseRouter.vegetation(), noiseRouter.continents(), noiseRouter.erosion(), noiseRouter.depth(), noiseRouter.ridges(), noiseGeneratorSettings.spawnTarget());
-        return new RandomState(positionalRandomFactory, l, registry, noiseRouter, sampler, new SurfaceSystem(registry, noiseGeneratorSettings.defaultBlock(), noiseGeneratorSettings.seaLevel(), positionalRandomFactory), positionalRandomFactory.fromHashOf(new ResourceLocation("aquifer")).forkPositional(), positionalRandomFactory.fromHashOf(new ResourceLocation("ore")).forkPositional(), new ConcurrentHashMap(), new ConcurrentHashMap());
+        return new RandomState(noiseGeneratorSettings, registry, l);
+    }
+
+    private RandomState(NoiseGeneratorSettings noiseGeneratorSettings, Registry<NormalNoise.NoiseParameters> registry, final long l) {
+        this.random = noiseGeneratorSettings.getRandomSource().newInstance(l).forkPositional();
+        this.legacyLevelSeed = l;
+        this.noises = registry;
+        this.aquiferRandom = this.random.fromHashOf(new ResourceLocation("aquifer")).forkPositional();
+        this.oreRandom = this.random.fromHashOf(new ResourceLocation("ore")).forkPositional();
+        this.noiseIntances = new ConcurrentHashMap();
+        this.positionalRandoms = new ConcurrentHashMap();
+        this.surfaceSystem = new SurfaceSystem(this, noiseGeneratorSettings.defaultBlock(), noiseGeneratorSettings.seaLevel(), this.random);
+        final boolean bl = noiseGeneratorSettings.useLegacyRandomSource();
+
+        class NoiseWiringHelper implements DensityFunction.Visitor {
+            private final Map<DensityFunction, DensityFunction> wrapped = new HashMap();
+
+            private RandomSource newLegacyInstance(long lx) {
+                return new LegacyRandomSource(l + lx);
+            }
+
+            public DensityFunction.NoiseHolder visitNoise(DensityFunction.NoiseHolder noiseHolder) {
+                Holder<NormalNoise.NoiseParameters> holder = noiseHolder.noiseData();
+                NormalNoise normalNoise3;
+                if (bl) {
+                    if (Objects.equals(holder.unwrapKey(), Optional.of(Noises.TEMPERATURE))) {
+                        normalNoise3 = NormalNoise.createLegacyNetherBiome(this.newLegacyInstance(0L), new NormalNoise.NoiseParameters(-7, 1.0, new double[]{1.0}));
+                        return new DensityFunction.NoiseHolder(holder, normalNoise3);
+                    }
+
+                    if (Objects.equals(holder.unwrapKey(), Optional.of(Noises.VEGETATION))) {
+                        normalNoise3 = NormalNoise.createLegacyNetherBiome(this.newLegacyInstance(1L), new NormalNoise.NoiseParameters(-7, 1.0, new double[]{1.0}));
+                        return new DensityFunction.NoiseHolder(holder, normalNoise3);
+                    }
+
+                    if (Objects.equals(holder.unwrapKey(), Optional.of(Noises.SHIFT))) {
+                        normalNoise3 = NormalNoise.create(RandomState.this.random.fromHashOf(Noises.SHIFT.location()), new NormalNoise.NoiseParameters(0, 0.0, new double[0]));
+                        return new DensityFunction.NoiseHolder(holder, normalNoise3);
+                    }
+                }
+
+                normalNoise3 = RandomState.this.getOrCreateNoise((ResourceKey)holder.unwrapKey().orElseThrow());
+                return new DensityFunction.NoiseHolder(holder, normalNoise3);
+            }
+
+            private DensityFunction wrapNew(DensityFunction densityFunction) {
+                if (densityFunction instanceof BlendedNoise blendedNoise) {
+                    RandomSource randomSource = bl ? this.newLegacyInstance(0L) : RandomState.this.random.fromHashOf(new ResourceLocation("terrain"));
+                    return blendedNoise.withNewRandom(randomSource);
+                } else {
+                    return (DensityFunction)(densityFunction instanceof DensityFunctions.EndIslandDensityFunction ? new DensityFunctions.EndIslandDensityFunction(l) : densityFunction);
+                }
+            }
+
+            public DensityFunction apply(DensityFunction densityFunction) {
+                return (DensityFunction)this.wrapped.computeIfAbsent(densityFunction, this::wrapNew);
+            }
+        }
+
+        this.router = noiseGeneratorSettings.noiseRouter().mapAll(new NoiseWiringHelper());
+        this.sampler = new Climate.Sampler(this.router.temperature(), this.router.vegetation(), this.router.continents(), this.router.erosion(), this.router.depth(), this.router.ridges(), noiseGeneratorSettings.spawnTarget());
     }
 
     public NormalNoise getOrCreateNoise(ResourceKey<NormalNoise.NoiseParameters> resourceKey) {
@@ -48,16 +106,8 @@ public record RandomState(PositionalRandomFactory random, long legacyLevelSeed, 
         });
     }
 
-    public PositionalRandomFactory random() {
-        return this.random;
-    }
-
     public long legacyLevelSeed() {
         return this.legacyLevelSeed;
-    }
-
-    public Registry<NormalNoise.NoiseParameters> noises() {
-        return this.noises;
     }
 
     public NoiseRouter router() {
@@ -78,14 +128,6 @@ public record RandomState(PositionalRandomFactory random, long legacyLevelSeed, 
 
     public PositionalRandomFactory oreRandom() {
         return this.oreRandom;
-    }
-
-    public Map<ResourceKey<NormalNoise.NoiseParameters>, NormalNoise> noiseIntances() {
-        return this.noiseIntances;
-    }
-
-    public Map<ResourceLocation, PositionalRandomFactory> positionalRandoms() {
-        return this.positionalRandoms;
     }
 }
 

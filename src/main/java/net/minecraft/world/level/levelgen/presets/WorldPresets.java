@@ -84,7 +84,7 @@ public class WorldPresets {
         private final Holder<DimensionType> netherDimensionType;
         private final Holder<NoiseGeneratorSettings> netherNoiseSettings;
         private final LevelStem netherStem;
-        private final Holder<DimensionType> endDimensiontType;
+        private final Holder<DimensionType> endDimensionType;
         private final Holder<NoiseGeneratorSettings> endNoiseSettings;
         private final LevelStem endStem;
 
@@ -99,9 +99,9 @@ public class WorldPresets {
             this.netherDimensionType = this.dimensionTypes.getOrCreateHolder(BuiltinDimensionTypes.NETHER);
             this.netherNoiseSettings = this.noiseSettings.getOrCreateHolder(NoiseGeneratorSettings.NETHER);
             this.netherStem = new LevelStem(this.netherDimensionType, new NoiseBasedChunkGenerator(this.structureSets, this.noises, MultiNoiseBiomeSource.Preset.NETHER.biomeSource(this.biomes), this.netherNoiseSettings));
-            this.endDimensiontType = this.dimensionTypes.getOrCreateHolder(BuiltinDimensionTypes.END);
+            this.endDimensionType = this.dimensionTypes.getOrCreateHolder(BuiltinDimensionTypes.END);
             this.endNoiseSettings = this.noiseSettings.getOrCreateHolder(NoiseGeneratorSettings.END);
-            this.endStem = new LevelStem(this.endDimensiontType, new NoiseBasedChunkGenerator(this.structureSets, this.noises, new TheEndBiomeSource(this.biomes), this.endNoiseSettings));
+            this.endStem = new LevelStem(this.endDimensionType, new NoiseBasedChunkGenerator(this.structureSets, this.noises, new TheEndBiomeSource(this.biomes), this.endNoiseSettings));
         }
 
         private LevelStem makeOverworld(ChunkGenerator chunkGenerator) {

@@ -33,11 +33,14 @@ import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.util.Graph;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.apache.commons.lang3.mutable.MutableInt;
 
@@ -214,6 +217,39 @@ public abstract class BiomeSource implements BiomeResolver {
     @Nullable
     public Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(int i, int j, int k, int l, Predicate<Holder<Biome>> predicate, Random random, Climate.Sampler sampler) {
         return this.findBiomeHorizontal(i, j, k, l, 1, predicate, random, false, sampler);
+    }
+
+    @Nullable
+    public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(BlockPos blockPos, int i, int j, int k, Predicate<Holder<Biome>> predicate, Climate.Sampler sampler, LevelReader levelReader) {
+        Set<Holder<Biome>> set = (Set)this.possibleBiomes().stream().filter(predicate).collect(Collectors.toUnmodifiableSet());
+        if (set.isEmpty()) {
+            return null;
+        } else {
+            int l = Math.floorDiv(i, j);
+            int[] is = Mth.outFromOrigin(blockPos.getY(), levelReader.getMinBuildHeight(), levelReader.getMaxBuildHeight(), k).toArray();
+            Iterator var11 = BlockPos.spiralAround(BlockPos.ZERO, l, Direction.EAST, Direction.SOUTH).iterator();
+
+            while(var11.hasNext()) {
+                BlockPos.MutableBlockPos mutableBlockPos = (BlockPos.MutableBlockPos)var11.next();
+                int m = blockPos.getX() + mutableBlockPos.getX() * j;
+                int n = blockPos.getZ() + mutableBlockPos.getZ() * j;
+                int o = QuartPos.fromBlock(m);
+                int p = QuartPos.fromBlock(n);
+                int[] var17 = is;
+                int var18 = is.length;
+
+                for(int var19 = 0; var19 < var18; ++var19) {
+                    int q = var17[var19];
+                    int r = QuartPos.fromBlock(q);
+                    Holder<Biome> holder = this.getNoiseBiome(o, r, p, sampler);
+                    if (set.contains(holder)) {
+                        return Pair.of(new BlockPos(m, q, n), holder);
+                    }
+                }
+            }
+
+            return null;
+        }
     }
 
     @Nullable

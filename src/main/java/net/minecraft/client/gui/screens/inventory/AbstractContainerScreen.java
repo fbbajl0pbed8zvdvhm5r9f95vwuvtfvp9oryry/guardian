@@ -315,13 +315,13 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                     m = -999;
                 }
 
-                if (this.minecraft.options.touchscreen && bl2 && this.menu.getCarried().isEmpty()) {
-                    this.minecraft.setScreen((Screen)null);
+                if ((Boolean)this.minecraft.options.touchscreen().get() && bl2 && this.menu.getCarried().isEmpty()) {
+                    this.onClose();
                     return true;
                 }
 
                 if (m != -1) {
-                    if (this.minecraft.options.touchscreen) {
+                    if ((Boolean)this.minecraft.options.touchscreen().get()) {
                         if (slot != null && slot.hasItem()) {
                             this.clickedSlot = slot;
                             this.draggingItem = ItemStack.EMPTY;
@@ -393,7 +393,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
         Slot slot = this.findSlot(d, e);
         ItemStack itemStack = this.menu.getCarried();
-        if (this.clickedSlot != null && this.minecraft.options.touchscreen) {
+        if (this.clickedSlot != null && (Boolean)this.minecraft.options.touchscreen().get()) {
             if (i == 0 || i == 1) {
                 if (this.draggingItem.isEmpty()) {
                     if (slot != this.clickedSlot && !this.clickedSlot.getItem().isEmpty()) {
@@ -471,7 +471,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
 
             boolean bl3;
-            if (this.clickedSlot != null && this.minecraft.options.touchscreen) {
+            if (this.clickedSlot != null && (Boolean)this.minecraft.options.touchscreen().get()) {
                 if (i == 0 || i == 1) {
                     if (this.draggingItem.isEmpty() && slot != this.clickedSlot) {
                         this.draggingItem = this.clickedSlot.getItem();

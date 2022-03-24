@@ -185,7 +185,17 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         float g = (int)f > 0 ? f / 2.0F + (float)this.random.nextInt((int)f) : f;
         boolean bl = entity.hurt(DamageSource.mobAttack(this), g);
         if (bl) {
-            entity.setDeltaMovement(entity.getDeltaMovement().add(0.0, 0.4000000059604645, 0.0));
+            double var10000;
+            if (entity instanceof LivingEntity) {
+                LivingEntity livingEntity = (LivingEntity)entity;
+                var10000 = livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+            } else {
+                var10000 = 0.0;
+            }
+
+            double d = var10000;
+            double e = Math.max(0.0, 1.0 - d);
+            entity.setDeltaMovement(entity.getDeltaMovement().add(0.0, 0.4000000059604645 * e, 0.0));
             this.doEnchantDamageEffects(this, entity);
         }
 
@@ -256,7 +266,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
             } else {
                 float g = 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
                 this.playSound(SoundEvents.IRON_GOLEM_REPAIR, 1.0F, g);
-                this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
+                this.gameEvent(GameEvent.MOB_INTERACT);
                 if (!player.getAbilities().instabuild) {
                     itemStack.shrink(1);
                 }
