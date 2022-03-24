@@ -82,6 +82,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.Item;
@@ -1587,7 +1588,7 @@ public abstract class LivingEntity extends Entity {
                 this.setHealth(i - f);
                 this.getCombatTracker().recordDamage(damageSource, i, f);
                 this.setAbsorptionAmount(this.getAbsorptionAmount() - f);
-                this.gameEvent(GameEvent.ENTITY_DAMAGED, damageSource.getEntity());
+                this.gameEvent(GameEvent.ENTITY_DAMAGED);
             }
         }
     }
@@ -3206,7 +3207,7 @@ public abstract class LivingEntity extends Entity {
 
     public ItemStack eat(Level level, ItemStack itemStack) {
         if (itemStack.isEdible()) {
-            level.gameEvent(this, GameEvent.EAT, this.eyeBlockPosition());
+            level.gameEvent(this, GameEvent.EAT, this.getEyePosition());
             level.playSound(
                 null,
                 this.getX(),
@@ -3355,6 +3356,10 @@ public abstract class LivingEntity extends Entity {
         this.setUUID(clientboundAddMobPacket.getUUID());
         this.absMoveTo(d, e, f, g, h);
         this.setDeltaMovement(clientboundAddMobPacket.getXd() / 8000.0F, clientboundAddMobPacket.getYd() / 8000.0F, clientboundAddMobPacket.getZd() / 8000.0F);
+    }
+
+    public boolean canDisableShield() {
+        return this.getMainHandItem().getItem() instanceof AxeItem;
     }
 
     public record Fallsounds(SoundEvent small, SoundEvent big) {

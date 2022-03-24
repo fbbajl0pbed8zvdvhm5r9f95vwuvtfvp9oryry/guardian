@@ -72,7 +72,7 @@ public class ZombieHorse extends AbstractHorse {
         }
 
         if (player.isSecondaryUseActive()) {
-            this.openInventory(player);
+            this.openCustomInventoryScreen(player);
             return InteractionResult.sidedSuccess(this.level.isClientSide);
         }
 
@@ -82,7 +82,7 @@ public class ZombieHorse extends AbstractHorse {
 
         if (!itemStack.isEmpty()) {
             if (itemStack.is(Items.SADDLE) && !this.isSaddled()) {
-                this.openInventory(player);
+                this.openCustomInventoryScreen(player);
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
             }
 
