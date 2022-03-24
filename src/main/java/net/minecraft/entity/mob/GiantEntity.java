@@ -28,7 +28,7 @@ public class GiantEntity extends HostileEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos pos, WorldView world) {
-        return world.getBrightness(pos) - 0.5F;
+        return world.getPhototaxisFavor(pos);
     }
 }
 

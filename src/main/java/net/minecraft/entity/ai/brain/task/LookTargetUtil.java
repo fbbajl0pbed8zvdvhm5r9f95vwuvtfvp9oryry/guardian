@@ -103,13 +103,8 @@ public class LookTargetUtil {
             int i = rangedWeaponItem.getRange() - rangedWeaponReachReduction;
             return mob.isInRange(target, i);
         } else {
-            return isTargetWithinMeleeRange(mob, target);
+            return mob.isInAttackRange(target);
         }
-    }
-
-    public static boolean isTargetWithinMeleeRange(MobEntity source, LivingEntity target) {
-        double d = source.squaredDistanceTo(target.getX(), target.getY(), target.getZ());
-        return d <= source.squaredAttackRange(target);
     }
 
     /**

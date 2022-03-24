@@ -62,6 +62,7 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.AxeItem;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ElytraItem;
 import net.minecraft.item.FoodComponent;
@@ -1705,7 +1706,7 @@ public abstract class LivingEntity extends Entity {
                 this.setHealth(h - amount);
                 this.getDamageTracker().onDamage(source, h, amount);
                 this.setAbsorptionAmount(this.getAbsorptionAmount() - amount);
-                this.emitGameEvent(GameEvent.ENTITY_DAMAGED, source.getAttacker());
+                this.emitGameEvent(GameEvent.ENTITY_DAMAGED);
             }
         }
     }
@@ -2143,7 +2144,7 @@ public abstract class LivingEntity extends Entity {
         return 0.8F;
     }
 
-    public boolean canWalkOnFluid(FluidState fluidState) {
+    public boolean canWalkOnFluid(FluidState state) {
         return false;
     }
 
@@ -3372,7 +3373,7 @@ public abstract class LivingEntity extends Entity {
 
     public ItemStack eatFood(World world, ItemStack stack) {
         if (stack.isFood()) {
-            world.emitGameEvent(this, GameEvent.EAT, this.getCameraBlockPos());
+            world.emitGameEvent(this, GameEvent.EAT, this.getEyePos());
             world.playSound(
                 null,
                 this.getX(),
@@ -3519,6 +3520,10 @@ public abstract class LivingEntity extends Entity {
         this.setUuid(packet.getUuid());
         this.updatePositionAndAngles(d, e, f, g, h);
         this.setVelocity(packet.getVelocityX() / 8000.0F, packet.getVelocityY() / 8000.0F, packet.getVelocityZ() / 8000.0F);
+    }
+
+    public boolean disablesShield() {
+        return this.getMainHandStack().getItem() instanceof AxeItem;
     }
 
     public record FallSounds(SoundEvent small, SoundEvent big) {

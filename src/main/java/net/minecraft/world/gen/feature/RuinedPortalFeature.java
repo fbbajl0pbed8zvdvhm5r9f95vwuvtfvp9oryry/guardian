@@ -157,7 +157,7 @@ public class RuinedPortalFeature extends StructureFeature {
                                     BiomeCoords.fromBlock(blockPos4.getX()),
                                     BiomeCoords.fromBlock(blockPos4.getY()),
                                     BiomeCoords.fromBlock(blockPos4.getZ()),
-                                    noiseConfig.sampler()
+                                    noiseConfig.getMultiNoiseSampler()
                                 )
                         );
                     }

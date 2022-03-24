@@ -732,7 +732,7 @@ public class ServerPlayerEntity extends PlayerEntity {
             this.networkHandler
                 .sendPacket(
                     new PlayerRespawnS2CPacket(
-                        destination.method_40134(),
+                        destination.getDimensionEntry(),
                         destination.getRegistryKey(),
                         BiomeAccess.hashSeed(destination.getSeed()),
                         this.interactionManager.getGameMode(),
@@ -846,7 +846,7 @@ public class ServerPlayerEntity extends PlayerEntity {
             return Either.left(PlayerEntity.SleepFailureReason.OTHER_PROBLEM);
         }
 
-        if (!this.world.getDimension().isNatural()) {
+        if (!this.world.getDimension().natural()) {
             return Either.left(PlayerEntity.SleepFailureReason.NOT_POSSIBLE_HERE);
         }
 
@@ -1454,7 +1454,7 @@ public class ServerPlayerEntity extends PlayerEntity {
             this.networkHandler
                 .sendPacket(
                     new PlayerRespawnS2CPacket(
-                        targetWorld.method_40134(),
+                        targetWorld.getDimensionEntry(),
                         targetWorld.getRegistryKey(),
                         BiomeAccess.hashSeed(targetWorld.getSeed()),
                         this.interactionManager.getGameMode(),

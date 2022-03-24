@@ -181,7 +181,7 @@ public class HorseEntity extends HorseBaseEntity {
         ItemStack itemStack = player.getStackInHand(hand);
         if (!this.isBaby()) {
             if (this.isTame() && player.shouldCancelInteraction()) {
-                this.openInventory(player);
+                this.method_6722(player);
                 return ActionResult.success(this.world.isClient);
             }
 
@@ -207,7 +207,7 @@ public class HorseEntity extends HorseBaseEntity {
 
             boolean bl = !this.isBaby() && !this.isSaddled() && itemStack.isOf(Items.SADDLE);
             if (this.isHorseArmor(itemStack) || bl) {
-                this.openInventory(player);
+                this.method_6722(player);
                 return ActionResult.success(this.world.isClient);
             }
         }

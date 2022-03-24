@@ -175,7 +175,7 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
         }
 
         if (player.shouldCancelInteraction()) {
-            this.openInventory(player);
+            this.method_6722(player);
             return ActionResult.success(this.world.isClient);
         }
 
@@ -185,7 +185,7 @@ public class SkeletonHorseEntity extends HorseBaseEntity {
 
         if (!itemStack.isEmpty()) {
             if (itemStack.isOf(Items.SADDLE) && !this.isSaddled()) {
-                this.openInventory(player);
+                this.method_6722(player);
                 return ActionResult.success(this.world.isClient);
             }
 

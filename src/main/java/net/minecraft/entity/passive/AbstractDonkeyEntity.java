@@ -150,7 +150,7 @@ public abstract class AbstractDonkeyEntity extends HorseBaseEntity {
         ItemStack itemStack = player.getStackInHand(hand);
         if (!this.isBaby()) {
             if (this.isTame() && player.shouldCancelInteraction()) {
-                this.openInventory(player);
+                this.method_6722(player);
                 return ActionResult.success(this.world.isClient);
             }
 
@@ -181,7 +181,7 @@ public abstract class AbstractDonkeyEntity extends HorseBaseEntity {
             }
 
             if (!this.isBaby() && !this.isSaddled() && itemStack.isOf(Items.SADDLE)) {
-                this.openInventory(player);
+                this.method_6722(player);
                 return ActionResult.success(this.world.isClient);
             }
         }

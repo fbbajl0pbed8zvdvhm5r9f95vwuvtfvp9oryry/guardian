@@ -353,7 +353,7 @@ public class DebugHud extends DrawableHelper {
             ChunkGenerator chunkGenerator = serverChunkManager.getChunkGenerator();
             NoiseConfig noiseConfig = serverChunkManager.getNoiseConfig();
             chunkGenerator.getDebugHudText(list, noiseConfig, blockPos);
-            MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler = noiseConfig.sampler();
+            MultiNoiseUtil.MultiNoiseSampler multiNoiseSampler = noiseConfig.getMultiNoiseSampler();
             BiomeSource biomeSource = chunkGenerator.getBiomeSource();
             biomeSource.addDebugInfo(list, blockPos, multiNoiseSampler);
             SpawnHelper.Info info = serverChunkManager.getSpawnInfo();
@@ -574,8 +574,9 @@ public class DebugHud extends DrawableHelper {
         this.drawHorizontalLine(matrices, x, x + n - 1, t - 1, -1);
         this.drawVerticalLine(matrices, x, t - 60, t, -1);
         this.drawVerticalLine(matrices, x + n - 1, t - 60, t, -1);
-        if (showFps && this.client.options.maxFps > 0 && this.client.options.maxFps <= 250) {
-            this.drawHorizontalLine(matrices, x, x + n - 1, t - 1 - (int)(1800.0 / this.client.options.maxFps), -16711681);
+        int cb = this.client.options.getMaxFps().getValue();
+        if (showFps && cb > 0 && cb <= 250) {
+            this.drawHorizontalLine(matrices, x, x + n - 1, t - 1 - (int)(1800.0 / cb), -16711681);
         }
 
         String string = p + " ms min";

@@ -122,7 +122,7 @@ public class ModelPredicateProviderRegistry {
                 }
 
                 double d;
-                if (worldx.getDimension().isNatural()) {
+                if (worldx.getDimension().natural()) {
                     d = worldx.getSkyAngle(1.0F);
                 } else {
                     d = Math.random();
@@ -213,7 +213,7 @@ public class ModelPredicateProviderRegistry {
 
                 @Nullable
                 private BlockPos getSpawnPos(ClientWorld world) {
-                    return world.getDimension().isNatural() ? world.getSpawnPos() : null;
+                    return world.getDimension().natural() ? world.getSpawnPos() : null;
                 }
 
                 @Nullable

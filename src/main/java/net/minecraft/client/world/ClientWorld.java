@@ -76,7 +76,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.source.BiomeAccess;
-import net.minecraft.world.block.NeighborUpdater;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.entity.EntityHandler;
@@ -171,7 +170,7 @@ public class ClientWorld extends World {
         boolean debugWorld,
         long seed
     ) {
-        super(properties, registryRef, dimensionTypeEntry, profiler, true, debugWorld, seed);
+        super(properties, registryRef, dimensionTypeEntry, profiler, true, debugWorld, seed, 1000000);
         this.networkHandler = networkHandler;
         this.chunkManager = new ClientChunkManager(this, loadDistance);
         this.clientWorldProperties = properties;
@@ -562,11 +561,6 @@ public class ClientWorld extends World {
         this.worldRenderer.scheduleBlockRerenderIfNeeded(pos, old, updated);
     }
 
-    @Override
-    public NeighborUpdater getNeighborUpdater() {
-        return NeighborUpdater.NOOP;
-    }
-
     public void scheduleBlockRenders(int x, int y, int z) {
         this.worldRenderer.scheduleBlockRenders(x, y, z);
     }
@@ -819,7 +813,7 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void emitGameEvent(@Nullable Entity entity, GameEvent event, BlockPos pos) {
+    public void emitGameEvent(@Nullable Entity entity, GameEvent event, Vec3d pos) {
     }
 
     protected Map<String, MapState> getMapStates() {

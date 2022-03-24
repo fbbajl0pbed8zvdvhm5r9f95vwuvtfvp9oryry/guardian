@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
@@ -17,6 +18,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
@@ -37,6 +39,7 @@ import org.apache.commons.lang3.mutable.MutableObject;
  * {@link #nonEmptyList(Codec)}.
  */
 public class Codecs {
+    public static final Codec<UUID> UUID = DynamicSerializableUuid.CODEC;
     public static final Codec<Integer> NONNEGATIVE_INT = rangedInt(0, Integer.MAX_VALUE, v -> "Value must be non-negative: " + v);
     public static final Codec<Integer> POSITIVE_INT = rangedInt(1, Integer.MAX_VALUE, v -> "Value must be positive: " + v);
     public static final Codec<Float> POSITIVE_FLOAT = rangedFloat(0.0F, Float.MAX_VALUE, v -> "Value must be positive: " + v);
@@ -82,22 +85,22 @@ public class Codecs {
             P object = (P)listx.get(0);
             P object2 = (P)listx.get(1);
             return combineFunction.apply(object, object2);
-        }), object -> ImmutableList.of(leftFunction.apply((I)object), rightFunction.apply((I)object)));
+        }), pair -> ImmutableList.of(leftFunction.apply((I)pair), rightFunction.apply((I)pair)));
         Codec<I> codec3 = RecordCodecBuilder.<Pair>create(
                 instance -> instance.group(codec.fieldOf(leftFieldName).forGetter(Pair::getFirst), codec.fieldOf(rightFieldName).forGetter(Pair::getSecond))
                     .apply(instance, Pair::of)
             )
             .comapFlatMap(
                 pair -> combineFunction.apply((P)pair.getFirst(), (P)pair.getSecond()),
-                object -> Pair.of(leftFunction.apply((I)object), rightFunction.apply((I)object))
+                pair -> Pair.of(leftFunction.apply((I)pair), rightFunction.apply((I)pair))
             );
         Codec<I> codec4 = new Codecs.Either<>(codec2, codec3)
             .xmap(either -> either.map(object -> (I)object, object -> (I)object), com.mojang.datafixers.util.Either::left);
         return Codec.either(codec, codec4)
-            .comapFlatMap(either -> either.map(object -> combineFunction.apply((P)object, (P)object), DataResult::success), object -> {
-                P object2 = leftFunction.apply((I)object);
-                P object3 = rightFunction.apply((I)object);
-                return Objects.equals(object2, object3) ? com.mojang.datafixers.util.Either.left(object2) : com.mojang.datafixers.util.Either.right((I)object);
+            .comapFlatMap(either -> either.map(object -> combineFunction.apply((P)object, (P)object), DataResult::success), pair -> {
+                P object = leftFunction.apply((I)pair);
+                P object2 = rightFunction.apply((I)pair);
+                return Objects.equals(object, object2) ? com.mojang.datafixers.util.Either.left(object) : com.mojang.datafixers.util.Either.right((I)pair);
             });
     }
 
@@ -135,15 +138,13 @@ public class Codecs {
             );
     }
 
-    public static <E> Codec<E> method_39508(Function<E, String> function, Function<String, E> function2) {
+    public static <E> Codec<E> idChecked(Function<E, String> elementToId, Function<String, E> idToElement) {
         return Codec.STRING
             .flatXmap(
-                string -> Optional.ofNullable(function2.apply(string))
+                id -> Optional.ofNullable(idToElement.apply(id)).map(DataResult::success).orElseGet(() -> DataResult.error("Unknown element name:" + id)),
+                element -> Optional.ofNullable(elementToId.apply((E)element))
                     .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error("Unknown element name:" + string)),
-                object -> Optional.ofNullable(function.apply((E)object))
-                    .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error("Element with unknown name: " + object))
+                    .orElseGet(() -> DataResult.error("Element with unknown name: " + element))
             );
     }
 
@@ -166,21 +167,23 @@ public class Codecs {
         };
     }
 
-    public static <E> Codec<E> withLifecycle(Codec<E> originalCodec, final Function<E, Lifecycle> function, final Function<E, Lifecycle> function2) {
+    public static <E> Codec<E> withLifecycle(
+        Codec<E> originalCodec, final Function<E, Lifecycle> entryLifecycleGetter, final Function<E, Lifecycle> lifecycleGetter
+    ) {
         return originalCodec.mapResult(new ResultFunction<E>() {
             @Override
             public <T> DataResult<Pair<E, T>> apply(DynamicOps<T> ops, T input, DataResult<Pair<E, T>> result) {
-                return result.result().map(pair -> result.setLifecycle(function.apply(pair.getFirst()))).orElse(result);
+                return result.result().map(pair -> result.setLifecycle(entryLifecycleGetter.apply(pair.getFirst()))).orElse(result);
             }
 
             @Override
             public <T> DataResult<T> coApply(DynamicOps<T> ops, E input, DataResult<T> result) {
-                return result.setLifecycle(function2.apply(input));
+                return result.setLifecycle(lifecycleGetter.apply(input));
             }
 
             @Override
             public String toString() {
-                return "WithLifecycle[" + function + " " + function2 + "]";
+                return "WithLifecycle[" + entryLifecycleGetter + " " + lifecycleGetter + "]";
             }
         });
     }
@@ -268,6 +271,19 @@ public class Codecs {
 
             return DataResult.success(collection, Lifecycle.stable());
         };
+    }
+
+    public static <A> Codec<A> exceptionCatching(final Codec<A> codec) {
+        return Codec.of(codec, new Decoder<A>() {
+            @Override
+            public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> ops, T input) {
+                try {
+                    return codec.decode(ops, input);
+                } catch (Exception exception) {
+                    return DataResult.error("Cauch exception decoding " + input + ": " + exception.getMessage());
+                }
+            }
+        });
     }
 
     static final class Either<F, S> implements Codec<com.mojang.datafixers.util.Either<F, S>> {

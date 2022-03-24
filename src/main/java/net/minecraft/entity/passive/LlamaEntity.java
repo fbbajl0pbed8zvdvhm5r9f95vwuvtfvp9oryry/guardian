@@ -165,9 +165,10 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         return this.getHeight() * 0.6;
     }
 
+    @Nullable
     @Override
-    public boolean canBeControlledByRider() {
-        return false;
+    public LivingEntity getPrimaryPassenger() {
+        return null;
     }
 
     @Override
@@ -217,7 +218,7 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
         }
 
         if (bl) {
-            this.emitGameEvent(GameEvent.MOB_INTERACT, this.getCameraBlockPos());
+            this.emitGameEvent(GameEvent.MOB_INTERACT);
             if (!this.isSilent()) {
                 SoundEvent soundEvent = this.getEatSound();
                 if (soundEvent != null) {

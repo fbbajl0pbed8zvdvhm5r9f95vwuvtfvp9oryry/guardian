@@ -12,14 +12,13 @@ public class DimensionTypeRegistrar {
         BuiltinRegistries.add(
             registry,
             DimensionTypes.OVERWORLD,
-            DimensionType.create(
+            new DimensionType(
                 OptionalLong.empty(),
                 true,
                 false,
                 false,
                 true,
                 1.0,
-                false,
                 false,
                 true,
                 false,
@@ -35,14 +34,13 @@ public class DimensionTypeRegistrar {
         BuiltinRegistries.add(
             registry,
             DimensionTypes.THE_NETHER,
-            DimensionType.create(
+            new DimensionType(
                 OptionalLong.of(18000L),
                 false,
                 true,
                 true,
                 false,
                 8.0,
-                false,
                 true,
                 false,
                 true,
@@ -58,14 +56,13 @@ public class DimensionTypeRegistrar {
         BuiltinRegistries.add(
             registry,
             DimensionTypes.THE_END,
-            DimensionType.create(
+            new DimensionType(
                 OptionalLong.of(6000L),
                 false,
                 false,
                 false,
                 false,
                 1.0,
-                true,
                 false,
                 false,
                 false,
@@ -81,14 +78,13 @@ public class DimensionTypeRegistrar {
         return BuiltinRegistries.add(
             registry,
             DimensionTypes.OVERWORLD_CAVES,
-            DimensionType.create(
+            new DimensionType(
                 OptionalLong.empty(),
                 true,
                 true,
                 false,
                 true,
                 1.0,
-                false,
                 false,
                 true,
                 false,

@@ -40,7 +40,7 @@ public class OceanMonumentFeature extends StructureFeature {
         int j = record.chunkPos().getOffsetZ(9);
 
         for (RegistryEntry<Biome> registryEntry : record.biomeSource()
-            .getBiomesInArea(i, record.chunkGenerator().getSeaLevel(), j, 29, record.randomState().sampler())) {
+            .getBiomesInArea(i, record.chunkGenerator().getSeaLevel(), j, 29, record.randomState().getMultiNoiseSampler())) {
             if (!registryEntry.isIn(BiomeTags.REQUIRED_OCEAN_MONUMENT_SURROUNDING)) {
                 return Optional.empty();
             }

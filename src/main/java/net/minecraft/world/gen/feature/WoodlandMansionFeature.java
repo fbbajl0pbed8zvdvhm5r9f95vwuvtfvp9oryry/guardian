@@ -38,38 +38,21 @@ public class WoodlandMansionFeature extends StructureFeature {
     @Override
     public Optional<StructureFeature.class_7150> method_38676(StructureFeature.class_7149 record) {
         BlockRotation blockRotation = BlockRotation.random(record.random());
-        int i = 5;
-        int j = 5;
-        if (blockRotation == BlockRotation.CLOCKWISE_90) {
-            i = -5;
-        } else if (blockRotation == BlockRotation.CLOCKWISE_180) {
-            i = -5;
-            j = -5;
-        } else if (blockRotation == BlockRotation.COUNTERCLOCKWISE_90) {
-            j = -5;
-        }
-
-        int k = record.chunkPos().getOffsetX(7);
-        int l = record.chunkPos().getOffsetZ(7);
-        int[] is = method_41611(record, k, i, l, j);
-        int m = Math.min(Math.min(is[0], is[1]), Math.min(is[2], is[3]));
-        if (m < 60) {
-            return Optional.empty();
-        }
-
-        BlockPos blockPos = new BlockPos(k, m, l);
-        return Optional.of(
-            new StructureFeature.class_7150(blockPos, structurePiecesCollector -> this.method_41696(structurePiecesCollector, record, blockPos, blockRotation))
-        );
+        BlockPos blockPos = this.method_42382(record, blockRotation);
+        return blockPos.getY() < 60
+            ? Optional.empty()
+            : Optional.of(
+                new StructureFeature.class_7150(
+                    blockPos, structurePiecesCollector -> this.method_41696(structurePiecesCollector, record, blockPos, blockRotation)
+                )
+            );
     }
 
     private void method_41696(
         StructurePiecesCollector structurePiecesCollector, StructureFeature.class_7149 record, BlockPos blockPos, BlockRotation blockRotation
     ) {
-        ChunkPos chunkPos = record.chunkPos();
-        BlockPos blockPos2 = new BlockPos(chunkPos.getCenterX(), blockPos.getY() + 1, chunkPos.getCenterZ());
         List<WoodlandMansionGenerator.Piece> list = Lists.newLinkedList();
-        WoodlandMansionGenerator.addPieces(record.structureTemplateManager(), blockPos2, blockRotation, list, record.random());
+        WoodlandMansionGenerator.addPieces(record.structureTemplateManager(), blockPos, blockRotation, list, record.random());
         list.forEach(structurePiecesCollector::addPiece);
     }
 

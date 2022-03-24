@@ -18,6 +18,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.RideableInventory;
 import net.minecraft.entity.Saddleable;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.TargetPredicate;
@@ -68,7 +69,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
-public abstract class HorseBaseEntity extends AnimalEntity implements InventoryChangedListener, JumpingMount, Saddleable {
+public abstract class HorseBaseEntity extends AnimalEntity implements InventoryChangedListener, RideableInventory, JumpingMount, Saddleable {
     public static final int field_30413 = 400;
     public static final int field_30414 = 499;
     public static final int field_30415 = 500;
@@ -418,7 +419,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
         return 400;
     }
 
-    public void openInventory(PlayerEntity player) {
+    public void method_6722(PlayerEntity player) {
         if (!this.world.isClient && (!this.hasPassengers() || this.hasPassenger(player)) && this.isTame()) {
             player.openHorseInventory(this, this.items);
         }
@@ -498,7 +499,7 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
 
         if (bl) {
             this.playEatingAnimation();
-            this.emitGameEvent(GameEvent.EAT, this.getCameraBlockPos());
+            this.emitGameEvent(GameEvent.EAT);
         }
 
         return bl;
@@ -708,8 +709,8 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
     @Override
     public void travel(Vec3d movementInput) {
         if (this.isAlive()) {
-            if (this.hasPassengers() && this.canBeControlledByRider() && this.isSaddled()) {
-                LivingEntity livingEntity = (LivingEntity)this.getPrimaryPassenger();
+            LivingEntity livingEntity = this.getPrimaryPassenger();
+            if (this.hasPassengers() && livingEntity != null) {
                 this.setYaw(livingEntity.getYaw());
                 this.prevYaw = this.getYaw();
                 this.setPitch(livingEntity.getPitch() * 0.5F);
@@ -843,11 +844,6 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
             + mate.getAttributeBaseValue(EntityAttributes.GENERIC_MOVEMENT_SPEED)
             + this.getChildMovementSpeedBonus();
         child.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(f / 3.0);
-    }
-
-    @Override
-    public boolean canBeControlledByRider() {
-        return this.getPrimaryPassenger() instanceof LivingEntity;
     }
 
     public float getEatingGrassAnimationProgress(float tickDelta) {
@@ -1034,9 +1030,8 @@ public abstract class HorseBaseEntity extends AnimalEntity implements InventoryC
     }
 
     @Nullable
-    @Override
-    public Entity getPrimaryPassenger() {
-        return this.getFirstPassenger();
+    public LivingEntity getPrimaryPassenger() {
+        return this.isSaddled() && this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : null;
     }
 
     @Nullable

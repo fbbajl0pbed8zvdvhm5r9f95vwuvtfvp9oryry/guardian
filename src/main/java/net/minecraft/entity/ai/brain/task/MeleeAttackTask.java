@@ -31,7 +31,7 @@ public class MeleeAttackTask extends Task<MobEntity> {
         LivingEntity livingEntity = this.getAttackTarget(mobEntity);
         return !this.isHoldingUsableRangedWeapon(mobEntity)
             && LookTargetUtil.isVisibleInMemory(mobEntity, livingEntity)
-            && LookTargetUtil.isTargetWithinMeleeRange(mobEntity, livingEntity);
+            && mobEntity.isInAttackRange(livingEntity);
     }
 
     private boolean isHoldingUsableRangedWeapon(MobEntity entity) {

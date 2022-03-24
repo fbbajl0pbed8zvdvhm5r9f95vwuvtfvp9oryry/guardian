@@ -135,7 +135,7 @@ public class PresetsScreen extends Screen {
             return FlatChunkGeneratorConfig.getDefaultConfig(biomeRegistry, structureSetRegistry);
         }
 
-        FlatChunkGeneratorConfig flatChunkGeneratorConfig = generatorConfig.withLayers(list, generatorConfig.method_41139());
+        FlatChunkGeneratorConfig flatChunkGeneratorConfig = generatorConfig.withLayers(list, generatorConfig.getStructureOverrides());
         RegistryKey<Biome> registryKey = BIOME_KEY;
         if (iterator.hasNext()) {
             try {

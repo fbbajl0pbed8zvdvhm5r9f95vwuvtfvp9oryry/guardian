@@ -57,7 +57,7 @@ public class ArmorStandItem extends Item {
                     0.75F,
                     0.8F
                 );
-                world.emitGameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, armorStandEntity);
+                armorStandEntity.emitGameEvent(GameEvent.ENTITY_PLACE, context.getPlayer());
             }
 
             itemStack.decrement(1);

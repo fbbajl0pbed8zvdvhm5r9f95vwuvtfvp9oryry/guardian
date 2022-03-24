@@ -221,7 +221,6 @@ import net.minecraft.network.packet.s2c.play.UnloadChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.UnlockRecipesS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
-import net.minecraft.network.packet.s2c.play.VibrationS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderCenterChangedS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderInitializeS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderInterpolateSizeS2CPacket;
@@ -231,7 +230,6 @@ import net.minecraft.network.packet.s2c.play.WorldBorderWarningTimeChangedS2CPac
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.particle.VibrationParticleEffect;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.RecipeManager;
 import net.minecraft.resource.ResourcePackSource;
@@ -272,7 +270,6 @@ import net.minecraft.village.TradeOfferList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.LightType;
-import net.minecraft.world.Vibration;
 import net.minecraft.world.World;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.ChunkNibbleArray;
@@ -423,17 +420,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         entity.setPitch(0.0F);
         entity.setId(packet.getId());
         this.world.addEntity(packet.getId(), entity);
-    }
-
-    @Override
-    public void onVibration(VibrationS2CPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        Vibration vibration = packet.getVibration();
-        BlockPos blockPos = vibration.getOrigin();
-        this.world
-            .addImportantParticle(
-                new VibrationParticleEffect(vibration), true, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0
-            );
     }
 
     @Override
@@ -1393,7 +1379,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             StatusEffect statusEffect = packet.getEffectId();
             if (statusEffect != null) {
                 StatusEffectInstance statusEffectInstance = new StatusEffectInstance(
-                    statusEffect, packet.getDuration(), packet.getAmplifier(), packet.isAmbient(), packet.shouldShowParticles(), packet.shouldShowIcon()
+                    statusEffect,
+                    packet.getDuration(),
+                    packet.getAmplifier(),
+                    packet.isAmbient(),
+                    packet.shouldShowParticles(),
+                    packet.shouldShowIcon(),
+                    null,
+                    Optional.ofNullable(packet.getFactorCalculationData())
                 );
                 statusEffectInstance.setPermanent(packet.isPermanent());
                 ((LivingEntity)entity).setStatusEffect(statusEffectInstance, null);
@@ -1933,57 +1926,58 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 }
 
                 boolean bl3 = packetByteBuf.readBoolean();
-                VillageDebugRenderer.Brain brain = new VillageDebugRenderer.Brain(uUID, y, string4, string5, z, h, ab, position, string6, path2, bl3);
-                int bb = packetByteBuf.readVarInt();
+                int bb = packetByteBuf.readInt();
+                VillageDebugRenderer.Brain brain = new VillageDebugRenderer.Brain(uUID, y, string4, string5, z, h, ab, position, string6, path2, bl3, bb);
+                int cb = packetByteBuf.readVarInt();
 
-                for (int cb = 0; cb < bb; cb++) {
+                for (int db = 0; db < cb; db++) {
                     String string7 = packetByteBuf.readString();
                     brain.possibleActivities.add(string7);
                 }
 
-                int db = packetByteBuf.readVarInt();
+                int eb = packetByteBuf.readVarInt();
 
-                for (int eb = 0; eb < db; eb++) {
+                for (int fb = 0; fb < eb; fb++) {
                     String string8 = packetByteBuf.readString();
                     brain.runningTasks.add(string8);
                 }
 
-                int fb = packetByteBuf.readVarInt();
+                int gb = packetByteBuf.readVarInt();
 
-                for (int gb = 0; gb < fb; gb++) {
+                for (int hb = 0; hb < gb; hb++) {
                     String string9 = packetByteBuf.readString();
                     brain.memories.add(string9);
                 }
 
-                int hb = packetByteBuf.readVarInt();
+                int ib = packetByteBuf.readVarInt();
 
-                for (int ib = 0; ib < hb; ib++) {
+                for (int jb = 0; jb < ib; jb++) {
                     BlockPos blockPos6 = packetByteBuf.readBlockPos();
                     brain.pointsOfInterest.add(blockPos6);
                 }
 
-                int jb = packetByteBuf.readVarInt();
+                int kb = packetByteBuf.readVarInt();
 
-                for (int kb = 0; kb < jb; kb++) {
+                for (int lb = 0; lb < kb; lb++) {
                     BlockPos blockPos7 = packetByteBuf.readBlockPos();
                     brain.potentialJobSites.add(blockPos7);
                 }
 
-                int lb = packetByteBuf.readVarInt();
+                int mb = packetByteBuf.readVarInt();
 
-                for (int mb = 0; mb < lb; mb++) {
+                for (int nb = 0; nb < mb; nb++) {
                     String string10 = packetByteBuf.readString();
                     brain.gossips.add(string10);
                 }
 
                 this.client.debugRenderer.villageDebugRenderer.addBrain(brain);
             } else if (CustomPayloadS2CPacket.DEBUG_BEE.equals(identifier)) {
-                double nb = packetByteBuf.readDouble();
                 double ob = packetByteBuf.readDouble();
                 double pb = packetByteBuf.readDouble();
-                Position position2 = new PositionImpl(nb, ob, pb);
+                double qb = packetByteBuf.readDouble();
+                Position position2 = new PositionImpl(ob, pb, qb);
                 UUID uUID2 = packetByteBuf.readUuid();
-                int qb = packetByteBuf.readInt();
+                int rb = packetByteBuf.readInt();
                 boolean bl4 = packetByteBuf.readBoolean();
                 BlockPos blockPos8 = null;
                 if (bl4) {
@@ -1996,24 +1990,24 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                     blockPos9 = packetByteBuf.readBlockPos();
                 }
 
-                int rb = packetByteBuf.readInt();
+                int sb = packetByteBuf.readInt();
                 boolean bl6 = packetByteBuf.readBoolean();
                 Path path4 = null;
                 if (bl6) {
                     path4 = Path.fromBuffer(packetByteBuf);
                 }
 
-                BeeDebugRenderer.Bee bee = new BeeDebugRenderer.Bee(uUID2, qb, position2, path4, blockPos8, blockPos9, rb);
-                int sb = packetByteBuf.readVarInt();
+                BeeDebugRenderer.Bee bee = new BeeDebugRenderer.Bee(uUID2, rb, position2, path4, blockPos8, blockPos9, sb);
+                int tb = packetByteBuf.readVarInt();
 
-                for (int tb = 0; tb < sb; tb++) {
+                for (int ub = 0; ub < tb; ub++) {
                     String string11 = packetByteBuf.readString();
                     bee.labels.add(string11);
                 }
 
-                int ub = packetByteBuf.readVarInt();
+                int vb = packetByteBuf.readVarInt();
 
-                for (int vb = 0; vb < ub; vb++) {
+                for (int wb = 0; wb < vb; wb++) {
                     BlockPos blockPos10 = packetByteBuf.readBlockPos();
                     bee.blacklist.add(blockPos10);
                 }
@@ -2022,31 +2016,31 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             } else if (CustomPayloadS2CPacket.DEBUG_HIVE.equals(identifier)) {
                 BlockPos blockPos11 = packetByteBuf.readBlockPos();
                 String string12 = packetByteBuf.readString();
-                int wb = packetByteBuf.readInt();
                 int xb = packetByteBuf.readInt();
+                int yb = packetByteBuf.readInt();
                 boolean bl7 = packetByteBuf.readBoolean();
-                BeeDebugRenderer.Hive hive = new BeeDebugRenderer.Hive(blockPos11, string12, wb, xb, bl7, this.world.getTime());
+                BeeDebugRenderer.Hive hive = new BeeDebugRenderer.Hive(blockPos11, string12, xb, yb, bl7, this.world.getTime());
                 this.client.debugRenderer.beeDebugRenderer.addHive(hive);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_CLEAR.equals(identifier)) {
                 this.client.debugRenderer.gameTestDebugRenderer.clear();
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_ADD_MARKER.equals(identifier)) {
                 BlockPos blockPos12 = packetByteBuf.readBlockPos();
-                int yb = packetByteBuf.readInt();
-                String string13 = packetByteBuf.readString();
                 int zb = packetByteBuf.readInt();
-                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, yb, string13, zb);
+                String string13 = packetByteBuf.readString();
+                int ac = packetByteBuf.readInt();
+                this.client.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, zb, string13, ac);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_EVENT.equals(identifier)) {
                 GameEvent gameEvent = Registry.GAME_EVENT.get(new Identifier(packetByteBuf.readString()));
-                BlockPos blockPos13 = packetByteBuf.readBlockPos();
-                this.client.debugRenderer.gameEventDebugRenderer.addEvent(gameEvent, blockPos13);
+                Vec3d vec3d = new Vec3d(packetByteBuf.readDouble(), packetByteBuf.readDouble(), packetByteBuf.readDouble());
+                this.client.debugRenderer.gameEventDebugRenderer.addEvent(gameEvent, vec3d);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_EVENT_LISTENERS.equals(identifier)) {
                 Identifier identifier2 = packetByteBuf.readIdentifier();
                 PositionSource positionSource = Registry.POSITION_SOURCE_TYPE
                     .getOrEmpty(identifier2)
                     .orElseThrow(() -> new IllegalArgumentException("Unknown position source type " + identifier2))
                     .readFromBuf(packetByteBuf);
-                int ac = packetByteBuf.readVarInt();
-                this.client.debugRenderer.gameEventDebugRenderer.addListener(positionSource, ac);
+                int bc = packetByteBuf.readVarInt();
+                this.client.debugRenderer.gameEventDebugRenderer.addListener(positionSource, bc);
             } else {
                 LOGGER.warn("Unknown custom packed identifier: {}", identifier);
             }

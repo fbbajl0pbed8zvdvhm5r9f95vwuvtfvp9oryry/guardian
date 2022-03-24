@@ -1,12 +1,17 @@
 package net.minecraft.client.render;
 
+import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.tag.BiomeTags;
 import net.minecraft.util.CubicSampler;
@@ -22,6 +27,9 @@ import net.minecraft.world.biome.source.BiomeAccess;
 @Environment(EnvType.CLIENT)
 public class BackgroundRenderer {
     private static final int field_32685 = 96;
+    private static final List<BackgroundRenderer.StatusEffectFogModifier> field_38338 = Lists.newArrayList(
+        new BackgroundRenderer.BlindnessFogModifier(), new BackgroundRenderer.DarknessFogModifier()
+    );
     public static final float field_32684 = 5000.0F;
     private static float red;
     private static float green;
@@ -131,13 +139,12 @@ public class BackgroundRenderer {
         }
 
         float db = ((float)camera.getPos().y - world.getBottomY()) * world.getLevelProperties().getHorizonShadingRatio();
-        if (camera.getFocusedEntity() instanceof LivingEntity && ((LivingEntity)camera.getFocusedEntity()).hasStatusEffect(StatusEffects.BLINDNESS)) {
-            int eb = ((LivingEntity)camera.getFocusedEntity()).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
-            if (eb < 20) {
-                db = 1.0F - eb / 20.0F;
-            } else {
-                db = 0.0F;
-            }
+        BackgroundRenderer.StatusEffectFogModifier statusEffectFogModifier = getFogModifier(entity, tickDelta);
+        if (statusEffectFogModifier != null) {
+            LivingEntity livingEntity = (LivingEntity)entity;
+            db = statusEffectFogModifier.applyColorModifier(
+                livingEntity, livingEntity.getStatusEffect(statusEffectFogModifier.getStatusEffect()), db, tickDelta
+            );
         }
 
         if (db < 1.0F && cameraSubmersionType != CameraSubmersionType.LAVA && cameraSubmersionType != CameraSubmersionType.POWDER_SNOW) {
@@ -157,24 +164,24 @@ public class BackgroundRenderer {
             blue = blue * (1.0F - skyDarkness) + blue * 0.6F * skyDarkness;
         }
 
-        float fb;
+        float eb;
         if (cameraSubmersionType == CameraSubmersionType.WATER) {
             if (entity instanceof ClientPlayerEntity) {
-                fb = ((ClientPlayerEntity)entity).getUnderwaterVisibility();
+                eb = ((ClientPlayerEntity)entity).getUnderwaterVisibility();
             } else {
-                fb = 1.0F;
+                eb = 1.0F;
             }
         } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-            fb = GameRenderer.getNightVisionStrength((LivingEntity)entity, tickDelta);
+            eb = GameRenderer.getNightVisionStrength((LivingEntity)entity, tickDelta);
         } else {
-            fb = 0.0F;
+            eb = 0.0F;
         }
 
         if (red != 0.0F && green != 0.0F && blue != 0.0F) {
-            float jb = Math.min(1.0F / red, Math.min(1.0F / green, 1.0F / blue));
-            red = red * (1.0F - fb) + red * jb * fb;
-            green = green * (1.0F - fb) + green * jb * fb;
-            blue = blue * (1.0F - fb) + blue * jb * fb;
+            float ib = Math.min(1.0F / red, Math.min(1.0F / green, 1.0F / blue));
+            red = red * (1.0F - eb) + red * ib * eb;
+            green = green * (1.0F - eb) + green * ib * eb;
+            blue = blue * (1.0F - eb) + blue * ib * eb;
         }
 
         RenderSystem.clearColor(red, green, blue, 0.0F);
@@ -184,73 +191,75 @@ public class BackgroundRenderer {
         RenderSystem.setShaderFogStart(Float.MAX_VALUE);
     }
 
-    public static void applyFog(Camera camera, BackgroundRenderer.FogType fogType, float viewDistance, boolean thickFog) {
+    @Nullable
+    private static BackgroundRenderer.StatusEffectFogModifier getFogModifier(Entity entity, float f) {
+        return entity instanceof LivingEntity livingEntity
+            ? field_38338.stream().filter(statusEffectFogModifier -> statusEffectFogModifier.shouldApply(livingEntity, f)).findFirst().orElse(null)
+            : null;
+    }
+
+    public static void applyFog(Camera camera, BackgroundRenderer.FogType fogType, float viewDistance, boolean thickFog, float f) {
         CameraSubmersionType cameraSubmersionType = camera.getSubmersionType();
         Entity entity = camera.getFocusedEntity();
-        FogShape fogShape = FogShape.SPHERE;
-        float f;
-        float g;
+        BackgroundRenderer.FogData fogData = new BackgroundRenderer.FogData(fogType);
+        BackgroundRenderer.StatusEffectFogModifier statusEffectFogModifier = getFogModifier(entity, f);
         if (cameraSubmersionType == CameraSubmersionType.LAVA) {
             if (entity.isSpectator()) {
-                f = -8.0F;
-                g = viewDistance * 0.5F;
+                fogData.fogStart = -8.0F;
+                fogData.fogEnd = viewDistance * 0.5F;
             } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
-                f = 0.0F;
-                g = 3.0F;
+                fogData.fogStart = 0.0F;
+                fogData.fogEnd = 3.0F;
             } else {
-                f = 0.25F;
-                g = 1.0F;
+                fogData.fogStart = 0.25F;
+                fogData.fogEnd = 1.0F;
             }
         } else if (cameraSubmersionType == CameraSubmersionType.POWDER_SNOW) {
             if (entity.isSpectator()) {
-                f = -8.0F;
-                g = viewDistance * 0.5F;
+                fogData.fogStart = -8.0F;
+                fogData.fogEnd = viewDistance * 0.5F;
             } else {
-                f = 0.0F;
-                g = 2.0F;
+                fogData.fogStart = 0.0F;
+                fogData.fogEnd = 2.0F;
             }
-        } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
-            int p = ((LivingEntity)entity).getStatusEffect(StatusEffects.BLINDNESS).getDuration();
-            float q = MathHelper.lerp(Math.min(1.0F, p / 20.0F), viewDistance, 5.0F);
-            if (fogType == BackgroundRenderer.FogType.FOG_SKY) {
-                f = 0.0F;
-                g = q * 0.8F;
-            } else {
-                f = cameraSubmersionType == CameraSubmersionType.WATER ? -4.0F : q * 0.25F;
-                g = q;
+        } else if (statusEffectFogModifier != null) {
+            LivingEntity livingEntity = (LivingEntity)entity;
+            StatusEffectInstance statusEffectInstance = livingEntity.getStatusEffect(statusEffectFogModifier.getStatusEffect());
+            if (statusEffectInstance != null) {
+                statusEffectFogModifier.applyStartEndModifier(fogData, livingEntity, statusEffectInstance, viewDistance, f);
             }
         } else if (cameraSubmersionType == CameraSubmersionType.WATER) {
-            f = -8.0F;
-            g = 96.0F;
+            fogData.fogStart = -8.0F;
+            fogData.fogEnd = 96.0F;
             if (entity instanceof ClientPlayerEntity clientPlayerEntity) {
-                g *= Math.max(0.25F, clientPlayerEntity.getUnderwaterVisibility());
+                fogData.fogEnd = fogData.fogEnd * Math.max(0.25F, clientPlayerEntity.getUnderwaterVisibility());
                 RegistryEntry<Biome> registryEntry = clientPlayerEntity.world.getBiome(clientPlayerEntity.getBlockPos());
                 if (registryEntry.isIn(BiomeTags.HAS_CLOSER_WATER_FOG)) {
-                    g *= 0.85F;
+                    fogData.fogEnd *= 0.85F;
                 }
             }
 
-            if (g > viewDistance) {
-                g = viewDistance;
-                fogShape = FogShape.CYLINDER;
+            if (fogData.fogEnd > viewDistance) {
+                fogData.fogEnd = viewDistance;
+                fogData.field_38342 = FogShape.CYLINDER;
             }
         } else if (thickFog) {
-            f = viewDistance * 0.05F;
-            g = Math.min(viewDistance, 192.0F) * 0.5F;
+            fogData.fogStart = viewDistance * 0.05F;
+            fogData.fogEnd = Math.min(viewDistance, 192.0F) * 0.5F;
         } else if (fogType == BackgroundRenderer.FogType.FOG_SKY) {
-            f = 0.0F;
-            g = viewDistance;
-            fogShape = FogShape.CYLINDER;
+            fogData.fogStart = 0.0F;
+            fogData.fogEnd = viewDistance;
+            fogData.field_38342 = FogShape.CYLINDER;
         } else {
-            float bb = MathHelper.clamp(viewDistance / 10.0F, 4.0F, 64.0F);
-            f = viewDistance - bb;
-            g = viewDistance;
-            fogShape = FogShape.CYLINDER;
+            float g = MathHelper.clamp(viewDistance / 10.0F, 4.0F, 64.0F);
+            fogData.fogStart = viewDistance - g;
+            fogData.fogEnd = viewDistance;
+            fogData.field_38342 = FogShape.CYLINDER;
         }
 
-        RenderSystem.setShaderFogStart(f);
-        RenderSystem.setShaderFogEnd(g);
-        RenderSystem.setShaderFogShape(fogShape);
+        RenderSystem.setShaderFogStart(fogData.fogStart);
+        RenderSystem.setShaderFogEnd(fogData.fogEnd);
+        RenderSystem.setShaderFogShape(fogData.field_38342);
     }
 
     public static void setFogBlack() {
@@ -258,9 +267,91 @@ public class BackgroundRenderer {
     }
 
     @Environment(EnvType.CLIENT)
+    static class BlindnessFogModifier implements BackgroundRenderer.StatusEffectFogModifier {
+        @Override
+        public StatusEffect getStatusEffect() {
+            return StatusEffects.BLINDNESS;
+        }
+
+        @Override
+        public void applyStartEndModifier(
+            BackgroundRenderer.FogData fogData, LivingEntity livingEntity, StatusEffectInstance statusEffectInstance, float f, float g
+        ) {
+            float h = MathHelper.lerp(Math.min(1.0F, statusEffectInstance.getDuration() / 20.0F), f, 5.0F);
+            if (fogData.fogType == BackgroundRenderer.FogType.FOG_SKY) {
+                fogData.fogStart = 0.0F;
+                fogData.fogEnd = h * 0.8F;
+            } else {
+                fogData.fogStart = h * 0.25F;
+                fogData.fogEnd = h;
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class DarknessFogModifier implements BackgroundRenderer.StatusEffectFogModifier {
+        @Override
+        public StatusEffect getStatusEffect() {
+            return StatusEffects.DARKNESS;
+        }
+
+        @Override
+        public void applyStartEndModifier(
+            BackgroundRenderer.FogData fogData, LivingEntity livingEntity, StatusEffectInstance statusEffectInstance, float f, float g
+        ) {
+            if (!statusEffectInstance.getFactorCalculationData().isEmpty()) {
+                float h = MathHelper.lerp(statusEffectInstance.getFactorCalculationData().get().lerp(g), f, 15.0F);
+                fogData.fogStart = fogData.fogType == BackgroundRenderer.FogType.FOG_SKY ? 0.0F : h * 0.75F;
+                fogData.fogEnd = h;
+            }
+        }
+
+        @Override
+        public float applyColorModifier(LivingEntity livingEntity, StatusEffectInstance statusEffectInstance, float f, float g) {
+            return statusEffectInstance.getFactorCalculationData().isEmpty() ? 0.0F : 1.0F - statusEffectInstance.getFactorCalculationData().get().lerp(g);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class FogData {
+        public final BackgroundRenderer.FogType fogType;
+        public float fogStart;
+        public float fogEnd;
+        public FogShape field_38342 = FogShape.SPHERE;
+
+        public FogData(BackgroundRenderer.FogType fogType) {
+            this.fogType = fogType;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public enum FogType {
         FOG_SKY,
         FOG_TERRAIN;
+    }
+
+    @Environment(EnvType.CLIENT)
+    interface StatusEffectFogModifier {
+        StatusEffect getStatusEffect();
+
+        void applyStartEndModifier(BackgroundRenderer.FogData fogData, LivingEntity livingEntity, StatusEffectInstance statusEffectInstance, float f, float g);
+
+        default boolean shouldApply(LivingEntity livingEntity, float f) {
+            return livingEntity.hasStatusEffect(this.getStatusEffect());
+        }
+
+        default float applyColorModifier(LivingEntity livingEntity, StatusEffectInstance statusEffectInstance, float f, float g) {
+            StatusEffectInstance statusEffectInstance2 = livingEntity.getStatusEffect(this.getStatusEffect());
+            if (statusEffectInstance2 != null) {
+                if (statusEffectInstance2.getDuration() < 20) {
+                    f = 1.0F - statusEffectInstance2.getDuration() / 20.0F;
+                } else {
+                    f = 0.0F;
+                }
+            }
+
+            return f;
+        }
     }
 }
 

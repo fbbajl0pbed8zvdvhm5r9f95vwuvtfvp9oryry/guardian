@@ -47,42 +47,36 @@ public class TrueTypeFont implements Font {
     }
 
     @Nullable
-    public TrueTypeFont.TtfGlyph getGlyph(int i) {
-        if (this.excludedCharacters.contains(i)) {
+    @Override
+    public Glyph getGlyph(int codePoint) {
+        if (this.excludedCharacters.contains(codePoint)) {
             return null;
         }
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+            int i = STBTruetype.stbtt_FindGlyphIndex(this.info, codePoint);
+            if (i == 0) {
+                return null;
+            }
+
             IntBuffer intBuffer = memoryStack.mallocInt(1);
             IntBuffer intBuffer2 = memoryStack.mallocInt(1);
             IntBuffer intBuffer3 = memoryStack.mallocInt(1);
             IntBuffer intBuffer4 = memoryStack.mallocInt(1);
-            int j = STBTruetype.stbtt_FindGlyphIndex(this.info, i);
-            if (j == 0) {
-                return null;
-            } else {
-                STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(
-                    this.info, j, this.scaleFactor, this.scaleFactor, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4
-                );
-                int k = intBuffer3.get(0) - intBuffer.get(0);
-                int l = intBuffer4.get(0) - intBuffer2.get(0);
-                if (k > 0 && l > 0) {
-                    IntBuffer intBuffer5 = memoryStack.mallocInt(1);
-                    IntBuffer intBuffer6 = memoryStack.mallocInt(1);
-                    STBTruetype.stbtt_GetGlyphHMetrics(this.info, j, intBuffer5, intBuffer6);
-                    return new TrueTypeFont.TtfGlyph(
-                        intBuffer.get(0),
-                        intBuffer3.get(0),
-                        -intBuffer2.get(0),
-                        -intBuffer4.get(0),
-                        intBuffer5.get(0) * this.scaleFactor,
-                        intBuffer6.get(0) * this.scaleFactor,
-                        j
-                    );
-                } else {
-                    return null;
-                }
-            }
+            IntBuffer intBuffer5 = memoryStack.mallocInt(1);
+            IntBuffer intBuffer6 = memoryStack.mallocInt(1);
+            STBTruetype.stbtt_GetGlyphHMetrics(this.info, i, intBuffer5, intBuffer6);
+            STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(
+                this.info, i, this.scaleFactor, this.scaleFactor, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4
+            );
+            float f = intBuffer5.get(0) * this.scaleFactor;
+            int j = intBuffer3.get(0) - intBuffer.get(0);
+            int k = intBuffer4.get(0) - intBuffer2.get(0);
+            return j > 0 && k > 0
+                ? new TrueTypeFont.TtfGlyph(
+                    intBuffer.get(0), intBuffer3.get(0), -intBuffer2.get(0), -intBuffer4.get(0), f, intBuffer6.get(0) * this.scaleFactor, i
+                )
+                : () -> f / this.oversample;
         }
     }
 

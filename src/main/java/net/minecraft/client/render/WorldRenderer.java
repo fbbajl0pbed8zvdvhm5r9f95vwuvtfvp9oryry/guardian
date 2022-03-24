@@ -44,6 +44,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.ComposterBlock;
 import net.minecraft.block.PointedDripstoneBlock;
+import net.minecraft.block.SculkShriekerBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
@@ -82,6 +83,7 @@ import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.particle.SculkChargeParticleEffect;
+import net.minecraft.particle.ShriekParticleEffect;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SynchronousResourceReloader;
 import net.minecraft.server.world.ThreadedAnvilChunkStorage;
@@ -410,7 +412,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             WorldView worldView = this.client.world;
             BlockPos blockPos = new BlockPos(camera.getPos());
             BlockPos blockPos2 = null;
-            int i = (int)(100.0F * f * f) / (this.client.options.particles == ParticlesMode.DECREASED ? 2 : 1);
+            int i = (int)(100.0F * f * f) / (this.client.options.getParticles().getValue() == ParticlesMode.DECREASED ? 2 : 1);
 
             for (int j = 0; j < i; j++) {
                 int k = random.nextInt(21) - 10;
@@ -423,7 +425,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     && biome.getPrecipitation() == Biome.Precipitation.RAIN
                     && biome.doesNotSnow(blockPos3)) {
                     blockPos2 = blockPos3.down();
-                    if (this.client.options.particles == ParticlesMode.MINIMAL) {
+                    if (this.client.options.getParticles().getValue() == ParticlesMode.MINIMAL) {
                         break;
                     }
 
@@ -530,11 +532,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     .findFirst()
                     .map(resourcePack -> new LiteralText(resourcePack.getName()))
                     .orElse(null);
-                this.client.options.graphicsMode = GraphicsMode.FANCY;
+                this.client.options.getGraphicsMode().setValue(GraphicsMode.FANCY);
                 this.client.onResourceReloadFailure(shaderException, text);
             } else {
                 CrashReport crashReport = this.client.addDetailsToCrashReport(new CrashReport(string2, shaderException));
-                this.client.options.graphicsMode = GraphicsMode.FANCY;
+                this.client.options.getGraphicsMode().setValue(GraphicsMode.FANCY);
                 this.client.options.write();
                 LOGGER.error(LogUtils.FATAL_MARKER, string2, shaderException);
                 this.client.cleanUpAfterCrash();
@@ -729,7 +731,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.cloudsDirty = true;
             this.builtChunks.clear();
             RenderLayers.setFancyGraphicsOrBetter(MinecraftClient.isFancyGraphicsOrBetter());
-            this.viewDistance = this.client.options.getViewDistance();
+            this.viewDistance = this.client.options.getClampedViewDistance();
             if (this.chunks != null) {
                 this.chunks.clear();
             }
@@ -739,7 +741,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 this.noCullingBlockEntities.clear();
             }
 
-            this.chunks = new BuiltChunkStorage(this.chunkBuilder, this.world, this.client.options.getViewDistance(), this);
+            this.chunks = new BuiltChunkStorage(this.chunkBuilder, this.world, this.client.options.getClampedViewDistance(), this);
             if (this.field_34808 != null) {
                 try {
                     this.field_34808.get();
@@ -819,7 +821,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
     private void setupTerrain(Camera camera, Frustum frustum, boolean hasForcedFrustum, boolean spectator) {
         Vec3d vec3d = camera.getPos();
-        if (this.client.options.getViewDistance() != this.viewDistance) {
+        if (this.client.options.getClampedViewDistance() != this.viewDistance) {
             this.reload();
         }
 
@@ -971,7 +973,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         int i = 16;
         BlockPos blockPos = new BlockPos(MathHelper.floor(vec3d.x / 16.0) * 16, MathHelper.floor(vec3d.y / 16.0) * 16, MathHelper.floor(vec3d.z / 16.0) * 16);
         BlockPos blockPos2 = blockPos.add(8, 8, 8);
-        Entity.setRenderDistanceMultiplier(MathHelper.clamp(this.client.options.getViewDistance() / 8.0, 1.0, 2.5) * this.client.options.entityDistanceScaling);
+        Entity.setRenderDistanceMultiplier(
+            MathHelper.clamp(this.client.options.getClampedViewDistance() / 8.0, 1.0, 2.5) * this.client.options.getEntityDistanceScaling().getValue()
+        );
 
         while (!queue.isEmpty()) {
             WorldRenderer.ChunkInfo chunkInfo = queue.poll();
@@ -1143,7 +1147,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         profiler.swap("clear");
-        BackgroundRenderer.render(camera, tickDelta, this.client.world, this.client.options.getViewDistance(), gameRenderer.getSkyDarkness(tickDelta));
+        BackgroundRenderer.render(camera, tickDelta, this.client.world, this.client.options.getClampedViewDistance(), gameRenderer.getSkyDarkness(tickDelta));
         BackgroundRenderer.setFogBlack();
         RenderSystem.clear(16640, MinecraftClient.IS_SYSTEM_MAC);
         float g = gameRenderer.getViewDistance();
@@ -1151,9 +1155,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             || this.client.inGameHud.getBossBarHud().shouldThickenFog();
         profiler.swap("sky");
         RenderSystem.setShader(GameRenderer::getPositionShader);
-        this.renderSky(matrices, positionMatrix, tickDelta, camera, bl3, () -> BackgroundRenderer.applyFog(camera, BackgroundRenderer.FogType.FOG_SKY, g, bl3));
+        this.renderSky(
+            matrices, positionMatrix, tickDelta, camera, bl3, () -> BackgroundRenderer.applyFog(camera, BackgroundRenderer.FogType.FOG_SKY, g, bl3, tickDelta)
+        );
         profiler.swap("fog");
-        BackgroundRenderer.applyFog(camera, BackgroundRenderer.FogType.FOG_TERRAIN, Math.max(g, 32.0F), bl3);
+        BackgroundRenderer.applyFog(camera, BackgroundRenderer.FogType.FOG_TERRAIN, Math.max(g, 32.0F), bl3, tickDelta);
         profiler.swap("terrain_setup");
         this.setupTerrain(camera, frustum, bl2, this.client.player.isSpectator());
         profiler.swap("compilechunks");
@@ -2284,7 +2290,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private void renderWorldBorder(Camera camera) {
         BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
         WorldBorder worldBorder = this.world.getWorldBorder();
-        double d = this.client.options.getViewDistance() * 16;
+        double d = this.client.options.getClampedViewDistance() * 16;
         if (!(camera.getPos().x < worldBorder.getBoundEast() - d)
             || !(camera.getPos().x > worldBorder.getBoundWest() + d)
             || !(camera.getPos().z < worldBorder.getBoundSouth() - d)
@@ -2729,7 +2735,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     private ParticlesMode getRandomParticleSpawnChance(boolean canSpawnOnMinimal) {
-        ParticlesMode particlesMode = this.client.options.particles;
+        ParticlesMode particlesMode = this.client.options.getParticles().getValue();
         if (canSpawnOnMinimal && particlesMode == ParticlesMode.MINIMAL && this.world.random.nextInt(10) == 0) {
             particlesMode = ParticlesMode.DECREASED;
         }
@@ -3042,7 +3048,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         pos, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F, false
                     );
 
-                for (int bc = 0; bc < 8; bc++) {
+                for (int cc = 0; cc < 8; cc++) {
                     this.world
                         .addParticle(
                             ParticleTypes.LARGE_SMOKE, pos.getX() + random.nextDouble(), pos.getY() + 1.2, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0
@@ -3060,21 +3066,21 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         false
                     );
 
-                for (int cc = 0; cc < 5; cc++) {
-                    double dc = pos.getX() + random.nextDouble() * 0.6 + 0.2;
-                    double ec = pos.getY() + random.nextDouble() * 0.6 + 0.2;
-                    double fc = pos.getZ() + random.nextDouble() * 0.6 + 0.2;
-                    this.world.addParticle(ParticleTypes.SMOKE, dc, ec, fc, 0.0, 0.0, 0.0);
+                for (int dc = 0; dc < 5; dc++) {
+                    double ec = pos.getX() + random.nextDouble() * 0.6 + 0.2;
+                    double fc = pos.getY() + random.nextDouble() * 0.6 + 0.2;
+                    double gc = pos.getZ() + random.nextDouble() * 0.6 + 0.2;
+                    this.world.addParticle(ParticleTypes.SMOKE, ec, fc, gc, 0.0, 0.0, 0.0);
                 }
                 break;
             case 1503:
                 this.world.playSound(pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
 
-                for (int gc = 0; gc < 16; gc++) {
-                    double hc = pos.getX() + (5.0 + random.nextDouble() * 6.0) / 16.0;
-                    double ic = pos.getY() + 0.8125;
-                    double jc = pos.getZ() + (5.0 + random.nextDouble() * 6.0) / 16.0;
-                    this.world.addParticle(ParticleTypes.SMOKE, hc, ic, jc, 0.0, 0.0, 0.0);
+                for (int hc = 0; hc < 16; hc++) {
+                    double ic = pos.getX() + (5.0 + random.nextDouble() * 6.0) / 16.0;
+                    double jc = pos.getY() + 0.8125;
+                    double kc = pos.getZ() + (5.0 + random.nextDouble() * 6.0) / 16.0;
+                    this.world.addParticle(ParticleTypes.SMOKE, ic, jc, kc, 0.0, 0.0, 0.0);
                 }
                 break;
             case 1504:
@@ -3195,17 +3201,17 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 BoneMealItem.createParticles(this.world, pos, data);
                 break;
             case 2006:
-                for (int kc = 0; kc < 200; kc++) {
-                    float lc = random.nextFloat() * 4.0F;
-                    float mc = random.nextFloat() * (float) (Math.PI * 2);
-                    double nc = MathHelper.cos(mc) * lc;
-                    double oc = 0.01 + random.nextDouble() * 0.5;
-                    double pc = MathHelper.sin(mc) * lc;
+                for (int lc = 0; lc < 200; lc++) {
+                    float mc = random.nextFloat() * 4.0F;
+                    float nc = random.nextFloat() * (float) (Math.PI * 2);
+                    double oc = MathHelper.cos(nc) * mc;
+                    double pc = 0.01 + random.nextDouble() * 0.5;
+                    double qc = MathHelper.sin(nc) * mc;
                     Particle particle2 = this.spawnParticle(
-                        ParticleTypes.DRAGON_BREATH, false, pos.getX() + nc * 0.1, pos.getY() + 0.3, pos.getZ() + pc * 0.1, nc, oc, pc
+                        ParticleTypes.DRAGON_BREATH, false, pos.getX() + oc * 0.1, pos.getY() + 0.3, pos.getZ() + qc * 0.1, oc, pc, qc
                     );
                     if (particle2 != null) {
-                        particle2.move(lc);
+                        particle2.move(mc);
                     }
                 }
 
@@ -3217,7 +3223,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 this.world.addParticle(ParticleTypes.EXPLOSION, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 break;
             case 2009:
-                for (int qc = 0; qc < 8; qc++) {
+                for (int rc = 0; rc < 8; rc++) {
                     this.world
                         .addParticle(ParticleTypes.CLOUD, pos.getX() + random.nextDouble(), pos.getY() + 1.2, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
                 }
@@ -3281,7 +3287,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                             ParticleUtil.spawnParticles(this.world, pos, new SculkChargeParticleEffect(qb), intProvider, direction2, supplier, rb);
                         }
                     } else {
-                        for (Direction direction3 : AbstractLichenBlock.method_41437((byte)data)) {
+                        for (Direction direction3 : AbstractLichenBlock.flagToDirections((byte)data)) {
                             float sb = direction3 == Direction.UP ? (float) Math.PI : 0.0F;
                             double tb = 0.35;
                             ParticleUtil.spawnParticles(this.world, pos, new SculkChargeParticleEffect(sb), intProvider, direction3, supplier, 0.35);
@@ -3310,6 +3316,26 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                             );
                     }
                 }
+                break;
+            case 3007:
+                for (int bc = 0; bc < 10; bc++) {
+                    this.world
+                        .addParticle(
+                            new ShriekParticleEffect(bc * 5), false, pos.getX() + 0.5, pos.getY() + SculkShriekerBlock.TOP, pos.getZ() + 0.5, 0.0, 0.0, 0.0
+                        );
+                }
+
+                this.world
+                    .playSound(
+                        pos.getX() + 0.5,
+                        pos.getY() + SculkShriekerBlock.TOP,
+                        pos.getZ() + 0.5,
+                        SoundEvents.BLOCK_SCULK_SHRIEKER_SHRIEK,
+                        SoundCategory.BLOCKS,
+                        2.0F,
+                        0.6F + this.world.random.nextFloat() * 0.4F,
+                        false
+                    );
         }
     }
 
