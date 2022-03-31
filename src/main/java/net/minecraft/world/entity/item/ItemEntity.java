@@ -258,7 +258,7 @@ public class ItemEntity extends Entity {
 
         this.markHurt();
         this.health = (int)(this.health - f);
-        this.gameEvent(GameEvent.ENTITY_DAMAGED, damageSource.getEntity());
+        this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
         if (this.health <= 0) {
             this.getItem().onDestroyed(this);
             this.discard();

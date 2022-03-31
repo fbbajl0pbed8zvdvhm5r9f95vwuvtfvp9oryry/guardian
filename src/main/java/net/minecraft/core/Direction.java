@@ -16,8 +16,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.Random;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -36,7 +34,7 @@ public enum Direction implements StringRepresentable {
     WEST(4, 5, 1, "west", Direction.AxisDirection.NEGATIVE, Direction.Axis.X, new Vec3i(-1, 0, 0)),
     EAST(5, 4, 3, "east", Direction.AxisDirection.POSITIVE, Direction.Axis.X, new Vec3i(1, 0, 0));
 
-    public static final Codec<Direction> CODEC = StringRepresentable.fromEnum(Direction::values, Direction::byName);
+    public static final StringRepresentable.EnumCodec<Direction> CODEC = StringRepresentable.fromEnum(Direction::values);
     public static final Codec<Direction> VERTICAL_CODEC = CODEC.flatXmap(Direction::verifyVertical, Direction::verifyVertical);
     private final int data3d;
     private final int oppositeIndex;
@@ -46,8 +44,6 @@ public enum Direction implements StringRepresentable {
     private final Direction.AxisDirection axisDirection;
     private final Vec3i normal;
     private static final Direction[] VALUES = values();
-    private static final Map<String, Direction> BY_NAME = Arrays.stream(VALUES)
-        .collect(Collectors.toMap(Direction::getName, direction -> (Direction)direction));
     private static final Direction[] BY_3D_DATA = Arrays.stream(VALUES)
         .sorted(Comparator.comparingInt(direction -> direction.data3d))
         .toArray(Direction[]::new);
@@ -270,7 +266,7 @@ public enum Direction implements StringRepresentable {
 
     @Nullable
     public static Direction byName(@Nullable String string) {
-        return string == null ? null : BY_NAME.get(string.toLowerCase(Locale.ROOT));
+        return CODEC.byName(string);
     }
 
     public static Direction from3DDataValue(int i) {
@@ -401,9 +397,7 @@ public enum Direction implements StringRepresentable {
         };
 
         public static final Direction.Axis[] VALUES = values();
-        public static final Codec<Direction.Axis> CODEC = StringRepresentable.fromEnum(Direction.Axis::values, Direction.Axis::byName);
-        private static final Map<String, Direction.Axis> BY_NAME = Arrays.stream(VALUES)
-            .collect(Collectors.toMap(Direction.Axis::getName, axis -> (Direction.Axis)axis));
+        public static final StringRepresentable.EnumCodec<Direction.Axis> CODEC = StringRepresentable.fromEnum(Direction.Axis::values);
         private final String name;
 
         Axis(String string) {
@@ -412,7 +406,7 @@ public enum Direction implements StringRepresentable {
 
         @Nullable
         public static Direction.Axis byName(String string) {
-            return BY_NAME.get(string.toLowerCase(Locale.ROOT));
+            return CODEC.byName(string);
         }
 
         public String getName() {
