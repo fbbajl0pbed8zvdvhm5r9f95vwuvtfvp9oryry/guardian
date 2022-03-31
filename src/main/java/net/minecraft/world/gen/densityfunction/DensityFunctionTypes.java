@@ -7,11 +7,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.doubles.Double2DoubleFunction;
 import java.util.Arrays;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import net.minecraft.class_6910$class_6911;
 import net.minecraft.class_6910$class_6913;
 import net.minecraft.util.StringIdentifiable;
@@ -983,15 +981,8 @@ public final class DensityFunctionTypes {
             TYPE1("type_1", DensityFunctions.CaveScaler::scaleTunnels, 2.0),
             TYPE2("type_2", DensityFunctions.CaveScaler::scaleCaves, 3.0);
 
-            private static final Map<String, DensityFunctionTypes.WeirdScaledSampler.RarityValueMapper> TYPES_MAP = Arrays.stream(values())
-                .collect(
-                    Collectors.toMap(
-                        DensityFunctionTypes.WeirdScaledSampler.RarityValueMapper::asString,
-                        rarityValueMapper -> (DensityFunctionTypes.WeirdScaledSampler.RarityValueMapper)rarityValueMapper
-                    )
-                );
-            public static final Codec<DensityFunctionTypes.WeirdScaledSampler.RarityValueMapper> CODEC = StringIdentifiable.createCodec(
-                DensityFunctionTypes.WeirdScaledSampler.RarityValueMapper::values, TYPES_MAP::get
+            public static final com.mojang.serialization.Codec<DensityFunctionTypes.WeirdScaledSampler.RarityValueMapper> CODEC = StringIdentifiable.createCodec(
+                DensityFunctionTypes.WeirdScaledSampler.RarityValueMapper::values
             );
             private final String name;
             final Double2DoubleFunction scaleFunction;

@@ -455,8 +455,8 @@ public abstract class ScreenHandler {
                                 int p = clickType == ClickType.LEFT ? itemStack7.getCount() : 1;
                                 this.setCursorStack(slot4.insertStack(itemStack7, p));
                             } else if (itemStack7.getCount() <= slot4.getMaxItemCount(itemStack7)) {
-                                slot4.setStack(itemStack7);
                                 this.setCursorStack(itemStack6);
+                                slot4.setStack(itemStack7);
                             }
                         } else if (ItemStack.canCombine(itemStack6, itemStack7)) {
                             Optional<ItemStack> optional2 = slot4.tryTakeStackRange(

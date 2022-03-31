@@ -2,7 +2,6 @@ package net.minecraft.world;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.collection.Pool;
 import net.minecraft.world.biome.SpawnSettings;
@@ -20,8 +19,9 @@ public record StructureSpawns(StructureSpawns.BoundingBox boundingBox, Pool<Spaw
         PIECE("piece"),
         STRUCTURE("full");
 
-        public static final StructureSpawns.BoundingBox[] VALUES = values();
-        public static final Codec<StructureSpawns.BoundingBox> CODEC = StringIdentifiable.createCodec(() -> VALUES, StructureSpawns.BoundingBox::byName);
+        public static final com.mojang.serialization.Codec<StructureSpawns.BoundingBox> CODEC = StringIdentifiable.createCodec(
+            StructureSpawns.BoundingBox::values
+        );
         private final String name;
 
         BoundingBox(String name) {
@@ -31,21 +31,6 @@ public record StructureSpawns(StructureSpawns.BoundingBox boundingBox, Pool<Spaw
         @Override
         public String asString() {
             return this.name;
-        }
-
-        @Nullable
-        public static StructureSpawns.BoundingBox byName(@Nullable String name) {
-            if (name == null) {
-                return null;
-            }
-
-            for (StructureSpawns.BoundingBox boundingBox : VALUES) {
-                if (boundingBox.name.equals(name)) {
-                    return boundingBox;
-                }
-            }
-
-            return null;
         }
     }
 }

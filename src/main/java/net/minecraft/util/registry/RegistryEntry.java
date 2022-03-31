@@ -31,7 +31,7 @@ public interface RegistryEntry<T> {
 
     RegistryEntry.Type getType();
 
-    boolean setRegistry(Registry<T> registry);
+    boolean matchesRegistry(Registry<T> registry);
 
     static <T> RegistryEntry<T> of(T value) {
         return new RegistryEntry.Direct<>(value);
@@ -88,7 +88,7 @@ public interface RegistryEntry<T> {
         }
 
         @Override
-        public boolean setRegistry(Registry<T> registry) {
+        public boolean matchesRegistry(Registry<T> registry) {
             return true;
         }
 
@@ -161,7 +161,7 @@ public interface RegistryEntry<T> {
         }
 
         @Override
-        public boolean setRegistry(Registry<T> registry) {
+        public boolean matchesRegistry(Registry<T> registry) {
             return this.registry == registry;
         }
 

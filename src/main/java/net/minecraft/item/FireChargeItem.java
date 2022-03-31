@@ -36,7 +36,7 @@ public class FireChargeItem extends Item {
         } else {
             this.playUseSound(world, blockPos);
             world.setBlockState(blockPos, blockState.with(Properties.LIT, true));
-            world.emitGameEvent(context.getPlayer(), GameEvent.BLOCK_PLACE, blockPos);
+            world.emitGameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, blockPos);
             bl = true;
         }
 

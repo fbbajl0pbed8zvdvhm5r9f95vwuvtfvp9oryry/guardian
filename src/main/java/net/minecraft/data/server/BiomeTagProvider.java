@@ -204,6 +204,7 @@ public class BiomeTagProvider extends AbstractTagProvider<Biome> {
             .add(new RegistryKey[]{BiomeKeys.NETHER_WASTES})
             .add(new RegistryKey[]{BiomeKeys.SOUL_SAND_VALLEY})
             .add(new RegistryKey[]{BiomeKeys.WARPED_FOREST});
+        this.getOrCreateTagBuilder(BiomeTags.ANCIENT_CITY_HAS_STRUCTURE).add(new RegistryKey[]{BiomeKeys.DEEP_DARK});
         this.getOrCreateTagBuilder(BiomeTags.RUINED_PORTAL_NETHER_HAS_STRUCTURE).addTag(BiomeTags.IS_NETHER);
         this.getOrCreateTagBuilder(BiomeTags.END_CITY_HAS_STRUCTURE)
             .add(new RegistryKey[]{BiomeKeys.END_HIGHLANDS})
@@ -221,10 +222,20 @@ public class BiomeTagProvider extends AbstractTagProvider<Biome> {
         this.getOrCreateTagBuilder(BiomeTags.SPAWNS_COLD_VARIANT_FROGS)
             .add(new RegistryKey[]{BiomeKeys.SNOWY_PLAINS})
             .add(new RegistryKey[]{BiomeKeys.ICE_SPIKES})
-            .addTag(BiomeTags.IS_MOUNTAIN)
+            .add(new RegistryKey[]{BiomeKeys.FROZEN_PEAKS})
+            .add(new RegistryKey[]{BiomeKeys.JAGGED_PEAKS})
+            .add(new RegistryKey[]{BiomeKeys.SNOWY_SLOPES})
+            .add(new RegistryKey[]{BiomeKeys.FROZEN_OCEAN})
+            .add(new RegistryKey[]{BiomeKeys.DEEP_FROZEN_OCEAN})
+            .add(new RegistryKey[]{BiomeKeys.GROVE})
+            .add(new RegistryKey[]{BiomeKeys.DEEP_DARK})
+            .add(new RegistryKey[]{BiomeKeys.FROZEN_RIVER})
+            .add(new RegistryKey[]{BiomeKeys.SNOWY_TAIGA})
+            .add(new RegistryKey[]{BiomeKeys.SNOWY_BEACH})
             .addTag(BiomeTags.IS_END);
         this.getOrCreateTagBuilder(BiomeTags.SPAWNS_WARM_VARIANT_FROGS)
             .add(new RegistryKey[]{BiomeKeys.DESERT})
+            .add(new RegistryKey[]{BiomeKeys.WARM_OCEAN})
             .addTag(BiomeTags.IS_JUNGLE)
             .addTag(BiomeTags.IS_SAVANNA)
             .addTag(BiomeTags.IS_NETHER)

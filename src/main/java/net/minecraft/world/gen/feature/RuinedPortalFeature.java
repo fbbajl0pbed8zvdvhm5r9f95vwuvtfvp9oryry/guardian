@@ -4,12 +4,10 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.stream.Collectors;
 import net.minecraft.block.BlockState;
-import net.minecraft.entity.SpawnGroup;
 import net.minecraft.structure.RuinedPortalStructurePiece;
 import net.minecraft.structure.Structure;
 import net.minecraft.structure.StructureType;
@@ -22,13 +20,10 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.RegistryEntry;
-import net.minecraft.util.registry.RegistryEntryList;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
-import net.minecraft.world.StructureSpawns;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeCoords;
-import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.VerticalBlockSample;
 import net.minecraft.world.gen.noise.NoiseConfig;
@@ -54,8 +49,8 @@ public class RuinedPortalFeature extends StructureFeature {
     private static final int field_31511 = 15;
     private final List<RuinedPortalFeature.class_7155> field_37813;
     public static final Codec<RuinedPortalFeature> CODEC = RecordCodecBuilder.create(
-        instance -> method_41608(instance)
-            .and(
+        instance -> instance.group(
+                configCodecBuilder(instance),
                 Codecs.nonEmptyList(RuinedPortalFeature.class_7155.field_37814.listOf())
                     .fieldOf("setups")
                     .forGetter(ruinedPortalFeature -> ruinedPortalFeature.field_37813)
@@ -63,62 +58,50 @@ public class RuinedPortalFeature extends StructureFeature {
             .apply(instance, RuinedPortalFeature::new)
     );
 
-    public RuinedPortalFeature(
-        RegistryEntryList<Biome> registryEntryList,
-        Map<SpawnGroup, StructureSpawns> map,
-        GenerationStep.Feature feature,
-        boolean bl,
-        List<RuinedPortalFeature.class_7155> list
-    ) {
-        super(registryEntryList, map, feature, bl);
+    public RuinedPortalFeature(StructureFeature.Config config, List<RuinedPortalFeature.class_7155> list) {
+        super(config);
         this.field_37813 = list;
     }
 
-    public RuinedPortalFeature(
-        RegistryEntryList<Biome> registryEntryList,
-        Map<SpawnGroup, StructureSpawns> map,
-        GenerationStep.Feature feature,
-        boolean bl,
-        RuinedPortalFeature.class_7155 record
-    ) {
-        this(registryEntryList, map, feature, bl, List.of(record));
+    public RuinedPortalFeature(StructureFeature.Config config, RuinedPortalFeature.class_7155 record) {
+        this(config, List.of(record));
     }
 
     @Override
-    public Optional<StructureFeature.class_7150> method_38676(StructureFeature.class_7149 record) {
+    public Optional<StructureFeature.StructurePosition> getStructurePosition(StructureFeature.Context context) {
         RuinedPortalStructurePiece.Properties properties = new RuinedPortalStructurePiece.Properties();
-        ChunkRandom chunkRandom = record.random();
-        RuinedPortalFeature.class_7155 record2 = null;
+        ChunkRandom chunkRandom = context.random();
+        RuinedPortalFeature.class_7155 record = null;
         if (this.field_37813.size() > 1) {
             float f = 0.0F;
 
-            for (RuinedPortalFeature.class_7155 record3 : this.field_37813) {
-                f += record3.weight();
+            for (RuinedPortalFeature.class_7155 record2 : this.field_37813) {
+                f += record2.weight();
             }
 
             float g = chunkRandom.nextFloat();
 
-            for (RuinedPortalFeature.class_7155 record4 : this.field_37813) {
-                g -= record4.weight() / f;
+            for (RuinedPortalFeature.class_7155 record3 : this.field_37813) {
+                g -= record3.weight() / f;
                 if (g < 0.0F) {
-                    record2 = record4;
+                    record = record3;
                     break;
                 }
             }
         } else {
-            record2 = this.field_37813.get(0);
+            record = this.field_37813.get(0);
         }
 
-        if (record2 == null) {
+        if (record == null) {
             throw new IllegalStateException();
         }
 
-        RuinedPortalFeature.class_7155 record5 = record2;
-        properties.airPocket = method_41682(chunkRandom, record5.airPocketProbability());
-        properties.mossiness = record5.mossiness();
-        properties.overgrown = record5.overgrown();
-        properties.vines = record5.vines();
-        properties.replaceWithBlackstone = record5.replaceWithBlackstone();
+        RuinedPortalFeature.class_7155 record4 = record;
+        properties.airPocket = method_41682(chunkRandom, record4.airPocketProbability());
+        properties.mossiness = record4.mossiness();
+        properties.overgrown = record4.overgrown();
+        properties.vines = record4.vines();
+        properties.replaceWithBlackstone = record4.replaceWithBlackstone();
         Identifier identifier;
         if (chunkRandom.nextFloat() < 0.05F) {
             identifier = new Identifier(RARE_PORTAL_STRUCTURE_IDS[chunkRandom.nextInt(RARE_PORTAL_STRUCTURE_IDS.length)]);
@@ -126,32 +109,32 @@ public class RuinedPortalFeature extends StructureFeature {
             identifier = new Identifier(COMMON_PORTAL_STRUCTURE_IDS[chunkRandom.nextInt(COMMON_PORTAL_STRUCTURE_IDS.length)]);
         }
 
-        Structure structure = record.structureTemplateManager().getStructureOrBlank(identifier);
+        Structure structure = context.structureManager().getStructureOrBlank(identifier);
         BlockRotation blockRotation = Util.getRandom(BlockRotation.values(), chunkRandom);
         BlockMirror blockMirror = chunkRandom.nextFloat() < 0.5F ? BlockMirror.NONE : BlockMirror.FRONT_BACK;
         BlockPos blockPos = new BlockPos(structure.getSize().getX() / 2, 0, structure.getSize().getZ() / 2);
-        ChunkGenerator chunkGenerator = record.chunkGenerator();
-        HeightLimitView heightLimitView = record.heightAccessor();
-        NoiseConfig noiseConfig = record.randomState();
-        BlockPos blockPos2 = record.chunkPos().getStartPos();
+        ChunkGenerator chunkGenerator = context.chunkGenerator();
+        HeightLimitView heightLimitView = context.world();
+        NoiseConfig noiseConfig = context.noiseConfig();
+        BlockPos blockPos2 = context.chunkPos().getStartPos();
         BlockBox blockBox = structure.calculateBoundingBox(blockPos2, blockRotation, blockPos, blockMirror);
         BlockPos blockPos3 = blockBox.getCenter();
         int i = chunkGenerator.getHeight(
-                blockPos3.getX(), blockPos3.getZ(), RuinedPortalStructurePiece.getHeightmapType(record5.placement()), heightLimitView, noiseConfig
+                blockPos3.getX(), blockPos3.getZ(), RuinedPortalStructurePiece.getHeightmapType(record4.placement()), heightLimitView, noiseConfig
             )
             - 1;
         int j = getFloorHeight(
-            chunkRandom, chunkGenerator, record5.placement(), properties.airPocket, i, blockBox.getBlockCountY(), blockBox, heightLimitView, noiseConfig
+            chunkRandom, chunkGenerator, record4.placement(), properties.airPocket, i, blockBox.getBlockCountY(), blockBox, heightLimitView, noiseConfig
         );
         BlockPos blockPos4 = new BlockPos(blockPos2.getX(), j, blockPos2.getZ());
         return Optional.of(
-            new StructureFeature.class_7150(
+            new StructureFeature.StructurePosition(
                 blockPos4,
                 structurePiecesCollector -> {
-                    if (record5.canBeCold()) {
+                    if (record4.canBeCold()) {
                         properties.cold = isColdAt(
                             blockPos4,
-                            record.chunkGenerator()
+                            context.chunkGenerator()
                                 .getBiomeSource()
                                 .getBiome(
                                     BiomeCoords.fromBlock(blockPos4.getX()),
@@ -164,15 +147,7 @@ public class RuinedPortalFeature extends StructureFeature {
 
                     structurePiecesCollector.addPiece(
                         new RuinedPortalStructurePiece(
-                            record.structureTemplateManager(),
-                            blockPos4,
-                            record5.placement(),
-                            properties,
-                            identifier,
-                            structure,
-                            blockRotation,
-                            blockMirror,
-                            blockPos
+                            context.structureManager(), blockPos4, record4.placement(), properties, identifier, structure, blockRotation, blockMirror, blockPos
                         )
                     );
                 }

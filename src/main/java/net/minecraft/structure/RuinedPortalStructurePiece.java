@@ -5,11 +5,8 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
-import java.util.stream.Collectors;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -341,15 +338,9 @@ public class RuinedPortalStructurePiece extends SimpleStructurePiece {
         UNDERGROUND("underground"),
         IN_NETHER("in_nether");
 
-        public static final Codec<RuinedPortalStructurePiece.VerticalPlacement> field_37811 = StringIdentifiable.createCodec(
-            RuinedPortalStructurePiece.VerticalPlacement::values, RuinedPortalStructurePiece.VerticalPlacement::getFromId
+        public static final StringIdentifiable.Codec<RuinedPortalStructurePiece.VerticalPlacement> field_37811 = StringIdentifiable.createCodec(
+            RuinedPortalStructurePiece.VerticalPlacement::values
         );
-        private static final Map<String, RuinedPortalStructurePiece.VerticalPlacement> VERTICAL_PLACEMENTS = Arrays.stream(values())
-            .collect(
-                Collectors.toMap(
-                    RuinedPortalStructurePiece.VerticalPlacement::getId, verticalPlacement -> (RuinedPortalStructurePiece.VerticalPlacement)verticalPlacement
-                )
-            );
         private final String id;
 
         VerticalPlacement(String id) {
@@ -361,7 +352,7 @@ public class RuinedPortalStructurePiece extends SimpleStructurePiece {
         }
 
         public static RuinedPortalStructurePiece.VerticalPlacement getFromId(String id) {
-            return VERTICAL_PLACEMENTS.get(id);
+            return field_37811.byId(id);
         }
 
         @Override

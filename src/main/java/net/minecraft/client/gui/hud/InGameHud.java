@@ -119,13 +119,13 @@ public class InGameHud extends DrawableHelper {
     private final SpectatorHud spectatorHud;
     private final PlayerListHud playerListHud;
     private final BossBarHud bossBarHud;
-    private int titleTotalTicks;
+    private int titleRemainTicks;
     @Nullable
     private Text title;
     @Nullable
     private Text subtitle;
     private int titleFadeInTicks;
-    private int titleRemainTicks;
+    private int titleStayTicks;
     private int titleFadeOutTicks;
     private int lastHealthValue;
     private int renderHealthValue;
@@ -163,7 +163,7 @@ public class InGameHud extends DrawableHelper {
 
     public void setDefaultTitleFade() {
         this.titleFadeInTicks = 10;
-        this.titleRemainTicks = 70;
+        this.titleStayTicks = 70;
         this.titleFadeOutTicks = 20;
     }
 
@@ -297,16 +297,16 @@ public class InGameHud extends DrawableHelper {
                 this.client.getProfiler().pop();
             }
 
-            if (this.title != null && this.titleTotalTicks > 0) {
+            if (this.title != null && this.titleRemainTicks > 0) {
                 this.client.getProfiler().push("titleAndSubtitle");
-                float q = this.titleTotalTicks - tickDelta;
+                float q = this.titleRemainTicks - tickDelta;
                 int r = 255;
-                if (this.titleTotalTicks > this.titleFadeOutTicks + this.titleRemainTicks) {
-                    float s = this.titleFadeInTicks + this.titleRemainTicks + this.titleFadeOutTicks - q;
+                if (this.titleRemainTicks > this.titleFadeOutTicks + this.titleStayTicks) {
+                    float s = this.titleFadeInTicks + this.titleStayTicks + this.titleFadeOutTicks - q;
                     r = (int)(s * 255.0F / this.titleFadeInTicks);
                 }
 
-                if (this.titleTotalTicks <= this.titleFadeOutTicks) {
+                if (this.titleRemainTicks <= this.titleFadeOutTicks) {
                     r = (int)(q * 255.0F / this.titleFadeOutTicks);
                 }
 
@@ -1158,9 +1158,9 @@ public class InGameHud extends DrawableHelper {
             this.overlayRemaining--;
         }
 
-        if (this.titleTotalTicks > 0) {
-            this.titleTotalTicks--;
-            if (this.titleTotalTicks <= 0) {
+        if (this.titleRemainTicks > 0) {
+            this.titleRemainTicks--;
+            if (this.titleRemainTicks <= 0) {
                 this.title = null;
                 this.subtitle = null;
             }
@@ -1209,15 +1209,15 @@ public class InGameHud extends DrawableHelper {
         }
 
         if (remainTicks >= 0) {
-            this.titleRemainTicks = remainTicks;
+            this.titleStayTicks = remainTicks;
         }
 
         if (fadeOutTicks >= 0) {
             this.titleFadeOutTicks = fadeOutTicks;
         }
 
-        if (this.titleTotalTicks > 0) {
-            this.titleTotalTicks = this.titleFadeInTicks + this.titleRemainTicks + this.titleFadeOutTicks;
+        if (this.titleRemainTicks > 0) {
+            this.titleRemainTicks = this.titleFadeInTicks + this.titleStayTicks + this.titleFadeOutTicks;
         }
     }
 
@@ -1227,13 +1227,13 @@ public class InGameHud extends DrawableHelper {
 
     public void setTitle(Text title) {
         this.title = title;
-        this.titleTotalTicks = this.titleFadeInTicks + this.titleRemainTicks + this.titleFadeOutTicks;
+        this.titleRemainTicks = this.titleFadeInTicks + this.titleStayTicks + this.titleFadeOutTicks;
     }
 
     public void clearTitle() {
         this.title = null;
         this.subtitle = null;
-        this.titleTotalTicks = 0;
+        this.titleRemainTicks = 0;
     }
 
     public UUID extractSender(Text message) {

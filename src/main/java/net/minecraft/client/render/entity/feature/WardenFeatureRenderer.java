@@ -1,33 +1,42 @@
 package net.minecraft.client.render.entity.feature;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_7288$class_7311;
+import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
-import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.entity.model.WardenEntityModel;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class WardenFeatureRenderer<T extends WardenEntity, M extends EntityModel<T>> extends FeatureRenderer<T, M> {
+public class WardenFeatureRenderer<T extends WardenEntity, M extends WardenEntityModel<T>> extends FeatureRenderer<T, M> {
     private final Identifier texture;
     private final WardenFeatureRenderer.AnimationAngleAdjuster<T> animationAngleAdjuster;
+    private final class_7288$class_7311<T, M> field_38464;
 
     public WardenFeatureRenderer(
-        FeatureRendererContext<T, M> context, Identifier texture, WardenFeatureRenderer.AnimationAngleAdjuster<T> animationAngleAdjuster
+        FeatureRendererContext<T, M> context,
+        Identifier texture,
+        WardenFeatureRenderer.AnimationAngleAdjuster<T> animationAngleAdjuster,
+        class_7288$class_7311<T, M> lvt4
     ) {
         super(context);
         this.texture = texture;
         this.animationAngleAdjuster = animationAngleAdjuster;
+        this.field_38464 = lvt4;
     }
 
     public void render(
         MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, T wardenEntity, float f, float g, float h, float j, float k, float l
     ) {
         if (!wardenEntity.isInvisible()) {
+            this.method_42746();
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayer.getEntityTranslucentEmissive(this.texture));
             this.getContextModel()
                 .render(
@@ -40,7 +49,18 @@ public class WardenFeatureRenderer<T extends WardenEntity, M extends EntityModel
                     1.0F,
                     this.animationAngleAdjuster.apply(wardenEntity, h, j)
                 );
+            this.method_42748();
         }
+    }
+
+    private void method_42746() {
+        List<ModelPart> list = this.field_38464.getPartsToDraw(this.getContextModel());
+        this.getContextModel().getPart().traverse().forEach(modelPart -> modelPart.field_38456 = true);
+        list.forEach(modelPart -> modelPart.field_38456 = false);
+    }
+
+    private void method_42748() {
+        this.getContextModel().getPart().traverse().forEach(modelPart -> modelPart.field_38456 = false);
     }
 
     @Environment(EnvType.CLIENT)
