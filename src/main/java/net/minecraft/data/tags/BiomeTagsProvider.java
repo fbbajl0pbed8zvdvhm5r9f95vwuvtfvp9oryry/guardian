@@ -202,6 +202,7 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
             .add(new ResourceKey[]{Biomes.NETHER_WASTES})
             .add(new ResourceKey[]{Biomes.SOUL_SAND_VALLEY})
             .add(new ResourceKey[]{Biomes.WARPED_FOREST});
+        this.tag(BiomeTags.HAS_ANCIENT_CITY).add(new ResourceKey[]{Biomes.DEEP_DARK});
         this.tag(BiomeTags.HAS_RUINED_PORTAL_NETHER).addTag(BiomeTags.IS_NETHER);
         this.tag(BiomeTags.HAS_END_CITY).add(new ResourceKey[]{Biomes.END_HIGHLANDS}).add(new ResourceKey[]{Biomes.END_MIDLANDS});
         this.tag(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL).add(new ResourceKey[]{Biomes.WARM_OCEAN});
@@ -214,10 +215,20 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(BiomeTags.SPAWNS_COLD_VARIANT_FROGS)
             .add(new ResourceKey[]{Biomes.SNOWY_PLAINS})
             .add(new ResourceKey[]{Biomes.ICE_SPIKES})
-            .addTag(BiomeTags.IS_MOUNTAIN)
+            .add(new ResourceKey[]{Biomes.FROZEN_PEAKS})
+            .add(new ResourceKey[]{Biomes.JAGGED_PEAKS})
+            .add(new ResourceKey[]{Biomes.SNOWY_SLOPES})
+            .add(new ResourceKey[]{Biomes.FROZEN_OCEAN})
+            .add(new ResourceKey[]{Biomes.DEEP_FROZEN_OCEAN})
+            .add(new ResourceKey[]{Biomes.GROVE})
+            .add(new ResourceKey[]{Biomes.DEEP_DARK})
+            .add(new ResourceKey[]{Biomes.FROZEN_RIVER})
+            .add(new ResourceKey[]{Biomes.SNOWY_TAIGA})
+            .add(new ResourceKey[]{Biomes.SNOWY_BEACH})
             .addTag(BiomeTags.IS_END);
         this.tag(BiomeTags.SPAWNS_WARM_VARIANT_FROGS)
             .add(new ResourceKey[]{Biomes.DESERT})
+            .add(new ResourceKey[]{Biomes.WARM_OCEAN})
             .addTag(BiomeTags.IS_JUNGLE)
             .addTag(BiomeTags.IS_SAVANNA)
             .addTag(BiomeTags.IS_NETHER)

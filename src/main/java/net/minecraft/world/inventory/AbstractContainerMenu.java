@@ -422,8 +422,8 @@ public abstract class AbstractContainerMenu {
                                 int r = clickAction == ClickAction.PRIMARY ? itemStack7.getCount() : 1;
                                 this.setCarried(slot4.safeInsert(itemStack7, r));
                             } else if (itemStack7.getCount() <= slot4.getMaxStackSize(itemStack7)) {
-                                slot4.set(itemStack7);
                                 this.setCarried(itemStack6);
+                                slot4.set(itemStack7);
                             }
                         } else if (ItemStack.isSameItemSameTags(itemStack6, itemStack7)) {
                             Optional<ItemStack> optional2 = slot4.tryRemove(itemStack6.getCount(), itemStack7.getMaxStackSize() - itemStack7.getCount(), player);
