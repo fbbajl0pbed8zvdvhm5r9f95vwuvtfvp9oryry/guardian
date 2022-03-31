@@ -99,6 +99,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
     private static final Set<Item> EXPLOSION_RESISTANT;
     private static final float[] NORMAL_LEAVES_SAPLING_CHANCES;
     private static final float[] JUNGLE_LEAVES_SAPLING_CHANGES;
+    private static final float[] NORMAL_LEAVES_STICK_CHANCES;
     private final Map<ResourceLocation, LootTable.Builder> map = Maps.newHashMap();
 
     private static <T> T applyExplosionDecay(ItemLike itemLike, FunctionUserBuilder<T> functionUserBuilder) {
@@ -222,11 +223,15 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
     }
 
     private static LootTable.Builder createLeavesDrops(Block block, Block block2, float... fs) {
-        return createSilkTouchOrShearsDispatchTable(block, ((LootPoolSingletonContainer.Builder)applyExplosionCondition(block, LootItem.lootTableItem(block2))).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, fs))).withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(HAS_NO_SHEARS_OR_SILK_TOUCH).add(((LootPoolSingletonContainer.Builder)applyExplosionDecay(block, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F))));
+        return createSilkTouchOrShearsDispatchTable(block, ((LootPoolSingletonContainer.Builder)applyExplosionCondition(block, LootItem.lootTableItem(block2))).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, fs))).withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(HAS_NO_SHEARS_OR_SILK_TOUCH).add(((LootPoolSingletonContainer.Builder)applyExplosionDecay(block, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES))));
     }
 
     private static LootTable.Builder createOakLeavesDrops(Block block, Block block2, float... fs) {
         return createLeavesDrops(block, block2, fs).withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(HAS_NO_SHEARS_OR_SILK_TOUCH).add(((LootPoolSingletonContainer.Builder)applyExplosionCondition(block, LootItem.lootTableItem(Items.APPLE))).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.005F, 0.0055555557F, 0.00625F, 0.008333334F, 0.025F))));
+    }
+
+    private static LootTable.Builder createMangroveLeavesDrops(Block block) {
+        return createShearsOnlyDrop(block).withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(HAS_NO_SHEARS_OR_SILK_TOUCH).add(((LootPoolSingletonContainer.Builder)applyExplosionDecay(Blocks.MANGROVE_LEAVES, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))).when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES))));
     }
 
     private static LootTable.Builder createCropDrops(Block block, Item item, Item item2, LootItemCondition.Builder builder) {
@@ -679,7 +684,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropWhenSilkTouch(Blocks.SCULK);
         this.dropWhenSilkTouch(Blocks.SCULK_CATALYST);
         this.dropWhenSilkTouch(Blocks.SCULK_VEIN);
-        this.add(Blocks.SCULK_SHRIEKER, noDrop());
+        this.dropWhenSilkTouch(Blocks.SCULK_SHRIEKER);
         this.dropSelf(Blocks.COPPER_BLOCK);
         this.dropSelf(Blocks.EXPOSED_COPPER);
         this.dropSelf(Blocks.WEATHERED_COPPER);
@@ -1136,7 +1141,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.GLOW_LICHEN, BlockLoot::createGlowLichenDrops);
         this.add(Blocks.HANGING_ROOTS, BlockLoot::createShearsOnlyDrop);
         this.add(Blocks.SMALL_DRIPLEAF, BlockLoot::createShearsOnlyDrop);
-        this.add(Blocks.MANGROVE_LEAVES, BlockLoot::createShearsOnlyDrop);
+        this.add(Blocks.MANGROVE_LEAVES, BlockLoot::createMangroveLeavesDrops);
         this.add(Blocks.TALL_SEAGRASS, createDoublePlantShearsDrop(Blocks.SEAGRASS));
         this.add(Blocks.LARGE_FERN, (blockx) -> {
             return createDoublePlantWithSeedDrops(blockx, Blocks.FERN);
@@ -1290,6 +1295,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.BUDDING_AMETHYST, noDrop());
         this.add(Blocks.POWDER_SNOW, noDrop());
         this.add(Blocks.FROGSPAWN, noDrop());
+        this.add(Blocks.REINFORCED_DEEPSLATE, noDrop());
         Set<ResourceLocation> set = Sets.newHashSet();
         Iterator var8 = Registry.BLOCK.iterator();
 
@@ -1360,6 +1366,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         EXPLOSION_RESISTANT = (Set)Stream.of(Blocks.DRAGON_EGG, Blocks.BEACON, Blocks.CONDUIT, Blocks.SKELETON_SKULL, Blocks.WITHER_SKELETON_SKULL, Blocks.PLAYER_HEAD, Blocks.ZOMBIE_HEAD, Blocks.CREEPER_HEAD, Blocks.DRAGON_HEAD, Blocks.SHULKER_BOX, Blocks.BLACK_SHULKER_BOX, Blocks.BLUE_SHULKER_BOX, Blocks.BROWN_SHULKER_BOX, Blocks.CYAN_SHULKER_BOX, Blocks.GRAY_SHULKER_BOX, Blocks.GREEN_SHULKER_BOX, Blocks.LIGHT_BLUE_SHULKER_BOX, Blocks.LIGHT_GRAY_SHULKER_BOX, Blocks.LIME_SHULKER_BOX, Blocks.MAGENTA_SHULKER_BOX, Blocks.ORANGE_SHULKER_BOX, Blocks.PINK_SHULKER_BOX, Blocks.PURPLE_SHULKER_BOX, Blocks.RED_SHULKER_BOX, Blocks.WHITE_SHULKER_BOX, Blocks.YELLOW_SHULKER_BOX).map(ItemLike::asItem).collect(ImmutableSet.toImmutableSet());
         NORMAL_LEAVES_SAPLING_CHANCES = new float[]{0.05F, 0.0625F, 0.083333336F, 0.1F};
         JUNGLE_LEAVES_SAPLING_CHANGES = new float[]{0.025F, 0.027777778F, 0.03125F, 0.041666668F, 0.1F};
+        NORMAL_LEAVES_STICK_CHANCES = new float[]{0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
     }
 }
 

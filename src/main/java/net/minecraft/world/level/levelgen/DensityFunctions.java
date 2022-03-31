@@ -11,13 +11,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.doubles.Double2DoubleFunction;
 import java.util.Arrays;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
@@ -551,10 +547,7 @@ public final class DensityFunctions {
             TYPE1("type_1", NoiseRouterData.QuantizedSpaghettiRarity::getSpaghettiRarity3D, 2.0),
             TYPE2("type_2", NoiseRouterData.QuantizedSpaghettiRarity::getSphaghettiRarity2D, 3.0);
 
-            private static final Map<String, RarityValueMapper> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(RarityValueMapper::getSerializedName, (rarityValueMapper) -> {
-                return rarityValueMapper;
-            }));
-            public static final Codec<RarityValueMapper> CODEC;
+            public static final Codec<RarityValueMapper> CODEC = StringRepresentable.fromEnum(RarityValueMapper::values);
             private final String name;
             final Double2DoubleFunction mapper;
             final double maxRarity;
@@ -567,13 +560,6 @@ public final class DensityFunctions {
 
             public String getSerializedName() {
                 return this.name;
-            }
-
-            static {
-                Supplier var10000 = RarityValueMapper::values;
-                Map var10001 = BY_NAME;
-                Objects.requireNonNull(var10001);
-                CODEC = StringRepresentable.fromEnum(var10000, var10001::get);
             }
         }
     }

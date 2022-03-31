@@ -89,7 +89,7 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
             blockState2 = this.pull(blockState, level, blockPos);
             float f = (Boolean)blockState2.getValue(POWERED) ? 0.6F : 0.5F;
             level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, f);
-            level.gameEvent(player, (Boolean)blockState2.getValue(POWERED) ? GameEvent.BLOCK_SWITCH : GameEvent.BLOCK_UNSWITCH, blockPos);
+            level.gameEvent(player, (Boolean)blockState2.getValue(POWERED) ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, blockPos);
             return InteractionResult.CONSUME;
         }
     }

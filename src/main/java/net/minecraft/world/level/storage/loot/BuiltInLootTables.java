@@ -49,6 +49,8 @@ public class BuiltInLootTables {
     public static final ResourceLocation BASTION_OTHER;
     public static final ResourceLocation BASTION_BRIDGE;
     public static final ResourceLocation BASTION_HOGLIN_STABLE;
+    public static final ResourceLocation ANCIENT_CITY;
+    public static final ResourceLocation ANCIENT_CITY_ICE_BOX;
     public static final ResourceLocation RUINED_PORTAL;
     public static final ResourceLocation SHEEP_WHITE;
     public static final ResourceLocation SHEEP_ORANGE;
@@ -145,6 +147,8 @@ public class BuiltInLootTables {
         BASTION_OTHER = register("chests/bastion_other");
         BASTION_BRIDGE = register("chests/bastion_bridge");
         BASTION_HOGLIN_STABLE = register("chests/bastion_hoglin_stable");
+        ANCIENT_CITY = register("chests/ancient_city");
+        ANCIENT_CITY_ICE_BOX = register("chests/ancient_city_ice_box");
         RUINED_PORTAL = register("chests/ruined_portal");
         SHEEP_WHITE = register("entities/sheep/white");
         SHEEP_ORANGE = register("entities/sheep/orange");

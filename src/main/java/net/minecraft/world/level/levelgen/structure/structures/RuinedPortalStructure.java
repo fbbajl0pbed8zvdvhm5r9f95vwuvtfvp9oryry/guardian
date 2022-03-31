@@ -1,26 +1,22 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.datafixers.kinds.App;
-import com.mojang.datafixers.util.Function5;
 import com.mojang.datafixers.util.Function8;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
@@ -28,13 +24,11 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
@@ -45,18 +39,18 @@ public class RuinedPortalStructure extends Structure {
     private static final int MIN_Y_INDEX = 15;
     private final List<Setup> setups;
     public static final Codec<RuinedPortalStructure> CODEC = RecordCodecBuilder.create((instance) -> {
-        return codec(instance).and((App)ExtraCodecs.nonEmptyList(RuinedPortalStructure.Setup.CODEC.listOf()).fieldOf("setups").forGetter((ruinedPortalStructure) -> {
+        return instance.group(settingsCodec(instance), ExtraCodecs.nonEmptyList(RuinedPortalStructure.Setup.CODEC.listOf()).fieldOf("setups").forGetter((ruinedPortalStructure) -> {
             return ruinedPortalStructure.setups;
-        })).apply(instance, (Function5)(RuinedPortalStructure::new));
+        })).apply(instance, (BiFunction)(RuinedPortalStructure::new));
     });
 
-    public RuinedPortalStructure(HolderSet<Biome> holderSet, Map<MobCategory, StructureSpawnOverride> map, GenerationStep.Decoration decoration, boolean bl, List<Setup> list) {
-        super(holderSet, map, decoration, bl);
+    public RuinedPortalStructure(Structure.StructureSettings structureSettings, List<Setup> list) {
+        super(structureSettings);
         this.setups = list;
     }
 
-    public RuinedPortalStructure(HolderSet<Biome> holderSet, Map<MobCategory, StructureSpawnOverride> map, GenerationStep.Decoration decoration, boolean bl, Setup setup) {
-        this(holderSet, map, decoration, bl, List.of(setup));
+    public RuinedPortalStructure(Structure.StructureSettings structureSettings, Setup setup) {
+        this(structureSettings, List.of(setup));
     }
 
     public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {

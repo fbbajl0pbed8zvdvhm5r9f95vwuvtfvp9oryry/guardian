@@ -29,6 +29,7 @@ public final class ModelPart {
     public float yScale = 1.0F;
     public float zScale = 1.0F;
     public boolean visible = true;
+    public boolean skipDraw;
     private final List<Cube> cubes;
     private final Map<String, ModelPart> children;
     private PartPose initialPose;
@@ -113,7 +114,10 @@ public final class ModelPart {
             if (!this.cubes.isEmpty() || !this.children.isEmpty()) {
                 poseStack.pushPose();
                 this.translateAndRotate(poseStack);
-                this.compile(poseStack.last(), vertexConsumer, i, j, f, g, h, k);
+                if (!this.skipDraw) {
+                    this.compile(poseStack.last(), vertexConsumer, i, j, f, g, h, k);
+                }
+
                 Iterator var9 = this.children.values().iterator();
 
                 while(var9.hasNext()) {

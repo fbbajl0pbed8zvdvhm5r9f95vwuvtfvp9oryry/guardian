@@ -8,28 +8,11 @@ public enum RandomSpreadType implements StringRepresentable {
     LINEAR("linear"),
     TRIANGULAR("triangular");
 
-    private static final RandomSpreadType[] VALUES = values();
-    public static final Codec<RandomSpreadType> CODEC = StringRepresentable.fromEnum(() -> {
-        return VALUES;
-    }, RandomSpreadType::byName);
+    public static final Codec<RandomSpreadType> CODEC = StringRepresentable.fromEnum(RandomSpreadType::values);
     private final String id;
 
     private RandomSpreadType(String string) {
         this.id = string;
-    }
-
-    public static RandomSpreadType byName(String string) {
-        RandomSpreadType[] var1 = VALUES;
-        int var2 = var1.length;
-
-        for(int var3 = 0; var3 < var2; ++var3) {
-            RandomSpreadType randomSpreadType = var1[var3];
-            if (randomSpreadType.getSerializedName().equals(string)) {
-                return randomSpreadType;
-            }
-        }
-
-        throw new IllegalArgumentException("Unknown Random Spread type: " + string);
     }
 
     public String getSerializedName() {

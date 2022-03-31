@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.function.BiFunction;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -116,7 +115,7 @@ public abstract class StructurePlacement {
         LEGACY_TYPE_2("legacy_type_2", StructurePlacement::legacyArbitrarySaltProbabilityReducer),
         LEGACY_TYPE_3("legacy_type_3", StructurePlacement::legacyProbabilityReducerWithDouble);
 
-        public static final Codec<FrequencyReductionMethod> CODEC = StringRepresentable.fromEnum(FrequencyReductionMethod::values, FrequencyReductionMethod::fromName);
+        public static final Codec<FrequencyReductionMethod> CODEC = StringRepresentable.fromEnum(FrequencyReductionMethod::values);
         private final String name;
         private final FrequencyReducer reducer;
 
@@ -127,21 +126,6 @@ public abstract class StructurePlacement {
 
         public boolean shouldGenerate(long l, int i, int j, int k, float f) {
             return this.reducer.shouldGenerate(l, i, j, k, f);
-        }
-
-        @Nullable
-        public static FrequencyReductionMethod fromName(String string) {
-            FrequencyReductionMethod[] var1 = values();
-            int var2 = var1.length;
-
-            for(int var3 = 0; var3 < var2; ++var3) {
-                FrequencyReductionMethod frequencyReductionMethod = var1[var3];
-                if (frequencyReductionMethod.name.equals(string)) {
-                    return frequencyReductionMethod;
-                }
-            }
-
-            return null;
         }
 
         public String getSerializedName() {

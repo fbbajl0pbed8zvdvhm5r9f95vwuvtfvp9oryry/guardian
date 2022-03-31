@@ -6,11 +6,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
-import java.util.Arrays;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiFunction;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -299,10 +296,7 @@ public final class Biome {
         RAIN("rain"),
         SNOW("snow");
 
-        public static final Codec<Precipitation> CODEC = StringRepresentable.fromEnum(Precipitation::values, Precipitation::byName);
-        private static final Map<String, Precipitation> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(Precipitation::getName, (precipitation) -> {
-            return precipitation;
-        }));
+        public static final Codec<Precipitation> CODEC = StringRepresentable.fromEnum(Precipitation::values);
         private final String name;
 
         private Precipitation(String string) {
@@ -311,10 +305,6 @@ public final class Biome {
 
         public String getName() {
             return this.name;
-        }
-
-        public static Precipitation byName(String string) {
-            return (Precipitation)BY_NAME.get(string);
         }
 
         public String getSerializedName() {
@@ -345,10 +335,7 @@ public final class Biome {
         };
 
         private final String name;
-        public static final Codec<TemperatureModifier> CODEC = StringRepresentable.fromEnum(TemperatureModifier::values, TemperatureModifier::byName);
-        private static final Map<String, TemperatureModifier> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(TemperatureModifier::getName, (temperatureModifier) -> {
-            return temperatureModifier;
-        }));
+        public static final Codec<TemperatureModifier> CODEC = StringRepresentable.fromEnum(TemperatureModifier::values);
 
         public abstract float modifyTemperature(BlockPos var1, float var2);
 
@@ -362,10 +349,6 @@ public final class Biome {
 
         public String getSerializedName() {
             return this.name;
-        }
-
-        public static TemperatureModifier byName(String string) {
-            return (TemperatureModifier)BY_NAME.get(string);
         }
     }
 

@@ -423,14 +423,14 @@ public class RecipeProvider implements DataProvider {
         ShapedRecipeBuilder.shaped(Blocks.CAULDRON).define('#', (ItemLike)Items.IRON_INGOT).pattern("# #").pattern("# #").pattern("###").unlockedBy("has_water_bucket", has((ItemLike)Items.WATER_BUCKET)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.COMPOSTER).define('#', ItemTags.WOODEN_SLABS).pattern("# #").pattern("# #").pattern("###").unlockedBy("has_wood_slab", has(ItemTags.WOODEN_SLABS)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.CHEST).define('#', ItemTags.PLANKS).pattern("###").pattern("# #").pattern("###").unlockedBy("has_lots_of_items", new InventoryChangeTrigger.TriggerInstance(EntityPredicate.Composite.ANY, MinMaxBounds.Ints.atLeast(10), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, new ItemPredicate[0])).save(consumer);
-        ShapedRecipeBuilder.shaped(Items.CHEST_MINECART).define('A', (ItemLike)Blocks.CHEST).define('B', (ItemLike)Items.MINECART).pattern("A").pattern("B").unlockedBy("has_minecart", has((ItemLike)Items.MINECART)).save(consumer);
-        ShapelessRecipeBuilder.shapeless(Items.ACACIA_CHEST_BOAT).requires((ItemLike)Blocks.CHEST).requires((ItemLike)Items.ACACIA_BOAT).unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
-        ShapelessRecipeBuilder.shapeless(Items.BIRCH_CHEST_BOAT).requires((ItemLike)Blocks.CHEST).requires((ItemLike)Items.BIRCH_BOAT).unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
-        ShapelessRecipeBuilder.shapeless(Items.DARK_OAK_CHEST_BOAT).requires((ItemLike)Blocks.CHEST).requires((ItemLike)Items.DARK_OAK_BOAT).unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
-        ShapelessRecipeBuilder.shapeless(Items.JUNGLE_CHEST_BOAT).requires((ItemLike)Blocks.CHEST).requires((ItemLike)Items.JUNGLE_BOAT).unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
-        ShapelessRecipeBuilder.shapeless(Items.OAK_CHEST_BOAT).requires((ItemLike)Blocks.CHEST).requires((ItemLike)Items.OAK_BOAT).unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
-        ShapelessRecipeBuilder.shapeless(Items.SPRUCE_CHEST_BOAT).requires((ItemLike)Blocks.CHEST).requires((ItemLike)Items.SPRUCE_BOAT).unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
-        ShapelessRecipeBuilder.shapeless(Items.MANGROVE_CHEST_BOAT).requires((ItemLike)Blocks.CHEST).requires((ItemLike)Items.MANGROVE_BOAT).unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
+        ShapelessRecipeBuilder.shapeless(Items.CHEST_MINECART).requires((ItemLike)Blocks.CHEST).requires((ItemLike)Items.MINECART).unlockedBy("has_minecart", has((ItemLike)Items.MINECART)).save(consumer);
+        chestBoat(consumer, Items.ACACIA_CHEST_BOAT, Items.ACACIA_BOAT);
+        chestBoat(consumer, Items.BIRCH_CHEST_BOAT, Items.BIRCH_BOAT);
+        chestBoat(consumer, Items.DARK_OAK_CHEST_BOAT, Items.DARK_OAK_BOAT);
+        chestBoat(consumer, Items.JUNGLE_CHEST_BOAT, Items.JUNGLE_BOAT);
+        chestBoat(consumer, Items.OAK_CHEST_BOAT, Items.OAK_BOAT);
+        chestBoat(consumer, Items.SPRUCE_CHEST_BOAT, Items.SPRUCE_BOAT);
+        chestBoat(consumer, Items.MANGROVE_CHEST_BOAT, Items.MANGROVE_BOAT);
         chiseledBuilder(Blocks.CHISELED_QUARTZ_BLOCK, Ingredient.of(Blocks.QUARTZ_SLAB)).unlockedBy("has_chiseled_quartz_block", has((ItemLike)Blocks.CHISELED_QUARTZ_BLOCK)).unlockedBy("has_quartz_block", has((ItemLike)Blocks.QUARTZ_BLOCK)).unlockedBy("has_quartz_pillar", has((ItemLike)Blocks.QUARTZ_PILLAR)).save(consumer);
         chiseledBuilder(Blocks.CHISELED_STONE_BRICKS, Ingredient.of(Blocks.STONE_BRICK_SLAB)).unlockedBy("has_tag", has(ItemTags.STONE_BRICKS)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.CLAY).define('#', (ItemLike)Items.CLAY_BALL).pattern("##").pattern("##").unlockedBy("has_clay_ball", has((ItemLike)Items.CLAY_BALL)).save(consumer);
@@ -482,7 +482,7 @@ public class RecipeProvider implements DataProvider {
         ShapelessRecipeBuilder.shapeless(Items.FLINT_AND_STEEL).requires((ItemLike)Items.IRON_INGOT).requires((ItemLike)Items.FLINT).unlockedBy("has_flint", has((ItemLike)Items.FLINT)).unlockedBy("has_obsidian", has((ItemLike)Blocks.OBSIDIAN)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.FLOWER_POT).define('#', (ItemLike)Items.BRICK).pattern("# #").pattern(" # ").unlockedBy("has_brick", has((ItemLike)Items.BRICK)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.FURNACE).define('#', ItemTags.STONE_CRAFTING_MATERIALS).pattern("###").pattern("# #").pattern("###").unlockedBy("has_cobblestone", has(ItemTags.STONE_CRAFTING_MATERIALS)).save(consumer);
-        ShapedRecipeBuilder.shaped(Items.FURNACE_MINECART).define('A', (ItemLike)Blocks.FURNACE).define('B', (ItemLike)Items.MINECART).pattern("A").pattern("B").unlockedBy("has_minecart", has((ItemLike)Items.MINECART)).save(consumer);
+        ShapelessRecipeBuilder.shapeless(Items.FURNACE_MINECART).requires((ItemLike)Blocks.FURNACE).requires((ItemLike)Items.MINECART).unlockedBy("has_minecart", has((ItemLike)Items.MINECART)).save(consumer);
         ShapedRecipeBuilder.shaped(Items.GLASS_BOTTLE, 3).define('#', (ItemLike)Blocks.GLASS).pattern("# #").pattern(" # ").unlockedBy("has_glass", has((ItemLike)Blocks.GLASS)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.GLASS_PANE, 16).define('#', (ItemLike)Blocks.GLASS).pattern("###").pattern("###").unlockedBy("has_glass", has((ItemLike)Blocks.GLASS)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.GLOWSTONE).define('#', (ItemLike)Items.GLOWSTONE_DUST).pattern("##").pattern("##").unlockedBy("has_glowstone_dust", has((ItemLike)Items.GLOWSTONE_DUST)).save(consumer);
@@ -509,7 +509,7 @@ public class RecipeProvider implements DataProvider {
         ShapedRecipeBuilder.shaped(Blocks.HONEY_BLOCK, 1).define('S', (ItemLike)Items.HONEY_BOTTLE).pattern("SS").pattern("SS").unlockedBy("has_honey_bottle", has((ItemLike)Items.HONEY_BOTTLE)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.HONEYCOMB_BLOCK).define('H', (ItemLike)Items.HONEYCOMB).pattern("HH").pattern("HH").unlockedBy("has_honeycomb", has((ItemLike)Items.HONEYCOMB)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.HOPPER).define('C', (ItemLike)Blocks.CHEST).define('I', (ItemLike)Items.IRON_INGOT).pattern("I I").pattern("ICI").pattern(" I ").unlockedBy("has_iron_ingot", has((ItemLike)Items.IRON_INGOT)).save(consumer);
-        ShapedRecipeBuilder.shaped(Items.HOPPER_MINECART).define('A', (ItemLike)Blocks.HOPPER).define('B', (ItemLike)Items.MINECART).pattern("A").pattern("B").unlockedBy("has_minecart", has((ItemLike)Items.MINECART)).save(consumer);
+        ShapelessRecipeBuilder.shapeless(Items.HOPPER_MINECART).requires((ItemLike)Blocks.HOPPER).requires((ItemLike)Items.MINECART).unlockedBy("has_minecart", has((ItemLike)Items.MINECART)).save(consumer);
         ShapedRecipeBuilder.shaped(Items.IRON_AXE).define('#', (ItemLike)Items.STICK).define('X', (ItemLike)Items.IRON_INGOT).pattern("XX").pattern("X#").pattern(" #").unlockedBy("has_iron_ingot", has((ItemLike)Items.IRON_INGOT)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.IRON_BARS, 16).define('#', (ItemLike)Items.IRON_INGOT).pattern("###").pattern("###").unlockedBy("has_iron_ingot", has((ItemLike)Items.IRON_INGOT)).save(consumer);
         ShapedRecipeBuilder.shaped(Items.IRON_BOOTS).define('X', (ItemLike)Items.IRON_INGOT).pattern("X X").pattern("X X").unlockedBy("has_iron_ingot", has((ItemLike)Items.IRON_INGOT)).save(consumer);
@@ -640,7 +640,7 @@ public class RecipeProvider implements DataProvider {
         ShapelessRecipeBuilder.shapeless(Items.SUGAR, 3).requires((ItemLike)Items.HONEY_BOTTLE).group("sugar").unlockedBy("has_honey_bottle", has((ItemLike)Items.HONEY_BOTTLE)).save(consumer, getConversionRecipeName(Items.SUGAR, Items.HONEY_BOTTLE));
         ShapedRecipeBuilder.shaped(Blocks.TARGET).define('H', (ItemLike)Items.HAY_BLOCK).define('R', (ItemLike)Items.REDSTONE).pattern(" R ").pattern("RHR").pattern(" R ").unlockedBy("has_redstone", has((ItemLike)Items.REDSTONE)).unlockedBy("has_hay_block", has((ItemLike)Blocks.HAY_BLOCK)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.TNT).define('#', Ingredient.of(Blocks.SAND, Blocks.RED_SAND)).define('X', (ItemLike)Items.GUNPOWDER).pattern("X#X").pattern("#X#").pattern("X#X").unlockedBy("has_gunpowder", has((ItemLike)Items.GUNPOWDER)).save(consumer);
-        ShapedRecipeBuilder.shaped(Items.TNT_MINECART).define('A', (ItemLike)Blocks.TNT).define('B', (ItemLike)Items.MINECART).pattern("A").pattern("B").unlockedBy("has_minecart", has((ItemLike)Items.MINECART)).save(consumer);
+        ShapelessRecipeBuilder.shapeless(Items.TNT_MINECART).requires((ItemLike)Blocks.TNT).requires((ItemLike)Items.MINECART).unlockedBy("has_minecart", has((ItemLike)Items.MINECART)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.TORCH, 4).define('#', (ItemLike)Items.STICK).define('X', Ingredient.of(Items.COAL, Items.CHARCOAL)).pattern("X").pattern("#").unlockedBy("has_stone_pickaxe", has((ItemLike)Items.STONE_PICKAXE)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.SOUL_TORCH, 4).define('X', Ingredient.of(Items.COAL, Items.CHARCOAL)).define('#', (ItemLike)Items.STICK).define('S', ItemTags.SOUL_FIRE_BASE_BLOCKS).pattern("X").pattern("#").pattern("S").unlockedBy("has_soul_sand", has(ItemTags.SOUL_FIRE_BASE_BLOCKS)).save(consumer);
         ShapedRecipeBuilder.shaped(Blocks.LANTERN).define('#', (ItemLike)Items.TORCH).define('X', (ItemLike)Items.IRON_NUGGET).pattern("XXX").pattern("X#X").pattern("XXX").unlockedBy("has_iron_nugget", has((ItemLike)Items.IRON_NUGGET)).unlockedBy("has_iron_ingot", has((ItemLike)Items.IRON_INGOT)).save(consumer);
@@ -1023,6 +1023,10 @@ public class RecipeProvider implements DataProvider {
 
     private static void woodenBoat(Consumer<FinishedRecipe> consumer, ItemLike itemLike, ItemLike itemLike2) {
         ShapedRecipeBuilder.shaped(itemLike).define('#', itemLike2).pattern("# #").pattern("###").group("boat").unlockedBy("in_water", insideOf(Blocks.WATER)).save(consumer);
+    }
+
+    private static void chestBoat(Consumer<FinishedRecipe> consumer, ItemLike itemLike, ItemLike itemLike2) {
+        ShapelessRecipeBuilder.shapeless(itemLike).requires((ItemLike)Blocks.CHEST).requires(itemLike2).group("chest_boat").unlockedBy("has_boat", has(ItemTags.BOATS)).save(consumer);
     }
 
     private static RecipeBuilder buttonBuilder(ItemLike itemLike, Ingredient ingredient) {

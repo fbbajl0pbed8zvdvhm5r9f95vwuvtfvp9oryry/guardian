@@ -4,17 +4,26 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.ChestBoat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 
 public class BoatDispenseItemBehavior extends DefaultDispenseItemBehavior {
-    private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
+    private final DefaultDispenseItemBehavior defaultDispenseItemBehavior;
     private final Boat.Type type;
+    private final boolean isChestBoat;
 
     public BoatDispenseItemBehavior(Boat.Type type) {
+        this(type, false);
+    }
+
+    public BoatDispenseItemBehavior(Boat.Type type, boolean bl) {
+        this.defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
         this.type = type;
+        this.isChestBoat = bl;
     }
 
     public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
@@ -35,10 +44,10 @@ public class BoatDispenseItemBehavior extends DefaultDispenseItemBehavior {
             i = 0.0;
         }
 
-        Boat boat = new Boat(level, d, e + i, f);
-        boat.setType(this.type);
-        boat.setYRot(direction.toYRot());
-        level.addFreshEntity(boat);
+        Boat boat = this.isChestBoat ? new ChestBoat(level, d, e + i, f) : new Boat(level, d, e + i, f);
+        ((Boat)boat).setType(this.type);
+        ((Boat)boat).setYRot(direction.toYRot());
+        level.addFreshEntity((Entity)boat);
         itemStack.shrink(1);
         return itemStack;
     }

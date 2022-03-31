@@ -1,6 +1,5 @@
 package net.minecraft.world.level.levelgen;
 
-import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -8,11 +7,8 @@ import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.EnumSet;
 import java.util.Iterator;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.Mth;
@@ -161,20 +157,10 @@ public class Heightmap {
             return (blockState.getMaterial().blocksMotion() || !blockState.getFluidState().isEmpty()) && !(blockState.getBlock() instanceof LeavesBlock);
         });
 
-        public static final Codec<Types> CODEC = StringRepresentable.fromEnum(Types::values, Types::getFromKey);
+        public static final Codec<Types> CODEC = StringRepresentable.fromEnum(Types::values);
         private final String serializationKey;
         private final Usage usage;
         private final Predicate<BlockState> isOpaque;
-        private static final Map<String, Types> REVERSE_LOOKUP = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
-            Types[] var1 = values();
-            int var2 = var1.length;
-
-            for(int var3 = 0; var3 < var2; ++var3) {
-                Types types = var1[var3];
-                hashMap.put(types.serializationKey, types);
-            }
-
-        });
 
         private Types(String string, Usage usage, Predicate predicate) {
             this.serializationKey = string;
@@ -192,11 +178,6 @@ public class Heightmap {
 
         public boolean keepAfterWorldgen() {
             return this.usage != Heightmap.Usage.WORLDGEN;
-        }
-
-        @Nullable
-        public static Types getFromKey(String string) {
-            return (Types)REVERSE_LOOKUP.get(string);
         }
 
         public Predicate<BlockState> isOpaque() {

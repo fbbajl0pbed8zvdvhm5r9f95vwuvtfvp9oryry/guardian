@@ -47,8 +47,8 @@ public class StructureManager {
         }
     }
 
-    public List<StructureStart> startsForStructure(SectionPos sectionPos, Predicate<Structure> predicate) {
-        Map<Structure, LongSet> map = this.level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.STRUCTURE_REFERENCES).getAllReferences();
+    public List<StructureStart> startsForStructure(ChunkPos chunkPos, Predicate<Structure> predicate) {
+        Map<Structure, LongSet> map = this.level.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_REFERENCES).getAllReferences();
         ImmutableList.Builder<StructureStart> builder = ImmutableList.builder();
         Iterator var5 = map.entrySet().iterator();
 
@@ -126,7 +126,7 @@ public class StructureManager {
 
     public StructureStart getStructureWithPieceAt(BlockPos blockPos, TagKey<Structure> tagKey) {
         Registry<Structure> registry = this.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
-        Iterator var4 = this.startsForStructure(SectionPos.of(blockPos), (structure) -> {
+        Iterator var4 = this.startsForStructure(new ChunkPos(blockPos), (structure) -> {
             return (Boolean)registry.getHolder(registry.getId(structure)).map((holder) -> {
                 return holder.is(tagKey);
             }).orElse(false);

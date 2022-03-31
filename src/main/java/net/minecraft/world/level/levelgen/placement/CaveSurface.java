@@ -8,11 +8,10 @@ public enum CaveSurface implements StringRepresentable {
     CEILING(Direction.UP, 1, "ceiling"),
     FLOOR(Direction.DOWN, -1, "floor");
 
-    public static final Codec<CaveSurface> CODEC = StringRepresentable.fromEnum(CaveSurface::values, CaveSurface::byName);
+    public static final Codec<CaveSurface> CODEC = StringRepresentable.fromEnum(CaveSurface::values);
     private final Direction direction;
     private final int y;
     private final String id;
-    private static final CaveSurface[] VALUES = values();
 
     private CaveSurface(Direction direction, int i, String string) {
         this.direction = direction;
@@ -26,20 +25,6 @@ public enum CaveSurface implements StringRepresentable {
 
     public int getY() {
         return this.y;
-    }
-
-    public static CaveSurface byName(String string) {
-        CaveSurface[] var1 = VALUES;
-        int var2 = var1.length;
-
-        for(int var3 = 0; var3 < var2; ++var3) {
-            CaveSurface caveSurface = var1[var3];
-            if (caveSurface.getSerializedName().equals(string)) {
-                return caveSurface;
-            }
-        }
-
-        throw new IllegalArgumentException("Unknown Surface type: " + string);
     }
 
     public String getSerializedName() {

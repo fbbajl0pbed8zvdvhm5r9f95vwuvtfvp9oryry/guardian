@@ -99,7 +99,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
         } else {
             this.press(blockState, level, blockPos);
             this.playSound(player, level, blockPos, true);
-            level.gameEvent(player, GameEvent.BLOCK_PRESS, blockPos);
+            level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, blockPos);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
     }
@@ -146,7 +146,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
                 serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, false), 3);
                 this.updateNeighbours(blockState, serverLevel, blockPos);
                 this.playSound((Player)null, serverLevel, blockPos, false);
-                serverLevel.gameEvent((Entity)null, GameEvent.BLOCK_UNPRESS, blockPos);
+                serverLevel.gameEvent((Entity)null, GameEvent.BLOCK_DEACTIVATE, blockPos);
             }
 
         }
@@ -166,7 +166,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
             level.setBlock(blockPos, (BlockState)blockState.setValue(POWERED, bl), 3);
             this.updateNeighbours(blockState, level, blockPos);
             this.playSound((Player)null, level, blockPos, bl);
-            level.gameEvent((Entity)list.stream().findFirst().orElse((Object)null), bl ? GameEvent.BLOCK_PRESS : GameEvent.BLOCK_UNPRESS, blockPos);
+            level.gameEvent((Entity)list.stream().findFirst().orElse((Object)null), bl ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, blockPos);
         }
 
         if (bl) {

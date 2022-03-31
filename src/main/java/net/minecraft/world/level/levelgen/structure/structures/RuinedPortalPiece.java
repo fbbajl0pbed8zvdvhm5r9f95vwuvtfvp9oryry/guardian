@@ -7,12 +7,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
-import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -277,10 +274,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         UNDERGROUND("underground"),
         IN_NETHER("in_nether");
 
-        public static final Codec<VerticalPlacement> CODEC = StringRepresentable.fromEnum(VerticalPlacement::values, VerticalPlacement::byName);
-        private static final Map<String, VerticalPlacement> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(VerticalPlacement::getName, (verticalPlacement) -> {
-            return verticalPlacement;
-        }));
+        public static final StringRepresentable.EnumCodec<VerticalPlacement> CODEC = StringRepresentable.fromEnum(VerticalPlacement::values);
         private final String name;
 
         private VerticalPlacement(String string) {
@@ -292,7 +286,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         }
 
         public static VerticalPlacement byName(String string) {
-            return (VerticalPlacement)BY_NAME.get(string);
+            return (VerticalPlacement)CODEC.byName(string);
         }
 
         public String getSerializedName() {

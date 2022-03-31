@@ -20,8 +20,10 @@ public class WardenEntitySensor extends Sensor<LivingEntity> {
             }, (livingEntity) -> {
                 return Warden.canTargetEntity(livingEntity) && livingEntity.getType() != EntityType.PLAYER;
             });
-        }).ifPresent((livingEntity2) -> {
+        }).ifPresentOrElse((livingEntity2) -> {
             livingEntity.getBrain().setMemory(MemoryModuleType.NEAREST_ATTACKABLE, (Object)livingEntity2);
+        }, () -> {
+            livingEntity.getBrain().eraseMemory(MemoryModuleType.NEAREST_ATTACKABLE);
         });
     }
 }

@@ -51,15 +51,14 @@ public class SculkBlock extends DropExperienceBlock implements SculkBehaviour {
     }
 
     private BlockState getRandomGrowthState(LevelAccessor levelAccessor, BlockPos blockPos, Random random, boolean bl) {
-        Block block2;
-        if (bl) {
-            block2 = random.nextInt(11) == 0 ? Blocks.SCULK_SHRIEKER : Blocks.SCULK_SENSOR;
+        BlockState blockState2;
+        if (random.nextInt(11) == 0) {
+            blockState2 = (BlockState)Blocks.SCULK_SHRIEKER.defaultBlockState().setValue(SculkShriekerBlock.CAN_SUMMON, bl);
         } else {
-            block2 = Blocks.SCULK_SENSOR;
+            blockState2 = Blocks.SCULK_SENSOR.defaultBlockState();
         }
 
-        BlockState blockState = block2.defaultBlockState();
-        return !levelAccessor.getFluidState(blockPos).isEmpty() && block2 instanceof SimpleWaterloggedBlock ? (BlockState)blockState.setValue(BlockStateProperties.WATERLOGGED, true) : blockState;
+        return blockState2.hasProperty(BlockStateProperties.WATERLOGGED) && !levelAccessor.getFluidState(blockPos).isEmpty() ? (BlockState)blockState2.setValue(BlockStateProperties.WATERLOGGED, true) : blockState2;
     }
 
     private static boolean canPlaceGrowth(LevelAccessor levelAccessor, BlockPos blockPos) {

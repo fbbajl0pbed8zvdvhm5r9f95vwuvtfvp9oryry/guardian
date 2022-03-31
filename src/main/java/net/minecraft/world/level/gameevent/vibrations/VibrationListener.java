@@ -1,6 +1,5 @@
 package net.minecraft.world.level.gameevent.vibrations;
 
-import com.mojang.datafixers.util.Function4;
 import com.mojang.datafixers.util.Function5;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -18,8 +17,10 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipBlockStateContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
@@ -68,7 +69,7 @@ public class VibrationListener implements GameEventListener {
                 --this.travelTimeInTicks;
                 if (this.travelTimeInTicks <= 0) {
                     this.travelTimeInTicks = 0;
-                    this.config.onSignalReceive(serverLevel, this, new BlockPos(this.receivingEvent.pos), this.receivingEvent.gameEvent, (Entity)this.receivingEvent.getEntity(serverLevel).orElse((Object)null), this.receivingDistance);
+                    this.config.onSignalReceive(serverLevel, this, new BlockPos(this.receivingEvent.pos), this.receivingEvent.gameEvent, (Entity)this.receivingEvent.getEntity(serverLevel).orElse((Object)null), (Entity)this.receivingEvent.getProjectileOwner(serverLevel).orElse((Object)null), this.receivingDistance);
                     this.receivingEvent = null;
                 }
             }
@@ -100,18 +101,19 @@ public class VibrationListener implements GameEventListener {
                 } else if (isOccluded(serverLevel, vec3, vec32)) {
                     return false;
                 } else {
-                    this.receiveSignal(serverLevel, gameEvent, entity, vec3, vec32);
+                    this.scheduleSignal(serverLevel, gameEvent, entity, vec3, vec32);
                     return true;
                 }
             }
         }
     }
 
-    private void receiveSignal(ServerLevel serverLevel, GameEvent gameEvent, @Nullable Entity entity, Vec3 vec3, Vec3 vec32) {
+    private void scheduleSignal(ServerLevel serverLevel, GameEvent gameEvent, @Nullable Entity entity, Vec3 vec3, Vec3 vec32) {
         this.receivingDistance = Mth.floor(vec3.distanceTo(vec32));
         this.receivingEvent = new ReceivingEvent(gameEvent, this.receivingDistance, vec3, entity);
         this.travelTimeInTicks = this.receivingDistance;
         serverLevel.sendParticles(new VibrationParticleOption(this.listenerSource, this.travelTimeInTicks), vec3.x, vec3.y, vec3.z, 1, 0.0, 0.0, 0.0, 0.0);
+        this.config.onSignalSchedule();
     }
 
     private static boolean isOccluded(Level level, Vec3 vec3, Vec3 vec32) {
@@ -143,6 +145,13 @@ public class VibrationListener implements GameEventListener {
                     if (entity.occludesVibrations()) {
                         return false;
                     }
+
+                    if (gameEvent.is(GameEventTags.IGNORE_VIBRATIONS_ON_OCCLUDING_BLOCK)) {
+                        BlockState blockState = entity.getLevel().getBlockState(entity.getOnPos());
+                        if (blockState.is(BlockTags.OCCLUDES_VIBRATION_SIGNALS)) {
+                            return false;
+                        }
+                    }
                 }
 
                 return true;
@@ -151,33 +160,66 @@ public class VibrationListener implements GameEventListener {
 
         boolean shouldListen(ServerLevel var1, GameEventListener var2, BlockPos var3, GameEvent var4, @Nullable Entity var5);
 
-        void onSignalReceive(ServerLevel var1, GameEventListener var2, BlockPos var3, GameEvent var4, @Nullable Entity var5, int var6);
+        void onSignalReceive(ServerLevel var1, GameEventListener var2, BlockPos var3, GameEvent var4, @Nullable Entity var5, @Nullable Entity var6, int var7);
+
+        default void onSignalSchedule() {
+        }
     }
 
-    public static record ReceivingEvent(GameEvent gameEvent, int distance, Vec3 pos, @Nullable UUID uuid, @Nullable Entity entity) {
+    public static record ReceivingEvent(GameEvent gameEvent, int distance, Vec3 pos, @Nullable UUID uuid, @Nullable UUID projectileOwnerUuid, @Nullable Entity entity) {
         public static final Codec<ReceivingEvent> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Registry.GAME_EVENT.byNameCodec().fieldOf("game_event").forGetter(ReceivingEvent::gameEvent), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("distance").forGetter(ReceivingEvent::distance), Vec3.CODEC.fieldOf("pos").forGetter(ReceivingEvent::pos), ExtraCodecs.UUID.fieldOf("source").orElse((Object)null).forGetter(ReceivingEvent::uuid)).apply(instance, (Function4)(ReceivingEvent::new));
+            return instance.group(Registry.GAME_EVENT.byNameCodec().fieldOf("game_event").forGetter(ReceivingEvent::gameEvent), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("distance").forGetter(ReceivingEvent::distance), Vec3.CODEC.fieldOf("pos").forGetter(ReceivingEvent::pos), ExtraCodecs.UUID.optionalFieldOf("source").forGetter((receivingEvent) -> {
+                return Optional.ofNullable(receivingEvent.uuid());
+            }), ExtraCodecs.UUID.optionalFieldOf("projectile_owner").forGetter((receivingEvent) -> {
+                return Optional.ofNullable(receivingEvent.projectileOwnerUuid());
+            })).apply(instance, (Function5)((gameEvent, integer, vec3, optional, optional2) -> {
+                return new ReceivingEvent(gameEvent, integer, vec3, (UUID)optional.orElse((Object)null), (UUID)optional2.orElse((Object)null));
+            }));
         });
 
-        public ReceivingEvent(GameEvent gameEvent, int i, Vec3 vec3, @Nullable UUID uUID) {
-            this(gameEvent, i, vec3, uUID, (Entity)null);
+        public ReceivingEvent(GameEvent gameEvent, int i, Vec3 vec3, @Nullable UUID uUID, @Nullable UUID uUID2) {
+            this(gameEvent, i, vec3, uUID, uUID2, (Entity)null);
         }
 
         public ReceivingEvent(GameEvent gameEvent, int i, Vec3 vec3, @Nullable Entity entity) {
-            this(gameEvent, i, vec3, entity == null ? null : entity.getUUID(), entity);
+            this(gameEvent, i, vec3, entity == null ? null : entity.getUUID(), getProjectileOwner(entity), entity);
         }
 
-        public ReceivingEvent(GameEvent gameEvent, int i, Vec3 vec3, @Nullable UUID uUID, @Nullable Entity entity) {
+        public ReceivingEvent(GameEvent gameEvent, int i, Vec3 vec3, @Nullable UUID uUID, @Nullable UUID uUID2, @Nullable Entity entity) {
             this.gameEvent = gameEvent;
             this.distance = i;
             this.pos = vec3;
             this.uuid = uUID;
+            this.projectileOwnerUuid = uUID2;
             this.entity = entity;
+        }
+
+        @Nullable
+        private static UUID getProjectileOwner(@Nullable Entity entity) {
+            if (entity instanceof Projectile projectile) {
+                if (projectile.getOwner() != null) {
+                    return projectile.getOwner().getUUID();
+                }
+            }
+
+            return null;
         }
 
         public Optional<Entity> getEntity(ServerLevel serverLevel) {
             return Optional.ofNullable(this.entity).or(() -> {
                 Optional var10000 = Optional.ofNullable(this.uuid);
+                Objects.requireNonNull(serverLevel);
+                return var10000.map(serverLevel::getEntity);
+            });
+        }
+
+        public Optional<Entity> getProjectileOwner(ServerLevel serverLevel) {
+            return this.getEntity(serverLevel).filter((entity) -> {
+                return entity instanceof Projectile;
+            }).map((entity) -> {
+                return (Projectile)entity;
+            }).map(Projectile::getOwner).or(() -> {
+                Optional var10000 = Optional.ofNullable(this.projectileOwnerUuid);
                 Objects.requireNonNull(serverLevel);
                 return var10000.map(serverLevel::getEntity);
             });
@@ -198,6 +240,11 @@ public class VibrationListener implements GameEventListener {
         @Nullable
         public UUID uuid() {
             return this.uuid;
+        }
+
+        @Nullable
+        public UUID projectileOwnerUuid() {
+            return this.projectileOwnerUuid;
         }
 
         @Nullable

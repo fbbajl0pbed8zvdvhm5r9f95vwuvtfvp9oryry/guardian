@@ -38,6 +38,7 @@ public class BlockStateProperties {
     public static final BooleanProperty BERRIES = BooleanProperty.create("berries");
     public static final BooleanProperty BLOOM = BooleanProperty.create("bloom");
     public static final BooleanProperty SHRIEKING = BooleanProperty.create("shrieking");
+    public static final BooleanProperty CAN_SUMMON = BooleanProperty.create("can_summon");
     public static final EnumProperty<Direction.Axis> HORIZONTAL_AXIS;
     public static final EnumProperty<Direction.Axis> AXIS;
     public static final BooleanProperty UP;

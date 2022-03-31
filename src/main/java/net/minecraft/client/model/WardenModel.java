@@ -1,6 +1,8 @@
 package net.minecraft.client.model;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.math.Vector3f;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -31,8 +33,14 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
     protected final ModelPart leftTendril;
     protected final ModelPart leftLeg;
     protected final ModelPart leftArm;
+    protected final ModelPart leftRibcage;
     protected final ModelPart rightArm;
     protected final ModelPart rightLeg;
+    protected final ModelPart rightRibcage;
+    private final List<ModelPart> tendrilsLayerModelParts;
+    private final List<ModelPart> heartLayerModelParts;
+    private final List<ModelPart> bioluminescentLayerModelParts;
+    private final List<ModelPart> pulsatingSpotsLayerModelParts;
 
     public WardenModel(ModelPart modelPart) {
         super(RenderType::entityCutoutNoCull);
@@ -46,6 +54,12 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
         this.leftArm = this.body.getChild("left_arm");
         this.rightTendril = this.head.getChild("right_tendril");
         this.leftTendril = this.head.getChild("left_tendril");
+        this.rightRibcage = this.body.getChild("right_ribcage");
+        this.leftRibcage = this.body.getChild("left_ribcage");
+        this.tendrilsLayerModelParts = ImmutableList.of(this.leftTendril, this.rightTendril);
+        this.heartLayerModelParts = ImmutableList.of(this.body);
+        this.bioluminescentLayerModelParts = ImmutableList.of(this.head, this.leftArm, this.rightArm, this.leftLeg, this.rightLeg);
+        this.pulsatingSpotsLayerModelParts = ImmutableList.of(this.body, this.head, this.leftArm, this.rightArm, this.leftLeg, this.rightLeg);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -53,6 +67,8 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
         PartDefinition partDefinition = meshDefinition.getRoot();
         PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).addBox(-9.0F, -13.0F, -4.0F, 18.0F, 21.0F, 11.0F), PartPose.offset(0.0F, -21.0F, 0.0F));
+        partDefinition3.addOrReplaceChild("right_ribcage", CubeListBuilder.create().texOffs(79, 11).addBox(-2.0F, -11.0F, -0.1F, 9.0F, 21.0F, 0.0F), PartPose.offset(-7.0F, -2.0F, -4.0F));
+        partDefinition3.addOrReplaceChild("left_ribcage", CubeListBuilder.create().texOffs(79, 11).mirror().addBox(-7.0F, -11.0F, -0.1F, 9.0F, 21.0F, 0.0F).mirror(false), PartPose.offset(7.0F, -2.0F, -4.0F));
         PartDefinition partDefinition4 = partDefinition3.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 32).addBox(-8.0F, -16.0F, -5.0F, 16.0F, 16.0F, 10.0F), PartPose.offset(0.0F, -13.0F, 0.0F));
         partDefinition4.addOrReplaceChild("right_tendril", CubeListBuilder.create().texOffs(52, 32).addBox(-16.0F, -13.0F, 0.0F, 16.0F, 16.0F, 0.0F), PartPose.offset(-8.0F, -12.0F, 0.0F));
         partDefinition4.addOrReplaceChild("left_tendril", CubeListBuilder.create().texOffs(58, 0).addBox(0.0F, -13.0F, 0.0F, 16.0F, 16.0F, 0.0F), PartPose.offset(8.0F, -12.0F, 0.0F));
@@ -66,36 +82,59 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
     public void setupAnim(T warden, float f, float g, float h, float i, float j) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         float k = h - (float)warden.tickCount;
-        float l = Math.min(0.5F, 3.0F * g);
-        float m = h * 0.1F;
-        float n = f * 0.8662F;
-        float o = Mth.cos(n);
-        float p = Mth.sin(n);
-        float q = Mth.cos(m);
-        float r = Mth.sin(m);
-        float s = Math.min(0.35F, l);
-        this.head.xRot = j * 0.017453292F;
-        this.head.yRot = i * 0.017453292F;
+        long l = Util.getMillis();
+        this.animateHeadLookTarget(i, j);
+        this.animateWalk(f, g);
+        this.animateIdlePose(h);
+        this.animateTendrils(warden, h, k);
+        this.animate(warden.attackAnimationState, WardenAnimation.WARDEN_ATTACK, l);
+        this.animate(warden.diggingAnimationState, WardenAnimation.WARDEN_DIG, l);
+        this.animate(warden.emergeAnimationState, WardenAnimation.WARDEN_EMERGE, l);
+        this.animate(warden.roarAnimationState, WardenAnimation.WARDEN_ROAR, l);
+        this.animate(warden.sniffAnimationState, WardenAnimation.WARDEN_SNIFF, l);
+    }
+
+    private void animateHeadLookTarget(float f, float g) {
+        this.head.xRot = g * 0.017453292F;
+        this.head.yRot = f * 0.017453292F;
+    }
+
+    private void animateIdlePose(float f) {
+        float g = f * 0.1F;
+        float h = Mth.cos(g);
+        float i = Mth.sin(g);
         ModelPart var10000 = this.head;
-        var10000.zRot += 0.3F * p * l;
+        var10000.zRot += 0.06F * h;
         var10000 = this.head;
-        var10000.zRot += 0.06F * q;
-        var10000 = this.head;
-        var10000.xRot += 1.2F * Mth.cos(n + 1.5707964F) * s;
-        var10000 = this.head;
-        var10000.xRot += 0.06F * r;
-        this.body.zRot = 0.1F * p * l;
+        var10000.xRot += 0.06F * i;
         var10000 = this.body;
-        var10000.zRot += 0.025F * r;
-        this.body.xRot = 1.0F * o * s;
+        var10000.zRot += 0.025F * i;
         var10000 = this.body;
-        var10000.xRot += 0.025F * q;
-        this.leftLeg.xRot = 1.0F * o * l;
-        this.rightLeg.xRot = 1.0F * Mth.cos(n + 3.1415927F) * l;
-        this.leftArm.xRot = -(0.8F * o * l);
+        var10000.xRot += 0.025F * h;
+    }
+
+    private void animateWalk(float f, float g) {
+        float h = Math.min(0.5F, 3.0F * g);
+        float i = f * 0.8662F;
+        float j = Mth.cos(i);
+        float k = Mth.sin(i);
+        float l = Math.min(0.35F, h);
+        ModelPart var10000 = this.head;
+        var10000.zRot += 0.3F * k * h;
+        var10000 = this.head;
+        var10000.xRot += 1.2F * Mth.cos(i + 1.5707964F) * l;
+        this.body.zRot = 0.1F * k * h;
+        this.body.xRot = 1.0F * j * l;
+        this.leftLeg.xRot = 1.0F * j * h;
+        this.rightLeg.xRot = 1.0F * Mth.cos(i + 3.1415927F) * h;
+        this.leftArm.xRot = -(0.8F * j * h);
         this.leftArm.zRot = 0.0F;
-        this.rightArm.xRot = -(0.8F * p * l);
+        this.rightArm.xRot = -(0.8F * k * h);
         this.rightArm.zRot = 0.0F;
+        this.resetArmPoses();
+    }
+
+    private void resetArmPoses() {
         this.leftArm.yRot = 0.0F;
         this.leftArm.z = 1.0F;
         this.leftArm.x = 13.0F;
@@ -104,15 +143,12 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
         this.rightArm.z = 1.0F;
         this.rightArm.x = -13.0F;
         this.rightArm.y = -13.0F;
-        float t = warden.getEarAnimation(k) * (float)(Math.cos((double)h * 2.25) * Math.PI * 0.10000000149011612);
-        this.leftTendril.xRot = t;
-        this.rightTendril.xRot = -t;
-        long u = Util.getMillis();
-        this.animate(warden.attackAnimationState, WardenAnimation.WARDEN_ATTACK, u);
-        this.animate(warden.diggingAnimationState, WardenAnimation.WARDEN_DIG, u);
-        this.animate(warden.emergeAnimationState, WardenAnimation.WARDEN_EMERGE, u);
-        this.animate(warden.roarAnimationState, WardenAnimation.WARDEN_ROAR, u);
-        this.animate(warden.sniffAnimationState, WardenAnimation.WARDEN_SNIFF, u);
+    }
+
+    private void animateTendrils(T warden, float f, float g) {
+        float h = warden.getTendrilAnimation(g) * (float)(Math.cos((double)f * 2.25) * Math.PI * 0.10000000149011612);
+        this.leftTendril.xRot = h;
+        this.rightTendril.xRot = -h;
     }
 
     public void animate(AnimationState animationState, AnimationDefinition animationDefinition, long l) {
@@ -123,6 +159,22 @@ public class WardenModel<T extends Warden> extends HierarchicalModel<T> {
 
     public ModelPart root() {
         return this.root;
+    }
+
+    public List<ModelPart> getTendrilsLayerModelParts() {
+        return this.tendrilsLayerModelParts;
+    }
+
+    public List<ModelPart> getHeartLayerModelParts() {
+        return this.heartLayerModelParts;
+    }
+
+    public List<ModelPart> getBioluminescentLayerModelParts() {
+        return this.bioluminescentLayerModelParts;
+    }
+
+    public List<ModelPart> getPulsatingSpotsLayerModelParts() {
+        return this.pulsatingSpotsLayerModelParts;
     }
 }
 

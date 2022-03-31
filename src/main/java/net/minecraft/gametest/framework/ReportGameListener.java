@@ -44,7 +44,8 @@ class ReportGameListener implements GameTestListener {
     public void testPassed(GameTestInfo gameTestInfo) {
         ++this.successes;
         if (!gameTestInfo.isFlaky()) {
-            reportPassed(gameTestInfo, gameTestInfo.getTestName() + " passed!");
+            String var10001 = gameTestInfo.getTestName();
+            reportPassed(gameTestInfo, var10001 + " passed! (" + gameTestInfo.getRunTime() + "ms)");
         } else {
             if (this.successes >= gameTestInfo.requiredSuccesses()) {
                 reportPassed(gameTestInfo, "" + gameTestInfo + " passed " + this.successes + " times of " + this.attempts + " attempts.");

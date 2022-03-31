@@ -4,9 +4,12 @@ import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.SlotAccess;
@@ -61,7 +64,15 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
 
     public void destroy(DamageSource damageSource) {
         super.destroy(damageSource);
-        this.dropChestVehicleContents(damageSource, this.level, this);
+        this.chestVehicleDestroyed(damageSource, this.level, this);
+    }
+
+    public void remove(Entity.RemovalReason removalReason) {
+        if (!this.level.isClientSide && removalReason.shouldDestroy()) {
+            Containers.dropContents(this.level, (Entity)this, (Container)this);
+        }
+
+        super.remove(removalReason);
     }
 
     public InteractionResult interact(Player player, InteractionHand interactionHand) {

@@ -1,10 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
 import com.mojang.serialization.Codec;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.util.StringRepresentable;
 
 public class GenerationStep {
@@ -12,10 +8,7 @@ public class GenerationStep {
         AIR("air"),
         LIQUID("liquid");
 
-        public static final Codec<Carving> CODEC = StringRepresentable.fromEnum(Carving::values, Carving::byName);
-        private static final Map<String, Carving> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(Carving::getName, (carving) -> {
-            return carving;
-        }));
+        public static final Codec<Carving> CODEC = StringRepresentable.fromEnum(Carving::values);
         private final String name;
 
         private Carving(String string) {
@@ -24,11 +17,6 @@ public class GenerationStep {
 
         public String getName() {
             return this.name;
-        }
-
-        @Nullable
-        public static Carving byName(String string) {
-            return (Carving)BY_NAME.get(string);
         }
 
         public String getSerializedName() {
@@ -49,10 +37,7 @@ public class GenerationStep {
         VEGETAL_DECORATION("vegetal_decoration"),
         TOP_LAYER_MODIFICATION("top_layer_modification");
 
-        public static final Codec<Decoration> CODEC = StringRepresentable.fromEnum(Decoration::values, Decoration::byName);
-        private static final Map<String, Decoration> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(Decoration::getName, (decoration) -> {
-            return decoration;
-        }));
+        public static final Codec<Decoration> CODEC = StringRepresentable.fromEnum(Decoration::values);
         private final String name;
 
         private Decoration(String string) {
@@ -61,11 +46,6 @@ public class GenerationStep {
 
         public String getName() {
             return this.name;
-        }
-
-        @Nullable
-        public static Decoration byName(String string) {
-            return (Decoration)BY_NAME.get(string);
         }
 
         public String getSerializedName() {

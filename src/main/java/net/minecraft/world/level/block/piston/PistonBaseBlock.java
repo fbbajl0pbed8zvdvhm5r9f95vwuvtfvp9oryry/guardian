@@ -232,7 +232,7 @@ public class PistonBaseBlock extends DirectionalBlock {
         if (blockPos.getY() >= level.getMinBuildHeight() && blockPos.getY() <= level.getMaxBuildHeight() - 1 && level.getWorldBorder().isWithinBounds(blockPos)) {
             if (blockState.isAir()) {
                 return true;
-            } else if (!blockState.is(Blocks.OBSIDIAN) && !blockState.is(Blocks.CRYING_OBSIDIAN) && !blockState.is(Blocks.RESPAWN_ANCHOR)) {
+            } else if (!blockState.is(Blocks.OBSIDIAN) && !blockState.is(Blocks.CRYING_OBSIDIAN) && !blockState.is(Blocks.RESPAWN_ANCHOR) && !blockState.is(Blocks.REINFORCED_DEEPSLATE)) {
                 if (direction == Direction.DOWN && blockPos.getY() == level.getMinBuildHeight()) {
                     return false;
                 } else if (direction == Direction.UP && blockPos.getY() == level.getMaxBuildHeight() - 1) {

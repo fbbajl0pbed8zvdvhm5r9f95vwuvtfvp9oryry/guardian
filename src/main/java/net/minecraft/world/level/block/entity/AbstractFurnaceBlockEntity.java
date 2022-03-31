@@ -165,7 +165,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         add(map, (ItemLike)Items.STICK, 100);
         add(map, (TagKey)ItemTags.SAPLINGS, 100);
         add(map, (ItemLike)Items.BOWL, 100);
-        add(map, (TagKey)ItemTags.CARPETS, 67);
+        add(map, (TagKey)ItemTags.WOOL_CARPETS, 67);
         add(map, (ItemLike)Blocks.DRIED_KELP_BLOCK, 4001);
         add(map, (ItemLike)Items.CROSSBOW, 300);
         add(map, (ItemLike)Blocks.BAMBOO, 50);
@@ -253,12 +253,9 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         }
 
         ItemStack itemStack = (ItemStack)abstractFurnaceBlockEntity.items.get(1);
-        boolean bl3 = !itemStack.isEmpty() && !((ItemStack)abstractFurnaceBlockEntity.items.get(0)).isEmpty();
-        if (!abstractFurnaceBlockEntity.isLit() && !bl3) {
-            if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingProgress > 0) {
-                abstractFurnaceBlockEntity.cookingProgress = Mth.clamp((int)(abstractFurnaceBlockEntity.cookingProgress - 2), (int)0, (int)abstractFurnaceBlockEntity.cookingTotalTime);
-            }
-        } else {
+        boolean bl3 = !((ItemStack)abstractFurnaceBlockEntity.items.get(0)).isEmpty();
+        boolean bl4 = !itemStack.isEmpty();
+        if (abstractFurnaceBlockEntity.isLit() || bl4 && bl3) {
             Recipe recipe2;
             if (bl3) {
                 recipe2 = (Recipe)abstractFurnaceBlockEntity.quickCheck.getRecipeFor(abstractFurnaceBlockEntity, level).orElse((Object)null);
@@ -272,7 +269,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                 abstractFurnaceBlockEntity.litDuration = abstractFurnaceBlockEntity.litTime;
                 if (abstractFurnaceBlockEntity.isLit()) {
                     bl2 = true;
-                    if (!itemStack.isEmpty()) {
+                    if (bl4) {
                         Item item = itemStack.getItem();
                         itemStack.shrink(1);
                         if (itemStack.isEmpty()) {
@@ -297,6 +294,8 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
             } else {
                 abstractFurnaceBlockEntity.cookingProgress = 0;
             }
+        } else if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingProgress > 0) {
+            abstractFurnaceBlockEntity.cookingProgress = Mth.clamp((int)(abstractFurnaceBlockEntity.cookingProgress - 2), (int)0, (int)abstractFurnaceBlockEntity.cookingTotalTime);
         }
 
         if (bl != abstractFurnaceBlockEntity.isLit()) {

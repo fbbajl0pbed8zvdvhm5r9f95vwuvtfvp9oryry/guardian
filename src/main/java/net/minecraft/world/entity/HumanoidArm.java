@@ -1,27 +1,28 @@
 package net.minecraft.world.entity;
 
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.util.OptionEnum;
 
-public enum HumanoidArm {
-    LEFT(new TranslatableComponent("options.mainHand.left")),
-    RIGHT(new TranslatableComponent("options.mainHand.right"));
+public enum HumanoidArm implements OptionEnum {
+    LEFT(0, "options.mainHand.left"),
+    RIGHT(1, "options.mainHand.right");
 
-    private final Component name;
+    private final int id;
+    private final String name;
 
-    private HumanoidArm(Component component) {
-        this.name = component;
+    private HumanoidArm(int i, String string) {
+        this.id = i;
+        this.name = string;
     }
 
     public HumanoidArm getOpposite() {
         return this == LEFT ? RIGHT : LEFT;
     }
 
-    public String toString() {
-        return this.name.getString();
+    public int getId() {
+        return this.id;
     }
 
-    public Component getName() {
+    public String getKey() {
         return this.name;
     }
 }

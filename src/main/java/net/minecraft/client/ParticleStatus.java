@@ -5,9 +5,10 @@ import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
+import net.minecraft.util.OptionEnum;
 
 @Environment(EnvType.CLIENT)
-public enum ParticleStatus {
+public enum ParticleStatus implements OptionEnum {
     ALL(0, "options.particles.all"),
     DECREASED(1, "options.particles.decreased"),
     MINIMAL(2, "options.particles.minimal");

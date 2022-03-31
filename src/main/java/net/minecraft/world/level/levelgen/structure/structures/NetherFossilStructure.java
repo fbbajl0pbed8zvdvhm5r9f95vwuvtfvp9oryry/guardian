@@ -1,38 +1,31 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
-import com.mojang.datafixers.kinds.App;
-import com.mojang.datafixers.util.Function5;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderSet;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.NoiseColumn;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
 public class NetherFossilStructure extends Structure {
     public static final Codec<NetherFossilStructure> CODEC = RecordCodecBuilder.create((instance) -> {
-        return codec(instance).and((App)HeightProvider.CODEC.fieldOf("height").forGetter((netherFossilStructure) -> {
+        return instance.group(settingsCodec(instance), HeightProvider.CODEC.fieldOf("height").forGetter((netherFossilStructure) -> {
             return netherFossilStructure.height;
-        })).apply(instance, (Function5)(NetherFossilStructure::new));
+        })).apply(instance, (BiFunction)(NetherFossilStructure::new));
     });
     public final HeightProvider height;
 
-    public NetherFossilStructure(HolderSet<Biome> holderSet, Map<MobCategory, StructureSpawnOverride> map, GenerationStep.Decoration decoration, boolean bl, HeightProvider heightProvider) {
-        super(holderSet, map, decoration, bl);
+    public NetherFossilStructure(Structure.StructureSettings structureSettings, HeightProvider heightProvider) {
+        super(structureSettings);
         this.height = heightProvider;
     }
 

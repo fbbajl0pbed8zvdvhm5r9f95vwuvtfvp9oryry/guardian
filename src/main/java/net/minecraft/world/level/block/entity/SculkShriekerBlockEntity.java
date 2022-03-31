@@ -63,8 +63,12 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
         return gameEvent == GameEvent.SCULK_SENSOR_TENDRILS_CLICKING && SculkShriekerBlock.canShriek(serverLevel, this.getBlockPos(), this.getBlockState());
     }
 
-    public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, int i) {
+    public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, int i) {
         SculkShriekerBlock.shriek(serverLevel, this.getBlockState(), this.getBlockPos());
+    }
+
+    public void onSignalSchedule() {
+        this.setChanged();
     }
 }
 

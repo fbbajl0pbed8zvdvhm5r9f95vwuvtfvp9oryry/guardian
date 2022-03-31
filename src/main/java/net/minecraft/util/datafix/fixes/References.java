@@ -60,6 +60,9 @@ public class References {
     public static final DSL.TypeReference ITEM_NAME = () -> {
         return "item_name";
     };
+    public static final DSL.TypeReference GAME_EVENT_NAME = () -> {
+        return "game_event_name";
+    };
     public static final DSL.TypeReference UNTAGGED_SPAWNER = () -> {
         return "untagged_spawner";
     };

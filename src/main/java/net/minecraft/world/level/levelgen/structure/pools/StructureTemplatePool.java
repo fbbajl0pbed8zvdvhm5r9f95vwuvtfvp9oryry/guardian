@@ -8,13 +8,10 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrays;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -120,10 +117,7 @@ public class StructureTemplatePool {
         TERRAIN_MATCHING("terrain_matching", ImmutableList.of(new GravityProcessor(Heightmap.Types.WORLD_SURFACE_WG, -1))),
         RIGID("rigid", ImmutableList.of());
 
-        public static final Codec<Projection> CODEC = StringRepresentable.fromEnum(Projection::values, Projection::byName);
-        private static final Map<String, Projection> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(Projection::getName, (projection) -> {
-            return projection;
-        }));
+        public static final StringRepresentable.EnumCodec<Projection> CODEC = StringRepresentable.fromEnum(Projection::values);
         private final String name;
         private final ImmutableList<StructureProcessor> processors;
 
@@ -137,7 +131,7 @@ public class StructureTemplatePool {
         }
 
         public static Projection byName(String string) {
-            return (Projection)BY_NAME.get(string);
+            return (Projection)CODEC.byName(string);
         }
 
         public ImmutableList<StructureProcessor> getProcessors() {

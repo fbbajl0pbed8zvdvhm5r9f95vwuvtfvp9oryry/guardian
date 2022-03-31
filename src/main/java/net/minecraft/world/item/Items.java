@@ -322,6 +322,7 @@ public class Items {
     public static final Item DEEPSLATE_TILES;
     public static final Item CRACKED_DEEPSLATE_TILES;
     public static final Item CHISELED_DEEPSLATE;
+    public static final Item REINFORCED_DEEPSLATE;
     public static final Item BROWN_MUSHROOM_BLOCK;
     public static final Item RED_MUSHROOM_BLOCK;
     public static final Item MUSHROOM_STEM;
@@ -924,6 +925,7 @@ public class Items {
     public static final Item CAULDRON;
     public static final Item ENDER_EYE;
     public static final Item GLISTERING_MELON_SLICE;
+    public static final Item ALLAY_SPAWN_EGG;
     public static final Item AXOLOTL_SPAWN_EGG;
     public static final Item BAT_SPAWN_EGG;
     public static final Item BEE_SPAWN_EGG;
@@ -1522,6 +1524,7 @@ public class Items {
         DEEPSLATE_TILES = registerBlock(Blocks.DEEPSLATE_TILES, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRACKED_DEEPSLATE_TILES = registerBlock(Blocks.CRACKED_DEEPSLATE_TILES, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CHISELED_DEEPSLATE = registerBlock(Blocks.CHISELED_DEEPSLATE, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        REINFORCED_DEEPSLATE = registerBlock(Blocks.REINFORCED_DEEPSLATE, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BROWN_MUSHROOM_BLOCK = registerBlock(Blocks.BROWN_MUSHROOM_BLOCK, CreativeModeTab.TAB_DECORATIONS);
         RED_MUSHROOM_BLOCK = registerBlock(Blocks.RED_MUSHROOM_BLOCK, CreativeModeTab.TAB_DECORATIONS);
         MUSHROOM_STEM = registerBlock(Blocks.MUSHROOM_STEM, CreativeModeTab.TAB_DECORATIONS);
@@ -2124,6 +2127,7 @@ public class Items {
         CAULDRON = registerBlock(Blocks.CAULDRON, CreativeModeTab.TAB_BREWING, Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON, Blocks.POWDER_SNOW_CAULDRON);
         ENDER_EYE = registerItem((String)"ender_eye", new EnderEyeItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         GLISTERING_MELON_SLICE = registerItem("glistering_melon_slice", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_BREWING)));
+        ALLAY_SPAWN_EGG = registerItem((String)"allay_spawn_egg", new SpawnEggItem(EntityType.ALLAY, 56063, 44543, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         AXOLOTL_SPAWN_EGG = registerItem((String)"axolotl_spawn_egg", new SpawnEggItem(EntityType.AXOLOTL, 16499171, 10890612, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         BAT_SPAWN_EGG = registerItem((String)"bat_spawn_egg", new SpawnEggItem(EntityType.BAT, 4996656, 986895, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         BEE_SPAWN_EGG = registerItem((String)"bee_spawn_egg", new SpawnEggItem(EntityType.BEE, 15582019, 4400155, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));

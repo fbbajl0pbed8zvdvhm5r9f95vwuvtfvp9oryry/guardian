@@ -11,9 +11,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,10 +73,6 @@ public class MinecartTNT extends AbstractMinecart {
         double d = this.getDeltaMovement().horizontalDistanceSqr();
         if (!damageSource.isFire() && !damageSource.isExplosion() && !(d >= 0.009999999776482582)) {
             super.destroy(damageSource);
-            if (!damageSource.isExplosion() && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-                this.spawnAtLocation(Blocks.TNT);
-            }
-
         } else {
             if (this.fuse < 0) {
                 this.primeFuse();
@@ -83,6 +80,10 @@ public class MinecartTNT extends AbstractMinecart {
             }
 
         }
+    }
+
+    protected Item getDropItem() {
+        return Items.TNT_MINECART;
     }
 
     protected void explode(double d) {

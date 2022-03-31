@@ -18,6 +18,7 @@ import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
+import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.AbstractOptionSliderButton;
@@ -29,19 +30,21 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.OptionEnum;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public final class OptionInstance<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Enum<Boolean> BOOLEAN_VALUES;
-    private final Function<Minecraft, TooltipSupplier<T>> tooltip;
+    private static final int TOOLTIP_WIDTH = 200;
+    private final TooltipSupplierFactory<T> tooltip;
     final Function<T, Component> toString;
     private final ValueSet<T> values;
     private final Codec<T> codec;
     private final T initialValue;
     private final Consumer<T> onValueUpdate;
-    private final Component caption;
+    final Component caption;
     T value;
 
     public static OptionInstance<Boolean> createBoolean(String string, boolean bl, Consumer<Boolean> consumer) {
@@ -53,25 +56,27 @@ public final class OptionInstance<T> {
         });
     }
 
-    public static OptionInstance<Boolean> createBoolean(String string, Function<Minecraft, TooltipSupplier<Boolean>> function, boolean bl) {
-        return createBoolean(string, function, bl, (boolean_) -> {
+    public static OptionInstance<Boolean> createBoolean(String string, TooltipSupplierFactory<Boolean> tooltipSupplierFactory, boolean bl) {
+        return createBoolean(string, tooltipSupplierFactory, bl, (boolean_) -> {
         });
     }
 
-    public static OptionInstance<Boolean> createBoolean(String string, Function<Minecraft, TooltipSupplier<Boolean>> function, boolean bl, Consumer<Boolean> consumer) {
-        return new OptionInstance(string, function, (boolean_) -> {
+    public static OptionInstance<Boolean> createBoolean(String string, TooltipSupplierFactory<Boolean> tooltipSupplierFactory, boolean bl, Consumer<Boolean> consumer) {
+        return new OptionInstance(string, tooltipSupplierFactory, (component, boolean_) -> {
             return boolean_ ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
         }, BOOLEAN_VALUES, bl, consumer);
     }
 
-    public OptionInstance(String string, Function<Minecraft, TooltipSupplier<T>> function, Function<T, Component> function2, ValueSet<T> valueSet, T object, Consumer<T> consumer) {
-        this(string, function, function2, valueSet, valueSet.codec(), object, consumer);
+    public OptionInstance(String string, TooltipSupplierFactory<T> tooltipSupplierFactory, CaptionBasedToString<T> captionBasedToString, ValueSet<T> valueSet, T object, Consumer<T> consumer) {
+        this(string, tooltipSupplierFactory, captionBasedToString, valueSet, valueSet.codec(), object, consumer);
     }
 
-    public OptionInstance(String string, Function<Minecraft, TooltipSupplier<T>> function, Function<T, Component> function2, ValueSet<T> valueSet, Codec<T> codec, T object, Consumer<T> consumer) {
+    public OptionInstance(String string, TooltipSupplierFactory<T> tooltipSupplierFactory, CaptionBasedToString<T> captionBasedToString, ValueSet<T> valueSet, Codec<T> codec, T object, Consumer<T> consumer) {
         this.caption = new TranslatableComponent(string);
-        this.tooltip = function;
-        this.toString = function2;
+        this.tooltip = tooltipSupplierFactory;
+        this.toString = (objectx) -> {
+            return captionBasedToString.toString(this.caption, objectx);
+        };
         this.values = valueSet;
         this.codec = codec;
         this.initialValue = object;
@@ -79,12 +84,31 @@ public final class OptionInstance<T> {
         this.value = this.initialValue;
     }
 
-    public static <T> Function<Minecraft, TooltipSupplier<T>> noTooltip() {
+    public static <T> TooltipSupplierFactory<T> noTooltip() {
         return (minecraft) -> {
             return (object) -> {
                 return ImmutableList.of();
             };
         };
+    }
+
+    public static <T> TooltipSupplierFactory<T> cachedConstantTooltip(Component component) {
+        return (minecraft) -> {
+            List<FormattedCharSequence> list = splitTooltip(minecraft, component);
+            return (object) -> {
+                return list;
+            };
+        };
+    }
+
+    public static <T extends OptionEnum> CaptionBasedToString<T> forOptionEnum() {
+        return (component, optionEnum) -> {
+            return optionEnum.getCaption();
+        };
+    }
+
+    protected static List<FormattedCharSequence> splitTooltip(Minecraft minecraft, Component component) {
+        return minecraft.font.split(component, 200);
     }
 
     public AbstractWidget createButton(Options options, int i, int j, int k) {
@@ -106,7 +130,7 @@ public final class OptionInstance<T> {
 
     public void set(T object) {
         T object2 = this.values.validateValue(object).orElseGet(() -> {
-            LOGGER.error("Illegal option value " + object + " for " + this.getCaption());
+            LOGGER.error("Illegal option value " + object + " for " + this.caption);
             return this.initialValue;
         });
         if (!Minecraft.getInstance().isRunning()) {
@@ -124,56 +148,32 @@ public final class OptionInstance<T> {
         return this.values;
     }
 
-    protected Component getCaption() {
-        return this.caption;
-    }
-
-    public static ValueSet<Integer> clampingLazyMax(final int i, final IntSupplier intSupplier) {
-        return new IntRangeBase() {
-            public Optional<Integer> validateValue(Integer integer) {
-                return Optional.of(Mth.clamp(integer, this.minInclusive(), this.maxInclusive()));
-            }
-
-            public int minInclusive() {
-                return i;
-            }
-
-            public int maxInclusive() {
-                return intSupplier.getAsInt();
-            }
-
-            public Codec<Integer> codec() {
-                Function<Integer, DataResult<Integer>> function = (integer) -> {
-                    int j = intSupplier.getAsInt() + 1;
-                    return integer.compareTo(i) >= 0 && integer.compareTo(j) <= 0 ? DataResult.success(integer) : DataResult.error("Value " + integer + " outside of range [" + i + ":" + j + "]", (Object)integer);
-                };
-                return Codec.INT.flatXmap(function, function);
-            }
-        };
-    }
-
     static {
         BOOLEAN_VALUES = new Enum(ImmutableList.of(Boolean.TRUE, Boolean.FALSE), Codec.BOOL);
     }
 
     @Environment(EnvType.CLIENT)
-    public static record Enum<T>(List<T> values, Codec<T> codec) implements ValueSet<T> {
+    public interface TooltipSupplierFactory<T> extends Function<Minecraft, TooltipSupplier<T>> {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface CaptionBasedToString<T> {
+        Component toString(Component var1, T var2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static record Enum<T>(List<T> values, Codec<T> codec) implements CycleableValueSet<T> {
         public Enum(List<T> list, Codec<T> codec) {
             this.values = list;
             this.codec = codec;
         }
 
-        public Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k) {
-            return (optionInstance) -> {
-                return CycleButton.builder(optionInstance.toString).withValues((Collection)this.values).withTooltip(tooltipSupplier).withInitialValue(optionInstance.value).create(i, j, k, 20, optionInstance.getCaption(), (cycleButton, object) -> {
-                    optionInstance.set(object);
-                    options.save();
-                });
-            };
-        }
-
         public Optional<T> validateValue(T object) {
             return this.values.contains(object) ? Optional.of(object) : Optional.empty();
+        }
+
+        public CycleButton.ValueListSupplier<T> valueListSupplier() {
+            return CycleButton.ValueListSupplier.create(this.values);
         }
 
         public List<T> values() {
@@ -203,12 +203,6 @@ public final class OptionInstance<T> {
     public static enum UnitDouble implements SliderableValueSet<Double> {
         INSTANCE;
 
-        public Function<OptionInstance<Double>, AbstractWidget> createButton(TooltipSupplier<Double> tooltipSupplier, Options options, int i, int j, int k) {
-            return (optionInstance) -> {
-                return new OptionInstanceSliderButton(options, i, j, k, 20, optionInstance, this, tooltipSupplier);
-            };
-        }
-
         public Optional<Double> validateValue(Double double_) {
             return double_ >= 0.0 && double_ <= 1.0 ? Optional.of(double_) : Optional.empty();
         }
@@ -223,12 +217,6 @@ public final class OptionInstance<T> {
 
         public <R> SliderableValueSet<R> xmap(final DoubleFunction<? extends R> doubleFunction, final ToDoubleFunction<? super R> toDoubleFunction) {
             return new SliderableValueSet<R>() {
-                public Function<OptionInstance<R>, AbstractWidget> createButton(TooltipSupplier<R> tooltipSupplier, Options options, int i, int j, int k) {
-                    return (optionInstance) -> {
-                        return new OptionInstanceSliderButton(options, i, j, k, 20, optionInstance, this, tooltipSupplier);
-                    };
-                }
-
                 public Optional<R> validateValue(R object) {
                     Optional var10000 = UnitDouble.this.validateValue(toDoubleFunction.applyAsDouble(object));
                     DoubleFunction var10001 = doubleFunction;
@@ -268,6 +256,46 @@ public final class OptionInstance<T> {
     }
 
     @Environment(EnvType.CLIENT)
+    public static record ClampingLazyMaxIntRange(int minInclusive, IntSupplier maxSupplier) implements IntRangeBase, SliderableOrCyclableValueSet<Integer> {
+        public ClampingLazyMaxIntRange(int i, IntSupplier intSupplier) {
+            this.minInclusive = i;
+            this.maxSupplier = intSupplier;
+        }
+
+        public Optional<Integer> validateValue(Integer integer) {
+            return Optional.of(Mth.clamp(integer, this.minInclusive(), this.maxInclusive()));
+        }
+
+        public int maxInclusive() {
+            return this.maxSupplier.getAsInt();
+        }
+
+        public Codec<Integer> codec() {
+            Function<Integer, DataResult<Integer>> function = (integer) -> {
+                int i = this.maxSupplier.getAsInt() + 1;
+                return integer.compareTo(this.minInclusive) >= 0 && integer.compareTo(i) <= 0 ? DataResult.success(integer) : DataResult.error("Value " + integer + " outside of range [" + this.minInclusive + ":" + i + "]", (Object)integer);
+            };
+            return Codec.INT.flatXmap(function, function);
+        }
+
+        public boolean createCycleButton() {
+            return true;
+        }
+
+        public CycleButton.ValueListSupplier<Integer> valueListSupplier() {
+            return CycleButton.ValueListSupplier.create(IntStream.range(this.minInclusive, this.maxInclusive() + 1).boxed().toList());
+        }
+
+        public int minInclusive() {
+            return this.minInclusive;
+        }
+
+        public IntSupplier maxSupplier() {
+            return this.maxSupplier;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static record IntRange(int minInclusive, int maxInclusive) implements IntRangeBase {
         public IntRange(int i, int j) {
             this.minInclusive = i;
@@ -297,12 +325,6 @@ public final class OptionInstance<T> {
 
         int maxInclusive();
 
-        default Function<OptionInstance<Integer>, AbstractWidget> createButton(TooltipSupplier<Integer> tooltipSupplier, Options options, int i, int j, int k) {
-            return (optionInstance) -> {
-                return new OptionInstanceSliderButton(options, i, j, k, 20, optionInstance, this, tooltipSupplier);
-            };
-        }
-
         default double toSliderValue(Integer integer) {
             return (double)Mth.map((float)integer, (float)this.minInclusive(), (float)this.maxInclusive(), 0.0F, 1.0F);
         }
@@ -313,12 +335,6 @@ public final class OptionInstance<T> {
 
         default <R> SliderableValueSet<R> xmap(final IntFunction<? extends R> intFunction, final ToIntFunction<? super R> toIntFunction) {
             return new SliderableValueSet<R>() {
-                public Function<OptionInstance<R>, AbstractWidget> createButton(TooltipSupplier<R> tooltipSupplier, Options options, int i, int j, int k) {
-                    return (optionInstance) -> {
-                        return new OptionInstanceSliderButton(options, i, j, k, 20, optionInstance, this, tooltipSupplier);
-                    };
-                }
-
                 public Optional<R> validateValue(R object) {
                     Optional var10000 = IntRangeBase.this.validateValue(toIntFunction.applyAsInt(object));
                     IntFunction var10001 = intFunction;
@@ -376,24 +392,19 @@ public final class OptionInstance<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    public static record LazyEnum<T>(Supplier<List<T>> values, Function<T, Optional<T>> validateValue, Codec<T> codec) implements ValueSet<T> {
+    public static record LazyEnum<T>(Supplier<List<T>> values, Function<T, Optional<T>> validateValue, Codec<T> codec) implements CycleableValueSet<T> {
         public LazyEnum(Supplier<List<T>> supplier, Function<T, Optional<T>> function, Codec<T> codec) {
             this.values = supplier;
             this.validateValue = function;
             this.codec = codec;
         }
 
-        public Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k) {
-            return (optionInstance) -> {
-                return CycleButton.builder(optionInstance.toString).withValues((Collection)this.values.get()).withTooltip(tooltipSupplier).withInitialValue(optionInstance.value).create(i, j, k, 20, optionInstance.getCaption(), (cycleButton, object) -> {
-                    optionInstance.set(object);
-                    options.save();
-                });
-            };
-        }
-
         public Optional<T> validateValue(T object) {
             return (Optional)this.validateValue.apply(object);
+        }
+
+        public CycleButton.ValueListSupplier<T> valueListSupplier() {
+            return CycleButton.ValueListSupplier.create((Collection)this.values.get());
         }
 
         public Supplier<List<T>> values() {
@@ -410,22 +421,17 @@ public final class OptionInstance<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    public static record AltEnum<T>(List<T> values, List<T> altValues, BooleanSupplier altCondition, AltSetter<T> altSetter, Codec<T> codec) implements ValueSet<T> {
-        public AltEnum(List<T> list, List<T> list2, BooleanSupplier booleanSupplier, AltSetter<T> altSetter, Codec<T> codec) {
+    public static record AltEnum<T>(List<T> values, List<T> altValues, BooleanSupplier altCondition, CycleableValueSet.ValueSetter<T> valueSetter, Codec<T> codec) implements CycleableValueSet<T> {
+        public AltEnum(List<T> list, List<T> list2, BooleanSupplier booleanSupplier, CycleableValueSet.ValueSetter<T> valueSetter, Codec<T> codec) {
             this.values = list;
             this.altValues = list2;
             this.altCondition = booleanSupplier;
-            this.altSetter = altSetter;
+            this.valueSetter = valueSetter;
             this.codec = codec;
         }
 
-        public Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k) {
-            return (optionInstance) -> {
-                return CycleButton.builder(optionInstance.toString).withValues(this.altCondition, this.values, this.altValues).withTooltip(tooltipSupplier).withInitialValue(optionInstance.value).create(i, j, k, 20, optionInstance.getCaption(), (cycleButton, object) -> {
-                    this.altSetter.set(optionInstance, object);
-                    options.save();
-                });
-            };
+        public CycleButton.ValueListSupplier<T> valueListSupplier() {
+            return CycleButton.ValueListSupplier.create(this.altCondition, this.values, this.altValues);
         }
 
         public Optional<T> validateValue(T object) {
@@ -444,8 +450,8 @@ public final class OptionInstance<T> {
             return this.altCondition;
         }
 
-        public AltSetter<T> altSetter() {
-            return this.altSetter;
+        public CycleableValueSet.ValueSetter<T> valueSetter() {
+            return this.valueSetter;
         }
 
         public Codec<T> codec() {
@@ -454,8 +460,35 @@ public final class OptionInstance<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    public interface AltSetter<T> {
-        void set(OptionInstance<T> var1, T var2);
+    interface SliderableOrCyclableValueSet<T> extends CycleableValueSet<T>, SliderableValueSet<T> {
+        boolean createCycleButton();
+
+        default Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k) {
+            return this.createCycleButton() ? OptionInstance.CycleableValueSet.super.createButton(tooltipSupplier, options, i, j, k) : OptionInstance.SliderableValueSet.super.createButton(tooltipSupplier, options, i, j, k);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    interface CycleableValueSet<T> extends ValueSet<T> {
+        CycleButton.ValueListSupplier<T> valueListSupplier();
+
+        default ValueSetter<T> valueSetter() {
+            return OptionInstance::set;
+        }
+
+        default Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k) {
+            return (optionInstance) -> {
+                return CycleButton.builder(optionInstance.toString).withValues(this.valueListSupplier()).withTooltip(tooltipSupplier).withInitialValue(optionInstance.value).create(i, j, k, 20, optionInstance.caption, (cycleButton, object) -> {
+                    this.valueSetter().set(optionInstance, object);
+                    options.save();
+                });
+            };
+        }
+
+        @Environment(EnvType.CLIENT)
+        public interface ValueSetter<T> {
+            void set(OptionInstance<T> var1, T var2);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -463,6 +496,12 @@ public final class OptionInstance<T> {
         double toSliderValue(T var1);
 
         T fromSliderValue(double var1);
+
+        default Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k) {
+            return (optionInstance) -> {
+                return new OptionInstanceSliderButton(options, i, j, k, 20, optionInstance, this, tooltipSupplier);
+            };
+        }
     }
 }
 

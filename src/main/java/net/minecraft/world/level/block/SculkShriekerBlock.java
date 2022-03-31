@@ -34,18 +34,20 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final BooleanProperty SHRIEKING;
     public static final BooleanProperty WATERLOGGED;
+    public static final BooleanProperty CAN_SUMMON;
     protected static final VoxelShape COLLIDER;
     private static final int SHRIEKING_TICKS = 90;
     public static final double TOP_Y;
 
     public SculkShriekerBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(SHRIEKING, false)).setValue(WATERLOGGED, false));
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(SHRIEKING, false)).setValue(WATERLOGGED, false)).setValue(CAN_SUMMON, false));
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(SHRIEKING);
         builder.add(WATERLOGGED);
+        builder.add(CAN_SUMMON);
     }
 
     public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
@@ -60,9 +62,11 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
         if ((Boolean)blockState.getValue(SHRIEKING)) {
             serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(SHRIEKING, false), 3);
-            getWardenSpawnTracker(serverLevel, blockPos).ifPresent((wardenSpawnTracker) -> {
-                wardenSpawnTracker.triggerWarningEvent(serverLevel, blockPos);
-            });
+            if ((Boolean)blockState.getValue(CAN_SUMMON)) {
+                getWardenSpawnTracker(serverLevel, blockPos).ifPresent((wardenSpawnTracker) -> {
+                    wardenSpawnTracker.triggerWarningEvent(serverLevel, blockPos);
+                });
+            }
         }
 
     }
@@ -77,20 +81,21 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     public static boolean canShriek(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState) {
-        return !(Boolean)blockState.getValue(SHRIEKING) && (Boolean)getWardenSpawnTracker(serverLevel, blockPos).map((wardenSpawnTracker) -> {
+        return !(Boolean)blockState.getValue(SHRIEKING) && (!(Boolean)blockState.getValue(CAN_SUMMON) || (Boolean)getWardenSpawnTracker(serverLevel, blockPos).map((wardenSpawnTracker) -> {
             return wardenSpawnTracker.canPrepareWarningEvent(serverLevel, blockPos);
-        }).orElse(false);
+        }).orElse(false));
     }
 
     public static void shriek(ServerLevel serverLevel, BlockState blockState, BlockPos blockPos) {
         if (canShriek(serverLevel, blockPos, blockState)) {
-            getWardenSpawnTracker(serverLevel, blockPos).filter((wardenSpawnTracker) -> {
+            if (!(Boolean)blockState.getValue(CAN_SUMMON) || getWardenSpawnTracker(serverLevel, blockPos).filter((wardenSpawnTracker) -> {
                 return wardenSpawnTracker.prepareWarningEvent(serverLevel, blockPos);
-            }).ifPresent((wardenSpawnTracker) -> {
+            }).isPresent()) {
                 serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(SHRIEKING, true), 2);
                 serverLevel.scheduleTick(blockPos, blockState.getBlock(), 90);
                 serverLevel.levelEvent(3007, blockPos, 0);
-            });
+            }
+
         }
     }
 
@@ -156,6 +161,7 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
     static {
         SHRIEKING = BlockStateProperties.SHRIEKING;
         WATERLOGGED = BlockStateProperties.WATERLOGGED;
+        CAN_SUMMON = BlockStateProperties.CAN_SUMMON;
         COLLIDER = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
         TOP_Y = COLLIDER.max(Direction.Axis.Y);
     }

@@ -1,32 +1,22 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
-import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderSet;
-import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 
 public class EndCityStructure extends Structure {
-    public static final Codec<EndCityStructure> CODEC = RecordCodecBuilder.create((instance) -> {
-        return codec(instance).apply(instance, (Function4)(EndCityStructure::new));
-    });
+    public static final Codec<EndCityStructure> CODEC = simpleCodec(EndCityStructure::new);
 
-    public EndCityStructure(HolderSet<Biome> holderSet, Map<MobCategory, StructureSpawnOverride> map, GenerationStep.Decoration decoration, boolean bl) {
-        super(holderSet, map, decoration, bl);
+    public EndCityStructure(Structure.StructureSettings structureSettings) {
+        super(structureSettings);
     }
 
     public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {

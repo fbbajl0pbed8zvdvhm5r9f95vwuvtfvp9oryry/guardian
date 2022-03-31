@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -12,9 +13,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -1089,23 +1090,41 @@ public class WoodlandMansionPieces {
 
                 this.createChest(serverLevelAccessor, boundingBox, random, blockPos, BuiltInLootTables.WOODLAND_MANSION, blockState);
             } else {
-                AbstractIllager abstractIllager3;
+                List<Mob> list = new ArrayList();
+                label57:
                 switch (string) {
                     case "Mage":
-                        abstractIllager3 = (AbstractIllager)EntityType.EVOKER.create(serverLevelAccessor.getLevel());
+                        list.add((Mob)EntityType.EVOKER.create(serverLevelAccessor.getLevel()));
                         break;
                     case "Warrior":
-                        abstractIllager3 = (AbstractIllager)EntityType.VINDICATOR.create(serverLevelAccessor.getLevel());
+                        list.add((Mob)EntityType.VINDICATOR.create(serverLevelAccessor.getLevel()));
                         break;
+                    case "Group of Allays":
+                        int i = serverLevelAccessor.getRandom().nextInt(3) + 1;
+                        int j = 0;
+
+                        while(true) {
+                            if (j >= i) {
+                                break label57;
+                            }
+
+                            list.add((Mob)EntityType.ALLAY.create(serverLevelAccessor.getLevel()));
+                            ++j;
+                        }
                     default:
                         return;
                 }
 
-                abstractIllager3.setPersistenceRequired();
-                abstractIllager3.moveTo(blockPos, 0.0F, 0.0F);
-                abstractIllager3.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(abstractIllager3.blockPosition()), MobSpawnType.STRUCTURE, (SpawnGroupData)null, (CompoundTag)null);
-                serverLevelAccessor.addFreshEntityWithPassengers(abstractIllager3);
-                serverLevelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 2);
+                Iterator var7 = list.iterator();
+
+                while(var7.hasNext()) {
+                    Mob mob = (Mob)var7.next();
+                    mob.setPersistenceRequired();
+                    mob.moveTo(blockPos, 0.0F, 0.0F);
+                    mob.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.STRUCTURE, (SpawnGroupData)null, (CompoundTag)null);
+                    serverLevelAccessor.addFreshEntityWithPassengers(mob);
+                    serverLevelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 2);
+                }
             }
 
         }

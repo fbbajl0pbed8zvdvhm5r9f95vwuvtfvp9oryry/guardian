@@ -970,6 +970,7 @@ public class Blocks {
     public static final Block VERDANT_FROGLIGHT;
     public static final Block PEARLESCENT_FROGLIGHT;
     public static final Block FROGSPAWN;
+    public static final Block REINFORCED_DEEPSLATE;
 
     private static ToIntFunction<BlockState> litBlockEmission(int i) {
         return (blockState) -> {
@@ -2089,6 +2090,7 @@ public class Blocks {
             return 15;
         }).sound(SoundType.FROGLIGHT)));
         FROGSPAWN = register("frogspawn", new FrogspawnBlock(BlockBehaviour.Properties.of(Material.FROGSPAWN).instabreak().noOcclusion().noCollission().sound(SoundType.FROGSPAWN)));
+        REINFORCED_DEEPSLATE = register("reinforced_deepslate", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.DEEPSLATE).sound(SoundType.DEEPSLATE).strength(55.0F, 1200.0F)));
         Iterator var0 = Registry.BLOCK.iterator();
 
         while(var0.hasNext()) {

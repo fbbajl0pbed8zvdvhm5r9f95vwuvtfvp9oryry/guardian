@@ -10,6 +10,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SculkBehaviour;
+import net.minecraft.world.level.block.SculkShriekerBlock;
 import net.minecraft.world.level.block.SculkSpreader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.SculkPatchConfiguration;
@@ -30,14 +31,16 @@ public class SculkPatchFeature extends Feature<SculkPatchConfiguration> {
             SculkSpreader sculkSpreader = SculkSpreader.createWorldGenSpreader();
             int i = sculkPatchConfiguration.spreadRounds() + sculkPatchConfiguration.growthRounds();
 
+            int m;
+            int n;
             for(int j = 0; j < i; ++j) {
-                for(int k = 0; k < sculkPatchConfiguration.chargeCount(); ++k) {
+                for(m = 0; m < sculkPatchConfiguration.chargeCount(); ++m) {
                     sculkSpreader.addCursors(blockPos, sculkPatchConfiguration.amountPerCharge());
                 }
 
                 boolean bl = j < sculkPatchConfiguration.spreadRounds();
 
-                for(int l = 0; l < sculkPatchConfiguration.spreadAttempts(); ++l) {
+                for(n = 0; n < sculkPatchConfiguration.spreadAttempts(); ++n) {
                     sculkSpreader.updateCursors(worldGenLevel, blockPos, random, bl);
                 }
 
@@ -47,6 +50,15 @@ public class SculkPatchFeature extends Feature<SculkPatchConfiguration> {
             BlockPos blockPos2 = blockPos.below();
             if (random.nextFloat() <= sculkPatchConfiguration.catalystChance() && worldGenLevel.getBlockState(blockPos2).isCollisionShapeFullBlock(worldGenLevel, blockPos2)) {
                 worldGenLevel.setBlock(blockPos, Blocks.SCULK_CATALYST.defaultBlockState(), 3);
+            }
+
+            m = sculkPatchConfiguration.extraRareGrowths().sample(random);
+
+            for(n = 0; n < m; ++n) {
+                BlockPos blockPos3 = blockPos.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
+                if (worldGenLevel.getBlockState(blockPos3).isAir() && worldGenLevel.getBlockState(blockPos3.below()).isFaceSturdy(worldGenLevel, blockPos3.below(), Direction.UP)) {
+                    worldGenLevel.setBlock(blockPos3, (BlockState)Blocks.SCULK_SHRIEKER.defaultBlockState().setValue(SculkShriekerBlock.CAN_SUMMON, true), 3);
+                }
             }
 
             return true;

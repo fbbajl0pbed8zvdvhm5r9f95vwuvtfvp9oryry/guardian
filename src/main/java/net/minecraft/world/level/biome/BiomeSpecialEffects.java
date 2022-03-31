@@ -3,11 +3,8 @@ package net.minecraft.world.level.biome;
 import com.mojang.datafixers.util.Function12;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Arrays;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
@@ -136,10 +133,7 @@ public class BiomeSpecialEffects {
         };
 
         private final String name;
-        public static final Codec<GrassColorModifier> CODEC = StringRepresentable.fromEnum(GrassColorModifier::values, GrassColorModifier::byName);
-        private static final Map<String, GrassColorModifier> BY_NAME = (Map)Arrays.stream(values()).collect(Collectors.toMap(GrassColorModifier::getName, (grassColorModifier) -> {
-            return grassColorModifier;
-        }));
+        public static final Codec<GrassColorModifier> CODEC = StringRepresentable.fromEnum(GrassColorModifier::values);
 
         public abstract int modifyColor(double var1, double var3, int var5);
 
@@ -153,10 +147,6 @@ public class BiomeSpecialEffects {
 
         public String getSerializedName() {
             return this.name;
-        }
-
-        public static GrassColorModifier byName(String string) {
-            return (GrassColorModifier)BY_NAME.get(string);
         }
     }
 

@@ -66,13 +66,17 @@ public class SculkSensorBlockEntity extends BlockEntity implements VibrationList
         return !blockPos.equals(this.getBlockPos()) || gameEvent != GameEvent.BLOCK_DESTROY && gameEvent != GameEvent.BLOCK_PLACE ? SculkSensorBlock.canActivate(this.getBlockState()) : false;
     }
 
-    public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, int i) {
+    public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, int i) {
         BlockState blockState = this.getBlockState();
         if (SculkSensorBlock.canActivate(blockState)) {
-            this.lastVibrationFrequency = SculkSensorBlock.VIBRATION_STRENGTH_FOR_EVENT.getInt(gameEvent);
+            this.lastVibrationFrequency = SculkSensorBlock.VIBRATION_FREQUENCY_FOR_EVENT.getInt(gameEvent);
             SculkSensorBlock.activate(entity, serverLevel, this.worldPosition, blockState, getRedstoneStrengthForDistance(i, gameEventListener.getListenerRadius()));
         }
 
+    }
+
+    public void onSignalSchedule() {
+        this.setChanged();
     }
 
     public static int getRedstoneStrengthForDistance(int i, int j) {

@@ -1,26 +1,50 @@
 package net.minecraft.util;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Keyable;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 
 public interface StringRepresentable {
+    int PRE_BUILT_MAP_THRESHOLD = 16;
+
     String getSerializedName();
 
-    static <E extends Enum<E> & StringRepresentable> Codec<E> fromEnum(Supplier<E[]> supplier, Function<String, E> function) {
+    static <E extends Enum<E> & StringRepresentable> EnumCodec<E> fromEnum(Supplier<E[]> supplier) {
         E[] enums = (Enum[])supplier.get();
-        return ExtraCodecs.orCompressed(ExtraCodecs.stringResolverCodec((object) -> {
-            return ((StringRepresentable)object).getSerializedName();
-        }, function), ExtraCodecs.idResolverCodec((object) -> {
-            return ((Enum)object).ordinal();
-        }, (i) -> {
-            return i >= 0 && i < enums.length ? enums[i] : null;
-        }, -1));
+        if (enums.length > 16) {
+            Map<String, E> map = (Map)Arrays.stream(enums).collect(Collectors.toMap((object) -> {
+                return ((StringRepresentable)object).getSerializedName();
+            }, (enum_) -> {
+                return enum_;
+            }));
+            return new EnumCodec(enums, (string) -> {
+                return string == null ? null : (Enum)map.get(string);
+            });
+        } else {
+            return new EnumCodec(enums, (string) -> {
+                Enum[] var2 = enums;
+                int var3 = enums.length;
+
+                for(int var4 = 0; var4 < var3; ++var4) {
+                    E enum_ = var2[var4];
+                    if (((StringRepresentable)enum_).getSerializedName().equals(string)) {
+                        return enum_;
+                    }
+                }
+
+                return null;
+            });
+        }
     }
 
     static Keyable keys(final StringRepresentable[] stringRepresentables) {
@@ -31,6 +55,37 @@ public interface StringRepresentable {
                 return var10000.map(dynamicOps::createString);
             }
         };
+    }
+
+    /** @deprecated */
+    @Deprecated
+    public static class EnumCodec<E extends Enum<E> & StringRepresentable> implements Codec<E> {
+        private Codec<E> codec;
+        private Function<String, E> resolver;
+
+        public EnumCodec(E[] enums, Function<String, E> function) {
+            this.codec = ExtraCodecs.orCompressed(ExtraCodecs.stringResolverCodec((object) -> {
+                return ((StringRepresentable)object).getSerializedName();
+            }, function), ExtraCodecs.idResolverCodec((object) -> {
+                return ((Enum)object).ordinal();
+            }, (i) -> {
+                return i >= 0 && i < enums.length ? enums[i] : null;
+            }, -1));
+            this.resolver = function;
+        }
+
+        public <T> DataResult<Pair<E, T>> decode(DynamicOps<T> dynamicOps, T object) {
+            return this.codec.decode(dynamicOps, object);
+        }
+
+        public <T> DataResult<T> encode(E enum_, DynamicOps<T> dynamicOps, T object) {
+            return this.codec.encode(enum_, dynamicOps, object);
+        }
+
+        @Nullable
+        public E byName(@Nullable String string) {
+            return (Enum)this.resolver.apply(string);
+        }
     }
 }
 

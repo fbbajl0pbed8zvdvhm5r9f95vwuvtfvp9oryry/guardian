@@ -117,6 +117,7 @@ public class ModelTemplates {
     public static final ModelTemplate THREE_CANDLES;
     public static final ModelTemplate FOUR_CANDLES;
     public static final ModelTemplate CANDLE_CAKE;
+    public static final ModelTemplate SCULK_SHRIEKER;
 
     private static ModelTemplate create(TextureSlot... textureSlots) {
         return new ModelTemplate(Optional.empty(), Optional.empty(), textureSlots);
@@ -251,6 +252,7 @@ public class ModelTemplates {
         THREE_CANDLES = create("template_three_candles", TextureSlot.ALL, TextureSlot.PARTICLE);
         FOUR_CANDLES = create("template_four_candles", TextureSlot.ALL, TextureSlot.PARTICLE);
         CANDLE_CAKE = create("template_cake_with_candle", TextureSlot.CANDLE, TextureSlot.BOTTOM, TextureSlot.SIDE, TextureSlot.TOP, TextureSlot.PARTICLE);
+        SCULK_SHRIEKER = create("template_sculk_shrieker", TextureSlot.BOTTOM, TextureSlot.SIDE, TextureSlot.TOP, TextureSlot.PARTICLE, TextureSlot.INNER_TOP);
     }
 }
 

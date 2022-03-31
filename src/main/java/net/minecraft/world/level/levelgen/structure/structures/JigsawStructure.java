@@ -1,43 +1,28 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
-import com.mojang.datafixers.Products;
-import com.mojang.datafixers.util.Function10;
+import com.mojang.datafixers.util.Function7;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
 import net.minecraft.data.worldgen.Pools;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureSpawnOverride;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public final class JigsawStructure extends Structure {
+    public static final int MAX_TOTAL_STRUCTURE_RANGE = 128;
     public static final Codec<JigsawStructure> CODEC = RecordCodecBuilder.create((instance) -> {
-        return jigsawCodec(instance).apply(instance, (Function10)(JigsawStructure::new));
-    });
-    private final Holder<StructureTemplatePool> startPool;
-    private final int maxDepth;
-    private final HeightProvider startHeight;
-    private final boolean useExpansionHack;
-    private final Optional<Heightmap.Types> projectStartToHeightmap;
-    private final int maxDistanceFromCenter;
-
-    public static Products.P10<RecordCodecBuilder.Mu<JigsawStructure>, HolderSet<Biome>, Map<MobCategory, StructureSpawnOverride>, GenerationStep.Decoration, Boolean, Holder<StructureTemplatePool>, Integer, HeightProvider, Boolean, Optional<Heightmap.Types>, Integer> jigsawCodec(RecordCodecBuilder.Instance<JigsawStructure> instance) {
-        Products.P4<RecordCodecBuilder.Mu<JigsawStructure>, HolderSet<Biome>, Map<MobCategory, StructureSpawnOverride>, GenerationStep.Decoration, Boolean> p4 = codec(instance);
-        Products.P6<RecordCodecBuilder.Mu<JigsawStructure>, Holder<StructureTemplatePool>, Integer, HeightProvider, Boolean, Optional<Heightmap.Types>, Integer> p6 = instance.group(StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter((jigsawStructure) -> {
+        return instance.group(settingsCodec(instance), StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter((jigsawStructure) -> {
             return jigsawStructure.startPool;
         }), Codec.intRange(0, 7).fieldOf("size").forGetter((jigsawStructure) -> {
             return jigsawStructure.maxDepth;
@@ -49,26 +34,52 @@ public final class JigsawStructure extends Structure {
             return jigsawStructure.projectStartToHeightmap;
         }), Codec.intRange(1, 128).fieldOf("max_distance_from_center").forGetter((jigsawStructure) -> {
             return jigsawStructure.maxDistanceFromCenter;
-        }));
-        return new Products.P10(p4.t1(), p4.t2(), p4.t3(), p4.t4(), p6.t1(), p6.t2(), p6.t3(), p6.t4(), p6.t5(), p6.t6());
+        })).apply(instance, (Function7)(JigsawStructure::new));
+    }).flatXmap(verifyRange(), verifyRange());
+    private final Holder<StructureTemplatePool> startPool;
+    private final int maxDepth;
+    private final HeightProvider startHeight;
+    private final boolean useExpansionHack;
+    private final Optional<Heightmap.Types> projectStartToHeightmap;
+    private final int maxDistanceFromCenter;
+
+    private static Function<JigsawStructure, DataResult<JigsawStructure>> verifyRange() {
+        return (jigsawStructure) -> {
+            byte var10000;
+            switch (jigsawStructure.terrainAdaptation()) {
+                case NONE:
+                    var10000 = 0;
+                    break;
+                case BURY:
+                case BEARD_THIN:
+                case BEARD_BOX:
+                    var10000 = 12;
+                    break;
+                default:
+                    throw new IncompatibleClassChangeError();
+            }
+
+            int i = var10000;
+            return jigsawStructure.maxDistanceFromCenter + i > 128 ? DataResult.error("Structure size including terrain adaptation must not exceed 128") : DataResult.success(jigsawStructure);
+        };
     }
 
-    public JigsawStructure(HolderSet<Biome> holderSet, Map<MobCategory, StructureSpawnOverride> map, GenerationStep.Decoration decoration, boolean bl, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl2, Optional<Heightmap.Types> optional, int j) {
-        super(holderSet, map, decoration, bl);
+    public JigsawStructure(Structure.StructureSettings structureSettings, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl, Optional<Heightmap.Types> optional, int j) {
+        super(structureSettings);
         this.startPool = holder;
         this.maxDepth = i;
         this.startHeight = heightProvider;
-        this.useExpansionHack = bl2;
+        this.useExpansionHack = bl;
         this.projectStartToHeightmap = optional;
         this.maxDistanceFromCenter = j;
     }
 
-    public JigsawStructure(HolderSet<Biome> holderSet, Map<MobCategory, StructureSpawnOverride> map, GenerationStep.Decoration decoration, boolean bl, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl2, Heightmap.Types types) {
-        this(holderSet, map, decoration, bl, holder, i, heightProvider, bl2, Optional.of(types), 80);
+    public JigsawStructure(Structure.StructureSettings structureSettings, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl, Heightmap.Types types) {
+        this(structureSettings, holder, i, heightProvider, bl, Optional.of(types), 80);
     }
 
-    public JigsawStructure(HolderSet<Biome> holderSet, Map<MobCategory, StructureSpawnOverride> map, GenerationStep.Decoration decoration, boolean bl, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl2) {
-        this(holderSet, map, decoration, bl, holder, i, heightProvider, bl2, Optional.empty(), 80);
+    public JigsawStructure(Structure.StructureSettings structureSettings, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl) {
+        this(structureSettings, holder, i, heightProvider, bl, Optional.empty(), 80);
     }
 
     public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
