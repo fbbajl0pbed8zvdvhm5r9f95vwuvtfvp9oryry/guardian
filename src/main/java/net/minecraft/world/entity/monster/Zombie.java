@@ -9,7 +9,6 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -163,12 +162,12 @@ public class Zombie extends Monster {
     }
 
     @Override
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         if (this.isBaby()) {
             this.xpReward = (int)(this.xpReward * 2.5);
         }
 
-        return super.getExperienceReward(player);
+        return super.getExperienceReward();
     }
 
     @Override
@@ -415,7 +414,6 @@ public class Zombie extends Monster {
                 null
             );
             zombieVillager.setVillagerData(villager.getVillagerData());
-            zombieVillager.setGossips(villager.getGossips().store(NbtOps.INSTANCE).getValue());
             zombieVillager.setTradeOffers(villager.getOffers().createTag());
             zombieVillager.setVillagerXp(villager.getVillagerXp());
             if (!this.isSilent()) {
@@ -437,6 +435,11 @@ public class Zombie extends Monster {
     @Override
     public boolean wantsToPickUp(ItemStack itemStack) {
         return itemStack.is(Items.GLOW_INK_SAC) ? false : super.wantsToPickUp(itemStack);
+    }
+
+    @Override
+    public boolean canStealItem() {
+        return true;
     }
 
     @Nullable

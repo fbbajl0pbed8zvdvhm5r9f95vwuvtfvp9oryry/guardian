@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.item.ItemStack;
@@ -299,6 +300,19 @@ public class EntityDataSerializers {
             return pose;
         }
     };
+    public static final EntityDataSerializer<Optional<EntityType<?>>> OPTIONAL_ENTITY_TYPE = new EntityDataSerializer<Optional<EntityType<?>>>() {
+        public void write(FriendlyByteBuf friendlyByteBuf, Optional<EntityType<?>> optional) {
+            friendlyByteBuf.writeOptional(optional, (friendlyByteBufx, entityType) -> friendlyByteBufx.writeVarInt(Registry.ENTITY_TYPE.getId(entityType)));
+        }
+
+        public Optional<EntityType<?>> read(FriendlyByteBuf friendlyByteBuf) {
+            return friendlyByteBuf.readOptional(friendlyByteBufx -> Registry.ENTITY_TYPE.byId(friendlyByteBufx.readVarInt()));
+        }
+
+        public Optional<EntityType<?>> copy(Optional<EntityType<?>> optional) {
+            return optional;
+        }
+    };
 
     public static void registerSerializer(EntityDataSerializer<?> entityDataSerializer) {
         SERIALIZERS.add(entityDataSerializer);
@@ -336,6 +350,7 @@ public class EntityDataSerializers {
         registerSerializer(VILLAGER_DATA);
         registerSerializer(OPTIONAL_UNSIGNED_INT);
         registerSerializer(POSE);
+        registerSerializer(OPTIONAL_ENTITY_TYPE);
     }
 }
 

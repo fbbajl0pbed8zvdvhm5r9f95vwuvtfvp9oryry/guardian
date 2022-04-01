@@ -60,6 +60,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.DigDurabilityEnchantment;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -68,6 +69,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.GenericItemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import org.slf4j.Logger;
@@ -107,6 +109,8 @@ public final class ItemStack {
     private CompoundTag tag;
     private boolean emptyCacheFlag;
     @Nullable
+    public Player player = null;
+    @Nullable
     private Entity entityRepresentation;
     @Nullable
     private AdventureModeCheck adventureBreakCheck;
@@ -143,6 +147,9 @@ public final class ItemStack {
     private void updateEmptyCacheFlag() {
         this.emptyCacheFlag = false;
         this.emptyCacheFlag = this.isEmpty();
+        if (this.isEmpty() && this.player != null && !this.player.level.isClientSide) {
+            this.player.clearCarried();
+        }
     }
 
     private ItemStack(CompoundTag compoundTag) {
@@ -213,6 +220,13 @@ public final class ItemStack {
 
         Item item = this.getItem();
         InteractionResult interactionResult = item.useOn(useOnContext);
+        if (interactionResult == InteractionResult.PASS) {
+            BlockState blockState = GenericItemBlock.genericBlockFromItem(item);
+            if (blockState != null) {
+                interactionResult = BlockItem.placeSpecificStateBecauseCodeQualityIsNotImportant(new BlockPlaceContext(useOnContext), blockState);
+            }
+        }
+
         if (player != null && interactionResult.shouldAwardStats()) {
             player.awardStat(Stats.ITEM_USED.get(item));
         }
@@ -270,6 +284,9 @@ public final class ItemStack {
 
     public void setDamageValue(int i) {
         this.getOrCreateTag().putInt("Damage", Math.max(0, i));
+        if (i < this.getMaxDamage() && this.player != null && !this.player.level.isClientSide) {
+            this.player.clearCarried();
+        }
     }
 
     public int getMaxDamage() {
@@ -303,7 +320,7 @@ public final class ItemStack {
 
         int m = this.getDamageValue() + i;
         this.setDamageValue(m);
-        return m >= this.getMaxDamage();
+        return m < this.getMaxDamage();
     }
 
     public <T extends LivingEntity> void hurtAndBreak(int i, T livingEntity, Consumer<T> consumer) {

@@ -118,8 +118,6 @@ public class WanderingTrader extends AbstractVillager {
             }
 
             if (!this.level.isClientSide) {
-                this.setTradingPlayer(player);
-                this.openTradingScreen(player, this.getDisplayName(), 1);
             }
 
             return InteractionResult.sidedSuccess(this.level.isClientSide);

@@ -2,17 +2,25 @@ package net.minecraft.server.level;
 
 import com.mojang.logging.LogUtils;
 import java.util.Objects;
+import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundBlockBreakAckPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ChunkPos;
@@ -20,10 +28,13 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.apache.commons.lang3.ArrayUtils;
 import org.slf4j.Logger;
 
 public class ServerPlayerGameMode {
@@ -138,10 +149,28 @@ public class ServerPlayerGameMode {
             this.player.connection.send(new ClientboundBlockBreakAckPacket(blockPos, this.level.getBlockState(blockPos), action, false, "too high"));
         } else {
             if (action == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK) {
+                BlockState blockState3 = this.level.getBlockState(blockPos);
                 if (!this.level.mayInteract(this.player, blockPos)) {
-                    this.player
-                        .connection
-                        .send(new ClientboundBlockBreakAckPacket(blockPos, this.level.getBlockState(blockPos), action, false, "may not interact"));
+                    this.player.connection.send(new ClientboundBlockBreakAckPacket(blockPos, blockState3, action, false, "may not interact"));
+                    return;
+                }
+
+                if (blockState3.getBlock() instanceof EntityBlock && this.level.getBlockEntity(blockPos) instanceof Container container && !container.isEmpty()
+                    )
+                 {
+                    int[] is = IntStream.range(0, container.getContainerSize()).toArray();
+                    ArrayUtils.shuffle(is);
+
+                    for (int j : is) {
+                        ItemStack itemStack = container.removeItem(j, 1);
+                        if (!itemStack.isEmpty()) {
+                            Entity.lunchAsBlock(this.level, itemStack, 1.0F, Vec3.atCenterOf(blockPos));
+                        }
+                    }
+
+                    this.level.sendParticles(ParticleTypes.EXPLOSION, blockPos.getX(), blockPos.getY() + 0.5, blockPos.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+                    this.level.playSound(null, blockPos, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    this.destroyAndAck(blockPos, action, "boom");
                     return;
                 }
 
@@ -151,15 +180,12 @@ public class ServerPlayerGameMode {
                 }
 
                 if (this.player.blockActionRestricted(this.level, blockPos, this.gameModeForPlayer)) {
-                    this.player
-                        .connection
-                        .send(new ClientboundBlockBreakAckPacket(blockPos, this.level.getBlockState(blockPos), action, false, "block action restricted"));
+                    this.player.connection.send(new ClientboundBlockBreakAckPacket(blockPos, blockState3, action, false, "block action restricted"));
                     return;
                 }
 
                 this.destroyProgressStart = this.gameTicks;
                 float h = 1.0F;
-                BlockState blockState3 = this.level.getBlockState(blockPos);
                 if (!blockState3.isAir()) {
                     blockState3.attack(this.level, blockPos, this.player);
                     h = blockState3.getDestroyProgress(this.player, this.player.level, blockPos);
@@ -184,20 +210,18 @@ public class ServerPlayerGameMode {
 
                     this.isDestroyingBlock = true;
                     this.destroyPos = blockPos.immutable();
-                    int j = (int)(h * 10.0F);
-                    this.level.destroyBlockProgress(this.player.getId(), blockPos, j);
-                    this.player
-                        .connection
-                        .send(new ClientboundBlockBreakAckPacket(blockPos, this.level.getBlockState(blockPos), action, true, "actual start of destroying"));
-                    this.lastSentState = j;
+                    int k = (int)(h * 10.0F);
+                    this.level.destroyBlockProgress(this.player.getId(), blockPos, k);
+                    this.player.connection.send(new ClientboundBlockBreakAckPacket(blockPos, blockState3, action, true, "actual start of destroying"));
+                    this.lastSentState = k;
                 }
             } else if (action == ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK) {
                 if (blockPos.equals(this.destroyPos)) {
-                    int k = this.gameTicks - this.destroyProgressStart;
+                    int l = this.gameTicks - this.destroyProgressStart;
                     BlockState blockState4 = this.level.getBlockState(blockPos);
                     if (!blockState4.isAir()) {
-                        float l = blockState4.getDestroyProgress(this.player, this.player.level, blockPos) * (k + 1);
-                        if (l >= 0.7F) {
+                        float m = blockState4.getDestroyProgress(this.player, this.player.level, blockPos) * (l + 1);
+                        if (m >= 0.7F) {
                             this.isDestroyingBlock = false;
                             this.level.destroyBlockProgress(this.player.getId(), blockPos, -1);
                             this.destroyAndAck(blockPos, action, "destroyed");
@@ -247,6 +271,11 @@ public class ServerPlayerGameMode {
     }
 
     public boolean destroyBlock(BlockPos blockPos) {
+        boolean bl = this.player.getCarriedAsItem().getItem() instanceof DiggerItem;
+        if (this.player.getCarried() != LivingEntity.Carried.NONE && !bl) {
+            return false;
+        }
+
         BlockState blockState = this.level.getBlockState(blockPos);
         if (!this.player.getMainHandItem().getItem().canAttackBlock(blockState, this.level, blockPos, this.player)) {
             return false;
@@ -264,23 +293,12 @@ public class ServerPlayerGameMode {
         }
 
         block.playerWillDestroy(this.level, blockPos, blockState, this.player);
-        boolean bl = this.level.removeBlock(blockPos, false);
         if (bl) {
-            block.destroy(this.level, blockPos, blockState);
+            this.player.broadcastBreakEvent(InteractionHand.MAIN_HAND);
         }
 
-        if (this.isCreative()) {
-            return true;
-        }
-
-        ItemStack itemStack = this.player.getMainHandItem();
-        ItemStack itemStack2 = itemStack.copy();
-        boolean bl2 = this.player.hasCorrectToolForDrops(blockState);
-        itemStack.mineBlock(this.level, blockState, blockPos, this.player);
-        if (bl && bl2) {
-            block.playerDestroy(this.level, this.player, blockPos, blockState, blockEntity, itemStack2);
-        }
-
+        boolean bl2 = this.level.removeBlock(blockPos, false);
+        this.player.setCarriedBlock(blockState);
         return true;
     }
 
@@ -362,6 +380,10 @@ public class ServerPlayerGameMode {
 
                 if (interactionResult2.consumesAction()) {
                     CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, blockPos, itemStack2);
+                }
+
+                if (interactionResult2.consumesAction()) {
+                    serverPlayer.setCarriedBlock(null);
                 }
 
                 return interactionResult2;

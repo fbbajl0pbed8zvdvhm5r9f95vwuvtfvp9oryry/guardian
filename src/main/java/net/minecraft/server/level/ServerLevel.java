@@ -89,6 +89,7 @@ import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
@@ -800,7 +801,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     private boolean addEntity(Entity entity) {
-        if (entity.isRemoved()) {
+        if (entity instanceof ItemEntity) {
+            return false;
+        } else if (entity.isRemoved()) {
             LOGGER.warn("Tried to add entity {} but it was marked as removed already", EntityType.getKey(entity.getType()));
             return false;
         } else {
@@ -964,7 +967,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         while (!this.blockEvents.isEmpty()) {
             BlockEventData blockEventData = this.blockEvents.removeFirst();
-            if (this.shouldTickBlocksAt(ChunkPos.asLong(blockEventData.pos()))) {
+            if (this.shouldTickBlocksAt(blockEventData.pos())) {
                 if (this.doBlockEvent(blockEventData)) {
                     this.server
                         .getPlayerList()

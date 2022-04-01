@@ -126,7 +126,7 @@ public abstract class Animal extends AgeableMob {
     }
 
     @Override
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         return 1 + this.level.random.nextInt(3);
     }
 

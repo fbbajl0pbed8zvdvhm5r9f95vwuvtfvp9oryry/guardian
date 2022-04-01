@@ -243,14 +243,12 @@ import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.HorseInventoryMenu;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameType;
@@ -2341,17 +2339,6 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     @Override
     public void handleMerchantOffers(ClientboundMerchantOffersPacket clientboundMerchantOffersPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundMerchantOffersPacket, this, this.minecraft);
-        AbstractContainerMenu abstractContainerMenu = this.minecraft.player.containerMenu;
-        if (clientboundMerchantOffersPacket.getContainerId() == abstractContainerMenu.containerId && abstractContainerMenu instanceof MerchantMenu merchantMenu
-            )
-         {
-            merchantMenu.setOffers(new MerchantOffers(clientboundMerchantOffersPacket.getOffers().createTag()));
-            merchantMenu.setXp(clientboundMerchantOffersPacket.getVillagerXp());
-            merchantMenu.setMerchantLevel(clientboundMerchantOffersPacket.getVillagerLevel());
-            merchantMenu.setShowProgressBar(clientboundMerchantOffersPacket.showProgress());
-            merchantMenu.setCanRestock(clientboundMerchantOffersPacket.canRestock());
-        }
     }
 
     @Override

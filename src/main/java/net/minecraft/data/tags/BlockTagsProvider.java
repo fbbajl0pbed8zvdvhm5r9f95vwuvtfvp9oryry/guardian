@@ -698,7 +698,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
             );
         this.tag(BlockTags.CRYSTAL_SOUND_BLOCKS).add(Blocks.AMETHYST_BLOCK, Blocks.BUDDING_AMETHYST);
         this.tag(BlockTags.CAULDRONS).add(Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON, Blocks.POWDER_SNOW_CAULDRON);
-        this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(Blocks.SNOW, Blocks.POWDER_SNOW);
+        this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(Blocks.SNOW, Blocks.POWDER_SNOW, Blocks.SCULK_VEIN);
         this.tag(BlockTags.DRIPSTONE_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD);
         this.tag(BlockTags.CAVE_VINES).add(Blocks.CAVE_VINES_PLANT).add(Blocks.CAVE_VINES);
         this.tag(BlockTags.MOSS_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.CAVE_VINES).addTag(BlockTags.DIRT);
@@ -819,7 +819,10 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.FLOWERING_AZALEA_LEAVES,
                 Blocks.SCULK_SENSOR,
                 Blocks.MOSS_BLOCK,
-                Blocks.MOSS_CARPET
+                Blocks.MOSS_CARPET,
+                Blocks.SCULK,
+                Blocks.SCULK_CATALYST,
+                Blocks.SCULK_VEIN
             );
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE)
             .add(
@@ -1299,6 +1302,44 @@ public class BlockTagsProvider extends TagsProvider<Block> {
                 Blocks.TALL_GRASS,
                 Blocks.LARGE_FERN,
                 Blocks.HANGING_ROOTS
+            );
+        this.tag(BlockTags.SCULK_REPLACEABLE)
+            .addTag(BlockTags.BASE_STONE_OVERWORLD)
+            .addTag(BlockTags.DIRT)
+            .addTag(BlockTags.TERRACOTTA)
+            .addTag(BlockTags.NYLIUM)
+            .addTag(BlockTags.BASE_STONE_NETHER)
+            .addTag(BlockTags.SAND)
+            .add(Blocks.GRAVEL)
+            .add(Blocks.SOUL_SAND)
+            .add(Blocks.SOUL_SOIL)
+            .add(Blocks.CALCITE)
+            .add(Blocks.SMOOTH_BASALT)
+            .add(Blocks.CLAY)
+            .add(Blocks.DRIPSTONE_BLOCK)
+            .add(Blocks.END_STONE)
+            .add(Blocks.RED_SANDSTONE)
+            .add(Blocks.SANDSTONE);
+        this.tag(BlockTags.FRAGILE)
+            .addTag(BlockTags.IMPERMEABLE)
+            .add(
+                Blocks.GLASS_PANE,
+                Blocks.WHITE_STAINED_GLASS_PANE,
+                Blocks.ORANGE_STAINED_GLASS_PANE,
+                Blocks.MAGENTA_STAINED_GLASS_PANE,
+                Blocks.LIGHT_BLUE_STAINED_GLASS_PANE,
+                Blocks.YELLOW_STAINED_GLASS_PANE,
+                Blocks.LIME_STAINED_GLASS_PANE,
+                Blocks.PINK_STAINED_GLASS_PANE,
+                Blocks.GRAY_STAINED_GLASS_PANE,
+                Blocks.LIGHT_GRAY_STAINED_GLASS_PANE,
+                Blocks.CYAN_STAINED_GLASS_PANE,
+                Blocks.PURPLE_STAINED_GLASS_PANE,
+                Blocks.BLUE_STAINED_GLASS_PANE,
+                Blocks.BROWN_STAINED_GLASS_PANE,
+                Blocks.GREEN_STAINED_GLASS_PANE,
+                Blocks.RED_STAINED_GLASS_PANE,
+                Blocks.BLACK_STAINED_GLASS_PANE
             );
     }
 

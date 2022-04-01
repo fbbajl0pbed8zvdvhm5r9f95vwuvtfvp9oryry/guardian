@@ -38,6 +38,7 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.AZALEA_LEAVES, renderType2);
         hashMap.put(Blocks.FLOWERING_AZALEA_LEAVES, renderType2);
         RenderType renderType3 = RenderType.cutout();
+        hashMap.put(Blocks.GENERIC_ITEM_BLOCK, renderType3);
         hashMap.put(Blocks.OAK_SAPLING, renderType3);
         hashMap.put(Blocks.SPRUCE_SAPLING, renderType3);
         hashMap.put(Blocks.BIRCH_SAPLING, renderType3);
@@ -245,6 +246,7 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.SMALL_DRIPLEAF, renderType3);
         hashMap.put(Blocks.HANGING_ROOTS, renderType3);
         hashMap.put(Blocks.SCULK_SENSOR, renderType3);
+        hashMap.put(Blocks.SCULK_VEIN, renderType3);
         RenderType renderType4 = RenderType.translucent();
         hashMap.put(Blocks.ICE, renderType4);
         hashMap.put(Blocks.NETHER_PORTAL, renderType4);

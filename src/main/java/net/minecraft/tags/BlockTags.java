@@ -117,6 +117,7 @@ public final class BlockTags {
     public static final TagKey<Block> SMALL_DRIPLEAF_PLACEABLE = create("small_dripleaf_placeable");
     public static final TagKey<Block> BIG_DRIPLEAF_PLACEABLE = create("big_dripleaf_placeable");
     public static final TagKey<Block> SNOW = create("snow");
+    public static final TagKey<Block> FRAGILE = create("fragile");
     public static final TagKey<Block> MINEABLE_WITH_AXE = create("mineable/axe");
     public static final TagKey<Block> MINEABLE_WITH_HOE = create("mineable/hoe");
     public static final TagKey<Block> MINEABLE_WITH_PICKAXE = create("mineable/pickaxe");
@@ -127,6 +128,7 @@ public final class BlockTags {
     public static final TagKey<Block> FEATURES_CANNOT_REPLACE = create("features_cannot_replace");
     public static final TagKey<Block> LAVA_POOL_STONE_CANNOT_REPLACE = create("lava_pool_stone_cannot_replace");
     public static final TagKey<Block> GEODE_INVALID_BLOCKS = create("geode_invalid_blocks");
+    public static final TagKey<Block> SCULK_REPLACEABLE = create("sculk_replaceable");
     public static final TagKey<Block> ANIMALS_SPAWNABLE_ON = create("animals_spawnable_on");
     public static final TagKey<Block> AXOLOTLS_SPAWNABLE_ON = create("axolotls_spawnable_on");
     public static final TagKey<Block> GOATS_SPAWNABLE_ON = create("goats_spawnable_on");

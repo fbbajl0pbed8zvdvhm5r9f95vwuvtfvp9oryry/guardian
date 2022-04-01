@@ -1286,15 +1286,15 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             return object instanceof ChunkMap.TrackedEntity ? ((ChunkMap.TrackedEntity)object).entity.getId() == this.entity.getId() : false;
         }
 
-        @Override
-        public int hashCode() {
-            return this.entity.getId();
-        }
-
         public void broadcast(Packet<?> packet) {
             for (ServerPlayerConnection serverPlayerConnection : this.seenBy) {
                 serverPlayerConnection.send(packet);
             }
+        }
+
+        @Override
+        public int hashCode() {
+            return this.entity.getId();
         }
 
         public void broadcastAndSend(Packet<?> packet) {

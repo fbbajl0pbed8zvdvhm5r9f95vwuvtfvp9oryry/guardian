@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -17,6 +18,7 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -26,6 +28,9 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
+import net.minecraft.world.level.CarriedBlocks;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 @Environment(EnvType.CLIENT)
@@ -306,7 +311,9 @@ public class ItemInHandRenderer {
         if (handRenderSelection.renderMainHand) {
             float l = interactionHand == InteractionHand.MAIN_HAND ? g : 0.0F;
             float m = 1.0F - Mth.lerp(f, this.oMainHandHeight, this.mainHandHeight);
-            this.renderArmWithItem(localPlayer, f, h, InteractionHand.MAIN_HAND, l, this.mainHandItem, m, poseStack, bufferSource, i);
+            BlockState blockState = Optional.ofNullable(localPlayer.getCarriedBlock()).orElse(Blocks.AIR.defaultBlockState());
+            ItemStack itemStack = CarriedBlocks.getItemStackFromBlock(blockState);
+            this.renderArmWithItem(localPlayer, f, h, InteractionHand.MAIN_HAND, l, itemStack, m, poseStack, bufferSource, i);
         }
 
         if (handRenderSelection.renderOffHand) {
@@ -367,6 +374,9 @@ public class ItemInHandRenderer {
             boolean bl = interactionHand == InteractionHand.MAIN_HAND;
             HumanoidArm humanoidArm = bl ? abstractClientPlayer.getMainArm() : abstractClientPlayer.getMainArm().getOpposite();
             poseStack.pushPose();
+            poseStack.pushPose();
+            this.renderPlayerArm(poseStack, multiBufferSource, j, i, h, humanoidArm);
+            poseStack.popPose();
             if (itemStack.isEmpty()) {
                 if (bl && !abstractClientPlayer.isInvisible()) {
                     this.renderPlayerArm(poseStack, multiBufferSource, j, i, h, humanoidArm);
@@ -429,6 +439,11 @@ public class ItemInHandRenderer {
                 );
             } else {
                 boolean bl4 = humanoidArm == HumanoidArm.RIGHT;
+                ItemTransforms.TransformType transformType = bl4
+                    ? ItemTransforms.TransformType.FIRST_PERSON_RIGHT_HAND
+                    : ItemTransforms.TransformType.FIRST_PERSON_LEFT_HAND;
+                BakedModel bakedModel = this.itemRenderer
+                    .getModel(itemStack, abstractClientPlayer.level, abstractClientPlayer, abstractClientPlayer.getId() + transformType.ordinal());
                 if (abstractClientPlayer.isUsingItem()
                     && abstractClientPlayer.getUseItemRemainingTicks() > 0
                     && abstractClientPlayer.getUsedItemHand() == interactionHand) {
@@ -504,19 +519,23 @@ public class ItemInHandRenderer {
                     float hb = -0.2F * Mth.sin(h * (float) Math.PI);
                     int ib = bl4 ? 1 : -1;
                     poseStack.translate(ib * fb, gb, hb);
-                    this.applyItemArmTransform(poseStack, humanoidArm, i);
+                    if (bakedModel.isGui3d()) {
+                        this.applyItemArmTransform(poseStack, humanoidArm, i);
+                    }
+
                     this.applyItemArmAttackTransform(poseStack, humanoidArm, h);
                 }
 
-                this.renderItem(
-                    abstractClientPlayer,
-                    itemStack,
-                    bl4 ? ItemTransforms.TransformType.FIRST_PERSON_RIGHT_HAND : ItemTransforms.TransformType.FIRST_PERSON_LEFT_HAND,
-                    !bl4,
-                    poseStack,
-                    multiBufferSource,
-                    j
-                );
+                if (bakedModel.isGui3d()) {
+                    poseStack.translate(-0.56, 0.15, 0.0);
+                    poseStack.scale(1.6F, 1.6F, 1.6F);
+                } else {
+                    poseStack.translate(-0.2, -0.9, -0.8);
+                    poseStack.scale(2.3F, 2.3F, 2.3F);
+                    poseStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+                }
+
+                this.itemRenderer.render(itemStack, transformType, !bl4, poseStack, multiBufferSource, j, OverlayTexture.NO_OVERLAY, bakedModel);
             }
 
             poseStack.popPose();

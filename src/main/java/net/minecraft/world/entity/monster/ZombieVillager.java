@@ -224,10 +224,6 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         }
 
         villager.setVillagerData(this.getVillagerData());
-        if (this.gossips != null) {
-            villager.setGossips(this.gossips);
-        }
-
         if (this.tradeOffers != null) {
             villager.setOffers(new MerchantOffers(this.tradeOffers));
         }

@@ -21,6 +21,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -65,9 +66,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.phys.Vec3;
 
 public abstract class Mob extends LivingEntity {
     private static final EntityDataAccessor<Byte> DATA_MOB_FLAGS_ID = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BYTE);
@@ -104,6 +107,7 @@ public abstract class Mob extends LivingEntity {
     @Nullable
     private ResourceLocation lootTable;
     private long lootTableSeed;
+    private static final EntityDataAccessor<Optional<BlockState>> DATA_CARRY_STATE = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BLOCK_STATE);
     @Nullable
     private Entity leashHolder;
     private int delayedLeashHolderId;
@@ -225,7 +229,18 @@ public abstract class Mob extends LivingEntity {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
+        this.entityData.define(DATA_CARRY_STATE, Optional.empty());
         this.entityData.define(DATA_MOB_FLAGS_ID, (byte)0);
+    }
+
+    public void setCarriedBlock(@Nullable BlockState blockState) {
+        this.entityData.set(DATA_CARRY_STATE, Optional.ofNullable(blockState));
+    }
+
+    @Nullable
+    @Override
+    public BlockState getCarriedBlock() {
+        return this.entityData.get(DATA_CARRY_STATE).orElse(null);
     }
 
     public int getAmbientSoundInterval() {
@@ -262,7 +277,7 @@ public abstract class Mob extends LivingEntity {
     }
 
     @Override
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         if (this.xpReward > 0) {
             int i = this.xpReward;
 
@@ -342,6 +357,11 @@ public abstract class Mob extends LivingEntity {
         super.addAdditionalSaveData(compoundTag);
         compoundTag.putBoolean("CanPickUpLoot", this.canPickUpLoot());
         compoundTag.putBoolean("PersistenceRequired", this.persistenceRequired);
+        BlockState blockState = this.getCarriedBlock();
+        if (blockState != null) {
+            compoundTag.put("carriedBlockState", NbtUtils.writeBlockState(blockState));
+        }
+
         ListTag listTag = new ListTag();
 
         for (ItemStack itemStack : this.armorItems) {
@@ -413,6 +433,15 @@ public abstract class Mob extends LivingEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
+        BlockState blockState = null;
+        if (compoundTag.contains("carriedBlockState", 10)) {
+            blockState = NbtUtils.readBlockState(compoundTag.getCompound("carriedBlockState"));
+            if (blockState.isAir()) {
+                blockState = null;
+            }
+        }
+
+        this.setCarriedBlock(blockState);
         if (compoundTag.contains("CanPickUpLoot", 1)) {
             this.setCanPickUpLoot(compoundTag.getBoolean("CanPickUpLoot"));
         }
@@ -1403,6 +1432,16 @@ public abstract class Mob extends LivingEntity {
     public ItemStack getPickResult() {
         SpawnEggItem spawnEggItem = SpawnEggItem.byId(this.getType());
         return spawnEggItem == null ? null : new ItemStack(spawnEggItem);
+    }
+
+    public boolean canStealItem() {
+        return false;
+    }
+
+    @Override
+    public void throwEntity(ServerPlayer serverPlayer, Vec3 vec3) {
+        super.throwEntity(serverPlayer, vec3);
+        this.playAmbientSound();
     }
 }
 

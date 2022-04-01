@@ -210,6 +210,7 @@ import net.minecraft.util.datafix.schemas.V2707;
 import net.minecraft.util.datafix.schemas.V2831;
 import net.minecraft.util.datafix.schemas.V2832;
 import net.minecraft.util.datafix.schemas.V2842;
+import net.minecraft.util.datafix.schemas.V3076;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -867,6 +868,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new StructureSettingsFlattenFix(schema154));
         Schema schema155 = dataFixerBuilder.addSchema(2970, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new StructuresBecomeConfiguredFix(schema155));
+        Schema schema156 = dataFixerBuilder.addSchema(3076, V3076::new);
+        dataFixerBuilder.addFixer(new AddNewChoices(schema156, "Added Sculk Catalyst", References.BLOCK_ENTITY));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> map) {

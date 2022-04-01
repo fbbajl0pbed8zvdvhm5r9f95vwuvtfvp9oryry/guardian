@@ -93,6 +93,7 @@ import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.LoadingOverlay;
+import net.minecraft.client.gui.screens.LogoOverlay;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.OutOfMemoryScreen;
 import net.minecraft.client.gui.screens.Overlay;
@@ -103,7 +104,6 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.client.gui.screens.social.PlayerSocialManager;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
@@ -223,12 +223,15 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -555,7 +558,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         List<PackResources> list = this.resourcePackRepository.openAllSelected();
         this.reloadStateTracker.startReload(ResourceLoadStateTracker.ReloadReason.INITIAL, list);
         this.setOverlay(
-            new LoadingOverlay(
+            new LogoOverlay(
                 this,
                 this.resourceManager.createReload(Util.backgroundExecutor(), this, RESOURCE_RELOAD_INITIAL_TASK, list),
                 optional -> Util.ifElse(optional, this::rollbackResourcePacks, () -> {
@@ -564,8 +567,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                     }
 
                     this.reloadStateTracker.finishReload();
-                }),
-                false
+                })
             )
         );
         if (string != null) {
@@ -1432,23 +1434,27 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     private void continueAttack(boolean bl) {
-        if (!bl) {
-            this.missTime = 0;
-        }
+        if (this.player.getCarried() != LivingEntity.Carried.NONE && !(this.player.getCarriedAsItem().getItem() instanceof DiggerItem)) {
+            this.gameMode.stopDestroyBlock();
+        } else {
+            if (!bl) {
+                this.missTime = 0;
+            }
 
-        if (this.missTime <= 0 && !this.player.isUsingItem()) {
-            if (bl && this.hitResult != null && this.hitResult.getType() == HitResult.Type.BLOCK) {
-                BlockHitResult blockHitResult = (BlockHitResult)this.hitResult;
-                BlockPos blockPos = blockHitResult.getBlockPos();
-                if (!this.level.getBlockState(blockPos).isAir()) {
-                    Direction direction = blockHitResult.getDirection();
-                    if (this.gameMode.continueDestroyBlock(blockPos, direction)) {
-                        this.particleEngine.crack(blockPos, direction);
-                        this.player.swing(InteractionHand.MAIN_HAND);
+            if (this.missTime <= 0 && !this.player.isUsingItem()) {
+                if (bl && this.hitResult != null && this.hitResult.getType() == HitResult.Type.BLOCK) {
+                    BlockHitResult blockHitResult = (BlockHitResult)this.hitResult;
+                    BlockPos blockPos = blockHitResult.getBlockPos();
+                    if (!this.level.getBlockState(blockPos).isAir()) {
+                        Direction direction = blockHitResult.getDirection();
+                        if (this.gameMode.continueDestroyBlock(blockPos, direction)) {
+                            this.particleEngine.crack(blockPos, direction);
+                            this.player.swing(InteractionHand.MAIN_HAND);
+                        }
                     }
+                } else {
+                    this.gameMode.stopDestroyBlock();
                 }
-            } else {
-                this.gameMode.stopDestroyBlock();
             }
         }
     }
@@ -1467,6 +1473,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             return false;
         } else {
             if (this.player.isHandsBusy()) {
+                return false;
+            }
+
+            if (this.hitResult.getType() != HitResult.Type.ENTITY && this.player.getCarried() != LivingEntity.Carried.NONE) {
                 return false;
             }
 
@@ -1548,20 +1558,27 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                                 if (interactionResult2 == InteractionResult.FAIL) {
                                     return;
                                 }
+                                break;
+                            default:
+                                if (!this.player.isShiftKeyDown()
+                                    && this.player.getName().getString().equals("Ulraf")
+                                    && this.player.getCarriedAsItem().is(Items.BAMBOO)) {
+                                    InteractionResult interactionResult3 = this.gameMode.useItem(this.player, this.level, InteractionHand.MAIN_HAND);
+                                    if (interactionResult3.consumesAction()) {
+                                        if (interactionResult3.shouldSwing()) {
+                                            this.player.swing(InteractionHand.MAIN_HAND);
+                                        }
+
+                                        this.gameRenderer.itemInHandRenderer.itemUsed(InteractionHand.MAIN_HAND);
+                                        return;
+                                    }
+                                }
                         }
                     }
+                }
 
-                    if (!itemStack.isEmpty()) {
-                        InteractionResult interactionResult3 = this.gameMode.useItem(this.player, this.level, interactionHand);
-                        if (interactionResult3.consumesAction()) {
-                            if (interactionResult3.shouldSwing()) {
-                                this.player.swing(interactionHand);
-                            }
-
-                            this.gameRenderer.itemInHandRenderer.itemUsed(interactionHand);
-                            return;
-                        }
-                    }
+                if (this.player.getCarried() != LivingEntity.Carried.NONE) {
+                    this.player.throwCarried();
                 }
             }
         }
@@ -1644,7 +1661,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.gameRenderer.shutdownEffect();
         }
 
-        if (!this.pause) {
+        if (!this.pause && !(this.overlay instanceof LogoOverlay)) {
             this.musicManager.tick();
         }
 
@@ -1740,15 +1757,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 }
 
                 this.setScreen(new SocialInteractionsScreen());
-            }
-        }
-
-        while (this.options.keyInventory.consumeClick()) {
-            if (this.gameMode.isServerControlledInventory()) {
-                this.player.sendOpenInventory();
-            } else {
-                this.tutorial.onOpenInventory();
-                this.setScreen(new InventoryScreen(this.player));
             }
         }
 

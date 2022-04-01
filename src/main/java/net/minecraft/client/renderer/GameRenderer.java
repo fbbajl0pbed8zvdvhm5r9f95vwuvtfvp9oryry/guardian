@@ -808,7 +808,12 @@ public class GameRenderer implements ResourceManagerReloadListener, AutoCloseabl
                 float g = 1.0F;
                 AABB aABB = entity.getBoundingBox().expandTowards(vec32.scale(d)).inflate(1.0, 1.0, 1.0);
                 EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(
-                    entity, vec3, vec33, aABB, entityx -> !entityx.isSpectator() && entityx.isPickable(), e
+                    entity,
+                    vec3,
+                    vec33,
+                    aABB,
+                    entity2x -> !entity2x.isSpectator() && entity2x.isPickable() && entity2x.getRootVehicle() != entity.getRootVehicle(),
+                    e
                 );
                 if (entityHitResult != null) {
                     Entity entity2 = entityHitResult.getEntity();

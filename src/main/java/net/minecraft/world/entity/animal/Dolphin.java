@@ -246,6 +246,11 @@ public class Dolphin extends WaterAnimal {
         if (this.isNoAi()) {
             this.setAirSupply(this.getMaxAirSupply());
         } else {
+            if (this.getVehicle() instanceof Player player && player.isSwimming()) {
+                this.setXRot(player.getXRot());
+                this.setYRot(player.getYRot());
+            }
+
             if (this.isInWaterRainOrBubble()) {
                 this.setMoisntessLevel(2400);
             } else {

@@ -3,6 +3,7 @@ package net.minecraft.world.entity.boss.enderdragon;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -242,6 +243,11 @@ public class EnderDragon extends Mob implements Enemy {
                     }
 
                     Vec3 vec32 = dragonPhaseInstance.getFlyTargetLocation();
+                    Optional<Entity> optional = this.getPassengers().stream().findFirst();
+                    if (optional.isPresent() && optional.get() instanceof Player player) {
+                        vec32 = this.position().add(player.getViewVector(1.0F).scale(30.0));
+                    }
+
                     if (vec32 != null) {
                         double m = vec32.x - this.getX();
                         double n = vec32.y - this.getY();
@@ -402,6 +408,10 @@ public class EnderDragon extends Mob implements Enemy {
             }
 
             this.nearestCrystal = endCrystal;
+        }
+
+        if (this.nearestCrystal != null) {
+            this.ejectPassengers();
         }
     }
 
@@ -883,8 +893,19 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     @Override
+    public boolean rideableUnderWater() {
+        return true;
+    }
+
+    @Override
     protected boolean canRide(Entity entity) {
-        return false;
+        return true;
+    }
+
+    @Override
+    public void positionRider(Entity entity) {
+        super.positionRider(entity);
+        entity.setPos(this.getX(), this.getY(0.5) - 1.5, this.getZ());
     }
 
     @Override

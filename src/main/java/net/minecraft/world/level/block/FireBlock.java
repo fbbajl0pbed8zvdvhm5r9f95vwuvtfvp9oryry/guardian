@@ -1,18 +1,29 @@
 package net.minecraft.world.level.block;
 
+import com.google.common.base.Suppliers;
+import com.google.common.collect.BiMap;
+import com.google.common.collect.ImmutableBiMap;
 import com.google.common.collect.ImmutableMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Tuple;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.CarriedBlocks;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -49,13 +60,25 @@ public class FireBlock extends BaseFireBlock {
     private static final int FLAME_INSTANT = 60;
     private static final int FLAME_EASY = 30;
     private static final int FLAME_MEDIUM = 15;
-    private static final int FLAME_HARD = 5;
+    protected static final int FLAME_HARD = 5;
     private static final int BURN_INSTANT = 100;
     private static final int BURN_EASY = 60;
     private static final int BURN_MEDIUM = 20;
     private static final int BURN_HARD = 5;
     private final Object2IntMap<Block> flameOdds = new Object2IntOpenHashMap<>();
     private final Object2IntMap<Block> burnOdds = new Object2IntOpenHashMap<>();
+    private final Supplier<BiMap<Block, Tuple<Double, Block>>> fireInteractions = Suppliers.memoize(
+        () -> ImmutableBiMap.<Block, Tuple<Double, Block>>builder()
+            .put(Blocks.SAND, new Tuple<>(0.5, Blocks.GLASS))
+            .put(Blocks.CLAY, new Tuple<>(0.5, Blocks.BRICKS))
+            .put(Blocks.COAL_ORE, new Tuple<>(0.75, Blocks.SOUL_FIRE))
+            .put(Blocks.GRASS, new Tuple<>(0.15, Blocks.FIRE))
+            .put(Blocks.TALL_GRASS, new Tuple<>(0.15, Blocks.FIRE))
+            .put(Blocks.MUSHROOM_STEM, new Tuple<>(0.05, Blocks.SHROOMLIGHT))
+            .put(Blocks.RED_MUSHROOM_BLOCK, new Tuple<>(0.05, Blocks.SHROOMLIGHT))
+            .put(Blocks.BROWN_MUSHROOM_BLOCK, new Tuple<>(0.05, Blocks.SHROOMLIGHT))
+            .build()
+    );
 
     public FireBlock(BlockBehaviour.Properties properties) {
         super(properties, 1.0F);
@@ -165,12 +188,37 @@ public class FireBlock extends BaseFireBlock {
                 if (i != j) {
                     blockState = blockState.setValue(AGE, j);
                     serverLevel.setBlock(blockPos, blockState, 4);
+
+                    for (Direction direction : Direction.values()) {
+                        BlockPos blockPos2 = blockPos.relative(direction);
+                        BlockState blockState3 = serverLevel.getBlockState(blockPos2);
+                        Block block = blockState3.getBlock();
+                        ItemStack itemStack = CarriedBlocks.getItemStackFromBlock(blockState3);
+                        if (!itemStack.isEmpty()) {
+                            Optional<SmeltingRecipe> optional = serverLevel.getRecipeManager()
+                                .getRecipeFor(RecipeType.SMELTING, new SimpleContainer(itemStack), serverLevel);
+                            Optional<BlockState> optional2 = optional.flatMap(
+                                smeltingRecipe -> CarriedBlocks.getBlockFromItemStack(smeltingRecipe.getResultItem())
+                            );
+                            if (optional2.isPresent()) {
+                                serverLevel.setBlock(blockPos2, optional2.get(), 3);
+                                continue;
+                            }
+                        }
+
+                        if (this.fireInteractions.get().containsKey(block)) {
+                            Tuple<Double, Block> tuple = this.fireInteractions.get().get(block);
+                            if (serverLevel.random.nextDouble() > tuple.getA()) {
+                                serverLevel.setBlock(blockPos2, tuple.getB().defaultBlockState(), 3);
+                            }
+                        }
+                    }
                 }
 
                 if (!bl) {
                     if (!this.isValidFireLocation(serverLevel, blockPos)) {
-                        BlockPos blockPos2 = blockPos.below();
-                        if (!serverLevel.getBlockState(blockPos2).isFaceSturdy(serverLevel, blockPos2, Direction.UP) || i > 3) {
+                        BlockPos blockPos3 = blockPos.below();
+                        if (!serverLevel.getBlockState(blockPos3).isFaceSturdy(serverLevel, blockPos3, Direction.UP) || i > 3) {
                             serverLevel.removeBlock(blockPos, false);
                         }
 
@@ -237,7 +285,7 @@ public class FireBlock extends BaseFireBlock {
             : this.burnOdds.getInt(blockState.getBlock());
     }
 
-    private int getFlameOdds(BlockState blockState) {
+    public int getFlameOdds(BlockState blockState) {
         return blockState.hasProperty(BlockStateProperties.WATERLOGGED) && blockState.getValue(BlockStateProperties.WATERLOGGED)
             ? 0
             : this.flameOdds.getInt(blockState.getBlock());

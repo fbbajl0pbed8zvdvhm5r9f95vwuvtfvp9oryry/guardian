@@ -901,6 +901,19 @@ public class SoundEvents {
     public static final SoundEvent SCAFFOLDING_HIT = register("block.scaffolding.hit");
     public static final SoundEvent SCAFFOLDING_PLACE = register("block.scaffolding.place");
     public static final SoundEvent SCAFFOLDING_STEP = register("block.scaffolding.step");
+    public static final SoundEvent SCULK_BLOCK_SPREAD = register("block.sculk.spread");
+    public static final SoundEvent SCULK_BLOCK_CHARGE = register("block.sculk.charge");
+    public static final SoundEvent SCULK_BLOCK_BREAK = register("block.sculk.break");
+    public static final SoundEvent SCULK_BLOCK_FALL = register("block.sculk.fall");
+    public static final SoundEvent SCULK_BLOCK_HIT = register("block.sculk.hit");
+    public static final SoundEvent SCULK_BLOCK_PLACE = register("block.sculk.place");
+    public static final SoundEvent SCULK_BLOCK_STEP = register("block.sculk.step");
+    public static final SoundEvent SCULK_CATALYST_BLOOM = register("block.sculk_catalyst.bloom");
+    public static final SoundEvent SCULK_CATALYST_BREAK = register("block.sculk_catalyst.break");
+    public static final SoundEvent SCULK_CATALYST_FALL = register("block.sculk_catalyst.fall");
+    public static final SoundEvent SCULK_CATALYST_HIT = register("block.sculk_catalyst.hit");
+    public static final SoundEvent SCULK_CATALYST_PLACE = register("block.sculk_catalyst.place");
+    public static final SoundEvent SCULK_CATALYST_STEP = register("block.sculk_catalyst.step");
     public static final SoundEvent SCULK_CLICKING = register("block.sculk_sensor.clicking");
     public static final SoundEvent SCULK_CLICKING_STOP = register("block.sculk_sensor.clicking_stop");
     public static final SoundEvent SCULK_SENSOR_BREAK = register("block.sculk_sensor.break");
@@ -908,6 +921,11 @@ public class SoundEvents {
     public static final SoundEvent SCULK_SENSOR_HIT = register("block.sculk_sensor.hit");
     public static final SoundEvent SCULK_SENSOR_PLACE = register("block.sculk_sensor.place");
     public static final SoundEvent SCULK_SENSOR_STEP = register("block.sculk_sensor.step");
+    public static final SoundEvent SCULK_VEIN_BREAK = register("block.sculk_vein.break");
+    public static final SoundEvent SCULK_VEIN_FALL = register("block.sculk_vein.fall");
+    public static final SoundEvent SCULK_VEIN_HIT = register("block.sculk_vein.hit");
+    public static final SoundEvent SCULK_VEIN_PLACE = register("block.sculk_vein.place");
+    public static final SoundEvent SCULK_VEIN_STEP = register("block.sculk_vein.step");
     public static final SoundEvent SHEEP_AMBIENT = register("entity.sheep.ambient");
     public static final SoundEvent SHEEP_DEATH = register("entity.sheep.death");
     public static final SoundEvent SHEEP_HURT = register("entity.sheep.hurt");
@@ -1207,6 +1225,8 @@ public class SoundEvents {
     public static final SoundEvent ZOMBIE_VILLAGER_DEATH = register("entity.zombie_villager.death");
     public static final SoundEvent ZOMBIE_VILLAGER_HURT = register("entity.zombie_villager.hurt");
     public static final SoundEvent ZOMBIE_VILLAGER_STEP = register("entity.zombie_villager.step");
+    public static final SoundEvent OOOF = register("nothingtoseeheremovealong:ooof");
+    public static final SoundEvent AWESOME_INTRO = register("nothingtoseeheremovealong:awesome_intro");
 
     private static SoundEvent register(String string) {
         return Registry.register(Registry.SOUND_EVENT, string, new SoundEvent(new ResourceLocation(string)));

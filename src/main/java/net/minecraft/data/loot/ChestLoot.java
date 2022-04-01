@@ -595,6 +595,7 @@ public class ChestLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                         .add(LootItem.lootTableItem(Items.DIAMOND_HORSE_ARMOR).setWeight(3))
                         .add(LootItem.lootTableItem(Blocks.OBSIDIAN).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 4.0F))))
                 )
+                .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Blocks.END_PORTAL_FRAME)))
         );
         biConsumer.accept(
             BuiltInLootTables.PILLAGER_OUTPOST,

@@ -50,6 +50,7 @@ import net.minecraft.network.protocol.game.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
+import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundTagQueryPacket;
 import net.minecraft.network.protocol.game.ServerGamePacketListener;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
@@ -95,6 +96,7 @@ import net.minecraft.network.protocol.game.ServerboundSetStructureBlockPacket;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
+import net.minecraft.network.protocol.game.ServerboundThrowPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -109,6 +111,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
@@ -120,7 +123,6 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.BeaconMenu;
-import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
@@ -695,12 +697,6 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
 
     @Override
     public void handleSelectTrade(ServerboundSelectTradePacket serverboundSelectTradePacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundSelectTradePacket, this, this.player.getLevel());
-        int i = serverboundSelectTradePacket.getItem();
-        if (this.player.containerMenu instanceof MerchantMenu merchantMenu) {
-            merchantMenu.setSelectionHint(i);
-            merchantMenu.tryMoveItems(i);
-        }
     }
 
     @Override
@@ -1242,9 +1238,28 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
 
     @Override
     public void handleAnimate(ServerboundSwingPacket serverboundSwingPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundSwingPacket, this, this.player.getLevel());
         this.player.resetLastActionTime();
         this.player.swing(serverboundSwingPacket.getHand());
+    }
+
+    @Override
+    public void handleThrow(ServerboundThrowPacket serverboundThrowPacket) {
+        PacketUtils.ensureRunningOnSameThread(serverboundThrowPacket, this, this.player.getLevel());
+        LivingEntity.Carried carried = this.player.getCarried();
+        Vec3 vec3 = this.player.getDeltaMovement().add(this.player.getViewVector(0.0F));
+        switch (carried) {
+            case BLOCK:
+                this.player.tryThrowBlock(vec3);
+                break;
+            case MOB:
+                this.player.tryThrowEntities(vec3);
+                break;
+            case NONE:
+                this.player.connection.send(new ClientboundSetPassengersPacket(this.player));
+        }
+
+        this.player.resetLastActionTime();
+        this.player.swing(InteractionHand.MAIN_HAND);
     }
 
     @Override

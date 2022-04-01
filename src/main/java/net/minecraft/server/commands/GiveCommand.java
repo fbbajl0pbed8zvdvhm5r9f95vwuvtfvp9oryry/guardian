@@ -13,8 +13,9 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.CarriedBlocks;
 
 public class GiveCommand {
     public static final int MAX_ALLOWED_ITEMSTACKS = 100;
@@ -68,14 +69,10 @@ public class GiveCommand {
                 int m = Math.min(j, l);
                 l -= m;
                 ItemStack itemStack = itemInput.createItemStack(m, false);
-                boolean bl = serverPlayer.getInventory().add(itemStack);
-                if (bl && itemStack.isEmpty()) {
-                    itemStack.setCount(1);
-                    ItemEntity itemEntity2 = serverPlayer.drop(itemStack, false);
-                    if (itemEntity2 != null) {
-                        itemEntity2.makeFakeItem();
-                    }
-
+                if (serverPlayer.getCarried() == LivingEntity.Carried.NONE && itemStack.getCount() == 1) {
+                    serverPlayer.setCarriedBlock(CarriedBlocks.getBlockFromItemStack(itemStack).orElse(null));
+                } else if (!itemStack.isEmpty()) {
+                    serverPlayer.drop(itemStack, false);
                     serverPlayer.level
                         .playSound(
                             null,
@@ -87,13 +84,6 @@ public class GiveCommand {
                             0.2F,
                             ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
                         );
-                    serverPlayer.containerMenu.broadcastChanges();
-                } else {
-                    ItemEntity itemEntity = serverPlayer.drop(itemStack, false);
-                    if (itemEntity != null) {
-                        itemEntity.setNoPickUpDelay();
-                        itemEntity.setOwner(serverPlayer.getUUID());
-                    }
                 }
             }
         }

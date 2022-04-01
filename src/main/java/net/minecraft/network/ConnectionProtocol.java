@@ -163,6 +163,7 @@ import net.minecraft.network.protocol.game.ServerboundSetStructureBlockPacket;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
+import net.minecraft.network.protocol.game.ServerboundThrowPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
@@ -354,6 +355,7 @@ public enum ConnectionProtocol {
                     .addPacket(ServerboundSetStructureBlockPacket.class, ServerboundSetStructureBlockPacket::new)
                     .addPacket(ServerboundSignUpdatePacket.class, ServerboundSignUpdatePacket::new)
                     .addPacket(ServerboundSwingPacket.class, ServerboundSwingPacket::new)
+                    .addPacket(ServerboundThrowPacket.class, ServerboundThrowPacket::new)
                     .addPacket(ServerboundTeleportToEntityPacket.class, ServerboundTeleportToEntityPacket::new)
                     .addPacket(ServerboundUseItemOnPacket.class, ServerboundUseItemOnPacket::new)
                     .addPacket(ServerboundUseItemPacket.class, ServerboundUseItemPacket::new)

@@ -23,7 +23,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -35,7 +34,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -47,7 +45,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -58,8 +55,6 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.VillagerGoalPackages;
-import net.minecraft.world.entity.ai.gossip.GossipContainer;
-import net.minecraft.world.entity.ai.gossip.GossipType;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
@@ -112,9 +107,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     private Player lastTradedPlayer;
     private boolean chasing;
     private int foodLevel;
-    private final GossipContainer gossips = new GossipContainer();
-    private long lastGossipTime;
-    private long lastGossipDecayTime;
     private int villagerXp;
     private long lastRestockGameTime;
     private int numberOfRestocksToday;
@@ -304,8 +296,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         if (this.getUnhappyCounter() > 0) {
             this.setUnhappyCounter(this.getUnhappyCounter() - 1);
         }
-
-        this.maybeDecayGossip();
     }
 
     @Override
@@ -333,8 +323,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             return InteractionResult.sidedSuccess(this.level.isClientSide);
         }
 
-        if (!this.level.isClientSide && !this.offers.isEmpty()) {
-            this.startTrading(player);
+        if (!this.level.isClientSide && !this.tryTradeWithPlayer(player)) {
+            this.setUnhappy();
         }
 
         return InteractionResult.sidedSuccess(this.level.isClientSide);
@@ -345,12 +335,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         if (!this.level.isClientSide()) {
             this.playSound(SoundEvents.VILLAGER_NO, this.getSoundVolume(), this.getVoicePitch());
         }
-    }
-
-    private void startTrading(Player player) {
-        this.updateSpecialPrices(player);
-        this.setTradingPlayer(player);
-        this.openTradingScreen(player, this.getDisplayName(), this.getVillagerData().getLevel());
     }
 
     @Override
@@ -365,13 +349,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     @Override
     protected void stopTrading() {
         super.stopTrading();
-        this.resetSpecialPrices();
-    }
-
-    private void resetSpecialPrices() {
-        for (MerchantOffer merchantOffer : this.getOffers()) {
-            merchantOffer.resetSpecialPriceDiff();
-        }
     }
 
     @Override
@@ -448,26 +425,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         }
     }
 
-    private void updateSpecialPrices(Player player) {
-        int i = this.getPlayerReputation(player);
-        if (i != 0) {
-            for (MerchantOffer merchantOffer : this.getOffers()) {
-                merchantOffer.addToSpecialPriceDiff(-Mth.floor(i * merchantOffer.getPriceMultiplier()));
-            }
-        }
-
-        if (player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE)) {
-            MobEffectInstance mobEffectInstance = player.getEffect(MobEffects.HERO_OF_THE_VILLAGE);
-            int j = mobEffectInstance.getAmplifier();
-
-            for (MerchantOffer merchantOffer2 : this.getOffers()) {
-                double d = 0.3 + 0.0625 * j;
-                int k = (int)Math.floor(d * merchantOffer2.getBaseCostA().getCount());
-                merchantOffer2.addToSpecialPriceDiff(-Math.max(k, 1));
-            }
-        }
-    }
-
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -482,10 +439,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             .resultOrPartial(LOGGER::error)
             .ifPresent(tag -> compoundTag.put("VillagerData", tag));
         compoundTag.putByte("FoodLevel", (byte)this.foodLevel);
-        compoundTag.put("Gossips", this.gossips.store(NbtOps.INSTANCE).getValue());
         compoundTag.putInt("Xp", this.villagerXp);
         compoundTag.putLong("LastRestock", this.lastRestockGameTime);
-        compoundTag.putLong("LastGossipDecay", this.lastGossipDecayTime);
         compoundTag.putInt("RestocksToday", this.numberOfRestocksToday);
         if (this.assignProfessionWhenSpawned) {
             compoundTag.putBoolean("AssignProfessionWhenSpawned", true);
@@ -509,13 +464,11 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         }
 
         ListTag listTag = compoundTag.getList("Gossips", 10);
-        this.gossips.update(new Dynamic<>(NbtOps.INSTANCE, listTag));
         if (compoundTag.contains("Xp", 3)) {
             this.villagerXp = compoundTag.getInt("Xp");
         }
 
         this.lastRestockGameTime = compoundTag.getLong("LastRestock");
-        this.lastGossipDecayTime = compoundTag.getLong("LastGossipDecay");
         this.setCanPickUpLoot(true);
         if (this.level instanceof ServerLevel) {
             this.refreshBrain((ServerLevel)this.level);
@@ -576,17 +529,11 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
 
     @Override
     protected void rewardTradeXp(MerchantOffer merchantOffer) {
-        int i = 3 + this.random.nextInt(4);
         this.villagerXp = this.villagerXp + merchantOffer.getXp();
         this.lastTradedPlayer = this.getTradingPlayer();
         if (this.shouldIncreaseLevel()) {
             this.updateMerchantTimer = 40;
             this.increaseProfessionLevelOnUpdate = true;
-            i += 5;
-        }
-
-        if (merchantOffer.shouldRewardExp()) {
-            this.level.addFreshEntity(new ExperienceOrb(this.level, this.getX(), this.getY() + 0.5, this.getZ(), i));
         }
     }
 
@@ -687,10 +634,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
                 }
             }
         }
-    }
-
-    public int getPlayerReputation(Player player) {
-        return this.gossips.getReputation(player.getUUID(), gossipType -> true);
     }
 
     private void digestFood(int i) {
@@ -856,27 +799,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             VillagerTrades.ItemListing[] itemListings = int2ObjectMap.get(villagerData.getLevel());
             if (itemListings != null) {
                 MerchantOffers merchantOffers = this.getOffers();
-                this.addOffersFromItemListings(merchantOffers, itemListings, 2);
+                this.addOffersFromItemListings(merchantOffers, itemListings, Integer.MAX_VALUE);
             }
-        }
-    }
-
-    public void gossip(ServerLevel serverLevel, Villager villager, long l) {
-        if ((l < this.lastGossipTime || l >= this.lastGossipTime + 1200L) && (l < villager.lastGossipTime || l >= villager.lastGossipTime + 1200L)) {
-            this.gossips.transferFrom(villager.gossips, this.random, 10);
-            this.lastGossipTime = l;
-            villager.lastGossipTime = l;
-            this.spawnGolemIfNeeded(serverLevel, l, 5);
-        }
-    }
-
-    private void maybeDecayGossip() {
-        long l = this.level.getGameTime();
-        if (this.lastGossipDecayTime == 0L) {
-            this.lastGossipDecayTime = l;
-        } else if (l >= this.lastGossipDecayTime + 24000L) {
-            this.gossips.decay();
-            this.lastGossipDecayTime = l;
         }
     }
 
@@ -943,16 +867,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
 
     @Override
     public void onReputationEventFrom(ReputationEventType reputationEventType, Entity entity) {
-        if (reputationEventType == ReputationEventType.ZOMBIE_VILLAGER_CURED) {
-            this.gossips.add(entity.getUUID(), GossipType.MAJOR_POSITIVE, 20);
-            this.gossips.add(entity.getUUID(), GossipType.MINOR_POSITIVE, 25);
-        } else if (reputationEventType == ReputationEventType.TRADE) {
-            this.gossips.add(entity.getUUID(), GossipType.TRADING, 2);
-        } else if (reputationEventType == ReputationEventType.VILLAGER_HURT) {
-            this.gossips.add(entity.getUUID(), GossipType.MINOR_NEGATIVE, 25);
-        } else if (reputationEventType == ReputationEventType.VILLAGER_KILLED) {
-            this.gossips.add(entity.getUUID(), GossipType.MAJOR_NEGATIVE, 25);
-        }
     }
 
     @Override
@@ -967,14 +881,6 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     private void resetNumberOfRestocks() {
         this.catchUpDemand();
         this.numberOfRestocksToday = 0;
-    }
-
-    public GossipContainer getGossips() {
-        return this.gossips;
-    }
-
-    public void setGossips(Tag tag) {
-        this.gossips.update(new Dynamic<>(NbtOps.INSTANCE, tag));
     }
 
     @Override

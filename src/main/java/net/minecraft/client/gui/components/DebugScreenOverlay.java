@@ -367,7 +367,10 @@ public class DebugScreenOverlay extends GuiComponent {
             list.add("Shader: " + postChain.getName());
         }
 
-        list.add(this.minecraft.getSoundManager().getDebugString() + String.format(" (Mood %d%%)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F)));
+        list.add(
+            this.minecraft.getSoundManager().getDebugString()
+                + String.format(" (Number of ghosts in world: %d)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F))
+        );
         return list;
     }
 

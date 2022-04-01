@@ -2361,16 +2361,10 @@ public class BlockModelGenerators {
 
     private void createEndPortalFrame() {
         ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.END_PORTAL_FRAME);
-        ResourceLocation resourceLocation2 = ModelLocationUtils.getModelLocation(Blocks.END_PORTAL_FRAME, "_filled");
         this.blockStateOutput
             .accept(
-                MultiVariantGenerator.multiVariant(Blocks.END_PORTAL_FRAME)
-                    .with(
-                        PropertyDispatch.property(BlockStateProperties.EYE)
-                            .select(false, Variant.variant().with(VariantProperties.MODEL, resourceLocation))
-                            .select(true, Variant.variant().with(VariantProperties.MODEL, resourceLocation2))
-                    )
-                    .with(createHorizontalFacingDispatchAlt())
+                MultiVariantGenerator.multiVariant(Blocks.END_PORTAL_FRAME, Variant.variant().with(VariantProperties.MODEL, resourceLocation))
+                    .with(this.createColumnWithFacing())
             );
     }
 
@@ -3838,6 +3832,30 @@ public class BlockModelGenerators {
         this.blockStateOutput.accept(multiPartGenerator);
     }
 
+    private void createSculkCatalyst() {
+        ResourceLocation resourceLocation = TextureMapping.getBlockTexture(Blocks.SCULK_CATALYST, "_bottom");
+        TextureMapping textureMapping = new TextureMapping()
+            .put(TextureSlot.BOTTOM, resourceLocation)
+            .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.SCULK_CATALYST, "_top"))
+            .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.SCULK_CATALYST, "_side"));
+        TextureMapping textureMapping2 = new TextureMapping()
+            .put(TextureSlot.BOTTOM, resourceLocation)
+            .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.SCULK_CATALYST, "_top_bloom"))
+            .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.SCULK_CATALYST, "_side_bloom"));
+        ResourceLocation resourceLocation2 = ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(Blocks.SCULK_CATALYST, "", textureMapping, this.modelOutput);
+        ResourceLocation resourceLocation3 = ModelTemplates.CUBE_BOTTOM_TOP
+            .createWithSuffix(Blocks.SCULK_CATALYST, "_bloom", textureMapping2, this.modelOutput);
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.multiVariant(Blocks.SCULK_CATALYST)
+                    .with(
+                        PropertyDispatch.property(BlockStateProperties.BLOOM)
+                            .generate(boolean_ -> Variant.variant().with(VariantProperties.MODEL, boolean_ ? resourceLocation3 : resourceLocation2))
+                    )
+            );
+        this.delegateItemModel(Items.SCULK_CATALYST, resourceLocation2);
+    }
+
     private void createMagmaBlock() {
         this.blockStateOutput
             .accept(
@@ -4105,6 +4123,7 @@ public class BlockModelGenerators {
         this.createTrivialCube(Blocks.RAW_IRON_BLOCK);
         this.createTrivialCube(Blocks.RAW_COPPER_BLOCK);
         this.createTrivialCube(Blocks.RAW_GOLD_BLOCK);
+        this.createRotatedMirroredVariantBlock(Blocks.SCULK);
         this.createPetrifiedOakSlab();
         this.createTrivialCube(Blocks.COPPER_ORE);
         this.createTrivialCube(Blocks.DEEPSLATE_COPPER_ORE);
@@ -4164,6 +4183,7 @@ public class BlockModelGenerators {
         this.createTurtleEgg();
         this.createMultiface(Blocks.VINE);
         this.createMultiface(Blocks.GLOW_LICHEN);
+        this.createMultiface(Blocks.SCULK_VEIN);
         this.createMagmaBlock();
         this.createJigsaw();
         this.createSculkSensor();
@@ -4409,6 +4429,10 @@ public class BlockModelGenerators {
             Blocks.RED_GLAZED_TERRACOTTA,
             Blocks.BLACK_GLAZED_TERRACOTTA
         );
+        this.blockStateOutput
+            .accept(
+                createSimpleBlock(Blocks.GENERIC_ITEM_BLOCK, TexturedModel.CARPET.get(Blocks.WHITE_WOOL).create(Blocks.GENERIC_ITEM_BLOCK, this.modelOutput))
+            );
         this.createFullAndCarpetBlocks(Blocks.WHITE_WOOL, Blocks.WHITE_CARPET);
         this.createFullAndCarpetBlocks(Blocks.ORANGE_WOOL, Blocks.ORANGE_CARPET);
         this.createFullAndCarpetBlocks(Blocks.MAGENTA_WOOL, Blocks.MAGENTA_CARPET);
@@ -4581,6 +4605,7 @@ public class BlockModelGenerators {
         this.createFurnace(Blocks.SMOKER, TexturedModel.ORIENTABLE);
         this.createRedstoneWire();
         this.createRespawnAnchor();
+        this.createSculkCatalyst();
         this.copyModel(Blocks.CHISELED_STONE_BRICKS, Blocks.INFESTED_CHISELED_STONE_BRICKS);
         this.copyModel(Blocks.COBBLESTONE, Blocks.INFESTED_COBBLESTONE);
         this.copyModel(Blocks.CRACKED_STONE_BRICKS, Blocks.INFESTED_CRACKED_STONE_BRICKS);

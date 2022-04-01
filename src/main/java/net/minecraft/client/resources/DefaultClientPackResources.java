@@ -19,7 +19,7 @@ public class DefaultClientPackResources extends VanillaPackResources {
     private final AssetIndex assetIndex;
 
     public DefaultClientPackResources(PackMetadataSection packMetadataSection, AssetIndex assetIndex) {
-        super(packMetadataSection, "minecraft", "realms");
+        super(packMetadataSection, "minecraft", "realms", "nothingtoseeheremovealong");
         this.assetIndex = assetIndex;
     }
 

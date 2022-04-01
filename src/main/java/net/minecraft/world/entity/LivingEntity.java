@@ -92,6 +92,8 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.FrostWalkerEnchantment;
+import net.minecraft.world.item.trading.CarryableTrade;
+import net.minecraft.world.level.CarriedBlocks;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -229,6 +231,9 @@ public abstract class LivingEntity extends Entity {
     private float swimAmount;
     private float swimAmountO;
     protected Brain<?> brain;
+    private boolean skipDropExperience;
+    @Nullable
+    private Player thrownBy;
 
     protected LivingEntity(EntityType<? extends LivingEntity> entityType, Level level) {
         super(entityType, level);
@@ -580,7 +585,7 @@ public abstract class LivingEntity extends Entity {
         return Math.min(i + 4, this.getMaxAirSupply());
     }
 
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         return 0;
     }
 
@@ -1166,6 +1171,11 @@ public abstract class LivingEntity extends Entity {
             CriteriaTriggers.PLAYER_HURT_ENTITY.trigger((ServerPlayer)entity2, this, damageSource, g, f, bl);
         }
 
+        if (!this.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+            this.spawnAtLocation(this.getItemBySlot(EquipmentSlot.HEAD));
+            this.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        }
+
         return bl3;
     }
 
@@ -1280,6 +1290,7 @@ public abstract class LivingEntity extends Entity {
                 this.stopSleeping();
             }
 
+            this.gameEvent(GameEvent.ENTITY_DYING);
             if (!this.level.isClientSide && this.hasCustomName()) {
                 LOGGER.info("Named entity {} died: {}", this, this.getCombatTracker().getDeathMessage().getString());
             }
@@ -1345,11 +1356,12 @@ public abstract class LivingEntity extends Entity {
 
     protected void dropExperience() {
         if (this.level instanceof ServerLevel
+            && !this.wasExperienceConsumed()
             && (
                 this.isAlwaysExperienceDropper()
                     || this.lastHurtByPlayerTime > 0 && this.shouldDropExperience() && this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
             )) {
-            ExperienceOrb.award((ServerLevel)this.level, this.position(), this.getExperienceReward(this.lastHurtByPlayer));
+            ExperienceOrb.award((ServerLevel)this.level, this.position(), this.getExperienceReward());
         }
     }
 
@@ -1406,6 +1418,14 @@ public abstract class LivingEntity extends Entity {
         return i > 4 ? this.getFallSounds().big() : this.getFallSounds().small();
     }
 
+    public void skipDropExperience() {
+        this.skipDropExperience = true;
+    }
+
+    public boolean wasExperienceConsumed() {
+        return this.skipDropExperience;
+    }
+
     public LivingEntity.Fallsounds getFallSounds() {
         return new LivingEntity.Fallsounds(SoundEvents.GENERIC_SMALL_FALL, SoundEvents.GENERIC_BIG_FALL);
     }
@@ -1436,7 +1456,7 @@ public abstract class LivingEntity extends Entity {
         } else {
             BlockPos blockPos = this.blockPosition();
             BlockState blockState = this.getFeetBlockState();
-            if (blockState.is(BlockTags.CLIMBABLE)) {
+            if (this.canClimbOn(blockPos, blockState)) {
                 this.lastClimbablePos = Optional.of(blockPos);
                 return true;
             } else if (blockState.getBlock() instanceof TrapDoorBlock && this.trapdoorUsableAsLadder(blockPos, blockState)) {
@@ -1860,6 +1880,11 @@ public abstract class LivingEntity extends Entity {
         return predicate.test(this.getMainHandItem()) || predicate.test(this.getOffhandItem());
     }
 
+    public ItemStack getCarriedAsItem() {
+        BlockState blockState = this.getCarriedBlock();
+        return blockState == null ? ItemStack.EMPTY : CarriedBlocks.getItemStackFromBlock(blockState);
+    }
+
     public ItemStack getItemInHand(InteractionHand interactionHand) {
         if (interactionHand == InteractionHand.MAIN_HAND) {
             return this.getItemBySlot(EquipmentSlot.MAINHAND);
@@ -2010,9 +2035,14 @@ public abstract class LivingEntity extends Entity {
         if (this.isEffectiveAi() || this.isControlledByLocalInstance()) {
             double d = 0.08;
             boolean bl = this.getDeltaMovement().y <= 0.0;
-            if (bl && this.hasEffect(MobEffects.SLOW_FALLING)) {
+            if (bl
+                && (this.hasEffect(MobEffects.SLOW_FALLING) || this instanceof Player && this.hasPassenger(entity -> entity.getType() == EntityType.CHICKEN))) {
                 d = 0.01;
                 this.resetFallDistance();
+            }
+
+            if (this instanceof Player && this.hasPassenger(entity -> entity.getType() == EntityType.BEE)) {
+                d = -5.0E-4;
             }
 
             FluidState fluidState = this.level.getFluidState(this.blockPosition());
@@ -2225,6 +2255,10 @@ public abstract class LivingEntity extends Entity {
         super.tick();
         this.updatingUsingItem();
         this.updateSwimAmount();
+        if (this.thrownBy != null && this.getDeltaMovement().length() < 0.15) {
+            this.removeThrownBy();
+        }
+
         if (!this.level.isClientSide) {
             int i = this.getArrowCount();
             if (i > 0) {
@@ -2946,6 +2980,7 @@ public abstract class LivingEntity extends Entity {
         if (!this.level.isClientSide || this.isUsingItem()) {
             InteractionHand interactionHand = this.getUsedItemHand();
             if (!this.useItem.equals(this.getItemInHand(interactionHand))) {
+                this.clearCarried();
                 this.releaseUsingItem();
             } else {
                 if (!this.useItem.isEmpty() && this.isUsingItem()) {
@@ -3012,7 +3047,7 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     public boolean isVisuallySwimming() {
-        return super.isVisuallySwimming() || !this.isFallFlying() && this.getPose() == Pose.FALL_FLYING;
+        return super.isVisuallySwimming() || !this.isFallFlying() && this.hasPose(Pose.FALL_FLYING);
     }
 
     public int getFallFlyingTicks() {
@@ -3344,6 +3379,67 @@ public abstract class LivingEntity extends Entity {
         this.setUUID(clientboundAddMobPacket.getUUID());
         this.absMoveTo(d, e, f, g, h);
         this.setDeltaMovement(clientboundAddMobPacket.getXd() / 8000.0F, clientboundAddMobPacket.getYd() / 8000.0F, clientboundAddMobPacket.getZd() / 8000.0F);
+    }
+
+    @Nullable
+    public BlockState getCarriedBlock() {
+        return null;
+    }
+
+    @Override
+    public boolean canSpawnFootprintParticle() {
+        return this.getCarriedBlock() != null && !this.isInWater() && !this.isSpectator() && !this.isInLava() && this.isAlive();
+    }
+
+    public void clearCarried() {
+    }
+
+    @Nullable
+    public CarryableTrade getTradeProposition() {
+        if (this.getCarriedBlock() != null) {
+            return CarryableTrade.block(this.getCarriedBlock().getBlock());
+        }
+
+        Entity entity = this.getFirstPassenger();
+        return entity != null ? CarryableTrade.entity(entity.getType()) : null;
+    }
+
+    public LivingEntity.Carried getCarried() {
+        if (this.getCarriedBlock() != null) {
+            return LivingEntity.Carried.BLOCK;
+        } else {
+            return this.hasPassenger(entity -> true) ? LivingEntity.Carried.MOB : LivingEntity.Carried.NONE;
+        }
+    }
+
+    @Override
+    public void throwEntity(ServerPlayer serverPlayer, Vec3 vec3) {
+        super.throwEntity(serverPlayer, vec3);
+        this.setThrownBy(serverPlayer);
+        this.getSelfAndPassengers().forEach(entity -> {
+            if (entity instanceof LivingEntity livingEntity) {
+                livingEntity.setThrownBy(serverPlayer);
+            }
+        });
+    }
+
+    void setThrownBy(@Nullable ServerPlayer serverPlayer) {
+        this.thrownBy = serverPlayer;
+    }
+
+    void removeThrownBy() {
+        this.thrownBy = null;
+    }
+
+    @Nullable
+    public Player getThrownBy() {
+        return this.thrownBy;
+    }
+
+    public enum Carried {
+        BLOCK,
+        MOB,
+        NONE;
     }
 
     public record Fallsounds(SoundEvent small, SoundEvent big) {

@@ -257,6 +257,21 @@ public class Drowned extends Zombie implements RangedAttackMob {
         this.level.addFreshEntity(thrownTrident);
     }
 
+    @Override
+    public void performVehicleAttack(float f) {
+        if (this.isPassenger()) {
+            Vec3 vec3 = this.getRootVehicle().getForward();
+            double d = vec3.x;
+            double e = vec3.y;
+            double g = vec3.z;
+            ThrownTrident thrownTrident = new ThrownTrident(this.level, this, new ItemStack(Items.TRIDENT));
+            double h = Math.sqrt(d * d + g * g);
+            thrownTrident.shoot(d, e + h * 0.2F, g, 1.6F, 14 - this.level.getDifficulty().getId() * 4);
+            this.playSound(SoundEvents.DROWNED_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+            this.level.addFreshEntity(thrownTrident);
+        }
+    }
+
     public void setSearchingForLand(boolean bl) {
         this.searchingForLand = bl;
     }

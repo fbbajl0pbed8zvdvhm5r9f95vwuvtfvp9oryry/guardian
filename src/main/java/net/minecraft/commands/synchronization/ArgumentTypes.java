@@ -25,6 +25,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.EntitySummonArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.GamemodeArgument;
 import net.minecraft.commands.arguments.ItemEnchantmentArgument;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.commands.arguments.MobEffectArgument;
@@ -124,6 +125,7 @@ public class ArgumentTypes {
         register("uuid", UuidArgument.class, new EmptyArgumentSerializer<>(UuidArgument::uuid));
         register("resource", fixClassType(ResourceKeyArgument.class), new ResourceKeyArgument.Serializer());
         register("resource_or_tag", fixClassType(ResourceOrTagLocationArgument.class), new ResourceOrTagLocationArgument.Serializer());
+        register("gamemode", GamemodeArgument.class, new EmptyArgumentSerializer<>(GamemodeArgument::gamemode));
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             register("test_argument", TestFunctionArgument.class, new EmptyArgumentSerializer<>(TestFunctionArgument::testFunctionArgument));
             register("test_class", TestClassNameArgument.class, new EmptyArgumentSerializer<>(TestClassNameArgument::testClassName));

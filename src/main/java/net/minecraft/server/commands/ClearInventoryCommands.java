@@ -69,6 +69,7 @@ public class ClearInventoryCommands {
         int j = 0;
 
         for (ServerPlayer serverPlayer : collection) {
+            serverPlayer.clearCarried();
             j += serverPlayer.getInventory().clearOrCountMatchingItems(predicate, i, serverPlayer.inventoryMenu.getCraftSlots());
             serverPlayer.containerMenu.broadcastChanges();
             serverPlayer.inventoryMenu.slotsChanged(serverPlayer.getInventory());

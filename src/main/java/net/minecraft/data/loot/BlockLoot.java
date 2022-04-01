@@ -699,6 +699,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
     }
 
     public void accept(BiConsumer<ResourceLocation, LootTable.Builder> biConsumer) {
+        this.dropSelf(Blocks.GENERIC_ITEM_BLOCK);
         this.dropSelf(Blocks.GRANITE);
         this.dropSelf(Blocks.POLISHED_GRANITE);
         this.dropSelf(Blocks.DIORITE);
@@ -1104,7 +1105,10 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.CALCITE);
         this.dropSelf(Blocks.TUFF);
         this.dropSelf(Blocks.TINTED_GLASS);
-        this.dropSelf(Blocks.SCULK_SENSOR);
+        this.dropWhenSilkTouch(Blocks.SCULK_SENSOR);
+        this.dropWhenSilkTouch(Blocks.SCULK);
+        this.dropWhenSilkTouch(Blocks.SCULK_CATALYST);
+        this.dropWhenSilkTouch(Blocks.SCULK_VEIN);
         this.dropSelf(Blocks.COPPER_BLOCK);
         this.dropSelf(Blocks.EXPOSED_COPPER);
         this.dropSelf(Blocks.WEATHERED_COPPER);
@@ -1947,6 +1951,8 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.FIRE, noDrop());
         this.add(Blocks.SOUL_FIRE, noDrop());
         this.add(Blocks.NETHER_PORTAL, noDrop());
+        this.dropSelf(Blocks.END_PORTAL_FRAME);
+        this.dropSelf(Blocks.BEDROCK);
         this.add(Blocks.BUDDING_AMETHYST, noDrop());
         this.add(Blocks.POWDER_SNOW, noDrop());
         Set<ResourceLocation> set = Sets.newHashSet();

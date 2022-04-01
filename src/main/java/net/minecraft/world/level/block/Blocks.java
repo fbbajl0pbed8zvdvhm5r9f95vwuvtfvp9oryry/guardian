@@ -36,6 +36,9 @@ import net.minecraft.world.level.material.MaterialColor;
 
 public class Blocks {
     public static final Block AIR = register("air", new AirBlock(BlockBehaviour.Properties.of(Material.AIR).noCollission().noDrops().air()));
+    public static final Block GENERIC_ITEM_BLOCK = register(
+        "generic_item_block", new GenericItemBlock(BlockBehaviour.Properties.of(Material.SNOW).noCollission().strength(0.25F))
+    );
     public static final Block STONE = register(
         "stone", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.STONE).requiresCorrectToolForDrops().strength(1.5F, 6.0F))
     );
@@ -115,7 +118,7 @@ public class Blocks {
         new SaplingBlock(new DarkOakTreeGrower(), BlockBehaviour.Properties.of(Material.PLANT).noCollission().randomTicks().instabreak().sound(SoundType.GRASS))
     );
     public static final Block BEDROCK = register(
-        "bedrock", new Block(BlockBehaviour.Properties.of(Material.STONE).strength(-1.0F, 3600000.0F).noDrops().isValidSpawn(Blocks::never))
+        "bedrock", new Block(BlockBehaviour.Properties.of(Material.STONE).strength(600.0F, 3600000.0F).isValidSpawn(Blocks::never))
     );
     public static final Block WATER = register(
         "water", new LiquidBlock(Fluids.WATER, BlockBehaviour.Properties.of(Material.WATER).noCollission().strength(100.0F).noDrops())
@@ -136,31 +139,32 @@ public class Blocks {
         "gravel", new GravelBlock(BlockBehaviour.Properties.of(Material.SAND, MaterialColor.STONE).strength(0.6F).sound(SoundType.GRAVEL))
     );
     public static final Block GOLD_ORE = register(
-        "gold_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F))
+        "gold_ore", new DropExperienceBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F))
     );
     public static final Block DEEPSLATE_GOLD_ORE = register(
         "deepslate_gold_ore",
-        new OreBlock(BlockBehaviour.Properties.copy(GOLD_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE))
+        new DropExperienceBlock(BlockBehaviour.Properties.copy(GOLD_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE))
     );
     public static final Block IRON_ORE = register(
-        "iron_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F))
+        "iron_ore", new DropExperienceBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F))
     );
     public static final Block DEEPSLATE_IRON_ORE = register(
         "deepslate_iron_ore",
-        new OreBlock(BlockBehaviour.Properties.copy(IRON_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE))
+        new DropExperienceBlock(BlockBehaviour.Properties.copy(IRON_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE))
     );
     public static final Block COAL_ORE = register(
-        "coal_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(0, 2))
+        "coal_ore",
+        new DropExperienceBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(0, 2))
     );
     public static final Block DEEPSLATE_COAL_ORE = register(
         "deepslate_coal_ore",
-        new OreBlock(
+        new DropExperienceBlock(
             BlockBehaviour.Properties.copy(COAL_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE), UniformInt.of(0, 2)
         )
     );
     public static final Block NETHER_GOLD_ORE = register(
         "nether_gold_ore",
-        new OreBlock(
+        new DropExperienceBlock(
             BlockBehaviour.Properties.of(Material.STONE, MaterialColor.NETHER)
                 .requiresCorrectToolForDrops()
                 .strength(3.0F, 3.0F)
@@ -244,11 +248,12 @@ public class Blocks {
         )
     );
     public static final Block LAPIS_ORE = register(
-        "lapis_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(2, 5))
+        "lapis_ore",
+        new DropExperienceBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(2, 5))
     );
     public static final Block DEEPSLATE_LAPIS_ORE = register(
         "deepslate_lapis_ore",
-        new OreBlock(
+        new DropExperienceBlock(
             BlockBehaviour.Properties.copy(LAPIS_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE), UniformInt.of(2, 5)
         )
     );
@@ -507,11 +512,12 @@ public class Blocks {
         "redstone_wire", new RedStoneWireBlock(BlockBehaviour.Properties.of(Material.DECORATION).noCollission().instabreak())
     );
     public static final Block DIAMOND_ORE = register(
-        "diamond_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(3, 7))
+        "diamond_ore",
+        new DropExperienceBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(3, 7))
     );
     public static final Block DEEPSLATE_DIAMOND_ORE = register(
         "deepslate_diamond_ore",
-        new OreBlock(
+        new DropExperienceBlock(
             BlockBehaviour.Properties.copy(DIAMOND_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE), UniformInt.of(3, 7)
         )
     );
@@ -1098,8 +1104,8 @@ public class Blocks {
             BlockBehaviour.Properties.of(Material.STONE, MaterialColor.COLOR_GREEN)
                 .sound(SoundType.GLASS)
                 .lightLevel(blockStatex -> 1)
-                .strength(-1.0F, 3600000.0F)
-                .noDrops()
+                .noOcclusion()
+                .strength(25.0F, 3600000.0F)
         )
     );
     public static final Block END_STONE = register(
@@ -1128,11 +1134,12 @@ public class Blocks {
         "sandstone_stairs", new StairBlock(SANDSTONE.defaultBlockState(), BlockBehaviour.Properties.copy(SANDSTONE))
     );
     public static final Block EMERALD_ORE = register(
-        "emerald_ore", new OreBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(3, 7))
+        "emerald_ore",
+        new DropExperienceBlock(BlockBehaviour.Properties.of(Material.STONE).requiresCorrectToolForDrops().strength(3.0F, 3.0F), UniformInt.of(3, 7))
     );
     public static final Block DEEPSLATE_EMERALD_ORE = register(
         "deepslate_emerald_ore",
-        new OreBlock(
+        new DropExperienceBlock(
             BlockBehaviour.Properties.copy(EMERALD_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE), UniformInt.of(3, 7)
         )
     );
@@ -1374,7 +1381,7 @@ public class Blocks {
     );
     public static final Block NETHER_QUARTZ_ORE = register(
         "nether_quartz_ore",
-        new OreBlock(
+        new DropExperienceBlock(
             BlockBehaviour.Properties.of(Material.STONE, MaterialColor.NETHER).requiresCorrectToolForDrops().strength(3.0F, 3.0F).sound(SoundType.NETHER_ORE),
             UniformInt.of(2, 5)
         )
@@ -3519,6 +3526,21 @@ public class Blocks {
             8
         )
     );
+    public static final Block SCULK = register("sculk", new SculkBlock(BlockBehaviour.Properties.of(Material.SCULK).strength(0.6F).sound(SoundType.SCULK)));
+    public static final Block SCULK_VEIN = register(
+        "sculk_vein",
+        new SculkVeinBlock(BlockBehaviour.Properties.of(Material.SCULK).requiresCorrectToolForDrops().noCollission().strength(0.2F).sound(SoundType.SCULK_VEIN))
+    );
+    public static final Block SCULK_CATALYST = register(
+        "sculk_catalyst",
+        new SculkCatalystBlock(
+            BlockBehaviour.Properties.of(Material.SCULK)
+                .requiresCorrectToolForDrops()
+                .strength(3.0F, 3.0F)
+                .sound(SoundType.SCULK_CATALYST)
+                .lightLevel(blockStatex -> 6)
+        )
+    );
     public static final Block OXIDIZED_COPPER = register(
         "oxidized_copper",
         new WeatheringCopperFullBlock(
@@ -3553,10 +3575,10 @@ public class Blocks {
             BlockBehaviour.Properties.of(Material.METAL, MaterialColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER)
         )
     );
-    public static final Block COPPER_ORE = register("copper_ore", new OreBlock(BlockBehaviour.Properties.copy(IRON_ORE)));
+    public static final Block COPPER_ORE = register("copper_ore", new DropExperienceBlock(BlockBehaviour.Properties.copy(IRON_ORE)));
     public static final Block DEEPSLATE_COPPER_ORE = register(
         "deepslate_copper_ore",
-        new OreBlock(BlockBehaviour.Properties.copy(COPPER_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE))
+        new DropExperienceBlock(BlockBehaviour.Properties.copy(COPPER_ORE).color(MaterialColor.DEEPSLATE).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE))
     );
     public static final Block OXIDIZED_CUT_COPPER = register(
         "oxidized_cut_copper", new WeatheringCopperFullBlock(WeatheringCopper.WeatherState.OXIDIZED, BlockBehaviour.Properties.copy(OXIDIZED_COPPER))

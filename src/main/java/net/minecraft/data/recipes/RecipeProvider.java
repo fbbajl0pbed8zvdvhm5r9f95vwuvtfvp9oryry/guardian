@@ -2359,6 +2359,9 @@ public class RecipeProvider implements DataProvider {
         stonecutterResultFromBase(consumer, Blocks.STONE_BRICKS, Blocks.STONE);
         stonecutterResultFromBase(consumer, Blocks.STONE_BRICK_SLAB, Blocks.STONE, 2);
         stonecutterResultFromBase(consumer, Blocks.STONE_BRICK_STAIRS, Blocks.STONE);
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.STONE), Blocks.GRAVEL);
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.GRAVEL), Blocks.SAND);
+        SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.SANDSTONE), Blocks.SAND);
         SingleItemRecipeBuilder.stonecutting(Ingredient.of(Blocks.STONE), Blocks.CHISELED_STONE_BRICKS)
             .unlockedBy("has_stone", has(Blocks.STONE))
             .save(consumer, "chiseled_stone_bricks_stone_from_stonecutting");

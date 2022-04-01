@@ -450,7 +450,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             TickingBlockEntity tickingBlockEntity = iterator.next();
             if (tickingBlockEntity.isRemoved()) {
                 iterator.remove();
-            } else if (this.shouldTickBlocksAt(ChunkPos.asLong(tickingBlockEntity.getPos()))) {
+            } else if (this.shouldTickBlocksAt(tickingBlockEntity.getPos())) {
                 tickingBlockEntity.tick();
             }
         }
@@ -476,6 +476,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public boolean shouldTickBlocksAt(long l) {
         return true;
+    }
+
+    public boolean shouldTickBlocksAt(BlockPos blockPos) {
+        return this.shouldTickBlocksAt(ChunkPos.asLong(blockPos));
     }
 
     public Explosion explode(@Nullable Entity entity, double d, double e, double f, float g, Explosion.BlockInteraction blockInteraction) {

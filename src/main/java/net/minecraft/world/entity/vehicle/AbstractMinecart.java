@@ -206,6 +206,11 @@ public abstract class AbstractMinecart extends Entity {
     }
 
     @Override
+    public boolean isInvulnerableTo(DamageSource damageSource) {
+        return !damageSource.isBypassInvul();
+    }
+
+    @Override
     public boolean hurt(DamageSource damageSource, float f) {
         if (this.level.isClientSide || this.isRemoved()) {
             return true;

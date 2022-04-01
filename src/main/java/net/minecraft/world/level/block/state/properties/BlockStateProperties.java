@@ -35,6 +35,7 @@ public class BlockStateProperties {
     public static final BooleanProperty WATERLOGGED = BooleanProperty.create("waterlogged");
     public static final BooleanProperty VINE_END = BooleanProperty.create("vine_end");
     public static final BooleanProperty BERRIES = BooleanProperty.create("berries");
+    public static final BooleanProperty BLOOM = BooleanProperty.create("bloom");
     public static final EnumProperty<Direction.Axis> HORIZONTAL_AXIS = EnumProperty.create("axis", Direction.Axis.class, Direction.Axis.X, Direction.Axis.Z);
     public static final EnumProperty<Direction.Axis> AXIS = EnumProperty.create("axis", Direction.Axis.class);
     public static final BooleanProperty UP = BooleanProperty.create("up");
@@ -87,6 +88,7 @@ public class BlockStateProperties {
     public static final IntegerProperty BITES = IntegerProperty.create("bites", 0, 6);
     public static final IntegerProperty CANDLES = IntegerProperty.create("candles", 1, 4);
     public static final IntegerProperty DELAY = IntegerProperty.create("delay", 1, 4);
+    public static final IntegerProperty ITEM = IntegerProperty.create("item", 0, 1104);
     public static final int MAX_DISTANCE = 7;
     public static final IntegerProperty DISTANCE = IntegerProperty.create("distance", 1, 7);
     public static final IntegerProperty EGGS = IntegerProperty.create("eggs", 1, 4);
