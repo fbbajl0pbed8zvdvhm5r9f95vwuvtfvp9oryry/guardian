@@ -7,7 +7,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 import net.minecraft.Util;
@@ -17,6 +16,7 @@ import net.minecraft.core.QuartPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
@@ -132,27 +132,27 @@ public class RuinedPortalStructure extends Structure {
         return ((Biome)holder.value()).coldEnoughToSnow(blockPos);
     }
 
-    private static int findSuitableY(Random random, ChunkGenerator chunkGenerator, RuinedPortalPiece.VerticalPlacement verticalPlacement, boolean bl, int i, int j, BoundingBox boundingBox, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
+    private static int findSuitableY(RandomSource randomSource, ChunkGenerator chunkGenerator, RuinedPortalPiece.VerticalPlacement verticalPlacement, boolean bl, int i, int j, BoundingBox boundingBox, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
         int k = levelHeightAccessor.getMinBuildHeight() + 15;
         int t;
         if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER) {
             if (bl) {
-                t = Mth.randomBetweenInclusive(random, 32, 100);
-            } else if (random.nextFloat() < 0.5F) {
-                t = Mth.randomBetweenInclusive(random, 27, 29);
+                t = Mth.randomBetweenInclusive(randomSource, 32, 100);
+            } else if (randomSource.nextFloat() < 0.5F) {
+                t = Mth.randomBetweenInclusive(randomSource, 27, 29);
             } else {
-                t = Mth.randomBetweenInclusive(random, 29, 100);
+                t = Mth.randomBetweenInclusive(randomSource, 29, 100);
             }
         } else {
             int q;
             if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_MOUNTAIN) {
                 q = i - j;
-                t = getRandomWithinInterval(random, 70, q);
+                t = getRandomWithinInterval(randomSource, 70, q);
             } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.UNDERGROUND) {
                 q = i - j;
-                t = getRandomWithinInterval(random, k, q);
+                t = getRandomWithinInterval(randomSource, k, q);
             } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.PARTLY_BURIED) {
-                t = i - j + Mth.randomBetweenInclusive(random, 2, 8);
+                t = i - j + Mth.randomBetweenInclusive(randomSource, 2, 8);
             } else {
                 t = i;
             }
@@ -184,8 +184,8 @@ public class RuinedPortalStructure extends Structure {
         return u;
     }
 
-    private static int getRandomWithinInterval(Random random, int i, int j) {
-        return i < j ? Mth.randomBetweenInclusive(random, i, j) : j;
+    private static int getRandomWithinInterval(RandomSource randomSource, int i, int j) {
+        return i < j ? Mth.randomBetweenInclusive(randomSource, i, j) : j;
     }
 
     public StructureType<?> type() {

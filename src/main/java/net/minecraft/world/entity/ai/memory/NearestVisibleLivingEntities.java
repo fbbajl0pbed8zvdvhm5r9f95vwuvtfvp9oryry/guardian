@@ -52,11 +52,6 @@ public class NearestVisibleLivingEntities {
         return Optional.of(livingEntity);
     }
 
-    @SafeVarargs
-    public final Optional<LivingEntity> findClosest(Predicate<LivingEntity>... predicates) {
-        return (Optional)Stream.of(predicates).map(this::findClosest).filter(Optional::isPresent).findAny().orElse(Optional.empty());
-    }
-
     public Iterable<LivingEntity> findAll(Predicate<LivingEntity> predicate) {
         return Iterables.filter(this.nearbyEntities, (com.google.common.base.Predicate)((livingEntity) -> {
             return predicate.test(livingEntity) && this.lineOfSightTest.test(livingEntity);

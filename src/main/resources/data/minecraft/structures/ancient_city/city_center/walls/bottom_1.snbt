@@ -1991,6 +1991,7 @@
         {pos: [7, 0, 40], state: "minecraft:jigsaw{orientation:south_up}", nbt: {final_state: "minecraft:deepslate_bricks", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:empty", pool: "minecraft:ancient_city/city_center/walls", target: "minecraft:connect_bottom_right_corner"}},
         {pos: [13, 0, 0], state: "minecraft:jigsaw{orientation:east_up}", nbt: {final_state: "minecraft:deepslate_bricks", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:connect_bottom", pool: "minecraft:empty", target: "minecraft:empty"}},
         {pos: [12, 11, 10], state: "minecraft:sculk_sensor{waterlogged:true,sculk_sensor_phase:inactive,power:0}", nbt: {id: "minecraft:sculk_sensor"}},
+        {pos: [12, 11, 16], state: "minecraft:sculk_sensor{waterlogged:true,sculk_sensor_phase:inactive,power:0}", nbt: {id: "minecraft:sculk_sensor"}},
         {pos: [12, 11, 24], state: "minecraft:sculk_sensor{waterlogged:true,sculk_sensor_phase:inactive,power:0}", nbt: {id: "minecraft:sculk_sensor"}},
         {pos: [12, 11, 30], state: "minecraft:sculk_sensor{waterlogged:true,sculk_sensor_phase:inactive,power:0}", nbt: {id: "minecraft:sculk_sensor"}}
     ],

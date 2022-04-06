@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.VibrationParticleOption;
 import net.minecraft.server.level.ServerLevel;
@@ -119,9 +120,20 @@ public class VibrationListener implements GameEventListener {
     private static boolean isOccluded(Level level, Vec3 vec3, Vec3 vec32) {
         Vec3 vec33 = new Vec3((double)Mth.floor(vec3.x) + 0.5, (double)Mth.floor(vec3.y) + 0.5, (double)Mth.floor(vec3.z) + 0.5);
         Vec3 vec34 = new Vec3((double)Mth.floor(vec32.x) + 0.5, (double)Mth.floor(vec32.y) + 0.5, (double)Mth.floor(vec32.z) + 0.5);
-        return level.isBlockInLine(new ClipBlockStateContext(vec33, vec34, (blockState) -> {
-            return blockState.is(BlockTags.OCCLUDES_VIBRATION_SIGNALS);
-        })).getType() == HitResult.Type.BLOCK;
+        Direction[] var5 = Direction.values();
+        int var6 = var5.length;
+
+        for(int var7 = 0; var7 < var6; ++var7) {
+            Direction direction = var5[var7];
+            Vec3 vec35 = vec33.relative(direction, 9.999999747378752E-6);
+            if (level.isBlockInLine(new ClipBlockStateContext(vec35, vec34, (blockState) -> {
+                return blockState.is(BlockTags.OCCLUDES_VIBRATION_SIGNALS);
+            })).getType() != HitResult.Type.BLOCK) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public interface VibrationListenerConfig {
@@ -148,9 +160,7 @@ public class VibrationListener implements GameEventListener {
 
                     if (gameEvent.is(GameEventTags.IGNORE_VIBRATIONS_ON_OCCLUDING_BLOCK)) {
                         BlockState blockState = entity.getLevel().getBlockState(entity.getOnPos());
-                        if (blockState.is(BlockTags.OCCLUDES_VIBRATION_SIGNALS)) {
-                            return false;
-                        }
+                        return !blockState.is(BlockTags.OCCLUDES_VIBRATION_SIGNALS);
                     }
                 }
 

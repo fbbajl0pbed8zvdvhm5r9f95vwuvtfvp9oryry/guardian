@@ -860,12 +860,12 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     }
 
-    public void playSound(@Nullable Player player, double d, double e, double f, SoundEvent soundEvent, SoundSource soundSource, float g, float h) {
-        this.server.getPlayerList().broadcast(player, d, e, f, g > 1.0F ? (double)(16.0F * g) : 16.0, this.dimension(), new ClientboundSoundPacket(soundEvent, soundSource, d, e, f, g, h));
+    public void playSeededSound(@Nullable Player player, double d, double e, double f, SoundEvent soundEvent, SoundSource soundSource, float g, float h, long l) {
+        this.server.getPlayerList().broadcast(player, d, e, f, (double)soundEvent.getRange(g), this.dimension(), new ClientboundSoundPacket(soundEvent, soundSource, d, e, f, g, h, l));
     }
 
-    public void playSound(@Nullable Player player, Entity entity, SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
-        this.server.getPlayerList().broadcast(player, entity.getX(), entity.getY(), entity.getZ(), f > 1.0F ? (double)(16.0F * f) : 16.0, this.dimension(), new ClientboundSoundEntityPacket(soundEvent, soundSource, entity, f, g));
+    public void playSeededSound(@Nullable Player player, Entity entity, SoundEvent soundEvent, SoundSource soundSource, float f, float g, long l) {
+        this.server.getPlayerList().broadcast(player, entity.getX(), entity.getY(), entity.getZ(), (double)soundEvent.getRange(f), this.dimension(), new ClientboundSoundEntityPacket(soundEvent, soundSource, entity, f, g, l));
     }
 
     public void globalLevelEvent(int i, BlockPos blockPos, int j) {
@@ -1138,19 +1138,6 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.getServer().getPlayerList().broadcastAll(new ClientboundSetDefaultSpawnPositionPacket(blockPos, f));
     }
 
-    public BlockPos getSharedSpawnPos() {
-        BlockPos blockPos = new BlockPos(this.levelData.getXSpawn(), this.levelData.getYSpawn(), this.levelData.getZSpawn());
-        if (!this.getWorldBorder().isWithinBounds(blockPos)) {
-            blockPos = this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, new BlockPos(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ()));
-        }
-
-        return blockPos;
-    }
-
-    public float getSharedSpawnAngle() {
-        return this.levelData.getSpawnAngle();
-    }
-
     public LongSet getForcedChunks() {
         ForcedChunksSavedData forcedChunksSavedData = (ForcedChunksSavedData)this.getDataStorage().get(ForcedChunksSavedData::load, "chunks");
         return (LongSet)(forcedChunksSavedData != null ? LongSets.unmodifiable(forcedChunksSavedData.getChunks()) : LongSets.EMPTY_SET);
@@ -1269,8 +1256,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var13) {
-                    var22.addSuppressed(var13);
+                } catch (Throwable var11) {
+                    var22.addSuppressed(var11);
                 }
             }
 
@@ -1291,8 +1278,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var16) {
-                    var17.addSuppressed(var16);
+                } catch (Throwable var13) {
+                    var17.addSuppressed(var13);
                 }
             }
 
@@ -1312,8 +1299,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var11) {
-                    var19.addSuppressed(var11);
+                } catch (Throwable var15) {
+                    var19.addSuppressed(var15);
                 }
             }
 
@@ -1329,16 +1316,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var18) {
+        } catch (Throwable var21) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var12) {
-                    var18.addSuppressed(var12);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var18;
+            throw var21;
         }
 
         if (writer4 != null) {
@@ -1350,16 +1337,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var21) {
+        } catch (Throwable var20) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var15) {
-                    var21.addSuppressed(var15);
+                } catch (Throwable var14) {
+                    var20.addSuppressed(var14);
                 }
             }
 
-            throw var21;
+            throw var20;
         }
 
         if (writer5 != null) {
@@ -1371,16 +1358,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var20) {
+        } catch (Throwable var18) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var14) {
-                    var20.addSuppressed(var14);
+                } catch (Throwable var12) {
+                    var18.addSuppressed(var12);
                 }
             }
 
-            throw var20;
+            throw var18;
         }
 
         if (writer6 != null) {
@@ -1621,6 +1608,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
             }
 
             entity.updateDynamicGameEventListener(DynamicGameEventListener::remove);
+        }
+
+        public void onSectionChange(Entity entity) {
+            entity.updateDynamicGameEventListener(DynamicGameEventListener::move);
         }
     }
 }

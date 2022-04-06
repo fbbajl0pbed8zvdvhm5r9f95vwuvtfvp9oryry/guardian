@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -96,7 +95,6 @@ import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundAddExperienceOrbPacket;
-import net.minecraft.network.protocol.game.ClientboundAddMobPacket;
 import net.minecraft.network.protocol.game.ClientboundAddPaintingPacket;
 import net.minecraft.network.protocol.game.ClientboundAddPlayerPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
@@ -217,6 +215,7 @@ import net.minecraft.stats.StatsCounter;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagNetworkSerialization;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -298,7 +297,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
     private final DebugQueryHandler debugQueryHandler = new DebugQueryHandler(this);
     private int serverChunkRadius = 3;
     private int serverSimulationDistance = 3;
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
     private CommandDispatcher<SharedSuggestionProvider> commands = new CommandDispatcher();
     private final RecipeManager recipeManager = new RecipeManager();
     private final UUID id = UUID.randomUUID();
@@ -391,9 +390,26 @@ public class ClientPacketListener implements ClientGamePacketListener {
             entity.recreateFromPacket(clientboundAddEntityPacket);
             int i = clientboundAddEntityPacket.getId();
             this.level.putNonPlayerEntity(i, entity);
-            if (entity instanceof AbstractMinecart) {
-                this.minecraft.getSoundManager().play(new MinecartSoundInstance((AbstractMinecart)entity));
+            this.postAddEntitySoundInstance(entity);
+        } else {
+            LOGGER.warn((String)"Skipping Entity with id {}", (Object)entityType);
+        }
+
+    }
+
+    private void postAddEntitySoundInstance(Entity entity) {
+        if (entity instanceof AbstractMinecart) {
+            this.minecraft.getSoundManager().play(new MinecartSoundInstance((AbstractMinecart)entity));
+        } else if (entity instanceof Bee) {
+            boolean bl = ((Bee)entity).isAngry();
+            Object beeSoundInstance2;
+            if (bl) {
+                beeSoundInstance2 = new BeeAggressiveSoundInstance((Bee)entity);
+            } else {
+                beeSoundInstance2 = new BeeFlyingSoundInstance((Bee)entity);
             }
+
+            this.minecraft.getSoundManager().queueTickingSound((TickableSoundInstance)beeSoundInstance2);
         }
 
     }
@@ -738,29 +754,6 @@ public class ClientPacketListener implements ClientGamePacketListener {
             }
 
         }
-    }
-
-    public void handleAddMob(ClientboundAddMobPacket clientboundAddMobPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundAddMobPacket, this, (BlockableEventLoop)this.minecraft);
-        LivingEntity livingEntity = (LivingEntity)EntityType.create((Level)this.level, (EntityType)clientboundAddMobPacket.getType());
-        if (livingEntity != null) {
-            livingEntity.recreateFromPacket(clientboundAddMobPacket);
-            this.level.putNonPlayerEntity(clientboundAddMobPacket.getId(), livingEntity);
-            if (livingEntity instanceof Bee) {
-                boolean bl = ((Bee)livingEntity).isAngry();
-                Object beeSoundInstance2;
-                if (bl) {
-                    beeSoundInstance2 = new BeeAggressiveSoundInstance((Bee)livingEntity);
-                } else {
-                    beeSoundInstance2 = new BeeFlyingSoundInstance((Bee)livingEntity);
-                }
-
-                this.minecraft.getSoundManager().queueTickingSound((TickableSoundInstance)beeSoundInstance2);
-            }
-        } else {
-            LOGGER.warn((String)"Skipping Entity with id {}", (Object)clientboundAddMobPacket.getType());
-        }
-
     }
 
     public void handleSetTime(ClientboundSetTimePacket clientboundSetTimePacket) {
@@ -1495,20 +1488,20 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public void handleSoundEvent(ClientboundSoundPacket clientboundSoundPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundSoundPacket, this, (BlockableEventLoop)this.minecraft);
-        this.minecraft.level.playSound(this.minecraft.player, clientboundSoundPacket.getX(), clientboundSoundPacket.getY(), clientboundSoundPacket.getZ(), clientboundSoundPacket.getSound(), clientboundSoundPacket.getSource(), clientboundSoundPacket.getVolume(), clientboundSoundPacket.getPitch());
+        this.minecraft.level.playSeededSound(this.minecraft.player, clientboundSoundPacket.getX(), clientboundSoundPacket.getY(), clientboundSoundPacket.getZ(), clientboundSoundPacket.getSound(), clientboundSoundPacket.getSource(), clientboundSoundPacket.getVolume(), clientboundSoundPacket.getPitch(), clientboundSoundPacket.getSeed());
     }
 
     public void handleSoundEntityEvent(ClientboundSoundEntityPacket clientboundSoundEntityPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundSoundEntityPacket, this, (BlockableEventLoop)this.minecraft);
         Entity entity = this.level.getEntity(clientboundSoundEntityPacket.getId());
         if (entity != null) {
-            this.minecraft.level.playSound(this.minecraft.player, entity, clientboundSoundEntityPacket.getSound(), clientboundSoundEntityPacket.getSource(), clientboundSoundEntityPacket.getVolume(), clientboundSoundEntityPacket.getPitch());
+            this.minecraft.level.playSeededSound(this.minecraft.player, entity, clientboundSoundEntityPacket.getSound(), clientboundSoundEntityPacket.getSource(), clientboundSoundEntityPacket.getVolume(), clientboundSoundEntityPacket.getPitch(), clientboundSoundEntityPacket.getSeed());
         }
     }
 
     public void handleCustomSoundEvent(ClientboundCustomSoundPacket clientboundCustomSoundPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundCustomSoundPacket, this, (BlockableEventLoop)this.minecraft);
-        this.minecraft.getSoundManager().play(new SimpleSoundInstance(clientboundCustomSoundPacket.getName(), clientboundCustomSoundPacket.getSource(), clientboundCustomSoundPacket.getVolume(), clientboundCustomSoundPacket.getPitch(), false, 0, SoundInstance.Attenuation.LINEAR, clientboundCustomSoundPacket.getX(), clientboundCustomSoundPacket.getY(), clientboundCustomSoundPacket.getZ(), false));
+        this.minecraft.getSoundManager().play(new SimpleSoundInstance(clientboundCustomSoundPacket.getName(), clientboundCustomSoundPacket.getSource(), clientboundCustomSoundPacket.getVolume(), clientboundCustomSoundPacket.getPitch(), RandomSource.create(clientboundCustomSoundPacket.getSeed()), false, 0, SoundInstance.Attenuation.LINEAR, clientboundCustomSoundPacket.getX(), clientboundCustomSoundPacket.getY(), clientboundCustomSoundPacket.getZ(), false));
     }
 
     public void handleResourcePack(ClientboundResourcePackPacket clientboundResourcePackPacket) {

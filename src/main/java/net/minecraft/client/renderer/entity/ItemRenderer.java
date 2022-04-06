@@ -15,7 +15,6 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -48,7 +47,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -96,19 +97,19 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     }
 
     private void renderModelLists(BakedModel bakedModel, ItemStack itemStack, int i, int j, PoseStack poseStack, VertexConsumer vertexConsumer) {
-        Random random = new Random();
+        RandomSource randomSource = RandomSource.create();
         long l = 42L;
         Direction[] var10 = Direction.values();
         int var11 = var10.length;
 
         for(int var12 = 0; var12 < var11; ++var12) {
             Direction direction = var10[var12];
-            random.setSeed(42L);
-            this.renderQuadList(poseStack, vertexConsumer, bakedModel.getQuads((BlockState)null, direction, random), itemStack, i, j);
+            randomSource.setSeed(42L);
+            this.renderQuadList(poseStack, vertexConsumer, bakedModel.getQuads((BlockState)null, direction, randomSource), itemStack, i, j);
         }
 
-        random.setSeed(42L);
-        this.renderQuadList(poseStack, vertexConsumer, bakedModel.getQuads((BlockState)null, (Direction)null, random), itemStack, i, j);
+        randomSource.setSeed(42L);
+        this.renderQuadList(poseStack, vertexConsumer, bakedModel.getQuads((BlockState)null, (Direction)null, randomSource), itemStack, i, j);
     }
 
     public void render(ItemStack itemStack, ItemTransforms.TransformType transformType, boolean bl, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, BakedModel bakedModel) {
@@ -136,7 +137,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
                 RenderType renderType = ItemBlockRenderTypes.getRenderType(itemStack, bl4);
                 VertexConsumer vertexConsumer2;
-                if (itemStack.is(Items.COMPASS) && itemStack.hasFoil()) {
+                if (itemStack.is(ItemTags.COMPASSES) && itemStack.hasFoil()) {
                     poseStack.pushPose();
                     PoseStack.Pose pose = poseStack.last();
                     if (transformType == ItemTransforms.TransformType.GUI) {

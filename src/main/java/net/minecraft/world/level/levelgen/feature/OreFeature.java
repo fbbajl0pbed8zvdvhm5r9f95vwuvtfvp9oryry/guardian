@@ -4,11 +4,11 @@ import com.mojang.serialization.Codec;
 import java.util.BitSet;
 import java.util.Iterator;
 import java.util.Objects;
-import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BulkSectionAccess;
@@ -22,11 +22,11 @@ public class OreFeature extends Feature<OreConfiguration> {
     }
 
     public boolean place(FeaturePlaceContext<OreConfiguration> featurePlaceContext) {
-        Random random = featurePlaceContext.random();
+        RandomSource randomSource = featurePlaceContext.random();
         BlockPos blockPos = featurePlaceContext.origin();
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
         OreConfiguration oreConfiguration = (OreConfiguration)featurePlaceContext.config();
-        float f = random.nextFloat() * 3.1415927F;
+        float f = randomSource.nextFloat() * 3.1415927F;
         float g = (float)oreConfiguration.size / 8.0F;
         int i = Mth.ceil(((float)oreConfiguration.size / 16.0F * 2.0F + 1.0F) / 2.0F);
         double d = (double)blockPos.getX() + Math.sin((double)f) * (double)g;
@@ -34,8 +34,8 @@ public class OreFeature extends Feature<OreConfiguration> {
         double h = (double)blockPos.getZ() + Math.cos((double)f) * (double)g;
         double j = (double)blockPos.getZ() - Math.cos((double)f) * (double)g;
         int k = true;
-        double l = (double)(blockPos.getY() + random.nextInt(3) - 2);
-        double m = (double)(blockPos.getY() + random.nextInt(3) - 2);
+        double l = (double)(blockPos.getY() + randomSource.nextInt(3) - 2);
+        double m = (double)(blockPos.getY() + randomSource.nextInt(3) - 2);
         int n = blockPos.getX() - Mth.ceil(g) - i;
         int o = blockPos.getY() - 2 - i;
         int p = blockPos.getZ() - Mth.ceil(g) - i;
@@ -45,7 +45,7 @@ public class OreFeature extends Feature<OreConfiguration> {
         for(int s = n; s <= n + q; ++s) {
             for(int t = p; t <= p + q; ++t) {
                 if (o <= worldGenLevel.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, s, t)) {
-                    return this.doPlace(worldGenLevel, random, oreConfiguration, d, e, h, j, l, m, n, o, p, q, r);
+                    return this.doPlace(worldGenLevel, randomSource, oreConfiguration, d, e, h, j, l, m, n, o, p, q, r);
                 }
             }
         }
@@ -53,7 +53,7 @@ public class OreFeature extends Feature<OreConfiguration> {
         return false;
     }
 
-    protected boolean doPlace(WorldGenLevel worldGenLevel, Random random, OreConfiguration oreConfiguration, double d, double e, double f, double g, double h, double i, int j, int k, int l, int m, int n) {
+    protected boolean doPlace(WorldGenLevel worldGenLevel, RandomSource randomSource, OreConfiguration oreConfiguration, double d, double e, double f, double g, double h, double i, int j, int k, int l, int m, int n) {
         int o = 0;
         BitSet bitSet = new BitSet(m * n * m);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -70,7 +70,7 @@ public class OreFeature extends Feature<OreConfiguration> {
             eb = Mth.lerp((double)r, d, e);
             fb = Mth.lerp((double)r, h, i);
             gb = Mth.lerp((double)r, f, g);
-            hb = random.nextDouble() * (double)p / 16.0;
+            hb = randomSource.nextDouble() * (double)p / 16.0;
             double w = ((double)(Mth.sin(3.1415927F * r) + 1.0F) * hb + 1.0) / 2.0;
             ds[x * 4 + 0] = eb;
             ds[x * 4 + 1] = fb;
@@ -140,7 +140,7 @@ public class OreFeature extends Feature<OreConfiguration> {
                                                         while(var57.hasNext()) {
                                                             OreConfiguration.TargetBlockState targetBlockState = (OreConfiguration.TargetBlockState)var57.next();
                                                             Objects.requireNonNull(bulkSectionAccess);
-                                                            if (canPlaceOre(blockState, bulkSectionAccess::getBlockState, random, oreConfiguration, targetBlockState, mutableBlockPos)) {
+                                                            if (canPlaceOre(blockState, bulkSectionAccess::getBlockState, randomSource, oreConfiguration, targetBlockState, mutableBlockPos)) {
                                                                 levelChunkSection.setBlockState(vb, wb, xb, targetBlockState.state, false);
                                                                 ++o;
                                                                 break;
@@ -171,23 +171,23 @@ public class OreFeature extends Feature<OreConfiguration> {
         return o > 0;
     }
 
-    public static boolean canPlaceOre(BlockState blockState, Function<BlockPos, BlockState> function, Random random, OreConfiguration oreConfiguration, OreConfiguration.TargetBlockState targetBlockState, BlockPos.MutableBlockPos mutableBlockPos) {
-        if (!targetBlockState.target.test(blockState, random)) {
+    public static boolean canPlaceOre(BlockState blockState, Function<BlockPos, BlockState> function, RandomSource randomSource, OreConfiguration oreConfiguration, OreConfiguration.TargetBlockState targetBlockState, BlockPos.MutableBlockPos mutableBlockPos) {
+        if (!targetBlockState.target.test(blockState, randomSource)) {
             return false;
-        } else if (shouldSkipAirCheck(random, oreConfiguration.discardChanceOnAirExposure)) {
+        } else if (shouldSkipAirCheck(randomSource, oreConfiguration.discardChanceOnAirExposure)) {
             return true;
         } else {
             return !isAdjacentToAir(function, mutableBlockPos);
         }
     }
 
-    protected static boolean shouldSkipAirCheck(Random random, float f) {
+    protected static boolean shouldSkipAirCheck(RandomSource randomSource, float f) {
         if (f <= 0.0F) {
             return true;
         } else if (f >= 1.0F) {
             return false;
         } else {
-            return random.nextFloat() >= f;
+            return randomSource.nextFloat() >= f;
         }
     }
 }

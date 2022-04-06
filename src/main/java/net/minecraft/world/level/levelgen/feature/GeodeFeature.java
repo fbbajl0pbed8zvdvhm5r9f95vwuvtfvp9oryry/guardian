@@ -5,7 +5,6 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Predicate;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -13,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BuddingAmethystBlock;
@@ -36,13 +36,13 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
 
     public boolean place(FeaturePlaceContext<GeodeConfiguration> featurePlaceContext) {
         GeodeConfiguration geodeConfiguration = (GeodeConfiguration)featurePlaceContext.config();
-        Random random = featurePlaceContext.random();
+        RandomSource randomSource = featurePlaceContext.random();
         BlockPos blockPos = featurePlaceContext.origin();
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
         int i = geodeConfiguration.minGenOffset;
         int j = geodeConfiguration.maxGenOffset;
         List<Pair<BlockPos, Integer>> list = Lists.newLinkedList();
-        int k = geodeConfiguration.distributionPoints.sample(random);
+        int k = geodeConfiguration.distributionPoints.sample(randomSource);
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(worldGenLevel.getSeed()));
         NormalNoise normalNoise = NormalNoise.create(worldgenRandom, -4, 1.0);
         List<BlockPos> list2 = Lists.newLinkedList();
@@ -54,8 +54,8 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
         double f = 1.0 / Math.sqrt(geodeLayerSettings.innerLayer + d);
         double g = 1.0 / Math.sqrt(geodeLayerSettings.middleLayer + d);
         double h = 1.0 / Math.sqrt(geodeLayerSettings.outerLayer + d);
-        double l = 1.0 / Math.sqrt(geodeCrackSettings.baseCrackSize + random.nextDouble() / 2.0 + (k > 3 ? d : 0.0));
-        boolean bl = (double)random.nextFloat() < geodeCrackSettings.generateCrackChance;
+        double l = 1.0 / Math.sqrt(geodeCrackSettings.baseCrackSize + randomSource.nextDouble() / 2.0 + (k > 3 ? d : 0.0));
+        boolean bl = (double)randomSource.nextFloat() < geodeCrackSettings.generateCrackChance;
         int m = 0;
 
         int r;
@@ -63,9 +63,9 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
         BlockPos blockPos6;
         BlockState blockState2;
         for(r = 0; r < k; ++r) {
-            s = geodeConfiguration.outerWallDistance.sample(random);
-            int p = geodeConfiguration.outerWallDistance.sample(random);
-            int q = geodeConfiguration.outerWallDistance.sample(random);
+            s = geodeConfiguration.outerWallDistance.sample(randomSource);
+            int p = geodeConfiguration.outerWallDistance.sample(randomSource);
+            int q = geodeConfiguration.outerWallDistance.sample(randomSource);
             blockPos6 = blockPos.offset(s, p, q);
             blockState2 = worldGenLevel.getBlockState(blockPos6);
             if (blockState2.isAir() || blockState2.is(BlockTags.GEODE_INVALID_BLOCKS)) {
@@ -75,11 +75,11 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
                 }
             }
 
-            list.add(Pair.of(blockPos6, geodeConfiguration.pointOffset.sample(random)));
+            list.add(Pair.of(blockPos6, geodeConfiguration.pointOffset.sample(randomSource)));
         }
 
         if (bl) {
-            r = random.nextInt(4);
+            r = randomSource.nextInt(4);
             s = k * 2 + 1;
             if (r == 0) {
                 list2.add(blockPos.offset(s, 7, 0));
@@ -117,7 +117,7 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
                         while(true) {
                             while(var51.hasNext()) {
                                 blockPos6 = (BlockPos)var51.next();
-                                blockState2 = (BlockState)Util.getRandom(list4, random);
+                                blockState2 = (BlockState)Util.getRandom(list4, randomSource);
                                 Direction[] var53 = DIRECTIONS;
                                 int var37 = var53.length;
 
@@ -175,22 +175,22 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
                         }
                     }
                 } else if (u >= e) {
-                    this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.fillingProvider.getState(random, blockPos3), predicate);
+                    this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.fillingProvider.getState(randomSource, blockPos3), predicate);
                 } else if (u >= f) {
-                    boolean bl2 = (double)random.nextFloat() < geodeConfiguration.useAlternateLayer0Chance;
+                    boolean bl2 = (double)randomSource.nextFloat() < geodeConfiguration.useAlternateLayer0Chance;
                     if (bl2) {
-                        this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.alternateInnerLayerProvider.getState(random, blockPos3), predicate);
+                        this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.alternateInnerLayerProvider.getState(randomSource, blockPos3), predicate);
                     } else {
-                        this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.innerLayerProvider.getState(random, blockPos3), predicate);
+                        this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.innerLayerProvider.getState(randomSource, blockPos3), predicate);
                     }
 
-                    if ((!geodeConfiguration.placementsRequireLayer0Alternate || bl2) && (double)random.nextFloat() < geodeConfiguration.usePotentialPlacementsChance) {
+                    if ((!geodeConfiguration.placementsRequireLayer0Alternate || bl2) && (double)randomSource.nextFloat() < geodeConfiguration.usePotentialPlacementsChance) {
                         list3.add(blockPos3.immutable());
                     }
                 } else if (u >= g) {
-                    this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.middleLayerProvider.getState(random, blockPos3), predicate);
+                    this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.middleLayerProvider.getState(randomSource, blockPos3), predicate);
                 } else if (u >= h) {
-                    this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.outerLayerProvider.getState(random, blockPos3), predicate);
+                    this.safeSetBlock(worldGenLevel, blockPos3, geodeBlockSettings.outerLayerProvider.getState(randomSource, blockPos3), predicate);
                 }
             }
         }

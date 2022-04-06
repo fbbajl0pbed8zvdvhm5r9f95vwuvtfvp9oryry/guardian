@@ -6,20 +6,20 @@ import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,7 +47,7 @@ public class Explosion {
     private static final int MAX_DROPS_PER_COMBINED_STACK = 16;
     private final boolean fire;
     private final BlockInteraction blockInteraction;
-    private final Random random;
+    private final RandomSource random;
     private final Level level;
     private final double x;
     private final double y;
@@ -78,7 +78,7 @@ public class Explosion {
     }
 
     public Explosion(Level level, @Nullable Entity entity, @Nullable DamageSource damageSource, @Nullable ExplosionDamageCalculator explosionDamageCalculator, double d, double e, double f, float g, boolean bl, BlockInteraction blockInteraction) {
-        this.random = new Random();
+        this.random = RandomSource.create();
         this.toBlow = Lists.newArrayList();
         this.hitPlayers = Maps.newHashMap();
         this.level = level;
@@ -241,7 +241,7 @@ public class Explosion {
 
         if (bl2) {
             ObjectArrayList<Pair<ItemStack, BlockPos>> objectArrayList = new ObjectArrayList();
-            Collections.shuffle(this.toBlow, this.level.random);
+            Util.shuffle(this.toBlow, this.level.random);
             Iterator var4 = this.toBlow.iterator();
 
             while(var4.hasNext()) {

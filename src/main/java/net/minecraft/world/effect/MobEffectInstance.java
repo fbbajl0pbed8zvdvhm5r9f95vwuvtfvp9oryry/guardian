@@ -47,7 +47,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     }
 
     public MobEffectInstance(MobEffect mobEffect, int i, int j, boolean bl, boolean bl2, boolean bl3) {
-        this(mobEffect, i, j, bl, bl2, bl3, (MobEffectInstance)null, Optional.ofNullable((FactorData)mobEffect.createFactorData().get()));
+        this(mobEffect, i, j, bl, bl2, bl3, (MobEffectInstance)null, mobEffect.createFactorData());
     }
 
     public MobEffectInstance(MobEffect mobEffect, int i, int j, boolean bl, boolean bl2, boolean bl3, @Nullable MobEffectInstance mobEffectInstance, Optional<FactorData> optional) {
@@ -63,7 +63,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
 
     public MobEffectInstance(MobEffectInstance mobEffectInstance) {
         this.effect = mobEffectInstance.effect;
-        this.factorData = Optional.ofNullable((FactorData)this.effect.createFactorData().get());
+        this.factorData = this.effect.createFactorData();
         this.setDetailsFrom(mobEffectInstance);
     }
 

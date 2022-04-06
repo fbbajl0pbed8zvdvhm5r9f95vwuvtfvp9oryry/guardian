@@ -10,7 +10,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -33,6 +32,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -100,7 +100,7 @@ public class Raid {
     private final ServerBossEvent raidEvent;
     private int postRaidTicks;
     private int raidCooldownTicks;
-    private final Random random;
+    private final RandomSource random;
     private final int numGroups;
     private RaidStatus status;
     private int celebrationTicks;
@@ -108,7 +108,7 @@ public class Raid {
 
     public Raid(int i, ServerLevel serverLevel, BlockPos blockPos) {
         this.raidEvent = new ServerBossEvent(RAID_NAME_COMPONENT, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
-        this.random = new Random();
+        this.random = RandomSource.create();
         this.waveSpawnPos = Optional.empty();
         this.id = i;
         this.level = serverLevel;
@@ -122,7 +122,7 @@ public class Raid {
 
     public Raid(ServerLevel serverLevel, CompoundTag compoundTag) {
         this.raidEvent = new ServerBossEvent(RAID_NAME_COMPONENT, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
-        this.random = new Random();
+        this.random = RandomSource.create();
         this.waveSpawnPos = Optional.empty();
         this.level = serverLevel;
         this.id = compoundTag.getInt("Id");
@@ -507,7 +507,8 @@ public class Raid {
         float f = 13.0F;
         int i = true;
         Collection<ServerPlayer> collection = this.raidEvent.getPlayers();
-        Iterator var5 = this.level.players().iterator();
+        long l = this.random.nextLong();
+        Iterator var7 = this.level.players().iterator();
 
         while(true) {
             ServerPlayer serverPlayer;
@@ -515,11 +516,11 @@ public class Raid {
             double e;
             double g;
             do {
-                if (!var5.hasNext()) {
+                if (!var7.hasNext()) {
                     return;
                 }
 
-                serverPlayer = (ServerPlayer)var5.next();
+                serverPlayer = (ServerPlayer)var7.next();
                 Vec3 vec3 = serverPlayer.position();
                 Vec3 vec32 = Vec3.atCenterOf(blockPos);
                 d = Math.sqrt((vec32.x - vec3.x) * (vec32.x - vec3.x) + (vec32.z - vec3.z) * (vec32.z - vec3.z));
@@ -527,7 +528,7 @@ public class Raid {
                 g = vec3.z + 13.0 / d * (vec32.z - vec3.z);
             } while(!(d <= 64.0) && !collection.contains(serverPlayer));
 
-            serverPlayer.connection.send(new ClientboundSoundPacket(SoundEvents.RAID_HORN, SoundSource.NEUTRAL, e, serverPlayer.getY(), g, 64.0F, 1.0F));
+            serverPlayer.connection.send(new ClientboundSoundPacket(SoundEvents.RAID_HORN, SoundSource.NEUTRAL, e, serverPlayer.getY(), g, 64.0F, 1.0F, l));
         }
     }
 
@@ -748,7 +749,7 @@ public class Raid {
         return bl ? raiderType.spawnsPerWaveBeforeBonus[this.numGroups] : raiderType.spawnsPerWaveBeforeBonus[i];
     }
 
-    private int getPotentialBonusSpawns(RaiderType raiderType, Random random, int i, DifficultyInstance difficultyInstance, boolean bl) {
+    private int getPotentialBonusSpawns(RaiderType raiderType, RandomSource randomSource, int i, DifficultyInstance difficultyInstance, boolean bl) {
         Difficulty difficulty = difficultyInstance.getDifficulty();
         boolean bl2 = difficulty == Difficulty.EASY;
         boolean bl3 = difficulty == Difficulty.NORMAL;
@@ -764,7 +765,7 @@ public class Raid {
             case PILLAGER:
             case VINDICATOR:
                 if (bl2) {
-                    o = random.nextInt(2);
+                    o = randomSource.nextInt(2);
                 } else if (bl3) {
                     o = 1;
                 } else {
@@ -778,7 +779,7 @@ public class Raid {
                 return 0;
         }
 
-        return o > 0 ? random.nextInt(o + 1) : 0;
+        return o > 0 ? randomSource.nextInt(o + 1) : 0;
     }
 
     public boolean isActive() {

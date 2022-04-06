@@ -58,7 +58,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, GameEventL
     protected static final ImmutableList<SensorType<? extends Sensor<? super Allay>>> SENSOR_TYPES;
     protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES;
     private final EntityPositionSource entityPositionSource = new EntityPositionSource(this, this.getEyeHeight());
-    private final DynamicGameEventListener dynamicGameEventListener;
+    private final DynamicGameEventListener<Allay> dynamicGameEventListener;
     private final SimpleContainer inventory = new SimpleContainer(1);
 
     public Allay(EntityType<? extends Allay> entityType, Level level) {
@@ -266,7 +266,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, GameEventL
         return 16;
     }
 
-    public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener, ServerLevel> biConsumer) {
+    public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> biConsumer) {
         Level var3 = this.level;
         if (var3 instanceof ServerLevel serverLevel) {
             biConsumer.accept(this.dynamicGameEventListener, serverLevel);

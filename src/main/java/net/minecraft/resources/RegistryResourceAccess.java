@@ -13,9 +13,7 @@ import com.mojang.serialization.Encoder;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -23,7 +21,6 @@ import java.util.OptionalInt;
 import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 
@@ -41,21 +38,21 @@ public interface RegistryResourceAccess {
                 Map<ResourceKey<E>, EntryThunk<E>> map = Maps.newHashMap();
                 resourceManager.listResources(string, (resourceLocation) -> {
                     return resourceLocation.getPath().endsWith(".json");
-                }).forEach((resourceLocation, resourceThunk) -> {
+                }).forEach((resourceLocation, resource) -> {
                     String string2 = resourceLocation.getPath();
                     String string3 = string2.substring(string.length() + 1, string2.length() - ".json".length());
                     ResourceKey<E> resourceKey2 = ResourceKey.create(resourceKey, new ResourceLocation(resourceLocation.getNamespace(), string3));
                     map.put(resourceKey2, (dynamicOps, decoder) -> {
                         try {
-                            Resource resource = resourceThunk.open();
+                            Reader reader = resource.openAsReader();
 
                             DataResult var6;
                             try {
-                                var6 = this.decodeElement(dynamicOps, decoder, resource);
+                                var6 = this.decodeElement(dynamicOps, decoder, reader);
                             } catch (Throwable var9) {
-                                if (resource != null) {
+                                if (reader != null) {
                                     try {
-                                        resource.close();
+                                        reader.close();
                                     } catch (Throwable var8) {
                                         var9.addSuppressed(var8);
                                     }
@@ -64,8 +61,8 @@ public interface RegistryResourceAccess {
                                 throw var9;
                             }
 
-                            if (resource != null) {
-                                resource.close();
+                            if (reader != null) {
+                                reader.close();
                             }
 
                             return var6;
@@ -79,55 +76,41 @@ public interface RegistryResourceAccess {
 
             public <E> Optional<EntryThunk<E>> getResource(ResourceKey<E> resourceKey) {
                 ResourceLocation resourceLocation = elementPath(resourceKey);
-                return !resourceManager.hasResource(resourceLocation) ? Optional.empty() : Optional.of((dynamicOps, decoder) -> {
-                    try {
-                        Resource resource = resourceManager.getResource(resourceLocation);
-
-                        DataResult var6;
+                return resourceManager.getResource(resourceLocation).map((resource) -> {
+                    return (dynamicOps, decoder) -> {
                         try {
-                            var6 = this.decodeElement(dynamicOps, decoder, resource);
-                        } catch (Throwable var9) {
-                            if (resource != null) {
-                                try {
-                                    resource.close();
-                                } catch (Throwable var8) {
-                                    var9.addSuppressed(var8);
+                            Reader reader = resource.openAsReader();
+
+                            DataResult var6;
+                            try {
+                                var6 = this.decodeElement(dynamicOps, decoder, reader);
+                            } catch (Throwable var9) {
+                                if (reader != null) {
+                                    try {
+                                        reader.close();
+                                    } catch (Throwable var8) {
+                                        var9.addSuppressed(var8);
+                                    }
                                 }
+
+                                throw var9;
                             }
 
-                            throw var9;
-                        }
+                            if (reader != null) {
+                                reader.close();
+                            }
 
-                        if (resource != null) {
-                            resource.close();
+                            return var6;
+                        } catch (JsonIOException | JsonSyntaxException | IOException var10) {
+                            return DataResult.error("Failed to parse " + resourceLocation + " file: " + var10.getMessage());
                         }
-
-                        return var6;
-                    } catch (JsonIOException | JsonSyntaxException | IOException var10) {
-                        return DataResult.error("Failed to parse " + resourceLocation + " file: " + var10.getMessage());
-                    }
+                    };
                 });
             }
 
-            private <E> DataResult<ParsedEntry<E>> decodeElement(DynamicOps<JsonElement> dynamicOps, Decoder<E> decoder, Resource resource) throws IOException {
-                Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-
-                DataResult var6;
-                try {
-                    JsonElement jsonElement = JsonParser.parseReader((Reader)reader);
-                    var6 = decoder.parse(dynamicOps, jsonElement).map(ParsedEntry::createWithoutId);
-                } catch (Throwable var8) {
-                    try {
-                        reader.close();
-                    } catch (Throwable var7) {
-                        var8.addSuppressed(var7);
-                    }
-
-                    throw var8;
-                }
-
-                reader.close();
-                return var6;
+            private <E> DataResult<ParsedEntry<E>> decodeElement(DynamicOps<JsonElement> dynamicOps, Decoder<E> decoder, Reader reader) throws IOException {
+                JsonElement jsonElement = JsonParser.parseReader(reader);
+                return decoder.parse(dynamicOps, jsonElement).map(ParsedEntry::createWithoutId);
             }
 
             private static String registryDirPath(ResourceLocation resourceLocation) {

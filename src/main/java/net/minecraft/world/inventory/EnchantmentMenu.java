@@ -2,7 +2,6 @@ package net.minecraft.world.inventory;
 
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -13,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.EnchantmentTableBlock;
 public class EnchantmentMenu extends AbstractContainerMenu {
     private final Container enchantSlots;
     private final ContainerLevelAccess access;
-    private final Random random;
+    private final RandomSource random;
     private final DataSlot enchantmentSeed;
     public final int[] costs;
     public final int[] enchantClue;
@@ -46,7 +46,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                 EnchantmentMenu.this.slotsChanged(this);
             }
         };
-        this.random = new Random();
+        this.random = RandomSource.create();
         this.enchantmentSeed = DataSlot.standalone();
         this.costs = new int[3];
         this.enchantClue = new int[]{-1, -1, -1};

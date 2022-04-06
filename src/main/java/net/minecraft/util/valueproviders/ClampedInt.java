@@ -4,9 +4,9 @@ import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 public class ClampedInt extends IntProvider {
     public static final Codec<ClampedInt> CODEC = RecordCodecBuilder.create((instance) -> {
@@ -34,8 +34,8 @@ public class ClampedInt extends IntProvider {
         this.maxInclusive = j;
     }
 
-    public int sample(Random random) {
-        return Mth.clamp(this.source.sample(random), this.minInclusive, this.maxInclusive);
+    public int sample(RandomSource randomSource) {
+        return Mth.clamp(this.source.sample(randomSource), this.minInclusive, this.maxInclusive);
     }
 
     public int getMinValue() {

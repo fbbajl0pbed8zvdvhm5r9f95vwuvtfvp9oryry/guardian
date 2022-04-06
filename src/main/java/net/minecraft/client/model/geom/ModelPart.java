@@ -10,11 +10,11 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.Random;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public final class ModelPart {
@@ -182,8 +182,8 @@ public final class ModelPart {
 
     }
 
-    public Cube getRandomCube(Random random) {
-        return (Cube)this.cubes.get(random.nextInt(this.cubes.size()));
+    public Cube getRandomCube(RandomSource randomSource) {
+        return (Cube)this.cubes.get(randomSource.nextInt(this.cubes.size()));
     }
 
     public boolean isEmpty() {

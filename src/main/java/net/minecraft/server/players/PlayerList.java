@@ -496,7 +496,7 @@ public abstract class PlayerList {
         serverPlayer2.initInventoryMenu();
         serverPlayer2.setHealth(serverPlayer2.getHealth());
         if (bl3) {
-            serverPlayer2.connection.send(new ClientboundSoundPacket(SoundEvents.RESPAWN_ANCHOR_DEPLETE, SoundSource.BLOCKS, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), 1.0F, 1.0F));
+            serverPlayer2.connection.send(new ClientboundSoundPacket(SoundEvents.RESPAWN_ANCHOR_DEPLETE, SoundSource.BLOCKS, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), 1.0F, 1.0F, serverLevel2.getRandom().nextLong()));
         }
 
         return serverPlayer2;

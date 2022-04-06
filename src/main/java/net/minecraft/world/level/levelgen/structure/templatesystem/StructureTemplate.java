@@ -10,7 +10,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
@@ -23,6 +22,7 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -223,7 +223,7 @@ public class StructureTemplate {
         return transform(blockPos, structurePlaceSettings.getMirror(), structurePlaceSettings.getRotation(), structurePlaceSettings.getRotationPivot());
     }
 
-    public boolean placeInWorld(ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, BlockPos blockPos2, StructurePlaceSettings structurePlaceSettings, Random random, int i) {
+    public boolean placeInWorld(ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, BlockPos blockPos2, StructurePlaceSettings structurePlaceSettings, RandomSource randomSource, int i) {
         if (this.palettes.isEmpty()) {
             return false;
         } else {
@@ -354,7 +354,7 @@ public class StructureTemplate {
                             blockEntity3 = serverLevelAccessor.getBlockEntity(blockPos3);
                             if (blockEntity3 != null) {
                                 if (blockEntity3 instanceof RandomizableContainerBlockEntity) {
-                                    structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
+                                    structureBlockInfo.nbt.putLong("LootTableSeed", randomSource.nextLong());
                                 }
 
                                 blockEntity3.load(structureBlockInfo.nbt);
@@ -457,7 +457,7 @@ public class StructureTemplate {
 
     private static Optional<Entity> createEntityIgnoreException(ServerLevelAccessor serverLevelAccessor, CompoundTag compoundTag) {
         try {
-            return EntityType.create((CompoundTag)compoundTag, (Level)serverLevelAccessor.getLevel());
+            return EntityType.create(compoundTag, serverLevelAccessor.getLevel());
         } catch (Exception var3) {
             return Optional.empty();
         }

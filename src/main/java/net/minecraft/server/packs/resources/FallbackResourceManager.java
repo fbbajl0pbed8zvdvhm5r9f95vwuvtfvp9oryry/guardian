@@ -9,7 +9,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.io.ByteArrayOutputStream;
-import java.io.FileNotFoundException;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -19,6 +18,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
@@ -60,116 +60,76 @@ public class FallbackResourceManager implements ResourceManager {
         return ImmutableSet.of(this.namespace);
     }
 
-    public Resource getResource(ResourceLocation resourceLocation) throws IOException {
-        this.validateLocation(resourceLocation);
-        PackResources packResources = null;
-        ResourceLocation resourceLocation2 = getMetadataLocation(resourceLocation);
-        boolean bl = false;
-        Iterator var5 = Lists.reverse(this.fallbacks).iterator();
-
-        PackEntry packEntry;
-        do {
-            if (!var5.hasNext()) {
-                throw new FileNotFoundException(resourceLocation.toString());
-            }
-
-            packEntry = (PackEntry)var5.next();
-            PackResources packResources2 = packEntry.resources;
-            if (packResources2 != null) {
-                if (!bl) {
-                    if (packResources2.hasResource(this.type, resourceLocation2)) {
-                        packResources = packResources2;
-                        bl = true;
-                    } else {
-                        bl = packEntry.isFiltered(resourceLocation2);
-                    }
-                }
-
-                if (packResources2.hasResource(this.type, resourceLocation)) {
-                    InputStream inputStream = null;
-                    if (packResources != null) {
-                        inputStream = this.getWrappedResource(resourceLocation2, packResources);
-                    }
-
-                    return new SimpleResource(packResources2.getName(), resourceLocation, this.getWrappedResource(resourceLocation, packResources2), inputStream);
-                }
-            }
-        } while(!packEntry.isFiltered(resourceLocation));
-
-        throw new FileNotFoundException("" + resourceLocation + " (filtered by: " + packEntry.name + ")");
-    }
-
-    public boolean hasResource(ResourceLocation resourceLocation) {
+    public Optional<Resource> getResource(ResourceLocation resourceLocation) {
         if (!this.isValidLocation(resourceLocation)) {
-            return false;
+            return Optional.empty();
         } else {
-            Iterator var2 = Lists.reverse(this.fallbacks).iterator();
-
-            PackEntry packEntry;
-            do {
-                if (!var2.hasNext()) {
-                    return false;
+            for(int i = this.fallbacks.size() - 1; i >= 0; --i) {
+                PackEntry packEntry = (PackEntry)this.fallbacks.get(i);
+                PackResources packResources = packEntry.resources;
+                if (packResources != null && packResources.hasResource(this.type, resourceLocation)) {
+                    return Optional.of(new Resource(packResources.getName(), this.createResourceGetter(resourceLocation, packResources), this.createStackMetadataFinder(resourceLocation, i)));
                 }
 
-                packEntry = (PackEntry)var2.next();
-                if (packEntry.hasResource(this.type, resourceLocation)) {
-                    return true;
+                if (packEntry.isFiltered(resourceLocation)) {
+                    LOGGER.warn((String)"Resource {} not found, but was filtered by pack {}", (Object)resourceLocation, (Object)packEntry.name);
+                    return Optional.empty();
                 }
-            } while(!packEntry.isFiltered(resourceLocation));
+            }
 
-            return false;
+            return Optional.empty();
         }
     }
 
-    protected InputStream getWrappedResource(ResourceLocation resourceLocation, PackResources packResources) throws IOException {
-        InputStream inputStream = packResources.getResource(this.type, resourceLocation);
-        return (InputStream)(LOGGER.isDebugEnabled() ? new LeakedResourceWarningInputStream(inputStream, resourceLocation, packResources.getName()) : inputStream);
-    }
-
-    private void validateLocation(ResourceLocation resourceLocation) throws IOException {
-        if (!this.isValidLocation(resourceLocation)) {
-            throw new IOException("Invalid relative path to resource: " + resourceLocation);
-        }
+    Resource.IoSupplier<InputStream> createResourceGetter(ResourceLocation resourceLocation, PackResources packResources) {
+        return LOGGER.isDebugEnabled() ? () -> {
+            InputStream inputStream = packResources.getResource(this.type, resourceLocation);
+            return new LeakedResourceWarningInputStream(inputStream, resourceLocation, packResources.getName());
+        } : () -> {
+            return packResources.getResource(this.type, resourceLocation);
+        };
     }
 
     private boolean isValidLocation(ResourceLocation resourceLocation) {
         return !resourceLocation.getPath().contains("..");
     }
 
-    public List<ResourceThunk> getResourceStack(ResourceLocation resourceLocation) throws IOException {
-        this.validateLocation(resourceLocation);
-        List<SinglePackResourceThunkSupplier> list = Lists.newArrayList();
-        ResourceLocation resourceLocation2 = getMetadataLocation(resourceLocation);
-        String string = null;
-        Iterator var5 = this.fallbacks.iterator();
-
-        while(var5.hasNext()) {
-            PackEntry packEntry = (PackEntry)var5.next();
-            if (packEntry.isFiltered(resourceLocation)) {
-                list.clear();
-                string = packEntry.name;
-            } else if (packEntry.isFiltered(resourceLocation2)) {
-                list.forEach(SinglePackResourceThunkSupplier::ignoreMeta);
-            }
-
-            PackResources packResources = packEntry.resources;
-            if (packResources != null && packResources.hasResource(this.type, resourceLocation)) {
-                list.add(new SinglePackResourceThunkSupplier(resourceLocation, resourceLocation2, packResources));
-            }
-        }
-
-        if (list.isEmpty()) {
-            if (string != null) {
-                throw new FileNotFoundException("" + resourceLocation + " (filtered by: " + string + ")");
-            } else {
-                throw new FileNotFoundException(resourceLocation.toString());
-            }
+    public List<Resource> getResourceStack(ResourceLocation resourceLocation) {
+        if (!this.isValidLocation(resourceLocation)) {
+            return List.of();
         } else {
+            List<SinglePackResourceThunkSupplier> list = Lists.newArrayList();
+            ResourceLocation resourceLocation2 = getMetadataLocation(resourceLocation);
+            String string = null;
+            Iterator var5 = this.fallbacks.iterator();
+
+            while(var5.hasNext()) {
+                PackEntry packEntry = (PackEntry)var5.next();
+                if (packEntry.isFiltered(resourceLocation)) {
+                    if (!list.isEmpty()) {
+                        string = packEntry.name;
+                    }
+
+                    list.clear();
+                } else if (packEntry.isFiltered(resourceLocation2)) {
+                    list.forEach(SinglePackResourceThunkSupplier::ignoreMeta);
+                }
+
+                PackResources packResources = packEntry.resources;
+                if (packResources != null && packResources.hasResource(this.type, resourceLocation)) {
+                    list.add(new SinglePackResourceThunkSupplier(resourceLocation, resourceLocation2, packResources));
+                }
+            }
+
+            if (list.isEmpty() && string != null) {
+                LOGGER.info((String)"Resource {} was filtered by pack {}", (Object)resourceLocation, (Object)string);
+            }
+
             return list.stream().map(SinglePackResourceThunkSupplier::create).toList();
         }
     }
 
-    public Map<ResourceLocation, ResourceThunk> listResources(String string, Predicate<ResourceLocation> predicate) {
+    public Map<ResourceLocation, Resource> listResources(String string, Predicate<ResourceLocation> predicate) {
         Object2IntMap<ResourceLocation> object2IntMap = new Object2IntOpenHashMap();
         int i = this.fallbacks.size();
 
@@ -186,37 +146,59 @@ public class FallbackResourceManager implements ResourceManager {
             }
         }
 
-        Map<ResourceLocation, ResourceThunk> map = Maps.newTreeMap();
-        ObjectIterator var13 = Object2IntMaps.fastIterable(object2IntMap).iterator();
+        Map<ResourceLocation, Resource> map = Maps.newTreeMap();
+        ObjectIterator var12 = Object2IntMaps.fastIterable(object2IntMap).iterator();
 
-        while(var13.hasNext()) {
-            Object2IntMap.Entry<ResourceLocation> entry = (Object2IntMap.Entry)var13.next();
+        while(var12.hasNext()) {
+            Object2IntMap.Entry<ResourceLocation> entry = (Object2IntMap.Entry)var12.next();
             int k = entry.getIntValue();
             ResourceLocation resourceLocation2 = (ResourceLocation)entry.getKey();
             PackResources packResources = ((PackEntry)this.fallbacks.get(k)).resources;
-            String string2 = packResources.getName();
-            map.put(resourceLocation2, new ResourceThunk(string2, () -> {
-                ResourceLocation resourceLocation2x = getMetadataLocation(resourceLocation2);
-                InputStream inputStream = null;
-
-                for(int j = this.fallbacks.size() - 1; j >= k; --j) {
-                    PackEntry packEntry = (PackEntry)this.fallbacks.get(j);
-                    PackResources packResources2 = packEntry.resources;
-                    if (packResources2 != null && packResources2.hasResource(this.type, resourceLocation2x)) {
-                        inputStream = this.getWrappedResource(resourceLocation2x, packResources2);
-                        break;
-                    }
-
-                    if (packEntry.isFiltered(resourceLocation2x)) {
-                        break;
-                    }
-                }
-
-                return new SimpleResource(string2, resourceLocation2, this.getWrappedResource(resourceLocation2, packResources), inputStream);
-            }));
+            map.put(resourceLocation2, new Resource(packResources.getName(), this.createResourceGetter(resourceLocation2, packResources), this.createStackMetadataFinder(resourceLocation2, k)));
         }
 
         return map;
+    }
+
+    private Resource.IoSupplier<ResourceMetadata> createStackMetadataFinder(ResourceLocation resourceLocation, int i) {
+        return () -> {
+            ResourceLocation resourceLocation2 = getMetadataLocation(resourceLocation);
+
+            for(int j = this.fallbacks.size() - 1; j >= i; --j) {
+                PackEntry packEntry = (PackEntry)this.fallbacks.get(j);
+                PackResources packResources = packEntry.resources;
+                if (packResources != null && packResources.hasResource(this.type, resourceLocation2)) {
+                    InputStream inputStream = packResources.getResource(this.type, resourceLocation2);
+
+                    ResourceMetadata var8;
+                    try {
+                        var8 = ResourceMetadata.fromJsonStream(inputStream);
+                    } catch (Throwable var11) {
+                        if (inputStream != null) {
+                            try {
+                                inputStream.close();
+                            } catch (Throwable var10) {
+                                var11.addSuppressed(var10);
+                            }
+                        }
+
+                        throw var11;
+                    }
+
+                    if (inputStream != null) {
+                        inputStream.close();
+                    }
+
+                    return var8;
+                }
+
+                if (packEntry.isFiltered(resourceLocation2)) {
+                    break;
+                }
+            }
+
+            return ResourceMetadata.EMPTY;
+        };
     }
 
     private static void applyPackFiltersToExistingResources(PackEntry packEntry, Map<ResourceLocation, EntryStack> map) {
@@ -251,7 +233,7 @@ public class FallbackResourceManager implements ResourceManager {
         }
     }
 
-    public Map<ResourceLocation, List<ResourceThunk>> listResourceStacks(String string, Predicate<ResourceLocation> predicate) {
+    public Map<ResourceLocation, List<Resource>> listResourceStacks(String string, Predicate<ResourceLocation> predicate) {
         Map<ResourceLocation, EntryStack> map = Maps.newHashMap();
         Iterator var4 = this.fallbacks.iterator();
 
@@ -261,7 +243,7 @@ public class FallbackResourceManager implements ResourceManager {
             this.listPackResources(packEntry, string, predicate, map);
         }
 
-        TreeMap<ResourceLocation, List<ResourceThunk>> treeMap = Maps.newTreeMap();
+        TreeMap<ResourceLocation, List<Resource>> treeMap = Maps.newTreeMap();
         map.forEach((resourceLocation, entryStack) -> {
             treeMap.put(resourceLocation, entryStack.createThunks());
         });
@@ -296,10 +278,6 @@ public class FallbackResourceManager implements ResourceManager {
             return this.filter != null && this.filter.test(resourceLocation);
         }
 
-        boolean hasResource(PackType packType, ResourceLocation resourceLocation) {
-            return this.resources != null && this.resources.hasResource(packType, resourceLocation);
-        }
-
         public String name() {
             return this.name;
         }
@@ -312,6 +290,74 @@ public class FallbackResourceManager implements ResourceManager {
         @Nullable
         public Predicate<ResourceLocation> filter() {
             return this.filter;
+        }
+    }
+
+    class SinglePackResourceThunkSupplier {
+        private final ResourceLocation location;
+        private final ResourceLocation metadataLocation;
+        private final PackResources source;
+        private boolean shouldGetMeta = true;
+
+        SinglePackResourceThunkSupplier(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, PackResources packResources) {
+            this.source = packResources;
+            this.location = resourceLocation;
+            this.metadataLocation = resourceLocation2;
+        }
+
+        public void ignoreMeta() {
+            this.shouldGetMeta = false;
+        }
+
+        public Resource create() {
+            String string = this.source.getName();
+            return this.shouldGetMeta ? new Resource(string, FallbackResourceManager.this.createResourceGetter(this.location, this.source), () -> {
+                if (this.source.hasResource(FallbackResourceManager.this.type, this.metadataLocation)) {
+                    InputStream inputStream = this.source.getResource(FallbackResourceManager.this.type, this.metadataLocation);
+
+                    ResourceMetadata var2;
+                    try {
+                        var2 = ResourceMetadata.fromJsonStream(inputStream);
+                    } catch (Throwable var5) {
+                        if (inputStream != null) {
+                            try {
+                                inputStream.close();
+                            } catch (Throwable var4) {
+                                var5.addSuppressed(var4);
+                            }
+                        }
+
+                        throw var5;
+                    }
+
+                    if (inputStream != null) {
+                        inputStream.close();
+                    }
+
+                    return var2;
+                } else {
+                    return ResourceMetadata.EMPTY;
+                }
+            }) : new Resource(string, FallbackResourceManager.this.createResourceGetter(this.location, this.source));
+        }
+    }
+
+    static record EntryStack(ResourceLocation metadataLocation, List<SinglePackResourceThunkSupplier> entries) {
+        EntryStack(ResourceLocation resourceLocation, List<SinglePackResourceThunkSupplier> list) {
+            this.metadataLocation = resourceLocation;
+            this.entries = list;
+        }
+
+        List<Resource> createThunks() {
+            return this.entries().stream().map(SinglePackResourceThunkSupplier::create).toList();
+        }
+
+        public ResourceLocation metadataLocation() {
+            return this.metadataLocation;
+        }
+
+        public List<SinglePackResourceThunkSupplier> entries() {
+            return this.entries;
         }
     }
 
@@ -337,52 +383,6 @@ public class FallbackResourceManager implements ResourceManager {
             }
 
             super.finalize();
-        }
-    }
-
-    class SinglePackResourceThunkSupplier {
-        private final ResourceLocation location;
-        private final ResourceLocation metadataLocation;
-        private final PackResources source;
-        private boolean shouldGetMeta = true;
-
-        SinglePackResourceThunkSupplier(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, PackResources packResources) {
-            this.source = packResources;
-            this.location = resourceLocation;
-            this.metadataLocation = resourceLocation2;
-        }
-
-        public void ignoreMeta() {
-            this.shouldGetMeta = false;
-        }
-
-        public ResourceThunk create() {
-            String string = this.source.getName();
-            return this.shouldGetMeta ? new ResourceThunk(string, () -> {
-                InputStream inputStream = this.source.hasResource(FallbackResourceManager.this.type, this.metadataLocation) ? FallbackResourceManager.this.getWrappedResource(this.metadataLocation, this.source) : null;
-                return new SimpleResource(string, this.location, FallbackResourceManager.this.getWrappedResource(this.location, this.source), inputStream);
-            }) : new ResourceThunk(string, () -> {
-                return new SimpleResource(string, this.location, FallbackResourceManager.this.getWrappedResource(this.location, this.source), (InputStream)null);
-            });
-        }
-    }
-
-    static record EntryStack(ResourceLocation metadataLocation, List<SinglePackResourceThunkSupplier> entries) {
-        EntryStack(ResourceLocation resourceLocation, List<SinglePackResourceThunkSupplier> list) {
-            this.metadataLocation = resourceLocation;
-            this.entries = list;
-        }
-
-        List<ResourceThunk> createThunks() {
-            return this.entries().stream().map(SinglePackResourceThunkSupplier::create).toList();
-        }
-
-        public ResourceLocation metadataLocation() {
-            return this.metadataLocation;
-        }
-
-        public List<SinglePackResourceThunkSupplier> entries() {
-            return this.entries;
         }
     }
 }

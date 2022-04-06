@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -10,6 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -71,7 +71,7 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
         }
     }
 
-    public void onDischarged(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos, Random random) {
+    public void onDischarged(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos, RandomSource randomSource) {
         if (blockState.is(this)) {
             Direction[] var5 = DIRECTIONS;
             int var6 = var5.length;
@@ -90,22 +90,22 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
             }
 
             levelAccessor.setBlock(blockPos, blockState, 3);
-            SculkBehaviour.super.onDischarged(levelAccessor, blockState, blockPos, random);
+            SculkBehaviour.super.onDischarged(levelAccessor, blockState, blockPos, randomSource);
         }
     }
 
-    public int attemptUseCharge(SculkSpreader.ChargeCursor chargeCursor, LevelAccessor levelAccessor, BlockPos blockPos, Random random, SculkSpreader sculkSpreader, boolean bl) {
-        if (bl && this.attemptPlaceSculk(sculkSpreader, levelAccessor, chargeCursor.getPos(), random)) {
+    public int attemptUseCharge(SculkSpreader.ChargeCursor chargeCursor, LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, SculkSpreader sculkSpreader, boolean bl) {
+        if (bl && this.attemptPlaceSculk(sculkSpreader, levelAccessor, chargeCursor.getPos(), randomSource)) {
             return chargeCursor.getCharge() - 1;
         } else {
-            return random.nextInt(sculkSpreader.chargeDecayRate()) == 0 ? Mth.floor((float)chargeCursor.getCharge() * 0.5F) : chargeCursor.getCharge();
+            return randomSource.nextInt(sculkSpreader.chargeDecayRate()) == 0 ? Mth.floor((float)chargeCursor.getCharge() * 0.5F) : chargeCursor.getCharge();
         }
     }
 
-    private boolean attemptPlaceSculk(SculkSpreader sculkSpreader, LevelAccessor levelAccessor, BlockPos blockPos, Random random) {
+    private boolean attemptPlaceSculk(SculkSpreader sculkSpreader, LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource) {
         BlockState blockState = levelAccessor.getBlockState(blockPos);
         TagKey<Block> tagKey = sculkSpreader.replaceableBlocks();
-        Iterator var7 = Direction.allShuffled(random).iterator();
+        Iterator var7 = Direction.allShuffled(randomSource).iterator();
 
         while(var7.hasNext()) {
             Direction direction = (Direction)var7.next();
@@ -126,7 +126,7 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
                             BlockPos blockPos3 = blockPos2.relative(direction3);
                             BlockState blockState3 = levelAccessor.getBlockState(blockPos3);
                             if (blockState3.is(this)) {
-                                this.onDischarged(levelAccessor, blockState3, blockPos3, random);
+                                this.onDischarged(levelAccessor, blockState3, blockPos3, randomSource);
                             }
                         }
                     }

@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
@@ -14,6 +13,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.block.Block;
@@ -119,19 +119,19 @@ public class JigsawBlockEntity extends BlockEntity {
         ChunkGenerator chunkGenerator = serverLevel.getChunkSource().getGenerator();
         StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
         StructureManager structureManager = serverLevel.structureManager();
-        Random random = serverLevel.getRandom();
+        RandomSource randomSource = serverLevel.getRandom();
         BlockPos blockPos = this.getBlockPos();
         List<PoolElementStructurePiece> list = Lists.newArrayList();
         StructureTemplate structureTemplate = new StructureTemplate();
         structureTemplate.fillFromWorld(serverLevel, blockPos, new Vec3i(1, 1, 1), false, (Block)null);
         StructurePoolElement structurePoolElement = new SinglePoolElement(structureTemplate);
         PoolElementStructurePiece poolElementStructurePiece = new PoolElementStructurePiece(structureTemplateManager, structurePoolElement, blockPos, 1, Rotation.NONE, new BoundingBox(blockPos));
-        JigsawPlacement.addPieces(serverLevel.registryAccess(), poolElementStructurePiece, i, PoolElementStructurePiece::new, chunkGenerator, structureTemplateManager, list, random, serverLevel, serverLevel.getChunkSource().randomState());
+        JigsawPlacement.addPieces(serverLevel.registryAccess(), poolElementStructurePiece, i, PoolElementStructurePiece::new, chunkGenerator, structureTemplateManager, list, randomSource, serverLevel, serverLevel.getChunkSource().randomState());
         Iterator var13 = list.iterator();
 
         while(var13.hasNext()) {
             PoolElementStructurePiece poolElementStructurePiece2 = (PoolElementStructurePiece)var13.next();
-            poolElementStructurePiece2.place(serverLevel, structureManager, chunkGenerator, random, BoundingBox.infinite(), blockPos, bl);
+            poolElementStructurePiece2.place(serverLevel, structureManager, chunkGenerator, randomSource, BoundingBox.infinite(), blockPos, bl);
         }
 
     }

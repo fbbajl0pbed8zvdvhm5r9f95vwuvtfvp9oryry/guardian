@@ -1,15 +1,15 @@
 package net.minecraft.world.level.levelgen.placement;
 
-import java.util.Random;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 
 public abstract class RepeatingPlacement extends PlacementModifier {
-    protected abstract int count(Random var1, BlockPos var2);
+    protected abstract int count(RandomSource var1, BlockPos var2);
 
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, Random random, BlockPos blockPos) {
-        return IntStream.range(0, this.count(random, blockPos)).mapToObj((i) -> {
+    public Stream<BlockPos> getPositions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
+        return IntStream.range(0, this.count(randomSource, blockPos)).mapToObj((i) -> {
             return blockPos;
         });
     }

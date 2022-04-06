@@ -56,14 +56,15 @@ public class PlaySoundCommand {
     private static int playSound(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, ResourceLocation resourceLocation, SoundSource soundSource, Vec3 vec3, float f, float g, float h) throws CommandSyntaxException {
         double d = Math.pow(f > 1.0F ? (double)(f * 16.0F) : 16.0, 2.0);
         int i = 0;
-        Iterator var11 = collection.iterator();
+        long l = commandSourceStack.getLevel().getRandom().nextLong();
+        Iterator var13 = collection.iterator();
 
         while(true) {
             ServerPlayer serverPlayer;
             Vec3 vec32;
-            float m;
+            float n;
             while(true) {
-                if (!var11.hasNext()) {
+                if (!var13.hasNext()) {
                     if (i == 0) {
                         throw ERROR_TOO_FAR.create();
                     }
@@ -77,26 +78,26 @@ public class PlaySoundCommand {
                     return i;
                 }
 
-                serverPlayer = (ServerPlayer)var11.next();
+                serverPlayer = (ServerPlayer)var13.next();
                 double e = vec3.x - serverPlayer.getX();
                 double j = vec3.y - serverPlayer.getY();
                 double k = vec3.z - serverPlayer.getZ();
-                double l = e * e + j * j + k * k;
+                double m = e * e + j * j + k * k;
                 vec32 = vec3;
-                m = f;
-                if (!(l > d)) {
+                n = f;
+                if (!(m > d)) {
                     break;
                 }
 
                 if (!(h <= 0.0F)) {
-                    double n = Math.sqrt(l);
-                    vec32 = new Vec3(serverPlayer.getX() + e / n * 2.0, serverPlayer.getY() + j / n * 2.0, serverPlayer.getZ() + k / n * 2.0);
-                    m = h;
+                    double o = Math.sqrt(m);
+                    vec32 = new Vec3(serverPlayer.getX() + e / o * 2.0, serverPlayer.getY() + j / o * 2.0, serverPlayer.getZ() + k / o * 2.0);
+                    n = h;
                     break;
                 }
             }
 
-            serverPlayer.connection.send(new ClientboundCustomSoundPacket(resourceLocation, soundSource, vec32, m, g));
+            serverPlayer.connection.send(new ClientboundCustomSoundPacket(resourceLocation, soundSource, vec32, n, g, l));
             ++i;
         }
     }

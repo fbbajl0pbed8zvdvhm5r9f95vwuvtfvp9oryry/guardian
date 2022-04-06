@@ -7,16 +7,16 @@ import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Function5;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -38,15 +38,15 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
     }
 
     public static List<EndSpike> getSpikesForLevel(WorldGenLevel worldGenLevel) {
-        Random random = new Random(worldGenLevel.getSeed());
-        long l = random.nextLong() & 65535L;
+        RandomSource randomSource = RandomSource.create(worldGenLevel.getSeed());
+        long l = randomSource.nextLong() & 65535L;
         return (List)SPIKE_CACHE.getUnchecked(l);
     }
 
     public boolean place(FeaturePlaceContext<SpikeConfiguration> featurePlaceContext) {
         SpikeConfiguration spikeConfiguration = (SpikeConfiguration)featurePlaceContext.config();
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        Random random = featurePlaceContext.random();
+        RandomSource randomSource = featurePlaceContext.random();
         BlockPos blockPos = featurePlaceContext.origin();
         List<EndSpike> list = spikeConfiguration.getSpikes();
         if (list.isEmpty()) {
@@ -58,14 +58,14 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
         while(var7.hasNext()) {
             EndSpike endSpike = (EndSpike)var7.next();
             if (endSpike.isCenterWithinChunk(blockPos)) {
-                this.placeSpike(worldGenLevel, random, spikeConfiguration, endSpike);
+                this.placeSpike(worldGenLevel, randomSource, spikeConfiguration, endSpike);
             }
         }
 
         return true;
     }
 
-    private void placeSpike(ServerLevelAccessor serverLevelAccessor, Random random, SpikeConfiguration spikeConfiguration, EndSpike endSpike) {
+    private void placeSpike(ServerLevelAccessor serverLevelAccessor, RandomSource randomSource, SpikeConfiguration spikeConfiguration, EndSpike endSpike) {
         int i = endSpike.getRadius();
         Iterator var6 = BlockPos.betweenClosed(new BlockPos(endSpike.getCenterX() - i, serverLevelAccessor.getMinBuildHeight(), endSpike.getCenterZ() - i), new BlockPos(endSpike.getCenterX() + i, endSpike.getHeight() + 10, endSpike.getCenterZ() + i)).iterator();
 
@@ -105,7 +105,7 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
             EndCrystal endCrystal = (EndCrystal)EntityType.END_CRYSTAL.create(serverLevelAccessor.getLevel());
             endCrystal.setBeamTarget(spikeConfiguration.getCrystalBeamTarget());
             endCrystal.setInvulnerable(spikeConfiguration.isCrystalInvulnerable());
-            endCrystal.moveTo((double)endSpike.getCenterX() + 0.5, (double)(endSpike.getHeight() + 1), (double)endSpike.getCenterZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+            endCrystal.moveTo((double)endSpike.getCenterX() + 0.5, (double)(endSpike.getHeight() + 1), (double)endSpike.getCenterZ() + 0.5, randomSource.nextFloat() * 360.0F, 0.0F);
             serverLevelAccessor.addFreshEntity(endCrystal);
             this.setBlock(serverLevelAccessor, new BlockPos(endSpike.getCenterX(), endSpike.getHeight(), endSpike.getCenterZ()), Blocks.BEDROCK.defaultBlockState());
             return;
@@ -177,8 +177,7 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
 
     static class SpikeCacheLoader extends CacheLoader<Long, List<EndSpike>> {
         public List<EndSpike> load(Long long_) {
-            List<Integer> list = (List)IntStream.range(0, 10).boxed().collect(Collectors.toList());
-            Collections.shuffle(list, new Random(long_));
+            List<Integer> list = Util.shuffledCopy((List)IntStream.range(0, 10).boxed().collect(Collectors.toList()), RandomSource.create(long_));
             List<EndSpike> list2 = Lists.newArrayList();
 
             for(int i = 0; i < 10; ++i) {

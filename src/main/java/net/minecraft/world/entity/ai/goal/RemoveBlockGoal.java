@@ -1,12 +1,12 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.item.ItemStack;
@@ -73,7 +73,7 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
         Level level = this.removerMob.level;
         BlockPos blockPos = this.removerMob.blockPosition();
         BlockPos blockPos2 = this.getPosWithBlock(blockPos, level);
-        Random random = this.removerMob.getRandom();
+        RandomSource randomSource = this.removerMob.getRandom();
         if (this.isReachedTarget() && blockPos2 != null) {
             Vec3 vec32;
             double e;
@@ -82,7 +82,7 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
                 this.removerMob.setDeltaMovement(vec32.x, 0.3, vec32.z);
                 if (!level.isClientSide) {
                     e = 0.08;
-                    ((ServerLevel)level).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.EGG)), (double)blockPos2.getX() + 0.5, (double)blockPos2.getY() + 0.7, (double)blockPos2.getZ() + 0.5, 3, ((double)random.nextFloat() - 0.5) * 0.08, ((double)random.nextFloat() - 0.5) * 0.08, ((double)random.nextFloat() - 0.5) * 0.08, 0.15000000596046448);
+                    ((ServerLevel)level).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.EGG)), (double)blockPos2.getX() + 0.5, (double)blockPos2.getY() + 0.7, (double)blockPos2.getZ() + 0.5, 3, ((double)randomSource.nextFloat() - 0.5) * 0.08, ((double)randomSource.nextFloat() - 0.5) * 0.08, ((double)randomSource.nextFloat() - 0.5) * 0.08, 0.15000000596046448);
                 }
             }
 
@@ -98,9 +98,9 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
                 level.removeBlock(blockPos2, false);
                 if (!level.isClientSide) {
                     for(int i = 0; i < 20; ++i) {
-                        e = random.nextGaussian() * 0.02;
-                        double f = random.nextGaussian() * 0.02;
-                        double g = random.nextGaussian() * 0.02;
+                        e = randomSource.nextGaussian() * 0.02;
+                        double f = randomSource.nextGaussian() * 0.02;
+                        double g = randomSource.nextGaussian() * 0.02;
                         ((ServerLevel)level).sendParticles(ParticleTypes.POOF, (double)blockPos2.getX() + 0.5, (double)blockPos2.getY(), (double)blockPos2.getZ() + 0.5, 1, e, f, g, 0.15000000596046448);
                     }
 

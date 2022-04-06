@@ -2,15 +2,15 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -33,18 +33,18 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class WoodlandMansionPieces {
-    public static void generateMansion(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, List<WoodlandMansionPiece> list, Random random) {
-        MansionGrid mansionGrid = new MansionGrid(random);
-        MansionPiecePlacer mansionPiecePlacer = new MansionPiecePlacer(structureTemplateManager, random);
+    public static void generateMansion(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, List<WoodlandMansionPiece> list, RandomSource randomSource) {
+        MansionGrid mansionGrid = new MansionGrid(randomSource);
+        MansionPiecePlacer mansionPiecePlacer = new MansionPiecePlacer(structureTemplateManager, randomSource);
         mansionPiecePlacer.createMansion(blockPos, rotation, list, mansionGrid);
     }
 
     public static void main(String[] strings) {
-        Random random = new Random();
-        long l = random.nextLong();
+        RandomSource randomSource = RandomSource.create();
+        long l = randomSource.nextLong();
         System.out.println("Seed: " + l);
-        random.setSeed(l);
-        MansionGrid mansionGrid = new MansionGrid(random);
+        randomSource.setSeed(l);
+        MansionGrid mansionGrid = new MansionGrid(randomSource);
         mansionGrid.print();
     }
 
@@ -65,15 +65,15 @@ public class WoodlandMansionPieces {
         private static final int ROOM_CORRIDOR_FLAG = 8388608;
         private static final int ROOM_TYPE_MASK = 983040;
         private static final int ROOM_ID_MASK = 65535;
-        private final Random random;
+        private final RandomSource random;
         final SimpleGrid baseGrid;
         final SimpleGrid thirdFloorGrid;
         final SimpleGrid[] floorRooms;
         final int entranceX;
         final int entranceY;
 
-        public MansionGrid(Random random) {
-            this.random = random;
+        public MansionGrid(RandomSource randomSource) {
+            this.random = randomSource;
             int i = true;
             this.entranceX = 7;
             this.entranceY = 4;
@@ -270,7 +270,7 @@ public class WoodlandMansionPieces {
                 }
             }
 
-            Collections.shuffle(list, this.random);
+            Util.shuffle(list, this.random);
             k = 10;
             Iterator var19 = list.iterator();
 
@@ -385,13 +385,13 @@ public class WoodlandMansionPieces {
 
     private static class MansionPiecePlacer {
         private final StructureTemplateManager structureTemplateManager;
-        private final Random random;
+        private final RandomSource random;
         private int startX;
         private int startY;
 
-        public MansionPiecePlacer(StructureTemplateManager structureTemplateManager, Random random) {
+        public MansionPiecePlacer(StructureTemplateManager structureTemplateManager, RandomSource randomSource) {
             this.structureTemplateManager = structureTemplateManager;
-            this.random = random;
+            this.random = randomSource;
         }
 
         public void createMansion(BlockPos blockPos, Rotation rotation, List<WoodlandMansionPiece> list, MansionGrid mansionGrid) {
@@ -889,81 +889,81 @@ public class WoodlandMansionPieces {
     }
 
     static class SecondFloorRoomCollection extends FloorRoomCollection {
-        public String get1x1(Random random) {
-            int var10000 = random.nextInt(4);
+        public String get1x1(RandomSource randomSource) {
+            int var10000 = randomSource.nextInt(4);
             return "1x1_b" + (var10000 + 1);
         }
 
-        public String get1x1Secret(Random random) {
-            int var10000 = random.nextInt(4);
+        public String get1x1Secret(RandomSource randomSource) {
+            int var10000 = randomSource.nextInt(4);
             return "1x1_as" + (var10000 + 1);
         }
 
-        public String get1x2SideEntrance(Random random, boolean bl) {
+        public String get1x2SideEntrance(RandomSource randomSource, boolean bl) {
             if (bl) {
                 return "1x2_c_stairs";
             } else {
-                int var10000 = random.nextInt(4);
+                int var10000 = randomSource.nextInt(4);
                 return "1x2_c" + (var10000 + 1);
             }
         }
 
-        public String get1x2FrontEntrance(Random random, boolean bl) {
+        public String get1x2FrontEntrance(RandomSource randomSource, boolean bl) {
             if (bl) {
                 return "1x2_d_stairs";
             } else {
-                int var10000 = random.nextInt(5);
+                int var10000 = randomSource.nextInt(5);
                 return "1x2_d" + (var10000 + 1);
             }
         }
 
-        public String get1x2Secret(Random random) {
-            int var10000 = random.nextInt(1);
+        public String get1x2Secret(RandomSource randomSource) {
+            int var10000 = randomSource.nextInt(1);
             return "1x2_se" + (var10000 + 1);
         }
 
-        public String get2x2(Random random) {
-            int var10000 = random.nextInt(5);
+        public String get2x2(RandomSource randomSource) {
+            int var10000 = randomSource.nextInt(5);
             return "2x2_b" + (var10000 + 1);
         }
 
-        public String get2x2Secret(Random random) {
+        public String get2x2Secret(RandomSource randomSource) {
             return "2x2_s1";
         }
     }
 
     static class FirstFloorRoomCollection extends FloorRoomCollection {
-        public String get1x1(Random random) {
-            int var10000 = random.nextInt(5);
+        public String get1x1(RandomSource randomSource) {
+            int var10000 = randomSource.nextInt(5);
             return "1x1_a" + (var10000 + 1);
         }
 
-        public String get1x1Secret(Random random) {
-            int var10000 = random.nextInt(4);
+        public String get1x1Secret(RandomSource randomSource) {
+            int var10000 = randomSource.nextInt(4);
             return "1x1_as" + (var10000 + 1);
         }
 
-        public String get1x2SideEntrance(Random random, boolean bl) {
-            int var10000 = random.nextInt(9);
+        public String get1x2SideEntrance(RandomSource randomSource, boolean bl) {
+            int var10000 = randomSource.nextInt(9);
             return "1x2_a" + (var10000 + 1);
         }
 
-        public String get1x2FrontEntrance(Random random, boolean bl) {
-            int var10000 = random.nextInt(5);
+        public String get1x2FrontEntrance(RandomSource randomSource, boolean bl) {
+            int var10000 = randomSource.nextInt(5);
             return "1x2_b" + (var10000 + 1);
         }
 
-        public String get1x2Secret(Random random) {
-            int var10000 = random.nextInt(2);
+        public String get1x2Secret(RandomSource randomSource) {
+            int var10000 = randomSource.nextInt(2);
             return "1x2_s" + (var10000 + 1);
         }
 
-        public String get2x2(Random random) {
-            int var10000 = random.nextInt(4);
+        public String get2x2(RandomSource randomSource) {
+            int var10000 = randomSource.nextInt(4);
             return "2x2_a" + (var10000 + 1);
         }
 
-        public String get2x2Secret(Random random) {
+        public String get2x2Secret(RandomSource randomSource) {
             return "2x2_s1";
         }
     }
@@ -972,19 +972,19 @@ public class WoodlandMansionPieces {
         FloorRoomCollection() {
         }
 
-        public abstract String get1x1(Random var1);
+        public abstract String get1x1(RandomSource var1);
 
-        public abstract String get1x1Secret(Random var1);
+        public abstract String get1x1Secret(RandomSource var1);
 
-        public abstract String get1x2SideEntrance(Random var1, boolean var2);
+        public abstract String get1x2SideEntrance(RandomSource var1, boolean var2);
 
-        public abstract String get1x2FrontEntrance(Random var1, boolean var2);
+        public abstract String get1x2FrontEntrance(RandomSource var1, boolean var2);
 
-        public abstract String get1x2Secret(Random var1);
+        public abstract String get1x2Secret(RandomSource var1);
 
-        public abstract String get2x2(Random var1);
+        public abstract String get2x2(RandomSource var1);
 
-        public abstract String get2x2Secret(Random var1);
+        public abstract String get2x2Secret(RandomSource var1);
     }
 
     static class SimpleGrid {
@@ -1074,7 +1074,7 @@ public class WoodlandMansionPieces {
             compoundTag.putString("Mi", this.placeSettings.getMirror().name());
         }
 
-        protected void handleDataMarker(String string, BlockPos blockPos, ServerLevelAccessor serverLevelAccessor, Random random, BoundingBox boundingBox) {
+        protected void handleDataMarker(String string, BlockPos blockPos, ServerLevelAccessor serverLevelAccessor, RandomSource randomSource, BoundingBox boundingBox) {
             if (string.startsWith("Chest")) {
                 Rotation rotation = this.placeSettings.getRotation();
                 BlockState blockState = Blocks.CHEST.defaultBlockState();
@@ -1088,7 +1088,7 @@ public class WoodlandMansionPieces {
                     blockState = (BlockState)blockState.setValue(ChestBlock.FACING, rotation.rotate(Direction.NORTH));
                 }
 
-                this.createChest(serverLevelAccessor, boundingBox, random, blockPos, BuiltInLootTables.WOODLAND_MANSION, blockState);
+                this.createChest(serverLevelAccessor, boundingBox, randomSource, blockPos, BuiltInLootTables.WOODLAND_MANSION, blockState);
             } else {
                 List<Mob> list = new ArrayList();
                 label57:

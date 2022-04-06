@@ -4,11 +4,11 @@ import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Random;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -26,7 +26,7 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
         BlockPos blockPos = featurePlaceContext.origin();
         UnderwaterMagmaConfiguration underwaterMagmaConfiguration = (UnderwaterMagmaConfiguration)featurePlaceContext.config();
-        Random random = featurePlaceContext.random();
+        RandomSource randomSource = featurePlaceContext.random();
         OptionalInt optionalInt = getFloorY(worldGenLevel, blockPos, underwaterMagmaConfiguration);
         if (!optionalInt.isPresent()) {
             return false;
@@ -35,7 +35,7 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
             Vec3i vec3i = new Vec3i(underwaterMagmaConfiguration.placementRadiusAroundFloor, underwaterMagmaConfiguration.placementRadiusAroundFloor, underwaterMagmaConfiguration.placementRadiusAroundFloor);
             AABB aABB = new AABB(blockPos2.subtract(vec3i), blockPos2.offset(vec3i));
             return BlockPos.betweenClosedStream(aABB).filter((blockPosx) -> {
-                return random.nextFloat() < underwaterMagmaConfiguration.placementProbabilityPerValidPosition;
+                return randomSource.nextFloat() < underwaterMagmaConfiguration.placementProbabilityPerValidPosition;
             }).filter((blockPosx) -> {
                 return this.isValidPlacement(worldGenLevel, blockPosx);
             }).mapToInt((blockPosx) -> {

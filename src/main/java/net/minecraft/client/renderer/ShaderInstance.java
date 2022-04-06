@@ -21,11 +21,9 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.io.Closeable;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.InputStream;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
@@ -103,92 +101,106 @@ public class ShaderInstance implements Shader, AutoCloseable {
         this.name = string;
         this.vertexFormat = vertexFormat;
         ResourceLocation resourceLocation = new ResourceLocation("shaders/core/" + string + ".json");
-        Resource resource = null;
 
         try {
-            resource = resourceProvider.getResource(resourceLocation);
-            JsonObject jsonObject = GsonHelper.parse((Reader)(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8)));
-            String string2 = GsonHelper.getAsString(jsonObject, "vertex");
-            String string3 = GsonHelper.getAsString(jsonObject, "fragment");
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "samplers", (JsonArray)null);
-            if (jsonArray != null) {
-                int i = 0;
+            Reader reader = resourceProvider.openAsReader(resourceLocation);
 
-                for(Iterator var11 = jsonArray.iterator(); var11.hasNext(); ++i) {
-                    JsonElement jsonElement = (JsonElement)var11.next();
+            try {
+                JsonObject jsonObject = GsonHelper.parse((Reader)reader);
+                String string2 = GsonHelper.getAsString(jsonObject, "vertex");
+                String string3 = GsonHelper.getAsString(jsonObject, "fragment");
+                JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "samplers", (JsonArray)null);
+                if (jsonArray != null) {
+                    int i = 0;
 
-                    try {
-                        this.parseSamplerNode(jsonElement);
-                    } catch (Exception var25) {
-                        ChainedJsonException chainedJsonException = ChainedJsonException.forException(var25);
-                        chainedJsonException.prependJsonKey("samplers[" + i + "]");
-                        throw chainedJsonException;
+                    for(Iterator var11 = jsonArray.iterator(); var11.hasNext(); ++i) {
+                        JsonElement jsonElement = (JsonElement)var11.next();
+
+                        try {
+                            this.parseSamplerNode(jsonElement);
+                        } catch (Exception var20) {
+                            ChainedJsonException chainedJsonException = ChainedJsonException.forException(var20);
+                            chainedJsonException.prependJsonKey("samplers[" + i + "]");
+                            throw chainedJsonException;
+                        }
                     }
                 }
-            }
 
-            JsonArray jsonArray2 = GsonHelper.getAsJsonArray(jsonObject, "attributes", (JsonArray)null);
-            if (jsonArray2 != null) {
-                int j = 0;
-                this.attributes = Lists.newArrayListWithCapacity(jsonArray2.size());
-                this.attributeNames = Lists.newArrayListWithCapacity(jsonArray2.size());
+                JsonArray jsonArray2 = GsonHelper.getAsJsonArray(jsonObject, "attributes", (JsonArray)null);
+                if (jsonArray2 != null) {
+                    int j = 0;
+                    this.attributes = Lists.newArrayListWithCapacity(jsonArray2.size());
+                    this.attributeNames = Lists.newArrayListWithCapacity(jsonArray2.size());
 
-                for(Iterator var32 = jsonArray2.iterator(); var32.hasNext(); ++j) {
-                    JsonElement jsonElement2 = (JsonElement)var32.next();
+                    for(Iterator var27 = jsonArray2.iterator(); var27.hasNext(); ++j) {
+                        JsonElement jsonElement2 = (JsonElement)var27.next();
 
-                    try {
-                        this.attributeNames.add(GsonHelper.convertToString(jsonElement2, "attribute"));
-                    } catch (Exception var24) {
-                        ChainedJsonException chainedJsonException2 = ChainedJsonException.forException(var24);
-                        chainedJsonException2.prependJsonKey("attributes[" + j + "]");
-                        throw chainedJsonException2;
+                        try {
+                            this.attributeNames.add(GsonHelper.convertToString(jsonElement2, "attribute"));
+                        } catch (Exception var19) {
+                            ChainedJsonException chainedJsonException2 = ChainedJsonException.forException(var19);
+                            chainedJsonException2.prependJsonKey("attributes[" + j + "]");
+                            throw chainedJsonException2;
+                        }
+                    }
+                } else {
+                    this.attributes = null;
+                    this.attributeNames = null;
+                }
+
+                JsonArray jsonArray3 = GsonHelper.getAsJsonArray(jsonObject, "uniforms", (JsonArray)null);
+                int l;
+                if (jsonArray3 != null) {
+                    l = 0;
+
+                    for(Iterator var29 = jsonArray3.iterator(); var29.hasNext(); ++l) {
+                        JsonElement jsonElement3 = (JsonElement)var29.next();
+
+                        try {
+                            this.parseUniformNode(jsonElement3);
+                        } catch (Exception var18) {
+                            ChainedJsonException chainedJsonException3 = ChainedJsonException.forException(var18);
+                            chainedJsonException3.prependJsonKey("uniforms[" + l + "]");
+                            throw chainedJsonException3;
+                        }
                     }
                 }
-            } else {
-                this.attributes = null;
-                this.attributeNames = null;
-            }
 
-            JsonArray jsonArray3 = GsonHelper.getAsJsonArray(jsonObject, "uniforms", (JsonArray)null);
-            int l;
-            if (jsonArray3 != null) {
-                l = 0;
+                this.blend = parseBlendNode(GsonHelper.getAsJsonObject(jsonObject, "blend", (JsonObject)null));
+                this.vertexProgram = getOrCreate(resourceProvider, Program.Type.VERTEX, string2);
+                this.fragmentProgram = getOrCreate(resourceProvider, Program.Type.FRAGMENT, string3);
+                this.programId = ProgramManager.createProgram();
+                if (this.attributeNames != null) {
+                    l = 0;
 
-                for(Iterator var34 = jsonArray3.iterator(); var34.hasNext(); ++l) {
-                    JsonElement jsonElement3 = (JsonElement)var34.next();
-
-                    try {
-                        this.parseUniformNode(jsonElement3);
-                    } catch (Exception var23) {
-                        ChainedJsonException chainedJsonException3 = ChainedJsonException.forException(var23);
-                        chainedJsonException3.prependJsonKey("uniforms[" + l + "]");
-                        throw chainedJsonException3;
+                    for(UnmodifiableIterator var30 = vertexFormat.getElementAttributeNames().iterator(); var30.hasNext(); ++l) {
+                        String string4 = (String)var30.next();
+                        Uniform.glBindAttribLocation(this.programId, l, string4);
+                        this.attributes.add(l);
                     }
                 }
-            }
 
-            this.blend = parseBlendNode(GsonHelper.getAsJsonObject(jsonObject, "blend", (JsonObject)null));
-            this.vertexProgram = getOrCreate(resourceProvider, Program.Type.VERTEX, string2);
-            this.fragmentProgram = getOrCreate(resourceProvider, Program.Type.FRAGMENT, string3);
-            this.programId = ProgramManager.createProgram();
-            if (this.attributeNames != null) {
-                l = 0;
-
-                for(UnmodifiableIterator var35 = vertexFormat.getElementAttributeNames().iterator(); var35.hasNext(); ++l) {
-                    String string4 = (String)var35.next();
-                    Uniform.glBindAttribLocation(this.programId, l, string4);
-                    this.attributes.add(l);
+                ProgramManager.linkShader(this);
+                this.updateLocations();
+            } catch (Throwable var21) {
+                if (reader != null) {
+                    try {
+                        reader.close();
+                    } catch (Throwable var17) {
+                        var21.addSuppressed(var17);
+                    }
                 }
+
+                throw var21;
             }
 
-            ProgramManager.linkShader(this);
-            this.updateLocations();
-        } catch (Exception var26) {
-            ChainedJsonException chainedJsonException4 = ChainedJsonException.forException(var26);
+            if (reader != null) {
+                reader.close();
+            }
+        } catch (Exception var22) {
+            ChainedJsonException chainedJsonException4 = ChainedJsonException.forException(var22);
             chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath());
             throw chainedJsonException4;
-        } finally {
-            IOUtils.closeQuietly((Closeable)resource);
         }
 
         this.markDirty();
@@ -211,15 +223,15 @@ public class ShaderInstance implements Shader, AutoCloseable {
 
     private static Program getOrCreate(final ResourceProvider resourceProvider, Program.Type type, String string) throws IOException {
         Program program = (Program)type.getPrograms().get(string);
-        Program program4;
+        Program program2;
         if (program == null) {
             String string2 = "shaders/core/" + string + type.getExtension();
-            ResourceLocation resourceLocation = new ResourceLocation(string2);
-            Resource resource = resourceProvider.getResource(resourceLocation);
-            final String string3 = FileUtil.getFullResourcePath(string2);
+            Resource resource = resourceProvider.getResourceOrThrow(new ResourceLocation(string2));
+            InputStream inputStream = resource.open();
 
             try {
-                program4 = Program.compileShader(type, string, resource.getInputStream(), resource.getSourceName(), new GlslPreprocessor() {
+                final String string3 = FileUtil.getFullResourcePath(string2);
+                program2 = Program.compileShader(type, string, inputStream, resource.sourcePackId(), new GlslPreprocessor() {
                     private final Set<String> importedPaths = Sets.newHashSet();
 
                     public String applyImport(boolean bl, String string) {
@@ -231,15 +243,15 @@ public class ShaderInstance implements Shader, AutoCloseable {
                             ResourceLocation resourceLocation = new ResourceLocation(string);
 
                             try {
-                                Resource resource = resourceProvider.getResource(resourceLocation);
+                                Reader reader = resourceProvider.openAsReader(resourceLocation);
 
                                 String var5;
                                 try {
-                                    var5 = IOUtils.toString(resource.getInputStream(), StandardCharsets.UTF_8);
+                                    var5 = IOUtils.toString((Reader)reader);
                                 } catch (Throwable var8) {
-                                    if (resource != null) {
+                                    if (reader != null) {
                                         try {
-                                            resource.close();
+                                            reader.close();
                                         } catch (Throwable var7) {
                                             var8.addSuppressed(var7);
                                         }
@@ -248,8 +260,8 @@ public class ShaderInstance implements Shader, AutoCloseable {
                                     throw var8;
                                 }
 
-                                if (resource != null) {
-                                    resource.close();
+                                if (reader != null) {
+                                    reader.close();
                                 }
 
                                 return var5;
@@ -260,14 +272,26 @@ public class ShaderInstance implements Shader, AutoCloseable {
                         }
                     }
                 });
-            } finally {
-                IOUtils.closeQuietly((Closeable)resource);
+            } catch (Throwable var11) {
+                if (inputStream != null) {
+                    try {
+                        inputStream.close();
+                    } catch (Throwable var10) {
+                        var11.addSuppressed(var10);
+                    }
+                }
+
+                throw var11;
+            }
+
+            if (inputStream != null) {
+                inputStream.close();
             }
         } else {
-            program4 = program;
+            program2 = program;
         }
 
-        return program4;
+        return program2;
     }
 
     public static BlendMode parseBlendNode(JsonObject jsonObject) {

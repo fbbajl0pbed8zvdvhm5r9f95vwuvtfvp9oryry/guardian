@@ -1,14 +1,14 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -24,13 +24,11 @@ public class BonusChestFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        Random random = featurePlaceContext.random();
+        RandomSource randomSource = featurePlaceContext.random();
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
         ChunkPos chunkPos = new ChunkPos(featurePlaceContext.origin());
-        List<Integer> list = (List)IntStream.rangeClosed(chunkPos.getMinBlockX(), chunkPos.getMaxBlockX()).boxed().collect(Collectors.toList());
-        Collections.shuffle(list, random);
-        List<Integer> list2 = (List)IntStream.rangeClosed(chunkPos.getMinBlockZ(), chunkPos.getMaxBlockZ()).boxed().collect(Collectors.toList());
-        Collections.shuffle(list2, random);
+        List<Integer> list = Util.shuffledCopy((List)IntStream.rangeClosed(chunkPos.getMinBlockX(), chunkPos.getMaxBlockX()).boxed().collect(Collectors.toList()), randomSource);
+        List<Integer> list2 = Util.shuffledCopy((List)IntStream.rangeClosed(chunkPos.getMinBlockZ(), chunkPos.getMaxBlockZ()).boxed().collect(Collectors.toList()), randomSource);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         Iterator var8 = list.iterator();
 
@@ -44,7 +42,7 @@ public class BonusChestFeature extends Feature<NoneFeatureConfiguration> {
                 BlockPos blockPos = worldGenLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos);
                 if (worldGenLevel.isEmptyBlock(blockPos) || worldGenLevel.getBlockState(blockPos).getCollisionShape(worldGenLevel, blockPos).isEmpty()) {
                     worldGenLevel.setBlock(blockPos, Blocks.CHEST.defaultBlockState(), 2);
-                    RandomizableContainerBlockEntity.setLootTable(worldGenLevel, random, blockPos, BuiltInLootTables.SPAWN_BONUS_CHEST);
+                    RandomizableContainerBlockEntity.setLootTable(worldGenLevel, randomSource, blockPos, BuiltInLootTables.SPAWN_BONUS_CHEST);
                     BlockState blockState = Blocks.TORCH.defaultBlockState();
                     Iterator var14 = Direction.Plane.HORIZONTAL.iterator();
 

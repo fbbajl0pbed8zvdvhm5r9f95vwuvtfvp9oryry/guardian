@@ -94,7 +94,7 @@ public class HoglinAi {
         if (activity != activity2) {
             Optional var10000 = getSoundForCurrentActivity(hoglin);
             Objects.requireNonNull(hoglin);
-            var10000.ifPresent(hoglin::playSound);
+            var10000.ifPresent(hoglin::playSoundEvent);
         }
 
         hoglin.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));

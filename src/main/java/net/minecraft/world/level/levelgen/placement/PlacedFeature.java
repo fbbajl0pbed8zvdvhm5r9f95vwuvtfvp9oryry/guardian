@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -14,6 +13,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.resources.RegistryFileCodec;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -36,20 +36,20 @@ public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<Placem
         this.placement = list;
     }
 
-    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos) {
-        return this.placeWithContext(new PlacementContext(worldGenLevel, chunkGenerator, Optional.empty()), random, blockPos);
+    public boolean place(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos blockPos) {
+        return this.placeWithContext(new PlacementContext(worldGenLevel, chunkGenerator, Optional.empty()), randomSource, blockPos);
     }
 
-    public boolean placeWithBiomeCheck(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos) {
-        return this.placeWithContext(new PlacementContext(worldGenLevel, chunkGenerator, Optional.of(this)), random, blockPos);
+    public boolean placeWithBiomeCheck(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos blockPos) {
+        return this.placeWithContext(new PlacementContext(worldGenLevel, chunkGenerator, Optional.of(this)), randomSource, blockPos);
     }
 
-    private boolean placeWithContext(PlacementContext placementContext, Random random, BlockPos blockPos) {
+    private boolean placeWithContext(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
         Stream<BlockPos> stream = Stream.of(blockPos);
 
         PlacementModifier placementModifier;
         for(Iterator var5 = this.placement.iterator(); var5.hasNext(); stream = stream.flatMap((blockPosx) -> {
-            return placementModifier.getPositions(placementContext, random, blockPosx);
+            return placementModifier.getPositions(placementContext, randomSource, blockPosx);
         })) {
             placementModifier = (PlacementModifier)var5.next();
         }
@@ -57,7 +57,7 @@ public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<Placem
         ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)this.feature.value();
         MutableBoolean mutableBoolean = new MutableBoolean();
         stream.forEach((blockPosx) -> {
-            if (configuredFeature.place(placementContext.getLevel(), placementContext.generator(), random, blockPosx)) {
+            if (configuredFeature.place(placementContext.getLevel(), placementContext.generator(), randomSource, blockPosx)) {
                 mutableBoolean.setTrue();
             }
 

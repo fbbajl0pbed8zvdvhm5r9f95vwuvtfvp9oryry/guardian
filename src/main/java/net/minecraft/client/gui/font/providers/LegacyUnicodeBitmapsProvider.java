@@ -11,6 +11,7 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.IllegalFormatException;
 import java.util.Map;
@@ -21,7 +22,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
@@ -48,12 +48,12 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
             ResourceLocation resourceLocation = this.getSheetLocation(j);
 
             try {
-                Resource resource = this.resourceManager.getResource(resourceLocation);
+                InputStream inputStream = this.resourceManager.open(resourceLocation);
 
                 label92: {
                     try {
                         label105: {
-                            NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
+                            NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, inputStream);
 
                             label106: {
                                 try {
@@ -91,9 +91,9 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
                             break label92;
                         }
                     } catch (Throwable var14) {
-                        if (resource != null) {
+                        if (inputStream != null) {
                             try {
-                                resource.close();
+                                inputStream.close();
                             } catch (Throwable var11) {
                                 var14.addSuppressed(var11);
                             }
@@ -102,14 +102,14 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
                         throw var14;
                     }
 
-                    if (resource != null) {
-                        resource.close();
+                    if (inputStream != null) {
+                        inputStream.close();
                     }
                     continue;
                 }
 
-                if (resource != null) {
-                    resource.close();
+                if (inputStream != null) {
+                    inputStream.close();
                 }
             } catch (IOException var15) {
             }
@@ -161,15 +161,15 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
     @Nullable
     private NativeImage loadTexture(ResourceLocation resourceLocation) {
         try {
-            Resource resource = this.resourceManager.getResource(resourceLocation);
+            InputStream inputStream = this.resourceManager.open(resourceLocation);
 
             NativeImage var3;
             try {
-                var3 = NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
+                var3 = NativeImage.read(NativeImage.Format.RGBA, inputStream);
             } catch (Throwable var6) {
-                if (resource != null) {
+                if (inputStream != null) {
                     try {
-                        resource.close();
+                        inputStream.close();
                     } catch (Throwable var5) {
                         var6.addSuppressed(var5);
                     }
@@ -178,8 +178,8 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
                 throw var6;
             }
 
-            if (resource != null) {
-                resource.close();
+            if (inputStream != null) {
+                inputStream.close();
             }
 
             return var3;
@@ -292,16 +292,16 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
         @Nullable
         public GlyphProvider create(ResourceManager resourceManager) {
             try {
-                Resource resource = Minecraft.getInstance().getResourceManager().getResource(this.metadata);
+                InputStream inputStream = Minecraft.getInstance().getResourceManager().open(this.metadata);
 
                 LegacyUnicodeBitmapsProvider var4;
                 try {
-                    byte[] bs = resource.getInputStream().readNBytes(65536);
+                    byte[] bs = inputStream.readNBytes(65536);
                     var4 = new LegacyUnicodeBitmapsProvider(resourceManager, bs, this.texturePattern);
                 } catch (Throwable var6) {
-                    if (resource != null) {
+                    if (inputStream != null) {
                         try {
-                            resource.close();
+                            inputStream.close();
                         } catch (Throwable var5) {
                             var6.addSuppressed(var5);
                         }
@@ -310,8 +310,8 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
                     throw var6;
                 }
 
-                if (resource != null) {
-                    resource.close();
+                if (inputStream != null) {
+                    inputStream.close();
                 }
 
                 return var4;

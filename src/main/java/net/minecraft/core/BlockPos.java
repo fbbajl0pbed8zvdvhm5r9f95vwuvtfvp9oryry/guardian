@@ -5,7 +5,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.Optional;
-import java.util.Random;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -13,6 +12,7 @@ import java.util.stream.StreamSupport;
 import javax.annotation.concurrent.Immutable;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -216,11 +216,11 @@ public class BlockPos extends Vec3i {
         return new MutableBlockPos(this.getX(), this.getY(), this.getZ());
     }
 
-    public static Iterable<BlockPos> randomInCube(Random random, int i, BlockPos blockPos, int j) {
-        return randomBetweenClosed(random, i, blockPos.getX() - j, blockPos.getY() - j, blockPos.getZ() - j, blockPos.getX() + j, blockPos.getY() + j, blockPos.getZ() + j);
+    public static Iterable<BlockPos> randomInCube(RandomSource randomSource, int i, BlockPos blockPos, int j) {
+        return randomBetweenClosed(randomSource, i, blockPos.getX() - j, blockPos.getY() - j, blockPos.getZ() - j, blockPos.getX() + j, blockPos.getY() + j, blockPos.getZ() + j);
     }
 
-    public static Iterable<BlockPos> randomBetweenClosed(Random random, int i, int j, int k, int l, int m, int n, int o) {
+    public static Iterable<BlockPos> randomBetweenClosed(RandomSource randomSource, int i, int j, int k, int l, int m, int n, int o) {
         int p = m - j + 1;
         int q = n - k + 1;
         int r = o - l + 1;
@@ -233,7 +233,7 @@ public class BlockPos extends Vec3i {
                     if (this.counter <= 0) {
                         return (BlockPos)this.endOfData();
                     } else {
-                        BlockPos blockPos = this.nextPos.set(j + random.nextInt(k), l + random.nextInt(m), n + random.nextInt(o));
+                        BlockPos blockPos = this.nextPos.set(j + randomSource.nextInt(k), l + randomSource.nextInt(m), n + randomSource.nextInt(o));
                         --this.counter;
                         return blockPos;
                     }

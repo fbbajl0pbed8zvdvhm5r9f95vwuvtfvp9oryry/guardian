@@ -3,10 +3,10 @@ package net.minecraft.world.level.levelgen.feature.treedecorators;
 import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CocoaBlock;
@@ -27,8 +27,8 @@ public class CocoaDecorator extends TreeDecorator {
         return TreeDecoratorType.COCOA;
     }
 
-    public void place(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, Random random, List<BlockPos> list, List<BlockPos> list2) {
-        if (!(random.nextFloat() >= this.probability)) {
+    public void place(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, RandomSource randomSource, List<BlockPos> list, List<BlockPos> list2, List<BlockPos> list3) {
+        if (!(randomSource.nextFloat() >= this.probability)) {
             int i = ((BlockPos)list.get(0)).getY();
             list.stream().filter((blockPos) -> {
                 return blockPos.getY() - i <= 2;
@@ -37,11 +37,11 @@ public class CocoaDecorator extends TreeDecorator {
 
                 while(var4.hasNext()) {
                     Direction direction = (Direction)var4.next();
-                    if (random.nextFloat() <= 0.25F) {
+                    if (randomSource.nextFloat() <= 0.25F) {
                         Direction direction2 = direction.getOpposite();
                         BlockPos blockPos2 = blockPos.offset(direction2.getStepX(), 0, direction2.getStepZ());
                         if (Feature.isAir(levelSimulatedReader, blockPos2)) {
-                            biConsumer.accept(blockPos2, (BlockState)((BlockState)Blocks.COCOA.defaultBlockState().setValue(CocoaBlock.AGE, random.nextInt(3))).setValue(CocoaBlock.FACING, direction));
+                            biConsumer.accept(blockPos2, (BlockState)((BlockState)Blocks.COCOA.defaultBlockState().setValue(CocoaBlock.AGE, randomSource.nextInt(3))).setValue(CocoaBlock.FACING, direction));
                         }
                     }
                 }

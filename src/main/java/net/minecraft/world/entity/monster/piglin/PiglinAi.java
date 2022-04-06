@@ -8,12 +8,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
@@ -188,7 +188,7 @@ public class PiglinAi {
         if (activity != activity2) {
             Optional var10000 = getSoundForCurrentActivity(piglin);
             Objects.requireNonNull(piglin);
-            var10000.ifPresent(piglin::playSound);
+            var10000.ifPresent(piglin::playSoundEvent);
         }
 
         piglin.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
@@ -342,7 +342,7 @@ public class PiglinAi {
         if (livingEntity2.getType() != EntityType.HOGLIN) {
             return false;
         } else {
-            return (new Random(livingEntity.level.getGameTime())).nextFloat() < 0.1F;
+            return RandomSource.create(livingEntity.level.getGameTime()).nextFloat() < 0.1F;
         }
     }
 

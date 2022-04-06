@@ -2,8 +2,6 @@ package net.minecraft.world.entity.animal.frog;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -13,11 +11,13 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -25,6 +25,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Unit;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -50,6 +51,7 @@ import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.FrogVariant;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -69,9 +71,10 @@ public class Frog extends Animal {
     public static final Ingredient TEMPTATION_ITEM;
     protected static final ImmutableList<SensorType<? extends Sensor<? super Frog>>> SENSOR_TYPES;
     protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES;
-    private static final EntityDataAccessor<Integer> DATA_VARIANT;
+    private static final EntityDataAccessor<FrogVariant> DATA_VARIANT_ID;
     private static final EntityDataAccessor<OptionalInt> DATA_TONGUE_TARGET_ID;
     private static final int FROG_FALL_DAMAGE_REDUCTION = 5;
+    public static final String VARIANT_KEY = "variant";
     public final AnimationState jumpAnimationState = new AnimationState();
     public final AnimationState croakAnimationState = new AnimationState();
     public final AnimationState tongueAnimationState = new AnimationState();
@@ -101,7 +104,7 @@ public class Frog extends Animal {
 
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(DATA_VARIANT, 0);
+        this.entityData.define(DATA_VARIANT_ID, FrogVariant.TEMPERATE);
         this.entityData.define(DATA_TONGUE_TARGET_ID, OptionalInt.empty());
     }
 
@@ -128,22 +131,26 @@ public class Frog extends Animal {
         return 5;
     }
 
-    public Variant getVariant() {
-        return Frog.Variant.byId((Integer)this.entityData.get(DATA_VARIANT));
+    public FrogVariant getVariant() {
+        return (FrogVariant)this.entityData.get(DATA_VARIANT_ID);
     }
 
-    public void setVariant(Variant variant) {
-        this.entityData.set(DATA_VARIANT, variant.getId());
+    public void setVariant(FrogVariant frogVariant) {
+        this.entityData.set(DATA_VARIANT_ID, frogVariant);
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("Variant", this.getVariant().getId());
+        compoundTag.putString("variant", Registry.FROG_VARIANT.getKey(this.getVariant()).toString());
     }
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(Frog.Variant.byId(compoundTag.getInt("Variant")));
+        FrogVariant frogVariant = (FrogVariant)Registry.FROG_VARIANT.get(ResourceLocation.tryParse(compoundTag.getString("variant")));
+        if (frogVariant != null) {
+            this.setVariant(frogVariant);
+        }
+
     }
 
     public boolean canBreatheUnderwater() {
@@ -259,11 +266,11 @@ public class Frog extends Animal {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         Holder<Biome> holder = serverLevelAccessor.getBiome(this.blockPosition());
         if (holder.is(BiomeTags.SPAWNS_COLD_VARIANT_FROGS)) {
-            this.setVariant(Frog.Variant.COLD);
+            this.setVariant(FrogVariant.COLD);
         } else if (holder.is(BiomeTags.SPAWNS_WARM_VARIANT_FROGS)) {
-            this.setVariant(Frog.Variant.WARM);
+            this.setVariant(FrogVariant.WARM);
         } else {
-            this.setVariant(Frog.Variant.TEMPERATE);
+            this.setVariant(FrogVariant.TEMPERATE);
         }
 
         FrogAi.initMemories(this);
@@ -271,7 +278,7 @@ public class Frog extends Animal {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 1.0).add(Attributes.MAX_HEALTH, 10.0);
+        return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 1.0).add(Attributes.MAX_HEALTH, 10.0).add(Attributes.ATTACK_DAMAGE, 10.0);
     }
 
     @Nullable
@@ -318,16 +325,13 @@ public class Frog extends Animal {
     }
 
     public static boolean canEat(LivingEntity livingEntity) {
-        boolean var10000;
         if (livingEntity instanceof Slime slime) {
-            if (slime.getSize() == 1) {
-                var10000 = true;
-                return var10000;
+            if (slime.getSize() != 1) {
+                return false;
             }
         }
 
-        var10000 = false;
-        return var10000;
+        return livingEntity.getType().is(EntityTypeTags.FROG_FOOD);
     }
 
     protected PathNavigation createNavigation(Level level) {
@@ -342,7 +346,7 @@ public class Frog extends Animal {
         TEMPTATION_ITEM = Ingredient.of(Items.SLIME_BALL);
         SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FROG_ATTACKABLES, SensorType.FROG_TEMPTATIONS, SensorType.IS_IN_WATER);
         MEMORY_TYPES = ImmutableList.of(MemoryModuleType.LOOK_TARGET, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.BREED_TARGET, MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, MemoryModuleType.LONG_JUMP_MID_JUMP, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.TEMPTING_PLAYER, MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleType.IS_TEMPTED, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.NEAREST_ATTACKABLE, MemoryModuleType.IS_IN_WATER, MemoryModuleType.IS_PREGNANT);
-        DATA_VARIANT = SynchedEntityData.defineId(Frog.class, EntityDataSerializers.INT);
+        DATA_VARIANT_ID = SynchedEntityData.defineId(Frog.class, EntityDataSerializers.FROG_VARIANT);
         DATA_TONGUE_TARGET_ID = SynchedEntityData.defineId(Frog.class, EntityDataSerializers.OPTIONAL_UNSIGNED_INT);
     }
 
@@ -353,39 +357,6 @@ public class Frog extends Animal {
 
         protected boolean resetXRotOnTick() {
             return Frog.this.getTongueTarget().isEmpty();
-        }
-    }
-
-    public static enum Variant {
-        TEMPERATE(0, "temperate"),
-        WARM(1, "warm"),
-        COLD(2, "cold");
-
-        private static final Variant[] BY_ID = (Variant[])Arrays.stream(values()).sorted(Comparator.comparingInt(Variant::getId)).toArray((i) -> {
-            return new Variant[i];
-        });
-        private final int id;
-        private final String name;
-
-        private Variant(int i, String string) {
-            this.id = i;
-            this.name = string;
-        }
-
-        public int getId() {
-            return this.id;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        public static Variant byId(int i) {
-            if (i < 0 || i >= BY_ID.length) {
-                i = 0;
-            }
-
-            return BY_ID[i];
         }
     }
 

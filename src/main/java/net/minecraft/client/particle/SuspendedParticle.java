@@ -1,13 +1,13 @@
 package net.minecraft.client.particle;
 
 import java.util.Optional;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class SuspendedParticle extends TextureSheetParticle {
@@ -63,10 +63,10 @@ public class SuspendedParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
-            Random random = clientLevel.random;
-            double j = random.nextGaussian() * 9.999999974752427E-7;
-            double k = random.nextGaussian() * 9.999999747378752E-5;
-            double l = random.nextGaussian() * 9.999999974752427E-7;
+            RandomSource randomSource = clientLevel.random;
+            double j = randomSource.nextGaussian() * 9.999999974752427E-7;
+            double k = randomSource.nextGaussian() * 9.999999747378752E-5;
+            double l = randomSource.nextGaussian() * 9.999999974752427E-7;
             SuspendedParticle suspendedParticle = new SuspendedParticle(clientLevel, this.sprite, d, e, f, j, k, l);
             suspendedParticle.setColor(0.9F, 0.4F, 0.5F);
             return suspendedParticle;

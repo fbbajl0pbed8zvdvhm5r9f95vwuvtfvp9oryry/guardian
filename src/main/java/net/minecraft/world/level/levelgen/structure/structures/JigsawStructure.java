@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public final class JigsawStructure extends Structure {
     public static final int MAX_TOTAL_STRUCTURE_RANGE = 128;
-    public static final Codec<JigsawStructure> CODEC = RecordCodecBuilder.create((instance) -> {
+    public static final Codec<JigsawStructure> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
         return instance.group(settingsCodec(instance), StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter((jigsawStructure) -> {
             return jigsawStructure.startPool;
         }), Codec.intRange(0, 7).fieldOf("size").forGetter((jigsawStructure) -> {
@@ -35,7 +35,7 @@ public final class JigsawStructure extends Structure {
         }), Codec.intRange(1, 128).fieldOf("max_distance_from_center").forGetter((jigsawStructure) -> {
             return jigsawStructure.maxDistanceFromCenter;
         })).apply(instance, (Function7)(JigsawStructure::new));
-    }).flatXmap(verifyRange(), verifyRange());
+    }).flatXmap(verifyRange(), verifyRange()).codec();
     private final Holder<StructureTemplatePool> startPool;
     private final int maxDepth;
     private final HeightProvider startHeight;

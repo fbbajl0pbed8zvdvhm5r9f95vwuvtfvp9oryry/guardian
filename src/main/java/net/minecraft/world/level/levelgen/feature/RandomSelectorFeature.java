@@ -2,8 +2,8 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Iterator;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomFeatureConfiguration;
@@ -16,7 +16,7 @@ public class RandomSelectorFeature extends Feature<RandomFeatureConfiguration> {
 
     public boolean place(FeaturePlaceContext<RandomFeatureConfiguration> featurePlaceContext) {
         RandomFeatureConfiguration randomFeatureConfiguration = (RandomFeatureConfiguration)featurePlaceContext.config();
-        Random random = featurePlaceContext.random();
+        RandomSource randomSource = featurePlaceContext.random();
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
         ChunkGenerator chunkGenerator = featurePlaceContext.chunkGenerator();
         BlockPos blockPos = featurePlaceContext.origin();
@@ -25,13 +25,13 @@ public class RandomSelectorFeature extends Feature<RandomFeatureConfiguration> {
         WeightedPlacedFeature weightedPlacedFeature;
         do {
             if (!var7.hasNext()) {
-                return ((PlacedFeature)randomFeatureConfiguration.defaultFeature.value()).place(worldGenLevel, chunkGenerator, random, blockPos);
+                return ((PlacedFeature)randomFeatureConfiguration.defaultFeature.value()).place(worldGenLevel, chunkGenerator, randomSource, blockPos);
             }
 
             weightedPlacedFeature = (WeightedPlacedFeature)var7.next();
-        } while(!(random.nextFloat() < weightedPlacedFeature.chance));
+        } while(!(randomSource.nextFloat() < weightedPlacedFeature.chance));
 
-        return weightedPlacedFeature.place(worldGenLevel, chunkGenerator, random, blockPos);
+        return weightedPlacedFeature.place(worldGenLevel, chunkGenerator, randomSource, blockPos);
     }
 }
 

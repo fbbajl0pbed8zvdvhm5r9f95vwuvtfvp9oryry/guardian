@@ -432,6 +432,10 @@ public class ItemEntity extends Entity {
         return SoundSource.AMBIENT;
     }
 
+    public float getVisualRotationYInDegrees() {
+        return 180.0F - this.getSpin(0.5F) / 6.2831855F * 360.0F;
+    }
+
     static {
         DATA_ITEM = SynchedEntityData.defineId(ItemEntity.class, EntityDataSerializers.ITEM_STACK);
     }

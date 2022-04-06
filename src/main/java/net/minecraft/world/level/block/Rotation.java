@@ -1,12 +1,11 @@
 package net.minecraft.world.level.block;
 
-import com.google.common.collect.Lists;
 import com.mojang.math.OctahedralGroup;
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Random;
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 
 public enum Rotation {
     NONE(OctahedralGroup.IDENTITY),
@@ -94,14 +93,12 @@ public enum Rotation {
         }
     }
 
-    public static Rotation getRandom(Random random) {
-        return (Rotation)Util.getRandom((Object[])values(), random);
+    public static Rotation getRandom(RandomSource randomSource) {
+        return (Rotation)Util.getRandom((Object[])values(), randomSource);
     }
 
-    public static List<Rotation> getShuffled(Random random) {
-        List<Rotation> list = Lists.newArrayList((Object[])values());
-        Collections.shuffle(list, random);
-        return list;
+    public static List<Rotation> getShuffled(RandomSource randomSource) {
+        return Util.shuffledCopy(Arrays.asList(values()), randomSource);
     }
 }
 

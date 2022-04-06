@@ -138,7 +138,7 @@ public class LeashFenceKnotEntity extends HangingEntity {
     }
 
     public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this, this.getType(), 0, this.getPos());
+        return new ClientboundAddEntityPacket(this, 0, this.getPos());
     }
 
     public Vec3 getRopeHoldPosition(float f) {

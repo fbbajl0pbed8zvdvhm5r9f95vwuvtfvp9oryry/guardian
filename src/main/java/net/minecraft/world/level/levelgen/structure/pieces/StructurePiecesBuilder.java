@@ -3,8 +3,8 @@ package net.minecraft.world.level.levelgen.structure.pieces;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
@@ -35,12 +35,12 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
 
     /** @deprecated */
     @Deprecated
-    public void moveBelowSeaLevel(int i, int j, Random random, int k) {
+    public void moveBelowSeaLevel(int i, int j, RandomSource randomSource, int k) {
         int l = i - k;
         BoundingBox boundingBox = this.getBoundingBox();
         int m = boundingBox.getYSpan() + j + 1;
         if (m < l) {
-            m += random.nextInt(l - m);
+            m += randomSource.nextInt(l - m);
         }
 
         int n = m - boundingBox.maxY();
@@ -48,12 +48,12 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
     }
 
     /** @deprecated */
-    public void moveInsideHeights(Random random, int i, int j) {
+    public void moveInsideHeights(RandomSource randomSource, int i, int j) {
         BoundingBox boundingBox = this.getBoundingBox();
         int k = j - i + 1 - boundingBox.getYSpan();
         int m;
         if (k > 1) {
-            m = i + random.nextInt(k);
+            m = i + randomSource.nextInt(k);
         } else {
             m = i;
         }

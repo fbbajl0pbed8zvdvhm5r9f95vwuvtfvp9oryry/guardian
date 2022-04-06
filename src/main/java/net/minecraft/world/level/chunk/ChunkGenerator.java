@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -49,6 +48,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
@@ -154,21 +154,21 @@ public abstract class ChunkGenerator {
             int j = concentricRingsStructurePlacement.count();
             int k = concentricRingsStructurePlacement.spread();
             HolderSet<Biome> holderSet = concentricRingsStructurePlacement.preferredBiomes();
-            Random random = new Random();
-            random.setSeed(this instanceof FlatLevelSource ? 0L : randomState.legacyLevelSeed());
-            double d = random.nextDouble() * Math.PI * 2.0;
+            RandomSource randomSource = RandomSource.create();
+            randomSource.setSeed(this instanceof FlatLevelSource ? 0L : randomState.legacyLevelSeed());
+            double d = randomSource.nextDouble() * Math.PI * 2.0;
             int l = 0;
             int m = 0;
 
             for(int n = 0; n < j; ++n) {
-                double e = (double)(4 * i + i * m * 6) + (random.nextDouble() - 0.5) * (double)i * 2.5;
+                double e = (double)(4 * i + i * m * 6) + (randomSource.nextDouble() - 0.5) * (double)i * 2.5;
                 int o = (int)Math.round(Math.cos(d) * e);
                 int p = (int)Math.round(Math.sin(d) * e);
                 BiomeSource var10000 = this.biomeSource;
                 int var10001 = SectionPos.sectionToBlockCoord(o, 8);
                 int var10003 = SectionPos.sectionToBlockCoord(p, 8);
                 Objects.requireNonNull(holderSet);
-                Pair<BlockPos, Holder<Biome>> pair = var10000.findBiomeHorizontal(var10001, 0, var10003, 112, holderSet::contains, random, randomState.sampler());
+                Pair<BlockPos, Holder<Biome>> pair = var10000.findBiomeHorizontal(var10001, 0, var10003, 112, holderSet::contains, randomSource, randomState.sampler());
                 if (pair != null) {
                     BlockPos blockPos = (BlockPos)pair.getFirst();
                     o = SectionPos.blockToSectionCoord(blockPos.getX());
@@ -183,7 +183,7 @@ public abstract class ChunkGenerator {
                     l = 0;
                     k += 2 * k / (m + 1);
                     k = Math.min(k, j - n);
-                    d += random.nextDouble() * Math.PI * 2.0;
+                    d += randomSource.nextDouble() * Math.PI * 2.0;
                 }
             }
 

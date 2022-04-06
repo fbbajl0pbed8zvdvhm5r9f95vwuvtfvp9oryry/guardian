@@ -10,12 +10,12 @@ import com.mojang.serialization.OptionalDynamic;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import java.util.Random;
 import java.util.stream.Stream;
+import net.minecraft.util.RandomSource;
 
 public class ShufflingList<U> {
     protected final List<WeightedEntry<U>> entries;
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
 
     public ShufflingList() {
         this.entries = Lists.newArrayList();

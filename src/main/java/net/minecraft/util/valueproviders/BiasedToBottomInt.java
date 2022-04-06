@@ -3,9 +3,9 @@ package net.minecraft.util.valueproviders;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import java.util.function.BiFunction;
 import java.util.function.Function;
+import net.minecraft.util.RandomSource;
 
 public class BiasedToBottomInt extends IntProvider {
     public static final Codec<BiasedToBottomInt> CODEC = RecordCodecBuilder.create((instance) -> {
@@ -29,8 +29,8 @@ public class BiasedToBottomInt extends IntProvider {
         return new BiasedToBottomInt(i, j);
     }
 
-    public int sample(Random random) {
-        return this.minInclusive + random.nextInt(random.nextInt(this.maxInclusive - this.minInclusive + 1) + 1);
+    public int sample(RandomSource randomSource) {
+        return this.minInclusive + randomSource.nextInt(randomSource.nextInt(this.maxInclusive - this.minInclusive + 1) + 1);
     }
 
     public int getMinValue() {

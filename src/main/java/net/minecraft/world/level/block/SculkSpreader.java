@@ -14,14 +14,12 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -36,6 +34,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -146,7 +145,7 @@ public class SculkSpreader {
         }
     }
 
-    public void updateCursors(LevelAccessor levelAccessor, BlockPos blockPos, Random random, boolean bl) {
+    public void updateCursors(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, boolean bl) {
         if (!this.cursors.isEmpty()) {
             List<ChargeCursor> list = new ArrayList();
             Map<BlockPos, ChargeCursor> map = new HashMap();
@@ -157,7 +156,7 @@ public class SculkSpreader {
                 BlockPos blockPos2;
                 while(var8.hasNext()) {
                     ChargeCursor chargeCursor = (ChargeCursor)var8.next();
-                    chargeCursor.update(levelAccessor, blockPos, random, this, bl);
+                    chargeCursor.update(levelAccessor, blockPos, randomSource, this, bl);
                     if (chargeCursor.charge <= 0) {
                         levelAccessor.levelEvent(3006, chargeCursor.getPos(), 0);
                     } else {
@@ -261,7 +260,7 @@ public class SculkSpreader {
             }
         }
 
-        public void update(LevelAccessor levelAccessor, BlockPos blockPos, Random random, SculkSpreader sculkSpreader, boolean bl) {
+        public void update(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, SculkSpreader sculkSpreader, boolean bl) {
             if (this.shouldUpdate(levelAccessor, blockPos, sculkSpreader.isWorldGeneration)) {
                 if (this.updateDelay > 0) {
                     --this.updateDelay;
@@ -277,13 +276,13 @@ public class SculkSpreader {
                         levelAccessor.playSound((Player)null, this.pos, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 1.0F, 1.0F);
                     }
 
-                    this.charge = sculkBehaviour.attemptUseCharge(this, levelAccessor, blockPos, random, sculkSpreader, bl);
+                    this.charge = sculkBehaviour.attemptUseCharge(this, levelAccessor, blockPos, randomSource, sculkSpreader, bl);
                     if (this.charge <= 0) {
-                        sculkBehaviour.onDischarged(levelAccessor, blockState, this.pos, random);
+                        sculkBehaviour.onDischarged(levelAccessor, blockState, this.pos, randomSource);
                     } else {
-                        BlockPos blockPos2 = getValidMovementPos(levelAccessor, this.pos, random);
+                        BlockPos blockPos2 = getValidMovementPos(levelAccessor, this.pos, randomSource);
                         if (blockPos2 != null) {
-                            sculkBehaviour.onDischarged(levelAccessor, blockState, this.pos, random);
+                            sculkBehaviour.onDischarged(levelAccessor, blockState, this.pos, randomSource);
                             this.pos = blockPos2.immutable();
                             if (sculkSpreader.isWorldGeneration() && !this.pos.closerThan(new Vec3i(blockPos.getX(), this.pos.getY(), blockPos.getZ()), 15.0)) {
                                 this.charge = 0;
@@ -322,17 +321,15 @@ public class SculkSpreader {
             return var10000;
         }
 
-        private static List<Vec3i> getRandomizedNonCornerNeighbourOffsets(Random random) {
-            List<Vec3i> list = new ArrayList(NON_CORNER_NEIGHBOURS);
-            Collections.shuffle(list, random);
-            return list;
+        private static List<Vec3i> getRandomizedNonCornerNeighbourOffsets(RandomSource randomSource) {
+            return Util.shuffledCopy(NON_CORNER_NEIGHBOURS, randomSource);
         }
 
         @Nullable
-        private static BlockPos getValidMovementPos(LevelAccessor levelAccessor, BlockPos blockPos, Random random) {
+        private static BlockPos getValidMovementPos(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource) {
             BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
             BlockPos.MutableBlockPos mutableBlockPos2 = blockPos.mutable();
-            Iterator var5 = getRandomizedNonCornerNeighbourOffsets(random).iterator();
+            Iterator var5 = getRandomizedNonCornerNeighbourOffsets(randomSource).iterator();
 
             while(var5.hasNext()) {
                 Vec3i vec3i = (Vec3i)var5.next();

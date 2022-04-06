@@ -2,8 +2,8 @@ package net.minecraft.world.level.levelgen.heightproviders;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import net.minecraft.core.Registry;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 
@@ -11,7 +11,7 @@ public abstract class HeightProvider {
     private static final Codec<Either<VerticalAnchor, HeightProvider>> CONSTANT_OR_DISPATCH_CODEC;
     public static final Codec<HeightProvider> CODEC;
 
-    public abstract int sample(Random var1, WorldGenerationContext var2);
+    public abstract int sample(RandomSource var1, WorldGenerationContext var2);
 
     public abstract HeightProviderType<?> getType();
 

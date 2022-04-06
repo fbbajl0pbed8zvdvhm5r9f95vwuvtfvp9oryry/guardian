@@ -1,9 +1,9 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +24,7 @@ public class CaveVinesBlock extends GrowingPlantHeadBlock implements Bonemealabl
         this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(AGE, 0)).setValue(BERRIES, false));
     }
 
-    protected int getBlocksToGrowWhenBonemealed(Random random) {
+    protected int getBlocksToGrowWhenBonemealed(RandomSource randomSource) {
         return 1;
     }
 
@@ -40,8 +40,8 @@ public class CaveVinesBlock extends GrowingPlantHeadBlock implements Bonemealabl
         return (BlockState)blockState2.setValue(BERRIES, (Boolean)blockState.getValue(BERRIES));
     }
 
-    protected BlockState getGrowIntoState(BlockState blockState, Random random) {
-        return (BlockState)super.getGrowIntoState(blockState, random).setValue(BERRIES, random.nextFloat() < 0.11F);
+    protected BlockState getGrowIntoState(BlockState blockState, RandomSource randomSource) {
+        return (BlockState)super.getGrowIntoState(blockState, randomSource).setValue(BERRIES, randomSource.nextFloat() < 0.11F);
     }
 
     public ItemStack getCloneItemStack(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
@@ -61,11 +61,11 @@ public class CaveVinesBlock extends GrowingPlantHeadBlock implements Bonemealabl
         return !(Boolean)blockState.getValue(BERRIES);
     }
 
-    public boolean isBonemealSuccess(Level level, Random random, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
         return true;
     }
 
-    public void performBonemeal(ServerLevel serverLevel, Random random, BlockPos blockPos, BlockState blockState) {
+    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
         serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(BERRIES, true), 2);
     }
 }

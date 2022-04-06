@@ -6,9 +6,9 @@ import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -33,7 +33,7 @@ public class NoiseProvider extends NoiseBasedStateProvider {
         return BlockStateProviderType.NOISE_PROVIDER;
     }
 
-    public BlockState getState(Random random, BlockPos blockPos) {
+    public BlockState getState(RandomSource randomSource, BlockPos blockPos) {
         return this.getRandomState(this.states, blockPos, (double)this.scale);
     }
 

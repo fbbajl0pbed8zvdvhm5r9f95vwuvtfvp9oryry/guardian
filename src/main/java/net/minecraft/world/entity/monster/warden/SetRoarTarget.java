@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.monster.warden;
 
 import com.google.common.collect.ImmutableMap;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +19,9 @@ public class SetRoarTarget<E extends Warden> extends Behavior<E> {
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, E warden) {
-        return ((Optional)this.targetFinderFunction.apply(warden)).filter(Warden::canTargetEntity).isPresent();
+        Optional var10000 = (Optional)this.targetFinderFunction.apply(warden);
+        Objects.requireNonNull(warden);
+        return var10000.filter(warden::canTargetEntity).isPresent();
     }
 
     protected void start(ServerLevel serverLevel, E warden, long l) {

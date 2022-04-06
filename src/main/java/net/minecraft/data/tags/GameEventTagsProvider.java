@@ -14,7 +14,8 @@ public class GameEventTagsProvider extends TagsProvider<GameEvent> {
 
     protected void addTags() {
         this.tag(GameEventTags.VIBRATIONS).add((Object[])MOST_VIBRATIONS).add((Object)GameEvent.FLAP);
-        this.tag(GameEventTags.WARDEN_EVENTS_CAN_LISTEN).add((Object[])MOST_VIBRATIONS).add((Object[])(GameEvent.SCULK_SENSOR_TENDRILS_CLICKING, GameEvent.SHRIEK));
+        this.tag(GameEventTags.SHRIEKER_CAN_LISTEN).add((Object)GameEvent.SCULK_SENSOR_TENDRILS_CLICKING);
+        this.tag(GameEventTags.WARDEN_CAN_LISTEN).add((Object[])MOST_VIBRATIONS).add((Object)GameEvent.SHRIEK).addTag(GameEventTags.SHRIEKER_CAN_LISTEN);
         this.tag(GameEventTags.IGNORE_VIBRATIONS_SNEAKING).add((Object[])(GameEvent.HIT_GROUND, GameEvent.PROJECTILE_SHOOT, GameEvent.STEP, GameEvent.SWIM));
         this.tag(GameEventTags.IGNORE_VIBRATIONS_ON_OCCLUDING_BLOCK).add((Object[])(GameEvent.HIT_GROUND, GameEvent.STEP));
     }

@@ -1,14 +1,13 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import java.util.stream.Collectors;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,13 +21,13 @@ public class MultifaceGrowthFeature extends Feature<MultifaceGrowthConfiguration
     public boolean place(FeaturePlaceContext<MultifaceGrowthConfiguration> featurePlaceContext) {
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
         BlockPos blockPos = featurePlaceContext.origin();
-        Random random = featurePlaceContext.random();
+        RandomSource randomSource = featurePlaceContext.random();
         MultifaceGrowthConfiguration multifaceGrowthConfiguration = (MultifaceGrowthConfiguration)featurePlaceContext.config();
         if (!isAirOrWater(worldGenLevel.getBlockState(blockPos))) {
             return false;
         } else {
-            List<Direction> list = getShuffledDirections(multifaceGrowthConfiguration, random);
-            if (placeGrowthIfPossible(worldGenLevel, blockPos, worldGenLevel.getBlockState(blockPos), multifaceGrowthConfiguration, random, list)) {
+            List<Direction> list = getShuffledDirections(multifaceGrowthConfiguration, randomSource);
+            if (placeGrowthIfPossible(worldGenLevel, blockPos, worldGenLevel.getBlockState(blockPos), multifaceGrowthConfiguration, randomSource, list)) {
                 return true;
             } else {
                 BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
@@ -37,7 +36,7 @@ public class MultifaceGrowthFeature extends Feature<MultifaceGrowthConfiguration
                 while(var8.hasNext()) {
                     Direction direction = (Direction)var8.next();
                     mutableBlockPos.set(blockPos);
-                    List<Direction> list2 = getShuffledDirectionsExcept(multifaceGrowthConfiguration, random, direction.getOpposite());
+                    List<Direction> list2 = getShuffledDirectionsExcept(multifaceGrowthConfiguration, randomSource, direction.getOpposite());
 
                     for(int i = 0; i < multifaceGrowthConfiguration.searchRange; ++i) {
                         mutableBlockPos.setWithOffset(blockPos, (Direction)direction);
@@ -46,7 +45,7 @@ public class MultifaceGrowthFeature extends Feature<MultifaceGrowthConfiguration
                             break;
                         }
 
-                        if (placeGrowthIfPossible(worldGenLevel, mutableBlockPos, blockState, multifaceGrowthConfiguration, random, list2)) {
+                        if (placeGrowthIfPossible(worldGenLevel, mutableBlockPos, blockState, multifaceGrowthConfiguration, randomSource, list2)) {
                             return true;
                         }
                     }
@@ -57,7 +56,7 @@ public class MultifaceGrowthFeature extends Feature<MultifaceGrowthConfiguration
         }
     }
 
-    public static boolean placeGrowthIfPossible(WorldGenLevel worldGenLevel, BlockPos blockPos, BlockState blockState, MultifaceGrowthConfiguration multifaceGrowthConfiguration, Random random, List<Direction> list) {
+    public static boolean placeGrowthIfPossible(WorldGenLevel worldGenLevel, BlockPos blockPos, BlockState blockState, MultifaceGrowthConfiguration multifaceGrowthConfiguration, RandomSource randomSource, List<Direction> list) {
         BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
         Iterator var7 = list.iterator();
 
@@ -78,26 +77,22 @@ public class MultifaceGrowthFeature extends Feature<MultifaceGrowthConfiguration
         } else {
             worldGenLevel.setBlock(blockPos, blockState3, 3);
             worldGenLevel.getChunk(blockPos).markPosForPostprocessing(blockPos);
-            if (random.nextFloat() < multifaceGrowthConfiguration.chanceOfSpreading) {
-                multifaceGrowthConfiguration.placeBlock.getSpreader().spreadFromFaceTowardRandomDirection(blockState3, worldGenLevel, blockPos, direction, random, true);
+            if (randomSource.nextFloat() < multifaceGrowthConfiguration.chanceOfSpreading) {
+                multifaceGrowthConfiguration.placeBlock.getSpreader().spreadFromFaceTowardRandomDirection(blockState3, worldGenLevel, blockPos, direction, randomSource, true);
             }
 
             return true;
         }
     }
 
-    public static List<Direction> getShuffledDirections(MultifaceGrowthConfiguration multifaceGrowthConfiguration, Random random) {
-        List<Direction> list = Lists.newArrayList((Iterable)multifaceGrowthConfiguration.validDirections);
-        Collections.shuffle(list, random);
-        return list;
+    public static List<Direction> getShuffledDirections(MultifaceGrowthConfiguration multifaceGrowthConfiguration, RandomSource randomSource) {
+        return Util.shuffledCopy(multifaceGrowthConfiguration.validDirections, randomSource);
     }
 
-    public static List<Direction> getShuffledDirectionsExcept(MultifaceGrowthConfiguration multifaceGrowthConfiguration, Random random, Direction direction) {
-        List<Direction> list = (List)multifaceGrowthConfiguration.validDirections.stream().filter((direction2) -> {
+    public static List<Direction> getShuffledDirectionsExcept(MultifaceGrowthConfiguration multifaceGrowthConfiguration, RandomSource randomSource, Direction direction) {
+        return Util.shuffledCopy((List)multifaceGrowthConfiguration.validDirections.stream().filter((direction2) -> {
             return direction2 != direction;
-        }).collect(Collectors.toList());
-        Collections.shuffle(list, random);
-        return list;
+        }).collect(Collectors.toList()), randomSource);
     }
 
     private static boolean isAirOrWater(BlockState blockState) {

@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Optional;
-import java.util.Random;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -10,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.LevelWriter;
 import net.minecraft.world.level.WorldGenLevel;
@@ -83,6 +83,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<BlockStateConfiguration> ICEBERG;
     public static final Feature<BlockStateConfiguration> FOREST_ROCK;
     public static final Feature<DiskConfiguration> DISK;
+    public static final Feature<DiskConfiguration> SURFACE_DISK;
     public static final Feature<DiskConfiguration> ICE_PATCH;
     public static final Feature<LakeFeature.Configuration> LAKE;
     public static final Feature<OreConfiguration> ORE;
@@ -151,8 +152,8 @@ public abstract class Feature<FC extends FeatureConfiguration> {
 
     public abstract boolean place(FeaturePlaceContext<FC> var1);
 
-    public boolean place(FC featureConfiguration, WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Random random, BlockPos blockPos) {
-        return worldGenLevel.ensureCanWrite(blockPos) ? this.place(new FeaturePlaceContext(Optional.empty(), worldGenLevel, chunkGenerator, random, blockPos, featureConfiguration)) : false;
+    public boolean place(FC featureConfiguration, WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos blockPos) {
+        return worldGenLevel.ensureCanWrite(blockPos) ? this.place(new FeaturePlaceContext(Optional.empty(), worldGenLevel, chunkGenerator, randomSource, blockPos, featureConfiguration)) : false;
     }
 
     protected static boolean isStone(BlockState blockState) {
@@ -228,13 +229,14 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         VEGETATION_PATCH = register("vegetation_patch", new VegetationPatchFeature(VegetationPatchConfiguration.CODEC));
         WATERLOGGED_VEGETATION_PATCH = register("waterlogged_vegetation_patch", new WaterloggedVegetationPatchFeature(VegetationPatchConfiguration.CODEC));
         ROOT_SYSTEM = register("root_system", new RootSystemFeature(RootSystemConfiguration.CODEC));
-        MULTIFACE_GROWTH = register("glow_lichen", new MultifaceGrowthFeature(MultifaceGrowthConfiguration.CODEC));
+        MULTIFACE_GROWTH = register("multiface_growth", new MultifaceGrowthFeature(MultifaceGrowthConfiguration.CODEC));
         UNDERWATER_MAGMA = register("underwater_magma", new UnderwaterMagmaFeature(UnderwaterMagmaConfiguration.CODEC));
         MONSTER_ROOM = register("monster_room", new MonsterRoomFeature(NoneFeatureConfiguration.CODEC));
         BLUE_ICE = register("blue_ice", new BlueIceFeature(NoneFeatureConfiguration.CODEC));
         ICEBERG = register("iceberg", new IcebergFeature(BlockStateConfiguration.CODEC));
         FOREST_ROCK = register("forest_rock", new BlockBlobFeature(BlockStateConfiguration.CODEC));
         DISK = register("disk", new DiskReplaceFeature(DiskConfiguration.CODEC));
+        SURFACE_DISK = register("surface_disk", new SurfaceDiskFeature(DiskConfiguration.CODEC));
         ICE_PATCH = register("ice_patch", new IcePatchFeature(DiskConfiguration.CODEC));
         LAKE = register("lake", new LakeFeature(LakeFeature.Configuration.CODEC));
         ORE = register("ore", new OreFeature(OreConfiguration.CODEC));

@@ -11,14 +11,10 @@ import com.mojang.logging.LogUtils;
 import com.mojang.math.Transformation;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.io.Closeable;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -55,7 +51,6 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -311,23 +306,23 @@ public class ModelBakery {
         if (!(resourceLocation instanceof ModelResourceLocation modelResourceLocation)) {
             this.cacheAndQueueDependencies(resourceLocation, this.loadBlockModel(resourceLocation));
         } else {
-            ResourceLocation resourceLocation3;
+            ResourceLocation resourceLocation2;
             if (Objects.equals(modelResourceLocation.getVariant(), "inventory")) {
-                resourceLocation3 = new ResourceLocation(resourceLocation.getNamespace(), "item/" + resourceLocation.getPath());
-                BlockModel blockModel = this.loadBlockModel(resourceLocation3);
+                resourceLocation2 = new ResourceLocation(resourceLocation.getNamespace(), "item/" + resourceLocation.getPath());
+                BlockModel blockModel = this.loadBlockModel(resourceLocation2);
                 this.cacheAndQueueDependencies(modelResourceLocation, blockModel);
-                this.unbakedCache.put(resourceLocation3, blockModel);
+                this.unbakedCache.put(resourceLocation2, blockModel);
             } else {
-                resourceLocation3 = new ResourceLocation(resourceLocation.getNamespace(), resourceLocation.getPath());
-                StateDefinition<Block, BlockState> stateDefinition = (StateDefinition)Optional.ofNullable((StateDefinition)STATIC_DEFINITIONS.get(resourceLocation3)).orElseGet(() -> {
-                    return ((Block)Registry.BLOCK.get(resourceLocation3)).getStateDefinition();
+                resourceLocation2 = new ResourceLocation(resourceLocation.getNamespace(), resourceLocation.getPath());
+                StateDefinition<Block, BlockState> stateDefinition = (StateDefinition)Optional.ofNullable((StateDefinition)STATIC_DEFINITIONS.get(resourceLocation2)).orElseGet(() -> {
+                    return ((Block)Registry.BLOCK.get(resourceLocation2)).getStateDefinition();
                 });
                 this.context.setDefinition(stateDefinition);
                 List<Property<?>> list = ImmutableList.copyOf((Collection)this.blockColors.getColoringProperties((Block)stateDefinition.getOwner()));
                 ImmutableList<BlockState> immutableList = stateDefinition.getPossibleStates();
                 Map<ModelResourceLocation, BlockState> map = Maps.newHashMap();
                 immutableList.forEach((blockState) -> {
-                    map.put(BlockModelShaper.stateToModelLocation(resourceLocation3, blockState), blockState);
+                    map.put(BlockModelShaper.stateToModelLocation(resourceLocation2, blockState), blockState);
                 });
                 Map<BlockState, Pair<UnbakedModel, Supplier<ModelGroupKey>>> map2 = Maps.newHashMap();
                 ResourceLocation resourceLocation4 = new ResourceLocation(resourceLocation.getNamespace(), "blockstates/" + resourceLocation.getPath() + ".json");
@@ -336,194 +331,128 @@ public class ModelBakery {
                 Pair pair = Pair.of(unbakedModel, () -> {
                     return modelGroupKey;
                 });
-                boolean var25 = false;
+                boolean var24 = false;
 
-                label97: {
-                    try {
-                        label112: {
-                            List list3;
-                            try {
-                                var25 = true;
-                                list3 = (List)this.resourceManager.getResourceStack(resourceLocation4).stream().map((resourceThunk) -> {
-                                    try {
-                                        Resource resource = resourceThunk.open();
-
-                                        Pair var5;
-                                        try {
-                                            InputStream inputStream = resource.getInputStream();
-
-                                            try {
-                                                var5 = Pair.of(resourceThunk.sourcePackId(), BlockModelDefinition.fromStream(this.context, new InputStreamReader(inputStream, StandardCharsets.UTF_8)));
-                                            } catch (Throwable var9) {
-                                                if (inputStream != null) {
-                                                    try {
-                                                        inputStream.close();
-                                                    } catch (Throwable var8) {
-                                                        var9.addSuppressed(var8);
-                                                    }
-                                                }
-
-                                                throw var9;
-                                            }
-
-                                            if (inputStream != null) {
-                                                inputStream.close();
-                                            }
-                                        } catch (Throwable var10) {
-                                            if (resource != null) {
-                                                try {
-                                                    resource.close();
-                                                } catch (Throwable var7) {
-                                                    var10.addSuppressed(var7);
-                                                }
-                                            }
-
-                                            throw var10;
-                                        }
-
-                                        if (resource != null) {
-                                            resource.close();
-                                        }
-
-                                        return var5;
-                                    } catch (Exception var11) {
-                                        throw new BlockStateDefinitionException(String.format("Exception loading blockstate definition: '%s' in resourcepack: '%s': %s", resourceLocation4, resourceThunk.sourcePackId(), var11.getMessage()));
-                                    }
-                                }).collect(Collectors.toList());
-                            } catch (IOException var26) {
-                                LOGGER.warn((String)"Exception loading blockstate definition: {}: {}", (Object)resourceLocation4, (Object)var26);
-                                var25 = false;
-                                break label112;
-                            }
-
-                            Iterator var14 = list3.iterator();
-
-                            while(var14.hasNext()) {
-                                Pair<String, BlockModelDefinition> pair2 = (Pair)var14.next();
-                                BlockModelDefinition blockModelDefinition = (BlockModelDefinition)pair2.getSecond();
-                                Map<BlockState, Pair<UnbakedModel, Supplier<ModelGroupKey>>> map4 = Maps.newIdentityHashMap();
-                                MultiPart multiPart2;
-                                if (blockModelDefinition.isMultiPart()) {
-                                    multiPart2 = blockModelDefinition.getMultiPart();
-                                    immutableList.forEach((blockState) -> {
-                                        map4.put(blockState, Pair.of(multiPart2, () -> {
-                                            return ModelBakery.ModelGroupKey.create(blockState, (MultiPart)multiPart2, list);
-                                        }));
-                                    });
-                                } else {
-                                    multiPart2 = null;
-                                }
-
-                                blockModelDefinition.getVariants().forEach((string, multiVariant) -> {
-                                    try {
-                                        immutableList.stream().filter(predicate(stateDefinition, string)).forEach((blockState) -> {
-                                            Pair<UnbakedModel, Supplier<ModelGroupKey>> pair2 = (Pair)map4.put(blockState, Pair.of(multiVariant, () -> {
-                                                return ModelBakery.ModelGroupKey.create(blockState, (UnbakedModel)multiVariant, list);
-                                            }));
-                                            if (pair2 != null && pair2.getFirst() != multiPart2) {
-                                                map4.put(blockState, pair);
-                                                Optional var10002 = blockModelDefinition.getVariants().entrySet().stream().filter((entry) -> {
-                                                    return entry.getValue() == pair2.getFirst();
-                                                }).findFirst();
-                                                throw new RuntimeException("Overlapping definition with: " + (String)((Map.Entry)var10002.get()).getKey());
-                                            }
-                                        });
-                                    } catch (Exception var12) {
-                                        LOGGER.warn("Exception loading blockstate definition: '{}' in resourcepack: '{}' for variant: '{}': {}", resourceLocation4, pair2.getFirst(), string, var12.getMessage());
-                                    }
-
-                                });
-                                map2.putAll(map4);
-                            }
-
-                            var25 = false;
-                            break label97;
-                        }
-                    } catch (BlockStateDefinitionException var27) {
-                        throw var27;
-                    } catch (Exception var28) {
-                        throw new BlockStateDefinitionException(String.format("Exception loading blockstate definition: '%s': %s", resourceLocation4, var28));
-                    } finally {
-                        if (var25) {
-                            HashMap map6 = Maps.newHashMap();
-                            map.forEach((modelResourceLocationx, blockState) -> {
-                                Pair<UnbakedModel, Supplier<ModelGroupKey>> pair2 = (Pair)map2.get(blockState);
-                                if (pair2 == null) {
-                                    LOGGER.warn((String)"Exception loading blockstate definition: '{}' missing model for variant: '{}'", (Object)resourceLocation4, (Object)modelResourceLocationx);
-                                    pair2 = pair;
-                                }
-
-                                this.cacheAndQueueDependencies(modelResourceLocationx, (UnbakedModel)pair2.getFirst());
-
-                                try {
-                                    ModelGroupKey modelGroupKey = (ModelGroupKey)((Supplier)pair2.getSecond()).get();
-                                    ((Set)map5.computeIfAbsent(modelGroupKey, (modelGroupKeyx) -> {
-                                        return Sets.newIdentityHashSet();
-                                    })).add(blockState);
-                                } catch (Exception var9) {
-                                    LOGGER.warn((String)"Exception evaluating model definition: '{}'", (Object)modelResourceLocationx, (Object)var9);
-                                }
-
-                            });
-                            map6.forEach((modelGroupKeyx, set) -> {
-                                Iterator<BlockState> iterator = set.iterator();
-
-                                while(iterator.hasNext()) {
-                                    BlockState blockState = (BlockState)iterator.next();
-                                    if (blockState.getRenderShape() != RenderShape.MODEL) {
-                                        iterator.remove();
-                                        this.modelGroups.put(blockState, 0);
-                                    }
-                                }
-
-                                if (set.size() > 1) {
-                                    this.registerModelGroup(set);
-                                }
-
-                            });
-                        }
-                    }
-
-                    Map<ModelGroupKey, Set<BlockState>> map3 = Maps.newHashMap();
-                    map.forEach((modelResourceLocationx, blockState) -> {
-                        Pair<UnbakedModel, Supplier<ModelGroupKey>> pair2 = (Pair)map2.get(blockState);
-                        if (pair2 == null) {
-                            LOGGER.warn((String)"Exception loading blockstate definition: '{}' missing model for variant: '{}'", (Object)resourceLocation4, (Object)modelResourceLocationx);
-                            pair2 = pair;
-                        }
-
-                        this.cacheAndQueueDependencies(modelResourceLocationx, (UnbakedModel)pair2.getFirst());
-
+                try {
+                    var24 = true;
+                    List<Pair<String, BlockModelDefinition>> list2 = this.resourceManager.getResourceStack(resourceLocation4).stream().map((resource) -> {
                         try {
-                            ModelGroupKey modelGroupKey = (ModelGroupKey)((Supplier)pair2.getSecond()).get();
-                            ((Set)map5.computeIfAbsent(modelGroupKey, (modelGroupKeyx) -> {
-                                return Sets.newIdentityHashSet();
-                            })).add(blockState);
-                        } catch (Exception var9) {
-                            LOGGER.warn((String)"Exception evaluating model definition: '{}'", (Object)modelResourceLocationx, (Object)var9);
-                        }
+                            Reader reader = resource.openAsReader();
 
-                    });
-                    map3.forEach((modelGroupKeyx, set) -> {
-                        Iterator<BlockState> iterator = set.iterator();
+                            Pair var4;
+                            try {
+                                var4 = Pair.of(resource.sourcePackId(), BlockModelDefinition.fromStream(this.context, reader));
+                            } catch (Throwable var7) {
+                                if (reader != null) {
+                                    try {
+                                        reader.close();
+                                    } catch (Throwable var6) {
+                                        var7.addSuppressed(var6);
+                                    }
+                                }
 
-                        while(iterator.hasNext()) {
-                            BlockState blockState = (BlockState)iterator.next();
-                            if (blockState.getRenderShape() != RenderShape.MODEL) {
-                                iterator.remove();
-                                this.modelGroups.put(blockState, 0);
+                                throw var7;
                             }
+
+                            if (reader != null) {
+                                reader.close();
+                            }
+
+                            return var4;
+                        } catch (Exception var8) {
+                            throw new BlockStateDefinitionException(String.format("Exception loading blockstate definition: '%s' in resourcepack: '%s': %s", resourceLocation4, resource.sourcePackId(), var8.getMessage()));
+                        }
+                    }).toList();
+                    Iterator var14 = list2.iterator();
+
+                    while(true) {
+                        if (!var14.hasNext()) {
+                            var24 = false;
+                            break;
                         }
 
-                        if (set.size() > 1) {
-                            this.registerModelGroup(set);
+                        Pair<String, BlockModelDefinition> pair2 = (Pair)var14.next();
+                        BlockModelDefinition blockModelDefinition = (BlockModelDefinition)pair2.getSecond();
+                        Map<BlockState, Pair<UnbakedModel, Supplier<ModelGroupKey>>> map3 = Maps.newIdentityHashMap();
+                        MultiPart multiPart2;
+                        if (blockModelDefinition.isMultiPart()) {
+                            multiPart2 = blockModelDefinition.getMultiPart();
+                            immutableList.forEach((blockState) -> {
+                                map3.put(blockState, Pair.of(multiPart2, () -> {
+                                    return ModelBakery.ModelGroupKey.create(blockState, (MultiPart)multiPart2, list);
+                                }));
+                            });
+                        } else {
+                            multiPart2 = null;
                         }
 
-                    });
-                    return;
+                        blockModelDefinition.getVariants().forEach((string, multiVariant) -> {
+                            try {
+                                immutableList.stream().filter(predicate(stateDefinition, string)).forEach((blockState) -> {
+                                    Pair<UnbakedModel, Supplier<ModelGroupKey>> pair2 = (Pair)map3.put(blockState, Pair.of(multiVariant, () -> {
+                                        return ModelBakery.ModelGroupKey.create(blockState, (UnbakedModel)multiVariant, list);
+                                    }));
+                                    if (pair2 != null && pair2.getFirst() != multiPart2) {
+                                        map3.put(blockState, pair);
+                                        Optional var10002 = blockModelDefinition.getVariants().entrySet().stream().filter((entry) -> {
+                                            return entry.getValue() == pair2.getFirst();
+                                        }).findFirst();
+                                        throw new RuntimeException("Overlapping definition with: " + (String)((Map.Entry)var10002.get()).getKey());
+                                    }
+                                });
+                            } catch (Exception var12) {
+                                LOGGER.warn("Exception loading blockstate definition: '{}' in resourcepack: '{}' for variant: '{}': {}", resourceLocation4, pair2.getFirst(), string, var12.getMessage());
+                            }
+
+                        });
+                        map2.putAll(map3);
+                    }
+                } catch (BlockStateDefinitionException var25) {
+                    throw var25;
+                } catch (Exception var26) {
+                    throw new BlockStateDefinitionException(String.format("Exception loading blockstate definition: '%s': %s", resourceLocation4, var26));
+                } finally {
+                    if (var24) {
+                        HashMap map5 = Maps.newHashMap();
+                        map.forEach((modelResourceLocationx, blockState) -> {
+                            Pair<UnbakedModel, Supplier<ModelGroupKey>> pair2 = (Pair)map2.get(blockState);
+                            if (pair2 == null) {
+                                LOGGER.warn((String)"Exception loading blockstate definition: '{}' missing model for variant: '{}'", (Object)resourceLocation4, (Object)modelResourceLocationx);
+                                pair2 = pair;
+                            }
+
+                            this.cacheAndQueueDependencies(modelResourceLocationx, (UnbakedModel)pair2.getFirst());
+
+                            try {
+                                ModelGroupKey modelGroupKey = (ModelGroupKey)((Supplier)pair2.getSecond()).get();
+                                ((Set)map4.computeIfAbsent(modelGroupKey, (modelGroupKeyx) -> {
+                                    return Sets.newIdentityHashSet();
+                                })).add(blockState);
+                            } catch (Exception var9) {
+                                LOGGER.warn((String)"Exception evaluating model definition: '{}'", (Object)modelResourceLocationx, (Object)var9);
+                            }
+
+                        });
+                        map5.forEach((modelGroupKeyx, set) -> {
+                            Iterator<BlockState> iterator = set.iterator();
+
+                            while(iterator.hasNext()) {
+                                BlockState blockState = (BlockState)iterator.next();
+                                if (blockState.getRenderShape() != RenderShape.MODEL) {
+                                    iterator.remove();
+                                    this.modelGroups.put(blockState, 0);
+                                }
+                            }
+
+                            if (set.size() > 1) {
+                                this.registerModelGroup(set);
+                            }
+
+                        });
+                    }
                 }
 
-                Map<ModelGroupKey, Set<BlockState>> map5 = Maps.newHashMap();
+                Map<ModelGroupKey, Set<BlockState>> map4 = Maps.newHashMap();
                 map.forEach((modelResourceLocationx, blockState) -> {
                     Pair<UnbakedModel, Supplier<ModelGroupKey>> pair2 = (Pair)map2.get(blockState);
                     if (pair2 == null) {
@@ -535,7 +464,7 @@ public class ModelBakery {
 
                     try {
                         ModelGroupKey modelGroupKey = (ModelGroupKey)((Supplier)pair2.getSecond()).get();
-                        ((Set)map5.computeIfAbsent(modelGroupKey, (modelGroupKeyx) -> {
+                        ((Set)map4.computeIfAbsent(modelGroupKey, (modelGroupKeyx) -> {
                             return Sets.newIdentityHashSet();
                         })).add(blockState);
                     } catch (Exception var9) {
@@ -543,7 +472,7 @@ public class ModelBakery {
                     }
 
                 });
-                map5.forEach((modelGroupKeyx, set) -> {
+                map4.forEach((modelGroupKeyx, set) -> {
                     Iterator<BlockState> iterator = set.iterator();
 
                     while(iterator.hasNext()) {
@@ -614,7 +543,6 @@ public class ModelBakery {
 
     private BlockModel loadBlockModel(ResourceLocation resourceLocation) throws IOException {
         Reader reader = null;
-        Resource resource = null;
 
         BlockModel blockModel;
         try {
@@ -634,20 +562,18 @@ public class ModelBakery {
 
                     reader = new StringReader(string3);
                 } else {
-                    resource = this.resourceManager.getResource(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
-                    reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+                    reader = this.resourceManager.openAsReader(new ResourceLocation(resourceLocation.getNamespace(), "models/" + resourceLocation.getPath() + ".json"));
                 }
 
                 blockModel = BlockModel.fromStream((Reader)reader);
                 blockModel.name = resourceLocation.toString();
-                BlockModel var11 = blockModel;
-                return var11;
+                BlockModel var10 = blockModel;
+                return var10;
             }
 
             blockModel = GENERATION_MARKER;
         } finally {
             IOUtils.closeQuietly((Reader)reader);
-            IOUtils.closeQuietly((Closeable)resource);
         }
 
         return blockModel;

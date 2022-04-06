@@ -7,6 +7,7 @@ import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSoundInstance implements SoundInstance {
@@ -22,17 +23,19 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     protected int delay;
     protected SoundInstance.Attenuation attenuation;
     protected boolean relative;
+    protected RandomSource random;
 
-    protected AbstractSoundInstance(SoundEvent soundEvent, SoundSource soundSource) {
-        this(soundEvent.getLocation(), soundSource);
+    protected AbstractSoundInstance(SoundEvent soundEvent, SoundSource soundSource, RandomSource randomSource) {
+        this(soundEvent.getLocation(), soundSource, randomSource);
     }
 
-    protected AbstractSoundInstance(ResourceLocation resourceLocation, SoundSource soundSource) {
+    protected AbstractSoundInstance(ResourceLocation resourceLocation, SoundSource soundSource, RandomSource randomSource) {
         this.volume = 1.0F;
         this.pitch = 1.0F;
         this.attenuation = SoundInstance.Attenuation.LINEAR;
         this.location = resourceLocation;
         this.source = soundSource;
+        this.random = randomSource;
     }
 
     public ResourceLocation getLocation() {
@@ -44,7 +47,7 @@ public abstract class AbstractSoundInstance implements SoundInstance {
         if (weighedSoundEvents == null) {
             this.sound = SoundManager.EMPTY_SOUND;
         } else {
-            this.sound = weighedSoundEvents.getSound();
+            this.sound = weighedSoundEvents.getSound(this.random);
         }
 
         return weighedSoundEvents;
@@ -67,11 +70,11 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     }
 
     public float getVolume() {
-        return this.volume * this.sound.getVolume();
+        return this.volume * this.sound.getVolume().sample(this.random);
     }
 
     public float getPitch() {
-        return this.pitch * this.sound.getPitch();
+        return this.pitch * this.sound.getPitch().sample(this.random);
     }
 
     public double getX() {

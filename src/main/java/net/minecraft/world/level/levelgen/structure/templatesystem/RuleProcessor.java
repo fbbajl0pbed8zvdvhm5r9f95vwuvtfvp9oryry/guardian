@@ -5,10 +5,10 @@ import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.serialization.Codec;
 import java.util.Collection;
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -22,7 +22,7 @@ public class RuleProcessor extends StructureProcessor {
 
     @Nullable
     public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPos, BlockPos blockPos2, StructureTemplate.StructureBlockInfo structureBlockInfo, StructureTemplate.StructureBlockInfo structureBlockInfo2, StructurePlaceSettings structurePlaceSettings) {
-        Random random = new Random(Mth.getSeed(structureBlockInfo2.pos));
+        RandomSource randomSource = RandomSource.create(Mth.getSeed(structureBlockInfo2.pos));
         BlockState blockState = levelReader.getBlockState(structureBlockInfo2.pos);
         UnmodifiableIterator var9 = this.rules.iterator();
 
@@ -33,7 +33,7 @@ public class RuleProcessor extends StructureProcessor {
             }
 
             processorRule = (ProcessorRule)var9.next();
-        } while(!processorRule.test(structureBlockInfo2.state, blockState, structureBlockInfo.pos, structureBlockInfo2.pos, blockPos2, random));
+        } while(!processorRule.test(structureBlockInfo2.state, blockState, structureBlockInfo.pos, structureBlockInfo2.pos, blockPos2, randomSource));
 
         return new StructureTemplate.StructureBlockInfo(structureBlockInfo2.pos, processorRule.getOutputState(), processorRule.getOutputTag());
     }

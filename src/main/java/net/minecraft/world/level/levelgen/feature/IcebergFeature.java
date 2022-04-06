@@ -1,9 +1,9 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
@@ -21,21 +21,21 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
         BlockPos blockPos = featurePlaceContext.origin();
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
         blockPos = new BlockPos(blockPos.getX(), featurePlaceContext.chunkGenerator().getSeaLevel(), blockPos.getZ());
-        Random random = featurePlaceContext.random();
-        boolean bl = random.nextDouble() > 0.7;
+        RandomSource randomSource = featurePlaceContext.random();
+        boolean bl = randomSource.nextDouble() > 0.7;
         BlockState blockState = ((BlockStateConfiguration)featurePlaceContext.config()).state;
-        double d = random.nextDouble() * 2.0 * Math.PI;
-        int i = 11 - random.nextInt(5);
-        int j = 3 + random.nextInt(3);
-        boolean bl2 = random.nextDouble() > 0.7;
+        double d = randomSource.nextDouble() * 2.0 * Math.PI;
+        int i = 11 - randomSource.nextInt(5);
+        int j = 3 + randomSource.nextInt(3);
+        boolean bl2 = randomSource.nextDouble() > 0.7;
         int k = true;
-        int l = bl2 ? random.nextInt(6) + 6 : random.nextInt(15) + 3;
-        if (!bl2 && random.nextDouble() > 0.9) {
-            l += random.nextInt(19) + 7;
+        int l = bl2 ? randomSource.nextInt(6) + 6 : randomSource.nextInt(15) + 3;
+        if (!bl2 && randomSource.nextDouble() > 0.9) {
+            l += randomSource.nextInt(19) + 7;
         }
 
-        int m = Math.min(l + random.nextInt(11), 18);
-        int n = Math.min(l + random.nextInt(7) - random.nextInt(5), 11);
+        int m = Math.min(l + randomSource.nextInt(11), 18);
+        int n = Math.min(l + randomSource.nextInt(7) - randomSource.nextInt(5), 11);
         int o = bl2 ? i : 11;
 
         int t;
@@ -45,9 +45,9 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
         for(t = -o; t < o; ++t) {
             for(u = -o; u < o; ++u) {
                 for(v = 0; v < l; ++v) {
-                    w = bl2 ? this.heightDependentRadiusEllipse(v, l, n) : this.heightDependentRadiusRound(random, v, l, n);
+                    w = bl2 ? this.heightDependentRadiusEllipse(v, l, n) : this.heightDependentRadiusRound(randomSource, v, l, n);
                     if (bl2 || t < w) {
-                        this.generateIcebergBlock(worldGenLevel, random, blockPos, l, t, v, u, w, o, bl2, j, d, bl, blockState);
+                        this.generateIcebergBlock(worldGenLevel, randomSource, blockPos, l, t, v, u, w, o, bl2, j, d, bl, blockState);
                     }
                 }
             }
@@ -59,51 +59,51 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
             for(u = -o; u < o; ++u) {
                 for(v = -1; v > -m; --v) {
                     w = bl2 ? Mth.ceil((float)o * (1.0F - (float)Math.pow((double)v, 2.0) / ((float)m * 8.0F))) : o;
-                    int x = this.heightDependentRadiusSteep(random, -v, m, n);
+                    int x = this.heightDependentRadiusSteep(randomSource, -v, m, n);
                     if (t < x) {
-                        this.generateIcebergBlock(worldGenLevel, random, blockPos, m, t, v, u, x, w, bl2, j, d, bl, blockState);
+                        this.generateIcebergBlock(worldGenLevel, randomSource, blockPos, m, t, v, u, x, w, bl2, j, d, bl, blockState);
                     }
                 }
             }
         }
 
-        boolean bl3 = bl2 ? random.nextDouble() > 0.1 : random.nextDouble() > 0.7;
+        boolean bl3 = bl2 ? randomSource.nextDouble() > 0.1 : randomSource.nextDouble() > 0.7;
         if (bl3) {
-            this.generateCutOut(random, worldGenLevel, n, l, blockPos, bl2, i, d, j);
+            this.generateCutOut(randomSource, worldGenLevel, n, l, blockPos, bl2, i, d, j);
         }
 
         return true;
     }
 
-    private void generateCutOut(Random random, LevelAccessor levelAccessor, int i, int j, BlockPos blockPos, boolean bl, int k, double d, int l) {
-        int m = random.nextBoolean() ? -1 : 1;
-        int n = random.nextBoolean() ? -1 : 1;
-        int o = random.nextInt(Math.max(i / 2 - 2, 1));
-        if (random.nextBoolean()) {
-            o = i / 2 + 1 - random.nextInt(Math.max(i - i / 2 - 1, 1));
+    private void generateCutOut(RandomSource randomSource, LevelAccessor levelAccessor, int i, int j, BlockPos blockPos, boolean bl, int k, double d, int l) {
+        int m = randomSource.nextBoolean() ? -1 : 1;
+        int n = randomSource.nextBoolean() ? -1 : 1;
+        int o = randomSource.nextInt(Math.max(i / 2 - 2, 1));
+        if (randomSource.nextBoolean()) {
+            o = i / 2 + 1 - randomSource.nextInt(Math.max(i - i / 2 - 1, 1));
         }
 
-        int p = random.nextInt(Math.max(i / 2 - 2, 1));
-        if (random.nextBoolean()) {
-            p = i / 2 + 1 - random.nextInt(Math.max(i - i / 2 - 1, 1));
+        int p = randomSource.nextInt(Math.max(i / 2 - 2, 1));
+        if (randomSource.nextBoolean()) {
+            p = i / 2 + 1 - randomSource.nextInt(Math.max(i - i / 2 - 1, 1));
         }
 
         if (bl) {
-            o = p = random.nextInt(Math.max(k - 5, 1));
+            o = p = randomSource.nextInt(Math.max(k - 5, 1));
         }
 
         BlockPos blockPos2 = new BlockPos(m * o, 0, n * p);
-        double e = bl ? d + 1.5707963267948966 : random.nextDouble() * 2.0 * Math.PI;
+        double e = bl ? d + 1.5707963267948966 : randomSource.nextDouble() * 2.0 * Math.PI;
 
         int s;
         int t;
         for(s = 0; s < j - 3; ++s) {
-            t = this.heightDependentRadiusRound(random, s, j, i);
+            t = this.heightDependentRadiusRound(randomSource, s, j, i);
             this.carve(t, s, blockPos, levelAccessor, false, e, blockPos2, k, l);
         }
 
-        for(s = -1; s > -j + random.nextInt(5); --s) {
-            t = this.heightDependentRadiusSteep(random, -s, j, i);
+        for(s = -1; s > -j + randomSource.nextInt(5); --s) {
+            t = this.heightDependentRadiusSteep(randomSource, -s, j, i);
             this.carve(t, s, blockPos, levelAccessor, true, e, blockPos2, k, l);
         }
 
@@ -140,26 +140,26 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
 
     }
 
-    private void generateIcebergBlock(LevelAccessor levelAccessor, Random random, BlockPos blockPos, int i, int j, int k, int l, int m, int n, boolean bl, int o, double d, boolean bl2, BlockState blockState) {
-        double e = bl ? this.signedDistanceEllipse(j, l, BlockPos.ZERO, n, this.getEllipseC(k, i, o), d) : this.signedDistanceCircle(j, l, BlockPos.ZERO, m, random);
+    private void generateIcebergBlock(LevelAccessor levelAccessor, RandomSource randomSource, BlockPos blockPos, int i, int j, int k, int l, int m, int n, boolean bl, int o, double d, boolean bl2, BlockState blockState) {
+        double e = bl ? this.signedDistanceEllipse(j, l, BlockPos.ZERO, n, this.getEllipseC(k, i, o), d) : this.signedDistanceCircle(j, l, BlockPos.ZERO, m, randomSource);
         if (e < 0.0) {
             BlockPos blockPos2 = blockPos.offset(j, k, l);
-            double f = bl ? -0.5 : (double)(-6 - random.nextInt(3));
-            if (e > f && random.nextDouble() > 0.9) {
+            double f = bl ? -0.5 : (double)(-6 - randomSource.nextInt(3));
+            if (e > f && randomSource.nextDouble() > 0.9) {
                 return;
             }
 
-            this.setIcebergBlock(blockPos2, levelAccessor, random, i - k, i, bl, bl2, blockState);
+            this.setIcebergBlock(blockPos2, levelAccessor, randomSource, i - k, i, bl, bl2, blockState);
         }
 
     }
 
-    private void setIcebergBlock(BlockPos blockPos, LevelAccessor levelAccessor, Random random, int i, int j, boolean bl, boolean bl2, BlockState blockState) {
+    private void setIcebergBlock(BlockPos blockPos, LevelAccessor levelAccessor, RandomSource randomSource, int i, int j, boolean bl, boolean bl2, BlockState blockState) {
         BlockState blockState2 = levelAccessor.getBlockState(blockPos);
         if (blockState2.getMaterial() == Material.AIR || blockState2.is(Blocks.SNOW_BLOCK) || blockState2.is(Blocks.ICE) || blockState2.is(Blocks.WATER)) {
-            boolean bl3 = !bl || random.nextDouble() > 0.05;
+            boolean bl3 = !bl || randomSource.nextDouble() > 0.05;
             int k = bl ? 3 : 2;
-            if (bl2 && !blockState2.is(Blocks.WATER) && (double)i <= (double)random.nextInt(Math.max(1, j / k)) + (double)j * 0.6 && bl3) {
+            if (bl2 && !blockState2.is(Blocks.WATER) && (double)i <= (double)randomSource.nextInt(Math.max(1, j / k)) + (double)j * 0.6 && bl3) {
                 this.setBlock(levelAccessor, blockPos, Blocks.SNOW_BLOCK.defaultBlockState());
             } else {
                 this.setBlock(levelAccessor, blockPos, blockState);
@@ -177,8 +177,8 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
         return l;
     }
 
-    private double signedDistanceCircle(int i, int j, BlockPos blockPos, int k, Random random) {
-        float f = 10.0F * Mth.clamp(random.nextFloat(), 0.2F, 0.8F) / (float)k;
+    private double signedDistanceCircle(int i, int j, BlockPos blockPos, int k, RandomSource randomSource) {
+        float f = 10.0F * Mth.clamp(randomSource.nextFloat(), 0.2F, 0.8F) / (float)k;
         return (double)f + Math.pow((double)(i - blockPos.getX()), 2.0) + Math.pow((double)(j - blockPos.getZ()), 2.0) - Math.pow((double)k, 2.0);
     }
 
@@ -186,11 +186,11 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
         return Math.pow(((double)(i - blockPos.getX()) * Math.cos(d) - (double)(j - blockPos.getZ()) * Math.sin(d)) / (double)k, 2.0) + Math.pow(((double)(i - blockPos.getX()) * Math.sin(d) + (double)(j - blockPos.getZ()) * Math.cos(d)) / (double)l, 2.0) - 1.0;
     }
 
-    private int heightDependentRadiusRound(Random random, int i, int j, int k) {
-        float f = 3.5F - random.nextFloat();
+    private int heightDependentRadiusRound(RandomSource randomSource, int i, int j, int k) {
+        float f = 3.5F - randomSource.nextFloat();
         float g = (1.0F - (float)Math.pow((double)i, 2.0) / ((float)j * f)) * (float)k;
-        if (j > 15 + random.nextInt(5)) {
-            int l = i < 3 + random.nextInt(6) ? i / 2 : i;
+        if (j > 15 + randomSource.nextInt(5)) {
+            int l = i < 3 + randomSource.nextInt(6) ? i / 2 : i;
             g = (1.0F - (float)l / ((float)j * f * 0.4F)) * (float)k;
         }
 
@@ -203,8 +203,8 @@ public class IcebergFeature extends Feature<BlockStateConfiguration> {
         return Mth.ceil(g / 2.0F);
     }
 
-    private int heightDependentRadiusSteep(Random random, int i, int j, int k) {
-        float f = 1.0F + random.nextFloat() / 2.0F;
+    private int heightDependentRadiusSteep(RandomSource randomSource, int i, int j, int k) {
+        float f = 1.0F + randomSource.nextFloat() / 2.0F;
         float g = (1.0F - (float)i / ((float)j * f)) * (float)k;
         return Mth.ceil(g / 2.0F);
     }

@@ -4,10 +4,10 @@ import com.mojang.datafixers.kinds.App;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,7 +30,7 @@ public class MegaPineFoliagePlacer extends FoliagePlacer {
         return FoliagePlacerType.MEGA_PINE_FOLIAGE_PLACER;
     }
 
-    protected void createFoliage(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, Random random, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, int l) {
+    protected void createFoliage(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, RandomSource randomSource, TreeConfiguration treeConfiguration, int i, FoliagePlacer.FoliageAttachment foliageAttachment, int j, int k, int l) {
         BlockPos blockPos = foliageAttachment.pos();
         int m = 0;
 
@@ -44,17 +44,17 @@ public class MegaPineFoliagePlacer extends FoliagePlacer {
                 r = p;
             }
 
-            this.placeLeavesRow(levelSimulatedReader, biConsumer, random, treeConfiguration, new BlockPos(blockPos.getX(), n, blockPos.getZ()), r, 0, foliageAttachment.doubleTrunk());
+            this.placeLeavesRow(levelSimulatedReader, biConsumer, randomSource, treeConfiguration, new BlockPos(blockPos.getX(), n, blockPos.getZ()), r, 0, foliageAttachment.doubleTrunk());
             m = p;
         }
 
     }
 
-    public int foliageHeight(Random random, int i, TreeConfiguration treeConfiguration) {
-        return this.crownHeight.sample(random);
+    public int foliageHeight(RandomSource randomSource, int i, TreeConfiguration treeConfiguration) {
+        return this.crownHeight.sample(randomSource);
     }
 
-    protected boolean shouldSkipLocation(Random random, int i, int j, int k, int l, boolean bl) {
+    protected boolean shouldSkipLocation(RandomSource randomSource, int i, int j, int k, int l, boolean bl) {
         if (i + k >= 7) {
             return true;
         } else {

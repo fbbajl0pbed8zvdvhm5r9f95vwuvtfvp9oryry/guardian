@@ -28,6 +28,7 @@ public class MiscOverworldFeatures {
     public static final Holder<ConfiguredFeature<DiskConfiguration, ?>> DISK_GRAVEL;
     public static final Holder<ConfiguredFeature<DiskConfiguration, ?>> DISK_SAND;
     public static final Holder<ConfiguredFeature<NoneFeatureConfiguration, ?>> FREEZE_TOP_LAYER;
+    public static final Holder<ConfiguredFeature<DiskConfiguration, ?>> DISK_GRASS;
     public static final Holder<ConfiguredFeature<NoneFeatureConfiguration, ?>> BONUS_CHEST;
     public static final Holder<ConfiguredFeature<NoneFeatureConfiguration, ?>> VOID_START_PLATFORM;
     public static final Holder<ConfiguredFeature<NoneFeatureConfiguration, ?>> DESERT_WELL;
@@ -37,16 +38,17 @@ public class MiscOverworldFeatures {
 
     static {
         ICE_SPIKE = FeatureUtils.register("ice_spike", Feature.ICE_SPIKE);
-        ICE_PATCH = FeatureUtils.register("ice_patch", Feature.ICE_PATCH, new DiskConfiguration(Blocks.PACKED_ICE.defaultBlockState(), UniformInt.of(2, 3), 1, List.of(Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.PODZOL.defaultBlockState(), Blocks.COARSE_DIRT.defaultBlockState(), Blocks.MYCELIUM.defaultBlockState(), Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.ICE.defaultBlockState())));
+        ICE_PATCH = FeatureUtils.register("ice_patch", Feature.ICE_PATCH, new DiskConfiguration(Blocks.PACKED_ICE.defaultBlockState(), UniformInt.of(2, 3), 1, List.of(Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.PODZOL.defaultBlockState(), Blocks.COARSE_DIRT.defaultBlockState(), Blocks.MYCELIUM.defaultBlockState(), Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.ICE.defaultBlockState()), HolderSet.direct(Block::builtInRegistryHolder, (Object[])(Blocks.SNOW_BLOCK))));
         FOREST_ROCK = FeatureUtils.register("forest_rock", Feature.FOREST_ROCK, new BlockStateConfiguration(Blocks.MOSSY_COBBLESTONE.defaultBlockState()));
         ICEBERG_PACKED = FeatureUtils.register("iceberg_packed", Feature.ICEBERG, new BlockStateConfiguration(Blocks.PACKED_ICE.defaultBlockState()));
         ICEBERG_BLUE = FeatureUtils.register("iceberg_blue", Feature.ICEBERG, new BlockStateConfiguration(Blocks.BLUE_ICE.defaultBlockState()));
         BLUE_ICE = FeatureUtils.register("blue_ice", Feature.BLUE_ICE);
         LAKE_LAVA = FeatureUtils.register("lake_lava", Feature.LAKE, new LakeFeature.Configuration(BlockStateProvider.simple(Blocks.LAVA.defaultBlockState()), BlockStateProvider.simple(Blocks.STONE.defaultBlockState())));
-        DISK_CLAY = FeatureUtils.register("disk_clay", Feature.DISK, new DiskConfiguration(Blocks.CLAY.defaultBlockState(), UniformInt.of(2, 3), 1, List.of(Blocks.DIRT.defaultBlockState(), Blocks.CLAY.defaultBlockState())));
-        DISK_GRAVEL = FeatureUtils.register("disk_gravel", Feature.DISK, new DiskConfiguration(Blocks.GRAVEL.defaultBlockState(), UniformInt.of(2, 5), 2, List.of(Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState())));
-        DISK_SAND = FeatureUtils.register("disk_sand", Feature.DISK, new DiskConfiguration(Blocks.SAND.defaultBlockState(), UniformInt.of(2, 6), 2, List.of(Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState())));
+        DISK_CLAY = FeatureUtils.register("disk_clay", Feature.DISK, new DiskConfiguration(Blocks.CLAY.defaultBlockState(), UniformInt.of(2, 3), 1, List.of(Blocks.DIRT.defaultBlockState(), Blocks.CLAY.defaultBlockState()), HolderSet.direct(Block::builtInRegistryHolder, (Object[])(Blocks.WATER))));
+        DISK_GRAVEL = FeatureUtils.register("disk_gravel", Feature.DISK, new DiskConfiguration(Blocks.GRAVEL.defaultBlockState(), UniformInt.of(2, 5), 2, List.of(Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState()), HolderSet.direct(Block::builtInRegistryHolder, (Object[])(Blocks.WATER))));
+        DISK_SAND = FeatureUtils.register("disk_sand", Feature.DISK, new DiskConfiguration(Blocks.SAND.defaultBlockState(), UniformInt.of(2, 6), 2, List.of(Blocks.DIRT.defaultBlockState(), Blocks.GRASS_BLOCK.defaultBlockState()), HolderSet.direct(Block::builtInRegistryHolder, (Object[])(Blocks.WATER))));
         FREEZE_TOP_LAYER = FeatureUtils.register("freeze_top_layer", Feature.FREEZE_TOP_LAYER);
+        DISK_GRASS = FeatureUtils.register("disk_grass", Feature.SURFACE_DISK, new DiskConfiguration(Blocks.GRASS_BLOCK.defaultBlockState(), UniformInt.of(2, 6), 2, List.of(Blocks.DIRT.defaultBlockState(), Blocks.MUD.defaultBlockState()), HolderSet.direct(Block::builtInRegistryHolder, (Object[])(Blocks.WATER, Blocks.MUD))));
         BONUS_CHEST = FeatureUtils.register("bonus_chest", Feature.BONUS_CHEST);
         VOID_START_PLATFORM = FeatureUtils.register("void_start_platform", Feature.VOID_START_PLATFORM);
         DESERT_WELL = FeatureUtils.register("desert_well", Feature.DESERT_WELL);

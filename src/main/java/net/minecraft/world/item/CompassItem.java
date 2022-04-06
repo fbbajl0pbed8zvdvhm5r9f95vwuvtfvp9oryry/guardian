@@ -4,7 +4,9 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import java.util.Objects;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
@@ -36,12 +38,32 @@ public class CompassItem extends Item implements Vanishable {
         return compoundTag != null && (compoundTag.contains("LodestoneDimension") || compoundTag.contains("LodestonePos"));
     }
 
-    public boolean isFoil(ItemStack itemStack) {
-        return isLodestoneCompass(itemStack) || super.isFoil(itemStack);
+    private static Optional<ResourceKey<Level>> getLodestoneDimension(CompoundTag compoundTag) {
+        return Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("LodestoneDimension")).result();
     }
 
-    public static Optional<ResourceKey<Level>> getLodestoneDimension(CompoundTag compoundTag) {
-        return Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("LodestoneDimension")).result();
+    @Nullable
+    public static GlobalPos getLodestonePosition(CompoundTag compoundTag) {
+        boolean bl = compoundTag.contains("LodestonePos");
+        boolean bl2 = compoundTag.contains("LodestoneDimension");
+        if (bl && bl2) {
+            Optional<ResourceKey<Level>> optional = getLodestoneDimension(compoundTag);
+            if (optional.isPresent()) {
+                BlockPos blockPos = NbtUtils.readBlockPos(compoundTag.getCompound("LodestonePos"));
+                return GlobalPos.of((ResourceKey)optional.get(), blockPos);
+            }
+        }
+
+        return null;
+    }
+
+    @Nullable
+    public static GlobalPos getSpawnPosition(Level level) {
+        return level.dimensionType().natural() ? GlobalPos.of(level.dimension(), level.getSharedSpawnPos()) : null;
+    }
+
+    public boolean isFoil(ItemStack itemStack) {
+        return isLodestoneCompass(itemStack) || super.isFoil(itemStack);
     }
 
     public void inventoryTick(ItemStack itemStack, Level level, Entity entity, int i, boolean bl) {

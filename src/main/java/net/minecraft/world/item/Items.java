@@ -345,6 +345,7 @@ public class Items {
     public static final Item SCULK;
     public static final Item SCULK_VEIN;
     public static final Item SCULK_CATALYST;
+    public static final Item SCULK_SHRIEKER;
     public static final Item ENCHANTING_TABLE;
     public static final Item END_PORTAL_FRAME;
     public static final Item END_STONE;
@@ -986,8 +987,8 @@ public class Items {
     public static final Item VEX_SPAWN_EGG;
     public static final Item VILLAGER_SPAWN_EGG;
     public static final Item VINDICATOR_SPAWN_EGG;
-    public static final Item WARDEN_SPAWN_EGG;
     public static final Item WANDERING_TRADER_SPAWN_EGG;
+    public static final Item WARDEN_SPAWN_EGG;
     public static final Item WITCH_SPAWN_EGG;
     public static final Item WITHER_SKELETON_SPAWN_EGG;
     public static final Item WOLF_SPAWN_EGG;
@@ -1157,11 +1158,12 @@ public class Items {
     public static final Item LARGE_AMETHYST_BUD;
     public static final Item AMETHYST_CLUSTER;
     public static final Item POINTED_DRIPSTONE;
-    public static final Item SCULK_SHRIEKER;
     public static final Item OCHRE_FROGLIGHT;
     public static final Item VERDANT_FROGLIGHT;
     public static final Item PEARLESCENT_FROGLIGHT;
     public static final Item FROGSPAWN;
+    public static final Item ECHO_SHARD;
+    public static final Item RECOVERY_COMPASS;
 
     private static <T> Optional<T> ifPart2(T object) {
         return Optional.empty();
@@ -1547,6 +1549,7 @@ public class Items {
         SCULK = registerBlock(Blocks.SCULK, CreativeModeTab.TAB_DECORATIONS);
         SCULK_VEIN = registerBlock(Blocks.SCULK_VEIN, CreativeModeTab.TAB_DECORATIONS);
         SCULK_CATALYST = registerBlock(Blocks.SCULK_CATALYST, CreativeModeTab.TAB_DECORATIONS);
+        SCULK_SHRIEKER = registerBlock(Blocks.SCULK_SHRIEKER, CreativeModeTab.TAB_DECORATIONS);
         ENCHANTING_TABLE = registerBlock(Blocks.ENCHANTING_TABLE, CreativeModeTab.TAB_DECORATIONS);
         END_PORTAL_FRAME = registerBlock(Blocks.END_PORTAL_FRAME, CreativeModeTab.TAB_DECORATIONS);
         END_STONE = registerBlock(Blocks.END_STONE, CreativeModeTab.TAB_BUILDING_BLOCKS);
@@ -2188,8 +2191,8 @@ public class Items {
         VEX_SPAWN_EGG = registerItem((String)"vex_spawn_egg", new SpawnEggItem(EntityType.VEX, 8032420, 15265265, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         VILLAGER_SPAWN_EGG = registerItem((String)"villager_spawn_egg", new SpawnEggItem(EntityType.VILLAGER, 5651507, 12422002, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         VINDICATOR_SPAWN_EGG = registerItem((String)"vindicator_spawn_egg", new SpawnEggItem(EntityType.VINDICATOR, 9804699, 2580065, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
-        WARDEN_SPAWN_EGG = registerItem((String)"warden_spawn_egg", new SpawnEggItem(EntityType.WARDEN, 1001033, 3790560, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         WANDERING_TRADER_SPAWN_EGG = registerItem((String)"wandering_trader_spawn_egg", new SpawnEggItem(EntityType.WANDERING_TRADER, 4547222, 15377456, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
+        WARDEN_SPAWN_EGG = registerItem((String)"warden_spawn_egg", new SpawnEggItem(EntityType.WARDEN, 1001033, 3790560, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         WITCH_SPAWN_EGG = registerItem((String)"witch_spawn_egg", new SpawnEggItem(EntityType.WITCH, 3407872, 5349438, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         WITHER_SKELETON_SPAWN_EGG = registerItem((String)"wither_skeleton_spawn_egg", new SpawnEggItem(EntityType.WITHER_SKELETON, 1315860, 4672845, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         WOLF_SPAWN_EGG = registerItem((String)"wolf_spawn_egg", new SpawnEggItem(EntityType.WOLF, 14144467, 13545366, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
@@ -2359,11 +2362,12 @@ public class Items {
         LARGE_AMETHYST_BUD = registerBlock(Blocks.LARGE_AMETHYST_BUD, CreativeModeTab.TAB_DECORATIONS);
         AMETHYST_CLUSTER = registerBlock(Blocks.AMETHYST_CLUSTER, CreativeModeTab.TAB_DECORATIONS);
         POINTED_DRIPSTONE = registerBlock(Blocks.POINTED_DRIPSTONE, CreativeModeTab.TAB_DECORATIONS);
-        SCULK_SHRIEKER = registerBlock(Blocks.SCULK_SHRIEKER, CreativeModeTab.TAB_DECORATIONS);
         OCHRE_FROGLIGHT = registerBlock(Blocks.OCHRE_FROGLIGHT, CreativeModeTab.TAB_DECORATIONS);
         VERDANT_FROGLIGHT = registerBlock(Blocks.VERDANT_FROGLIGHT, CreativeModeTab.TAB_DECORATIONS);
         PEARLESCENT_FROGLIGHT = registerBlock(Blocks.PEARLESCENT_FROGLIGHT, CreativeModeTab.TAB_DECORATIONS);
         FROGSPAWN = registerBlock((BlockItem)(new PlaceOnWaterBlockItem(Blocks.FROGSPAWN, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC))));
+        ECHO_SHARD = registerItem("echo_shard", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
+        RECOVERY_COMPASS = registerItem((String)"recovery_compass", new CompassItem((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
     }
 }
 

@@ -6,10 +6,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.OptionalInt;
-import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
@@ -28,12 +28,12 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
         return TrunkPlacerType.FORKING_TRUNK_PLACER;
     }
 
-    public List<FoliagePlacer.FoliageAttachment> placeTrunk(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, Random random, int i, BlockPos blockPos, TreeConfiguration treeConfiguration) {
-        setDirtAt(levelSimulatedReader, biConsumer, random, blockPos.below(), treeConfiguration);
+    public List<FoliagePlacer.FoliageAttachment> placeTrunk(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, RandomSource randomSource, int i, BlockPos blockPos, TreeConfiguration treeConfiguration) {
+        setDirtAt(levelSimulatedReader, biConsumer, randomSource, blockPos.below(), treeConfiguration);
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
-        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-        int j = i - random.nextInt(4) - 1;
-        int k = 3 - random.nextInt(3);
+        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
+        int j = i - randomSource.nextInt(4) - 1;
+        int k = 3 - randomSource.nextInt(3);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         int l = blockPos.getX();
         int m = blockPos.getZ();
@@ -48,7 +48,7 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
                 --k;
             }
 
-            if (placeLog(levelSimulatedReader, biConsumer, random, mutableBlockPos.set(l, p, m), treeConfiguration)) {
+            if (this.placeLog(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos.set(l, p, m), treeConfiguration)) {
                 optionalInt = OptionalInt.of(p + 1);
             }
         }
@@ -59,10 +59,10 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
 
         l = blockPos.getX();
         m = blockPos.getZ();
-        Direction direction2 = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        Direction direction2 = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
         if (direction2 != direction) {
-            p = j - random.nextInt(2) - 1;
-            int q = 1 + random.nextInt(3);
+            p = j - randomSource.nextInt(2) - 1;
+            int q = 1 + randomSource.nextInt(3);
             optionalInt = OptionalInt.empty();
 
             for(int r = p; r < i && q > 0; --q) {
@@ -70,7 +70,7 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
                     int s = blockPos.getY() + r;
                     l += direction2.getStepX();
                     m += direction2.getStepZ();
-                    if (placeLog(levelSimulatedReader, biConsumer, random, mutableBlockPos.set(l, s, m), treeConfiguration)) {
+                    if (this.placeLog(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos.set(l, s, m), treeConfiguration)) {
                         optionalInt = OptionalInt.of(s + 1);
                     }
                 }

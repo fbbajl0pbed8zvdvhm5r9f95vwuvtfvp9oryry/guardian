@@ -13,7 +13,6 @@ import com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.Objects;
-import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
@@ -49,6 +48,7 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -86,7 +86,7 @@ public class TitleScreen extends Screen {
         this.panorama = new PanoramaRenderer(CUBE_MAP);
         this.realms32bitWarningShown = false;
         this.fading = bl;
-        this.minceraftEasterEgg = (double)(new Random()).nextFloat() < 1.0E-4;
+        this.minceraftEasterEgg = (double)RandomSource.create().nextFloat() < 1.0E-4;
         this.realmsClient = RealmsClient.create();
     }
 

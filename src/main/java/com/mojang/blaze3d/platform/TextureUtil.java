@@ -7,14 +7,12 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.FileChannel;
 import java.nio.channels.ReadableByteChannel;
 import java.util.concurrent.ThreadLocalRandom;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -103,28 +101,6 @@ public class TextureUtil {
         }
 
         return byteBuffer2;
-    }
-
-    @Nullable
-    public static String readResourceAsString(InputStream inputStream) {
-        RenderSystem.assertOnRenderThread();
-        ByteBuffer byteBuffer = null;
-
-        try {
-            byteBuffer = readResource(inputStream);
-            int i = byteBuffer.position();
-            byteBuffer.rewind();
-            String var3 = MemoryUtil.memASCII(byteBuffer, i);
-            return var3;
-        } catch (IOException var7) {
-        } finally {
-            if (byteBuffer != null) {
-                MemoryUtil.memFree((Buffer)byteBuffer);
-            }
-
-        }
-
-        return null;
     }
 
     public static void writeAsPNG(String string, int i, int j, int k, int l) {

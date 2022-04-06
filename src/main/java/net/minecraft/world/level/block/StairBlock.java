@@ -1,10 +1,10 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -101,8 +101,8 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
         return ((StairsShape)blockState.getValue(SHAPE)).ordinal() * 4 + ((Direction)blockState.getValue(FACING)).get2DDataValue();
     }
 
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
-        this.base.animateTick(blockState, level, blockPos, random);
+    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
+        this.base.animateTick(blockState, level, blockPos, randomSource);
     }
 
     public void attack(BlockState blockState, Level level, BlockPos blockPos, Player player) {
@@ -138,12 +138,12 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
         return this.base.isRandomlyTicking(blockState);
     }
 
-    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
-        this.base.randomTick(blockState, serverLevel, blockPos, random);
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
+        this.base.randomTick(blockState, serverLevel, blockPos, randomSource);
     }
 
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
-        this.base.tick(blockState, serverLevel, blockPos, random);
+    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
+        this.base.tick(blockState, serverLevel, blockPos, randomSource);
     }
 
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {

@@ -1,9 +1,9 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.Random;
 import java.util.UUID;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
@@ -21,17 +21,17 @@ public class DebugEntityNameGenerator {
     }
 
     public static String getEntityName(UUID uUID) {
-        Random random = getRandom(uUID);
-        String var10000 = getRandomString(random, NAMES_FIRST_PART);
-        return var10000 + getRandomString(random, NAMES_SECOND_PART);
+        RandomSource randomSource = getRandom(uUID);
+        String var10000 = getRandomString(randomSource, NAMES_FIRST_PART);
+        return var10000 + getRandomString(randomSource, NAMES_SECOND_PART);
     }
 
-    private static String getRandomString(Random random, String[] strings) {
-        return (String)Util.getRandom((Object[])strings, random);
+    private static String getRandomString(RandomSource randomSource, String[] strings) {
+        return (String)Util.getRandom((Object[])strings, randomSource);
     }
 
-    private static Random getRandom(UUID uUID) {
-        return new Random((long)(uUID.hashCode() >> 2));
+    private static RandomSource getRandom(UUID uUID) {
+        return RandomSource.create((long)(uUID.hashCode() >> 2));
     }
 }
 

@@ -9,6 +9,7 @@ public class TreeDecoratorType<P extends TreeDecorator> {
     public static final TreeDecoratorType<CocoaDecorator> COCOA;
     public static final TreeDecoratorType<BeehiveDecorator> BEEHIVE;
     public static final TreeDecoratorType<AlterGroundDecorator> ALTER_GROUND;
+    public static final TreeDecoratorType<AttachedToLeavesDecorator> ATTACHED_TO_LEAVES;
     private final Codec<P> codec;
 
     private static <P extends TreeDecorator> TreeDecoratorType<P> register(String string, Codec<P> codec) {
@@ -29,6 +30,7 @@ public class TreeDecoratorType<P extends TreeDecorator> {
         COCOA = register("cocoa", CocoaDecorator.CODEC);
         BEEHIVE = register("beehive", BeehiveDecorator.CODEC);
         ALTER_GROUND = register("alter_ground", AlterGroundDecorator.CODEC);
+        ATTACHED_TO_LEAVES = register("attached_to_leaves", AttachedToLeavesDecorator.CODEC);
     }
 }
 

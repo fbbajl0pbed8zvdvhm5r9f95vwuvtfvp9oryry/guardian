@@ -13,13 +13,7 @@ import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.MagmaCube;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.phys.Vec3;
 
 public class ShootTongue extends Behavior<Frog> {
@@ -69,38 +63,14 @@ public class ShootTongue extends Behavior<Frog> {
         if (optional.isPresent()) {
             Entity entity = (Entity)optional.get();
             if (entity.isAlive()) {
-                entity.remove(Entity.RemovalReason.KILLED);
-                ItemStack itemStack = getLootItem(frog, entity);
-                serverLevel.addFreshEntity(new ItemEntity(serverLevel, this.itemSpawnPos.x(), this.itemSpawnPos.y(), this.itemSpawnPos.z(), itemStack));
+                frog.doHurtTarget(entity);
+                if (!entity.isAlive()) {
+                    entity.remove(Entity.RemovalReason.KILLED);
+                }
             }
         }
 
         frog.eraseTongueTarget();
-    }
-
-    private static ItemStack getLootItem(Frog frog, Entity entity) {
-        if (entity instanceof MagmaCube) {
-            ItemStack var10000 = new ItemStack;
-            Item var10002;
-            switch (frog.getVariant()) {
-                case TEMPERATE:
-                    var10002 = Items.OCHRE_FROGLIGHT;
-                    break;
-                case WARM:
-                    var10002 = Items.PEARLESCENT_FROGLIGHT;
-                    break;
-                case COLD:
-                    var10002 = Items.VERDANT_FROGLIGHT;
-                    break;
-                default:
-                    throw new IncompatibleClassChangeError();
-            }
-
-            var10000.<init>((ItemLike)var10002);
-            return var10000;
-        } else {
-            return new ItemStack(Items.SLIME_BALL);
-        }
     }
 
     protected void tick(ServerLevel serverLevel, Frog frog, long l) {

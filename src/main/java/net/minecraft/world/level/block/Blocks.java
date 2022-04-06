@@ -1998,8 +1998,8 @@ public class Blocks {
             return SculkSensorBlock.getPhase(blockStatex) == SculkSensorPhase.ACTIVE;
         }), 8));
         SCULK = register("sculk", new SculkBlock(BlockBehaviour.Properties.of(Material.SCULK).strength(0.6F).sound(SoundType.SCULK)));
-        SCULK_VEIN = register("sculk_vein", new SculkVeinBlock(BlockBehaviour.Properties.of(Material.SCULK).requiresCorrectToolForDrops().noCollission().strength(0.2F).sound(SoundType.SCULK_VEIN)));
-        SCULK_CATALYST = register("sculk_catalyst", new SculkCatalystBlock(BlockBehaviour.Properties.of(Material.SCULK).requiresCorrectToolForDrops().strength(3.0F, 3.0F).sound(SoundType.SCULK_CATALYST).lightLevel((blockStatex) -> {
+        SCULK_VEIN = register("sculk_vein", new SculkVeinBlock(BlockBehaviour.Properties.of(Material.SCULK).noCollission().strength(0.2F).sound(SoundType.SCULK_VEIN)));
+        SCULK_CATALYST = register("sculk_catalyst", new SculkCatalystBlock(BlockBehaviour.Properties.of(Material.SCULK).strength(3.0F, 3.0F).sound(SoundType.SCULK_CATALYST).lightLevel((blockStatex) -> {
             return 6;
         })));
         SCULK_SHRIEKER = register("sculk_shrieker", new SculkShriekerBlock(BlockBehaviour.Properties.of(Material.SCULK, MaterialColor.COLOR_BLACK).strength(3.0F, 3.0F).sound(SoundType.SCULK_SHRIEKER)));

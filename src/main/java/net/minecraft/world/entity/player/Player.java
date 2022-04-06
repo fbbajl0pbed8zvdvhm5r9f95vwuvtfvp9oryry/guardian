@@ -24,6 +24,7 @@ import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -137,6 +138,7 @@ public abstract class Player extends LivingEntity {
     private static final EntityDataAccessor<Integer> DATA_SCORE_ID;
     protected static final EntityDataAccessor<Byte> DATA_PLAYER_MODE_CUSTOMISATION;
     protected static final EntityDataAccessor<Byte> DATA_PLAYER_MAIN_HAND;
+    protected static final EntityDataAccessor<Optional<GlobalPos>> DATA_LAST_DEATH_LOCATION;
     protected static final EntityDataAccessor<CompoundTag> DATA_SHOULDER_LEFT;
     protected static final EntityDataAccessor<CompoundTag> DATA_SHOULDER_RIGHT;
     private long timeEntitySatOnShoulder;
@@ -209,6 +211,7 @@ public abstract class Player extends LivingEntity {
         this.entityData.define(DATA_PLAYER_MAIN_HAND, (byte)1);
         this.entityData.define(DATA_SHOULDER_LEFT, new CompoundTag());
         this.entityData.define(DATA_SHOULDER_RIGHT, new CompoundTag());
+        this.entityData.define(DATA_LAST_DEATH_LOCATION, Optional.empty());
     }
 
     public void tick() {
@@ -598,6 +601,7 @@ public abstract class Player extends LivingEntity {
         this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         this.clearFire();
         this.setSharedFlagOnFire(false);
+        this.setLastDeathLocation(Optional.of(GlobalPos.of(this.level.dimension(), this.blockPosition())));
     }
 
     protected void dropEquipment() {
@@ -766,6 +770,13 @@ public abstract class Player extends LivingEntity {
             this.setShoulderEntityRight(compoundTag.getCompound("ShoulderEntityRight"));
         }
 
+        if (compoundTag.contains("LastDeathLocation", 10)) {
+            DataResult var3 = GlobalPos.CODEC.parse(NbtOps.INSTANCE, compoundTag.get("LastDeathLocation"));
+            Logger var10002 = LOGGER;
+            Objects.requireNonNull(var10002);
+            this.setLastDeathLocation(var3.resultOrPartial(var10002::error));
+        }
+
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
@@ -796,6 +807,14 @@ public abstract class Player extends LivingEntity {
             compoundTag.put("ShoulderEntityRight", this.getShoulderEntityRight());
         }
 
+        this.getLastDeathLocation().flatMap((globalPos) -> {
+            DataResult var10000 = GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, globalPos);
+            Logger var10001 = LOGGER;
+            Objects.requireNonNull(var10001);
+            return var10000.resultOrPartial(var10001::error);
+        }).ifPresent((tag) -> {
+            compoundTag.put("LastDeathLocation", tag);
+        });
     }
 
     public boolean isInvulnerableTo(DamageSource damageSource) {
@@ -2028,12 +2047,21 @@ public abstract class Player extends LivingEntity {
         return false;
     }
 
+    public Optional<GlobalPos> getLastDeathLocation() {
+        return (Optional)this.entityData.get(DATA_LAST_DEATH_LOCATION);
+    }
+
+    public void setLastDeathLocation(Optional<GlobalPos> optional) {
+        this.entityData.set(DATA_LAST_DEATH_LOCATION, optional);
+    }
+
     static {
         POSES = ImmutableMap.builder().put(Pose.STANDING, STANDING_DIMENSIONS).put(Pose.SLEEPING, SLEEPING_DIMENSIONS).put(Pose.FALL_FLYING, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.SWIMMING, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.SPIN_ATTACK, EntityDimensions.scalable(0.6F, 0.6F)).put(Pose.CROUCHING, EntityDimensions.scalable(0.6F, 1.5F)).put(Pose.DYING, EntityDimensions.fixed(0.2F, 0.2F)).build();
         DATA_PLAYER_ABSORPTION_ID = SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT);
         DATA_SCORE_ID = SynchedEntityData.defineId(Player.class, EntityDataSerializers.INT);
         DATA_PLAYER_MODE_CUSTOMISATION = SynchedEntityData.defineId(Player.class, EntityDataSerializers.BYTE);
         DATA_PLAYER_MAIN_HAND = SynchedEntityData.defineId(Player.class, EntityDataSerializers.BYTE);
+        DATA_LAST_DEATH_LOCATION = SynchedEntityData.defineId(Player.class, EntityDataSerializers.OPTIONAL_GLOBAL_POS);
         DATA_SHOULDER_LEFT = SynchedEntityData.defineId(Player.class, EntityDataSerializers.COMPOUND_TAG);
         DATA_SHOULDER_RIGHT = SynchedEntityData.defineId(Player.class, EntityDataSerializers.COMPOUND_TAG);
     }
