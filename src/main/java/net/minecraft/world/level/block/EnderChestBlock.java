@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
@@ -111,16 +111,16 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
+    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
         for (int i = 0; i < 3; i++) {
-            int j = random.nextInt(2) * 2 - 1;
-            int k = random.nextInt(2) * 2 - 1;
+            int j = randomSource.nextInt(2) * 2 - 1;
+            int k = randomSource.nextInt(2) * 2 - 1;
             double d = blockPos.getX() + 0.5 + 0.25 * j;
-            double e = blockPos.getY() + random.nextFloat();
+            double e = blockPos.getY() + randomSource.nextFloat();
             double f = blockPos.getZ() + 0.5 + 0.25 * k;
-            double g = random.nextFloat() * j;
-            double h = (random.nextFloat() - 0.5) * 0.125;
-            double l = random.nextFloat() * k;
+            double g = randomSource.nextFloat() * j;
+            double h = (randomSource.nextFloat() - 0.5) * 0.125;
+            double l = randomSource.nextFloat() * k;
             level.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, l);
         }
     }
@@ -162,7 +162,7 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
     }
 
     @Override
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
+    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
         if (blockEntity instanceof EnderChestBlockEntity) {
             ((EnderChestBlockEntity)blockEntity).recheckOpen();

@@ -7,11 +7,7 @@ import com.google.common.collect.Sets;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +21,6 @@ import java.util.stream.Collectors;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceThunk;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
 
@@ -45,7 +40,7 @@ public class TagLoader<T> {
     public Map<ResourceLocation, Tag.Builder> load(ResourceManager resourceManager) {
         Map<ResourceLocation, Tag.Builder> map = Maps.newHashMap();
 
-        for (Entry<ResourceLocation, List<ResourceThunk>> entry : resourceManager.listResourceStacks(
+        for (Entry<ResourceLocation, List<Resource>> entry : resourceManager.listResourceStacks(
                 this.directory, resourceLocationx -> resourceLocationx.getPath().endsWith(".json")
             )
             .entrySet()) {
@@ -55,22 +50,16 @@ public class TagLoader<T> {
                 resourceLocation.getNamespace(), string.substring(this.directory.length() + 1, string.length() - PATH_SUFFIX_LENGTH)
             );
 
-            for (ResourceThunk resourceThunk : entry.getValue()) {
-                try (
-                    Resource resource = resourceThunk.open();
-                    InputStream inputStream = resource.getInputStream();
-                    Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                ) {
+            for (Resource resource : entry.getValue()) {
+                try (Reader reader = resource.openAsReader()) {
                     JsonObject jsonObject = GsonHelper.fromJson(GSON, reader, JsonObject.class);
                     if (jsonObject == null) {
                         throw new NullPointerException("Invalid JSON contents");
                     }
 
-                    map.computeIfAbsent(resourceLocation2, resourceLocationx -> Tag.Builder.tag()).addFromJson(jsonObject, resourceThunk.sourcePackId());
+                    map.computeIfAbsent(resourceLocation2, resourceLocationx -> Tag.Builder.tag()).addFromJson(jsonObject, resource.sourcePackId());
                 } catch (Exception exception) {
-                    LOGGER.error(
-                        "Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resourceThunk.sourcePackId(), exception
-                    );
+                    LOGGER.error("Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resource.sourcePackId(), exception);
                 }
             }
         }

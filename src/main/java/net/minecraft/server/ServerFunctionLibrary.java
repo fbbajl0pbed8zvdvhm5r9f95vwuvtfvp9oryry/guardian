@@ -6,8 +6,8 @@ import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import java.io.BufferedReader;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -23,13 +23,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceThunk;
 import net.minecraft.tags.Tag;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 public class ServerFunctionLibrary implements PreparableReloadListener {
@@ -76,7 +74,7 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         CompletableFuture<Map<ResourceLocation, Tag.Builder>> completableFuture = CompletableFuture.supplyAsync(
             () -> this.tagsLoader.load(resourceManager), executor
         );
-        CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction>>> completableFuture2 = CompletableFuture.<Map<ResourceLocation, ResourceThunk>>supplyAsync(
+        CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction>>> completableFuture2 = CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(
                 () -> resourceManager.listResources("functions", resourceLocation -> resourceLocation.getPath().endsWith(".mcfunction")), executor
             )
             .thenCompose(
@@ -86,7 +84,7 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
                         CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null, this.functionCompilationLevel, "", TextComponent.EMPTY, null, null
                     );
 
-                    for (Entry<ResourceLocation, ResourceThunk> entry : map.entrySet()) {
+                    for (Entry<ResourceLocation, Resource> entry : map.entrySet()) {
                         ResourceLocation resourceLocation = entry.getKey();
                         String string = resourceLocation.getPath();
                         ResourceLocation resourceLocation2 = new ResourceLocation(
@@ -119,9 +117,9 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         }, executor2);
     }
 
-    private static List<String> readLines(ResourceThunk resourceThunk) {
-        try (Resource resource = resourceThunk.open()) {
-            return IOUtils.readLines(resource.getInputStream(), StandardCharsets.UTF_8);
+    private static List<String> readLines(Resource resource) {
+        try (BufferedReader bufferedReader = resource.openAsReader()) {
+            return bufferedReader.lines().toList();
         } catch (IOException iOException) {
             throw new CompletionException(iOException);
         }

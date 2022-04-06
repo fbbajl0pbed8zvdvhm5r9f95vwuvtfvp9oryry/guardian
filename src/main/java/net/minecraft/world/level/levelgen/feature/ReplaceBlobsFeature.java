@@ -1,10 +1,10 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -20,7 +20,7 @@ public class ReplaceBlobsFeature extends Feature<ReplaceSphereConfiguration> {
     public boolean place(FeaturePlaceContext<ReplaceSphereConfiguration> featurePlaceContext) {
         ReplaceSphereConfiguration replaceSphereConfiguration = featurePlaceContext.config();
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        Random random = featurePlaceContext.random();
+        RandomSource randomSource = featurePlaceContext.random();
         Block block = replaceSphereConfiguration.targetState.getBlock();
         BlockPos blockPos = findTarget(
             worldGenLevel,
@@ -31,9 +31,9 @@ public class ReplaceBlobsFeature extends Feature<ReplaceSphereConfiguration> {
             return false;
         }
 
-        int i = replaceSphereConfiguration.radius().sample(random);
-        int j = replaceSphereConfiguration.radius().sample(random);
-        int k = replaceSphereConfiguration.radius().sample(random);
+        int i = replaceSphereConfiguration.radius().sample(randomSource);
+        int j = replaceSphereConfiguration.radius().sample(randomSource);
+        int k = replaceSphereConfiguration.radius().sample(randomSource);
         int l = Math.max(i, Math.max(j, k));
         boolean bl = false;
 

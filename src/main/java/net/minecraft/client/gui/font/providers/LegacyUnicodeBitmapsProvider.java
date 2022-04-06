@@ -11,6 +11,7 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.IllegalFormatException;
 import java.util.Map;
@@ -21,7 +22,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
@@ -48,8 +48,8 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
             ResourceLocation resourceLocation = this.getSheetLocation(j);
 
             try (
-                Resource resource = this.resourceManager.getResource(resourceLocation);
-                NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
+                InputStream inputStream = this.resourceManager.open(resourceLocation);
+                NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, inputStream);
             ) {
                 if (nativeImage.getWidth() == 256 && nativeImage.getHeight() == 256) {
                     for (int k = 0; k < 256; k++) {
@@ -111,8 +111,8 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
 
     @Nullable
     private NativeImage loadTexture(ResourceLocation resourceLocation) {
-        try (Resource resource = this.resourceManager.getResource(resourceLocation)) {
-            return NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
+        try (InputStream inputStream = this.resourceManager.open(resourceLocation)) {
+            return NativeImage.read(NativeImage.Format.RGBA, inputStream);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't load texture {}", resourceLocation, iOException);
             return null;
@@ -155,8 +155,8 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
         @Nullable
         @Override
         public GlyphProvider create(ResourceManager resourceManager) {
-            try (Resource resource = Minecraft.getInstance().getResourceManager().getResource(this.metadata)) {
-                byte[] bs = resource.getInputStream().readNBytes(65536);
+            try (InputStream inputStream = Minecraft.getInstance().getResourceManager().open(this.metadata)) {
+                byte[] bs = inputStream.readNBytes(65536);
                 return new LegacyUnicodeBitmapsProvider(resourceManager, bs, this.texturePattern);
             } catch (IOException iOException) {
                 LegacyUnicodeBitmapsProvider.LOGGER.error("Cannot load {}, unicode glyphs will not render correctly", this.metadata);

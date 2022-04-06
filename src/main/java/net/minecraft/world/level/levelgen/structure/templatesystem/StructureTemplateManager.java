@@ -20,7 +20,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.storage.LevelResource;
@@ -69,8 +68,8 @@ public class StructureTemplateManager {
     private Optional<StructureTemplate> loadFromResource(ResourceLocation resourceLocation) {
         ResourceLocation resourceLocation2 = new ResourceLocation(resourceLocation.getNamespace(), "structures/" + resourceLocation.getPath() + ".nbt");
 
-        try (Resource resource = this.resourceManager.getResource(resourceLocation2)) {
-            return Optional.of(this.readStructure(resource.getInputStream()));
+        try (InputStream inputStream = this.resourceManager.open(resourceLocation2)) {
+            return Optional.of(this.readStructure(inputStream));
         } catch (FileNotFoundException fileNotFoundException) {
             return Optional.empty();
         } catch (Throwable throwable) {

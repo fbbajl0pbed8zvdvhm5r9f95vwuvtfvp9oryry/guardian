@@ -10,7 +10,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
@@ -23,6 +22,7 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -211,7 +211,12 @@ public class StructureTemplate {
     }
 
     public boolean placeInWorld(
-        ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, BlockPos blockPos2, StructurePlaceSettings structurePlaceSettings, Random random, int i
+        ServerLevelAccessor serverLevelAccessor,
+        BlockPos blockPos,
+        BlockPos blockPos2,
+        StructurePlaceSettings structurePlaceSettings,
+        RandomSource randomSource,
+        int i
     ) {
         if (this.palettes.isEmpty()) {
             return false;
@@ -258,7 +263,7 @@ public class StructureTemplate {
                             BlockEntity blockEntity2 = serverLevelAccessor.getBlockEntity(blockPos3);
                             if (blockEntity2 != null) {
                                 if (blockEntity2 instanceof RandomizableContainerBlockEntity) {
-                                    structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
+                                    structureBlockInfo.nbt.putLong("LootTableSeed", randomSource.nextLong());
                                 }
 
                                 blockEntity2.load(structureBlockInfo.nbt);

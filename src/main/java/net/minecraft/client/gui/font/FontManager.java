@@ -11,11 +11,7 @@ import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -29,7 +25,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceThunk;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -50,7 +45,7 @@ public class FontManager implements AutoCloseable {
             Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
             Map<ResourceLocation, List<GlyphProvider>> map = Maps.newHashMap();
 
-            for (Entry<ResourceLocation, List<ResourceThunk>> entry : resourceManager.listResourceStacks(
+            for (Entry<ResourceLocation, List<Resource>> entry : resourceManager.listResourceStacks(
                     "font", resourceLocationx -> resourceLocationx.getPath().endsWith(".json")
                 )
                 .entrySet()) {
@@ -62,14 +57,10 @@ public class FontManager implements AutoCloseable {
                 List<GlyphProvider> list = map.computeIfAbsent(resourceLocation2, resourceLocationx -> Lists.newArrayList(new AllMissingGlyphProvider()));
                 profilerFiller.push(resourceLocation2::toString);
 
-                for (ResourceThunk resourceThunk : entry.getValue()) {
-                    profilerFiller.push(resourceThunk.sourcePackId());
+                for (Resource resource : entry.getValue()) {
+                    profilerFiller.push(resource.sourcePackId());
 
-                    try (
-                        Resource resource = resourceThunk.open();
-                        InputStream inputStream = resource.getInputStream();
-                        Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                    ) {
+                    try (Reader reader = resource.openAsReader()) {
                         try {
                             profilerFiller.push("reading");
                             JsonArray jsonArray = GsonHelper.getAsJsonArray(GsonHelper.fromJson(gson, reader, JsonObject.class), "providers");
@@ -95,13 +86,7 @@ public class FontManager implements AutoCloseable {
                         }
                     } catch (Exception exception) {
                         FontManager.LOGGER
-                            .warn(
-                                "Unable to load font '{}' in {} in resourcepack: '{}'",
-                                resourceLocation2,
-                                "fonts.json",
-                                resourceThunk.sourcePackId(),
-                                exception
-                            );
+                            .warn("Unable to load font '{}' in {} in resourcepack: '{}'", resourceLocation2, "fonts.json", resource.sourcePackId(), exception);
                     }
 
                     profilerFiller.pop();

@@ -1,9 +1,9 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -36,25 +36,25 @@ public class EndGatewayBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
+    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
         BlockEntity blockEntity = level.getBlockEntity(blockPos);
         if (blockEntity instanceof TheEndGatewayBlockEntity) {
             int i = ((TheEndGatewayBlockEntity)blockEntity).getParticleAmount();
 
             for (int j = 0; j < i; j++) {
-                double d = blockPos.getX() + random.nextDouble();
-                double e = blockPos.getY() + random.nextDouble();
-                double f = blockPos.getZ() + random.nextDouble();
-                double g = (random.nextDouble() - 0.5) * 0.5;
-                double h = (random.nextDouble() - 0.5) * 0.5;
-                double k = (random.nextDouble() - 0.5) * 0.5;
-                int l = random.nextInt(2) * 2 - 1;
-                if (random.nextBoolean()) {
+                double d = blockPos.getX() + randomSource.nextDouble();
+                double e = blockPos.getY() + randomSource.nextDouble();
+                double f = blockPos.getZ() + randomSource.nextDouble();
+                double g = (randomSource.nextDouble() - 0.5) * 0.5;
+                double h = (randomSource.nextDouble() - 0.5) * 0.5;
+                double k = (randomSource.nextDouble() - 0.5) * 0.5;
+                int l = randomSource.nextInt(2) * 2 - 1;
+                if (randomSource.nextBoolean()) {
                     f = blockPos.getZ() + 0.5 + 0.25 * l;
-                    k = random.nextFloat() * 2.0F * l;
+                    k = randomSource.nextFloat() * 2.0F * l;
                 } else {
                     d = blockPos.getX() + 0.5 + 0.25 * l;
-                    g = random.nextFloat() * 2.0F * l;
+                    g = randomSource.nextFloat() * 2.0F * l;
                 }
 
                 level.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, k);

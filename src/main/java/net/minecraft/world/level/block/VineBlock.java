@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
-import java.util.Random;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -10,6 +9,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -171,9 +171,9 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Random random) {
-        if (random.nextInt(4) == 0) {
-            Direction direction = Direction.getRandom(random);
+    public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
+        if (randomSource.nextInt(4) == 0) {
+            Direction direction = Direction.getRandom(randomSource);
             BlockPos blockPos2 = blockPos.above();
             if (direction.getAxis().isHorizontal() && !blockState.getValue(getPropertyForFace(direction))) {
                 if (this.canSpread(serverLevel, blockPos)) {
@@ -198,7 +198,7 @@ public class VineBlock extends Block {
                                 && serverLevel.isEmptyBlock(blockPos5)
                                 && isAcceptableNeighbour(serverLevel, blockPos.relative(direction3), direction4)) {
                                 serverLevel.setBlock(blockPos5, this.defaultBlockState().setValue(getPropertyForFace(direction4), true), 2);
-                            } else if (random.nextFloat() < 0.05 && isAcceptableNeighbour(serverLevel, blockPos3.above(), Direction.UP)) {
+                            } else if (randomSource.nextFloat() < 0.05 && isAcceptableNeighbour(serverLevel, blockPos3.above(), Direction.UP)) {
                                 serverLevel.setBlock(blockPos3, this.defaultBlockState().setValue(UP, true), 2);
                             }
                         }
@@ -221,7 +221,7 @@ public class VineBlock extends Block {
                         BlockState blockState3 = blockState;
 
                         for (Direction direction5 : Direction.Plane.HORIZONTAL) {
-                            if (random.nextBoolean() || !isAcceptableNeighbour(serverLevel, blockPos2.relative(direction5), direction5)) {
+                            if (randomSource.nextBoolean() || !isAcceptableNeighbour(serverLevel, blockPos2.relative(direction5), direction5)) {
                                 blockState3 = blockState3.setValue(getPropertyForFace(direction5), false);
                             }
                         }
@@ -239,7 +239,7 @@ public class VineBlock extends Block {
                     BlockState blockState4 = serverLevel.getBlockState(blockPos6);
                     if (blockState4.isAir() || blockState4.is(this)) {
                         BlockState blockState5 = blockState4.isAir() ? this.defaultBlockState() : blockState4;
-                        BlockState blockState6 = this.copyRandomFaces(blockState, blockState5, random);
+                        BlockState blockState6 = this.copyRandomFaces(blockState, blockState5, randomSource);
                         if (blockState5 != blockState6 && this.hasHorizontalConnection(blockState6)) {
                             serverLevel.setBlock(blockPos6, blockState6, 2);
                         }
@@ -249,9 +249,9 @@ public class VineBlock extends Block {
         }
     }
 
-    private BlockState copyRandomFaces(BlockState blockState, BlockState blockState2, Random random) {
+    private BlockState copyRandomFaces(BlockState blockState, BlockState blockState2, RandomSource randomSource) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (random.nextBoolean()) {
+            if (randomSource.nextBoolean()) {
                 BooleanProperty booleanProperty = getPropertyForFace(direction);
                 if (blockState.getValue(booleanProperty)) {
                     blockState2 = blockState2.setValue(booleanProperty, true);
