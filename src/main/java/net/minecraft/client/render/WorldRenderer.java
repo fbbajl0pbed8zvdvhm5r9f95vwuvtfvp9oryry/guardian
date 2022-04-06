@@ -23,7 +23,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
-import java.util.Random;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.concurrent.BlockingQueue;
@@ -114,6 +113,7 @@ import net.minecraft.util.math.Vec3f;
 import net.minecraft.util.math.Vector4f;
 import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
+import net.minecraft.util.math.random.AbstractRandom;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.shape.VoxelShape;
@@ -304,7 +304,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         }
 
                         if (u != v) {
-                            Random random = new Random(p * p * 3121 + p * 45238971 ^ o * o * 418711 + o * 13761);
+                            AbstractRandom abstractRandom = AbstractRandom.createAtomic(p * p * 3121 + p * 45238971 ^ o * o * 418711 + o * 13761);
                             mutable.set(p, u, o);
                             if (biome.doesNotSnow(mutable)) {
                                 if (m != 0) {
@@ -318,7 +318,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                                 }
 
                                 int x = this.ticks + p * p * 3121 + p * 45238971 + o * o * 418711 + o * 13761 & 31;
-                                float y = -(x + f) / 32.0F * (3.0F + random.nextFloat());
+                                float y = -(x + f) / 32.0F * (3.0F + abstractRandom.nextFloat());
                                 double z = p + 0.5 - d;
                                 double ab = o + 0.5 - g;
                                 float bb = (float)Math.sqrt(z * z + ab * ab) / l;
@@ -357,8 +357,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                                 }
 
                                 float eb = -((this.ticks & 511) + f) / 512.0F;
-                                float fb = (float)(random.nextDouble() + n * 0.01 * (float)random.nextGaussian());
-                                float gb = (float)(random.nextDouble() + n * (float)random.nextGaussian() * 0.001);
+                                float fb = (float)(abstractRandom.nextDouble() + n * 0.01 * (float)abstractRandom.nextGaussian());
+                                float gb = (float)(abstractRandom.nextDouble() + n * (float)abstractRandom.nextGaussian() * 0.001);
                                 double hb = p + 0.5 - d;
                                 double ib = o + 0.5 - g;
                                 float jb = (float)Math.sqrt(hb * hb + ib * ib) / l;
@@ -408,15 +408,15 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     public void tickRainSplashing(Camera camera) {
         float f = this.client.world.getRainGradient(1.0F) / (MinecraftClient.isFancyGraphicsOrBetter() ? 1.0F : 2.0F);
         if (!(f <= 0.0F)) {
-            Random random = new Random(this.ticks * 312987231L);
+            AbstractRandom abstractRandom = AbstractRandom.createAtomic(this.ticks * 312987231L);
             WorldView worldView = this.client.world;
             BlockPos blockPos = new BlockPos(camera.getPos());
             BlockPos blockPos2 = null;
             int i = (int)(100.0F * f * f) / (this.client.options.getParticles().getValue() == ParticlesMode.DECREASED ? 2 : 1);
 
             for (int j = 0; j < i; j++) {
-                int k = random.nextInt(21) - 10;
-                int l = random.nextInt(21) - 10;
+                int k = abstractRandom.nextInt(21) - 10;
+                int l = abstractRandom.nextInt(21) - 10;
                 BlockPos blockPos3 = worldView.getTopPosition(Heightmap.Type.MOTION_BLOCKING, blockPos.add(k, 0, l));
                 Biome biome = worldView.getBiome(blockPos3).value();
                 if (blockPos3.getY() > worldView.getBottomY()
@@ -429,8 +429,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         break;
                     }
 
-                    double d = random.nextDouble();
-                    double e = random.nextDouble();
+                    double d = abstractRandom.nextDouble();
+                    double e = abstractRandom.nextDouble();
                     BlockState blockState = worldView.getBlockState(blockPos2);
                     FluidState fluidState = worldView.getFluidState(blockPos2);
                     VoxelShape voxelShape = blockState.getCollisionShape(worldView, blockPos2);
@@ -446,7 +446,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
             }
 
-            if (blockPos2 != null && random.nextInt(3) < this.field_20793++) {
+            if (blockPos2 != null && abstractRandom.nextInt(3) < this.field_20793++) {
                 this.field_20793 = 0;
                 if (blockPos2.getY() > blockPos.getY() + 1
                     && worldView.getTopPosition(Heightmap.Type.MOTION_BLOCKING, blockPos).getY() > MathHelper.floor(blockPos.getY())) {
@@ -633,14 +633,14 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     private void renderStars(BufferBuilder buffer) {
-        Random random = new Random(10842L);
+        AbstractRandom abstractRandom = AbstractRandom.createAtomic(10842L);
         buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
 
         for (int i = 0; i < 1500; i++) {
-            double d = random.nextFloat() * 2.0F - 1.0F;
-            double e = random.nextFloat() * 2.0F - 1.0F;
-            double f = random.nextFloat() * 2.0F - 1.0F;
-            double g = 0.15F + random.nextFloat() * 0.1F;
+            double d = abstractRandom.nextFloat() * 2.0F - 1.0F;
+            double e = abstractRandom.nextFloat() * 2.0F - 1.0F;
+            double f = abstractRandom.nextFloat() * 2.0F - 1.0F;
+            double g = 0.15F + abstractRandom.nextFloat() * 0.1F;
             double h = d * d + e * e + f * f;
             if (h < 1.0 && h > 0.01) {
                 h = 1.0 / Math.sqrt(h);
@@ -656,7 +656,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 double p = Math.atan2(Math.sqrt(d * d + f * f), e);
                 double q = Math.sin(p);
                 double r = Math.cos(p);
-                double s = random.nextDouble() * Math.PI * 2.0;
+                double s = abstractRandom.nextDouble() * Math.PI * 2.0;
                 double t = Math.sin(s);
                 double u = Math.cos(s);
 
@@ -2782,7 +2782,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     public void processWorldEvent(PlayerEntity source, int eventId, BlockPos pos, int data) {
-        Random random = this.world.random;
+        AbstractRandom abstractRandom = this.world.random;
         switch (eventId) {
             case 1000:
                 this.world.playSound(pos, SoundEvents.BLOCK_DISPENSER_DISPENSE, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
@@ -2800,22 +2800,27 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 this.world.playSound(pos, SoundEvents.ENTITY_FIREWORK_ROCKET_SHOOT, SoundCategory.NEUTRAL, 1.0F, 1.2F, false);
                 break;
             case 1005:
-                this.world.playSound(pos, SoundEvents.BLOCK_IRON_DOOR_OPEN, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_IRON_DOOR_OPEN, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1006:
-                this.world.playSound(pos, SoundEvents.BLOCK_WOODEN_DOOR_OPEN, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_WOODEN_DOOR_OPEN, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1007:
-                this.world.playSound(pos, SoundEvents.BLOCK_WOODEN_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_WOODEN_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1008:
-                this.world.playSound(pos, SoundEvents.BLOCK_FENCE_GATE_OPEN, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_FENCE_GATE_OPEN, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1009:
                 if (data == 0) {
                     this.world
                         .playSound(
-                            pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F, false
+                            pos,
+                            SoundEvents.BLOCK_FIRE_EXTINGUISH,
+                            SoundCategory.BLOCKS,
+                            0.5F,
+                            2.6F + (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.8F,
+                            false
                         );
                 } else if (data == 1) {
                     this.world
@@ -2824,7 +2829,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                             SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE,
                             SoundCategory.BLOCKS,
                             0.7F,
-                            1.6F + (random.nextFloat() - random.nextFloat()) * 0.4F,
+                            1.6F + (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.4F,
                             false
                         );
                 }
@@ -2837,25 +2842,37 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
                 break;
             case 1011:
-                this.world.playSound(pos, SoundEvents.BLOCK_IRON_DOOR_CLOSE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_IRON_DOOR_CLOSE, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1012:
-                this.world.playSound(pos, SoundEvents.BLOCK_WOODEN_DOOR_CLOSE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_WOODEN_DOOR_CLOSE, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1013:
-                this.world.playSound(pos, SoundEvents.BLOCK_WOODEN_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_WOODEN_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1014:
-                this.world.playSound(pos, SoundEvents.BLOCK_FENCE_GATE_CLOSE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_FENCE_GATE_CLOSE, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1015:
                 this.world
-                    .playSound(pos, SoundEvents.ENTITY_GHAST_WARN, SoundCategory.HOSTILE, 10.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
+                    .playSound(
+                        pos,
+                        SoundEvents.ENTITY_GHAST_WARN,
+                        SoundCategory.HOSTILE,
+                        10.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
+                        false
+                    );
                 break;
             case 1016:
                 this.world
                     .playSound(
-                        pos, SoundEvents.ENTITY_GHAST_SHOOT, SoundCategory.HOSTILE, 10.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
+                        pos,
+                        SoundEvents.ENTITY_GHAST_SHOOT,
+                        SoundCategory.HOSTILE,
+                        10.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
+                        false
                     );
                 break;
             case 1017:
@@ -2865,13 +2882,20 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         SoundEvents.ENTITY_ENDER_DRAGON_SHOOT,
                         SoundCategory.HOSTILE,
                         10.0F,
-                        (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
                         false
                     );
                 break;
             case 1018:
                 this.world
-                    .playSound(pos, SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
+                    .playSound(
+                        pos,
+                        SoundEvents.ENTITY_BLAZE_SHOOT,
+                        SoundCategory.HOSTILE,
+                        2.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
+                        false
+                    );
                 break;
             case 1019:
                 this.world
@@ -2880,7 +2904,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         SoundEvents.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR,
                         SoundCategory.HOSTILE,
                         2.0F,
-                        (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
                         false
                     );
                 break;
@@ -2891,7 +2915,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         SoundEvents.ENTITY_ZOMBIE_ATTACK_IRON_DOOR,
                         SoundCategory.HOSTILE,
                         2.0F,
-                        (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
                         false
                     );
                 break;
@@ -2902,32 +2926,52 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         SoundEvents.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR,
                         SoundCategory.HOSTILE,
                         2.0F,
-                        (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
                         false
                     );
                 break;
             case 1022:
                 this.world
                     .playSound(
-                        pos, SoundEvents.ENTITY_WITHER_BREAK_BLOCK, SoundCategory.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
+                        pos,
+                        SoundEvents.ENTITY_WITHER_BREAK_BLOCK,
+                        SoundCategory.HOSTILE,
+                        2.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
+                        false
                     );
                 break;
             case 1024:
                 this.world
                     .playSound(
-                        pos, SoundEvents.ENTITY_WITHER_SHOOT, SoundCategory.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
+                        pos,
+                        SoundEvents.ENTITY_WITHER_SHOOT,
+                        SoundCategory.HOSTILE,
+                        2.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
+                        false
                     );
                 break;
             case 1025:
                 this.world
                     .playSound(
-                        pos, SoundEvents.ENTITY_BAT_TAKEOFF, SoundCategory.NEUTRAL, 0.05F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
+                        pos,
+                        SoundEvents.ENTITY_BAT_TAKEOFF,
+                        SoundCategory.NEUTRAL,
+                        0.05F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
+                        false
                     );
                 break;
             case 1026:
                 this.world
                     .playSound(
-                        pos, SoundEvents.ENTITY_ZOMBIE_INFECT, SoundCategory.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
+                        pos,
+                        SoundEvents.ENTITY_ZOMBIE_INFECT,
+                        SoundCategory.HOSTILE,
+                        2.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
+                        false
                     );
                 break;
             case 1027:
@@ -2937,21 +2981,23 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         SoundEvents.ENTITY_ZOMBIE_VILLAGER_CONVERTED,
                         SoundCategory.HOSTILE,
                         2.0F,
-                        (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
                         false
                     );
                 break;
             case 1029:
-                this.world.playSound(pos, SoundEvents.BLOCK_ANVIL_DESTROY, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_ANVIL_DESTROY, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1030:
-                this.world.playSound(pos, SoundEvents.BLOCK_ANVIL_USE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_ANVIL_USE, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1031:
                 this.world.playSound(pos, SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.BLOCKS, 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1032:
-                this.client.getSoundManager().play(PositionedSoundInstance.ambient(SoundEvents.BLOCK_PORTAL_TRAVEL, random.nextFloat() * 0.4F + 0.8F, 0.25F));
+                this.client
+                    .getSoundManager()
+                    .play(PositionedSoundInstance.ambient(SoundEvents.BLOCK_PORTAL_TRAVEL, abstractRandom.nextFloat() * 0.4F + 0.8F, 0.25F));
                 break;
             case 1033:
                 this.world.playSound(pos, SoundEvents.BLOCK_CHORUS_FLOWER_GROW, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
@@ -2963,10 +3009,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 this.world.playSound(pos, SoundEvents.BLOCK_BREWING_STAND_BREW, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1036:
-                this.world.playSound(pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1037:
-                this.world.playSound(pos, SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1039:
                 this.world.playSound(pos, SoundEvents.ENTITY_PHANTOM_BITE, SoundCategory.HOSTILE, 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
@@ -2978,7 +3024,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         SoundEvents.ENTITY_ZOMBIE_CONVERTED_TO_DROWNED,
                         SoundCategory.HOSTILE,
                         2.0F,
-                        (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
                         false
                     );
                 break;
@@ -2989,7 +3035,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         SoundEvents.ENTITY_HUSK_CONVERTED_TO_ZOMBIE,
                         SoundCategory.HOSTILE,
                         2.0F,
-                        (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
                         false
                     );
                 break;
@@ -3035,7 +3081,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         SoundEvents.ENTITY_SKELETON_CONVERTED_TO_STRAY,
                         SoundCategory.HOSTILE,
                         2.0F,
-                        (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
+                        (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.2F + 1.0F,
                         false
                     );
                 break;
@@ -3045,13 +3091,24 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             case 1501:
                 this.world
                     .playSound(
-                        pos, SoundEvents.BLOCK_LAVA_EXTINGUISH, SoundCategory.BLOCKS, 0.5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F, false
+                        pos,
+                        SoundEvents.BLOCK_LAVA_EXTINGUISH,
+                        SoundCategory.BLOCKS,
+                        0.5F,
+                        2.6F + (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.8F,
+                        false
                     );
 
                 for (int cc = 0; cc < 8; cc++) {
                     this.world
                         .addParticle(
-                            ParticleTypes.LARGE_SMOKE, pos.getX() + random.nextDouble(), pos.getY() + 1.2, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0
+                            ParticleTypes.LARGE_SMOKE,
+                            pos.getX() + abstractRandom.nextDouble(),
+                            pos.getY() + 1.2,
+                            pos.getZ() + abstractRandom.nextDouble(),
+                            0.0,
+                            0.0,
+                            0.0
                         );
                 }
                 break;
@@ -3062,14 +3119,14 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         SoundEvents.BLOCK_REDSTONE_TORCH_BURNOUT,
                         SoundCategory.BLOCKS,
                         0.5F,
-                        2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F,
+                        2.6F + (abstractRandom.nextFloat() - abstractRandom.nextFloat()) * 0.8F,
                         false
                     );
 
                 for (int dc = 0; dc < 5; dc++) {
-                    double ec = pos.getX() + random.nextDouble() * 0.6 + 0.2;
-                    double fc = pos.getY() + random.nextDouble() * 0.6 + 0.2;
-                    double gc = pos.getZ() + random.nextDouble() * 0.6 + 0.2;
+                    double ec = pos.getX() + abstractRandom.nextDouble() * 0.6 + 0.2;
+                    double fc = pos.getY() + abstractRandom.nextDouble() * 0.6 + 0.2;
+                    double gc = pos.getZ() + abstractRandom.nextDouble() * 0.6 + 0.2;
                     this.world.addParticle(ParticleTypes.SMOKE, ec, fc, gc, 0.0, 0.0, 0.0);
                 }
                 break;
@@ -3077,9 +3134,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 this.world.playSound(pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
 
                 for (int hc = 0; hc < 16; hc++) {
-                    double ic = pos.getX() + (5.0 + random.nextDouble() * 6.0) / 16.0;
+                    double ic = pos.getX() + (5.0 + abstractRandom.nextDouble() * 6.0) / 16.0;
                     double jc = pos.getY() + 0.8125;
-                    double kc = pos.getZ() + (5.0 + random.nextDouble() * 6.0) / 16.0;
+                    double kc = pos.getZ() + (5.0 + abstractRandom.nextDouble() * 6.0) / 16.0;
                     this.world.addParticle(ParticleTypes.SMOKE, ic, jc, kc, 0.0, 0.0, 0.0);
                 }
                 break;
@@ -3100,13 +3157,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 double f = pos.getZ() + k * 0.6 + 0.5;
 
                 for (int l = 0; l < 10; l++) {
-                    double g = random.nextDouble() * 0.2 + 0.01;
-                    double h = d + i * 0.01 + (random.nextDouble() - 0.5) * k * 0.5;
-                    double m = e + j * 0.01 + (random.nextDouble() - 0.5) * j * 0.5;
-                    double n = f + k * 0.01 + (random.nextDouble() - 0.5) * i * 0.5;
-                    double o = i * g + random.nextGaussian() * 0.01;
-                    double p = j * g + random.nextGaussian() * 0.01;
-                    double q = k * g + random.nextGaussian() * 0.01;
+                    double g = abstractRandom.nextDouble() * 0.2 + 0.01;
+                    double h = d + i * 0.01 + (abstractRandom.nextDouble() - 0.5) * k * 0.5;
+                    double m = e + j * 0.01 + (abstractRandom.nextDouble() - 0.5) * j * 0.5;
+                    double n = f + k * 0.01 + (abstractRandom.nextDouble() - 0.5) * i * 0.5;
+                    double o = i * g + abstractRandom.nextGaussian() * 0.01;
+                    double p = j * g + abstractRandom.nextGaussian() * 0.01;
+                    double q = k * g + abstractRandom.nextGaussian() * 0.01;
                     this.addParticle(ParticleTypes.SMOKE, h, m, n, o, p, q);
                 }
                 break;
@@ -3137,9 +3194,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         vec3d.x,
                         vec3d.y,
                         vec3d.z,
-                        random.nextGaussian() * 0.15,
-                        random.nextDouble() * 0.2,
-                        random.nextGaussian() * 0.15
+                        abstractRandom.nextGaussian() * 0.15,
+                        abstractRandom.nextDouble() * 0.2,
+                        abstractRandom.nextGaussian() * 0.15
                     );
                 }
 
@@ -3149,22 +3206,22 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 ParticleEffect particleEffect = eventId == WorldEvents.INSTANT_SPLASH_POTION_SPLASHED ? ParticleTypes.INSTANT_EFFECT : ParticleTypes.EFFECT;
 
                 for (int ab = 0; ab < 100; ab++) {
-                    double bb = random.nextDouble() * 4.0;
-                    double cb = random.nextDouble() * Math.PI * 2.0;
+                    double bb = abstractRandom.nextDouble() * 4.0;
+                    double cb = abstractRandom.nextDouble() * Math.PI * 2.0;
                     double db = Math.cos(cb) * bb;
-                    double eb = 0.01 + random.nextDouble() * 0.5;
+                    double eb = 0.01 + abstractRandom.nextDouble() * 0.5;
                     double fb = Math.sin(cb) * bb;
                     Particle particle = this.spawnParticle(
                         particleEffect, particleEffect.getType().shouldAlwaysSpawn(), vec3d.x + db * 0.1, vec3d.y + 0.3, vec3d.z + fb * 0.1, db, eb, fb
                     );
                     if (particle != null) {
-                        float gb = 0.75F + random.nextFloat() * 0.25F;
+                        float gb = 0.75F + abstractRandom.nextFloat() * 0.25F;
                         particle.setColor(x * gb, y * gb, z * gb);
                         particle.move((float)bb);
                     }
                 }
 
-                this.world.playSound(pos, SoundEvents.ENTITY_SPLASH_POTION_BREAK, SoundCategory.NEUTRAL, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(pos, SoundEvents.ENTITY_SPLASH_POTION_BREAK, SoundCategory.NEUTRAL, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2003:
                 double r = pos.getX() + 0.5;
@@ -3177,9 +3234,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         r,
                         s,
                         t,
-                        random.nextGaussian() * 0.15,
-                        random.nextDouble() * 0.2,
-                        random.nextGaussian() * 0.15
+                        abstractRandom.nextGaussian() * 0.15,
+                        abstractRandom.nextDouble() * 0.2,
+                        abstractRandom.nextGaussian() * 0.15
                     );
                 }
 
@@ -3190,9 +3247,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 break;
             case 2004:
                 for (int hb = 0; hb < 20; hb++) {
-                    double ib = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
-                    double jb = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
-                    double kb = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
+                    double ib = pos.getX() + 0.5 + (abstractRandom.nextDouble() - 0.5) * 2.0;
+                    double jb = pos.getY() + 0.5 + (abstractRandom.nextDouble() - 0.5) * 2.0;
+                    double kb = pos.getZ() + 0.5 + (abstractRandom.nextDouble() - 0.5) * 2.0;
                     this.world.addParticle(ParticleTypes.SMOKE, ib, jb, kb, 0.0, 0.0, 0.0);
                     this.world.addParticle(ParticleTypes.FLAME, ib, jb, kb, 0.0, 0.0, 0.0);
                 }
@@ -3202,10 +3259,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 break;
             case 2006:
                 for (int lc = 0; lc < 200; lc++) {
-                    float mc = random.nextFloat() * 4.0F;
-                    float nc = random.nextFloat() * (float) (Math.PI * 2);
+                    float mc = abstractRandom.nextFloat() * 4.0F;
+                    float nc = abstractRandom.nextFloat() * (float) (Math.PI * 2);
                     double oc = MathHelper.cos(nc) * mc;
-                    double pc = 0.01 + random.nextDouble() * 0.5;
+                    double pc = 0.01 + abstractRandom.nextDouble() * 0.5;
                     double qc = MathHelper.sin(nc) * mc;
                     Particle particle2 = this.spawnParticle(
                         ParticleTypes.DRAGON_BREATH, false, pos.getX() + oc * 0.1, pos.getY() + 0.3, pos.getZ() + qc * 0.1, oc, pc, qc
@@ -3216,7 +3273,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
 
                 if (data == 1) {
-                    this.world.playSound(pos, SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, SoundCategory.HOSTILE, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                    this.world
+                        .playSound(
+                            pos, SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, SoundCategory.HOSTILE, 1.0F, abstractRandom.nextFloat() * 0.1F + 0.9F, false
+                        );
                 }
                 break;
             case 2008:
@@ -3225,7 +3285,15 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             case 2009:
                 for (int rc = 0; rc < 8; rc++) {
                     this.world
-                        .addParticle(ParticleTypes.CLOUD, pos.getX() + random.nextDouble(), pos.getY() + 1.2, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
+                        .addParticle(
+                            ParticleTypes.CLOUD,
+                            pos.getX() + abstractRandom.nextDouble(),
+                            pos.getY() + 1.2,
+                            pos.getZ() + abstractRandom.nextDouble(),
+                            0.0,
+                            0.0,
+                            0.0
+                        );
                 }
                 break;
             case 3000:
@@ -3266,9 +3334,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             case 3006:
                 int lb = data >> 6;
                 if (lb > 0) {
-                    if (random.nextFloat() < 0.3F + lb * 0.1F) {
-                        float mb = 0.15F + 0.02F * lb * lb * random.nextFloat();
-                        float nb = 0.4F + 0.3F * lb * random.nextFloat();
+                    if (abstractRandom.nextFloat() < 0.3F + lb * 0.1F) {
+                        float mb = 0.15F + 0.02F * lb * lb * abstractRandom.nextFloat();
+                        float nb = 0.4F + 0.3F * lb * abstractRandom.nextFloat();
                         this.world.playSound(pos, SoundEvents.BLOCK_SCULK_CHARGE, SoundCategory.BLOCKS, mb, nb, false);
                     }
 
@@ -3276,9 +3344,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     IntProvider intProvider = UniformIntProvider.create(0, lb);
                     float pb = 0.005F;
                     Supplier<Vec3d> supplier = () -> new Vec3d(
-                        MathHelper.nextDouble(random, -0.005F, 0.005F),
-                        MathHelper.nextDouble(random, -0.005F, 0.005F),
-                        MathHelper.nextDouble(random, -0.005F, 0.005F)
+                        MathHelper.nextDouble(abstractRandom, -0.005F, 0.005F),
+                        MathHelper.nextDouble(abstractRandom, -0.005F, 0.005F),
+                        MathHelper.nextDouble(abstractRandom, -0.005F, 0.005F)
                     );
                     if (ob == 0) {
                         for (Direction direction2 : Direction.values()) {
@@ -3301,9 +3369,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     float wb = 0.07F;
 
                     for (int xb = 0; xb < ub; xb++) {
-                        float yb = 2.0F * random.nextFloat() - 1.0F;
-                        float zb = 2.0F * random.nextFloat() - 1.0F;
-                        float ac = 2.0F * random.nextFloat() - 1.0F;
+                        float yb = 2.0F * abstractRandom.nextFloat() - 1.0F;
+                        float zb = 2.0F * abstractRandom.nextFloat() - 1.0F;
+                        float ac = 2.0F * abstractRandom.nextFloat() - 1.0F;
                         this.world
                             .addParticle(
                                 ParticleTypes.SCULK_CHARGE_POP,

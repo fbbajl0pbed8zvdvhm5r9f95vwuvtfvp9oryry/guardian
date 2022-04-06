@@ -1,12 +1,12 @@
 package net.minecraft.block;
 
 import java.util.Collection;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.SculkSpreadManager;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.AbstractRandom;
 import net.minecraft.world.WorldAccess;
 
 public interface SculkSpreadable {
@@ -27,7 +27,7 @@ public interface SculkSpreadable {
             SculkSpreadManager.Cursor cursor,
             WorldAccess world,
             BlockPos catalystPos,
-            Random random,
+            AbstractRandom random,
             SculkSpreadManager spreadManager,
             boolean shouldConvertToBlock
         ) {
@@ -44,10 +44,10 @@ public interface SculkSpreadable {
         return 1;
     }
 
-    default void spreadAtSamePosition(WorldAccess world, BlockState state, BlockPos pos, Random random) {
+    default void spreadAtSamePosition(WorldAccess world, BlockState state, BlockPos pos, AbstractRandom random) {
     }
 
-    default boolean method_41470(WorldAccess worldAccess, BlockPos blockPos, Random random) {
+    default boolean method_41470(WorldAccess worldAccess, BlockPos blockPos, AbstractRandom abstractRandom) {
         return false;
     }
 
@@ -67,7 +67,7 @@ public interface SculkSpreadable {
         SculkSpreadManager.Cursor cursor,
         WorldAccess world,
         BlockPos catalystPos,
-        Random random,
+        AbstractRandom random,
         SculkSpreadManager spreadManager,
         boolean shouldConvertToBlock
     );

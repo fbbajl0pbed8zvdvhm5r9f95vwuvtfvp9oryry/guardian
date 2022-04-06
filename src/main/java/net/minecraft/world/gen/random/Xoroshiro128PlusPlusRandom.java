@@ -6,6 +6,8 @@ import com.google.common.hash.HashFunction;
 import com.google.common.hash.Hashing;
 import com.google.common.primitives.Longs;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Xoroshiro128PlusPlusRandomImpl;
 
 /**
  * Xoroshiro128++ based pseudo random number generator.
@@ -32,7 +34,7 @@ public class Xoroshiro128PlusPlusRandom implements AbstractRandom {
     }
 
     @Override
-    public net.minecraft.world.gen.random.RandomDeriver createRandomDeriver() {
+    public net.minecraft.util.math.random.RandomDeriver createRandomDeriver() {
         return new Xoroshiro128PlusPlusRandom.RandomDeriver(this.implementation.next(), this.implementation.next());
     }
 
@@ -110,7 +112,7 @@ public class Xoroshiro128PlusPlusRandom implements AbstractRandom {
         return this.implementation.next() >>> 64 - bits;
     }
 
-    public static class RandomDeriver implements net.minecraft.world.gen.random.RandomDeriver {
+    public static class RandomDeriver implements net.minecraft.util.math.random.RandomDeriver {
         private static final HashFunction MD5_HASHER = Hashing.md5();
         private final long seedLo;
         private final long seedHi;

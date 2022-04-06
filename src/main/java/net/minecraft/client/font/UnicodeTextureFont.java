@@ -7,6 +7,7 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.IllegalFormatException;
 import java.util.Map;
@@ -16,7 +17,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImage;
-import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
@@ -44,8 +44,8 @@ public class UnicodeTextureFont implements Font {
             Identifier identifier = this.getImageId(j);
 
             try (
-                Resource resource = this.resourceManager.getResource(identifier);
-                NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
+                InputStream inputStream = this.resourceManager.open(identifier);
+                NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, inputStream);
             ) {
                 if (nativeImage.getWidth() == 256 && nativeImage.getHeight() == 256) {
                     for (int k = 0; k < 256; k++) {
@@ -107,8 +107,8 @@ public class UnicodeTextureFont implements Font {
 
     @Nullable
     private NativeImage getGlyphImage(Identifier glyphId) {
-        try (Resource resource = this.resourceManager.getResource(glyphId)) {
-            return NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
+        try (InputStream inputStream = this.resourceManager.open(glyphId)) {
+            return NativeImage.read(NativeImage.Format.RGBA, inputStream);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't load texture {}", glyphId, iOException);
             return null;
@@ -151,8 +151,8 @@ public class UnicodeTextureFont implements Font {
         @Nullable
         @Override
         public Font load(ResourceManager manager) {
-            try (Resource resource = MinecraftClient.getInstance().getResourceManager().getResource(this.sizes)) {
-                byte[] bs = resource.getInputStream().readNBytes(65536);
+            try (InputStream inputStream = MinecraftClient.getInstance().getResourceManager().open(this.sizes)) {
+                byte[] bs = inputStream.readNBytes(65536);
                 return new UnicodeTextureFont(manager, bs, this.template);
             } catch (IOException iOException) {
                 UnicodeTextureFont.LOGGER.error("Cannot load {}, unicode glyphs will not render correctly", this.sizes);

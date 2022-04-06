@@ -7,11 +7,11 @@ import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
@@ -82,10 +82,10 @@ public class TrueTypeFontLoader implements FontLoader {
         STBTTFontinfo sTBTTFontinfo = null;
         ByteBuffer byteBuffer = null;
 
-        try (Resource resource = manager.getResource(new Identifier(this.filename.getNamespace(), "font/" + this.filename.getPath()))) {
+        try (InputStream inputStream = manager.open(new Identifier(this.filename.getNamespace(), "font/" + this.filename.getPath()))) {
             LOGGER.debug("Loading font {}", this.filename);
             sTBTTFontinfo = STBTTFontinfo.malloc();
-            byteBuffer = TextureUtil.readResource(resource.getInputStream());
+            byteBuffer = TextureUtil.readResource(inputStream);
             byteBuffer.flip();
             LOGGER.debug("Reading font {}", this.filename);
             if (!STBTruetype.stbtt_InitFont(sTBTTFontinfo, byteBuffer)) {

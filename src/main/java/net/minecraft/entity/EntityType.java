@@ -884,11 +884,6 @@ public class EntityType<T extends Entity> implements TypeFilter<Entity, T> {
         );
     }
 
-    @Nullable
-    public static Entity newInstance(World world, @Nullable EntityType<?> type) {
-        return type == null ? null : type.create(world);
-    }
-
     public Box createSimpleBoundingBox(double feetX, double feetY, double feetZ) {
         float f = this.getWidth() / 2.0F;
         return new Box(feetX - f, feetY, feetZ - f, feetX + f, feetY + this.getHeight(), feetZ + f);

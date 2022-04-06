@@ -19,7 +19,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.FileNameUtil;
 import net.minecraft.util.Identifier;
@@ -70,8 +69,8 @@ public class StructureManager {
     private Optional<Structure> loadStructureFromResource(Identifier id) {
         Identifier identifier = new Identifier(id.getNamespace(), "structures/" + id.getPath() + ".nbt");
 
-        try (Resource resource = this.resourceManager.getResource(identifier)) {
-            return Optional.of(this.readStructure(resource.getInputStream()));
+        try (InputStream inputStream = this.resourceManager.open(identifier)) {
+            return Optional.of(this.readStructure(inputStream));
         } catch (FileNotFoundException fileNotFoundException) {
             return Optional.empty();
         } catch (Throwable throwable) {

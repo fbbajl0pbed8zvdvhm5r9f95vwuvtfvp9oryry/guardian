@@ -1,8 +1,8 @@
 package net.minecraft.structure.rule;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.AbstractRandom;
 
 public class AlwaysTruePosRuleTest extends PosRuleTest {
     public static final Codec<AlwaysTruePosRuleTest> CODEC = Codec.unit(() -> AlwaysTruePosRuleTest.INSTANCE);
@@ -12,7 +12,7 @@ public class AlwaysTruePosRuleTest extends PosRuleTest {
     }
 
     @Override
-    public boolean test(BlockPos blockPos, BlockPos blockPos2, BlockPos pivot, Random random) {
+    public boolean test(BlockPos blockPos, BlockPos blockPos2, BlockPos pivot, AbstractRandom random) {
         return true;
     }
 

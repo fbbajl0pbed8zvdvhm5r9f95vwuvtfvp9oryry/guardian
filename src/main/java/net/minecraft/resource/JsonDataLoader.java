@@ -5,12 +5,8 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.mojang.logging.LogUtils;
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.util.Identifier;
@@ -38,16 +34,12 @@ public abstract class JsonDataLoader extends SinglePreparationResourceReloader<M
         Map<Identifier, JsonElement> map = Maps.newHashMap();
         int i = this.dataType.length() + 1;
 
-        for (Entry<Identifier, ResourceRef> entry : resourceManager.findResources(this.dataType, id -> id.getPath().endsWith(".json")).entrySet()) {
+        for (Entry<Identifier, Resource> entry : resourceManager.findResources(this.dataType, id -> id.getPath().endsWith(".json")).entrySet()) {
             Identifier identifier = entry.getKey();
             String string = identifier.getPath();
             Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(i, string.length() - FILE_SUFFIX_LENGTH));
 
-            try (
-                Resource resource = entry.getValue().open();
-                InputStream inputStream = resource.getInputStream();
-                Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-            ) {
+            try (Reader reader = entry.getValue().getReader()) {
                 JsonElement jsonElement = JsonHelper.deserialize(this.gson, reader, JsonElement.class);
                 if (jsonElement != null) {
                     JsonElement jsonElement2 = map.put(identifier2, jsonElement);

@@ -7,10 +7,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.systems.RenderSystem;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import java.io.Reader;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -24,7 +22,6 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.math.Matrix4f;
-import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)
 public class ShaderEffect implements AutoCloseable {
@@ -54,11 +51,10 @@ public class ShaderEffect implements AutoCloseable {
     }
 
     private void parseEffect(TextureManager textureManager, Identifier location) throws IOException, JsonSyntaxException {
-        Resource resource = null;
+        Resource resource = this.resourceManager.getResourceOrThrow(location);
 
-        try {
-            resource = this.resourceManager.getResource(location);
-            JsonObject jsonObject = JsonHelper.deserialize(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
+        try (Reader reader = resource.getReader()) {
+            JsonObject jsonObject = JsonHelper.deserialize(reader);
             if (JsonHelper.hasArray(jsonObject, "targets")) {
                 JsonArray jsonArray = jsonObject.getAsJsonArray("targets");
                 int i = 0;
@@ -93,18 +89,9 @@ public class ShaderEffect implements AutoCloseable {
                 }
             }
         } catch (Exception exception3) {
-            String string;
-            if (resource != null) {
-                string = " (" + resource.getResourcePackName() + ")";
-            } else {
-                string = "";
-            }
-
             ShaderParseException shaderParseException3 = ShaderParseException.wrap(exception3);
-            shaderParseException3.addFaultyFile(location.getPath() + string);
+            shaderParseException3.addFaultyFile(location.getPath() + " (" + resource.getResourcePackName() + ")");
             throw shaderParseException3;
-        } finally {
-            IOUtils.closeQuietly(resource);
         }
     }
 
@@ -166,16 +153,9 @@ public class ShaderEffect implements AutoCloseable {
                         }
 
                         Identifier identifier = new Identifier("textures/effect/" + string6 + ".png");
-                        Resource resource = null;
-
-                        try {
-                            resource = this.resourceManager.getResource(identifier);
-                        } catch (FileNotFoundException fileNotFoundException) {
-                            throw new ShaderParseException("Render target or texture '" + string6 + "' does not exist");
-                        } finally {
-                            IOUtils.closeQuietly(resource);
-                        }
-
+                        this.resourceManager
+                            .getResource(identifier)
+                            .orElseThrow(() -> new ShaderParseException("Render target or texture '" + string6 + "' does not exist"));
                         RenderSystem.setShaderTexture(0, identifier);
                         textureManager.bindTexture(identifier);
                         AbstractTexture abstractTexture = textureManager.getTexture(identifier);

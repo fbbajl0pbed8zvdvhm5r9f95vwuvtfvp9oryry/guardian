@@ -3,7 +3,6 @@ package net.minecraft.client.resource.language;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
@@ -12,7 +11,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
-import net.minecraft.resource.ResourceRef;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.util.Identifier;
@@ -43,7 +41,6 @@ public class TranslationStorage extends Language {
                 try {
                     Identifier identifier = new Identifier(string3, string2);
                     load(string, resourceManager.getAllResources(identifier), map);
-                } catch (FileNotFoundException var11) {
                 } catch (Exception exception) {
                     LOGGER.warn("Skipped language file: {}:{} ({})", string3, string2, exception.toString());
                 }
@@ -53,15 +50,12 @@ public class TranslationStorage extends Language {
         return new TranslationStorage(ImmutableMap.copyOf(map), bl);
     }
 
-    private static void load(String langCode, List<ResourceRef> resourceRefs, Map<String, String> translations) {
-        for (ResourceRef resourceRef : resourceRefs) {
-            try (
-                Resource resource = resourceRef.open();
-                InputStream inputStream = resource.getInputStream();
-            ) {
+    private static void load(String langCode, List<Resource> resourceRefs, Map<String, String> translations) {
+        for (Resource resource : resourceRefs) {
+            try (InputStream inputStream = resource.getInputStream()) {
                 Language.load(inputStream, translations::put);
             } catch (IOException iOException) {
-                LOGGER.warn("Failed to load translations for {} from pack {}", langCode, resourceRef.getPackName(), iOException);
+                LOGGER.warn("Failed to load translations for {} from pack {}", langCode, resource.getResourcePackName(), iOException);
             }
         }
     }

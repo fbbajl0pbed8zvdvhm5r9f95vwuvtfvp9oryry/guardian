@@ -3,6 +3,8 @@ package net.minecraft.world.gen.random;
 import com.google.common.annotations.VisibleForTesting;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.BaseSimpleRandom;
 import net.minecraft.util.thread.LockHelper;
 
 public class AtomicSimpleRandom implements BaseSimpleRandom {
@@ -23,7 +25,7 @@ public class AtomicSimpleRandom implements BaseSimpleRandom {
     }
 
     @Override
-    public net.minecraft.world.gen.random.RandomDeriver createRandomDeriver() {
+    public net.minecraft.util.math.random.RandomDeriver createRandomDeriver() {
         return new AtomicSimpleRandom.RandomDeriver(this.nextLong());
     }
 
@@ -52,7 +54,7 @@ public class AtomicSimpleRandom implements BaseSimpleRandom {
         return this.gaussianGenerator.next();
     }
 
-    public static class RandomDeriver implements net.minecraft.world.gen.random.RandomDeriver {
+    public static class RandomDeriver implements net.minecraft.util.math.random.RandomDeriver {
         private final long seed;
 
         public RandomDeriver(long seed) {

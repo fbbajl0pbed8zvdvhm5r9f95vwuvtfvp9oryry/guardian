@@ -11,9 +11,9 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.InputStream;
 import java.io.InvalidClassException;
-import java.nio.charset.StandardCharsets;
+import java.io.Reader;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntSupplier;
@@ -24,7 +24,6 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -53,11 +52,10 @@ public class JsonEffectGlShader implements EffectGlShader, AutoCloseable {
     public JsonEffectGlShader(ResourceManager resource, String name) throws IOException {
         Identifier identifier = new Identifier("shaders/program/" + name + ".json");
         this.name = name;
-        Resource resource2 = null;
+        Resource resource2 = resource.getResourceOrThrow(identifier);
 
-        try {
-            resource2 = resource.getResource(identifier);
-            JsonObject jsonObject = JsonHelper.deserialize(new InputStreamReader(resource2.getInputStream(), StandardCharsets.UTF_8));
+        try (Reader reader = resource2.getReader()) {
+            JsonObject jsonObject = JsonHelper.deserialize(reader);
             String string = JsonHelper.getString(jsonObject, "vertex");
             String string2 = JsonHelper.getString(jsonObject, "fragment");
             JsonArray jsonArray = JsonHelper.getArray(jsonObject, "samplers", null);
@@ -129,18 +127,9 @@ public class JsonEffectGlShader implements EffectGlShader, AutoCloseable {
                 }
             }
         } catch (Exception exception4) {
-            String string4;
-            if (resource2 != null) {
-                string4 = " (" + resource2.getResourcePackName() + ")";
-            } else {
-                string4 = "";
-            }
-
             ShaderParseException shaderParseException4 = ShaderParseException.wrap(exception4);
-            shaderParseException4.addFaultyFile(identifier.getPath() + string4);
+            shaderParseException4.addFaultyFile(identifier.getPath() + " (" + resource2.getResourcePackName() + ")");
             throw shaderParseException4;
-        } finally {
-            IOUtils.closeQuietly(resource2);
         }
 
         this.markUniformsDirty();
@@ -155,12 +144,10 @@ public class JsonEffectGlShader implements EffectGlShader, AutoCloseable {
         EffectProgram effectProgram;
         if (program == null) {
             Identifier identifier = new Identifier("shaders/program/" + name + type.getFileExtension());
-            Resource resource = resourceManager.getResource(identifier);
+            Resource resource = resourceManager.getResourceOrThrow(identifier);
 
-            try {
-                effectProgram = EffectProgram.createFromResource(type, name, resource.getInputStream(), resource.getResourcePackName());
-            } finally {
-                IOUtils.closeQuietly(resource);
+            try (InputStream inputStream = resource.getInputStream()) {
+                effectProgram = EffectProgram.createFromResource(type, name, inputStream, resource.getResourcePackName());
             }
         } else {
             effectProgram = (EffectProgram)program;

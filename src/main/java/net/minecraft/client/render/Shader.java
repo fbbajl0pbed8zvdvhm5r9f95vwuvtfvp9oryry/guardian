@@ -12,8 +12,8 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import java.io.InputStream;
+import java.io.Reader;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -98,11 +98,9 @@ public class Shader implements GlShader, AutoCloseable {
         this.name = name;
         this.format = format;
         Identifier identifier = new Identifier("shaders/core/" + name + ".json");
-        Resource resource = null;
 
-        try {
-            resource = factory.getResource(identifier);
-            JsonObject jsonObject = JsonHelper.deserialize(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
+        try (Reader reader = factory.openAsReader(identifier)) {
+            JsonObject jsonObject = JsonHelper.deserialize(reader);
             String string = JsonHelper.getString(jsonObject, "vertex");
             String string2 = JsonHelper.getString(jsonObject, "fragment");
             JsonArray jsonArray = JsonHelper.getArray(jsonObject, "samplers", null);
@@ -181,8 +179,6 @@ public class Shader implements GlShader, AutoCloseable {
             ShaderParseException shaderParseException4 = ShaderParseException.wrap(exception4);
             shaderParseException4.addFaultyFile(identifier.getPath());
             throw shaderParseException4;
-        } finally {
-            IOUtils.closeQuietly(resource);
         }
 
         this.markUniformsDirty();
@@ -208,12 +204,11 @@ public class Shader implements GlShader, AutoCloseable {
         Program program2;
         if (program == null) {
             String string = "shaders/core/" + name + type.getFileExtension();
-            Identifier identifier = new Identifier(string);
-            Resource resource = factory.getResource(identifier);
-            final String string2 = FileNameUtil.getPosixFullPath(string);
+            Resource resource = factory.getResourceOrThrow(new Identifier(string));
 
-            try {
-                program2 = Program.createFromResource(type, name, resource.getInputStream(), resource.getResourcePackName(), new GLImportProcessor() {
+            try (InputStream inputStream = resource.getInputStream()) {
+                final String string2 = FileNameUtil.getPosixFullPath(string);
+                program2 = Program.createFromResource(type, name, inputStream, resource.getResourcePackName(), new GLImportProcessor() {
                     private final Set<String> visitedImports = Sets.newHashSet();
 
                     @Override
@@ -223,18 +218,16 @@ public class Shader implements GlShader, AutoCloseable {
                             return null;
                         }
 
-                        Identifier identifierx = new Identifier(namex);
+                        Identifier identifier = new Identifier(namex);
 
-                        try (Resource resourcex = factory.getResource(identifierx)) {
-                            return IOUtils.toString(resourcex.getInputStream(), StandardCharsets.UTF_8);
+                        try (Reader reader = factory.openAsReader(identifier)) {
+                            return IOUtils.toString(reader);
                         } catch (IOException iOException) {
                             Shader.LOGGER.error("Could not open GLSL import {}: {}", namex, iOException.getMessage());
                             return "#error " + iOException.getMessage();
                         }
                     }
                 });
-            } finally {
-                IOUtils.closeQuietly(resource);
             }
         } else {
             program2 = program;

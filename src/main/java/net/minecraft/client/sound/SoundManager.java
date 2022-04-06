@@ -6,10 +6,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -23,20 +20,24 @@ import net.minecraft.client.render.Camera;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
-import net.minecraft.resource.ResourceRef;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
+import net.minecraft.util.math.floatprovider.ConstantFloatProvider;
+import net.minecraft.util.math.floatprovider.MultipliedFloatSupplier;
+import net.minecraft.util.math.random.AbstractRandom;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SoundManager extends SinglePreparationResourceReloader<SoundManager.SoundList> {
-    public static final Sound MISSING_SOUND = new Sound("meta:missing_sound", 1.0F, 1.0F, 1, Sound.RegistrationType.FILE, false, false, 16);
+    public static final Sound MISSING_SOUND = new Sound(
+        "meta:missing_sound", ConstantFloatProvider.create(1.0F), ConstantFloatProvider.create(1.0F), 1, Sound.RegistrationType.FILE, false, false, 16
+    );
     static final Logger LOGGER = LogUtils.getLogger();
     private static final String SOUNDS_JSON = "sounds.json";
     private static final Gson GSON = new GsonBuilder()
@@ -59,14 +60,10 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
             profiler.push(string);
 
             try {
-                for (ResourceRef resourceRef : resourceManager.getAllResources(new Identifier(string, "sounds.json"))) {
-                    profiler.push(resourceRef.getPackName());
+                for (Resource resource : resourceManager.getAllResources(new Identifier(string, "sounds.json"))) {
+                    profiler.push(resource.getResourcePackName());
 
-                    try (
-                        Resource resource = resourceRef.open();
-                        InputStream inputStream = resource.getInputStream();
-                        Reader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
-                    ) {
+                    try (Reader reader = resource.getReader()) {
                         profiler.push("parse");
                         Map<String, SoundEntry> map = JsonHelper.deserialize(GSON, reader, TYPE);
                         profiler.swap("register");
@@ -77,12 +74,12 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
 
                         profiler.pop();
                     } catch (RuntimeException runtimeException) {
-                        LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resourceRef.getPackName(), runtimeException);
+                        LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resource.getResourcePackName(), runtimeException);
                     }
 
                     profiler.pop();
                 }
-            } catch (IOException var22) {
+            } catch (IOException var16) {
             }
 
             profiler.pop();
@@ -123,7 +120,7 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
 
     static boolean isSoundResourcePresent(Sound sound, Identifier id, ResourceManager resourceManager) {
         Identifier identifier = sound.getLocation();
-        if (!resourceManager.containsResource(identifier)) {
+        if (resourceManager.getResource(identifier).isEmpty()) {
             LOGGER.warn("File {} does not exist, cannot add it to event {}", identifier, id);
             return false;
         } else {
@@ -247,17 +244,17 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
                                 return weightedSoundSetx == null ? 0 : weightedSoundSetx.getWeight();
                             }
 
-                            public Sound getSound() {
+                            public Sound getSound(AbstractRandom abstractRandom) {
                                 WeightedSoundSet weightedSoundSetx = SoundList.this.loadedSounds.get(identifier);
                                 if (weightedSoundSetx == null) {
                                     return SoundManager.MISSING_SOUND;
                                 }
 
-                                Sound soundx = weightedSoundSetx.getSound();
+                                Sound soundx = weightedSoundSetx.getSound(abstractRandom);
                                 return new Sound(
                                     soundx.getIdentifier().toString(),
-                                    soundx.getVolume() * sound.getVolume(),
-                                    soundx.getPitch() * sound.getPitch(),
+                                    new MultipliedFloatSupplier(soundx.getVolume(), sound.getVolume()),
+                                    new MultipliedFloatSupplier(soundx.getPitch(), sound.getPitch()),
                                     sound.getWeight(),
                                     Sound.RegistrationType.FILE,
                                     soundx.isStreamed() || sound.isStreamed(),

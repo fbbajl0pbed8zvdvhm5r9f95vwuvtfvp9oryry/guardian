@@ -6,8 +6,8 @@ import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import java.io.BufferedReader;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,7 +17,6 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
-import net.minecraft.resource.ResourceRef;
 import net.minecraft.resource.ResourceReloader;
 import net.minecraft.server.command.CommandOutput;
 import net.minecraft.server.command.ServerCommandSource;
@@ -28,7 +27,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 /**
@@ -91,7 +89,7 @@ public class FunctionLoader implements ResourceReloader {
         CompletableFuture<Map<Identifier, Tag.Builder>> completableFuture = CompletableFuture.supplyAsync(
             () -> this.tagLoader.loadTags(manager), prepareExecutor
         );
-        CompletableFuture<Map<Identifier, CompletableFuture<CommandFunction>>> completableFuture2 = CompletableFuture.<Map<Identifier, ResourceRef>>supplyAsync(
+        CompletableFuture<Map<Identifier, CompletableFuture<CommandFunction>>> completableFuture2 = CompletableFuture.<Map<Identifier, Resource>>supplyAsync(
                 () -> manager.findResources("functions", identifier -> identifier.getPath().endsWith(".mcfunction")), prepareExecutor
             )
             .thenCompose(
@@ -101,7 +99,7 @@ public class FunctionLoader implements ResourceReloader {
                         CommandOutput.DUMMY, Vec3d.ZERO, Vec2f.ZERO, null, this.level, "", LiteralText.EMPTY, null, null
                     );
 
-                    for (Entry<Identifier, ResourceRef> entry : map.entrySet()) {
+                    for (Entry<Identifier, Resource> entry : map.entrySet()) {
                         Identifier identifier = entry.getKey();
                         String string = identifier.getPath();
                         Identifier identifier2 = new Identifier(
@@ -134,9 +132,9 @@ public class FunctionLoader implements ResourceReloader {
         }, applyExecutor);
     }
 
-    private static List<String> readLines(ResourceRef resourceRef) {
-        try (Resource resource = resourceRef.open()) {
-            return IOUtils.readLines(resource.getInputStream(), StandardCharsets.UTF_8);
+    private static List<String> readLines(Resource resource) {
+        try (BufferedReader bufferedReader = resource.getReader()) {
+            return bufferedReader.lines().toList();
         } catch (IOException iOException) {
             throw new CompletionException(iOException);
         }

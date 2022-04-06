@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.Closeable;
 import java.io.IOException;
+import java.io.InputStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -77,12 +78,18 @@ public class ResourceTexture extends AbstractTexture {
         }
 
         public static ResourceTexture.TextureData load(ResourceManager resourceManager, Identifier id) {
-            try (Resource resource = resourceManager.getResource(id)) {
-                NativeImage nativeImage = NativeImage.read(resource.getInputStream());
+            try {
+                Resource resource = resourceManager.getResourceOrThrow(id);
+
+                NativeImage nativeImage;
+                try (InputStream inputStream = resource.getInputStream()) {
+                    nativeImage = NativeImage.read(inputStream);
+                }
+
                 TextureResourceMetadata textureResourceMetadata = null;
 
                 try {
-                    textureResourceMetadata = resource.getMetadata(TextureResourceMetadata.READER);
+                    textureResourceMetadata = resource.getMetadata().decode(TextureResourceMetadata.READER).orElse(null);
                 } catch (RuntimeException runtimeException) {
                     ResourceTexture.LOGGER.warn("Failed reading metadata of: {}", id, runtimeException);
                 }

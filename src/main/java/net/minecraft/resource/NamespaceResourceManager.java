@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.io.ByteArrayOutputStream;
-import java.io.FileNotFoundException;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,11 +17,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.resource.metadata.ResourceMetadata;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
@@ -67,70 +68,32 @@ public class NamespaceResourceManager implements ResourceManager {
     }
 
     @Override
-    public Resource getResource(Identifier id) throws IOException {
-        this.validate(id);
-        ResourcePack resourcePack = null;
-        Identifier identifier = getMetadataPath(id);
-        boolean bl = false;
+    public Optional<Resource> getResource(Identifier id) {
+        if (!this.isPathAbsolute(id)) {
+            return Optional.empty();
+        }
 
-        for (NamespaceResourceManager.FilterablePack filterablePack : Lists.reverse(this.packList)) {
-            ResourcePack resourcePack2 = filterablePack.underlying;
-            if (resourcePack2 != null) {
-                if (!bl) {
-                    if (resourcePack2.contains(this.type, identifier)) {
-                        resourcePack = resourcePack2;
-                        bl = true;
-                    } else {
-                        bl = filterablePack.isFiltered(identifier);
-                    }
-                }
-
-                if (resourcePack2.contains(this.type, id)) {
-                    InputStream inputStream = null;
-                    if (resourcePack != null) {
-                        inputStream = this.open(identifier, resourcePack);
-                    }
-
-                    return new ResourceImpl(resourcePack2.getName(), id, this.open(id, resourcePack2), inputStream);
-                }
+        for (int i = this.packList.size() - 1; i >= 0; i--) {
+            NamespaceResourceManager.FilterablePack filterablePack = this.packList.get(i);
+            ResourcePack resourcePack = filterablePack.underlying;
+            if (resourcePack != null && resourcePack.contains(this.type, id)) {
+                return Optional.of(new Resource(resourcePack.getName(), this.createOpener(id, resourcePack), this.createMetadataSupplier(id, i)));
             }
 
             if (filterablePack.isFiltered(id)) {
-                throw new FileNotFoundException(id + " (filtered by: " + filterablePack.name + ")");
+                LOGGER.warn("Resource {} not found, but was filtered by pack {}", id, filterablePack.name);
+                return Optional.empty();
             }
         }
 
-        throw new FileNotFoundException(id.toString());
+        return Optional.empty();
     }
 
-    @Override
-    public boolean containsResource(Identifier id) {
-        if (!this.isPathAbsolute(id)) {
-            return false;
-        }
-
-        for (NamespaceResourceManager.FilterablePack filterablePack : Lists.reverse(this.packList)) {
-            if (filterablePack.contains(this.type, id)) {
-                return true;
-            }
-
-            if (filterablePack.isFiltered(id)) {
-                return false;
-            }
-        }
-
-        return false;
-    }
-
-    protected InputStream open(Identifier id, ResourcePack pack) throws IOException {
-        InputStream inputStream = pack.open(this.type, id);
-        return LOGGER.isDebugEnabled() ? new NamespaceResourceManager.DebugInputStream(inputStream, id, pack.getName()) : inputStream;
-    }
-
-    private void validate(Identifier id) throws IOException {
-        if (!this.isPathAbsolute(id)) {
-            throw new IOException("Invalid relative path to resource: " + id);
-        }
+    Resource.InputSupplier<InputStream> createOpener(Identifier id, ResourcePack pack) {
+        return LOGGER.isDebugEnabled() ? () -> {
+            InputStream inputStream = pack.open(this.type, id);
+            return new NamespaceResourceManager.DebugInputStream(inputStream, id, pack.getName());
+        } : () -> pack.open(this.type, id);
     }
 
     private boolean isPathAbsolute(Identifier id) {
@@ -138,16 +101,22 @@ public class NamespaceResourceManager implements ResourceManager {
     }
 
     @Override
-    public List<ResourceRef> getAllResources(Identifier id) throws IOException {
-        this.validate(id);
+    public List<Resource> getAllResources(Identifier id) {
+        if (!this.isPathAbsolute(id)) {
+            return List.of();
+        }
+
         List<NamespaceResourceManager.Entry> list = Lists.newArrayList();
         Identifier identifier = getMetadataPath(id);
         String string = null;
 
         for (NamespaceResourceManager.FilterablePack filterablePack : this.packList) {
             if (filterablePack.isFiltered(id)) {
+                if (!list.isEmpty()) {
+                    string = filterablePack.name;
+                }
+
                 list.clear();
-                string = filterablePack.name;
             } else if (filterablePack.isFiltered(identifier)) {
                 list.forEach(NamespaceResourceManager.Entry::ignoreMetadata);
             }
@@ -158,17 +127,15 @@ public class NamespaceResourceManager implements ResourceManager {
             }
         }
 
-        if (!list.isEmpty()) {
-            return list.stream().map(NamespaceResourceManager.Entry::toReference).toList();
-        } else if (string != null) {
-            throw new FileNotFoundException(id + " (filtered by: " + string + ")");
-        } else {
-            throw new FileNotFoundException(id.toString());
+        if (list.isEmpty() && string != null) {
+            LOGGER.info("Resource {} was filtered by pack {}", id, string);
         }
+
+        return list.stream().map(NamespaceResourceManager.Entry::toReference).toList();
     }
 
     @Override
-    public Map<Identifier, ResourceRef> findResources(String startingPath, Predicate<Identifier> allowedPathPredicate) {
+    public Map<Identifier, Resource> findResources(String startingPath, Predicate<Identifier> allowedPathPredicate) {
         Object2IntMap<Identifier> object2IntMap = new Object2IntOpenHashMap<>();
         int i = this.packList.size();
 
@@ -182,35 +149,40 @@ public class NamespaceResourceManager implements ResourceManager {
             }
         }
 
-        Map<Identifier, ResourceRef> map = Maps.newTreeMap();
+        Map<Identifier, Resource> map = Maps.newTreeMap();
 
         for (Object2IntMap.Entry<Identifier> entry : Object2IntMaps.fastIterable(object2IntMap)) {
             int k = entry.getIntValue();
             Identifier identifier2 = entry.getKey();
             ResourcePack resourcePack = this.packList.get(k).underlying;
-            String string = resourcePack.getName();
-            map.put(identifier2, new ResourceRef(string, () -> {
-                Identifier identifier2x = getMetadataPath(identifier2);
-                InputStream inputStream = null;
-
-                for (int j = this.packList.size() - 1; j >= k; j--) {
-                    NamespaceResourceManager.FilterablePack filterablePackx = this.packList.get(j);
-                    ResourcePack resourcePack2 = filterablePackx.underlying;
-                    if (resourcePack2 != null && resourcePack2.contains(this.type, identifier2x)) {
-                        inputStream = this.open(identifier2x, resourcePack2);
-                        break;
-                    }
-
-                    if (filterablePackx.isFiltered(identifier2x)) {
-                        break;
-                    }
-                }
-
-                return new ResourceImpl(string, identifier2, this.open(identifier2, resourcePack), inputStream);
-            }));
+            map.put(
+                identifier2, new Resource(resourcePack.getName(), this.createOpener(identifier2, resourcePack), this.createMetadataSupplier(identifier2, k))
+            );
         }
 
         return map;
+    }
+
+    private Resource.InputSupplier<ResourceMetadata> createMetadataSupplier(Identifier id, int index) {
+        return () -> {
+            Identifier identifier2 = getMetadataPath(id);
+
+            for (int j = this.packList.size() - 1; j >= index; j--) {
+                NamespaceResourceManager.FilterablePack filterablePack = this.packList.get(j);
+                ResourcePack resourcePack = filterablePack.underlying;
+                if (resourcePack != null && resourcePack.contains(this.type, identifier2)) {
+                    try (InputStream inputStream = resourcePack.open(this.type, identifier2)) {
+                        return ResourceMetadata.create(inputStream);
+                    }
+                }
+
+                if (filterablePack.isFiltered(identifier2)) {
+                    break;
+                }
+            }
+
+            return ResourceMetadata.NONE;
+        };
     }
 
     private static void applyFilter(NamespaceResourceManager.FilterablePack pack, Map<Identifier, NamespaceResourceManager.EntryList> idToEntryList) {
@@ -246,7 +218,7 @@ public class NamespaceResourceManager implements ResourceManager {
     }
 
     @Override
-    public Map<Identifier, List<ResourceRef>> findAllResources(String startingPath, Predicate<Identifier> allowedPathPredicate) {
+    public Map<Identifier, List<Resource>> findAllResources(String startingPath, Predicate<Identifier> allowedPathPredicate) {
         Map<Identifier, NamespaceResourceManager.EntryList> map = Maps.newHashMap();
 
         for (NamespaceResourceManager.FilterablePack filterablePack : this.packList) {
@@ -254,7 +226,7 @@ public class NamespaceResourceManager implements ResourceManager {
             this.findAndAdd(filterablePack, startingPath, allowedPathPredicate, map);
         }
 
-        TreeMap<Identifier, List<ResourceRef>> treeMap = Maps.newTreeMap();
+        TreeMap<Identifier, List<Resource>> treeMap = Maps.newTreeMap();
         map.forEach((id, entryList) -> treeMap.put(id, entryList.toReferenceList()));
         return treeMap;
     }
@@ -311,24 +283,22 @@ public class NamespaceResourceManager implements ResourceManager {
             this.checksMetadata = false;
         }
 
-        public ResourceRef toReference() {
+        public Resource toReference() {
             String string = this.pack.getName();
-            return this.checksMetadata
-                ? new ResourceRef(
-                    string,
-                    () -> {
-                        InputStream inputStream = this.pack.contains(NamespaceResourceManager.this.type, this.metadataId)
-                            ? NamespaceResourceManager.this.open(this.metadataId, this.pack)
-                            : null;
-                        return new ResourceImpl(string, this.id, NamespaceResourceManager.this.open(this.id, this.pack), inputStream);
+            return this.checksMetadata ? new Resource(string, NamespaceResourceManager.this.createOpener(this.id, this.pack), () -> {
+                if (this.pack.contains(NamespaceResourceManager.this.type, this.metadataId)) {
+                    try (InputStream inputStream = this.pack.open(NamespaceResourceManager.this.type, this.metadataId)) {
+                        return ResourceMetadata.create(inputStream);
                     }
-                )
-                : new ResourceRef(string, () -> new ResourceImpl(string, this.id, NamespaceResourceManager.this.open(this.id, this.pack), null));
+                } else {
+                    return ResourceMetadata.NONE;
+                }
+            }) : new Resource(string, NamespaceResourceManager.this.createOpener(this.id, this.pack));
         }
     }
 
     record EntryList(Identifier metadataId, List<NamespaceResourceManager.Entry> entries) {
-        List<ResourceRef> toReferenceList() {
+        List<Resource> toReferenceList() {
             return this.entries().stream().map(NamespaceResourceManager.Entry::toReference).toList();
         }
     }
@@ -342,10 +312,6 @@ public class NamespaceResourceManager implements ResourceManager {
 
         public boolean isFiltered(Identifier id) {
             return this.filter != null && this.filter.test(id);
-        }
-
-        boolean contains(ResourceType type, Identifier id) {
-            return this.underlying != null && this.underlying.contains(type, id);
         }
     }
 }

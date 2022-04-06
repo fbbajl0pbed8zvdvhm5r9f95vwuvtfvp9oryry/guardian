@@ -12,7 +12,6 @@ import com.mojang.brigadier.exceptions.Dynamic4CommandExceptionType;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Material;
@@ -27,6 +26,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
+import net.minecraft.util.math.random.AbstractRandom;
 import net.minecraft.world.BlockView;
 
 public class SpreadPlayersCommand {
@@ -106,13 +106,13 @@ public class SpreadPlayersCommand {
             throw INVALID_HEIGHT_EXCEPTION.create(maxY, i);
         }
 
-        Random random = new Random();
+        AbstractRandom abstractRandom = AbstractRandom.createAtomic();
         double d = center.x - maxRange;
         double e = center.y - maxRange;
         double f = center.x + maxRange;
         double g = center.y + maxRange;
-        SpreadPlayersCommand.Pile[] piles = makePiles(random, respectTeams ? getPileCountRespectingTeams(players) : players.size(), d, e, f, g);
-        spread(center, spreadDistance, serverWorld, random, d, e, f, g, maxY, piles, respectTeams);
+        SpreadPlayersCommand.Pile[] piles = makePiles(abstractRandom, respectTeams ? getPileCountRespectingTeams(players) : players.size(), d, e, f, g);
+        spread(center, spreadDistance, serverWorld, abstractRandom, d, e, f, g, maxY, piles, respectTeams);
         double h = getMinDistance(players, serverWorld, piles, maxY, respectTeams);
         source.sendFeedback(
             new TranslatableText(
@@ -145,7 +145,7 @@ public class SpreadPlayersCommand {
         Vec2f center,
         double spreadDistance,
         ServerWorld world,
-        Random random,
+        AbstractRandom random,
         double minX,
         double minZ,
         double maxX,
@@ -258,7 +258,7 @@ public class SpreadPlayersCommand {
         return entities.size() < 2 ? 0.0 : d / entities.size();
     }
 
-    private static SpreadPlayersCommand.Pile[] makePiles(Random random, int count, double minX, double minZ, double maxX, double maxZ) {
+    private static SpreadPlayersCommand.Pile[] makePiles(AbstractRandom random, int count, double minX, double minZ, double maxX, double maxZ) {
         SpreadPlayersCommand.Pile[] piles = new SpreadPlayersCommand.Pile[count];
 
         for (int i = 0; i < piles.length; i++) {
@@ -343,7 +343,7 @@ public class SpreadPlayersCommand {
             return blockPos.getY() < maxY && !material.isLiquid() && material != Material.FIRE;
         }
 
-        public void setPileLocation(Random random, double minX, double minZ, double maxX, double maxZ) {
+        public void setPileLocation(AbstractRandom random, double minX, double minZ, double maxX, double maxZ) {
             this.x = MathHelper.nextDouble(random, minX, maxX);
             this.z = MathHelper.nextDouble(random, minZ, maxZ);
         }

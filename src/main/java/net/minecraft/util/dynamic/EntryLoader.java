@@ -14,14 +14,11 @@ import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.DataResult.PartialResult;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Collectors;
-import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.DynamicRegistryManager;
@@ -51,8 +48,8 @@ public interface EntryLoader {
                     String string3 = string2.substring(string.length() + 1, string2.length() - ".json".length());
                     RegistryKey<E> registryKey2 = RegistryKey.of(key, new Identifier(id.getNamespace(), string3));
                     map.put(registryKey2, (jsonOps, decoder) -> {
-                        try (Resource resource = resourceRef.open()) {
-                            return this.parse(jsonOps, decoder, resource);
+                        try (Reader reader = resourceRef.getReader()) {
+                            return this.parse(jsonOps, decoder, reader);
                         } catch (IOException | JsonIOException | JsonSyntaxException exception) {
                             return DataResult.error("Failed to parse " + id + " file: " + exception.getMessage());
                         }
@@ -64,20 +61,18 @@ public interface EntryLoader {
             @Override
             public <E> Optional<EntryLoader.Parseable<E>> createParseable(RegistryKey<E> key) {
                 Identifier identifier = createId(key);
-                return !resourceManager.containsResource(identifier) ? Optional.empty() : Optional.of((jsonOps, decoder) -> {
-                    try (Resource resource = resourceManager.getResource(identifier)) {
-                        return this.parse(jsonOps, decoder, resource);
+                return resourceManager.getResource(identifier).map(resource -> (jsonOps, decoder) -> {
+                    try (Reader reader = resource.getReader()) {
+                        return this.parse(jsonOps, decoder, reader);
                     } catch (IOException | JsonIOException | JsonSyntaxException exception) {
                         return DataResult.error("Failed to parse " + identifier + " file: " + exception.getMessage());
                     }
                 });
             }
 
-            private <E> DataResult<EntryLoader.Entry<E>> parse(DynamicOps<JsonElement> jsonOps, Decoder<E> decoder, Resource resource) throws IOException {
-                try (Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8)) {
-                    JsonElement jsonElement = JsonParser.parseReader(reader);
-                    return decoder.parse(jsonOps, jsonElement).map(EntryLoader.Entry::of);
-                }
+            private <E> DataResult<EntryLoader.Entry<E>> parse(DynamicOps<JsonElement> jsonOps, Decoder<E> decoder, Reader reader) throws IOException {
+                JsonElement jsonElement = JsonParser.parseReader(reader);
+                return decoder.parse(jsonOps, jsonElement).map(EntryLoader.Entry::of);
             }
 
             private static String getPath(Identifier id) {

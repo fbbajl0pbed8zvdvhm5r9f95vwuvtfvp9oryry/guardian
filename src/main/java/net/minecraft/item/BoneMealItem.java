@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -14,6 +13,7 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.AbstractRandom;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.RegistryEntry;
 import net.minecraft.world.World;
@@ -82,7 +82,7 @@ public class BoneMealItem extends Item {
                 return true;
             }
 
-            Random random = world.getRandom();
+            AbstractRandom abstractRandom = world.getRandom();
 
             label78:
             for (int i = 0; i < 128; i++) {
@@ -90,7 +90,9 @@ public class BoneMealItem extends Item {
                 BlockState blockState = Blocks.SEAGRASS.getDefaultState();
 
                 for (int j = 0; j < i / 16; j++) {
-                    blockPos2 = blockPos2.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
+                    blockPos2 = blockPos2.add(
+                        abstractRandom.nextInt(3) - 1, (abstractRandom.nextInt(3) - 1) * abstractRandom.nextInt(3) / 2, abstractRandom.nextInt(3) - 1
+                    );
                     if (world.getBlockState(blockPos2).isFullCube(world, blockPos2)) {
                         continue label78;
                     }
@@ -107,7 +109,7 @@ public class BoneMealItem extends Item {
                         if (blockState.contains(DeadCoralWallFanBlock.FACING)) {
                             blockState = blockState.with(DeadCoralWallFanBlock.FACING, facing);
                         }
-                    } else if (random.nextInt(4) == 0) {
+                    } else if (abstractRandom.nextInt(4) == 0) {
                         blockState = Registry.BLOCK
                             .getEntryList(BlockTags.UNDERWATER_BONEMEALS)
                             .flatMap(blocks -> blocks.getRandom(world.random))
@@ -118,7 +120,7 @@ public class BoneMealItem extends Item {
 
                 if (blockState.isIn(BlockTags.WALL_CORALS, state -> state.contains(DeadCoralWallFanBlock.FACING))) {
                     for (int k = 0; !blockState.canPlaceAt(world, blockPos2) && k < 4; k++) {
-                        blockState = blockState.with(DeadCoralWallFanBlock.FACING, Direction.Type.HORIZONTAL.random(random));
+                        blockState = blockState.with(DeadCoralWallFanBlock.FACING, Direction.Type.HORIZONTAL.random(abstractRandom));
                     }
                 }
 
@@ -126,8 +128,8 @@ public class BoneMealItem extends Item {
                     BlockState blockState2 = world.getBlockState(blockPos2);
                     if (blockState2.isOf(Blocks.WATER) && world.getFluidState(blockPos2).getLevel() == 8) {
                         world.setBlockState(blockPos2, blockState, Block.NOTIFY_ALL);
-                    } else if (blockState2.isOf(Blocks.SEAGRASS) && random.nextInt(10) == 0) {
-                        ((Fertilizable)Blocks.SEAGRASS).grow((ServerWorld)world, random, blockPos2, blockState2);
+                    } else if (blockState2.isOf(Blocks.SEAGRASS) && abstractRandom.nextInt(10) == 0) {
+                        ((Fertilizable)Blocks.SEAGRASS).grow((ServerWorld)world, abstractRandom, blockPos2, blockState2);
                     }
                 }
             }
@@ -162,16 +164,16 @@ public class BoneMealItem extends Item {
             }
 
             world.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
-            Random random = world.getRandom();
+            AbstractRandom abstractRandom = world.getRandom();
 
             for (int i = 0; i < count; i++) {
-                double h = random.nextGaussian() * 0.02;
-                double j = random.nextGaussian() * 0.02;
-                double k = random.nextGaussian() * 0.02;
+                double h = abstractRandom.nextGaussian() * 0.02;
+                double j = abstractRandom.nextGaussian() * 0.02;
+                double k = abstractRandom.nextGaussian() * 0.02;
                 double l = 0.5 - d;
-                double m = pos.getX() + l + random.nextDouble() * d * 2.0;
-                double n = pos.getY() + random.nextDouble() * e;
-                double o = pos.getZ() + l + random.nextDouble() * d * 2.0;
+                double m = pos.getX() + l + abstractRandom.nextDouble() * d * 2.0;
+                double n = pos.getY() + abstractRandom.nextDouble() * e;
+                double o = pos.getZ() + l + abstractRandom.nextDouble() * d * 2.0;
                 if (!world.getBlockState(new BlockPos(m, n, o).down()).isAir()) {
                     world.addParticle(ParticleTypes.HAPPY_VILLAGER, m, n, o, h, j, k);
                 }

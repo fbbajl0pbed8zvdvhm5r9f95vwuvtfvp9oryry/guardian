@@ -8,9 +8,11 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -159,26 +161,32 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
             if (!MissingSprite.getMissingSpriteId().equals(identifier)) {
                 list.add(CompletableFuture.runAsync(() -> {
                     Identifier identifier2 = this.getTexturePath(identifier);
+                    Optional<Resource> optional = resourceManager.getResource(identifier2);
+                    if (optional.isEmpty()) {
+                        LOGGER.error("Using missing texture, file {} not found", identifier2);
+                    } else {
+                        Resource resource = optional.get();
 
-                    Sprite.Info info;
-                    try (Resource resource = resourceManager.getResource(identifier2)) {
-                        PngFile pngFile = new PngFile(identifier2::toString, resource.getInputStream());
-                        AnimationResourceMetadata animationResourceMetadata = resource.getMetadata(AnimationResourceMetadata.READER);
-                        if (animationResourceMetadata == null) {
-                            animationResourceMetadata = AnimationResourceMetadata.EMPTY;
+                        PngFile pngFile;
+                        try (InputStream inputStream = resource.getInputStream()) {
+                            pngFile = new PngFile(identifier2::toString, inputStream);
+                        } catch (IOException iOException) {
+                            LOGGER.error("Using missing texture, unable to load {} : {}", identifier2, iOException);
+                            return;
+                        }
+
+                        AnimationResourceMetadata animationResourceMetadata;
+                        try {
+                            animationResourceMetadata = resource.getMetadata().decode(AnimationResourceMetadata.READER).orElse(AnimationResourceMetadata.EMPTY);
+                        } catch (Exception exception) {
+                            LOGGER.error("Unable to parse metadata from {} : {}", identifier2, exception);
+                            return;
                         }
 
                         Pair<Integer, Integer> pair = animationResourceMetadata.ensureImageSize(pngFile.width, pngFile.height);
-                        info = new Sprite.Info(identifier, pair.getFirst(), pair.getSecond(), animationResourceMetadata);
-                    } catch (RuntimeException runtimeException) {
-                        LOGGER.error("Unable to parse metadata from {} : {}", identifier2, runtimeException);
-                        return;
-                    } catch (IOException iOException) {
-                        LOGGER.error("Using missing texture, unable to load {} : {}", identifier2, iOException);
-                        return;
+                        Sprite.Info info = new Sprite.Info(identifier, pair.getFirst(), pair.getSecond(), animationResourceMetadata);
+                        queue.add(info);
                     }
-
-                    queue.add(info);
                 }, Util.getMainWorkerExecutor()));
             }
         }
@@ -211,8 +219,8 @@ public class SpriteAtlasTexture extends AbstractTexture implements TextureTickLi
     private Sprite loadSprite(ResourceManager container, Sprite.Info info, int atlasWidth, int atlasHeight, int maxLevel, int x, int y) {
         Identifier identifier = this.getTexturePath(info.getId());
 
-        try (Resource resource = container.getResource(identifier)) {
-            NativeImage nativeImage = NativeImage.read(resource.getInputStream());
+        try (InputStream inputStream = container.open(identifier)) {
+            NativeImage nativeImage = NativeImage.read(inputStream);
             return new Sprite(this, info, maxLevel, atlasWidth, atlasHeight, x, y, nativeImage);
         } catch (RuntimeException runtimeException) {
             LOGGER.error("Unable to parse metadata from {}", identifier, runtimeException);

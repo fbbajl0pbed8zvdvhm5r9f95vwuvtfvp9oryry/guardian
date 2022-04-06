@@ -10,11 +10,7 @@ import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -23,7 +19,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
-import net.minecraft.resource.ResourceRef;
 import net.minecraft.resource.ResourceReloader;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.util.Identifier;
@@ -47,21 +42,17 @@ public class FontManager implements AutoCloseable {
             Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
             Map<Identifier, List<Font>> map = Maps.newHashMap();
 
-            for (Entry<Identifier, List<ResourceRef>> entry : resourceManager.findAllResources("font", id -> id.getPath().endsWith(".json")).entrySet()) {
+            for (Entry<Identifier, List<Resource>> entry : resourceManager.findAllResources("font", id -> id.getPath().endsWith(".json")).entrySet()) {
                 Identifier identifier = entry.getKey();
                 String string = identifier.getPath();
                 Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring("font/".length(), string.length() - ".json".length()));
                 List<Font> list = map.computeIfAbsent(identifier2, id -> Lists.newArrayList(new BlankFont()));
                 profiler.push(identifier2::toString);
 
-                for (ResourceRef resourceRef : entry.getValue()) {
-                    profiler.push(resourceRef.getPackName());
+                for (Resource resource : entry.getValue()) {
+                    profiler.push(resource.getResourcePackName());
 
-                    try (
-                        Resource resource = resourceRef.open();
-                        InputStream inputStream = resource.getInputStream();
-                        Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                    ) {
+                    try (Reader reader = resource.getReader()) {
                         try {
                             profiler.push("reading");
                             JsonArray jsonArray = JsonHelper.getArray(JsonHelper.deserialize(gson, reader, JsonObject.class), "providers");
@@ -87,7 +78,7 @@ public class FontManager implements AutoCloseable {
                         }
                     } catch (Exception exception) {
                         FontManager.LOGGER
-                            .warn("Unable to load font '{}' in {} in resourcepack: '{}'", identifier2, "fonts.json", resourceRef.getPackName(), exception);
+                            .warn("Unable to load font '{}' in {} in resourcepack: '{}'", identifier2, "fonts.json", resource.getResourcePackName(), exception);
                     }
 
                     profiler.pop();

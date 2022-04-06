@@ -10,7 +10,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -27,8 +26,7 @@ public class SoundLoader {
     public CompletableFuture<StaticSound> loadStatic(Identifier id) {
         return this.loadedSounds.computeIfAbsent(id, identifier -> CompletableFuture.supplyAsync(() -> {
             try (
-                Resource resource = this.resourceManager.getResource(identifier);
-                InputStream inputStream = resource.getInputStream();
+                InputStream inputStream = this.resourceManager.open(identifier);
                 OggAudioStream oggAudioStream = new OggAudioStream(inputStream);
             ) {
                 ByteBuffer byteBuffer = oggAudioStream.getBuffer();
@@ -42,8 +40,7 @@ public class SoundLoader {
     public CompletableFuture<AudioStream> loadStreamed(Identifier id, boolean repeatInstantly) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                Resource resource = this.resourceManager.getResource(id);
-                InputStream inputStream = resource.getInputStream();
+                InputStream inputStream = this.resourceManager.open(id);
                 return repeatInstantly ? new RepeatingAudioStream(OggAudioStream::new, inputStream) : new OggAudioStream(inputStream);
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);

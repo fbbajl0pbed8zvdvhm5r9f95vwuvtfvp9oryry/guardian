@@ -9,17 +9,14 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.platform.GlDebugInfo;
 import com.mojang.logging.LogUtils;
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import java.io.Reader;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.util.Identifier;
@@ -123,11 +120,8 @@ public class VideoWarningManager extends SinglePreparationResourceReloader<Video
         profiler.push("parse_json");
         JsonObject jsonObject = null;
 
-        try (
-            Resource resource = resourceManager.getResource(GPU_WARNLIST_ID);
-            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
-        ) {
-            jsonObject = new JsonParser().parse(bufferedReader).getAsJsonObject();
+        try (Reader reader = resourceManager.openAsReader(GPU_WARNLIST_ID)) {
+            jsonObject = JsonParser.parseReader(reader).getAsJsonObject();
         } catch (IOException | JsonSyntaxException exception) {
             LOGGER.warn("Failed to load GPU warnlist");
         }
