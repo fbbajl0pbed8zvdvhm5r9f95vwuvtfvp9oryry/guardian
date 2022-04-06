@@ -15,7 +15,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
@@ -30,8 +29,7 @@ public class SoundBufferLibrary {
     public CompletableFuture<SoundBuffer> getCompleteBuffer(ResourceLocation resourceLocation) {
         return this.cache.computeIfAbsent(resourceLocation, resourceLocationx -> CompletableFuture.supplyAsync(() -> {
             try (
-                Resource resource = this.resourceManager.getResource(resourceLocationx);
-                InputStream inputStream = resource.getInputStream();
+                InputStream inputStream = this.resourceManager.open(resourceLocationx);
                 OggAudioStream oggAudioStream = new OggAudioStream(inputStream);
             ) {
                 ByteBuffer byteBuffer = oggAudioStream.readAll();
@@ -45,8 +43,7 @@ public class SoundBufferLibrary {
     public CompletableFuture<AudioStream> getStream(ResourceLocation resourceLocation, boolean bl) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                Resource resource = this.resourceManager.getResource(resourceLocation);
-                InputStream inputStream = resource.getInputStream();
+                InputStream inputStream = this.resourceManager.open(resourceLocation);
                 return bl ? new LoopingAudioStream(OggAudioStream::new, inputStream) : new OggAudioStream(inputStream);
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);

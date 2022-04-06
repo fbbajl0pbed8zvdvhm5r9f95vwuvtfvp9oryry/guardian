@@ -1,12 +1,12 @@
 package net.minecraft.world.level.block;
 
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -49,16 +49,16 @@ public abstract class BaseFireBlock extends Block {
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, Random random) {
-        if (random.nextInt(24) == 0) {
+    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
+        if (randomSource.nextInt(24) == 0) {
             level.playLocalSound(
                 blockPos.getX() + 0.5,
                 blockPos.getY() + 0.5,
                 blockPos.getZ() + 0.5,
                 SoundEvents.FIRE_AMBIENT,
                 SoundSource.BLOCKS,
-                1.0F + random.nextFloat(),
-                random.nextFloat() * 0.7F + 0.3F,
+                1.0F + randomSource.nextFloat(),
+                randomSource.nextFloat() * 0.7F + 0.3F,
                 false
             );
         }
@@ -68,53 +68,53 @@ public abstract class BaseFireBlock extends Block {
         if (!this.canBurn(blockState2) && !blockState2.isFaceSturdy(level, blockPos2, Direction.UP)) {
             if (this.canBurn(level.getBlockState(blockPos.west()))) {
                 for (int j = 0; j < 2; j++) {
-                    double g = blockPos.getX() + random.nextDouble() * 0.1F;
-                    double h = blockPos.getY() + random.nextDouble();
-                    double k = blockPos.getZ() + random.nextDouble();
+                    double g = blockPos.getX() + randomSource.nextDouble() * 0.1F;
+                    double h = blockPos.getY() + randomSource.nextDouble();
+                    double k = blockPos.getZ() + randomSource.nextDouble();
                     level.addParticle(ParticleTypes.LARGE_SMOKE, g, h, k, 0.0, 0.0, 0.0);
                 }
             }
 
             if (this.canBurn(level.getBlockState(blockPos.east()))) {
                 for (int l = 0; l < 2; l++) {
-                    double m = blockPos.getX() + 1 - random.nextDouble() * 0.1F;
-                    double n = blockPos.getY() + random.nextDouble();
-                    double o = blockPos.getZ() + random.nextDouble();
+                    double m = blockPos.getX() + 1 - randomSource.nextDouble() * 0.1F;
+                    double n = blockPos.getY() + randomSource.nextDouble();
+                    double o = blockPos.getZ() + randomSource.nextDouble();
                     level.addParticle(ParticleTypes.LARGE_SMOKE, m, n, o, 0.0, 0.0, 0.0);
                 }
             }
 
             if (this.canBurn(level.getBlockState(blockPos.north()))) {
                 for (int p = 0; p < 2; p++) {
-                    double q = blockPos.getX() + random.nextDouble();
-                    double r = blockPos.getY() + random.nextDouble();
-                    double s = blockPos.getZ() + random.nextDouble() * 0.1F;
+                    double q = blockPos.getX() + randomSource.nextDouble();
+                    double r = blockPos.getY() + randomSource.nextDouble();
+                    double s = blockPos.getZ() + randomSource.nextDouble() * 0.1F;
                     level.addParticle(ParticleTypes.LARGE_SMOKE, q, r, s, 0.0, 0.0, 0.0);
                 }
             }
 
             if (this.canBurn(level.getBlockState(blockPos.south()))) {
                 for (int t = 0; t < 2; t++) {
-                    double u = blockPos.getX() + random.nextDouble();
-                    double v = blockPos.getY() + random.nextDouble();
-                    double w = blockPos.getZ() + 1 - random.nextDouble() * 0.1F;
+                    double u = blockPos.getX() + randomSource.nextDouble();
+                    double v = blockPos.getY() + randomSource.nextDouble();
+                    double w = blockPos.getZ() + 1 - randomSource.nextDouble() * 0.1F;
                     level.addParticle(ParticleTypes.LARGE_SMOKE, u, v, w, 0.0, 0.0, 0.0);
                 }
             }
 
             if (this.canBurn(level.getBlockState(blockPos.above()))) {
                 for (int x = 0; x < 2; x++) {
-                    double y = blockPos.getX() + random.nextDouble();
-                    double z = blockPos.getY() + 1 - random.nextDouble() * 0.1F;
-                    double ab = blockPos.getZ() + random.nextDouble();
+                    double y = blockPos.getX() + randomSource.nextDouble();
+                    double z = blockPos.getY() + 1 - randomSource.nextDouble() * 0.1F;
+                    double ab = blockPos.getZ() + randomSource.nextDouble();
                     level.addParticle(ParticleTypes.LARGE_SMOKE, y, z, ab, 0.0, 0.0, 0.0);
                 }
             }
         } else {
             for (int i = 0; i < 3; i++) {
-                double d = blockPos.getX() + random.nextDouble();
-                double e = blockPos.getY() + random.nextDouble() * 0.5 + 0.5;
-                double f = blockPos.getZ() + random.nextDouble();
+                double d = blockPos.getX() + randomSource.nextDouble();
+                double e = blockPos.getY() + randomSource.nextDouble() * 0.5 + 0.5;
+                double f = blockPos.getZ() + randomSource.nextDouble();
                 level.addParticle(ParticleTypes.LARGE_SMOKE, d, e, f, 0.0, 0.0, 0.0);
             }
         }

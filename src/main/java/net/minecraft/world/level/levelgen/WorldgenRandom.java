@@ -1,9 +1,9 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.Random;
 import java.util.function.LongFunction;
+import net.minecraft.util.RandomSource;
 
-public class WorldgenRandom extends Random implements RandomSource {
+public class WorldgenRandom extends LegacyRandomSource {
     private final RandomSource randomSource;
     private int count;
 
@@ -66,8 +66,8 @@ public class WorldgenRandom extends Random implements RandomSource {
         this.setSeed(m);
     }
 
-    public static Random seedSlimeChunk(int i, int j, long l, long m) {
-        return new Random(l + i * i * 4987142 + i * 5947611 + j * j * 4392871L + j * 389711 ^ m);
+    public static RandomSource seedSlimeChunk(int i, int j, long l, long m) {
+        return RandomSource.create(l + i * i * 4987142 + i * 5947611 + j * j * 4392871L + j * 389711 ^ m);
     }
 
     public enum Algorithm {

@@ -1,10 +1,10 @@
 package net.minecraft.client.particle;
 
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class WhiteAshParticle extends BaseAshSmokeParticle {
@@ -28,10 +28,10 @@ public class WhiteAshParticle extends BaseAshSmokeParticle {
         public Particle createParticle(
             SimpleParticleType simpleParticleType, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
         ) {
-            Random random = clientLevel.random;
-            double j = random.nextFloat() * -1.9 * random.nextFloat() * 0.1;
-            double k = random.nextFloat() * -0.5 * random.nextFloat() * 0.1 * 5.0;
-            double l = random.nextFloat() * -1.9 * random.nextFloat() * 0.1;
+            RandomSource randomSource = clientLevel.random;
+            double j = randomSource.nextFloat() * -1.9 * randomSource.nextFloat() * 0.1;
+            double k = randomSource.nextFloat() * -0.5 * randomSource.nextFloat() * 0.1 * 5.0;
+            double l = randomSource.nextFloat() * -1.9 * randomSource.nextFloat() * 0.1;
             return new WhiteAshParticle(clientLevel, d, e, f, j, k, l, 1.0F, this.sprites);
         }
     }

@@ -14,16 +14,13 @@ import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.DataResult.PartialResult;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 
@@ -41,13 +38,13 @@ public interface RegistryResourceAccess {
                 String string = registryDirPath(resourceKey.location());
                 Map<ResourceKey<E>, RegistryResourceAccess.EntryThunk<E>> map = Maps.newHashMap();
                 resourceManager.listResources(string, resourceLocation -> resourceLocation.getPath().endsWith(".json"))
-                    .forEach((resourceLocation, resourceThunk) -> {
+                    .forEach((resourceLocation, resource) -> {
                         String string2 = resourceLocation.getPath();
                         String string3 = string2.substring(string.length() + 1, string2.length() - ".json".length());
                         ResourceKey<E> resourceKey2 = ResourceKey.create(resourceKey, new ResourceLocation(resourceLocation.getNamespace(), string3));
                         map.put(resourceKey2, (dynamicOps, decoder) -> {
-                            try (Resource resource = resourceThunk.open()) {
-                                return this.decodeElement(dynamicOps, decoder, resource);
+                            try (Reader reader = resource.openAsReader()) {
+                                return this.decodeElement(dynamicOps, decoder, reader);
                             } catch (IOException | JsonIOException | JsonSyntaxException exception) {
                                 return DataResult.error("Failed to parse " + resourceLocation + " file: " + exception.getMessage());
                             }
@@ -59,22 +56,18 @@ public interface RegistryResourceAccess {
             @Override
             public <E> Optional<RegistryResourceAccess.EntryThunk<E>> getResource(ResourceKey<E> resourceKey) {
                 ResourceLocation resourceLocation = elementPath(resourceKey);
-                return !resourceManager.hasResource(resourceLocation) ? Optional.empty() : Optional.of((dynamicOps, decoder) -> {
-                    try (Resource resource = resourceManager.getResource(resourceLocation)) {
-                        return this.decodeElement(dynamicOps, decoder, resource);
+                return resourceManager.getResource(resourceLocation).map(resource -> (dynamicOps, decoder) -> {
+                    try (Reader reader = resource.openAsReader()) {
+                        return this.decodeElement(dynamicOps, decoder, reader);
                     } catch (IOException | JsonIOException | JsonSyntaxException exception) {
                         return DataResult.error("Failed to parse " + resourceLocation + " file: " + exception.getMessage());
                     }
                 });
             }
 
-            private <E> DataResult<RegistryResourceAccess.ParsedEntry<E>> decodeElement(
-                DynamicOps<JsonElement> dynamicOps, Decoder<E> decoder, Resource resource
-            ) throws IOException {
-                try (Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8)) {
-                    JsonElement jsonElement = JsonParser.parseReader(reader);
-                    return decoder.parse(dynamicOps, jsonElement).map(RegistryResourceAccess.ParsedEntry::createWithoutId);
-                }
+            private <E> DataResult<RegistryResourceAccess.ParsedEntry<E>> decodeElement(DynamicOps<JsonElement> dynamicOps, Decoder<E> decoder, Reader reader) throws IOException {
+                JsonElement jsonElement = JsonParser.parseReader(reader);
+                return decoder.parse(dynamicOps, jsonElement).map(RegistryResourceAccess.ParsedEntry::createWithoutId);
             }
 
             private static String registryDirPath(ResourceLocation resourceLocation) {
