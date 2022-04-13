@@ -47,7 +47,7 @@ public class NetworkUtils {
     }
 
     public static CompletableFuture<?> downloadResourcePack(
-        File file, String url, Map<String, String> headers, int maxFileSize, @Nullable ProgressListener progressListener, Proxy proxy
+        File file, URL url, Map<String, String> headers, int maxFileSize, @Nullable ProgressListener progressListener, Proxy proxy
     ) {
         return CompletableFuture.supplyAsync(() -> {
             HttpURLConnection httpURLConnection = null;
@@ -60,8 +60,7 @@ public class NetworkUtils {
 
             try {
                 byte[] bs = new byte[4096];
-                URL uRL = new URL(url);
-                httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
+                httpURLConnection = (HttpURLConnection)url.openConnection(proxy);
                 httpURLConnection.setInstanceFollowRedirects(true);
                 float f = 0.0F;
                 float g = headers.entrySet().size();

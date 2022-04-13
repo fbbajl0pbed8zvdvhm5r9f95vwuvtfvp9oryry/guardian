@@ -31,7 +31,7 @@ import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.passive.AbstractDonkeyEntity;
-import net.minecraft.entity.passive.HorseBaseEntity;
+import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.FireworkRocketEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
@@ -243,10 +243,10 @@ public interface DispenserBehavior {
             protected ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
                 BlockPos blockPos = pointer.getPos().offset(pointer.getBlockState().get(DispenserBlock.FACING));
 
-                for (HorseBaseEntity horseBaseEntity : pointer.getWorld()
-                    .getEntitiesByClass(HorseBaseEntity.class, new Box(blockPos), entity -> entity.isAlive() && entity.hasArmorSlot())) {
-                    if (horseBaseEntity.isHorseArmor(stack) && !horseBaseEntity.hasArmorInSlot() && horseBaseEntity.isTame()) {
-                        horseBaseEntity.getStackReference(401).set(stack.split(1));
+                for (AbstractHorseEntity abstractHorseEntity : pointer.getWorld()
+                    .getEntitiesByClass(AbstractHorseEntity.class, new Box(blockPos), entity -> entity.isAlive() && entity.hasArmorSlot())) {
+                    if (abstractHorseEntity.isHorseArmor(stack) && !abstractHorseEntity.hasArmorInSlot() && abstractHorseEntity.isTame()) {
+                        abstractHorseEntity.getStackReference(401).set(stack.split(1));
                         this.setSuccess(true);
                         return stack;
                     }
@@ -422,10 +422,10 @@ public interface DispenserBehavior {
                 BlockState blockState = world.getBlockState(blockPos);
                 if (AbstractFireBlock.canPlaceAt(world, blockPos, direction)) {
                     world.setBlockState(blockPos, AbstractFireBlock.getState(world, blockPos));
-                    world.emitGameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
+                    world.emitGameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
                 } else if (CampfireBlock.canBeLit(blockState) || CandleBlock.canBeLit(blockState) || CandleCakeBlock.canBeLit(blockState)) {
                     world.setBlockState(blockPos, blockState.with(Properties.LIT, true));
-                    world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
+                    world.emitGameEvent((Entity)null, GameEvent.BLOCK_CHANGE, blockPos);
                 } else if (blockState.getBlock() instanceof TntBlock) {
                     TntBlock.primeTnt(world, blockPos);
                     world.removeBlock(blockPos, false);
@@ -463,7 +463,7 @@ public interface DispenserBehavior {
                 TntEntity tntEntity = new TntEntity(world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
                 world.spawnEntity(tntEntity);
                 world.playSound(null, tntEntity.getX(), tntEntity.getY(), tntEntity.getZ(), SoundEvents.ENTITY_TNT_PRIMED, SoundCategory.BLOCKS, 1.0F, 1.0F);
-                world.emitGameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
+                world.emitGameEvent((Entity)null, GameEvent.ENTITY_PLACE, blockPos);
                 stack.decrement(1);
                 return stack;
             }
@@ -496,7 +496,7 @@ public interface DispenserBehavior {
                                 .with(SkullBlock.ROTATION, direction.getAxis() == Direction.Axis.Y ? 0 : direction.getOpposite().getHorizontal() * 4),
                             Block.NOTIFY_ALL
                         );
-                        world.emitGameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
+                        world.emitGameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
                         BlockEntity blockEntity = world.getBlockEntity(blockPos);
                         if (blockEntity instanceof SkullBlockEntity) {
                             WitherSkullBlock.onPlaced(world, blockPos, (SkullBlockEntity)blockEntity);
@@ -521,7 +521,7 @@ public interface DispenserBehavior {
                 if (world.isAir(blockPos) && carvedPumpkinBlock.canDispense(world, blockPos)) {
                     if (!world.isClient) {
                         world.setBlockState(blockPos, carvedPumpkinBlock.getDefaultState(), Block.NOTIFY_ALL);
-                        world.emitGameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
+                        world.emitGameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
                     }
 
                     stack.decrement(1);

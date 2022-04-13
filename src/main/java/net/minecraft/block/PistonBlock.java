@@ -10,6 +10,7 @@ import net.minecraft.block.entity.PistonBlockEntity;
 import net.minecraft.block.enums.PistonType;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.block.piston.PistonHandler;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.item.ItemPlacementContext;
@@ -173,7 +174,7 @@ public class PistonBlock extends FacingBlock {
 
             world.setBlockState(pos, state.with(EXTENDED, true), Block.NOTIFY_ALL | Block.MOVED);
             world.playSound(null, pos, SoundEvents.BLOCK_PISTON_EXTEND, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.25F + 0.6F);
-            world.emitGameEvent(null, GameEvent.PISTON_EXTEND, pos);
+            world.emitGameEvent((Entity)null, GameEvent.PISTON_EXTEND, pos);
         } else if (type == 1 || type == 2) {
             BlockEntity blockEntity = world.getBlockEntity(pos.offset(direction));
             if (blockEntity instanceof PistonBlockEntity) {
@@ -221,7 +222,7 @@ public class PistonBlock extends FacingBlock {
             }
 
             world.playSound(null, pos, SoundEvents.BLOCK_PISTON_CONTRACT, SoundCategory.BLOCKS, 0.5F, world.random.nextFloat() * 0.15F + 0.6F);
-            world.emitGameEvent(null, GameEvent.PISTON_CONTRACT, pos);
+            world.emitGameEvent((Entity)null, GameEvent.PISTON_CONTRACT, pos);
         }
 
         return true;

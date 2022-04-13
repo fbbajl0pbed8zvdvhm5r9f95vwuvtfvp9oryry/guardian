@@ -37,7 +37,7 @@ public interface VertexConsumerProvider {
         public VertexConsumer getBuffer(RenderLayer layer) {
             Optional<RenderLayer> optional = layer.asOptional();
             BufferBuilder bufferBuilder = this.getBufferInternal(layer);
-            if (!Objects.equals(this.currentLayer, optional)) {
+            if (!Objects.equals(this.currentLayer, optional) || !layer.method_43332()) {
                 if (this.currentLayer.isPresent()) {
                     RenderLayer renderLayer = this.currentLayer.get();
                     if (!this.layerBuffers.containsKey(renderLayer)) {

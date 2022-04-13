@@ -5,18 +5,16 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.data.DataCache;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.DataWriter;
 import net.minecraft.tag.Tag;
 import net.minecraft.tag.TagKey;
 import net.minecraft.tag.TagManagerLoader;
@@ -45,7 +43,7 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
     protected abstract void configure();
 
     @Override
-    public void run(DataCache cache) {
+    public void run(DataWriter cache) {
         this.tagBuilders.clear();
         this.configure();
         this.tagBuilders
@@ -69,16 +67,7 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
 
                     try {
                         String string = GSON.toJson(jsonObject);
-                        String string2 = SHA1.hashUnencodedChars(string).toString();
-                        if (!Objects.equals(cache.getOldSha1(path), string2) || !Files.exists(path)) {
-                            Files.createDirectories(path.getParent());
-
-                            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                                bufferedWriter.write(string);
-                            }
-                        }
-
-                        cache.updateSha1(path, string2);
+                        cache.write(path, string);
                     } catch (IOException iOException) {
                         LOGGER.error("Couldn't save tags to {}", path, iOException);
                     }

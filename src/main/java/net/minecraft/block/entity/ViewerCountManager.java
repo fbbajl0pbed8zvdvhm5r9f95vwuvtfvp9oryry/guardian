@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.math.BlockPos;
@@ -75,10 +76,10 @@ public abstract class ViewerCountManager {
             boolean bl2 = j != 0;
             if (bl && !bl2) {
                 this.onContainerOpen(world, pos, state);
-                world.emitGameEvent(null, GameEvent.CONTAINER_OPEN, pos);
+                world.emitGameEvent((Entity)null, GameEvent.CONTAINER_OPEN, pos);
             } else if (!bl) {
                 this.onContainerClose(world, pos, state);
-                world.emitGameEvent(null, GameEvent.CONTAINER_CLOSE, pos);
+                world.emitGameEvent((Entity)null, GameEvent.CONTAINER_CLOSE, pos);
             }
 
             this.viewerCount = i;

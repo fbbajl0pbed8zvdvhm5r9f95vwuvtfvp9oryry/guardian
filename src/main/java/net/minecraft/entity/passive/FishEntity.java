@@ -148,7 +148,7 @@ public abstract class FishEntity extends WaterCreatureEntity implements Bucketab
     }
 
     @Override
-    public SoundEvent getBucketedSound() {
+    public SoundEvent getBucketFillSound() {
         return SoundEvents.ITEM_BUCKET_FILL_FISH;
     }
 

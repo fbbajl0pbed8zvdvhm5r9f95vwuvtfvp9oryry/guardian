@@ -7,13 +7,10 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -24,9 +21,9 @@ import net.minecraft.advancement.criterion.ImpossibleCriterion;
 import net.minecraft.advancement.criterion.InventoryChangedCriterion;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.data.DataCache;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.DataWriter;
 import net.minecraft.data.family.BlockFamilies;
 import net.minecraft.data.family.BlockFamily;
 import net.minecraft.data.server.recipe.ComplexRecipeJsonBuilder;
@@ -89,7 +86,7 @@ public class RecipeProvider implements DataProvider {
     }
 
     @Override
-    public void run(DataCache cache) {
+    public void run(DataWriter cache) {
         Path path = this.root.getOutput();
         Set<Identifier> set = Sets.newHashSet();
         generate(
@@ -120,37 +117,19 @@ public class RecipeProvider implements DataProvider {
         );
     }
 
-    private static void saveRecipe(DataCache cache, JsonObject json, Path path) {
+    private static void saveRecipe(DataWriter cache, JsonObject json, Path path) {
         try {
             String string = GSON.toJson(json);
-            String string2 = SHA1.hashUnencodedChars(string).toString();
-            if (!Objects.equals(cache.getOldSha1(path), string2) || !Files.exists(path)) {
-                Files.createDirectories(path.getParent());
-
-                try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                    bufferedWriter.write(string);
-                }
-            }
-
-            cache.updateSha1(path, string2);
+            cache.write(path, string);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save recipe {}", path, iOException);
         }
     }
 
-    private static void saveRecipeAdvancement(DataCache cache, JsonObject json, Path path) {
+    private static void saveRecipeAdvancement(DataWriter cache, JsonObject json, Path path) {
         try {
             String string = GSON.toJson(json);
-            String string2 = SHA1.hashUnencodedChars(string).toString();
-            if (!Objects.equals(cache.getOldSha1(path), string2) || !Files.exists(path)) {
-                Files.createDirectories(path.getParent());
-
-                try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                    bufferedWriter.write(string);
-                }
-            }
-
-            cache.updateSha1(path, string2);
+            cache.write(path, string);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save recipe advancement {}", path, iOException);
         }

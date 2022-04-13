@@ -4,9 +4,7 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -20,7 +18,6 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.AbstractRandom;
 import net.minecraft.util.shape.BitSetVoxelSet;
 import net.minecraft.util.shape.VoxelSet;
@@ -30,6 +27,7 @@ import net.minecraft.world.TestableWorld;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 import net.minecraft.world.gen.foliage.FoliagePlacer;
+import net.minecraft.world.gen.treedecorator.TreeDecorator;
 
 public class TreeFeature extends Feature<TreeFeatureConfig> {
     private static final int FORCE_STATE_AND_NOTIFY_ALL = 19;
@@ -53,7 +51,7 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
     private static boolean isReplaceablePlant(TestableWorld world, BlockPos pos) {
         return world.testBlockState(pos, state -> {
             Material material = state.getMaterial();
-            return material == Material.REPLACEABLE_PLANT || material == Material.REPLACEABLE_UNDERWATER_PLANT;
+            return material == Material.REPLACEABLE_PLANT || material == Material.REPLACEABLE_UNDERWATER_PLANT || material == Material.NETHER_SHOOTS;
         });
     }
 
@@ -78,22 +76,19 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
         int j = config.foliagePlacer.getRandomHeight(random, i, config);
         int k = i - j;
         int l = config.foliagePlacer.getRandomRadius(random, k);
-        if (pos.getY() >= world.getBottomY() + 1 && pos.getY() + i + 1 <= world.getTopY()) {
+        BlockPos blockPos = config.rootPlacer.<BlockPos>map(rootPlacer -> rootPlacer.trunkOffset(pos, random)).orElse(pos);
+        int m = Math.min(pos.getY(), blockPos.getY());
+        int n = Math.max(pos.getY(), blockPos.getY()) + i + 1;
+        if (m >= world.getBottomY() + 1 && n <= world.getTopY()) {
             OptionalInt optionalInt = config.minimumSize.getMinClippedHeight();
-            int m = this.getTopPosition(world, i, pos, config);
-            if (m >= i || optionalInt.isPresent() && m >= optionalInt.getAsInt()) {
-                BlockPos blockPos = pos;
-                if (config.rootPlacer.isPresent()) {
-                    Optional<BlockPos> optional = config.rootPlacer.get().generate(world, rootPlacerReplacer, random, pos, config);
-                    if (optional.isEmpty()) {
-                        return false;
-                    }
-
-                    blockPos = optional.get();
+            int o = this.getTopPosition(world, i, blockPos, config);
+            if (o >= i || !optionalInt.isEmpty() && o >= optionalInt.getAsInt()) {
+                if (config.rootPlacer.isPresent() && !config.rootPlacer.get().generate(world, rootPlacerReplacer, random, pos, blockPos, config)) {
+                    return false;
                 }
 
-                List<FoliagePlacer.TreeNode> list = config.trunkPlacer.generate(world, trunkPlacerReplacer, random, m, blockPos, config);
-                list.forEach(node -> config.foliagePlacer.generate(world, foliagePlacerReplacer, random, config, m, node, j, l));
+                List<FoliagePlacer.TreeNode> list = config.trunkPlacer.generate(world, trunkPlacerReplacer, random, o, blockPos, config);
+                list.forEach(node -> config.foliagePlacer.generate(world, foliagePlacerReplacer, random, config, o, node, j, l));
                 return true;
             } else {
                 return false;
@@ -156,13 +151,8 @@ public class TreeFeature extends Feature<TreeFeatureConfig> {
         boolean bl = this.generate(structureWorldAccess, abstractRandom, blockPos, biConsumer, biConsumer2, biConsumer3, treeFeatureConfig);
         if (bl && (!set2.isEmpty() || !set3.isEmpty())) {
             if (!treeFeatureConfig.decorators.isEmpty()) {
-                List<BlockPos> list = Lists.newArrayList(set);
-                List<BlockPos> list2 = Lists.newArrayList(set2);
-                List<BlockPos> list3 = Lists.newArrayList(set3);
-                list2.sort(Comparator.comparingInt(Vec3i::getY));
-                list3.sort(Comparator.comparingInt(Vec3i::getY));
-                list.sort(Comparator.comparingInt(Vec3i::getY));
-                treeFeatureConfig.decorators.forEach(decorator -> decorator.generate(structureWorldAccess, biConsumer4, abstractRandom, list2, list3, list));
+                TreeDecorator.Generator generator = new TreeDecorator.Generator(structureWorldAccess, biConsumer4, abstractRandom, set2, set3, set);
+                treeFeatureConfig.decorators.forEach(decorator -> decorator.generate(generator));
             }
 
             return BlockBox.encompassPositions(Iterables.concat(set2, set3, set4)).map(box -> {

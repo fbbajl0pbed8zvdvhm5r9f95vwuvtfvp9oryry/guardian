@@ -236,7 +236,7 @@ public class BigDripleafBlock extends HorizontalFacingBlock implements Fertiliza
     private static void changeTilt(BlockState state, World world, BlockPos pos, Tilt tilt) {
         world.setBlockState(pos, state.with(TILT, tilt), Block.NOTIFY_LISTENERS);
         if (tilt.isStable()) {
-            world.emitGameEvent(null, GameEvent.BLOCK_CHANGE, pos);
+            world.emitGameEvent((Entity)null, GameEvent.BLOCK_CHANGE, pos);
         }
     }
 

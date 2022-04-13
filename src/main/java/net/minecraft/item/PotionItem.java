@@ -6,6 +6,7 @@ import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.item.TooltipContext;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
@@ -111,7 +112,7 @@ public class PotionItem extends Item {
             }
 
             world.playSound(null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            world.emitGameEvent(null, GameEvent.FLUID_PLACE, blockPos);
+            world.emitGameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
             world.setBlockState(blockPos, Blocks.MUD.getDefaultState());
             return ActionResult.success(world.isClient);
         } else {

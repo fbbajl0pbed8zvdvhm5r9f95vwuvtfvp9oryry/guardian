@@ -5,11 +5,9 @@ import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.minecraft.data.dev.NbtProvider;
@@ -47,7 +45,7 @@ public class SnbtProvider implements DataProvider {
     }
 
     @Override
-    public void run(DataCache cache) throws IOException {
+    public void run(DataWriter cache) throws IOException {
         Path path = this.root.getOutput();
         List<CompletableFuture<SnbtProvider.CompressedData>> list = Lists.newArrayList();
 
@@ -108,7 +106,7 @@ public class SnbtProvider implements DataProvider {
         }
     }
 
-    private void write(DataCache cache, SnbtProvider.CompressedData data, Path root) {
+    private void write(DataWriter cache, SnbtProvider.CompressedData data, Path root) {
         if (data.snbtContent != null) {
             Path path = DEBUG_OUTPUT_DIRECTORY.resolve(data.name + ".snbt");
 
@@ -122,15 +120,7 @@ public class SnbtProvider implements DataProvider {
         Path path2 = root.resolve(data.name + ".nbt");
 
         try {
-            if (!Objects.equals(cache.getOldSha1(path2), data.sha1) || !Files.exists(path2)) {
-                Files.createDirectories(path2.getParent());
-
-                try (OutputStream outputStream = Files.newOutputStream(path2)) {
-                    outputStream.write(data.bytes);
-                }
-            }
-
-            cache.updateSha1(path2, data.sha1);
+            cache.write(path2, data.bytes, data.sha1);
         } catch (IOException iOException2) {
             LOGGER.error("Couldn't write structure {} at {}", data.name, path2, iOException2);
         }
