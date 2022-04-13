@@ -13,6 +13,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -143,7 +144,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
     protected void playEmptySound(@Nullable Player player, LevelAccessor levelAccessor, BlockPos blockPos) {
         SoundEvent soundEvent = this.content.is(FluidTags.LAVA) ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY;
         levelAccessor.playSound(player, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
-        levelAccessor.gameEvent(player, GameEvent.FLUID_PLACE, (BlockPos)blockPos);
+        levelAccessor.gameEvent((Entity)player, (GameEvent)GameEvent.FLUID_PLACE, (BlockPos)blockPos);
     }
 }
 

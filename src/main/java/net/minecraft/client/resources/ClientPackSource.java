@@ -6,8 +6,11 @@ import com.google.common.hash.Hashing;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -43,6 +46,8 @@ import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.util.HttpUtil;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.comparator.LastModifiedFileComparator;
 import org.apache.commons.io.filefilter.IOFileFilter;
@@ -110,16 +115,16 @@ public class ClientPackSource implements RepositorySource {
         return map;
     }
 
-    public CompletableFuture<?> downloadAndSelectResourcePack(String string, String string2, boolean bl) {
-        String string3 = Hashing.sha1().hashString(string, StandardCharsets.UTF_8).toString();
-        String string4 = SHA1.matcher(string2).matches() ? string2 : "";
+    public CompletableFuture<?> downloadAndSelectResourcePack(URL uRL, String string, boolean bl) {
+        String string2 = Hashing.sha1().hashString(uRL.toString(), StandardCharsets.UTF_8).toString();
+        String string3 = SHA1.matcher(string).matches() ? string : "";
         this.downloadLock.lock();
 
         CompletableFuture var14;
         try {
             this.clearServerPack();
             this.clearOldDownloads();
-            File file = new File(this.serverPackDir, string3);
+            File file = new File(this.serverPackDir, string2);
             CompletableFuture completableFuture2;
             if (file.exists()) {
                 completableFuture2 = CompletableFuture.completedFuture("");
@@ -130,11 +135,11 @@ public class ClientPackSource implements RepositorySource {
                 minecraft.executeBlocking(() -> {
                     minecraft.setScreen(progressScreen);
                 });
-                completableFuture2 = HttpUtil.downloadTo(file, string, map, 262144000, progressScreen, minecraft.getProxy());
+                completableFuture2 = HttpUtil.downloadTo(file, uRL, map, 262144000, progressScreen, minecraft.getProxy());
             }
 
             this.currentDownload = completableFuture2.thenCompose((object) -> {
-                if (!this.checkHash(string4, file)) {
+                if (!this.checkHash(string3, file)) {
                     return Util.failedFuture(new RuntimeException("Hash check failure for file " + file + ", see log"));
                 } else {
                     Minecraft minecraft = Minecraft.getInstance();
@@ -184,7 +189,7 @@ public class ClientPackSource implements RepositorySource {
 
     }
 
-    public void clearServerPack() {
+    public CompletableFuture<?> clearServerPack() {
         this.downloadLock.lock();
 
         try {
@@ -195,12 +200,14 @@ public class ClientPackSource implements RepositorySource {
             this.currentDownload = null;
             if (this.serverPack != null) {
                 this.serverPack = null;
-                Minecraft.getInstance().delayTextureReload();
+                CompletableFuture var1 = Minecraft.getInstance().delayTextureReload();
+                return var1;
             }
         } finally {
             this.downloadLock.unlock();
         }
 
+        return CompletableFuture.completedFuture((Object)null);
     }
 
     private boolean checkHash(String string, File file) {
@@ -244,6 +251,11 @@ public class ClientPackSource implements RepositorySource {
             }
 
         }
+    }
+
+    public CompletableFuture<Void> loadBundledResourcePack(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
+        Path path = levelStorageAccess.getLevelPath(LevelResource.MAP_RESOURCE_FILE);
+        return Files.exists(path, new LinkOption[0]) && !Files.isDirectory(path, new LinkOption[0]) ? this.setServerPack(path.toFile(), PackSource.WORLD) : CompletableFuture.completedFuture((Object)null);
     }
 
     public CompletableFuture<Void> setServerPack(File file, PackSource packSource) {

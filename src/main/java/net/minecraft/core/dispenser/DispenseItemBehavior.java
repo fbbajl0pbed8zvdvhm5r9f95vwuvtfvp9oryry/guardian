@@ -386,7 +386,7 @@ public interface DispenseItemBehavior {
                     if (itemStack2.isEmpty()) {
                         return super.execute(blockSource, itemStack);
                     } else {
-                        levelAccessor.gameEvent((Entity)null, GameEvent.FLUID_PICKUP, (BlockPos)blockPos);
+                        levelAccessor.gameEvent((Entity)null, (GameEvent)GameEvent.FLUID_PICKUP, (BlockPos)blockPos);
                         Item item2 = itemStack2.getItem();
                         itemStack.shrink(1);
                         if (itemStack.isEmpty()) {

@@ -1,7 +1,5 @@
 package net.minecraft.world.level.gameevent;
 
-import javax.annotation.Nullable;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 public interface GameEventDispatcher {
@@ -16,7 +14,7 @@ public interface GameEventDispatcher {
         public void unregister(GameEventListener gameEventListener) {
         }
 
-        public void post(GameEvent gameEvent, @Nullable Entity entity, Vec3 vec3) {
+        public void post(GameEvent gameEvent, Vec3 vec3, GameEvent.Context context) {
         }
     };
 
@@ -26,6 +24,6 @@ public interface GameEventDispatcher {
 
     void unregister(GameEventListener var1);
 
-    void post(GameEvent var1, @Nullable Entity var2, Vec3 var3);
+    void post(GameEvent var1, Vec3 var2, GameEvent.Context var3);
 }
 

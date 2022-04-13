@@ -2,6 +2,8 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -1321,7 +1323,7 @@ public class OceanMonumentPieces {
             this.coreRoom.connections[Direction.EAST.get3DDataValue()].connections[Direction.UP.get3DDataValue()].claimed = true;
             this.coreRoom.connections[Direction.NORTH.get3DDataValue()].connections[Direction.UP.get3DDataValue()].claimed = true;
             this.coreRoom.connections[Direction.EAST.get3DDataValue()].connections[Direction.NORTH.get3DDataValue()].connections[Direction.UP.get3DDataValue()].claimed = true;
-            List<RoomDefinition> list = Lists.newArrayList();
+            ObjectArrayList<RoomDefinition> objectArrayList = new ObjectArrayList();
             RoomDefinition[] var20 = roomDefinitions;
             var8 = roomDefinitions.length;
 
@@ -1329,14 +1331,14 @@ public class OceanMonumentPieces {
                 RoomDefinition roomDefinition4 = var20[var9];
                 if (roomDefinition4 != null) {
                     roomDefinition4.updateOpenings();
-                    list.add(roomDefinition4);
+                    objectArrayList.add(roomDefinition4);
                 }
             }
 
             roomDefinition.updateOpenings();
-            Util.shuffle(list, randomSource);
+            Util.shuffle(objectArrayList, randomSource);
             int cb = 1;
-            Iterator var22 = list.iterator();
+            ObjectListIterator var22 = objectArrayList.iterator();
 
             label95:
             while(var22.hasNext()) {
@@ -1368,10 +1370,10 @@ public class OceanMonumentPieces {
                 }
             }
 
-            list.add(roomDefinition);
-            list.add(roomDefinition2);
-            list.add(roomDefinition3);
-            return list;
+            objectArrayList.add(roomDefinition);
+            objectArrayList.add(roomDefinition2);
+            objectArrayList.add(roomDefinition3);
+            return objectArrayList;
         }
 
         public void postProcess(WorldGenLevel worldGenLevel, StructureManager structureManager, ChunkGenerator chunkGenerator, RandomSource randomSource, BoundingBox boundingBox, ChunkPos chunkPos, BlockPos blockPos) {

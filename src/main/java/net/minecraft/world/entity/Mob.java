@@ -893,31 +893,31 @@ public abstract class Mob extends LivingEntity {
         return h;
     }
 
-    protected void populateDefaultEquipmentSlots(DifficultyInstance difficultyInstance) {
-        if (this.random.nextFloat() < 0.15F * difficultyInstance.getSpecialMultiplier()) {
-            int i = this.random.nextInt(2);
+    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
+        if (randomSource.nextFloat() < 0.15F * difficultyInstance.getSpecialMultiplier()) {
+            int i = randomSource.nextInt(2);
             float f = this.level.getDifficulty() == Difficulty.HARD ? 0.1F : 0.25F;
-            if (this.random.nextFloat() < 0.095F) {
+            if (randomSource.nextFloat() < 0.095F) {
                 ++i;
             }
 
-            if (this.random.nextFloat() < 0.095F) {
+            if (randomSource.nextFloat() < 0.095F) {
                 ++i;
             }
 
-            if (this.random.nextFloat() < 0.095F) {
+            if (randomSource.nextFloat() < 0.095F) {
                 ++i;
             }
 
             boolean bl = true;
-            EquipmentSlot[] var5 = EquipmentSlot.values();
-            int var6 = var5.length;
+            EquipmentSlot[] var6 = EquipmentSlot.values();
+            int var7 = var6.length;
 
-            for(int var7 = 0; var7 < var6; ++var7) {
-                EquipmentSlot equipmentSlot = var5[var7];
+            for(int var8 = 0; var8 < var7; ++var8) {
+                EquipmentSlot equipmentSlot = var6[var8];
                 if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
                     ItemStack itemStack = this.getItemBySlot(equipmentSlot);
-                    if (!bl && this.random.nextFloat() < f) {
+                    if (!bl && randomSource.nextFloat() < f) {
                         break;
                     }
 
@@ -990,40 +990,41 @@ public abstract class Mob extends LivingEntity {
         }
     }
 
-    protected void populateDefaultEquipmentEnchantments(DifficultyInstance difficultyInstance) {
+    protected void populateDefaultEquipmentEnchantments(RandomSource randomSource, DifficultyInstance difficultyInstance) {
         float f = difficultyInstance.getSpecialMultiplier();
-        this.enchantSpawnedWeapon(f);
-        EquipmentSlot[] var3 = EquipmentSlot.values();
-        int var4 = var3.length;
+        this.enchantSpawnedWeapon(randomSource, f);
+        EquipmentSlot[] var4 = EquipmentSlot.values();
+        int var5 = var4.length;
 
-        for(int var5 = 0; var5 < var4; ++var5) {
-            EquipmentSlot equipmentSlot = var3[var5];
+        for(int var6 = 0; var6 < var5; ++var6) {
+            EquipmentSlot equipmentSlot = var4[var6];
             if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
-                this.enchantSpawnedArmor(f, equipmentSlot);
+                this.enchantSpawnedArmor(randomSource, f, equipmentSlot);
             }
         }
 
     }
 
-    protected void enchantSpawnedWeapon(float f) {
-        if (!this.getMainHandItem().isEmpty() && this.random.nextFloat() < 0.25F * f) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, EnchantmentHelper.enchantItem(this.random, this.getMainHandItem(), (int)(5.0F + f * (float)this.random.nextInt(18)), false));
+    protected void enchantSpawnedWeapon(RandomSource randomSource, float f) {
+        if (!this.getMainHandItem().isEmpty() && randomSource.nextFloat() < 0.25F * f) {
+            this.setItemSlot(EquipmentSlot.MAINHAND, EnchantmentHelper.enchantItem(randomSource, this.getMainHandItem(), (int)(5.0F + f * (float)randomSource.nextInt(18)), false));
         }
 
     }
 
-    protected void enchantSpawnedArmor(float f, EquipmentSlot equipmentSlot) {
+    protected void enchantSpawnedArmor(RandomSource randomSource, float f, EquipmentSlot equipmentSlot) {
         ItemStack itemStack = this.getItemBySlot(equipmentSlot);
-        if (!itemStack.isEmpty() && this.random.nextFloat() < 0.5F * f) {
-            this.setItemSlot(equipmentSlot, EnchantmentHelper.enchantItem(this.random, itemStack, (int)(5.0F + f * (float)this.random.nextInt(18)), false));
+        if (!itemStack.isEmpty() && randomSource.nextFloat() < 0.5F * f) {
+            this.setItemSlot(equipmentSlot, EnchantmentHelper.enchantItem(randomSource, itemStack, (int)(5.0F + f * (float)randomSource.nextInt(18)), false));
         }
 
     }
 
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
-        this.getAttribute(Attributes.FOLLOW_RANGE).addPermanentModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, AttributeModifier.Operation.MULTIPLY_BASE));
-        if (this.random.nextFloat() < 0.05F) {
+        RandomSource randomSource = serverLevelAccessor.getRandom();
+        this.getAttribute(Attributes.FOLLOW_RANGE).addPermanentModifier(new AttributeModifier("Random spawn bonus", randomSource.nextGaussian() * 0.05, AttributeModifier.Operation.MULTIPLY_BASE));
+        if (randomSource.nextFloat() < 0.05F) {
             this.setLeftHanded(true);
         } else {
             this.setLeftHanded(false);

@@ -37,9 +37,5 @@ public class TallGrassBlock extends BushBlock implements BonemealableBlock {
         }
 
     }
-
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.XYZ;
-    }
 }
 

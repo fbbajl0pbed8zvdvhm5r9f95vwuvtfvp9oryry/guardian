@@ -8,17 +8,15 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.Reader;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.data.HashCache;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
@@ -52,7 +50,7 @@ public class SnbtToNbt implements DataProvider {
         return compoundTag2;
     }
 
-    public void run(HashCache hashCache) throws IOException {
+    public void run(CachedOutput cachedOutput) throws IOException {
         Path path = this.generator.getOutputFolder();
         List<CompletableFuture<TaskResult>> list = Lists.newArrayList();
         Iterator var4 = this.generator.getInputFolders().iterator();
@@ -75,7 +73,7 @@ public class SnbtToNbt implements DataProvider {
             CompletableFuture<TaskResult> completableFuture = (CompletableFuture)var10.next();
 
             try {
-                this.storeStructureIfChanged(hashCache, (TaskResult)completableFuture.get(), path);
+                this.storeStructureIfChanged(cachedOutput, (TaskResult)completableFuture.get(), path);
             } catch (Exception var8) {
                 LOGGER.error((String)"Failed to process structure", (Throwable)var8);
                 bl = true;
@@ -138,47 +136,24 @@ public class SnbtToNbt implements DataProvider {
         }
     }
 
-    private void storeStructureIfChanged(HashCache hashCache, TaskResult taskResult, Path path) {
+    private void storeStructureIfChanged(CachedOutput cachedOutput, TaskResult taskResult, Path path) {
         Path path3;
         if (taskResult.snbtPayload != null) {
             path3 = DUMP_SNBT_TO.resolve(taskResult.name + ".snbt");
 
             try {
                 NbtToSnbt.writeSnbt(path3, taskResult.snbtPayload);
-            } catch (IOException var9) {
-                LOGGER.error("Couldn't write structure SNBT {} at {}", taskResult.name, path3, var9);
+            } catch (IOException var7) {
+                LOGGER.error("Couldn't write structure SNBT {} at {}", taskResult.name, path3, var7);
             }
         }
 
         path3 = path.resolve(taskResult.name + ".nbt");
 
         try {
-            if (!Objects.equals(hashCache.getHash(path3), taskResult.hash) || !Files.exists(path3, new LinkOption[0])) {
-                Files.createDirectories(path3.getParent());
-                OutputStream outputStream = Files.newOutputStream(path3);
-
-                try {
-                    outputStream.write(taskResult.payload);
-                } catch (Throwable var10) {
-                    if (outputStream != null) {
-                        try {
-                            outputStream.close();
-                        } catch (Throwable var8) {
-                            var10.addSuppressed(var8);
-                        }
-                    }
-
-                    throw var10;
-                }
-
-                if (outputStream != null) {
-                    outputStream.close();
-                }
-            }
-
-            hashCache.putNew(path3, taskResult.hash);
-        } catch (IOException var11) {
-            LOGGER.error("Couldn't write structure {} at {}", taskResult.name, path3, var11);
+            cachedOutput.writeIfNeeded(path3, taskResult.payload, taskResult.hash);
+        } catch (IOException var6) {
+            LOGGER.error("Couldn't write structure {} at {}", taskResult.name, path3, var6);
         }
 
     }

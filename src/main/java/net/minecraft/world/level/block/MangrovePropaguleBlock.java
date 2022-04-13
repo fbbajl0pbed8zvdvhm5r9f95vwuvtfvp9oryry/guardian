@@ -30,10 +30,10 @@ public class MangrovePropaguleBlock extends SaplingBlock implements SimpleWaterl
     private static final VoxelShape[] SHAPE_PER_AGE;
     private static final BooleanProperty WATERLOGGED;
     public static final BooleanProperty HANGING;
-    private static final float GROW_TALL_MANGROVE_PROBABILITY = 0.75F;
+    private static final float GROW_TALL_MANGROVE_PROBABILITY = 0.85F;
 
     public MangrovePropaguleBlock(BlockBehaviour.Properties properties) {
-        super(new MangroveTreeGrower(0.75F), properties);
+        super(new MangroveTreeGrower(0.85F), properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(STAGE, 0)).setValue(AGE, 0)).setValue(WATERLOGGED, false)).setValue(HANGING, false));
     }
 
@@ -62,10 +62,6 @@ public class MangrovePropaguleBlock extends SaplingBlock implements SimpleWaterl
         }
 
         return voxelShape2.move(vec3.x, vec3.y, vec3.z);
-    }
-
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.XZ;
     }
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {

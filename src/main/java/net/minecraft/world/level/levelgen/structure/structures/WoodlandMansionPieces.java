@@ -1,6 +1,8 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -259,20 +261,20 @@ public class WoodlandMansionPieces {
         }
 
         private void identifyRooms(SimpleGrid simpleGrid, SimpleGrid simpleGrid2) {
-            List<Tuple<Integer, Integer>> list = Lists.newArrayList();
+            ObjectArrayList<Tuple<Integer, Integer>> objectArrayList = new ObjectArrayList();
 
             int k;
             for(k = 0; k < simpleGrid.height; ++k) {
                 for(int j = 0; j < simpleGrid.width; ++j) {
                     if (simpleGrid.get(j, k) == 2) {
-                        list.add(new Tuple(j, k));
+                        objectArrayList.add(new Tuple(j, k));
                     }
                 }
             }
 
-            Util.shuffle(list, this.random);
+            Util.shuffle(objectArrayList, this.random);
             k = 10;
-            Iterator var19 = list.iterator();
+            ObjectListIterator var19 = objectArrayList.iterator();
 
             while(true) {
                 int l;

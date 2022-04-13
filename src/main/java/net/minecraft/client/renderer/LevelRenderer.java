@@ -244,7 +244,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final float[] rainSizeX;
     private final float[] rainSizeZ;
 
-    public LevelRenderer(Minecraft minecraft, RenderBuffers renderBuffers) {
+    public LevelRenderer(Minecraft minecraft, EntityRenderDispatcher entityRenderDispatcher, BlockEntityRenderDispatcher blockEntityRenderDispatcher, RenderBuffers renderBuffers) {
         this.prevCloudColor = Vec3.ZERO;
         this.lastViewDistance = -1;
         this.frustumPoints = new Vector4f[8];
@@ -255,8 +255,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.rainSizeX = new float[1024];
         this.rainSizeZ = new float[1024];
         this.minecraft = minecraft;
-        this.entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
-        this.blockEntityRenderDispatcher = minecraft.getBlockEntityRenderDispatcher();
+        this.entityRenderDispatcher = entityRenderDispatcher;
+        this.blockEntityRenderDispatcher = blockEntityRenderDispatcher;
         this.renderBuffers = renderBuffers;
 
         for(int i = 0; i < 32; ++i) {

@@ -8,6 +8,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -81,12 +82,12 @@ public class CakeBlock extends Block {
             player.awardStat(Stats.EAT_CAKE_SLICE);
             player.getFoodData().eat(2, 0.1F);
             int i = (Integer)blockState.getValue(BITES);
-            levelAccessor.gameEvent(player, GameEvent.EAT, (BlockPos)blockPos);
+            levelAccessor.gameEvent((Entity)player, (GameEvent)GameEvent.EAT, (BlockPos)blockPos);
             if (i < 6) {
                 levelAccessor.setBlock(blockPos, (BlockState)blockState.setValue(BITES, i + 1), 3);
             } else {
                 levelAccessor.removeBlock(blockPos, false);
-                levelAccessor.gameEvent(player, GameEvent.BLOCK_DESTROY, (BlockPos)blockPos);
+                levelAccessor.gameEvent((Entity)player, (GameEvent)GameEvent.BLOCK_DESTROY, (BlockPos)blockPos);
             }
 
             return InteractionResult.SUCCESS;

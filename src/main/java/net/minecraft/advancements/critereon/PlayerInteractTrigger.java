@@ -41,6 +41,10 @@ public class PlayerInteractTrigger extends SimpleCriterionTrigger<TriggerInstanc
             return new TriggerInstance(composite, builder.build(), composite2);
         }
 
+        public static TriggerInstance itemUsedOnEntity(ItemPredicate.Builder builder, EntityPredicate.Composite composite) {
+            return itemUsedOnEntity(EntityPredicate.Composite.ANY, builder, composite);
+        }
+
         public boolean matches(ItemStack itemStack, LootContext lootContext) {
             return !this.item.matches(itemStack) ? false : this.entity.matches(lootContext);
         }

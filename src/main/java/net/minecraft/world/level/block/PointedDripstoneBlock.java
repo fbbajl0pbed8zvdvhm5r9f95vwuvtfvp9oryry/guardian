@@ -256,10 +256,6 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         return false;
     }
 
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.XZ;
-    }
-
     public float getMaxHorizontalOffset() {
         return 0.125F;
     }

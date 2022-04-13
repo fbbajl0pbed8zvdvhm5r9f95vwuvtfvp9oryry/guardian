@@ -115,10 +115,6 @@ public class SmallDripleafBlock extends DoublePlantBlock implements Bonemealable
         return blockState.rotate(mirror.getRotation((Direction)blockState.getValue(FACING)));
     }
 
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.XYZ;
-    }
-
     public float getMaxVerticalOffset() {
         return 0.1F;
     }

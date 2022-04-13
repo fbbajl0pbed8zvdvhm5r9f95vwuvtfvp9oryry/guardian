@@ -49,7 +49,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 public class Allay extends PathfinderMob implements InventoryCarrier, GameEventListener {
     private static final boolean USE_V2_MOVE_PARTICLES = false;
@@ -93,26 +92,28 @@ public class Allay extends PathfinderMob implements InventoryCarrier, GameEventL
     }
 
     public void travel(Vec3 vec3) {
-        if (this.isInWater()) {
-            this.moveRelative(0.02F, vec3);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.800000011920929));
-        } else if (this.isInLava()) {
-            this.moveRelative(0.02F, vec3);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
-        } else {
-            float g;
-            if (this.onGround) {
-                g = this.level.getBlockState(new BlockPos(this.getX(), this.getY() - 1.0, this.getZ())).getBlock().getFriction() * 0.91F;
+        if (this.isEffectiveAi() || this.isControlledByLocalInstance()) {
+            if (this.isInWater()) {
+                this.moveRelative(0.02F, vec3);
+                this.move(MoverType.SELF, this.getDeltaMovement());
+                this.setDeltaMovement(this.getDeltaMovement().scale(0.800000011920929));
+            } else if (this.isInLava()) {
+                this.moveRelative(0.02F, vec3);
+                this.move(MoverType.SELF, this.getDeltaMovement());
+                this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
             } else {
-                g = 0.91F;
-            }
+                float g;
+                if (this.onGround) {
+                    g = this.level.getBlockState(new BlockPos(this.getX(), this.getY() - 1.0, this.getZ())).getBlock().getFriction() * 0.91F;
+                } else {
+                    g = 0.91F;
+                }
 
-            float h = Mth.cube(0.6F) * Mth.cube(0.91F) / Mth.cube(g);
-            this.moveRelative(this.onGround ? 0.1F * h : 0.02F, vec3);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale((double)g));
+                float h = Mth.cube(0.6F) * Mth.cube(0.91F) / Mth.cube(g);
+                this.moveRelative(this.onGround ? 0.1F * h : 0.02F, vec3);
+                this.move(MoverType.SELF, this.getDeltaMovement());
+                this.setDeltaMovement(this.getDeltaMovement().scale((double)g));
+            }
         }
 
         this.calculateEntityAnimation(this, false);
@@ -172,6 +173,10 @@ public class Allay extends PathfinderMob implements InventoryCarrier, GameEventL
 
     public void aiStep() {
         super.aiStep();
+        if (!this.level.isClientSide && this.isAlive() && this.tickCount % 10 == 0) {
+            this.heal(1.0F);
+        }
+
     }
 
     public boolean canPickUpLoot() {
@@ -274,7 +279,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, GameEventL
 
     }
 
-    public boolean handleGameEvent(ServerLevel serverLevel, GameEvent gameEvent, @Nullable Entity entity, Vec3 vec3) {
+    public boolean handleGameEvent(ServerLevel serverLevel, GameEvent gameEvent, GameEvent.Context context, Vec3 vec3) {
         if (gameEvent != GameEvent.NOTE_BLOCK_PLAY) {
             return false;
         } else {

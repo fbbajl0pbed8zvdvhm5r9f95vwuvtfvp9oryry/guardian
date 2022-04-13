@@ -223,16 +223,16 @@ public class Fox extends Animal {
         return itemStack.getItem().isEdible() && this.getTarget() == null && this.onGround && !this.isSleeping();
     }
 
-    protected void populateDefaultEquipmentSlots(DifficultyInstance difficultyInstance) {
-        if (this.random.nextFloat() < 0.2F) {
-            float f = this.random.nextFloat();
+    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
+        if (randomSource.nextFloat() < 0.2F) {
+            float f = randomSource.nextFloat();
             ItemStack itemStack6;
             if (f < 0.05F) {
                 itemStack6 = new ItemStack(Items.EMERALD);
             } else if (f < 0.2F) {
                 itemStack6 = new ItemStack(Items.EGG);
             } else if (f < 0.4F) {
-                itemStack6 = this.random.nextBoolean() ? new ItemStack(Items.RABBIT_FOOT) : new ItemStack(Items.RABBIT_HIDE);
+                itemStack6 = randomSource.nextBoolean() ? new ItemStack(Items.RABBIT_FOOT) : new ItemStack(Items.RABBIT_HIDE);
             } else if (f < 0.6F) {
                 itemStack6 = new ItemStack(Items.WHEAT);
             } else if (f < 0.8F) {
@@ -280,9 +280,9 @@ public class Fox extends Animal {
         Holder<Biome> holder = serverLevelAccessor.getBiome(this.blockPosition());
         Type type = Fox.Type.byBiome(holder);
         boolean bl = false;
-        if (spawnGroupData instanceof FoxGroupData) {
-            type = ((FoxGroupData)spawnGroupData).type;
-            if (((FoxGroupData)spawnGroupData).getGroupSize() >= 2) {
+        if (spawnGroupData instanceof FoxGroupData foxGroupData) {
+            type = foxGroupData.type;
+            if (foxGroupData.getGroupSize() >= 2) {
                 bl = true;
             }
         } else {
@@ -298,7 +298,7 @@ public class Fox extends Animal {
             this.setTargetGoals();
         }
 
-        this.populateDefaultEquipmentSlots(difficultyInstance);
+        this.populateDefaultEquipmentSlots(serverLevelAccessor.getRandom(), difficultyInstance);
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 

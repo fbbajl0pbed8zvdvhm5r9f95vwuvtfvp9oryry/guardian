@@ -140,7 +140,8 @@ public class Spider extends Monster {
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         SpawnGroupData spawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
-        if (serverLevelAccessor.getRandom().nextInt(100) == 0) {
+        RandomSource randomSource = serverLevelAccessor.getRandom();
+        if (randomSource.nextInt(100) == 0) {
             Skeleton skeleton = (Skeleton)EntityType.SKELETON.create(this.level);
             skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
             skeleton.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)null, (CompoundTag)null);
@@ -149,8 +150,8 @@ public class Spider extends Monster {
 
         if (spawnGroupData == null) {
             spawnGroupData = new SpiderEffectsGroupData();
-            if (serverLevelAccessor.getDifficulty() == Difficulty.HARD && serverLevelAccessor.getRandom().nextFloat() < 0.1F * difficultyInstance.getSpecialMultiplier()) {
-                ((SpiderEffectsGroupData)spawnGroupData).setRandomEffect(serverLevelAccessor.getRandom());
+            if (serverLevelAccessor.getDifficulty() == Difficulty.HARD && randomSource.nextFloat() < 0.1F * difficultyInstance.getSpecialMultiplier()) {
+                ((SpiderEffectsGroupData)spawnGroupData).setRandomEffect(randomSource);
             }
         }
 

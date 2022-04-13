@@ -65,16 +65,22 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
         this.lockKey = LockCode.NO_LOCK;
         this.dataAccess = new ContainerData() {
             public int get(int i) {
+                int var10000;
                 switch (i) {
                     case 0:
-                        return BeaconBlockEntity.this.levels;
+                        var10000 = BeaconBlockEntity.this.levels;
+                        break;
                     case 1:
-                        return MobEffect.getId(BeaconBlockEntity.this.primaryPower);
+                        var10000 = MobEffect.getIdFromNullable(BeaconBlockEntity.this.primaryPower);
+                        break;
                     case 2:
-                        return MobEffect.getId(BeaconBlockEntity.this.secondaryPower);
+                        var10000 = MobEffect.getIdFromNullable(BeaconBlockEntity.this.secondaryPower);
+                        break;
                     default:
-                        return 0;
+                        var10000 = 0;
                 }
+
+                return var10000;
             }
 
             public void set(int i, int j) {
@@ -281,8 +287,8 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
 
     protected void saveAdditional(CompoundTag compoundTag) {
         super.saveAdditional(compoundTag);
-        compoundTag.putInt("Primary", MobEffect.getId(this.primaryPower));
-        compoundTag.putInt("Secondary", MobEffect.getId(this.secondaryPower));
+        compoundTag.putInt("Primary", MobEffect.getIdFromNullable(this.primaryPower));
+        compoundTag.putInt("Secondary", MobEffect.getIdFromNullable(this.secondaryPower));
         compoundTag.putInt("Levels", this.levels);
         if (this.name != null) {
             compoundTag.putString("CustomName", Component.Serializer.toJson(this.name));

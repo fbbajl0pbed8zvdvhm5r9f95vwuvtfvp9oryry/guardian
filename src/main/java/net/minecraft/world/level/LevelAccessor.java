@@ -95,10 +95,18 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
         this.levelEvent((Player)null, i, blockPos, j);
     }
 
-    void gameEvent(@Nullable Entity var1, GameEvent var2, Vec3 var3);
+    void gameEvent(GameEvent var1, Vec3 var2, @Nullable GameEvent.Context var3);
+
+    default void gameEvent(@Nullable Entity entity, GameEvent gameEvent, Vec3 vec3) {
+        this.gameEvent(gameEvent, vec3, new GameEvent.Context(entity, (BlockState)null));
+    }
 
     default void gameEvent(@Nullable Entity entity, GameEvent gameEvent, BlockPos blockPos) {
-        this.gameEvent(entity, gameEvent, Vec3.atCenterOf(blockPos));
+        this.gameEvent(gameEvent, blockPos, new GameEvent.Context(entity, (BlockState)null));
+    }
+
+    default void gameEvent(GameEvent gameEvent, BlockPos blockPos, GameEvent.Context context) {
+        this.gameEvent(gameEvent, Vec3.atCenterOf(blockPos), context);
     }
 }
 

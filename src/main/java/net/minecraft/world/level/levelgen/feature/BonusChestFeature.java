@@ -1,9 +1,9 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntListIterator;
 import java.util.Iterator;
-import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -27,14 +27,14 @@ public class BonusChestFeature extends Feature<NoneFeatureConfiguration> {
         RandomSource randomSource = featurePlaceContext.random();
         WorldGenLevel worldGenLevel = featurePlaceContext.level();
         ChunkPos chunkPos = new ChunkPos(featurePlaceContext.origin());
-        List<Integer> list = Util.shuffledCopy((List)IntStream.rangeClosed(chunkPos.getMinBlockX(), chunkPos.getMaxBlockX()).boxed().collect(Collectors.toList()), randomSource);
-        List<Integer> list2 = Util.shuffledCopy((List)IntStream.rangeClosed(chunkPos.getMinBlockZ(), chunkPos.getMaxBlockZ()).boxed().collect(Collectors.toList()), randomSource);
+        IntArrayList intArrayList = Util.toShuffledList(IntStream.rangeClosed(chunkPos.getMinBlockX(), chunkPos.getMaxBlockX()), randomSource);
+        IntArrayList intArrayList2 = Util.toShuffledList(IntStream.rangeClosed(chunkPos.getMinBlockZ(), chunkPos.getMaxBlockZ()), randomSource);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        Iterator var8 = list.iterator();
+        IntListIterator var8 = intArrayList.iterator();
 
         while(var8.hasNext()) {
             Integer integer = (Integer)var8.next();
-            Iterator var10 = list2.iterator();
+            IntListIterator var10 = intArrayList2.iterator();
 
             while(var10.hasNext()) {
                 Integer integer2 = (Integer)var10.next();

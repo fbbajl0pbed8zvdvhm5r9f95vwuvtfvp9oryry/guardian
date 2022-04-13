@@ -68,10 +68,6 @@ public class HangingRootsBlock extends Block implements SimpleWaterloggedBlock {
         }
     }
 
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.XZ;
-    }
-
     static {
         WATERLOGGED = BlockStateProperties.WATERLOGGED;
         SHAPE = Block.box(2.0, 10.0, 2.0, 14.0, 16.0, 14.0);

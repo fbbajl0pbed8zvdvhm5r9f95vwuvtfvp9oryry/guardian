@@ -44,5 +44,9 @@ public class WardenEntitySensor extends NearestLivingEntitySensor<Warden> {
     protected int radiusXZ() {
         return 24;
     }
+
+    protected int radiusY() {
+        return 24;
+    }
 }
 

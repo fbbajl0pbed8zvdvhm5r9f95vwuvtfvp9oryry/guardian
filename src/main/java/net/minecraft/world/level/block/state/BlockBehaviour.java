@@ -196,10 +196,6 @@ public abstract class BlockBehaviour {
         return false;
     }
 
-    public OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.NONE;
-    }
-
     public float getMaxHorizontalOffset() {
         return 0.25F;
     }
@@ -438,6 +434,7 @@ public abstract class BlockBehaviour {
         StatePredicate hasPostProcess;
         StatePredicate emissiveRendering;
         boolean dynamicShape;
+        Function<BlockState, OffsetType> offsetType;
 
         private Properties(Material material, MaterialColor materialColor) {
             this(material, (blockState) -> {
@@ -470,6 +467,9 @@ public abstract class BlockBehaviour {
             };
             this.emissiveRendering = (blockState, blockGetter, blockPos) -> {
                 return false;
+            };
+            this.offsetType = (blockState) -> {
+                return BlockBehaviour.OffsetType.NONE;
             };
             this.material = material;
             this.materialColor = function;
@@ -507,6 +507,7 @@ public abstract class BlockBehaviour {
             properties.canOcclude = blockBehaviour.properties.canOcclude;
             properties.isAir = blockBehaviour.properties.isAir;
             properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
+            properties.offsetType = blockBehaviour.properties.offsetType;
             return properties;
         }
 
@@ -635,12 +636,17 @@ public abstract class BlockBehaviour {
             this.explosionResistance = Math.max(0.0F, f);
             return this;
         }
-    }
 
-    public static enum OffsetType {
-        NONE,
-        XZ,
-        XYZ;
+        public Properties offsetType(OffsetType offsetType) {
+            return this.offsetType((blockState) -> {
+                return offsetType;
+            });
+        }
+
+        public Properties offsetType(Function<BlockState, OffsetType> function) {
+            this.offsetType = function;
+            return this;
+        }
     }
 
     public interface StateArgumentPredicate<A> {
@@ -665,6 +671,7 @@ public abstract class BlockBehaviour {
         private final StatePredicate isViewBlocking;
         private final StatePredicate hasPostProcess;
         private final StatePredicate emissiveRendering;
+        private final OffsetType offsetType;
         @Nullable
         protected Cache cache;
 
@@ -684,6 +691,7 @@ public abstract class BlockBehaviour {
             this.isViewBlocking = properties.isViewBlocking;
             this.hasPostProcess = properties.hasPostProcess;
             this.emissiveRendering = properties.emissiveRendering;
+            this.offsetType = (OffsetType)properties.offsetType.apply(this.asState());
         }
 
         public void initCache() {
@@ -855,15 +863,14 @@ public abstract class BlockBehaviour {
         }
 
         public Vec3 getOffset(BlockGetter blockGetter, BlockPos blockPos) {
-            Block block = this.getBlock();
-            OffsetType offsetType = block.getOffsetType();
-            if (offsetType == BlockBehaviour.OffsetType.NONE) {
+            if (this.offsetType == BlockBehaviour.OffsetType.NONE) {
                 return Vec3.ZERO;
             } else {
+                Block block = this.getBlock();
                 long l = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
                 float f = block.getMaxHorizontalOffset();
                 double d = Mth.clamp(((double)((float)(l & 15L) / 15.0F) - 0.5) * 0.5, (double)(-f), (double)f);
-                double e = offsetType == BlockBehaviour.OffsetType.XYZ ? ((double)((float)(l >> 4 & 15L) / 15.0F) - 1.0) * (double)block.getMaxVerticalOffset() : 0.0;
+                double e = this.offsetType == BlockBehaviour.OffsetType.XYZ ? ((double)((float)(l >> 4 & 15L) / 15.0F) - 1.0) * (double)block.getMaxVerticalOffset() : 0.0;
                 double g = Mth.clamp(((double)((float)(l >> 8 & 15L) / 15.0F) - 0.5) * 0.5, (double)(-f), (double)f);
                 return new Vec3(d, e, g);
             }
@@ -1045,6 +1052,10 @@ public abstract class BlockBehaviour {
             return this.requiresCorrectToolForDrops;
         }
 
+        public OffsetType getOffsetType() {
+            return this.offsetType;
+        }
+
         static final class Cache {
             private static final Direction[] DIRECTIONS = Direction.values();
             private static final int SUPPORT_TYPE_COUNT = SupportType.values().length;
@@ -1079,7 +1090,7 @@ public abstract class BlockBehaviour {
                 }
 
                 this.collisionShape = block.getCollisionShape(blockState, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
-                if (!this.collisionShape.isEmpty() && block.getOffsetType() != BlockBehaviour.OffsetType.NONE) {
+                if (!this.collisionShape.isEmpty() && blockState.getOffsetType() != BlockBehaviour.OffsetType.NONE) {
                     throw new IllegalStateException(String.format("%s has a collision shape and an offset type, but is not marked as dynamicShape in its properties.", Registry.BLOCK.getKey(block)));
                 } else {
                     this.largeCollisionShape = Arrays.stream(Direction.Axis.values()).anyMatch((axis) -> {
@@ -1112,6 +1123,12 @@ public abstract class BlockBehaviour {
                 return direction.ordinal() * SUPPORT_TYPE_COUNT + supportType.ordinal();
             }
         }
+    }
+
+    public static enum OffsetType {
+        NONE,
+        XZ,
+        XYZ;
     }
 }
 

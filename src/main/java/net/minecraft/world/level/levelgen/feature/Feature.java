@@ -83,8 +83,6 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<BlockStateConfiguration> ICEBERG;
     public static final Feature<BlockStateConfiguration> FOREST_ROCK;
     public static final Feature<DiskConfiguration> DISK;
-    public static final Feature<DiskConfiguration> SURFACE_DISK;
-    public static final Feature<DiskConfiguration> ICE_PATCH;
     public static final Feature<LakeFeature.Configuration> LAKE;
     public static final Feature<OreConfiguration> ORE;
     public static final Feature<SpikeConfiguration> END_SPIKE;
@@ -168,10 +166,6 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         return levelSimulatedReader.isStateAtPosition(blockPos, Feature::isDirt);
     }
 
-    public static boolean isAir(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
-        return levelSimulatedReader.isStateAtPosition(blockPos, BlockBehaviour.BlockStateBase::isAir);
-    }
-
     public static boolean checkNeighbors(Function<BlockPos, BlockState> function, BlockPos blockPos, Predicate<BlockState> predicate) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         Direction[] var4 = Direction.values();
@@ -235,9 +229,7 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         BLUE_ICE = register("blue_ice", new BlueIceFeature(NoneFeatureConfiguration.CODEC));
         ICEBERG = register("iceberg", new IcebergFeature(BlockStateConfiguration.CODEC));
         FOREST_ROCK = register("forest_rock", new BlockBlobFeature(BlockStateConfiguration.CODEC));
-        DISK = register("disk", new DiskReplaceFeature(DiskConfiguration.CODEC));
-        SURFACE_DISK = register("surface_disk", new SurfaceDiskFeature(DiskConfiguration.CODEC));
-        ICE_PATCH = register("ice_patch", new IcePatchFeature(DiskConfiguration.CODEC));
+        DISK = register("disk", new DiskFeature(DiskConfiguration.CODEC));
         LAKE = register("lake", new LakeFeature(LakeFeature.Configuration.CODEC));
         ORE = register("ore", new OreFeature(OreConfiguration.CODEC));
         END_SPIKE = register("end_spike", new SpikeFeature(SpikeConfiguration.CODEC));

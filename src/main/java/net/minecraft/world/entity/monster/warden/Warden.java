@@ -47,6 +47,8 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.behavior.StartAttacking;
+import net.minecraft.world.entity.ai.behavior.warden.SonicBoom;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -68,6 +70,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int GAME_EVENT_LISTENER_RANGE = 16;
     private static final int VIBRATION_COOLDOWN_TICKS = 40;
+    private static final int TIME_TO_USE_MELEE_UNTIL_SONIC_BOOM = 200;
     private static final int MAX_HEALTH = 500;
     private static final float MOVEMENT_SPEED_WHEN_FIGHTING = 0.3F;
     private static final float KNOCKBACK_RESISTANCE = 1.0F;
@@ -95,6 +98,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     public AnimationState emergeAnimationState = new AnimationState();
     public AnimationState diggingAnimationState = new AnimationState();
     public AnimationState attackAnimationState = new AnimationState();
+    public AnimationState sonicBoomAnimationState = new AnimationState();
     private final DynamicGameEventListener<VibrationListener> dynamicGameEventListener = new DynamicGameEventListener(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this, (VibrationListener.ReceivingEvent)null, 0, 0));
     private AngerManagement angerManagement = new AngerManagement(Collections.emptyList());
 
@@ -154,7 +158,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 500.0).add(Attributes.MOVEMENT_SPEED, 0.30000001192092896).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.ATTACK_KNOCKBACK, 1.5).add(Attributes.ATTACK_DAMAGE, 30.0);
     }
 
-    public boolean occludesVibrations() {
+    public boolean dampensVibrations() {
         return true;
     }
 
@@ -182,6 +186,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     public boolean doHurtTarget(Entity entity) {
         this.level.broadcastEntityEvent(this, (byte)4);
         this.playSound(SoundEvents.WARDEN_ATTACK_IMPACT, 10.0F, this.getVoicePitch());
+        SonicBoom.setCooldown(this, 100);
         return super.doHurtTarget(entity);
     }
 
@@ -260,6 +265,8 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
             this.attackAnimationState.start();
         } else if (b == 61) {
             this.tendrilAnimation = 10;
+        } else if (b == 62) {
+            this.sonicBoomAnimationState.start();
         } else {
             super.handleEntityEvent(b);
         }
@@ -446,6 +453,10 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         return (LivingEntity)this.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse((Object)null);
     }
 
+    public boolean removeWhenFarAway(double d) {
+        return !this.isPersistenceRequired();
+    }
+
     @Nullable
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         this.getBrain().setMemoryWithExpiry(MemoryModuleType.DIG_COOLDOWN, Unit.INSTANCE, 1200L);
@@ -456,15 +467,6 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         }
 
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
-    }
-
-    public double getMeleeAttackRangeSqr(LivingEntity livingEntity) {
-        return 8.0;
-    }
-
-    public boolean isWithinMeleeAttackRange(LivingEntity livingEntity) {
-        double d = this.distanceToSqr(livingEntity.getX(), livingEntity.getY() - (double)(this.getBbHeight() / 2.0F), livingEntity.getZ());
-        return d <= this.getMeleeAttackRangeSqr(livingEntity);
     }
 
     public boolean hurt(DamageSource damageSource, float f) {
@@ -478,13 +480,18 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
                 if (this.brain.getMemory(MemoryModuleType.ATTACK_TARGET).isEmpty() && entity instanceof LivingEntity) {
                     LivingEntity livingEntity = (LivingEntity)entity;
                     if (!(damageSource instanceof IndirectEntityDamageSource) || this.closerThan(livingEntity, 5.0)) {
-                        this.brain.setMemory(MemoryModuleType.ATTACK_TARGET, (Object)livingEntity);
+                        this.setAttackTarget(livingEntity);
                     }
                 }
             }
 
             return bl;
         }
+    }
+
+    public void setAttackTarget(LivingEntity livingEntity) {
+        StartAttacking.setAttackTarget(this, livingEntity);
+        SonicBoom.setCooldown(this, 200);
     }
 
     public EntityDimensions getDimensions(Pose pose) {
@@ -506,13 +513,13 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         super.doPush(entity);
     }
 
-    public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity) {
+    public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
         if (this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN)) {
             return false;
         } else if (this.isDiggingOrEmerging()) {
             return false;
         } else {
-            return !(entity instanceof LivingEntity) || this.canTargetEntity(entity);
+            return !(context.sourceEntity() instanceof LivingEntity) || this.canTargetEntity(context.sourceEntity());
         }
     }
 

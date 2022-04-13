@@ -13,7 +13,8 @@ import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.monster.warden.WardenAi;
 
 public class Sniffing<E extends Warden> extends Behavior<E> {
-    private static final double ANGER_FROM_SNIFFING_MAX_DISTANCE = 6.0;
+    private static final double ANGER_FROM_SNIFFING_MAX_DISTANCE_XZ = 6.0;
+    private static final double ANGER_FROM_SNIFFING_MAX_DISTANCE_Y = 20.0;
 
     public Sniffing(int i) {
         super(ImmutableMap.of(MemoryModuleType.IS_SNIFFING, MemoryStatus.VALUE_PRESENT, MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.NEAREST_ATTACKABLE, MemoryStatus.REGISTERED), i);
@@ -36,7 +37,7 @@ public class Sniffing<E extends Warden> extends Behavior<E> {
         Optional var10000 = warden.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE);
         Objects.requireNonNull(warden);
         var10000.filter(warden::canTargetEntity).ifPresent((livingEntity) -> {
-            if (warden.closerThan(livingEntity, 6.0)) {
+            if (warden.closerThan(livingEntity, 6.0, 20.0)) {
                 warden.increaseAngerAt(livingEntity);
             }
 

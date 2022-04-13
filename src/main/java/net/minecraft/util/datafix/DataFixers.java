@@ -6,6 +6,7 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.DataFixerBuilder;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -230,20 +231,41 @@ import net.minecraft.util.datafix.schemas.V704;
 import net.minecraft.util.datafix.schemas.V705;
 import net.minecraft.util.datafix.schemas.V808;
 import net.minecraft.util.datafix.schemas.V99;
+import org.slf4j.Logger;
 
 public class DataFixers {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final BiFunction<Integer, Schema, Schema> SAME = Schema::new;
     private static final BiFunction<Integer, Schema, Schema> SAME_NAMESPACED = NamespacedSchema::new;
-    private static final DataFixer DATA_FIXER = createFixerUpper();
+    private static final DataFixer dataFixer = createFixerUpper();
+    public static final int BLENDING_VERSION = 3088;
 
-    private static DataFixer createFixerUpper() {
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(SharedConstants.getCurrentVersion().getWorldVersion());
-        addFixers(dataFixerBuilder);
-        return dataFixerBuilder.build(Util.bootstrapExecutor());
+    private DataFixers() {
     }
 
     public static DataFixer getDataFixer() {
-        return DATA_FIXER;
+        return dataFixer;
+    }
+
+    private static synchronized DataFixer createFixerUpper() {
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(SharedConstants.getCurrentVersion().getWorldVersion());
+        addFixers(dataFixerBuilder);
+        boolean var10000;
+        switch (SharedConstants.DATAFIXER_OPTIMIZATION_OPTION) {
+            case UNINITIALIZED_OPTIMIZED:
+                var10000 = true;
+                break;
+            case UNINITIALIZED_UNOPTIMIZED:
+                var10000 = false;
+                break;
+            default:
+                throw new IllegalStateException("Already loaded");
+        }
+
+        boolean bl = var10000;
+        SharedConstants.DATAFIXER_OPTIMIZATION_OPTION = bl ? DataFixerOptimizationOption.INITIALIZED_OPTIMIZED : DataFixerOptimizationOption.INITIALIZED_UNOPTIMIZED;
+        LOGGER.info((String)"Building {} datafixer", (Object)(bl ? "optimized" : "unoptimized"));
+        return bl ? dataFixerBuilder.buildOptimized(Util.bootstrapExecutor()) : dataFixerBuilder.buildUnoptimized();
     }
 
     private static void addFixers(DataFixerBuilder dataFixerBuilder) {
@@ -648,19 +670,15 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new AddNewChoices(schema158, "Added Frog", References.ENTITY));
         dataFixerBuilder.addFixer(new AddNewChoices(schema158, "Added Tadpole", References.ENTITY));
         dataFixerBuilder.addFixer(new AddNewChoices(schema158, "Added Sculk Shrieker", References.BLOCK_ENTITY));
-        Schema schema159 = dataFixerBuilder.addSchema(3079, SAME_NAMESPACED);
-        dataFixerBuilder.addFixer(new BlendingDataFix(schema159, "Blending Data Fix v3079"));
-        Schema schema160 = dataFixerBuilder.addSchema(3081, V3081::new);
-        dataFixerBuilder.addFixer(new AddNewChoices(schema160, "Added Warden", References.ENTITY));
-        Schema schema161 = dataFixerBuilder.addSchema(3082, V3082::new);
-        dataFixerBuilder.addFixer(new AddNewChoices(schema161, "Added Chest Boat", References.ENTITY));
-        Schema schema162 = dataFixerBuilder.addSchema(3083, V3083::new);
-        dataFixerBuilder.addFixer(new AddNewChoices(schema162, "Added Allay", References.ENTITY));
-        Schema schema163 = dataFixerBuilder.addSchema(3084, SAME_NAMESPACED);
-        dataFixerBuilder.addFixer(new SimpleRenameFix(schema163, References.GAME_EVENT_NAME, ImmutableMap.builder().put("minecraft:block_press", "minecraft:block_activate").put("minecraft:block_switch", "minecraft:block_activate").put("minecraft:block_unpress", "minecraft:block_deactivate").put("minecraft:block_unswitch", "minecraft:block_deactivate").put("minecraft:drinking_finish", "minecraft:drink").put("minecraft:elytra_free_fall", "minecraft:elytra_glide").put("minecraft:entity_damaged", "minecraft:entity_damage").put("minecraft:entity_dying", "minecraft:entity_die").put("minecraft:entity_killed", "minecraft:entity_die").put("minecraft:mob_interact", "minecraft:entity_interact").put("minecraft:ravager_roar", "minecraft:entity_roar").put("minecraft:ring_bell", "minecraft:block_change").put("minecraft:shulker_close", "minecraft:container_close").put("minecraft:shulker_open", "minecraft:container_open").put("minecraft:wolf_shaking", "minecraft:entity_shake").build()));
-        Schema schema164 = dataFixerBuilder.addSchema(3085, SAME_NAMESPACED);
-        dataFixerBuilder.addFixer(new BlendingDataFix(schema164, "Blending Data Fix v3085"));
-        Schema schema165 = dataFixerBuilder.addSchema(3086, SAME_NAMESPACED);
+        Schema schema159 = dataFixerBuilder.addSchema(3081, V3081::new);
+        dataFixerBuilder.addFixer(new AddNewChoices(schema159, "Added Warden", References.ENTITY));
+        Schema schema160 = dataFixerBuilder.addSchema(3082, V3082::new);
+        dataFixerBuilder.addFixer(new AddNewChoices(schema160, "Added Chest Boat", References.ENTITY));
+        Schema schema161 = dataFixerBuilder.addSchema(3083, V3083::new);
+        dataFixerBuilder.addFixer(new AddNewChoices(schema161, "Added Allay", References.ENTITY));
+        Schema schema162 = dataFixerBuilder.addSchema(3084, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new SimpleRenameFix(schema162, References.GAME_EVENT_NAME, ImmutableMap.builder().put("minecraft:block_press", "minecraft:block_activate").put("minecraft:block_switch", "minecraft:block_activate").put("minecraft:block_unpress", "minecraft:block_deactivate").put("minecraft:block_unswitch", "minecraft:block_deactivate").put("minecraft:drinking_finish", "minecraft:drink").put("minecraft:elytra_free_fall", "minecraft:elytra_glide").put("minecraft:entity_damaged", "minecraft:entity_damage").put("minecraft:entity_dying", "minecraft:entity_die").put("minecraft:entity_killed", "minecraft:entity_die").put("minecraft:mob_interact", "minecraft:entity_interact").put("minecraft:ravager_roar", "minecraft:entity_roar").put("minecraft:ring_bell", "minecraft:block_change").put("minecraft:shulker_close", "minecraft:container_close").put("minecraft:shulker_open", "minecraft:container_open").put("minecraft:wolf_shaking", "minecraft:entity_shake").build()));
+        Schema schema163 = dataFixerBuilder.addSchema(3086, SAME_NAMESPACED);
         DSL.TypeReference var10005 = References.ENTITY;
         Int2ObjectOpenHashMap var10008 = (Int2ObjectOpenHashMap)Util.make(new Int2ObjectOpenHashMap(), (int2ObjectOpenHashMap) -> {
             int2ObjectOpenHashMap.defaultReturnValue("minecraft:tabby");
@@ -677,12 +695,12 @@ public class DataFixers {
             int2ObjectOpenHashMap.put(10, "minecraft:all_black");
         });
         Objects.requireNonNull(var10008);
-        dataFixerBuilder.addFixer(new EntityVariantFix(schema165, "Change cat variant type", var10005, "minecraft:cat", "CatType", var10008::get));
+        dataFixerBuilder.addFixer(new EntityVariantFix(schema163, "Change cat variant type", var10005, "minecraft:cat", "CatType", var10008::get));
         ImmutableMap<String, String> immutableMap4 = ImmutableMap.builder().put("textures/entity/cat/tabby.png", "minecraft:tabby").put("textures/entity/cat/black.png", "minecraft:black").put("textures/entity/cat/red.png", "minecraft:red").put("textures/entity/cat/siamese.png", "minecraft:siamese").put("textures/entity/cat/british_shorthair.png", "minecraft:british").put("textures/entity/cat/calico.png", "minecraft:calico").put("textures/entity/cat/persian.png", "minecraft:persian").put("textures/entity/cat/ragdoll.png", "minecraft:ragdoll").put("textures/entity/cat/white.png", "minecraft:white").put("textures/entity/cat/jellie.png", "minecraft:jellie").put("textures/entity/cat/all_black.png", "minecraft:all_black").build();
-        dataFixerBuilder.addFixer(new CriteriaRenameFix(schema165, "Migrate cat variant advancement", "minecraft:husbandry/complete_catalogue", (string) -> {
+        dataFixerBuilder.addFixer(new CriteriaRenameFix(schema163, "Migrate cat variant advancement", "minecraft:husbandry/complete_catalogue", (string) -> {
             return (String)immutableMap4.getOrDefault(string, string);
         }));
-        Schema schema166 = dataFixerBuilder.addSchema(3087, SAME_NAMESPACED);
+        Schema schema164 = dataFixerBuilder.addSchema(3087, SAME_NAMESPACED);
         var10005 = References.ENTITY;
         var10008 = (Int2ObjectOpenHashMap)Util.make(new Int2ObjectOpenHashMap(), (int2ObjectOpenHashMap) -> {
             int2ObjectOpenHashMap.put(0, "minecraft:temperate");
@@ -690,9 +708,9 @@ public class DataFixers {
             int2ObjectOpenHashMap.put(2, "minecraft:cold");
         });
         Objects.requireNonNull(var10008);
-        dataFixerBuilder.addFixer(new EntityVariantFix(schema166, "Change frog variant type", var10005, "minecraft:frog", "Variant", var10008::get));
-        Schema schema167 = dataFixerBuilder.addSchema(3088, SAME_NAMESPACED);
-        dataFixerBuilder.addFixer(new BlendingDataFix(schema167, "Blending Data Fix v3088"));
+        dataFixerBuilder.addFixer(new EntityVariantFix(schema164, "Change frog variant type", var10005, "minecraft:frog", "Variant", var10008::get));
+        Schema schema165 = dataFixerBuilder.addSchema(3088, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new BlendingDataFix(schema165));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> map) {

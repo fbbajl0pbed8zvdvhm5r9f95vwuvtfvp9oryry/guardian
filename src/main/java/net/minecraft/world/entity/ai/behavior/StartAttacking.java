@@ -41,11 +41,11 @@ public class StartAttacking<E extends Mob> extends Behavior<E> {
 
     protected void start(ServerLevel serverLevel, E mob, long l) {
         ((Optional)this.targetFinderFunction.apply(mob)).ifPresent((livingEntity) -> {
-            this.setAttackTarget(mob, livingEntity);
+            setAttackTarget(mob, livingEntity);
         });
     }
 
-    private void setAttackTarget(E mob, LivingEntity livingEntity) {
+    public static <E extends Mob> void setAttackTarget(E mob, LivingEntity livingEntity) {
         mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, (Object)livingEntity);
         mob.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
     }

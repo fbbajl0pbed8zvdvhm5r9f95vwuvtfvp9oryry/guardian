@@ -112,12 +112,12 @@ public class ItemInHandRenderer {
     private final EntityRenderDispatcher entityRenderDispatcher;
     private final ItemRenderer itemRenderer;
 
-    public ItemInHandRenderer(Minecraft minecraft) {
+    public ItemInHandRenderer(Minecraft minecraft, EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer) {
         this.mainHandItem = ItemStack.EMPTY;
         this.offHandItem = ItemStack.EMPTY;
         this.minecraft = minecraft;
-        this.entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
-        this.itemRenderer = minecraft.getItemRenderer();
+        this.entityRenderDispatcher = entityRenderDispatcher;
+        this.itemRenderer = itemRenderer;
     }
 
     public void renderItem(LivingEntity livingEntity, ItemStack itemStack, ItemTransforms.TransformType transformType, boolean bl, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {

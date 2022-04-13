@@ -341,7 +341,7 @@ public class Cat extends TamableAnimal {
         boolean bl = serverLevelAccessor.getMoonBrightness() > 0.9F;
         TagKey<CatVariant> tagKey = bl ? CatVariantTags.FULL_MOON_SPAWNS : CatVariantTags.DEFAULT_SPAWNS;
         Registry.CAT_VARIANT.getTag(tagKey).flatMap((named) -> {
-            return named.getRandomElement(this.random);
+            return named.getRandomElement(serverLevelAccessor.getRandom());
         }).ifPresent((holder) -> {
             this.setCatVariant((CatVariant)holder.value());
         });

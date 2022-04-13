@@ -17,7 +17,7 @@ public class EvokerRenderer<T extends SpellcasterIllager> extends IllagerRendere
 
     public EvokerRenderer(EntityRendererProvider.Context context) {
         super(context, new IllagerModel(context.bakeLayer(ModelLayers.EVOKER)), 0.5F);
-        this.addLayer(new ItemInHandLayer<T, IllagerModel<T>>(this) {
+        this.addLayer(new ItemInHandLayer<T, IllagerModel<T>>(this, context.getItemInHandRenderer()) {
             public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, T spellcasterIllager, float f, float g, float h, float j, float k, float l) {
                 if (spellcasterIllager.isCastingSpell()) {
                     super.render(poseStack, multiBufferSource, i, (LivingEntity)spellcasterIllager, f, g, h, j, k, l);

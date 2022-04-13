@@ -199,7 +199,7 @@ public class ZombifiedPiglin extends Zombie implements NeutralMob {
         return SoundEvents.ZOMBIFIED_PIGLIN_DEATH;
     }
 
-    protected void populateDefaultEquipmentSlots(DifficultyInstance difficultyInstance) {
+    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
     }
 

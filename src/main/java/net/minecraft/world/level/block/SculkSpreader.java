@@ -11,6 +11,7 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -201,12 +202,12 @@ public class SculkSpreader {
     }
 
     public static class ChargeCursor {
-        private static final List<Vec3i> NON_CORNER_NEIGHBOURS = (List)Util.make(new ArrayList(18), (arrayList) -> {
+        private static final ObjectArrayList<Vec3i> NON_CORNER_NEIGHBOURS = (ObjectArrayList)Util.make(new ObjectArrayList(18), (objectArrayList) -> {
             Stream var10000 = BlockPos.betweenClosedStream(new BlockPos(-1, -1, -1), new BlockPos(1, 1, 1)).filter((blockPos) -> {
                 return (blockPos.getX() == 0 || blockPos.getY() == 0 || blockPos.getZ() == 0) && !blockPos.equals(BlockPos.ZERO);
             }).map(BlockPos::immutable);
-            Objects.requireNonNull(arrayList);
-            var10000.forEach(arrayList::add);
+            Objects.requireNonNull(objectArrayList);
+            var10000.forEach(objectArrayList::add);
         });
         public static final int MAX_CURSOR_DECAY_DELAY = 1;
         private BlockPos pos;

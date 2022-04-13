@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import net.minecraft.WorldVersion;
 import net.minecraft.server.Bootstrap;
 import org.slf4j.Logger;
 
@@ -16,11 +17,16 @@ public class DataGenerator {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Collection<Path> inputFolders;
     private final Path outputFolder;
-    private final List<DataProvider> providers = Lists.newArrayList();
+    private final List<DataProvider> allProviders = Lists.newArrayList();
+    private final List<DataProvider> providersToRun = Lists.newArrayList();
+    private final WorldVersion version;
+    private final boolean alwaysGenerate;
 
-    public DataGenerator(Path path, Collection<Path> collection) {
+    public DataGenerator(Path path, Collection<Path> collection, WorldVersion worldVersion, boolean bl) {
         this.outputFolder = path;
         this.inputFolders = collection;
+        this.version = worldVersion;
+        this.alwaysGenerate = bl;
     }
 
     public Collection<Path> getInputFolders() {
@@ -32,28 +38,38 @@ public class DataGenerator {
     }
 
     public void run() throws IOException {
-        HashCache hashCache = new HashCache(this.outputFolder, "cache");
-        hashCache.keep(this.getOutputFolder().resolve("version.json"));
+        HashCache hashCache = new HashCache(this.outputFolder, this.allProviders, this.version);
         Stopwatch stopwatch = Stopwatch.createStarted();
         Stopwatch stopwatch2 = Stopwatch.createUnstarted();
-        Iterator var4 = this.providers.iterator();
+        Iterator var4 = this.providersToRun.iterator();
 
-        while(var4.hasNext()) {
-            DataProvider dataProvider = (DataProvider)var4.next();
-            LOGGER.info((String)"Starting provider: {}", (Object)dataProvider.getName());
-            stopwatch2.start();
-            dataProvider.run(hashCache);
-            stopwatch2.stop();
-            LOGGER.info((String)"{} finished after {} ms", (Object)dataProvider.getName(), (Object)stopwatch2.elapsed(TimeUnit.MILLISECONDS));
-            stopwatch2.reset();
+        while(true) {
+            while(var4.hasNext()) {
+                DataProvider dataProvider = (DataProvider)var4.next();
+                if (!this.alwaysGenerate && !hashCache.shouldRunInThisVersion(dataProvider)) {
+                    LOGGER.debug((String)"Generator {} already run for version {}", (Object)dataProvider.getName(), (Object)this.version.getName());
+                } else {
+                    LOGGER.info((String)"Starting provider: {}", (Object)dataProvider.getName());
+                    stopwatch2.start();
+                    dataProvider.run(hashCache.getUpdater(dataProvider));
+                    stopwatch2.stop();
+                    LOGGER.info((String)"{} finished after {} ms", (Object)dataProvider.getName(), (Object)stopwatch2.elapsed(TimeUnit.MILLISECONDS));
+                    stopwatch2.reset();
+                }
+            }
+
+            LOGGER.info((String)"All providers took: {} ms", (Object)stopwatch.elapsed(TimeUnit.MILLISECONDS));
+            hashCache.purgeStaleAndWrite();
+            return;
         }
-
-        LOGGER.info((String)"All providers took: {} ms", (Object)stopwatch.elapsed(TimeUnit.MILLISECONDS));
-        hashCache.purgeStaleAndWrite();
     }
 
-    public void addProvider(DataProvider dataProvider) {
-        this.providers.add(dataProvider);
+    public void addProvider(boolean bl, DataProvider dataProvider) {
+        if (bl) {
+            this.providersToRun.add(dataProvider);
+        }
+
+        this.allProviders.add(dataProvider);
     }
 
     static {

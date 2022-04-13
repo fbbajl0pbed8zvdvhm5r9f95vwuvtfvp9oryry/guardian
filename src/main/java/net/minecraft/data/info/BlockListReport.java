@@ -11,9 +11,9 @@ import java.nio.file.Path;
 import java.util.Iterator;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.data.HashCache;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,7 +28,7 @@ public class BlockListReport implements DataProvider {
         this.generator = dataGenerator;
     }
 
-    public void run(HashCache hashCache) throws IOException {
+    public void run(CachedOutput cachedOutput) throws IOException {
         JsonObject jsonObject = new JsonObject();
         Iterator var3 = Registry.BLOCK.iterator();
 
@@ -89,7 +89,7 @@ public class BlockListReport implements DataProvider {
         }
 
         Path path = this.generator.getOutputFolder().resolve("reports/blocks.json");
-        DataProvider.save(GSON, hashCache, jsonObject, path);
+        DataProvider.save(GSON, cachedOutput, jsonObject, path);
     }
 
     public String getName() {

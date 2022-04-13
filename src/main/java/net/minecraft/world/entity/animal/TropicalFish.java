@@ -164,6 +164,7 @@ public class TropicalFish extends AbstractSchoolingFish {
             this.setVariant(compoundTag.getInt("BucketVariantTag"));
             return (SpawnGroupData)spawnGroupData;
         } else {
+            RandomSource randomSource = serverLevelAccessor.getRandom();
             int n;
             int o;
             int p;
@@ -174,8 +175,8 @@ public class TropicalFish extends AbstractSchoolingFish {
                 o = tropicalFishGroupData.pattern;
                 p = tropicalFishGroupData.baseColor;
                 q = tropicalFishGroupData.patternColor;
-            } else if ((double)this.random.nextFloat() < 0.9) {
-                int m = Util.getRandom(COMMON_VARIANTS, this.random);
+            } else if ((double)randomSource.nextFloat() < 0.9) {
+                int m = Util.getRandom(COMMON_VARIANTS, randomSource);
                 n = m & 255;
                 o = (m & '\uff00') >> 8;
                 p = (m & 16711680) >> 16;
@@ -183,10 +184,10 @@ public class TropicalFish extends AbstractSchoolingFish {
                 spawnGroupData = new TropicalFishGroupData(this, n, o, p, q);
             } else {
                 this.isSchool = false;
-                n = this.random.nextInt(2);
-                o = this.random.nextInt(6);
-                p = this.random.nextInt(15);
-                q = this.random.nextInt(15);
+                n = randomSource.nextInt(2);
+                o = randomSource.nextInt(6);
+                p = randomSource.nextInt(15);
+                q = randomSource.nextInt(15);
             }
 
             this.setVariant(n | o << 8 | p << 16 | q << 24);

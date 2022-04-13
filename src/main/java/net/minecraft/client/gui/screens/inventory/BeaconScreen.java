@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -166,7 +167,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         public void onPress() {
-            BeaconScreen.this.minecraft.getConnection().send((Packet)(new ServerboundSetBeaconPacket(BeaconScreen.this.primary, BeaconScreen.this.secondary)));
+            BeaconScreen.this.minecraft.getConnection().send((Packet)(new ServerboundSetBeaconPacket(Optional.ofNullable(BeaconScreen.this.primary), Optional.ofNullable(BeaconScreen.this.secondary))));
             BeaconScreen.this.minecraft.player.closeContainer();
         }
 

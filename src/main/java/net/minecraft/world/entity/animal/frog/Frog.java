@@ -227,7 +227,7 @@ public class Frog extends Animal {
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Frog frog = (Frog)EntityType.FROG.create(serverLevel);
         if (frog != null) {
-            FrogAi.initMemories(frog);
+            FrogAi.initMemories(frog, serverLevel.getRandom());
         }
 
         return frog;
@@ -273,7 +273,7 @@ public class Frog extends Animal {
             this.setVariant(FrogVariant.TEMPERATE);
         }
 
-        FrogAi.initMemories(this);
+        FrogAi.initMemories(this, serverLevelAccessor.getRandom());
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, spawnGroupData, compoundTag);
     }
 

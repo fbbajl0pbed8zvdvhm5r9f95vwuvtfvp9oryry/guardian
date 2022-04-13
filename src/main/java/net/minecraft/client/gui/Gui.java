@@ -141,22 +141,22 @@ public class Gui extends GuiComponent {
     private final Map<ChatType, List<ChatListener>> chatListeners;
     private float scopeScale;
 
-    public Gui(Minecraft minecraft) {
+    public Gui(Minecraft minecraft, ItemRenderer itemRenderer) {
         this.lastToolHighlight = ItemStack.EMPTY;
         this.chatListeners = Maps.newHashMap();
         this.minecraft = minecraft;
-        this.itemRenderer = minecraft.getItemRenderer();
+        this.itemRenderer = itemRenderer;
         this.debugScreen = new DebugScreenOverlay(minecraft);
         this.spectatorGui = new SpectatorGui(minecraft);
         this.chat = new ChatComponent(minecraft);
         this.tabList = new PlayerTabOverlay(minecraft, this);
         this.bossOverlay = new BossHealthOverlay(minecraft);
         this.subtitleOverlay = new SubtitleOverlay(minecraft);
-        ChatType[] var2 = ChatType.values();
-        int var3 = var2.length;
+        ChatType[] var3 = ChatType.values();
+        int var4 = var3.length;
 
-        for(int var4 = 0; var4 < var3; ++var4) {
-            ChatType chatType = var2[var4];
+        for(int var5 = 0; var5 < var4; ++var5) {
+            ChatType chatType = var3[var5];
             this.chatListeners.put(chatType, Lists.newArrayList());
         }
 

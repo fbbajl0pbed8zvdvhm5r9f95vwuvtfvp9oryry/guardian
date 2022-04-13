@@ -116,6 +116,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.ENTITY_EFFECT, (SpriteParticleRegistration)(SpellParticle.MobProvider::new));
         this.register(ParticleTypes.EXPLOSION_EMITTER, (ParticleProvider)(new HugeExplosionSeedParticle.Provider()));
         this.register(ParticleTypes.EXPLOSION, (SpriteParticleRegistration)(HugeExplosionParticle.Provider::new));
+        this.register(ParticleTypes.SONIC_BOOM, (SpriteParticleRegistration)(HugeExplosionParticle.Provider::new));
         this.register(ParticleTypes.FALLING_DUST, FallingDustParticle.Provider::new);
         this.register(ParticleTypes.FIREWORK, (SpriteParticleRegistration)(FireworkParticles.SparkProvider::new));
         this.register(ParticleTypes.FISHING, (SpriteParticleRegistration)(WakeParticle.Provider::new));

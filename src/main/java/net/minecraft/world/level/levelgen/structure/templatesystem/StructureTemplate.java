@@ -4,7 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
-import java.util.Collections;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
@@ -188,11 +188,11 @@ public class StructureTemplate {
         return this.filterBlocks(blockPos, structurePlaceSettings, block, true);
     }
 
-    public List<StructureBlockInfo> filterBlocks(BlockPos blockPos, StructurePlaceSettings structurePlaceSettings, Block block, boolean bl) {
-        List<StructureBlockInfo> list = Lists.newArrayList();
+    public ObjectArrayList<StructureBlockInfo> filterBlocks(BlockPos blockPos, StructurePlaceSettings structurePlaceSettings, Block block, boolean bl) {
+        ObjectArrayList<StructureBlockInfo> objectArrayList = new ObjectArrayList();
         BoundingBox boundingBox = structurePlaceSettings.getBoundingBox();
         if (this.palettes.isEmpty()) {
-            return Collections.emptyList();
+            return objectArrayList;
         } else {
             Iterator var7 = structurePlaceSettings.getRandomPalette(this.palettes, blockPos).blocks(block).iterator();
 
@@ -201,14 +201,14 @@ public class StructureTemplate {
                 BlockPos blockPos2;
                 do {
                     if (!var7.hasNext()) {
-                        return list;
+                        return objectArrayList;
                     }
 
                     structureBlockInfo = (StructureBlockInfo)var7.next();
                     blockPos2 = bl ? calculateRelativePosition(structurePlaceSettings, structureBlockInfo.pos).offset(blockPos) : structureBlockInfo.pos;
                 } while(boundingBox != null && !boundingBox.isInside(blockPos2));
 
-                list.add(new StructureBlockInfo(blockPos2, structureBlockInfo.state.rotate(structurePlaceSettings.getRotation()), structureBlockInfo.nbt));
+                objectArrayList.add(new StructureBlockInfo(blockPos2, structureBlockInfo.state.rotate(structurePlaceSettings.getRotation()), structureBlockInfo.nbt));
             }
         }
     }

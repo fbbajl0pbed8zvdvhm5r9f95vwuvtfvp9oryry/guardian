@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
@@ -73,7 +74,7 @@ public abstract class AbstractCandleBlock extends Block {
         }
 
         levelAccessor.playSound((Player)null, blockPos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
-        levelAccessor.gameEvent(player, GameEvent.BLOCK_CHANGE, (BlockPos)blockPos);
+        levelAccessor.gameEvent((Entity)player, (GameEvent)GameEvent.BLOCK_CHANGE, (BlockPos)blockPos);
     }
 
     private static void setLit(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos, boolean bl) {

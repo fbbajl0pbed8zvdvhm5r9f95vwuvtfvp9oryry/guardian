@@ -278,7 +278,7 @@ public class DebugPackets {
 
     private static void sendPacketToAllPlayers(ServerLevel serverLevel, FriendlyByteBuf friendlyByteBuf, ResourceLocation resourceLocation) {
         Packet<?> packet = new ClientboundCustomPayloadPacket(resourceLocation, friendlyByteBuf);
-        Iterator var4 = serverLevel.getLevel().players().iterator();
+        Iterator var4 = serverLevel.players().iterator();
 
         while(var4.hasNext()) {
             Player player = (Player)var4.next();

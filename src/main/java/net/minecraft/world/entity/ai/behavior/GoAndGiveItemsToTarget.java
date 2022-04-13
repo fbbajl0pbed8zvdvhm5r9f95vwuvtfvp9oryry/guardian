@@ -7,7 +7,6 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -52,19 +51,10 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
                 ItemStack itemStack = ((InventoryCarrier)livingEntity).getInventory().removeItem(0, 1);
                 if (!itemStack.isEmpty()) {
                     BehaviorUtils.throwItem(livingEntity, itemStack, getThrowPosition(positionTracker));
-                    if (positionTracker instanceof EntityTracker) {
-                        EntityTracker entityTracker = (EntityTracker)positionTracker;
-                        Entity var12 = entityTracker.getEntity();
-                        if (var12 instanceof ServerPlayer) {
-                            ServerPlayer serverPlayer = (ServerPlayer)var12;
-                            CriteriaTriggers.ITEM_DELIVERED_TO_PLAYER.trigger(serverPlayer);
-                        }
-                    }
-
                     if (livingEntity instanceof Allay) {
                         Allay allay = (Allay)livingEntity;
-                        AllayAi.getLikedPlayer(allay).ifPresent((serverPlayerx) -> {
-                            this.triggerDropItemOnBlock(positionTracker, itemStack, serverPlayerx);
+                        AllayAi.getLikedPlayer(allay).ifPresent((serverPlayer) -> {
+                            this.triggerDropItemOnBlock(positionTracker, itemStack, serverPlayer);
                         });
                     }
 

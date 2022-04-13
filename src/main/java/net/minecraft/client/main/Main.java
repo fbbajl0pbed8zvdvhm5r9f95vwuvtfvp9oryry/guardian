@@ -33,12 +33,12 @@ import net.minecraft.client.Options;
 import net.minecraft.client.User;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
-import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -48,6 +48,7 @@ public class Main {
     @DontObfuscate
     public static void main(String[] strings) {
         SharedConstants.tryDetectVersion();
+        SharedConstants.enableDataFixerOptimizations();
         OptionParser optionParser = new OptionParser();
         optionParser.allowsUnrecognizedOptions();
         optionParser.accepts("demo");
@@ -122,7 +123,7 @@ public class Main {
         File file = (File)parseArgument(optionSet, optionSpec4);
         File file2 = optionSet.has((OptionSpec)optionSpec5) ? (File)parseArgument(optionSet, optionSpec5) : new File(file, "assets/");
         File file3 = optionSet.has((OptionSpec)optionSpec6) ? (File)parseArgument(optionSet, optionSpec6) : new File(file, "resourcepacks/");
-        String string6 = optionSet.has((OptionSpec)optionSpec12) ? (String)optionSpec12.value(optionSet) : Player.createPlayerUUID((String)optionSpec11.value(optionSet)).toString();
+        String string6 = optionSet.has((OptionSpec)optionSpec12) ? (String)optionSpec12.value(optionSet) : UUIDUtil.createOfflinePlayerUUID((String)optionSpec11.value(optionSet)).toString();
         String string7 = optionSet.has((OptionSpec)optionSpec23) ? (String)optionSpec23.value(optionSet) : null;
         String string8 = (String)optionSet.valueOf((OptionSpec)optionSpec13);
         String string9 = (String)optionSet.valueOf((OptionSpec)optionSpec14);

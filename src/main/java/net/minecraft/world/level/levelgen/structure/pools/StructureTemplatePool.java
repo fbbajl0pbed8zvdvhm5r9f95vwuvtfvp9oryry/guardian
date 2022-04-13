@@ -7,6 +7,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.Function;
@@ -36,14 +37,14 @@ public class StructureTemplatePool {
     public static final Codec<Holder<StructureTemplatePool>> CODEC;
     private final ResourceLocation name;
     private final List<Pair<StructurePoolElement, Integer>> rawTemplates;
-    private final List<StructurePoolElement> templates;
+    private final ObjectArrayList<StructurePoolElement> templates;
     private final ResourceLocation fallback;
     private int maxSize = Integer.MIN_VALUE;
 
     public StructureTemplatePool(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, List<Pair<StructurePoolElement, Integer>> list) {
         this.name = resourceLocation;
         this.rawTemplates = list;
-        this.templates = Lists.newArrayList();
+        this.templates = new ObjectArrayList();
         Iterator var4 = list.iterator();
 
         while(var4.hasNext()) {
@@ -61,7 +62,7 @@ public class StructureTemplatePool {
     public StructureTemplatePool(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, List<Pair<Function<Projection, ? extends StructurePoolElement>, Integer>> list, Projection projection) {
         this.name = resourceLocation;
         this.rawTemplates = Lists.newArrayList();
-        this.templates = Lists.newArrayList();
+        this.templates = new ObjectArrayList();
         Iterator var5 = list.iterator();
 
         while(var5.hasNext()) {

@@ -271,7 +271,6 @@ public class Items {
     public static final Item PURPUR_PILLAR;
     public static final Item PURPUR_STAIRS;
     public static final Item SPAWNER;
-    public static final Item OAK_STAIRS;
     public static final Item CHEST;
     public static final Item CRAFTING_TABLE;
     public static final Item FARMLAND;
@@ -354,9 +353,13 @@ public class Items {
     public static final Item SANDSTONE_STAIRS;
     public static final Item ENDER_CHEST;
     public static final Item EMERALD_BLOCK;
+    public static final Item OAK_STAIRS;
     public static final Item SPRUCE_STAIRS;
     public static final Item BIRCH_STAIRS;
     public static final Item JUNGLE_STAIRS;
+    public static final Item ACACIA_STAIRS;
+    public static final Item DARK_OAK_STAIRS;
+    public static final Item MANGROVE_STAIRS;
     public static final Item CRIMSON_STAIRS;
     public static final Item WARPED_STAIRS;
     public static final Item COMMAND_BLOCK;
@@ -428,9 +431,6 @@ public class Items {
     public static final Item BLACK_CARPET;
     public static final Item TERRACOTTA;
     public static final Item PACKED_ICE;
-    public static final Item ACACIA_STAIRS;
-    public static final Item DARK_OAK_STAIRS;
-    public static final Item MANGROVE_STAIRS;
     public static final Item DIRT_PATH;
     public static final Item SUNFLOWER;
     public static final Item LILAC;
@@ -849,6 +849,7 @@ public class Items {
     public static final Item SLIME_BALL;
     public static final Item EGG;
     public static final Item COMPASS;
+    public static final Item RECOVERY_COMPASS;
     public static final Item BUNDLE;
     public static final Item FISHING_ROD;
     public static final Item CLOCK;
@@ -1163,7 +1164,6 @@ public class Items {
     public static final Item PEARLESCENT_FROGLIGHT;
     public static final Item FROGSPAWN;
     public static final Item ECHO_SHARD;
-    public static final Item RECOVERY_COMPASS;
 
     private static <T> Optional<T> ifPart2(T object) {
         return Optional.empty();
@@ -1475,7 +1475,6 @@ public class Items {
         PURPUR_PILLAR = registerBlock(Blocks.PURPUR_PILLAR, CreativeModeTab.TAB_BUILDING_BLOCKS);
         PURPUR_STAIRS = registerBlock(Blocks.PURPUR_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         SPAWNER = registerBlock(new BlockItem(Blocks.SPAWNER, (new Item.Properties()).rarity(Rarity.EPIC)));
-        OAK_STAIRS = registerBlock(Blocks.OAK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CHEST = registerBlock(Blocks.CHEST, CreativeModeTab.TAB_DECORATIONS);
         CRAFTING_TABLE = registerBlock(Blocks.CRAFTING_TABLE, CreativeModeTab.TAB_DECORATIONS);
         FARMLAND = registerBlock(Blocks.FARMLAND, CreativeModeTab.TAB_DECORATIONS);
@@ -1558,9 +1557,13 @@ public class Items {
         SANDSTONE_STAIRS = registerBlock(Blocks.SANDSTONE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         ENDER_CHEST = registerBlock(Blocks.ENDER_CHEST, CreativeModeTab.TAB_DECORATIONS);
         EMERALD_BLOCK = registerBlock(Blocks.EMERALD_BLOCK, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        OAK_STAIRS = registerBlock(Blocks.OAK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         SPRUCE_STAIRS = registerBlock(Blocks.SPRUCE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         BIRCH_STAIRS = registerBlock(Blocks.BIRCH_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         JUNGLE_STAIRS = registerBlock(Blocks.JUNGLE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        ACACIA_STAIRS = registerBlock(Blocks.ACACIA_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        DARK_OAK_STAIRS = registerBlock(Blocks.DARK_OAK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
+        MANGROVE_STAIRS = registerBlock(Blocks.MANGROVE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         CRIMSON_STAIRS = registerBlock(Blocks.CRIMSON_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         WARPED_STAIRS = registerBlock(Blocks.WARPED_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         COMMAND_BLOCK = registerBlock((BlockItem)(new GameMasterBlockItem(Blocks.COMMAND_BLOCK, (new Item.Properties()).rarity(Rarity.EPIC))));
@@ -1632,9 +1635,6 @@ public class Items {
         BLACK_CARPET = registerBlock(Blocks.BLACK_CARPET, CreativeModeTab.TAB_DECORATIONS);
         TERRACOTTA = registerBlock(Blocks.TERRACOTTA, CreativeModeTab.TAB_BUILDING_BLOCKS);
         PACKED_ICE = registerBlock(Blocks.PACKED_ICE, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        ACACIA_STAIRS = registerBlock(Blocks.ACACIA_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        DARK_OAK_STAIRS = registerBlock(Blocks.DARK_OAK_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
-        MANGROVE_STAIRS = registerBlock(Blocks.MANGROVE_STAIRS, CreativeModeTab.TAB_BUILDING_BLOCKS);
         DIRT_PATH = registerBlock(Blocks.DIRT_PATH, CreativeModeTab.TAB_DECORATIONS);
         SUNFLOWER = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.SUNFLOWER, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS))));
         LILAC = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.LILAC, (new Item.Properties()).tab(CreativeModeTab.TAB_DECORATIONS))));
@@ -2053,6 +2053,7 @@ public class Items {
         SLIME_BALL = registerItem("slime_ball", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MISC)));
         EGG = registerItem((String)"egg", new EggItem((new Item.Properties()).stacksTo(16).tab(CreativeModeTab.TAB_MATERIALS)));
         COMPASS = registerItem((String)"compass", new CompassItem((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
+        RECOVERY_COMPASS = registerItem("recovery_compass", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
         BUNDLE = registerItem((String)"bundle", new BundleItem((new Item.Properties()).stacksTo(1).tab((CreativeModeTab)ifPart2(CreativeModeTab.TAB_TOOLS).orElse((Object)null))));
         FISHING_ROD = registerItem((String)"fishing_rod", new FishingRodItem((new Item.Properties()).durability(64).tab(CreativeModeTab.TAB_TOOLS)));
         CLOCK = registerItem("clock", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
@@ -2367,7 +2368,6 @@ public class Items {
         PEARLESCENT_FROGLIGHT = registerBlock(Blocks.PEARLESCENT_FROGLIGHT, CreativeModeTab.TAB_DECORATIONS);
         FROGSPAWN = registerBlock((BlockItem)(new PlaceOnWaterBlockItem(Blocks.FROGSPAWN, (new Item.Properties()).tab(CreativeModeTab.TAB_MISC))));
         ECHO_SHARD = registerItem("echo_shard", new Item((new Item.Properties()).tab(CreativeModeTab.TAB_MATERIALS)));
-        RECOVERY_COMPASS = registerItem((String)"recovery_compass", new CompassItem((new Item.Properties()).tab(CreativeModeTab.TAB_TOOLS)));
     }
 }
 

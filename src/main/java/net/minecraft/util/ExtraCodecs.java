@@ -30,7 +30,7 @@ import java.util.regex.PatternSyntaxException;
 import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.SerializableUUID;
+import net.minecraft.core.UUIDUtil;
 import org.apache.commons.lang3.mutable.MutableObject;
 
 public class ExtraCodecs {
@@ -255,7 +255,7 @@ public class ExtraCodecs {
     }
 
     static {
-        UUID = SerializableUUID.CODEC;
+        UUID = UUIDUtil.CODEC;
         NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, (integer) -> {
             return "Value must be non-negative: " + integer;
         });

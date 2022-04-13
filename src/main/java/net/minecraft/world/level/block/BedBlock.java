@@ -101,7 +101,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                 return InteractionResult.SUCCESS;
             } else {
                 player.startSleepInBed(blockPos).ifLeft((bedSleepingProblem) -> {
-                    if (bedSleepingProblem != null) {
+                    if (bedSleepingProblem.getMessage() != null) {
                         player.displayClientMessage(bedSleepingProblem.getMessage(), true);
                     }
 

@@ -51,10 +51,6 @@ public class BambooBlock extends Block implements BonemealableBlock {
         builder.add(AGE, LEAVES, STAGE);
     }
 
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.XZ;
-    }
-
     public boolean propagatesSkylightDown(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
         return true;
     }

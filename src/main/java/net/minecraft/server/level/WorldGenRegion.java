@@ -377,7 +377,7 @@ public class WorldGenRegion implements WorldGenLevel {
     public void levelEvent(@Nullable Player player, int i, BlockPos blockPos, int j) {
     }
 
-    public void gameEvent(@Nullable Entity entity, GameEvent gameEvent, Vec3 vec3) {
+    public void gameEvent(GameEvent gameEvent, Vec3 vec3, @Nullable GameEvent.Context context) {
     }
 
     public DimensionType dimensionType() {

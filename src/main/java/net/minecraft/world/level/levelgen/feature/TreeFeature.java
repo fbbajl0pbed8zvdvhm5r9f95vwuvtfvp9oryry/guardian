@@ -4,16 +4,13 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
-import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
@@ -26,6 +23,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 import net.minecraft.world.level.levelgen.feature.rootplacers.RootPlacer;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.material.Material;
@@ -60,7 +58,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
     private static boolean isReplaceablePlant(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
         return levelSimulatedReader.isStateAtPosition(blockPos, (blockState) -> {
             Material material = blockState.getMaterial();
-            return material == Material.REPLACEABLE_PLANT || material == Material.REPLACEABLE_WATER_PLANT;
+            return material == Material.REPLACEABLE_PLANT || material == Material.REPLACEABLE_WATER_PLANT || material == Material.REPLACEABLE_FIREPROOF_PLANT;
         });
     }
 
@@ -77,25 +75,22 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         int j = treeConfiguration.foliagePlacer.foliageHeight(randomSource, i, treeConfiguration);
         int k = i - j;
         int l = treeConfiguration.foliagePlacer.foliageRadius(randomSource, k);
-        if (blockPos.getY() >= worldGenLevel.getMinBuildHeight() + 1 && blockPos.getY() + i + 1 <= worldGenLevel.getMaxBuildHeight()) {
+        BlockPos blockPos2 = (BlockPos)treeConfiguration.rootPlacer.map((rootPlacer) -> {
+            return rootPlacer.getTrunkOrigin(blockPos, randomSource);
+        }).orElse(blockPos);
+        int m = Math.min(blockPos.getY(), blockPos2.getY());
+        int n = Math.max(blockPos.getY(), blockPos2.getY()) + i + 1;
+        if (m >= worldGenLevel.getMinBuildHeight() + 1 && n <= worldGenLevel.getMaxBuildHeight()) {
             OptionalInt optionalInt = treeConfiguration.minimumSize.minClippedHeight();
-            int m = this.getMaxFreeTreeHeight(worldGenLevel, i, blockPos, treeConfiguration);
-            if (m < i && (!optionalInt.isPresent() || m < optionalInt.getAsInt())) {
+            int o = this.getMaxFreeTreeHeight(worldGenLevel, i, blockPos2, treeConfiguration);
+            if (o < i && (optionalInt.isEmpty() || o < optionalInt.getAsInt())) {
+                return false;
+            } else if (treeConfiguration.rootPlacer.isPresent() && !((RootPlacer)treeConfiguration.rootPlacer.get()).placeRoots(worldGenLevel, biConsumer, randomSource, blockPos, blockPos2, treeConfiguration)) {
                 return false;
             } else {
-                BlockPos blockPos2 = blockPos;
-                if (treeConfiguration.rootPlacer.isPresent()) {
-                    Optional<BlockPos> optional = ((RootPlacer)treeConfiguration.rootPlacer.get()).placeRoots(worldGenLevel, biConsumer, randomSource, blockPos, treeConfiguration);
-                    if (optional.isEmpty()) {
-                        return false;
-                    }
-
-                    blockPos2 = (BlockPos)optional.get();
-                }
-
-                List<FoliagePlacer.FoliageAttachment> list = treeConfiguration.trunkPlacer.placeTrunk(worldGenLevel, biConsumer2, randomSource, m, blockPos2, treeConfiguration);
+                List<FoliagePlacer.FoliageAttachment> list = treeConfiguration.trunkPlacer.placeTrunk(worldGenLevel, biConsumer2, randomSource, o, blockPos2, treeConfiguration);
                 list.forEach((foliageAttachment) -> {
-                    treeConfiguration.foliagePlacer.createFoliage(worldGenLevel, biConsumer3, randomSource, treeConfiguration, m, foliageAttachment, j, l);
+                    treeConfiguration.foliagePlacer.createFoliage(worldGenLevel, biConsumer3, randomSource, treeConfiguration, o, foliageAttachment, j, l);
                 });
                 return true;
             }
@@ -155,14 +150,9 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         boolean bl = this.doPlace(worldGenLevel, randomSource, blockPos, biConsumer, biConsumer2, biConsumer3, treeConfiguration);
         if (bl && (!set2.isEmpty() || !set3.isEmpty())) {
             if (!treeConfiguration.decorators.isEmpty()) {
-                List<BlockPos> list = Lists.newArrayList((Iterable)set);
-                List<BlockPos> list2 = Lists.newArrayList((Iterable)set2);
-                List<BlockPos> list3 = Lists.newArrayList((Iterable)set3);
-                list2.sort(Comparator.comparingInt(Vec3i::getY));
-                list3.sort(Comparator.comparingInt(Vec3i::getY));
-                list.sort(Comparator.comparingInt(Vec3i::getY));
+                TreeDecorator.Context context = new TreeDecorator.Context(worldGenLevel, biConsumer4, randomSource, set2, set3, set);
                 treeConfiguration.decorators.forEach((treeDecorator) -> {
-                    treeDecorator.place(worldGenLevel, biConsumer4, randomSource, list2, list3, list);
+                    treeDecorator.place(context);
                 });
             }
 

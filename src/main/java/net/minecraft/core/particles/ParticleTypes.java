@@ -29,6 +29,7 @@ public class ParticleTypes {
     public static final SimpleParticleType ENTITY_EFFECT;
     public static final SimpleParticleType EXPLOSION_EMITTER;
     public static final SimpleParticleType EXPLOSION;
+    public static final SimpleParticleType SONIC_BOOM;
     public static final ParticleType<BlockParticleOption> FALLING_DUST;
     public static final SimpleParticleType FIREWORK;
     public static final SimpleParticleType FISHING;
@@ -139,6 +140,7 @@ public class ParticleTypes {
         ENTITY_EFFECT = register("entity_effect", false);
         EXPLOSION_EMITTER = register("explosion_emitter", true);
         EXPLOSION = register("explosion", true);
+        SONIC_BOOM = register("sonic_boom", true);
         FALLING_DUST = register("falling_dust", false, BlockParticleOption.DESERIALIZER, BlockParticleOption::codec);
         FIREWORK = register("firework", false);
         FISHING = register("fishing", false);

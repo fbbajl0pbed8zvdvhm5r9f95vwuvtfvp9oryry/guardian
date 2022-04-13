@@ -1,12 +1,10 @@
 package net.minecraft.world.level;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -57,7 +55,7 @@ public class Explosion {
     private final float radius;
     private final DamageSource damageSource;
     private final ExplosionDamageCalculator damageCalculator;
-    private final List<BlockPos> toBlow;
+    private final ObjectArrayList<BlockPos> toBlow;
     private final Map<Player, Vec3> hitPlayers;
 
     public Explosion(Level level, @Nullable Entity entity, double d, double e, double f, float g) {
@@ -79,7 +77,7 @@ public class Explosion {
 
     public Explosion(Level level, @Nullable Entity entity, @Nullable DamageSource damageSource, @Nullable ExplosionDamageCalculator explosionDamageCalculator, double d, double e, double f, float g, boolean bl, BlockInteraction blockInteraction) {
         this.random = RandomSource.create();
-        this.toBlow = Lists.newArrayList();
+        this.toBlow = new ObjectArrayList();
         this.hitPlayers = Maps.newHashMap();
         this.level = level;
         this.source = entity;
@@ -242,7 +240,7 @@ public class Explosion {
         if (bl2) {
             ObjectArrayList<Pair<ItemStack, BlockPos>> objectArrayList = new ObjectArrayList();
             Util.shuffle(this.toBlow, this.level.random);
-            Iterator var4 = this.toBlow.iterator();
+            ObjectListIterator var4 = this.toBlow.iterator();
 
             while(var4.hasNext()) {
                 BlockPos blockPos = (BlockPos)var4.next();
@@ -269,16 +267,16 @@ public class Explosion {
                 }
             }
 
-            ObjectListIterator var12 = objectArrayList.iterator();
+            var4 = objectArrayList.iterator();
 
-            while(var12.hasNext()) {
-                Pair<ItemStack, BlockPos> pair = (Pair)var12.next();
+            while(var4.hasNext()) {
+                Pair<ItemStack, BlockPos> pair = (Pair)var4.next();
                 Block.popResource(this.level, (BlockPos)pair.getSecond(), (ItemStack)pair.getFirst());
             }
         }
 
         if (this.fire) {
-            Iterator var11 = this.toBlow.iterator();
+            ObjectListIterator var11 = this.toBlow.iterator();
 
             while(var11.hasNext()) {
                 BlockPos blockPos3 = (BlockPos)var11.next();

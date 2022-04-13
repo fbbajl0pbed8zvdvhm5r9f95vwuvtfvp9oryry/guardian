@@ -3,20 +3,15 @@ package net.minecraft.world.level.levelgen.feature.treedecorators;
 import com.mojang.datafixers.util.Function6;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-import java.util.function.BiConsumer;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.LevelSimulatedReader;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 public class AttachedToLeavesDecorator extends TreeDecorator {
@@ -51,11 +46,10 @@ public class AttachedToLeavesDecorator extends TreeDecorator {
         this.directions = list;
     }
 
-    public void place(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, RandomSource randomSource, List<BlockPos> list, List<BlockPos> list2, List<BlockPos> list3) {
+    public void place(TreeDecorator.Context context) {
         Set<BlockPos> set = new HashSet();
-        List<BlockPos> list4 = new ArrayList(list2);
-        Util.shuffle(list4, randomSource);
-        Iterator var9 = list4.iterator();
+        RandomSource randomSource = context.random();
+        Iterator var4 = Util.shuffledCopy(context.leaves(), randomSource).iterator();
 
         while(true) {
             BlockPos blockPos;
@@ -64,34 +58,34 @@ public class AttachedToLeavesDecorator extends TreeDecorator {
             do {
                 do {
                     do {
-                        if (!var9.hasNext()) {
+                        if (!var4.hasNext()) {
                             return;
                         }
 
-                        blockPos = (BlockPos)var9.next();
+                        blockPos = (BlockPos)var4.next();
                         direction = (Direction)Util.getRandom(this.directions, randomSource);
                         blockPos2 = blockPos.relative(direction);
                     } while(set.contains(blockPos2));
                 } while(!(randomSource.nextFloat() < this.probability));
-            } while(!this.hasRequiredEmptyBlocks(levelSimulatedReader, blockPos, direction));
+            } while(!this.hasRequiredEmptyBlocks(context, blockPos, direction));
 
             BlockPos blockPos3 = blockPos2.offset(-this.exclusionRadiusXZ, -this.exclusionRadiusY, -this.exclusionRadiusXZ);
             BlockPos blockPos4 = blockPos2.offset(this.exclusionRadiusXZ, this.exclusionRadiusY, this.exclusionRadiusXZ);
-            Iterator var15 = BlockPos.betweenClosed(blockPos3, blockPos4).iterator();
+            Iterator var10 = BlockPos.betweenClosed(blockPos3, blockPos4).iterator();
 
-            while(var15.hasNext()) {
-                BlockPos blockPos5 = (BlockPos)var15.next();
+            while(var10.hasNext()) {
+                BlockPos blockPos5 = (BlockPos)var10.next();
                 set.add(blockPos5.immutable());
             }
 
-            biConsumer.accept(blockPos2, this.blockProvider.getState(randomSource, blockPos2));
+            context.setBlock(blockPos2, this.blockProvider.getState(randomSource, blockPos2));
         }
     }
 
-    private boolean hasRequiredEmptyBlocks(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos, Direction direction) {
+    private boolean hasRequiredEmptyBlocks(TreeDecorator.Context context, BlockPos blockPos, Direction direction) {
         for(int i = 1; i <= this.requiredEmptyBlocks; ++i) {
             BlockPos blockPos2 = blockPos.relative(direction, i);
-            if (!Feature.isAir(levelSimulatedReader, blockPos2)) {
+            if (!context.isAir(blockPos2)) {
                 return false;
             }
         }

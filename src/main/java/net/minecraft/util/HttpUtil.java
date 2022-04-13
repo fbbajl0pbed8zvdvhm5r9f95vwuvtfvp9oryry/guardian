@@ -34,7 +34,7 @@ public class HttpUtil {
     private HttpUtil() {
     }
 
-    public static CompletableFuture<?> downloadTo(File file, String string, Map<String, String> map, int i, @Nullable ProgressListener progressListener, Proxy proxy) {
+    public static CompletableFuture<?> downloadTo(File file, URL uRL, Map<String, String> map, int i, @Nullable ProgressListener progressListener, Proxy proxy) {
         return CompletableFuture.supplyAsync(() -> {
             HttpURLConnection httpURLConnection = null;
             InputStream inputStream = null;
@@ -47,15 +47,14 @@ public class HttpUtil {
             try {
                 try {
                     byte[] bs = new byte[4096];
-                    URL uRL = new URL(string);
                     httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
                     httpURLConnection.setInstanceFollowRedirects(true);
                     float f = 0.0F;
                     float g = (float)map.entrySet().size();
-                    Iterator var13 = map.entrySet().iterator();
+                    Iterator var12 = map.entrySet().iterator();
 
-                    while(var13.hasNext()) {
-                        Map.Entry<String, String> entry = (Map.Entry)var13.next();
+                    while(var12.hasNext()) {
+                        Map.Entry<String, String> entry = (Map.Entry)var12.next();
                         httpURLConnection.setRequestProperty((String)entry.getKey(), (String)entry.getValue());
                         if (progressListener != null) {
                             progressListener.progressStagePercentage((int)(++f / g * 100.0F));
@@ -76,8 +75,8 @@ public class HttpUtil {
                                 progressListener.stop();
                             }
 
-                            Object var16 = null;
-                            return var16;
+                            Object var15 = null;
+                            return var15;
                         }
 
                         LOGGER.warn("Deleting {} as it does not match what we currently have ({} vs our {}).", file, j, l);
@@ -116,8 +115,8 @@ public class HttpUtil {
                                 progressListener.stop();
                             }
 
-                            Object var15 = null;
-                            return var15;
+                            Object var14 = null;
+                            return var14;
                         }
 
                         outputStream.write(bs, 0, k);
@@ -127,14 +126,14 @@ public class HttpUtil {
                         progressListener.stop();
                         return null;
                     }
-                } catch (Throwable var22) {
-                    LOGGER.error("Failed to download file", var22);
+                } catch (Throwable var21) {
+                    LOGGER.error("Failed to download file", var21);
                     if (httpURLConnection != null) {
                         InputStream inputStream2 = httpURLConnection.getErrorStream();
 
                         try {
                             LOGGER.error((String)"HTTP response error: {}", (Object)IOUtils.toString(inputStream2, StandardCharsets.UTF_8));
-                        } catch (IOException var21) {
+                        } catch (IOException var20) {
                             LOGGER.error("Failed to read response from server");
                         }
                     }

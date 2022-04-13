@@ -6,8 +6,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Arrays;
-import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandFunction;
@@ -51,7 +51,7 @@ public class AdvancementRewards {
 
         for(int var6 = 0; var6 < var5; ++var6) {
             ResourceLocation resourceLocation = var4[var6];
-            Iterator var8 = serverPlayer.server.getLootTables().get(resourceLocation).getRandomItems(lootContext).iterator();
+            ObjectListIterator var8 = serverPlayer.server.getLootTables().get(resourceLocation).getRandomItems(lootContext).iterator();
 
             while(var8.hasNext()) {
                 ItemStack itemStack = (ItemStack)var8.next();

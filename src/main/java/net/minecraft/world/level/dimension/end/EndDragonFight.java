@@ -6,6 +6,8 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Range;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -70,7 +72,7 @@ public class EndDragonFight {
     private static final Predicate<Entity> VALID_PLAYER;
     private final ServerBossEvent dragonEvent;
     private final ServerLevel level;
-    private final List<Integer> gateways;
+    private final ObjectArrayList<Integer> gateways;
     private final BlockPattern exitPortalPattern;
     private int ticksSinceDragonSeen;
     private int crystalsAlive;
@@ -91,7 +93,7 @@ public class EndDragonFight {
 
     public EndDragonFight(ServerLevel serverLevel, long l, CompoundTag compoundTag) {
         this.dragonEvent = (ServerBossEvent)(new ServerBossEvent(new TranslatableComponent("entity.minecraft.ender_dragon"), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS)).setPlayBossMusic(true).setCreateWorldFog(true);
-        this.gateways = Lists.newArrayList();
+        this.gateways = new ObjectArrayList();
         this.needsStateScanning = true;
         this.level = serverLevel;
         if (compoundTag.contains("NeedsStateScanning")) {
@@ -145,7 +147,7 @@ public class EndDragonFight {
         }
 
         ListTag listTag = new ListTag();
-        Iterator var3 = this.gateways.iterator();
+        ObjectListIterator var3 = this.gateways.iterator();
 
         while(var3.hasNext()) {
             int i = (Integer)var3.next();

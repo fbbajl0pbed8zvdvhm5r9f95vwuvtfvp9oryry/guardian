@@ -1,19 +1,20 @@
 package net.minecraft.client.tutorial;
 
-import com.google.common.collect.Sets;
 import java.util.Iterator;
-import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -21,9 +22,8 @@ import net.minecraft.world.phys.HitResult;
 @Environment(EnvType.CLIENT)
 public class FindTreeTutorialStepInstance implements TutorialStepInstance {
     private static final int HINT_DELAY = 6000;
-    private static final Set<Block> TREE_BLOCKS;
-    private static final Component TITLE;
-    private static final Component DESCRIPTION;
+    private static final Component TITLE = new TranslatableComponent("tutorial.find_tree.title");
+    private static final Component DESCRIPTION = new TranslatableComponent("tutorial.find_tree.description");
     private final Tutorial tutorial;
     private TutorialToast toast;
     private int timeWaiting;
@@ -39,21 +39,9 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
         } else {
             if (this.timeWaiting == 1) {
                 LocalPlayer localPlayer = this.tutorial.getMinecraft().player;
-                if (localPlayer != null) {
-                    Iterator var2 = TREE_BLOCKS.iterator();
-
-                    while(var2.hasNext()) {
-                        Block block = (Block)var2.next();
-                        if (localPlayer.getInventory().contains(new ItemStack(block))) {
-                            this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
-                            return;
-                        }
-                    }
-
-                    if (hasPunchedTreesPreviously(localPlayer)) {
-                        this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
-                        return;
-                    }
+                if (localPlayer != null && (hasCollectedTreeItems(localPlayer) || hasPunchedTreesPreviously(localPlayer))) {
+                    this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
+                    return;
                 }
             }
 
@@ -76,7 +64,7 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
     public void onLookAt(ClientLevel clientLevel, HitResult hitResult) {
         if (hitResult.getType() == HitResult.Type.BLOCK) {
             BlockState blockState = clientLevel.getBlockState(((BlockHitResult)hitResult).getBlockPos());
-            if (TREE_BLOCKS.contains(blockState.getBlock())) {
+            if (blockState.is(BlockTags.COMPLETES_FIND_TREE_TUTORIAL)) {
                 this.tutorial.setStep(TutorialSteps.PUNCH_TREE);
             }
         }
@@ -84,22 +72,20 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
     }
 
     public void onGetItem(ItemStack itemStack) {
-        Iterator var2 = TREE_BLOCKS.iterator();
+        if (itemStack.is(ItemTags.COMPLETES_FIND_TREE_TUTORIAL)) {
+            this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
+        }
 
-        Block block;
-        do {
-            if (!var2.hasNext()) {
-                return;
-            }
+    }
 
-            block = (Block)var2.next();
-        } while(!itemStack.is(block.asItem()));
-
-        this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
+    private static boolean hasCollectedTreeItems(LocalPlayer localPlayer) {
+        return localPlayer.getInventory().hasAnyMatching((itemStack) -> {
+            return itemStack.is(ItemTags.COMPLETES_FIND_TREE_TUTORIAL);
+        });
     }
 
     public static boolean hasPunchedTreesPreviously(LocalPlayer localPlayer) {
-        Iterator var1 = TREE_BLOCKS.iterator();
+        Iterator var1 = Registry.BLOCK.getTagOrEmpty(BlockTags.COMPLETES_FIND_TREE_TUTORIAL).iterator();
 
         Block block;
         do {
@@ -107,16 +93,11 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
                 return false;
             }
 
-            block = (Block)var1.next();
+            Holder<Block> holder = (Holder)var1.next();
+            block = (Block)holder.value();
         } while(localPlayer.getStats().getValue(Stats.BLOCK_MINED.get(block)) <= 0);
 
         return true;
-    }
-
-    static {
-        TREE_BLOCKS = Sets.newHashSet((Object[])(Blocks.OAK_LOG, Blocks.SPRUCE_LOG, Blocks.BIRCH_LOG, Blocks.JUNGLE_LOG, Blocks.ACACIA_LOG, Blocks.DARK_OAK_LOG, Blocks.WARPED_STEM, Blocks.CRIMSON_STEM, Blocks.OAK_WOOD, Blocks.SPRUCE_WOOD, Blocks.BIRCH_WOOD, Blocks.JUNGLE_WOOD, Blocks.ACACIA_WOOD, Blocks.DARK_OAK_WOOD, Blocks.WARPED_HYPHAE, Blocks.CRIMSON_HYPHAE, Blocks.OAK_LEAVES, Blocks.SPRUCE_LEAVES, Blocks.BIRCH_LEAVES, Blocks.JUNGLE_LEAVES, Blocks.ACACIA_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.NETHER_WART_BLOCK, Blocks.WARPED_WART_BLOCK, Blocks.AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES));
-        TITLE = new TranslatableComponent("tutorial.find_tree.title");
-        DESCRIPTION = new TranslatableComponent("tutorial.find_tree.description");
     }
 }
 

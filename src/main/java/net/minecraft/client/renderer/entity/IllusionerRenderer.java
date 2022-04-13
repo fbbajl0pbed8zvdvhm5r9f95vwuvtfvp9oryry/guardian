@@ -19,7 +19,7 @@ public class IllusionerRenderer extends IllagerRenderer<Illusioner> {
 
     public IllusionerRenderer(EntityRendererProvider.Context context) {
         super(context, new IllagerModel(context.bakeLayer(ModelLayers.ILLUSIONER)), 0.5F);
-        this.addLayer(new ItemInHandLayer<Illusioner, IllagerModel<Illusioner>>(this) {
+        this.addLayer(new ItemInHandLayer<Illusioner, IllagerModel<Illusioner>>(this, context.getItemInHandRenderer()) {
             public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, Illusioner illusioner, float f, float g, float h, float j, float k, float l) {
                 if (illusioner.isCastingSpell() || illusioner.isAggressive()) {
                     super.render(poseStack, multiBufferSource, i, (LivingEntity)illusioner, f, g, h, j, k, l);
