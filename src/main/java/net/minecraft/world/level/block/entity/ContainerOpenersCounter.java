@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -58,10 +59,10 @@ public abstract class ContainerOpenersCounter {
             boolean bl2 = j != 0;
             if (bl && !bl2) {
                 this.onOpen(level, blockPos, blockState);
-                level.gameEvent(null, GameEvent.CONTAINER_OPEN, blockPos);
+                level.gameEvent((Entity)null, GameEvent.CONTAINER_OPEN, blockPos);
             } else if (!bl) {
                 this.onClose(level, blockPos, blockState);
-                level.gameEvent(null, GameEvent.CONTAINER_CLOSE, blockPos);
+                level.gameEvent((Entity)null, GameEvent.CONTAINER_CLOSE, blockPos);
             }
 
             this.openCount = i;

@@ -42,9 +42,7 @@ public class HttpUtil {
     private HttpUtil() {
     }
 
-    public static CompletableFuture<?> downloadTo(
-        File file, String string, Map<String, String> map, int i, @Nullable ProgressListener progressListener, Proxy proxy
-    ) {
+    public static CompletableFuture<?> downloadTo(File file, URL uRL, Map<String, String> map, int i, @Nullable ProgressListener progressListener, Proxy proxy) {
         return CompletableFuture.supplyAsync(
             () -> {
                 HttpURLConnection httpURLConnection = null;
@@ -57,7 +55,6 @@ public class HttpUtil {
 
                 try {
                     byte[] bs = new byte[4096];
-                    URL uRL = new URL(string);
                     httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
                     httpURLConnection.setInstanceFollowRedirects(true);
                     float f = 0.0F;

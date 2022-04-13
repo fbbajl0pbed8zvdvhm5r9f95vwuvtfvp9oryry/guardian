@@ -38,7 +38,6 @@ public abstract class BaseSpawner {
     private int maxNearbyEntities = 6;
     private int requiredPlayerRange = 16;
     private int spawnRange = 4;
-    private final RandomSource random = RandomSource.create();
 
     public void setEntityId(EntityType<?> entityType) {
         this.nextSpawnData.getEntityToSpawn().putString("id", Registry.ENTITY_TYPE.getKey(entityType).toString());
@@ -52,9 +51,10 @@ public abstract class BaseSpawner {
         if (!this.isNearPlayer(level, blockPos)) {
             this.oSpin = this.spin;
         } else {
-            double d = blockPos.getX() + level.random.nextDouble();
-            double e = blockPos.getY() + level.random.nextDouble();
-            double f = blockPos.getZ() + level.random.nextDouble();
+            RandomSource randomSource = level.getRandom();
+            double d = blockPos.getX() + randomSource.nextDouble();
+            double e = blockPos.getY() + randomSource.nextDouble();
+            double f = blockPos.getZ() + randomSource.nextDouble();
             level.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
             level.addParticle(ParticleTypes.FLAME, d, e, f, 0.0, 0.0, 0.0);
             if (this.spawnDelay > 0) {
@@ -87,13 +87,14 @@ public abstract class BaseSpawner {
 
                     ListTag listTag = compoundTag.getList("Pos", 6);
                     int j = listTag.size();
+                    RandomSource randomSource = serverLevel.getRandom();
                     double d = j >= 1
                         ? listTag.getDouble(0)
-                        : blockPos.getX() + (serverLevel.random.nextDouble() - serverLevel.random.nextDouble()) * this.spawnRange + 0.5;
-                    double e = j >= 2 ? listTag.getDouble(1) : blockPos.getY() + serverLevel.random.nextInt(3) - 1;
+                        : blockPos.getX() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5;
+                    double e = j >= 2 ? listTag.getDouble(1) : blockPos.getY() + randomSource.nextInt(3) - 1;
                     double f = j >= 3
                         ? listTag.getDouble(2)
-                        : blockPos.getZ() + (serverLevel.random.nextDouble() - serverLevel.random.nextDouble()) * this.spawnRange + 0.5;
+                        : blockPos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5;
                     if (serverLevel.noCollision(optional.get().getAABB(d, e, f))) {
                         BlockPos blockPos2 = new BlockPos(d, e, f);
                         if (this.nextSpawnData.getCustomSpawnRules().isPresent()) {
@@ -130,7 +131,7 @@ public abstract class BaseSpawner {
                             return;
                         }
 
-                        entity.moveTo(entity.getX(), entity.getY(), entity.getZ(), serverLevel.random.nextFloat() * 360.0F, 0.0F);
+                        entity.moveTo(entity.getX(), entity.getY(), entity.getZ(), randomSource.nextFloat() * 360.0F, 0.0F);
                         if (entity instanceof Mob mob) {
                             if (this.nextSpawnData.getCustomSpawnRules().isEmpty() && !mob.checkSpawnRules(serverLevel, MobSpawnType.SPAWNER)
                                 || !mob.checkSpawnObstruction(serverLevel)) {
@@ -165,13 +166,14 @@ public abstract class BaseSpawner {
     }
 
     private void delay(Level level, BlockPos blockPos) {
+        RandomSource randomSource = level.random;
         if (this.maxSpawnDelay <= this.minSpawnDelay) {
             this.spawnDelay = this.minSpawnDelay;
         } else {
-            this.spawnDelay = this.minSpawnDelay + this.random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
+            this.spawnDelay = this.minSpawnDelay + randomSource.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        this.spawnPotentials.getRandom(this.random).ifPresent(wrapper -> this.setNextSpawnData(level, blockPos, wrapper.getData()));
+        this.spawnPotentials.getRandom(randomSource).ifPresent(wrapper -> this.setNextSpawnData(level, blockPos, wrapper.getData()));
         this.broadcastEvent(level, blockPos, 1);
     }
 
@@ -205,7 +207,7 @@ public abstract class BaseSpawner {
                     .orElseGet(SpawnData::new);
                 this.setNextSpawnData(level, blockPos, spawnData3);
             } else {
-                this.spawnPotentials.getRandom(this.random).ifPresent(wrapper -> this.setNextSpawnData(level, blockPos, wrapper.getData()));
+                this.spawnPotentials.getRandom(level.getRandom()).ifPresent(wrapper -> this.setNextSpawnData(level, blockPos, wrapper.getData()));
             }
         }
 

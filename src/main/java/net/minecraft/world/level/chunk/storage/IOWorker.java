@@ -20,7 +20,6 @@ import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.StreamTagVisitor;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.visitors.CollectFields;
 import net.minecraft.nbt.visitors.FieldSelector;
 import net.minecraft.util.Unit;
@@ -98,10 +97,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
                     .forEach(
                         chunkPosx -> {
                             CollectFields collectFields = new CollectFields(
-                                new FieldSelector("Level", IntTag.TYPE, "DataVersion"),
-                                new FieldSelector(IntTag.TYPE, "DataVersion"),
-                                new FieldSelector("Level", "blending_data", StringTag.TYPE, "old_noise"),
-                                new FieldSelector(CompoundTag.TYPE, "blending_data")
+                                new FieldSelector(IntTag.TYPE, "DataVersion"), new FieldSelector(CompoundTag.TYPE, "blending_data")
                             );
                             this.scanChunk(chunkPosx, collectFields).join();
                             if (collectFields.getResult() instanceof CompoundTag compoundTag) {
@@ -117,19 +113,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     }
 
     private boolean isOldChunk(CompoundTag compoundTag) {
-        if (compoundTag.contains("Level", 10)) {
-            CompoundTag compoundTag2 = compoundTag.getCompound("Level");
-            if (compoundTag2.contains("blending_data", 10) || compoundTag2.contains("DataVersion", 99)) {
-                compoundTag = compoundTag2;
-            }
-        }
-
-        if (compoundTag.contains("blending_data", 10)) {
-            CompoundTag compoundTag3 = compoundTag.getCompound("blending_data");
-            return compoundTag3.contains("old_noise", 99) ? compoundTag3.getBoolean("old_noise") : true;
-        } else {
-            return compoundTag.contains("DataVersion", 99) ? compoundTag.getInt("DataVersion") < 2832 : true;
-        }
+        return compoundTag.contains("DataVersion", 99) && compoundTag.getInt("DataVersion") >= 3088 ? compoundTag.contains("blending_data", 10) : true;
     }
 
     public CompletableFuture<Void> store(ChunkPos chunkPos, @Nullable CompoundTag compoundTag) {

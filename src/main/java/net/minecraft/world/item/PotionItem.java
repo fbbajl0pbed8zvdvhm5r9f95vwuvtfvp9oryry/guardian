@@ -19,6 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.alchemy.Potion;
@@ -112,7 +113,7 @@ public class PotionItem extends Item {
             }
 
             level.playSound(null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-            level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
+            level.gameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
             level.setBlockAndUpdate(blockPos, Blocks.MUD.defaultBlockState());
             return InteractionResult.sidedSuccess(level.isClientSide);
         } else {

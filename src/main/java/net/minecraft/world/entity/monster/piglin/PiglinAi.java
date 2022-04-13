@@ -121,8 +121,8 @@ public class PiglinAi {
         return brain;
     }
 
-    protected static void initMemories(Piglin piglin) {
-        int i = TIME_BETWEEN_HUNTS.sample(piglin.level.random);
+    protected static void initMemories(Piglin piglin, RandomSource randomSource) {
+        int i = TIME_BETWEEN_HUNTS.sample(randomSource);
         piglin.getBrain().setMemoryWithExpiry(MemoryModuleType.HUNTED_RECENTLY, true, i);
     }
 
