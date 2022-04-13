@@ -437,10 +437,10 @@ public interface DispenseItemBehavior {
                 BlockState blockState = level.getBlockState(blockPos);
                 if (BaseFireBlock.canBePlacedAt(level, blockPos, direction)) {
                     level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(level, blockPos));
-                    level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
+                    level.gameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
                 } else if (CampfireBlock.canLight(blockState) || CandleBlock.canLight(blockState) || CandleCakeBlock.canLight(blockState)) {
                     level.setBlockAndUpdate(blockPos, blockState.setValue(BlockStateProperties.LIT, true));
-                    level.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
+                    level.gameEvent((Entity)null, GameEvent.BLOCK_CHANGE, blockPos);
                 } else if (blockState.getBlock() instanceof TntBlock) {
                     TntBlock.explode(level, blockPos);
                     level.removeBlock(blockPos, false);
@@ -478,7 +478,7 @@ public interface DispenseItemBehavior {
                 PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
                 level.addFreshEntity(primedTnt);
                 level.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.gameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
+                level.gameEvent((Entity)null, GameEvent.ENTITY_PLACE, blockPos);
                 itemStack.shrink(1);
                 return itemStack;
             }
@@ -511,7 +511,7 @@ public interface DispenseItemBehavior {
                                 .setValue(SkullBlock.ROTATION, direction.getAxis() == Direction.Axis.Y ? 0 : direction.getOpposite().get2DDataValue() * 4),
                             3
                         );
-                        level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
+                        level.gameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
                         BlockEntity blockEntity = level.getBlockEntity(blockPos);
                         if (blockEntity instanceof SkullBlockEntity) {
                             WitherSkullBlock.checkSpawn(level, blockPos, (SkullBlockEntity)blockEntity);
@@ -536,7 +536,7 @@ public interface DispenseItemBehavior {
                 if (level.isEmptyBlock(blockPos) && carvedPumpkinBlock.canSpawnGolem(level, blockPos)) {
                     if (!level.isClientSide) {
                         level.setBlock(blockPos, carvedPumpkinBlock.defaultBlockState(), 3);
-                        level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
+                        level.gameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
                     }
 
                     itemStack.shrink(1);
