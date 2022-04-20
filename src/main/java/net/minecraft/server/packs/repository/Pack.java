@@ -11,7 +11,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
@@ -39,7 +38,7 @@ public class Pack {
                 LOGGER.warn("Couldn't find pack meta for pack {}", string);
                 return null;
             } else {
-                return packConstructor.create(string, new TextComponent(packResources.getName()), bl, supplier, packMetadataSection, position, packSource);
+                return packConstructor.create(string, Component.literal(packResources.getName()), bl, supplier, packMetadataSection, position, packSource);
             }
         } catch (IOException iOException) {
             LOGGER.warn("Couldn't get pack info for: {}", iOException.toString());
@@ -101,11 +100,11 @@ public class Pack {
     }
 
     public Component getChatLink(boolean bl) {
-        return ComponentUtils.wrapInSquareBrackets(this.packSource.decorate(new TextComponent(this.id)))
+        return ComponentUtils.wrapInSquareBrackets(this.packSource.decorate(Component.literal(this.id)))
             .withStyle(
                 style -> style.withColor(bl ? ChatFormatting.GREEN : ChatFormatting.RED)
                     .withInsertion(StringArgumentType.escapeIfRequired(this.id))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent("").append(this.title).append("\n").append(this.description)))
+                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty().append(this.title).append("\n").append(this.description)))
             );
     }
 

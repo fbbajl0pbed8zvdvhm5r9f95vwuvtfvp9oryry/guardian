@@ -9,9 +9,9 @@ import java.nio.file.Path;
 import java.util.BitSet;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -124,31 +124,16 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
         }).thenCompose(Function.identity());
     }
 
-    @Nullable
-    public CompoundTag load(ChunkPos chunkPos) throws IOException {
-        CompletableFuture<CompoundTag> completableFuture = this.loadAsync(chunkPos);
-
-        try {
-            return completableFuture.join();
-        } catch (CompletionException completionException) {
-            if (completionException.getCause() instanceof IOException) {
-                throw (IOException)completionException.getCause();
-            } else {
-                throw completionException;
-            }
-        }
-    }
-
-    protected CompletableFuture<CompoundTag> loadAsync(ChunkPos chunkPos) {
+    public CompletableFuture<Optional<CompoundTag>> loadAsync(ChunkPos chunkPos) {
         return this.submitTask(() -> {
             IOWorker.PendingStore pendingStore = this.pendingWrites.get(chunkPos);
             if (pendingStore != null) {
-                return Either.left(pendingStore.data);
+                return Either.left(Optional.ofNullable(pendingStore.data));
             }
 
             try {
                 CompoundTag compoundTag = this.storage.read(chunkPos);
-                return Either.left(compoundTag);
+                return Either.left(Optional.ofNullable(compoundTag));
             } catch (Exception exception) {
                 LOGGER.warn("Failed to read chunk {}", chunkPos, exception);
                 return Either.right(exception);

@@ -2,7 +2,6 @@ package net.minecraft.world.level;
 
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.player.Abilities;
 
 public enum GameType {
@@ -21,8 +20,8 @@ public enum GameType {
     GameType(int i, String string) {
         this.id = i;
         this.name = string;
-        this.shortName = new TranslatableComponent("selectWorld.gameMode." + string);
-        this.longName = new TranslatableComponent("gameMode." + string);
+        this.shortName = Component.translatable("selectWorld.gameMode." + string);
+        this.longName = Component.translatable("gameMode." + string);
     }
 
     public int getId() {

@@ -10,8 +10,8 @@ import net.minecraft.ReportedException;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringUtil;
@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class BaseCommandBlock implements CommandSource {
     private static final SimpleDateFormat TIME_FORMAT = new SimpleDateFormat("HH:mm:ss");
-    private static final Component DEFAULT_NAME = new TextComponent("@");
+    private static final Component DEFAULT_NAME = Component.literal("@");
     private long lastExecution = -1L;
     private boolean updateLastExecution = true;
     private int successCount;
@@ -40,7 +40,7 @@ public abstract class BaseCommandBlock implements CommandSource {
     }
 
     public Component getLastOutput() {
-        return this.lastOutput == null ? TextComponent.EMPTY : this.lastOutput;
+        return this.lastOutput == null ? CommonComponents.EMPTY : this.lastOutput;
     }
 
     public CompoundTag save(CompoundTag compoundTag) {
@@ -75,7 +75,7 @@ public abstract class BaseCommandBlock implements CommandSource {
             try {
                 this.lastOutput = Component.Serializer.fromJson(compoundTag.getString("LastOutput"));
             } catch (Throwable throwable) {
-                this.lastOutput = new TextComponent(throwable.getMessage());
+                this.lastOutput = Component.literal(throwable.getMessage());
             }
         } else {
             this.lastOutput = null;
@@ -107,7 +107,7 @@ public abstract class BaseCommandBlock implements CommandSource {
         }
 
         if ("Searge".equalsIgnoreCase(this.command)) {
-            this.lastOutput = new TextComponent("#itzlipofutzli");
+            this.lastOutput = Component.literal("#itzlipofutzli");
             this.successCount = 1;
             return true;
         }
@@ -156,7 +156,7 @@ public abstract class BaseCommandBlock implements CommandSource {
     @Override
     public void sendMessage(Component component, UUID uUID) {
         if (this.trackOutput) {
-            this.lastOutput = new TextComponent("[" + TIME_FORMAT.format(new Date()) + "] ").append(component);
+            this.lastOutput = Component.literal("[" + TIME_FORMAT.format(new Date()) + "] ").append(component);
             this.onUpdated();
         }
     }

@@ -76,12 +76,7 @@ public abstract class MultifaceBlock extends Block {
         return set;
     }
 
-    @Nullable
     public static Set<Direction> unpack(byte b) {
-        if (b == -1) {
-            return null;
-        }
-
         Set<Direction> set = EnumSet.noneOf(Direction.class);
 
         for (Direction direction : Direction.values()) {
@@ -93,11 +88,7 @@ public abstract class MultifaceBlock extends Block {
         return set;
     }
 
-    public static byte pack(@Nullable Collection<Direction> collection) {
-        if (collection == null) {
-            return -1;
-        }
-
+    public static byte pack(Collection<Direction> collection) {
         byte b = 0;
 
         for (Direction direction : collection) {

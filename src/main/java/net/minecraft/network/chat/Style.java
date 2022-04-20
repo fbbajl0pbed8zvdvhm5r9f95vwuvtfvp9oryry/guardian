@@ -334,27 +334,53 @@ public class Style {
 
     @Override
     public String toString() {
-        return "Style{ color="
-            + this.color
-            + ", bold="
-            + this.bold
-            + ", italic="
-            + this.italic
-            + ", underlined="
-            + this.underlined
-            + ", strikethrough="
-            + this.strikethrough
-            + ", obfuscated="
-            + this.obfuscated
-            + ", clickEvent="
-            + this.getClickEvent()
-            + ", hoverEvent="
-            + this.getHoverEvent()
-            + ", insertion="
-            + this.getInsertion()
-            + ", font="
-            + this.getFont()
-            + "}";
+        final StringBuilder stringBuilder = new StringBuilder("{");
+
+        class Collector {
+            private boolean isNotFirst;
+
+            private void prependSeparator() {
+                if (this.isNotFirst) {
+                    stringBuilder.append(',');
+                }
+
+                this.isNotFirst = true;
+            }
+
+            void addFlagString(String string, @Nullable Boolean boolean_) {
+                if (boolean_ != null) {
+                    this.prependSeparator();
+                    if (!boolean_) {
+                        stringBuilder.append('!');
+                    }
+
+                    stringBuilder.append(string);
+                }
+            }
+
+            void addValueString(String string, @Nullable Object object) {
+                if (object != null) {
+                    this.prependSeparator();
+                    stringBuilder.append(string);
+                    stringBuilder.append('=');
+                    stringBuilder.append(object);
+                }
+            }
+        }
+
+        Collector collector = new Collector();
+        collector.addValueString("color", this.color);
+        collector.addFlagString("bold", this.bold);
+        collector.addFlagString("italic", this.italic);
+        collector.addFlagString("underlined", this.underlined);
+        collector.addFlagString("strikethrough", this.strikethrough);
+        collector.addFlagString("obfuscated", this.obfuscated);
+        collector.addValueString("clickEvent", this.clickEvent);
+        collector.addValueString("hoverEvent", this.hoverEvent);
+        collector.addValueString("insertion", this.insertion);
+        collector.addValueString("font", this.font);
+        stringBuilder.append("}");
+        return stringBuilder.toString();
     }
 
     @Override

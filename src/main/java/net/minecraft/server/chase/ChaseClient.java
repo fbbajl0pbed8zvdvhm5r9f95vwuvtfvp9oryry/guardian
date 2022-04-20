@@ -15,7 +15,7 @@ import java.util.Scanner;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.ChaseCommand;
@@ -159,7 +159,7 @@ public class ChaseClient {
                             serverLevel,
                             4,
                             "",
-                            TextComponent.EMPTY,
+                            CommonComponents.EMPTY,
                             this.server,
                             serverPlayer
                         );
