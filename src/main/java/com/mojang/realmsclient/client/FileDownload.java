@@ -27,7 +27,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
-import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
@@ -253,9 +252,10 @@ public class FileDownload {
         string = findAvailableFolderName(string);
 
         try {
-            for (LevelSummary levelSummary : levelStorageSource.getLevelList()) {
-                if (levelSummary.getLevelId().toLowerCase(Locale.ROOT).startsWith(string.toLowerCase(Locale.ROOT))) {
-                    Matcher matcher = pattern.matcher(levelSummary.getLevelId());
+            for (LevelStorageSource.LevelDirectory levelDirectory : levelStorageSource.findLevelCandidates()) {
+                String string2 = levelDirectory.directoryName();
+                if (string2.toLowerCase(Locale.ROOT).startsWith(string.toLowerCase(Locale.ROOT))) {
+                    Matcher matcher = pattern.matcher(string2);
                     if (matcher.matches()) {
                         int j = Integer.parseInt(matcher.group(1));
                         if (j > i) {
@@ -272,17 +272,17 @@ public class FileDownload {
             return;
         }
 
-        String string3;
+        String string4;
         if (levelStorageSource.isNewLevelIdAcceptable(string) && i <= 1) {
-            string3 = string;
+            string4 = string;
         } else {
-            string3 = string + (i == 1 ? "" : "-" + i);
-            if (!levelStorageSource.isNewLevelIdAcceptable(string3)) {
+            string4 = string + (i == 1 ? "" : "-" + i);
+            if (!levelStorageSource.isNewLevelIdAcceptable(string4)) {
                 boolean bl = false;
 
                 while (!bl) {
-                    string3 = string + (++i == 1 ? "" : "-" + i);
-                    if (levelStorageSource.isNewLevelIdAcceptable(string3)) {
+                    string4 = string + (++i == 1 ? "" : "-" + i);
+                    if (levelStorageSource.isNewLevelIdAcceptable(string4)) {
                         bl = true;
                     }
                 }
@@ -300,7 +300,7 @@ public class FileDownload {
                 tarArchiveEntry != null;
                 tarArchiveEntry = tarArchiveInputStream.getNextTarEntry()
             ) {
-                File file3 = new File(file2, tarArchiveEntry.getName().replace("world", string3));
+                File file3 = new File(file2, tarArchiveEntry.getName().replace("world", string4));
                 if (tarArchiveEntry.isDirectory()) {
                     file3.mkdirs();
                 } else {
@@ -323,15 +323,15 @@ public class FileDownload {
                 file.delete();
             }
 
-            try (LevelStorageSource.LevelStorageAccess levelStorageAccess3 = levelStorageSource.createAccess(string3)) {
-                levelStorageAccess3.renameLevel(string3.trim());
+            try (LevelStorageSource.LevelStorageAccess levelStorageAccess3 = levelStorageSource.createAccess(string4)) {
+                levelStorageAccess3.renameLevel(string4.trim());
                 Path path3 = levelStorageAccess3.getLevelPath(LevelResource.LEVEL_DATA_FILE);
                 deletePlayerTag(path3.toFile());
             } catch (IOException iOException3) {
-                LOGGER.error("Failed to rename unpacked realms level {}", string3, iOException3);
+                LOGGER.error("Failed to rename unpacked realms level {}", string4, iOException3);
             }
 
-            this.resourcePackPath = new File(file2, string3 + File.separator + "resources.zip");
+            this.resourcePackPath = new File(file2, string4 + File.separator + "resources.zip");
         }
     }
 

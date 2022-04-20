@@ -13,7 +13,7 @@ import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.thread.ProcessorMailbox;
@@ -170,7 +170,7 @@ public class ResetChunksCommand {
         LOGGER.debug("blockChanged took " + (System.currentTimeMillis() - x) + " ms");
         long ab = System.currentTimeMillis() - p;
         commandSourceStack.sendSuccess(
-            new TextComponent(String.format("%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", q, ab, q, (float)ab / q)), true
+            Component.literal(String.format("%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", q, ab, q, (float)ab / q)), true
         );
         return 1;
     }

@@ -22,7 +22,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import javax.annotation.Nullable;
 import net.minecraft.DefaultUncaughtExceptionHandler;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
@@ -43,118 +43,113 @@ public class HttpUtil {
     }
 
     public static CompletableFuture<?> downloadTo(File file, URL uRL, Map<String, String> map, int i, @Nullable ProgressListener progressListener, Proxy proxy) {
-        return CompletableFuture.supplyAsync(
-            () -> {
-                HttpURLConnection httpURLConnection = null;
-                InputStream inputStream = null;
-                OutputStream outputStream = null;
-                if (progressListener != null) {
-                    progressListener.progressStart(new TranslatableComponent("resourcepack.downloading"));
-                    progressListener.progressStage(new TranslatableComponent("resourcepack.requesting"));
+        return CompletableFuture.supplyAsync(() -> {
+            HttpURLConnection httpURLConnection = null;
+            InputStream inputStream = null;
+            OutputStream outputStream = null;
+            if (progressListener != null) {
+                progressListener.progressStart(Component.translatable("resourcepack.downloading"));
+                progressListener.progressStage(Component.translatable("resourcepack.requesting"));
+            }
+
+            try {
+                byte[] bs = new byte[4096];
+                httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
+                httpURLConnection.setInstanceFollowRedirects(true);
+                float f = 0.0F;
+                float g = map.entrySet().size();
+
+                for (Entry<String, String> entry : map.entrySet()) {
+                    httpURLConnection.setRequestProperty(entry.getKey(), entry.getValue());
+                    if (progressListener != null) {
+                        progressListener.progressStagePercentage((int)(++f / g * 100.0F));
+                    }
                 }
 
-                try {
-                    byte[] bs = new byte[4096];
-                    httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
-                    httpURLConnection.setInstanceFollowRedirects(true);
-                    float f = 0.0F;
-                    float g = map.entrySet().size();
+                inputStream = httpURLConnection.getInputStream();
+                g = httpURLConnection.getContentLength();
+                int j = httpURLConnection.getContentLength();
+                if (progressListener != null) {
+                    progressListener.progressStage(Component.translatable("resourcepack.progress", String.format(Locale.ROOT, "%.2f", g / 1000.0F / 1000.0F)));
+                }
 
-                    for (Entry<String, String> entry : map.entrySet()) {
-                        httpURLConnection.setRequestProperty(entry.getKey(), entry.getValue());
-                        if (progressListener != null) {
-                            progressListener.progressStagePercentage((int)(++f / g * 100.0F));
-                        }
-                    }
-
-                    inputStream = httpURLConnection.getInputStream();
-                    g = httpURLConnection.getContentLength();
-                    int j = httpURLConnection.getContentLength();
-                    if (progressListener != null) {
-                        progressListener.progressStage(
-                            new TranslatableComponent("resourcepack.progress", String.format(Locale.ROOT, "%.2f", g / 1000.0F / 1000.0F))
-                        );
-                    }
-
-                    if (file.exists()) {
-                        long l = file.length();
-                        if (l == j) {
-                            if (progressListener != null) {
-                                progressListener.stop();
-                            }
-
-                            return null;
-                        }
-
-                        LOGGER.warn("Deleting {} as it does not match what we currently have ({} vs our {}).", file, j, l);
-                        FileUtils.deleteQuietly(file);
-                    } else if (file.getParentFile() != null) {
-                        file.getParentFile().mkdirs();
-                    }
-
-                    outputStream = new DataOutputStream(new FileOutputStream(file));
-                    if (i > 0 && g > i) {
+                if (file.exists()) {
+                    long l = file.length();
+                    if (l == j) {
                         if (progressListener != null) {
                             progressListener.stop();
                         }
 
-                        throw new IOException("Filesize is bigger than maximum allowed (file is " + f + ", limit is " + i + ")");
+                        return null;
                     }
 
-                    int k;
-                    while ((k = inputStream.read(bs)) >= 0) {
-                        f += k;
-                        if (progressListener != null) {
-                            progressListener.progressStagePercentage((int)(f / g * 100.0F));
-                        }
-
-                        if (i > 0 && f > i) {
-                            if (progressListener != null) {
-                                progressListener.stop();
-                            }
-
-                            throw new IOException("Filesize was bigger than maximum allowed (got >= " + f + ", limit was " + i + ")");
-                        }
-
-                        if (Thread.interrupted()) {
-                            LOGGER.error("INTERRUPTED");
-                            if (progressListener != null) {
-                                progressListener.stop();
-                            }
-
-                            return null;
-                        }
-
-                        outputStream.write(bs, 0, k);
-                    }
-
-                    if (progressListener != null) {
-                        progressListener.stop();
-                    }
-                } catch (Throwable throwable) {
-                    LOGGER.error("Failed to download file", throwable);
-                    if (httpURLConnection != null) {
-                        InputStream inputStream2 = httpURLConnection.getErrorStream();
-
-                        try {
-                            LOGGER.error("HTTP response error: {}", IOUtils.toString(inputStream2, StandardCharsets.UTF_8));
-                        } catch (IOException iOException) {
-                            LOGGER.error("Failed to read response from server");
-                        }
-                    }
-
-                    if (progressListener != null) {
-                        progressListener.stop();
-                    }
-                } finally {
-                    IOUtils.closeQuietly(inputStream);
-                    IOUtils.closeQuietly(outputStream);
+                    LOGGER.warn("Deleting {} as it does not match what we currently have ({} vs our {}).", file, j, l);
+                    FileUtils.deleteQuietly(file);
+                } else if (file.getParentFile() != null) {
+                    file.getParentFile().mkdirs();
                 }
 
-                return null;
-            },
-            DOWNLOAD_EXECUTOR
-        );
+                outputStream = new DataOutputStream(new FileOutputStream(file));
+                if (i > 0 && g > i) {
+                    if (progressListener != null) {
+                        progressListener.stop();
+                    }
+
+                    throw new IOException("Filesize is bigger than maximum allowed (file is " + f + ", limit is " + i + ")");
+                }
+
+                int k;
+                while ((k = inputStream.read(bs)) >= 0) {
+                    f += k;
+                    if (progressListener != null) {
+                        progressListener.progressStagePercentage((int)(f / g * 100.0F));
+                    }
+
+                    if (i > 0 && f > i) {
+                        if (progressListener != null) {
+                            progressListener.stop();
+                        }
+
+                        throw new IOException("Filesize was bigger than maximum allowed (got >= " + f + ", limit was " + i + ")");
+                    }
+
+                    if (Thread.interrupted()) {
+                        LOGGER.error("INTERRUPTED");
+                        if (progressListener != null) {
+                            progressListener.stop();
+                        }
+
+                        return null;
+                    }
+
+                    outputStream.write(bs, 0, k);
+                }
+
+                if (progressListener != null) {
+                    progressListener.stop();
+                }
+            } catch (Throwable throwable) {
+                LOGGER.error("Failed to download file", throwable);
+                if (httpURLConnection != null) {
+                    InputStream inputStream2 = httpURLConnection.getErrorStream();
+
+                    try {
+                        LOGGER.error("HTTP response error: {}", IOUtils.toString(inputStream2, StandardCharsets.UTF_8));
+                    } catch (IOException iOException) {
+                        LOGGER.error("Failed to read response from server");
+                    }
+                }
+
+                if (progressListener != null) {
+                    progressListener.stop();
+                }
+            } finally {
+                IOUtils.closeQuietly(inputStream);
+                IOUtils.closeQuietly(outputStream);
+            }
+
+            return null;
+        }, DOWNLOAD_EXECUTOR);
     }
 
     public static int getAvailablePort() {

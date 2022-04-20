@@ -38,9 +38,9 @@ public class DefaultDispenseItemBehavior implements DispenseItemBehavior {
         ItemEntity itemEntity = new ItemEntity(level, d, e, f, itemStack);
         double g = level.random.nextDouble() * 0.1 + 0.2;
         itemEntity.setDeltaMovement(
-            level.random.nextGaussian() * 0.0075F * i + direction.getStepX() * g,
-            level.random.nextGaussian() * 0.0075F * i + 0.2F,
-            level.random.nextGaussian() * 0.0075F * i + direction.getStepZ() * g
+            level.random.triangle(direction.getStepX() * g, 0.0172275 * i),
+            level.random.triangle(0.2, 0.0172275 * i),
+            level.random.triangle(direction.getStepZ() * g, 0.0172275 * i)
         );
         level.addFreshEntity(itemEntity);
     }

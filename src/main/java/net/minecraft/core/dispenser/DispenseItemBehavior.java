@@ -342,9 +342,9 @@ public interface DispenseItemBehavior {
                 double f = position.z() + direction.getStepZ() * 0.3F;
                 Level level = blockSource.getLevel();
                 RandomSource randomSource = level.random;
-                double g = randomSource.nextGaussian() * 0.05 + direction.getStepX();
-                double h = randomSource.nextGaussian() * 0.05 + direction.getStepY();
-                double i = randomSource.nextGaussian() * 0.05 + direction.getStepZ();
+                double g = randomSource.triangle(direction.getStepX(), 0.11485000000000001);
+                double h = randomSource.triangle(direction.getStepY(), 0.11485000000000001);
+                double i = randomSource.triangle(direction.getStepZ(), 0.11485000000000001);
                 SmallFireball smallFireball = new SmallFireball(level, d, e, f, g, h, i);
                 level.addFreshEntity(Util.make(smallFireball, smallFireballx -> smallFireballx.setItem(itemStack)));
                 itemStack.shrink(1);

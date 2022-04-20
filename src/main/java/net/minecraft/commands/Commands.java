@@ -30,8 +30,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import net.minecraft.server.commands.AdvancementCommands;
 import net.minecraft.server.commands.AttributeCommand;
@@ -224,7 +222,7 @@ public class Commands {
             commandSourceStack.sendFailure(ComponentUtils.fromMessage(commandSyntaxException.getRawMessage()));
             if (commandSyntaxException.getInput() != null && commandSyntaxException.getCursor() >= 0) {
                 int i = Math.min(commandSyntaxException.getInput().length(), commandSyntaxException.getCursor());
-                MutableComponent mutableComponent = new TextComponent("")
+                MutableComponent mutableComponent = Component.empty()
                     .withStyle(ChatFormatting.GRAY)
                     .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string)));
                 if (i > 10) {
@@ -233,18 +231,18 @@ public class Commands {
 
                 mutableComponent.append(commandSyntaxException.getInput().substring(Math.max(0, i - 10), i));
                 if (i < commandSyntaxException.getInput().length()) {
-                    Component component = new TextComponent(commandSyntaxException.getInput().substring(i))
+                    Component component = Component.literal(commandSyntaxException.getInput().substring(i))
                         .withStyle(ChatFormatting.RED, ChatFormatting.UNDERLINE);
                     mutableComponent.append(component);
                 }
 
-                mutableComponent.append(new TranslatableComponent("command.context.here").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
+                mutableComponent.append(Component.translatable("command.context.here").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
                 commandSourceStack.sendFailure(mutableComponent);
             }
 
             return 0;
         } catch (Exception exception) {
-            MutableComponent mutableComponent2 = new TextComponent(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
+            MutableComponent mutableComponent2 = Component.literal(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
             if (LOGGER.isDebugEnabled()) {
                 LOGGER.error("Command exception: {}", string, exception);
                 StackTraceElement[] stackTraceElements = exception.getStackTrace();
@@ -260,11 +258,11 @@ public class Commands {
             }
 
             commandSourceStack.sendFailure(
-                new TranslatableComponent("command.failed")
+                Component.translatable("command.failed")
                     .withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2)))
             );
             if (SharedConstants.IS_RUNNING_IN_IDE) {
-                commandSourceStack.sendFailure(new TextComponent(Util.describeError(exception)));
+                commandSourceStack.sendFailure(Component.literal(Util.describeError(exception)));
                 LOGGER.error("'{}' threw an exception", string, exception);
             }
 
