@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Iterator;
@@ -143,8 +144,9 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
             return CompletableFuture.completedFuture(List.of());
         } else {
             return this.minecraft.getLevelSource().loadLevelSummaries(levelCandidates2).thenApply((list) -> {
-                Collections.sort(list);
-                return list;
+                List listxx = new ArrayList(list);
+                Collections.sort(listxx);
+                return listxx;
             }).exceptionally((throwable) -> {
                 this.minecraft.delayCrash(() -> {
                     return CrashReport.forThrowable(throwable, "Couldn't load level list");

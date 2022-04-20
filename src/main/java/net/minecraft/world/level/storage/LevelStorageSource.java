@@ -170,7 +170,9 @@ public class LevelStorageSource {
             }, Util.backgroundExecutor()));
         }
 
-        return Util.sequenceFailFastAndCancel(list);
+        return Util.sequenceFailFastAndCancel(list).thenApply((listx) -> {
+            return listx.stream().filter(Objects::nonNull).toList();
+        });
     }
 
     private int getStorageVersion() {
