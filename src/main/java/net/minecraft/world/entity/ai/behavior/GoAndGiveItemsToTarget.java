@@ -1,24 +1,31 @@
 package net.minecraft.world.entity.ai.behavior;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.allay.AllayAi;
 import net.minecraft.world.entity.npc.InventoryCarrier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> extends Behavior<E> {
     private static final int CLOSE_ENOUGH_DISTANCE_TO_TARGET = 3;
-    private static final int ITEM_PICKUP_COOLDOWN_AFTER_THROWING = 100;
+    private static final int ITEM_PICKUP_COOLDOWN_AFTER_THROWING = 60;
     private final Function<LivingEntity, Optional<PositionTracker>> targetPositionGetter;
     private final float speedModifier;
 
@@ -50,7 +57,7 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
             if (d < 3.0) {
                 ItemStack itemStack = ((InventoryCarrier)livingEntity).getInventory().removeItem(0, 1);
                 if (!itemStack.isEmpty()) {
-                    BehaviorUtils.throwItem(livingEntity, itemStack, getThrowPosition(positionTracker));
+                    throwItem(livingEntity, itemStack, getThrowPosition(positionTracker));
                     if (livingEntity instanceof Allay) {
                         Allay allay = (Allay)livingEntity;
                         AllayAi.getLikedPlayer(allay).ifPresent((serverPlayer) -> {
@@ -58,7 +65,7 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
                         });
                     }
 
-                    livingEntity.getBrain().setMemory(MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS, (int)100);
+                    livingEntity.getBrain().setMemory(MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS, (int)60);
                 }
             }
 
@@ -71,11 +78,27 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
     }
 
     private boolean canThrowItemToTarget(E livingEntity) {
-        return !((InventoryCarrier)livingEntity).getInventory().isEmpty() && ((Optional)this.targetPositionGetter.apply(livingEntity)).isPresent();
+        if (((InventoryCarrier)livingEntity).getInventory().isEmpty()) {
+            return false;
+        } else {
+            Optional<PositionTracker> optional = (Optional)this.targetPositionGetter.apply(livingEntity);
+            return optional.isPresent() && ((PositionTracker)optional.get()).isVisibleBy(livingEntity);
+        }
     }
 
     private static Vec3 getThrowPosition(PositionTracker positionTracker) {
         return positionTracker.currentPosition().add(0.0, 1.0, 0.0);
+    }
+
+    public static void throwItem(LivingEntity livingEntity, ItemStack itemStack, Vec3 vec3) {
+        Vec3 vec32 = new Vec3(0.20000000298023224, 0.30000001192092896, 0.20000000298023224);
+        BehaviorUtils.throwItem(livingEntity, itemStack, vec3, vec32, 0.2F);
+        Level level = livingEntity.level;
+        if (level.getGameTime() % 7L == 0L && level.random.nextDouble() < 0.9) {
+            float f = (Float)Util.getRandom((List)Allay.THROW_SOUND_PITCHES, level.getRandom());
+            level.playSound((Player)null, (Entity)livingEntity, SoundEvents.ALLAY_THROW, SoundSource.NEUTRAL, 1.0F, f);
+        }
+
     }
 }
 

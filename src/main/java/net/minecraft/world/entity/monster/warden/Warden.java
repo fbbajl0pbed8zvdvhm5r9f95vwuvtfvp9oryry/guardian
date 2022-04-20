@@ -127,7 +127,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     public boolean checkSpawnObstruction(LevelReader levelReader) {
-        return super.checkSpawnObstruction(levelReader) && levelReader.noCollision(this);
+        return super.checkSpawnObstruction(levelReader) && levelReader.noCollision(this, this.getType().getDimensions().makeBoundingBox(this.position()));
     }
 
     public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
@@ -135,7 +135,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     public boolean isInvulnerableTo(DamageSource damageSource) {
-        return this.isDiggingOrEmerging() || super.isInvulnerableTo(damageSource);
+        return this.isDiggingOrEmerging() && !damageSource.isBypassInvul() ? true : super.isInvulnerableTo(damageSource);
     }
 
     private boolean isDiggingOrEmerging() {
@@ -350,7 +350,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     public boolean canTargetEntity(@Nullable Entity entity) {
         boolean var10000;
         if (entity instanceof LivingEntity livingEntity) {
-            if (EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity) && !this.isAlliedTo(entity) && livingEntity.getType() != EntityType.ARMOR_STAND && livingEntity.getType() != EntityType.WARDEN && !livingEntity.isInvulnerable() && !livingEntity.isDeadOrDying()) {
+            if (EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity) && !this.isAlliedTo(entity) && livingEntity.getType() != EntityType.ARMOR_STAND && livingEntity.getType() != EntityType.WARDEN && !livingEntity.isInvulnerable() && !livingEntity.isDeadOrDying() && this.level.getWorldBorder().isWithinBounds(livingEntity.getBoundingBox())) {
                 var10000 = true;
                 return var10000;
             }
@@ -427,7 +427,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
 
     @VisibleForTesting
     public void increaseAngerAt(@Nullable Entity entity, int i, boolean bl) {
-        if (this.canTargetEntity(entity)) {
+        if (!this.isNoAi() && this.canTargetEntity(entity)) {
             WardenAi.setDigCooldown(this);
             boolean bl2 = this.getEntityAngryAt().filter((livingEntity) -> {
                 return !(livingEntity instanceof Player);
@@ -474,7 +474,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         if (this.level.isClientSide) {
             return false;
         } else {
-            if (bl) {
+            if (bl && !this.isNoAi()) {
                 Entity entity = damageSource.getEntity();
                 this.increaseAngerAt(entity, AngerLevel.ANGRY.getMinimumAnger() + 20, false);
                 if (this.brain.getMemory(MemoryModuleType.ATTACK_TARGET).isEmpty() && entity instanceof LivingEntity) {
@@ -504,7 +504,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     protected void doPush(Entity entity) {
-        if (!this.getBrain().hasMemoryValue(MemoryModuleType.TOUCH_COOLDOWN)) {
+        if (!this.isNoAi() && !this.getBrain().hasMemoryValue(MemoryModuleType.TOUCH_COOLDOWN)) {
             this.getBrain().setMemoryWithExpiry(MemoryModuleType.TOUCH_COOLDOWN, Unit.INSTANCE, 20L);
             this.increaseAngerAt(entity);
             WardenAi.setDisturbanceLocation(this, entity.blockPosition());
@@ -514,12 +514,21 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
-        if (this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN)) {
-            return false;
-        } else if (this.isDiggingOrEmerging()) {
-            return false;
+        if (!this.isNoAi() && !this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN) && !this.isDiggingOrEmerging() && serverLevel.getWorldBorder().isWithinBounds(blockPos)) {
+            Entity var7 = context.sourceEntity();
+            boolean var10000;
+            if (var7 instanceof LivingEntity) {
+                LivingEntity livingEntity = (LivingEntity)var7;
+                if (!this.canTargetEntity(livingEntity)) {
+                    var10000 = false;
+                    return var10000;
+                }
+            }
+
+            var10000 = true;
+            return var10000;
         } else {
-            return !(context.sourceEntity() instanceof LivingEntity) || this.canTargetEntity(context.sourceEntity());
+            return false;
         }
     }
 

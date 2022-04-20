@@ -47,7 +47,8 @@ import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.animal.CatVariant;
 import net.minecraft.world.entity.animal.FrogVariant;
-import net.minecraft.world.entity.decoration.Motive;
+import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.world.entity.decoration.PaintingVariants;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.entity.schedule.Activity;
@@ -138,7 +139,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final ResourceKey<Registry<Potion>> POTION_REGISTRY;
     public static final ResourceKey<Registry<ParticleType<?>>> PARTICLE_TYPE_REGISTRY;
     public static final ResourceKey<Registry<BlockEntityType<?>>> BLOCK_ENTITY_TYPE_REGISTRY;
-    public static final ResourceKey<Registry<Motive>> MOTIVE_REGISTRY;
+    public static final ResourceKey<Registry<PaintingVariant>> PAINTING_VARIANT_REGISTRY;
     public static final ResourceKey<Registry<ResourceLocation>> CUSTOM_STAT_REGISTRY;
     public static final ResourceKey<Registry<ChunkStatus>> CHUNK_STATUS_REGISTRY;
     public static final ResourceKey<Registry<RuleTestType<?>>> RULE_TEST_REGISTRY;
@@ -178,7 +179,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final DefaultedRegistry<Potion> POTION;
     public static final Registry<ParticleType<?>> PARTICLE_TYPE;
     public static final Registry<BlockEntityType<?>> BLOCK_ENTITY_TYPE;
-    public static final DefaultedRegistry<Motive> MOTIVE;
+    public static final DefaultedRegistry<PaintingVariant> PAINTING_VARIANT;
     public static final Registry<ResourceLocation> CUSTOM_STAT;
     public static final DefaultedRegistry<ChunkStatus> CHUNK_STATUS;
     public static final Registry<RuleTestType<?>> RULE_TEST;
@@ -535,7 +536,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         POTION_REGISTRY = createRegistryKey("potion");
         PARTICLE_TYPE_REGISTRY = createRegistryKey("particle_type");
         BLOCK_ENTITY_TYPE_REGISTRY = createRegistryKey("block_entity_type");
-        MOTIVE_REGISTRY = createRegistryKey("motive");
+        PAINTING_VARIANT_REGISTRY = createRegistryKey("painting_variant");
         CUSTOM_STAT_REGISTRY = createRegistryKey("custom_stat");
         CHUNK_STATUS_REGISTRY = createRegistryKey("chunk_status");
         RULE_TEST_REGISTRY = createRegistryKey("rule_test");
@@ -597,9 +598,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         BLOCK_ENTITY_TYPE = registerSimple(BLOCK_ENTITY_TYPE_REGISTRY, (registry) -> {
             return BlockEntityType.FURNACE;
         });
-        MOTIVE = registerDefaulted(MOTIVE_REGISTRY, "kebab", (registry) -> {
-            return Motive.KEBAB;
-        });
+        PAINTING_VARIANT = registerDefaulted(PAINTING_VARIANT_REGISTRY, "kebab", PaintingVariants::bootstrap);
         CUSTOM_STAT = registerSimple(CUSTOM_STAT_REGISTRY, (registry) -> {
             return Stats.JUMP;
         });

@@ -6,7 +6,6 @@ import com.mojang.blaze3d.pipeline.RenderCall;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.shaders.FogShape;
-import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -939,19 +938,21 @@ public class RenderSystem {
         return textureMatrix;
     }
 
-    public static AutoStorageIndexBuffer getSequentialBuffer(VertexFormat.Mode mode, int i) {
+    public static AutoStorageIndexBuffer getSequentialBuffer(VertexFormat.Mode mode) {
         assertOnRenderThread();
-        AutoStorageIndexBuffer autoStorageIndexBuffer3;
-        if (mode == VertexFormat.Mode.QUADS) {
-            autoStorageIndexBuffer3 = sharedSequentialQuad;
-        } else if (mode == VertexFormat.Mode.LINES) {
-            autoStorageIndexBuffer3 = sharedSequentialLines;
-        } else {
-            autoStorageIndexBuffer3 = sharedSequential;
+        AutoStorageIndexBuffer var10000;
+        switch (mode) {
+            case QUADS:
+                var10000 = sharedSequentialQuad;
+                break;
+            case LINES:
+                var10000 = sharedSequentialLines;
+                break;
+            default:
+                var10000 = sharedSequential;
         }
 
-        autoStorageIndexBuffer3.ensureStorage(i);
-        return autoStorageIndexBuffer3;
+        return var10000;
     }
 
     public static void setShaderGameTime(long l, float f) {
@@ -998,17 +999,25 @@ public class RenderSystem {
             this.generator = indexGenerator;
         }
 
-        void ensureStorage(int i) {
-            if (i > this.indexCount) {
+        public boolean hasStorage(int i) {
+            return i <= this.indexCount;
+        }
+
+        public void bind(int i) {
+            if (this.name == 0) {
+                this.name = GlStateManager._glGenBuffers();
+            }
+
+            GlStateManager._glBindBuffer(34963, this.name);
+            this.ensureStorage(i);
+        }
+
+        private void ensureStorage(int i) {
+            if (!this.hasStorage(i)) {
                 i = Mth.roundToward(i * 2, this.indexStride);
                 RenderSystem.LOGGER.debug((String)"Growing IndexBuffer: Old limit {}, new limit {}.", (Object)this.indexCount, (Object)i);
-                if (this.name == 0) {
-                    this.name = GlStateManager._glGenBuffers();
-                }
-
                 VertexFormat.IndexType indexType = VertexFormat.IndexType.least(i);
                 int j = Mth.roundToward(i * indexType.bytes, 4);
-                GlStateManager._glBindBuffer(34963, this.name);
                 GlStateManager._glBufferData(34963, (long)j, 35048);
                 ByteBuffer byteBuffer = GlStateManager._glMapBuffer(34963, 35001);
                 if (byteBuffer == null) {
@@ -1022,9 +1031,7 @@ public class RenderSystem {
                     }
 
                     GlStateManager._glUnmapBuffer(34963);
-                    GlStateManager._glBindBuffer(34963, 0);
                     this.indexCount = i;
-                    BufferUploader.invalidateElementArrayBufferBinding();
                 }
             }
         }
@@ -1044,10 +1051,6 @@ public class RenderSystem {
                     Objects.requireNonNull(byteBuffer);
                     return byteBuffer::putInt;
             }
-        }
-
-        public int name() {
-            return this.name;
         }
 
         public VertexFormat.IndexType type() {

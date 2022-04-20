@@ -17,7 +17,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.FileZipper;
 import net.minecraft.util.TimeUtil;
@@ -29,8 +29,8 @@ import org.slf4j.Logger;
 
 public class PerfCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final SimpleCommandExceptionType ERROR_NOT_RUNNING = new SimpleCommandExceptionType(new TranslatableComponent("commands.perf.notRunning"));
-    private static final SimpleCommandExceptionType ERROR_ALREADY_RUNNING = new SimpleCommandExceptionType(new TranslatableComponent("commands.perf.alreadyRunning"));
+    private static final SimpleCommandExceptionType ERROR_NOT_RUNNING = new SimpleCommandExceptionType(Component.translatable("commands.perf.notRunning"));
+    private static final SimpleCommandExceptionType ERROR_ALREADY_RUNNING = new SimpleCommandExceptionType(Component.translatable("commands.perf.alreadyRunning"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("perf").requires((commandSourceStack) -> {
@@ -54,7 +54,7 @@ public class PerfCommand {
                 saveResults(commandSourceStack, path, minecraftServer);
             };
             minecraftServer.startRecordingMetrics(consumer, consumer2);
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.perf.started"), false);
+            commandSourceStack.sendSuccess(Component.translatable("commands.perf.started"), false);
             return 0;
         }
     }
@@ -76,7 +76,7 @@ public class PerfCommand {
         try {
             string3 = FileUtil.findAvailableName(MetricsPersister.PROFILING_RESULTS_DIR, string, ".zip");
         } catch (IOException var11) {
-            commandSourceStack.sendFailure(new TranslatableComponent("commands.perf.reportFailed"));
+            commandSourceStack.sendFailure(Component.translatable("commands.perf.reportFailed"));
             LOGGER.error((String)"Failed to create report name", (Throwable)var11);
             return;
         }
@@ -104,14 +104,14 @@ public class PerfCommand {
             LOGGER.warn((String)"Failed to delete temporary profiling file {}", (Object)path, (Object)var9);
         }
 
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.perf.reportSaved", new Object[]{string3}), false);
+        commandSourceStack.sendSuccess(Component.translatable("commands.perf.reportSaved", string3), false);
     }
 
     private static void whenStopped(CommandSourceStack commandSourceStack, ProfileResults profileResults) {
         if (profileResults != EmptyProfileResults.EMPTY) {
             int i = profileResults.getTickDuration();
             double d = (double)profileResults.getNanoDuration() / (double)TimeUtil.NANOSECONDS_PER_SECOND;
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.perf.stopped", new Object[]{String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", (double)i / d)}), false);
+            commandSourceStack.sendSuccess(Component.translatable("commands.perf.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", (double)i / d)), false);
         }
     }
 }

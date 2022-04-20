@@ -54,12 +54,12 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
                 BlockPos blockPos2 = (BlockPos)var5.next();
                 BlockPathTypes blockPathTypes2 = this.getCachedBlockPathType(blockPos.getX(), j, blockPos.getZ());
                 if (this.mob.getPathfindingMalus(blockPathTypes2) >= 0.0F) {
-                    return super.getNode(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
+                    return super.getStartNode(blockPos2);
                 }
             }
         }
 
-        return super.getNode(blockPos.getX(), j, blockPos.getZ());
+        return super.getStartNode(new BlockPos(blockPos.getX(), j, blockPos.getZ()));
     }
 
     public Target getGoal(double d, double e, double f) {

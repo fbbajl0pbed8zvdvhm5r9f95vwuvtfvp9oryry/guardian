@@ -23,7 +23,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.toasts.SystemToast;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
@@ -167,7 +167,7 @@ public class PeriodicNotificationManager extends SimplePreparableReloadListener<
                     long o = m / notification.period;
                     if (n != o) {
                         this.minecraft.execute(() -> {
-                            SystemToast.add(Minecraft.getInstance().getToasts(), SystemToast.SystemToastIds.PERIODIC_NOTIFICATION, new TranslatableComponent(notification.title, new Object[]{n}), new TranslatableComponent(notification.message, new Object[]{n}));
+                            SystemToast.add(Minecraft.getInstance().getToasts(), SystemToast.SystemToastIds.PERIODIC_NOTIFICATION, Component.translatable(notification.title, n), Component.translatable(notification.message, n));
                         });
                         return;
                     }

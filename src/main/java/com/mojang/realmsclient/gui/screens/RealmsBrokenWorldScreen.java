@@ -29,8 +29,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Mth;
 import org.slf4j.Logger;
@@ -44,14 +42,14 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     @Nullable
     private RealmsServer serverData;
     private final long serverId;
-    private final Component[] message = new Component[]{new TranslatableComponent("mco.brokenworld.message.line1"), new TranslatableComponent("mco.brokenworld.message.line2")};
+    private final Component[] message = new Component[]{Component.translatable("mco.brokenworld.message.line1"), Component.translatable("mco.brokenworld.message.line2")};
     private int leftX;
     private int rightX;
     private final List<Integer> slotsThatHasBeenDownloaded = Lists.newArrayList();
     private int animTick;
 
     public RealmsBrokenWorldScreen(Screen screen, RealmsMainScreen realmsMainScreen, long l, boolean bl) {
-        super(bl ? new TranslatableComponent("mco.brokenworld.minigame.title") : new TranslatableComponent("mco.brokenworld.title"));
+        super(bl ? Component.translatable("mco.brokenworld.minigame.title") : Component.translatable("mco.brokenworld.title"));
         this.lastScreen = screen;
         this.mainScreen = realmsMainScreen;
         this.serverId = l;
@@ -73,7 +71,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     }
 
     public Component getNarrationMessage() {
-        return ComponentUtils.formatList((Collection)Stream.concat(Stream.of(this.title), Stream.of(this.message)).collect(Collectors.toList()), (Component)(new TextComponent(" ")));
+        return ComponentUtils.formatList((Collection)Stream.concat(Stream.of(this.title), Stream.of(this.message)).collect(Collectors.toList()), (Component)Component.literal(" "));
     }
 
     private void addButtons() {
@@ -85,14 +83,14 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             boolean bl = i != this.serverData.activeSlot || this.serverData.worldType == RealmsServer.WorldType.MINIGAME;
             Button button2;
             if (bl) {
-                button2 = new Button(this.getFramePositionX(i), row(8), 80, 20, new TranslatableComponent("mco.brokenworld.play"), (button) -> {
+                button2 = new Button(this.getFramePositionX(i), row(8), 80, 20, Component.translatable("mco.brokenworld.play"), (button) -> {
                     if (((RealmsWorldOptions)this.serverData.slots.get(i)).empty) {
-                        RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(this, this.serverData, new TranslatableComponent("mco.configure.world.switch.slot"), new TranslatableComponent("mco.configure.world.switch.slot.subtitle"), 10526880, CommonComponents.GUI_CANCEL, this::doSwitchOrReset, () -> {
+                        RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(this, this.serverData, Component.translatable("mco.configure.world.switch.slot"), Component.translatable("mco.configure.world.switch.slot.subtitle"), 10526880, CommonComponents.GUI_CANCEL, this::doSwitchOrReset, () -> {
                             this.minecraft.setScreen(this);
                             this.doSwitchOrReset();
                         });
                         realmsResetWorldScreen.setSlot(i);
-                        realmsResetWorldScreen.setResetTitle(new TranslatableComponent("mco.create.world.reset.title"));
+                        realmsResetWorldScreen.setResetTitle(Component.translatable("mco.create.world.reset.title"));
                         this.minecraft.setScreen(realmsResetWorldScreen);
                     } else {
                         this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(this.serverData.id, i, this::doSwitchOrReset)));
@@ -100,9 +98,9 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
 
                 });
             } else {
-                button2 = new Button(this.getFramePositionX(i), row(8), 80, 20, new TranslatableComponent("mco.brokenworld.download"), (button) -> {
-                    Component component = new TranslatableComponent("mco.configure.world.restore.download.question.line1");
-                    Component component2 = new TranslatableComponent("mco.configure.world.restore.download.question.line2");
+                button2 = new Button(this.getFramePositionX(i), row(8), 80, 20, Component.translatable("mco.brokenworld.download"), (button) -> {
+                    Component component = Component.translatable("mco.configure.world.restore.download.question.line1");
+                    Component component2 = Component.translatable("mco.configure.world.restore.download.question.line2");
                     this.minecraft.setScreen(new RealmsLongConfirmationScreen((bl) -> {
                         if (bl) {
                             this.downloadWorld(i);
@@ -116,11 +114,11 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
 
             if (this.slotsThatHasBeenDownloaded.contains(i)) {
                 button2.active = false;
-                button2.setMessage(new TranslatableComponent("mco.brokenworld.downloaded"));
+                button2.setMessage(Component.translatable("mco.brokenworld.downloaded"));
             }
 
             this.addRenderableWidget(button2);
-            this.addRenderableWidget(new Button(this.getFramePositionX(i), row(10), 80, 20, new TranslatableComponent("mco.brokenworld.reset"), (button) -> {
+            this.addRenderableWidget(new Button(this.getFramePositionX(i), row(10), 80, 20, Component.translatable("mco.brokenworld.reset"), (button) -> {
                 RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(this, this.serverData, this::doSwitchOrReset, () -> {
                     this.minecraft.setScreen(this);
                     this.doSwitchOrReset();

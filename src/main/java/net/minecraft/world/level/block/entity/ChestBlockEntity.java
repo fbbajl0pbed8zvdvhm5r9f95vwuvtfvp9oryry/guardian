@@ -5,7 +5,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -67,7 +66,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     }
 
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.chest");
+        return Component.translatable("container.chest");
     }
 
     public void load(CompoundTag compoundTag) {

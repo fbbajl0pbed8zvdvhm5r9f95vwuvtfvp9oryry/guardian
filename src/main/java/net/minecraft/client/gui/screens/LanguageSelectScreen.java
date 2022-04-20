@@ -13,8 +13,6 @@ import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class LanguageSelectScreen extends OptionsSubScreen {
@@ -23,7 +21,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     final LanguageManager languageManager;
 
     public LanguageSelectScreen(Screen screen, Options options, LanguageManager languageManager) {
-        super(screen, options, new TranslatableComponent("options.language"));
+        super(screen, options, Component.translatable("options.language"));
         this.languageManager = languageManager;
     }
 
@@ -53,7 +51,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     }
 
     static {
-        WARNING_LABEL = (new TextComponent("(")).append(new TranslatableComponent("options.languageWarning")).append(")").withStyle(ChatFormatting.GRAY);
+        WARNING_LABEL = Component.literal("(").append((Component)Component.translatable("options.languageWarning")).append(")").withStyle(ChatFormatting.GRAY);
     }
 
     @Environment(EnvType.CLIENT)
@@ -120,7 +118,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             }
 
             public Component getNarration() {
-                return new TranslatableComponent("narrator.select", new Object[]{this.language});
+                return Component.translatable("narrator.select", this.language);
             }
         }
     }

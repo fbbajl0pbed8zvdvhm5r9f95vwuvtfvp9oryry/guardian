@@ -1,4 +1,4 @@
-package net.minecraft.network.chat;
+package net.minecraft.network.chat.contents;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -13,9 +13,15 @@ import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentContents;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Entity;
 
-public class TranslatableComponent extends BaseComponent implements ContextAwareComponent {
+public class TranslatableContents implements ComponentContents {
     private static final Object[] NO_ARGS = new Object[0];
     private static final FormattedText TEXT_PERCENT = FormattedText.of("%");
     private static final FormattedText TEXT_NULL = FormattedText.of("null");
@@ -26,12 +32,12 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
     private List<FormattedText> decomposedParts = ImmutableList.of();
     private static final Pattern FORMAT_PATTERN = Pattern.compile("%(?:(\\d+)\\$)?([A-Za-z%]|$)");
 
-    public TranslatableComponent(String string) {
+    public TranslatableContents(String string) {
         this.key = string;
         this.args = NO_ARGS;
     }
 
-    public TranslatableComponent(String string, Object... objects) {
+    public TranslatableContents(String string, Object... objects) {
         this.key = string;
         this.args = objects;
     }
@@ -119,11 +125,7 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
         }
     }
 
-    public TranslatableComponent plainCopy() {
-        return new TranslatableComponent(this.key, this.args);
-    }
-
-    public <T> Optional<T> visitSelf(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
+    public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
         this.decompose();
         Iterator var3 = this.decomposedParts.iterator();
 
@@ -140,7 +142,7 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
         return optional;
     }
 
-    public <T> Optional<T> visitSelf(FormattedText.ContentConsumer<T> contentConsumer) {
+    public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
         this.decompose();
         Iterator var2 = this.decomposedParts.iterator();
 
@@ -169,17 +171,24 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
             }
         }
 
-        return new TranslatableComponent(this.key, objects);
+        return MutableComponent.create(new TranslatableContents(this.key, objects));
     }
 
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        } else if (!(object instanceof TranslatableComponent)) {
-            return false;
         } else {
-            TranslatableComponent translatableComponent = (TranslatableComponent)object;
-            return Arrays.equals(this.args, translatableComponent.args) && this.key.equals(translatableComponent.key) && super.equals(object);
+            boolean var10000;
+            if (object instanceof TranslatableContents) {
+                TranslatableContents translatableContents = (TranslatableContents)object;
+                if (this.key.equals(translatableContents.key) && Arrays.equals(this.args, translatableContents.args)) {
+                    var10000 = true;
+                    return var10000;
+                }
+            }
+
+            var10000 = false;
+            return var10000;
         }
     }
 
@@ -192,7 +201,7 @@ public class TranslatableComponent extends BaseComponent implements ContextAware
 
     public String toString() {
         String var10000 = this.key;
-        return "TranslatableComponent{key='" + var10000 + "', args=" + Arrays.toString(this.args) + ", siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
+        return "translation{key='" + var10000 + "', args=" + Arrays.toString(this.args) + "}";
     }
 
     public String getKey() {

@@ -17,18 +17,17 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsLabel;
 import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
-    static final Component WORLD_TEXT = new TranslatableComponent("selectWorld.world");
+    static final Component WORLD_TEXT = Component.translatable("selectWorld.world");
     static final Component HARDCORE_TEXT;
     static final Component CHEATS_TEXT;
     private static final DateFormat DATE_FORMAT;
@@ -42,7 +41,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private final Runnable callback;
 
     public RealmsSelectFileToUploadScreen(long l, int i, RealmsResetWorldScreen realmsResetWorldScreen, Runnable runnable) {
-        super(new TranslatableComponent("mco.upload.select.world.title"));
+        super(Component.translatable("mco.upload.select.world.title"));
         this.lastScreen = realmsResetWorldScreen;
         this.worldId = l;
         this.slotId = i;
@@ -50,7 +49,8 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     }
 
     private void loadLevelList() throws Exception {
-        this.levelList = (List)this.minecraft.getLevelSource().getLevelList().stream().filter((levelSummaryx) -> {
+        LevelStorageSource.LevelCandidates levelCandidates = this.minecraft.getLevelSource().findLevelCandidates();
+        this.levelList = (List)((List)this.minecraft.getLevelSource().loadLevelSummaries(levelCandidates).join()).stream().filter((levelSummaryx) -> {
             return !levelSummaryx.requiresManualConversion() && !levelSummaryx.isLocked();
         }).sorted((levelSummaryx, levelSummary2) -> {
             if (levelSummaryx.getLastPlayed() < levelSummary2.getLastPlayed()) {
@@ -59,10 +59,10 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
                 return levelSummaryx.getLastPlayed() > levelSummary2.getLastPlayed() ? -1 : levelSummaryx.getLevelId().compareTo(levelSummary2.getLevelId());
             }
         }).collect(Collectors.toList());
-        Iterator var1 = this.levelList.iterator();
+        Iterator var2 = this.levelList.iterator();
 
-        while(var1.hasNext()) {
-            LevelSummary levelSummary = (LevelSummary)var1.next();
+        while(var2.hasNext()) {
+            LevelSummary levelSummary = (LevelSummary)var2.next();
             this.worldSelectionList.addEntry(levelSummary);
         }
 
@@ -76,21 +76,21 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
             this.loadLevelList();
         } catch (Exception var2) {
             LOGGER.error((String)"Couldn't load level list", (Throwable)var2);
-            this.minecraft.setScreen(new RealmsGenericErrorScreen(new TextComponent("Unable to load worlds"), Component.nullToEmpty(var2.getMessage()), this.lastScreen));
+            this.minecraft.setScreen(new RealmsGenericErrorScreen(Component.literal("Unable to load worlds"), Component.nullToEmpty(var2.getMessage()), this.lastScreen));
             return;
         }
 
         this.addWidget(this.worldSelectionList);
-        this.uploadButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 154, this.height - 32, 153, 20, new TranslatableComponent("mco.upload.button.name"), (button) -> {
+        this.uploadButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 154, this.height - 32, 153, 20, Component.translatable("mco.upload.button.name"), (button) -> {
             this.upload();
         }));
         this.uploadButton.active = this.selectedWorld >= 0 && this.selectedWorld < this.levelList.size();
         this.addRenderableWidget(new Button(this.width / 2 + 6, this.height - 32, 153, 20, CommonComponents.GUI_BACK, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
-        this.addLabel(new RealmsLabel(new TranslatableComponent("mco.upload.select.world.subtitle"), this.width / 2, row(-1), 10526880));
+        this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.subtitle"), this.width / 2, row(-1), 10526880));
         if (this.levelList.isEmpty()) {
-            this.addLabel(new RealmsLabel(new TranslatableComponent("mco.upload.select.world.none"), this.width / 2, this.height / 2 - 20, 16777215));
+            this.addLabel(new RealmsLabel(Component.translatable("mco.upload.select.world.none"), this.width / 2, this.height / 2 - 20, 16777215));
         }
 
     }
@@ -136,8 +136,8 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     }
 
     static {
-        HARDCORE_TEXT = (new TranslatableComponent("mco.upload.hardcore")).withStyle(ChatFormatting.DARK_RED);
-        CHEATS_TEXT = new TranslatableComponent("selectWorld.cheats");
+        HARDCORE_TEXT = Component.translatable("mco.upload.hardcore").withStyle(ChatFormatting.DARK_RED);
+        CHEATS_TEXT = Component.translatable("selectWorld.cheats");
         DATE_FORMAT = new SimpleDateFormat();
     }
 
@@ -219,8 +219,8 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         }
 
         public Component getNarration() {
-            Component component = CommonComponents.joinLines(new TextComponent(this.levelSummary.getLevelName()), new TextComponent(RealmsSelectFileToUploadScreen.formatLastPlayed(this.levelSummary)), RealmsSelectFileToUploadScreen.gameModeName(this.levelSummary));
-            return new TranslatableComponent("narrator.select", new Object[]{component});
+            Component component = CommonComponents.joinLines(Component.literal(this.levelSummary.getLevelName()), Component.literal(RealmsSelectFileToUploadScreen.formatLastPlayed(this.levelSummary)), RealmsSelectFileToUploadScreen.gameModeName(this.levelSummary));
+            return Component.translatable("narrator.select", component);
         }
     }
 }

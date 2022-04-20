@@ -27,7 +27,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -679,8 +678,8 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     protected Component getTypeName() {
-        String var10002 = this.getType().getDescriptionId();
-        return new TranslatableComponent(var10002 + "." + Registry.VILLAGER_PROFESSION.getKey(this.getVillagerData().getProfession()).getPath());
+        String var10000 = this.getType().getDescriptionId();
+        return Component.translatable(var10000 + "." + Registry.VILLAGER_PROFESSION.getKey(this.getVillagerData().getProfession()).getPath());
     }
 
     public void handleEntityEvent(byte b) {

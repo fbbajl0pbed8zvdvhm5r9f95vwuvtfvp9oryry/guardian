@@ -10,7 +10,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
@@ -43,9 +42,9 @@ public class Checkbox extends AbstractButton {
         narrationElementOutput.add(NarratedElementType.TITLE, (Component)this.createNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
-                narrationElementOutput.add(NarratedElementType.USAGE, (Component)(new TranslatableComponent("narration.checkbox.usage.focused")));
+                narrationElementOutput.add(NarratedElementType.USAGE, (Component)Component.translatable("narration.checkbox.usage.focused"));
             } else {
-                narrationElementOutput.add(NarratedElementType.USAGE, (Component)(new TranslatableComponent("narration.checkbox.usage.hovered")));
+                narrationElementOutput.add(NarratedElementType.USAGE, (Component)Component.translatable("narration.checkbox.usage.hovered"));
             }
         }
 

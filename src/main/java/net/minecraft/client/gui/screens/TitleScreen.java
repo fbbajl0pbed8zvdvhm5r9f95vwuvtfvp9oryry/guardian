@@ -43,8 +43,6 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
@@ -58,7 +56,7 @@ import org.slf4j.Logger;
 public class TitleScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String DEMO_LEVEL_ID = "Demo_World";
-    public static final Component COPYRIGHT_TEXT = new TextComponent("Copyright Mojang AB. Do not distribute!");
+    public static final Component COPYRIGHT_TEXT = Component.literal("Copyright Mojang AB. Do not distribute!");
     public static final CubeMap CUBE_MAP = new CubeMap(new ResourceLocation("textures/gui/title/background/panorama"));
     private static final ResourceLocation PANORAMA_OVERLAY = new ResourceLocation("textures/gui/title/background/panorama_overlay.png");
     private static final ResourceLocation ACCESSIBILITY_TEXTURE = new ResourceLocation("textures/gui/accessibility.png");
@@ -82,7 +80,7 @@ public class TitleScreen extends Screen {
     }
 
     public TitleScreen(boolean bl) {
-        super(new TranslatableComponent("narrator.screen.title"));
+        super(Component.translatable("narrator.screen.title"));
         this.panorama = new PanoramaRenderer(CUBE_MAP);
         this.realms32bitWarningShown = false;
         this.fading = bl;
@@ -144,16 +142,16 @@ public class TitleScreen extends Screen {
 
         this.addRenderableWidget(new ImageButton(this.width / 2 - 124, l + 72 + 12, 20, 20, 0, 106, 20, Button.WIDGETS_LOCATION, 256, 256, (button) -> {
             this.minecraft.setScreen(new LanguageSelectScreen(this, this.minecraft.options, this.minecraft.getLanguageManager()));
-        }, new TranslatableComponent("narrator.button.language")));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, l + 72 + 12, 98, 20, new TranslatableComponent("menu.options"), (button) -> {
+        }, Component.translatable("narrator.button.language")));
+        this.addRenderableWidget(new Button(this.width / 2 - 100, l + 72 + 12, 98, 20, Component.translatable("menu.options"), (button) -> {
             this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options));
         }));
-        this.addRenderableWidget(new Button(this.width / 2 + 2, l + 72 + 12, 98, 20, new TranslatableComponent("menu.quit"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 2, l + 72 + 12, 98, 20, Component.translatable("menu.quit"), (button) -> {
             this.minecraft.stop();
         }));
         this.addRenderableWidget(new ImageButton(this.width / 2 + 104, l + 72 + 12, 20, 20, 0, 0, 20, ACCESSIBILITY_TEXTURE, 32, 64, (button) -> {
             this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.minecraft.options));
-        }, new TranslatableComponent("narrator.button.accessibility")));
+        }, Component.translatable("narrator.button.accessibility")));
         this.addRenderableWidget(new PlainTextButton(j, this.height - 10, i, 10, COPYRIGHT_TEXT, (button) -> {
             this.minecraft.setScreen(new WinScreen(false, Runnables.doNothing()));
         }, this.font));
@@ -168,7 +166,7 @@ public class TitleScreen extends Screen {
 
         if (!this.minecraft.is64Bit()) {
             CompletableFuture<Boolean> completableFuture = this.warning32Bit != null ? this.warning32Bit.realmsSubscriptionFuture : CompletableFuture.supplyAsync(this::hasRealmsSubscription, Util.backgroundExecutor());
-            this.warning32Bit = new Warning32Bit(MultiLineLabel.create(this.font, new TranslatableComponent("title.32bit.deprecation"), 350, 2), this.width / 2, l - 24, completableFuture);
+            this.warning32Bit = new Warning32Bit(MultiLineLabel.create(this.font, Component.translatable("title.32bit.deprecation"), 350, 2), this.width / 2, l - 24, completableFuture);
         }
 
     }
@@ -184,12 +182,12 @@ public class TitleScreen extends Screen {
     }
 
     private void createNormalMenuOptions(int i, int j) {
-        this.addRenderableWidget(new Button(this.width / 2 - 100, i, 200, 20, new TranslatableComponent("menu.singleplayer"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, i, 200, 20, Component.translatable("menu.singleplayer"), (button) -> {
             this.minecraft.setScreen(new SelectWorldScreen(this));
         }));
         boolean bl = this.minecraft.allowsMultiplayer();
         Button.OnTooltip onTooltip = bl ? Button.NO_TOOLTIP : new Button.OnTooltip() {
-            private final Component text = new TranslatableComponent("title.multiplayer.disabled");
+            private final Component text = Component.translatable("title.multiplayer.disabled");
 
             public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
                 if (!button.active) {
@@ -202,18 +200,18 @@ public class TitleScreen extends Screen {
                 consumer.accept(this.text);
             }
         };
-        ((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 1, 200, 20, new TranslatableComponent("menu.multiplayer"), (button) -> {
+        ((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 1, 200, 20, Component.translatable("menu.multiplayer"), (button) -> {
             Screen screen = this.minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this);
             this.minecraft.setScreen((Screen)screen);
         }, onTooltip))).active = bl;
-        ((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 2, 200, 20, new TranslatableComponent("menu.online"), (button) -> {
+        ((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 2, 200, 20, Component.translatable("menu.online"), (button) -> {
             this.realmsButtonClicked();
         }, onTooltip))).active = bl;
     }
 
     private void createDemoMenuOptions(int i, int j) {
         boolean bl = this.checkDemoWorldPresence();
-        this.addRenderableWidget(new Button(this.width / 2 - 100, i, 200, 20, new TranslatableComponent("menu.playdemo"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 100, i, 200, 20, Component.translatable("menu.playdemo"), (button) -> {
             if (bl) {
                 this.minecraft.createWorldOpenFlows().loadLevel(this, "Demo_World");
             } else {
@@ -222,7 +220,7 @@ public class TitleScreen extends Screen {
             }
 
         }));
-        this.resetDemoButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 1, 200, 20, new TranslatableComponent("menu.resetdemo"), (button) -> {
+        this.resetDemoButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 1, 200, 20, Component.translatable("menu.resetdemo"), (button) -> {
             LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
 
             try {
@@ -231,7 +229,7 @@ public class TitleScreen extends Screen {
                 try {
                     LevelSummary levelSummary = levelStorageAccess.getSummary();
                     if (levelSummary != null) {
-                        this.minecraft.setScreen(new ConfirmScreen(this::confirmDemo, new TranslatableComponent("selectWorld.deleteQuestion"), new TranslatableComponent("selectWorld.deleteWarning", new Object[]{levelSummary.getLevelName()}), new TranslatableComponent("selectWorld.deleteButton"), CommonComponents.GUI_CANCEL));
+                        this.minecraft.setScreen(new ConfirmScreen(this::confirmDemo, Component.translatable("selectWorld.deleteQuestion"), Component.translatable("selectWorld.deleteWarning", levelSummary.getLevelName()), Component.translatable("selectWorld.deleteButton"), CommonComponents.GUI_CANCEL));
                     }
                 } catch (Throwable var7) {
                     if (levelStorageAccess != null) {

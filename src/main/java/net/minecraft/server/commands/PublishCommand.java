@@ -8,14 +8,14 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.world.level.GameType;
 
 public class PublishCommand {
-    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.publish.failed"));
+    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.publish.failed"));
     private static final DynamicCommandExceptionType ERROR_ALREADY_PUBLISHED = new DynamicCommandExceptionType((object) -> {
-        return new TranslatableComponent("commands.publish.alreadyPublished", new Object[]{object});
+        return Component.translatable("commands.publish.alreadyPublished", object);
     });
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
@@ -34,7 +34,7 @@ public class PublishCommand {
         } else if (!commandSourceStack.getServer().publishServer((GameType)null, false, i)) {
             throw ERROR_FAILED.create();
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.publish.success", new Object[]{i}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.publish.success", i), true);
             return i;
         }
     }

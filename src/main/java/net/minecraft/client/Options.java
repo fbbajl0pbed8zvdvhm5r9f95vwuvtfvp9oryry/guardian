@@ -58,8 +58,6 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
 import net.minecraft.server.packs.repository.Pack;
@@ -91,9 +89,9 @@ public class Options {
     private static final Splitter OPTION_SPLITTER = Splitter.on(':').limit(2);
     private static final float DEFAULT_VOLUME = 1.0F;
     public static final String DEFAULT_SOUND_DEVICE = "";
-    private static final Component ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND = new TranslatableComponent("options.darkMojangStudiosBackgroundColor.tooltip");
+    private static final Component ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND = Component.translatable("options.darkMojangStudiosBackgroundColor.tooltip");
     private final OptionInstance<Boolean> darkMojangStudiosBackground;
-    private static final Component ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES = new TranslatableComponent("options.hideLightningFlashes.tooltip");
+    private static final Component ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES = Component.translatable("options.hideLightningFlashes.tooltip");
     private final OptionInstance<Boolean> hideLightningFlash;
     private final OptionInstance<Double> sensitivity;
     private final OptionInstance<Integer> renderDistance;
@@ -103,7 +101,7 @@ public class Options {
     public static final int UNLIMITED_FRAMERATE_CUTOFF = 260;
     private final OptionInstance<Integer> framerateLimit;
     private final OptionInstance<CloudStatus> cloudStatus;
-    private static final Component GRAPHICS_TOOLTIP_FAST = new TranslatableComponent("options.graphics.fast.tooltip");
+    private static final Component GRAPHICS_TOOLTIP_FAST = Component.translatable("options.graphics.fast.tooltip");
     private static final Component GRAPHICS_TOOLTIP_FABULOUS;
     private static final Component GRAPHICS_TOOLTIP_FANCY;
     private final OptionInstance<GraphicsStatus> graphicsMode;
@@ -471,9 +469,9 @@ public class Options {
         this.hideLightningFlash = OptionInstance.createBoolean("options.hideLightningFlashes", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_HIDE_LIGHTNING_FLASHES), false);
         this.sensitivity = new OptionInstance("options.sensitivity", OptionInstance.noTooltip(), (component, double_) -> {
             if (double_ == 0.0) {
-                return genericValueLabel(component, new TranslatableComponent("options.sensitivity.min"));
+                return genericValueLabel(component, Component.translatable("options.sensitivity.min"));
             } else {
-                return double_ == 1.0 ? genericValueLabel(component, new TranslatableComponent("options.sensitivity.max")) : percentValueLabel(component, 2.0 * double_);
+                return double_ == 1.0 ? genericValueLabel(component, Component.translatable("options.sensitivity.max")) : percentValueLabel(component, 2.0 * double_);
             }
         }, OptionInstance.UnitDouble.INSTANCE, 0.5, (double_) -> {
         });
@@ -485,7 +483,7 @@ public class Options {
         }), Codec.doubleRange(0.5, 5.0), 1.0, (double_) -> {
         });
         this.framerateLimit = new OptionInstance("options.framerateLimit", OptionInstance.noTooltip(), (component, integer) -> {
-            return integer == 260 ? genericValueLabel(component, new TranslatableComponent("options.framerateLimit.max")) : genericValueLabel(component, new TranslatableComponent("options.framerate", new Object[]{integer}));
+            return integer == 260 ? genericValueLabel(component, Component.translatable("options.framerateLimit.max")) : genericValueLabel(component, Component.translatable("options.framerate", integer));
         }, (new OptionInstance.IntRange(1, 26)).xmap((i) -> {
             return i * 10;
         }, (integer) -> {
@@ -560,8 +558,8 @@ public class Options {
                 return var10000;
             };
         }, (component, graphicsStatus) -> {
-            MutableComponent mutableComponent = new TranslatableComponent(graphicsStatus.getKey());
-            return (Component)(graphicsStatus == GraphicsStatus.FABULOUS ? mutableComponent.withStyle(ChatFormatting.ITALIC) : mutableComponent);
+            MutableComponent mutableComponent = Component.translatable(graphicsStatus.getKey());
+            return graphicsStatus == GraphicsStatus.FABULOUS ? mutableComponent.withStyle(ChatFormatting.ITALIC) : mutableComponent;
         }, new OptionInstance.AltEnum(Arrays.asList(GraphicsStatus.values()), (List)Stream.of(GraphicsStatus.values()).filter((graphicsStatus) -> {
             return graphicsStatus != GraphicsStatus.FABULOUS;
         }).collect(Collectors.toList()), () -> {
@@ -659,7 +657,7 @@ public class Options {
             Minecraft.getInstance().gui.getChat().rescaleChat();
         });
         this.chatDelay = new OptionInstance("options.chat.delay_instant", OptionInstance.noTooltip(), (component, double_) -> {
-            return double_ <= 0.0 ? new TranslatableComponent("options.chat.delay_none") : new TranslatableComponent("options.chat.delay", new Object[]{String.format("%.1f", double_)});
+            return double_ <= 0.0 ? Component.translatable("options.chat.delay_none") : Component.translatable("options.chat.delay", String.format("%.1f", double_));
         }, (new OptionInstance.IntRange(0, 60)).xmap((i) -> {
             return (double)i / 10.0;
         }, (double_) -> {
@@ -681,12 +679,12 @@ public class Options {
         this.hideBundleTutorial = false;
         this.biomeBlendRadius = new OptionInstance("options.biomeBlendRadius", OptionInstance.noTooltip(), (component, integer) -> {
             int i = integer * 2 + 1;
-            return genericValueLabel(component, new TranslatableComponent("options.biomeBlendRadius." + i));
+            return genericValueLabel(component, Component.translatable("options.biomeBlendRadius." + i));
         }, new OptionInstance.IntRange(0, 7), 2, (integer) -> {
             Minecraft.getInstance().levelRenderer.allChanged();
         });
         this.mouseWheelSensitivity = new OptionInstance("options.mouseWheelSensitivity", OptionInstance.noTooltip(), (component, double_) -> {
-            return genericValueLabel(component, new TextComponent(String.format("%.2f", double_)));
+            return genericValueLabel(component, Component.literal(String.format("%.2f", double_)));
         }, (new OptionInstance.IntRange(-200, 100)).xmap(Options::logMouse, Options::unlogMouse), Codec.doubleRange(logMouse(-200), logMouse(100)), logMouse(0), (double_) -> {
         });
         this.rawMouseInput = OptionInstance.createBoolean("options.rawMouseInput", true, (boolean_) -> {
@@ -737,7 +735,7 @@ public class Options {
             soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         });
         this.backgroundForChatOnly = new OptionInstance("options.accessibility.text_background", OptionInstance.noTooltip(), (component, boolean_) -> {
-            return boolean_ ? new TranslatableComponent("options.accessibility.text_background.chat") : new TranslatableComponent("options.accessibility.text_background.everywhere");
+            return boolean_ ? Component.translatable("options.accessibility.text_background.chat") : Component.translatable("options.accessibility.text_background.everywhere");
         }, OptionInstance.BOOLEAN_VALUES, true, (boolean_) -> {
         });
         this.touchscreen = OptionInstance.createBoolean("options.touchscreen", false);
@@ -797,10 +795,10 @@ public class Options {
             Component var10000;
             switch (integer) {
                 case 70:
-                    var10000 = genericValueLabel(component, new TranslatableComponent("options.fov.min"));
+                    var10000 = genericValueLabel(component, Component.translatable("options.fov.min"));
                     break;
                 case 110:
-                    var10000 = genericValueLabel(component, new TranslatableComponent("options.fov.max"));
+                    var10000 = genericValueLabel(component, Component.translatable("options.fov.max"));
                     break;
                 default:
                     var10000 = genericValueLabel(component, integer);
@@ -829,16 +827,16 @@ public class Options {
         this.gamma = new OptionInstance("options.gamma", OptionInstance.noTooltip(), (component, double_) -> {
             int i = (int)(double_ * 100.0);
             if (i == 0) {
-                return genericValueLabel(component, new TranslatableComponent("options.gamma.min"));
+                return genericValueLabel(component, Component.translatable("options.gamma.min"));
             } else if (i == 50) {
-                return genericValueLabel(component, new TranslatableComponent("options.gamma.default"));
+                return genericValueLabel(component, Component.translatable("options.gamma.default"));
             } else {
-                return i == 100 ? genericValueLabel(component, new TranslatableComponent("options.gamma.max")) : genericValueLabel(component, i);
+                return i == 100 ? genericValueLabel(component, Component.translatable("options.gamma.max")) : genericValueLabel(component, i);
             }
         }, OptionInstance.UnitDouble.INSTANCE, 0.5, (double_) -> {
         });
         this.guiScale = new OptionInstance("options.guiScale", OptionInstance.noTooltip(), (component, integer) -> {
-            return (Component)(integer == 0 ? new TranslatableComponent("options.guiScale.auto") : new TextComponent(Integer.toString(integer)));
+            return integer == 0 ? Component.translatable("options.guiScale.auto") : Component.literal(Integer.toString(integer));
         }, new OptionInstance.ClampingLazyMaxIntRange(0, () -> {
             Minecraft minecraft = Minecraft.getInstance();
             return !minecraft.isRunning() ? 2147483646 : minecraft.getWindow().calculateScale(0, minecraft.isEnforceUnicode());
@@ -847,16 +845,16 @@ public class Options {
         this.particles = new OptionInstance("options.particles", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(ParticleStatus.values()), Codec.INT.xmap(ParticleStatus::byId, ParticleStatus::getId)), ParticleStatus.ALL, (particleStatus) -> {
         });
         this.narrator = new OptionInstance("options.narrator", OptionInstance.noTooltip(), (component, narratorStatus) -> {
-            return (Component)(NarratorChatListener.INSTANCE.isActive() ? narratorStatus.getName() : new TranslatableComponent("options.narrator.notavailable"));
+            return (Component)(NarratorChatListener.INSTANCE.isActive() ? narratorStatus.getName() : Component.translatable("options.narrator.notavailable"));
         }, new OptionInstance.Enum(Arrays.asList(NarratorStatus.values()), Codec.INT.xmap(NarratorStatus::byId, NarratorStatus::getId)), NarratorStatus.OFF, (narratorStatus) -> {
             NarratorChatListener.INSTANCE.updateNarratorStatus(narratorStatus);
         });
         this.languageCode = "en_us";
         this.soundDevice = new OptionInstance("options.audioDevice", OptionInstance.noTooltip(), (component, string) -> {
             if ("".equals(string)) {
-                return new TranslatableComponent("options.audioDevice.default");
+                return Component.translatable("options.audioDevice.default");
             } else {
-                return string.startsWith("OpenAL Soft on ") ? new TextComponent(string.substring(SoundEngine.OPEN_AL_SOFT_PREFIX_LENGTH)) : new TextComponent(string);
+                return string.startsWith("OpenAL Soft on ") ? Component.literal(string.substring(SoundEngine.OPEN_AL_SOFT_PREFIX_LENGTH)) : Component.literal(string);
             }
         }, new OptionInstance.LazyEnum(() -> {
             return Stream.concat(Stream.of(""), Minecraft.getInstance().getSoundManager().getAvailableSoundDevices().stream()).toList();
@@ -872,12 +870,12 @@ public class Options {
         boolean bl = minecraft.is64Bit();
         boolean bl2 = bl && Runtime.getRuntime().maxMemory() >= 1000000000L;
         this.renderDistance = new OptionInstance("options.renderDistance", OptionInstance.noTooltip(), (component, integer) -> {
-            return genericValueLabel(component, new TranslatableComponent("options.chunks", new Object[]{integer}));
+            return genericValueLabel(component, Component.translatable("options.chunks", integer));
         }, new OptionInstance.IntRange(2, bl2 ? 32 : 16), bl ? 12 : 8, (integer) -> {
             Minecraft.getInstance().levelRenderer.needsUpdate();
         });
         this.simulationDistance = new OptionInstance("options.simulationDistance", OptionInstance.noTooltip(), (component, integer) -> {
-            return genericValueLabel(component, new TranslatableComponent("options.chunks", new Object[]{integer}));
+            return genericValueLabel(component, Component.translatable("options.chunks", integer));
         }, new OptionInstance.IntRange(5, bl2 ? 32 : 16), bl ? 12 : 8, (integer) -> {
         });
         this.syncWrites = Util.getPlatform() == Util.OS.WINDOWS;
@@ -1360,36 +1358,36 @@ public class Options {
     }
 
     private static Component pixelValueLabel(Component component, int i) {
-        return new TranslatableComponent("options.pixel_value", new Object[]{component, i});
+        return Component.translatable("options.pixel_value", component, i);
     }
 
     private static Component percentValueLabel(Component component, double d) {
-        return new TranslatableComponent("options.percent_value", new Object[]{component, (int)(d * 100.0)});
+        return Component.translatable("options.percent_value", component, (int)(d * 100.0));
     }
 
     public static Component genericValueLabel(Component component, Component component2) {
-        return new TranslatableComponent("options.generic_value", new Object[]{component, component2});
+        return Component.translatable("options.generic_value", component, component2);
     }
 
     public static Component genericValueLabel(Component component, int i) {
-        return genericValueLabel(component, new TextComponent(Integer.toString(i)));
+        return genericValueLabel(component, Component.literal(Integer.toString(i)));
     }
 
     static {
-        GRAPHICS_TOOLTIP_FABULOUS = new TranslatableComponent("options.graphics.fabulous.tooltip", new Object[]{(new TranslatableComponent("options.graphics.fabulous")).withStyle(ChatFormatting.ITALIC)});
-        GRAPHICS_TOOLTIP_FANCY = new TranslatableComponent("options.graphics.fancy.tooltip");
-        PRIORITIZE_CHUNK_TOOLTIP_NONE = new TranslatableComponent("options.prioritizeChunkUpdates.none.tooltip");
-        PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED = new TranslatableComponent("options.prioritizeChunkUpdates.byPlayer.tooltip");
-        PRIORITIZE_CHUNK_TOOLTIP_NEARBY = new TranslatableComponent("options.prioritizeChunkUpdates.nearby.tooltip");
-        ALLOW_SERVER_LISTING_TOOLTIP = new TranslatableComponent("options.allowServerListing.tooltip");
-        DIRECTIONAL_AUDIO_TOOLTIP_ON = new TranslatableComponent("options.directionalAudio.on.tooltip");
-        DIRECTIONAL_AUDIO_TOOLTIP_OFF = new TranslatableComponent("options.directionalAudio.off.tooltip");
-        MOVEMENT_TOGGLE = new TranslatableComponent("options.key.toggle");
-        MOVEMENT_HOLD = new TranslatableComponent("options.key.hold");
-        CHAT_TOOLTIP_HIDE_MATCHED_NAMES = new TranslatableComponent("options.hideMatchedNames.tooltip");
-        ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT = new TranslatableComponent("options.screenEffectScale.tooltip");
-        ACCESSIBILITY_TOOLTIP_FOV_EFFECT = new TranslatableComponent("options.fovEffectScale.tooltip");
-        ACCESSIBILITY_TOOLTIP_DARKNESS_EFFECT = new TranslatableComponent("options.darknessEffectScale.tooltip");
+        GRAPHICS_TOOLTIP_FABULOUS = Component.translatable("options.graphics.fabulous.tooltip", Component.translatable("options.graphics.fabulous").withStyle(ChatFormatting.ITALIC));
+        GRAPHICS_TOOLTIP_FANCY = Component.translatable("options.graphics.fancy.tooltip");
+        PRIORITIZE_CHUNK_TOOLTIP_NONE = Component.translatable("options.prioritizeChunkUpdates.none.tooltip");
+        PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED = Component.translatable("options.prioritizeChunkUpdates.byPlayer.tooltip");
+        PRIORITIZE_CHUNK_TOOLTIP_NEARBY = Component.translatable("options.prioritizeChunkUpdates.nearby.tooltip");
+        ALLOW_SERVER_LISTING_TOOLTIP = Component.translatable("options.allowServerListing.tooltip");
+        DIRECTIONAL_AUDIO_TOOLTIP_ON = Component.translatable("options.directionalAudio.on.tooltip");
+        DIRECTIONAL_AUDIO_TOOLTIP_OFF = Component.translatable("options.directionalAudio.off.tooltip");
+        MOVEMENT_TOGGLE = Component.translatable("options.key.toggle");
+        MOVEMENT_HOLD = Component.translatable("options.key.hold");
+        CHAT_TOOLTIP_HIDE_MATCHED_NAMES = Component.translatable("options.hideMatchedNames.tooltip");
+        ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT = Component.translatable("options.screenEffectScale.tooltip");
+        ACCESSIBILITY_TOOLTIP_FOV_EFFECT = Component.translatable("options.fovEffectScale.tooltip");
+        ACCESSIBILITY_TOOLTIP_DARKNESS_EFFECT = Component.translatable("options.darknessEffectScale.tooltip");
     }
 
     @Environment(EnvType.CLIENT)

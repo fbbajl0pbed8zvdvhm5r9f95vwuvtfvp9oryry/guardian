@@ -18,16 +18,14 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsScreen;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsTermsScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Component TITLE = new TranslatableComponent("mco.terms.title");
-    private static final Component TERMS_STATIC_TEXT = new TranslatableComponent("mco.terms.sentence.1");
+    private static final Component TITLE = Component.translatable("mco.terms.title");
+    private static final Component TERMS_STATIC_TEXT = Component.translatable("mco.terms.sentence.1");
     private static final Component TERMS_LINK_TEXT;
     private final Screen lastScreen;
     private final RealmsMainScreen mainScreen;
@@ -45,10 +43,10 @@ public class RealmsTermsScreen extends RealmsScreen {
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         int i = this.width / 4 - 2;
-        this.addRenderableWidget(new Button(this.width / 4, row(12), i, 20, new TranslatableComponent("mco.terms.buttons.agree"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 4, row(12), i, 20, Component.translatable("mco.terms.buttons.agree"), (button) -> {
             this.agreedToTos();
         }));
-        this.addRenderableWidget(new Button(this.width / 2 + 4, row(12), i, 20, new TranslatableComponent("mco.terms.buttons.disagree"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 4, row(12), i, 20, Component.translatable("mco.terms.buttons.disagree"), (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }));
     }
@@ -109,7 +107,7 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     static {
-        TERMS_LINK_TEXT = (new TextComponent(" ")).append((new TranslatableComponent("mco.terms.sentence.2")).withStyle(Style.EMPTY.withUnderlined(true)));
+        TERMS_LINK_TEXT = Component.literal(" ").append((Component)Component.translatable("mco.terms.sentence.2").withStyle(Style.EMPTY.withUnderlined(true)));
     }
 }
 

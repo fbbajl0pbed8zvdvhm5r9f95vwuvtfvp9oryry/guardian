@@ -26,6 +26,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
@@ -34,10 +35,9 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.server.LanServer;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import org.apache.commons.lang3.Validate;
@@ -130,12 +130,12 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         THREAD_POOL = new ScheduledThreadPoolExecutor(5, (new ThreadFactoryBuilder()).setNameFormat("Server Pinger #%d").setDaemon(true).setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER)).build());
         ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
         ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/server_selection.png");
-        SCANNING_LABEL = new TranslatableComponent("lanServer.scanning");
-        CANT_RESOLVE_TEXT = (new TranslatableComponent("multiplayer.status.cannot_resolve")).withStyle(ChatFormatting.DARK_RED);
-        CANT_CONNECT_TEXT = (new TranslatableComponent("multiplayer.status.cannot_connect")).withStyle(ChatFormatting.DARK_RED);
-        INCOMPATIBLE_TOOLTIP = new TranslatableComponent("multiplayer.status.incompatible");
-        NO_CONNECTION_TOOLTIP = new TranslatableComponent("multiplayer.status.no_connection");
-        PINGING_TOOLTIP = new TranslatableComponent("multiplayer.status.pinging");
+        SCANNING_LABEL = Component.translatable("lanServer.scanning");
+        CANT_RESOLVE_TEXT = Component.translatable("multiplayer.status.cannot_resolve").withStyle(ChatFormatting.DARK_RED);
+        CANT_CONNECT_TEXT = Component.translatable("multiplayer.status.cannot_connect").withStyle(ChatFormatting.DARK_RED);
+        INCOMPATIBLE_TOOLTIP = Component.translatable("multiplayer.status.incompatible");
+        NO_CONNECTION_TOOLTIP = Component.translatable("multiplayer.status.no_connection");
+        PINGING_TOOLTIP = Component.translatable("multiplayer.status.pinging");
     }
 
     @Environment(EnvType.CLIENT)
@@ -147,28 +147,15 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             Objects.requireNonNull(this.minecraft.font);
             int p = var10000 - 9 / 2;
             this.minecraft.font.draw(poseStack, ServerSelectionList.SCANNING_LABEL, (float)(this.minecraft.screen.width / 2 - this.minecraft.font.width((FormattedText)ServerSelectionList.SCANNING_LABEL) / 2), (float)p, 16777215);
-            String string3;
-            switch ((int)(Util.getMillis() / 300L % 4L)) {
-                case 0:
-                default:
-                    string3 = "O o o";
-                    break;
-                case 1:
-                case 3:
-                    string3 = "o O o";
-                    break;
-                case 2:
-                    string3 = "o o O";
-            }
-
+            String string = LoadingDotsText.get(Util.getMillis());
             Font var13 = this.minecraft.font;
-            float var10003 = (float)(this.minecraft.screen.width / 2 - this.minecraft.font.width(string3) / 2);
+            float var10003 = (float)(this.minecraft.screen.width / 2 - this.minecraft.font.width(string) / 2);
             Objects.requireNonNull(this.minecraft.font);
-            var13.draw(poseStack, string3, var10003, (float)(p + 9), 8421504);
+            var13.draw(poseStack, string, var10003, (float)(p + 9), 8421504);
         }
 
         public Component getNarration() {
-            return TextComponent.EMPTY;
+            return CommonComponents.EMPTY;
         }
     }
 
@@ -212,8 +199,8 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             if (!this.serverData.pinged) {
                 this.serverData.pinged = true;
                 this.serverData.ping = -2L;
-                this.serverData.motd = TextComponent.EMPTY;
-                this.serverData.status = TextComponent.EMPTY;
+                this.serverData.motd = CommonComponents.EMPTY;
+                this.serverData.status = CommonComponents.EMPTY;
                 ServerSelectionList.THREAD_POOL.submit(() -> {
                     try {
                         this.screen.getPinger().pingServer(this.serverData, () -> {
@@ -273,7 +260,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                     component5 = ServerSelectionList.NO_CONNECTION_TOOLTIP;
                     list5 = Collections.emptyList();
                 } else {
-                    component5 = new TranslatableComponent("multiplayer.status.ping", new Object[]{this.serverData.ping});
+                    component5 = Component.translatable("multiplayer.status.ping", this.serverData.ping);
                     list5 = this.serverData.playerList;
                 }
             } else {
@@ -455,15 +442,15 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         }
 
         public Component getNarration() {
-            return new TranslatableComponent("narrator.select", new Object[]{this.serverData.name});
+            return Component.translatable("narrator.select", this.serverData.name);
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class NetworkServerEntry extends Entry {
         private static final int ICON_WIDTH = 32;
-        private static final Component LAN_SERVER_HEADER = new TranslatableComponent("lanServer.title");
-        private static final Component HIDDEN_ADDRESS_TEXT = new TranslatableComponent("selectServer.hiddenAddress");
+        private static final Component LAN_SERVER_HEADER = Component.translatable("lanServer.title");
+        private static final Component HIDDEN_ADDRESS_TEXT = Component.translatable("selectServer.hiddenAddress");
         private final JoinMultiplayerScreen screen;
         protected final Minecraft minecraft;
         protected final LanServer serverData;
@@ -501,7 +488,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         }
 
         public Component getNarration() {
-            return new TranslatableComponent("narrator.select", new Object[]{(new TextComponent("")).append(LAN_SERVER_HEADER).append(" ").append(this.serverData.getMotd())});
+            return Component.translatable("narrator.select", Component.empty().append(LAN_SERVER_HEADER).append(" ").append(this.serverData.getMotd()));
         }
     }
 }

@@ -20,8 +20,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -64,13 +62,13 @@ public class Screenshot {
         Util.ioPool().execute(() -> {
             try {
                 nativeImage.writeToFile(file4);
-                Component component = (new TextComponent(file4.getName())).withStyle(ChatFormatting.UNDERLINE).withStyle((style) -> {
+                Component component = Component.literal(file4.getName()).withStyle(ChatFormatting.UNDERLINE).withStyle((style) -> {
                     return style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file4.getAbsolutePath()));
                 });
-                consumer.accept(new TranslatableComponent("screenshot.success", new Object[]{component}));
+                consumer.accept(Component.translatable("screenshot.success", component));
             } catch (Exception var7) {
                 LOGGER.warn((String)"Couldn't save screenshot", (Throwable)var7);
-                consumer.accept(new TranslatableComponent("screenshot.failure", new Object[]{var7.getMessage()}));
+                consumer.accept(Component.translatable("screenshot.failure", var7.getMessage()));
             } finally {
                 nativeImage.close();
             }

@@ -18,7 +18,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.WorldStem;
 import net.minecraft.util.Mth;
@@ -76,7 +76,7 @@ public class OptimizeWorldScreen extends Screen {
     }
 
     private OptimizeWorldScreen(BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, LevelSettings levelSettings, boolean bl, WorldGenSettings worldGenSettings) {
-        super(new TranslatableComponent("optimizeWorld.title", new Object[]{levelSettings.levelName()}));
+        super(Component.translatable("optimizeWorld.title", levelSettings.levelName()));
         this.callback = booleanConsumer;
         this.upgrader = new WorldUpgrader(levelStorageAccess, dataFixer, worldGenSettings, bl);
     }
@@ -118,13 +118,13 @@ public class OptimizeWorldScreen extends Screen {
         drawCenteredString(poseStack, var10001, var10002, var10003, m - 9 - 2, 10526880);
         if (this.upgrader.getTotalChunks() > 0) {
             fill(poseStack, k - 1, m - 1, l + 1, n + 1, -16777216);
-            drawString(poseStack, this.font, new TranslatableComponent("optimizeWorld.info.converted", new Object[]{this.upgrader.getConverted()}), k, 40, 10526880);
+            drawString(poseStack, this.font, Component.translatable("optimizeWorld.info.converted", this.upgrader.getConverted()), k, 40, 10526880);
             var10001 = this.font;
-            TranslatableComponent var14 = new TranslatableComponent("optimizeWorld.info.skipped", new Object[]{this.upgrader.getSkipped()});
+            MutableComponent var14 = Component.translatable("optimizeWorld.info.skipped", this.upgrader.getSkipped());
             Objects.requireNonNull(this.font);
             drawString(poseStack, var10001, var14, k, 40 + 9 + 3, 10526880);
             var10001 = this.font;
-            var14 = new TranslatableComponent("optimizeWorld.info.total", new Object[]{this.upgrader.getTotalChunks()});
+            var14 = Component.translatable("optimizeWorld.info.total", this.upgrader.getTotalChunks());
             Objects.requireNonNull(this.font);
             drawString(poseStack, var10001, var14, k, 40 + (9 + 3) * 2, 10526880);
             int o = 0;

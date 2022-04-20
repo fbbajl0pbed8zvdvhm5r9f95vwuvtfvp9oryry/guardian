@@ -18,7 +18,7 @@ import java.util.concurrent.Executor;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -74,7 +74,7 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
             });
         }, executor).thenCompose((map) -> {
             Map<ResourceLocation, CompletableFuture<CommandFunction>> map2 = Maps.newHashMap();
-            CommandSourceStack commandSourceStack = new CommandSourceStack(CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, (ServerLevel)null, this.functionCompilationLevel, "", TextComponent.EMPTY, (MinecraftServer)null, (Entity)null);
+            CommandSourceStack commandSourceStack = new CommandSourceStack(CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, (ServerLevel)null, this.functionCompilationLevel, "", CommonComponents.EMPTY, (MinecraftServer)null, (Entity)null);
             Iterator var5 = map.entrySet().iterator();
 
             while(var5.hasNext()) {

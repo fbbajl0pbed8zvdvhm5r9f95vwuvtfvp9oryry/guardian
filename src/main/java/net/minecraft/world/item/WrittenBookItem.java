@@ -12,8 +12,7 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
@@ -70,7 +69,7 @@ public class WrittenBookItem extends Item {
         if (compoundTag != null) {
             String string = compoundTag.getString("title");
             if (!StringUtil.isNullOrEmpty(string)) {
-                return new TextComponent(string);
+                return Component.literal(string);
             }
         }
 
@@ -82,10 +81,10 @@ public class WrittenBookItem extends Item {
             CompoundTag compoundTag = itemStack.getTag();
             String string = compoundTag.getString("author");
             if (!StringUtil.isNullOrEmpty(string)) {
-                list.add((new TranslatableComponent("book.byAuthor", new Object[]{string})).withStyle(ChatFormatting.GRAY));
+                list.add(Component.translatable("book.byAuthor", string).withStyle(ChatFormatting.GRAY));
             }
 
-            list.add((new TranslatableComponent("book.generation." + compoundTag.getInt("generation"))).withStyle(ChatFormatting.GRAY));
+            list.add(Component.translatable("book.generation." + compoundTag.getInt("generation")).withStyle(ChatFormatting.GRAY));
         }
 
     }
@@ -139,15 +138,15 @@ public class WrittenBookItem extends Item {
     }
 
     private static String resolvePage(@Nullable CommandSourceStack commandSourceStack, @Nullable Player player, String string) {
-        Object component2;
+        MutableComponent component2;
         try {
-            Component component = Component.Serializer.fromJsonLenient(string);
-            component2 = ComponentUtils.updateForEntity(commandSourceStack, (Component)component, player, 0);
+            component2 = Component.Serializer.fromJsonLenient(string);
+            component2 = ComponentUtils.updateForEntity(commandSourceStack, (Component)component2, player, 0);
         } catch (Exception var5) {
-            component2 = new TextComponent(string);
+            component2 = Component.literal(string);
         }
 
-        return Component.Serializer.toJson((Component)component2);
+        return Component.Serializer.toJson(component2);
     }
 
     public boolean isFoil(ItemStack itemStack) {

@@ -14,9 +14,9 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.item.ItemEntity;
 
 public class NearestItemSensor extends Sensor<Mob> {
-    private static final long XZ_RANGE = 8L;
-    private static final long Y_RANGE = 4L;
-    public static final int MAX_DISTANCE_TO_WANTED_ITEM = 9;
+    private static final long XZ_RANGE = 32L;
+    private static final long Y_RANGE = 16L;
+    public static final int MAX_DISTANCE_TO_WANTED_ITEM = 32;
 
     public Set<MemoryModuleType<?>> requires() {
         return ImmutableSet.of(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM);
@@ -24,7 +24,7 @@ public class NearestItemSensor extends Sensor<Mob> {
 
     protected void doTick(ServerLevel serverLevel, Mob mob) {
         Brain<?> brain = mob.getBrain();
-        List<ItemEntity> list = serverLevel.getEntitiesOfClass(ItemEntity.class, mob.getBoundingBox().inflate(8.0, 4.0, 8.0), (itemEntity) -> {
+        List<ItemEntity> list = serverLevel.getEntitiesOfClass(ItemEntity.class, mob.getBoundingBox().inflate(32.0, 16.0, 32.0), (itemEntity) -> {
             return true;
         });
         Objects.requireNonNull(mob);
@@ -32,7 +32,7 @@ public class NearestItemSensor extends Sensor<Mob> {
         Stream var10000 = list.stream().filter((itemEntity) -> {
             return mob.wantsToPickUp(itemEntity.getItem());
         }).filter((itemEntity) -> {
-            return itemEntity.closerThan(mob, 9.0);
+            return itemEntity.closerThan(mob, 32.0);
         });
         Objects.requireNonNull(mob);
         Optional<ItemEntity> optional = var10000.filter(mob::hasLineOfSight).findFirst();

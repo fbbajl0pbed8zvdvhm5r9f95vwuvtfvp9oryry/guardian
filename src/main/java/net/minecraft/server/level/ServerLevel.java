@@ -46,7 +46,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
@@ -520,11 +520,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
         if (this.canSleepThroughNights()) {
             if (!this.getServer().isSingleplayer() || this.getServer().isPublished()) {
                 int i = this.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
-                TranslatableComponent component2;
+                MutableComponent component2;
                 if (this.sleepStatus.areEnoughSleeping(i)) {
-                    component2 = new TranslatableComponent("sleep.skipping_night");
+                    component2 = Component.translatable("sleep.skipping_night");
                 } else {
-                    component2 = new TranslatableComponent("sleep.players_sleeping", new Object[]{this.sleepStatus.amountSleeping(), this.sleepStatus.sleepersNeeded(i)});
+                    component2 = Component.translatable("sleep.players_sleeping", this.sleepStatus.amountSleeping(), this.sleepStatus.sleepersNeeded(i));
                 }
 
                 Iterator var3 = this.players.iterator();
@@ -713,12 +713,12 @@ public class ServerLevel extends Level implements WorldGenLevel {
         ServerChunkCache serverChunkCache = this.getChunkSource();
         if (!bl2) {
             if (progressListener != null) {
-                progressListener.progressStartNoAbort(new TranslatableComponent("menu.savingLevel"));
+                progressListener.progressStartNoAbort(Component.translatable("menu.savingLevel"));
             }
 
             this.saveLevelData();
             if (progressListener != null) {
-                progressListener.progressStage(new TranslatableComponent("menu.savingChunks"));
+                progressListener.progressStage(Component.translatable("menu.savingChunks"));
             }
 
             serverChunkCache.save(bl);
@@ -1256,8 +1256,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var12) {
-                    var22.addSuppressed(var12);
+                } catch (Throwable var15) {
+                    var22.addSuppressed(var15);
                 }
             }
 
@@ -1274,16 +1274,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var17) {
+        } catch (Throwable var19) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var15) {
-                    var17.addSuppressed(var15);
+                } catch (Throwable var12) {
+                    var19.addSuppressed(var12);
                 }
             }
 
-            throw var17;
+            throw var19;
         }
 
         if (writer2 != null) {
@@ -1295,16 +1295,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             chunkMap.dumpChunks(writer3);
-        } catch (Throwable var18) {
+        } catch (Throwable var17) {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var11) {
-                    var18.addSuppressed(var11);
+                } catch (Throwable var16) {
+                    var17.addSuppressed(var16);
                 }
             }
 
-            throw var18;
+            throw var17;
         }
 
         if (writer3 != null) {
@@ -1316,16 +1316,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var20) {
+        } catch (Throwable var21) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var14) {
-                    var20.addSuppressed(var14);
+                } catch (Throwable var13) {
+                    var21.addSuppressed(var13);
                 }
             }
 
-            throw var20;
+            throw var21;
         }
 
         if (writer4 != null) {
@@ -1337,16 +1337,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var19) {
+        } catch (Throwable var18) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var13) {
-                    var19.addSuppressed(var13);
+                } catch (Throwable var11) {
+                    var18.addSuppressed(var11);
                 }
             }
 
-            throw var19;
+            throw var18;
         }
 
         if (writer5 != null) {
@@ -1358,16 +1358,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var21) {
+        } catch (Throwable var20) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                } catch (Throwable var14) {
+                    var20.addSuppressed(var14);
                 }
             }
 
-            throw var21;
+            throw var20;
         }
 
         if (writer6 != null) {

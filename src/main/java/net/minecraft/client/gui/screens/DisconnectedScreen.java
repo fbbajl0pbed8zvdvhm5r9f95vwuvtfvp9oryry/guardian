@@ -8,7 +8,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class DisconnectedScreen extends Screen {
@@ -36,7 +35,7 @@ public class DisconnectedScreen extends Screen {
         int var10003 = this.width / 2 - 100;
         int var10004 = this.height / 2 + this.textHeight / 2;
         Objects.requireNonNull(this.font);
-        this.addRenderableWidget(new Button(var10003, Math.min(var10004 + 9, this.height - 30), 200, 20, new TranslatableComponent("gui.toMenu"), (button) -> {
+        this.addRenderableWidget(new Button(var10003, Math.min(var10004 + 9, this.height - 30), 200, 20, Component.translatable("gui.toMenu"), (button) -> {
             this.minecraft.setScreen(this.parent);
         }));
     }

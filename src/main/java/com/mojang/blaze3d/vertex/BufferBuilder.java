@@ -208,18 +208,19 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             throw new IllegalStateException("Not building!");
         } else {
             int i = this.mode.indexCount(this.vertices);
+            int j = !this.indexOnly ? this.vertices * this.format.getVertexSize() : 0;
             VertexFormat.IndexType indexType = VertexFormat.IndexType.least(i);
             boolean bl2;
             if (this.sortingPoints != null) {
-                int j = Mth.roundToward(i * indexType.bytes, 4);
-                this.ensureCapacity(j);
+                int k = Mth.roundToward(i * indexType.bytes, 4);
+                this.ensureCapacity(k);
                 this.putSortedQuadIndices(indexType);
                 bl2 = false;
-                this.nextElementByte += j;
-                this.totalRenderedBytes += this.vertices * this.format.getVertexSize() + j;
+                this.nextElementByte += k;
+                this.totalRenderedBytes += j + k;
             } else {
                 bl2 = true;
-                this.totalRenderedBytes += this.vertices * this.format.getVertexSize();
+                this.totalRenderedBytes += j;
             }
 
             this.building = false;
@@ -431,12 +432,28 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             return this.vertexCount * this.format.getVertexSize();
         }
 
+        public int vertexBufferStart() {
+            return 0;
+        }
+
+        public int vertexBufferEnd() {
+            return this.vertexBufferSize();
+        }
+
+        public int indexBufferStart() {
+            return this.indexOnly ? 0 : this.vertexBufferEnd();
+        }
+
+        public int indexBufferEnd() {
+            return this.indexBufferStart() + this.indexBufferSize();
+        }
+
         private int indexBufferSize() {
             return this.sequentialIndex ? 0 : this.indexCount * this.indexType.bytes;
         }
 
         public int bufferSize() {
-            return this.vertexBufferSize() + this.indexBufferSize();
+            return this.indexBufferEnd();
         }
 
         public boolean indexOnly() {

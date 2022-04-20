@@ -1,4 +1,4 @@
-package net.minecraft.network.chat;
+package net.minecraft.network.chat.contents;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -8,13 +8,16 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentContents;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
 
-public class ScoreComponent extends BaseComponent implements ContextAwareComponent {
+public class ScoreContents implements ComponentContents {
     private static final String SCORER_PLACEHOLDER = "*";
     private final String name;
     @Nullable
@@ -30,13 +33,9 @@ public class ScoreComponent extends BaseComponent implements ContextAwareCompone
         }
     }
 
-    public ScoreComponent(String string, String string2) {
-        this(string, parseSelector(string), string2);
-    }
-
-    private ScoreComponent(String string, @Nullable EntitySelector entitySelector, String string2) {
+    public ScoreContents(String string, String string2) {
         this.name = string;
-        this.selector = entitySelector;
+        this.selector = parseSelector(string);
         this.objective = string2;
     }
 
@@ -82,34 +81,42 @@ public class ScoreComponent extends BaseComponent implements ContextAwareCompone
         return "";
     }
 
-    public ScoreComponent plainCopy() {
-        return new ScoreComponent(this.name, this.selector, this.objective);
-    }
-
     public MutableComponent resolve(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
         if (commandSourceStack == null) {
-            return new TextComponent("");
+            return Component.empty();
         } else {
             String string = this.findTargetName(commandSourceStack);
             String string2 = entity != null && string.equals("*") ? entity.getScoreboardName() : string;
-            return new TextComponent(this.getScore(string2, commandSourceStack));
+            return Component.literal(this.getScore(string2, commandSourceStack));
         }
     }
 
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        } else if (!(object instanceof ScoreComponent)) {
-            return false;
         } else {
-            ScoreComponent scoreComponent = (ScoreComponent)object;
-            return this.name.equals(scoreComponent.name) && this.objective.equals(scoreComponent.objective) && super.equals(object);
+            boolean var10000;
+            if (object instanceof ScoreContents) {
+                ScoreContents scoreContents = (ScoreContents)object;
+                if (this.name.equals(scoreContents.name) && this.objective.equals(scoreContents.objective)) {
+                    var10000 = true;
+                    return var10000;
+                }
+            }
+
+            var10000 = false;
+            return var10000;
         }
     }
 
+    public int hashCode() {
+        int i = this.name.hashCode();
+        i = 31 * i + this.objective.hashCode();
+        return i;
+    }
+
     public String toString() {
-        String var10000 = this.name;
-        return "ScoreComponent{name='" + var10000 + "'objective='" + this.objective + "', siblings=" + this.siblings + ", style=" + this.getStyle() + "}";
+        return "score{name='" + this.name + "', objective='" + this.objective + "'}";
     }
 }
 

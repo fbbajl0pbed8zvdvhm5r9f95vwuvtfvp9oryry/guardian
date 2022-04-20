@@ -17,6 +17,8 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -111,17 +113,19 @@ public class SectionStorage<R> implements AutoCloseable {
     }
 
     private void readColumn(ChunkPos chunkPos) {
-        this.readColumn(chunkPos, NbtOps.INSTANCE, this.tryRead(chunkPos));
+        Optional<CompoundTag> optional = (Optional)this.tryRead(chunkPos).join();
+        this.readColumn(chunkPos, NbtOps.INSTANCE, (Tag)optional.orElse((Object)null));
     }
 
-    @Nullable
-    private CompoundTag tryRead(ChunkPos chunkPos) {
-        try {
-            return this.worker.load(chunkPos);
-        } catch (IOException var3) {
-            LOGGER.error((String)"Error reading chunk {} data from disk", (Object)chunkPos, (Object)var3);
-            return null;
-        }
+    private CompletableFuture<Optional<CompoundTag>> tryRead(ChunkPos chunkPos) {
+        return this.worker.loadAsync(chunkPos).exceptionally((throwable) -> {
+            if (throwable instanceof IOException iOException) {
+                LOGGER.error((String)"Error reading chunk {} data from disk", (Object)chunkPos, (Object)iOException);
+                return Optional.empty();
+            } else {
+                throw new CompletionException(throwable);
+            }
+        });
     }
 
     private <T> void readColumn(ChunkPos chunkPos, DynamicOps<T> dynamicOps, @Nullable T object) {

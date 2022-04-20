@@ -19,7 +19,6 @@ import net.minecraft.client.gui.spectator.SpectatorMenuCategory;
 import net.minecraft.client.gui.spectator.SpectatorMenuItem;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.level.GameType;
 
 @Environment(EnvType.CLIENT)
@@ -27,8 +26,8 @@ public class TeleportToPlayerMenuCategory implements SpectatorMenuCategory, Spec
     private static final Ordering<PlayerInfo> PROFILE_ORDER = Ordering.from((playerInfo, playerInfo2) -> {
         return ComparisonChain.start().compare((Comparable)playerInfo.getProfile().getId(), (Comparable)playerInfo2.getProfile().getId()).result();
     });
-    private static final Component TELEPORT_TEXT = new TranslatableComponent("spectatorMenu.teleport");
-    private static final Component TELEPORT_PROMPT = new TranslatableComponent("spectatorMenu.teleport.prompt");
+    private static final Component TELEPORT_TEXT = Component.translatable("spectatorMenu.teleport");
+    private static final Component TELEPORT_PROMPT = Component.translatable("spectatorMenu.teleport.prompt");
     private final List<SpectatorMenuItem> items;
 
     public TeleportToPlayerMenuCategory() {

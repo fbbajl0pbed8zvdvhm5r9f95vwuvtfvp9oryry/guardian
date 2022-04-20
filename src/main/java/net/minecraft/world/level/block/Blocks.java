@@ -2080,13 +2080,13 @@ public class Blocks {
         RAW_GOLD_BLOCK = register("raw_gold_block", new Block(BlockBehaviour.Properties.of(Material.STONE, MaterialColor.GOLD).requiresCorrectToolForDrops().strength(5.0F, 6.0F)));
         POTTED_AZALEA = register("potted_azalea_bush", new FlowerPotBlock(AZALEA, BlockBehaviour.Properties.of(Material.DECORATION).instabreak().noOcclusion()));
         POTTED_FLOWERING_AZALEA = register("potted_flowering_azalea_bush", new FlowerPotBlock(FLOWERING_AZALEA, BlockBehaviour.Properties.of(Material.DECORATION).instabreak().noOcclusion()));
-        OCHRE_FROGLIGHT = register("ochre_froglight", new RotatedPillarBlock(BlockBehaviour.Properties.of(Material.DECORATION).instabreak().lightLevel((blockStatex) -> {
+        OCHRE_FROGLIGHT = register("ochre_froglight", new RotatedPillarBlock(BlockBehaviour.Properties.of(Material.FROGLIGHT, MaterialColor.SAND).strength(0.3F).lightLevel((blockStatex) -> {
             return 15;
         }).sound(SoundType.FROGLIGHT)));
-        VERDANT_FROGLIGHT = register("verdant_froglight", new RotatedPillarBlock(BlockBehaviour.Properties.of(Material.DECORATION).instabreak().lightLevel((blockStatex) -> {
+        VERDANT_FROGLIGHT = register("verdant_froglight", new RotatedPillarBlock(BlockBehaviour.Properties.of(Material.FROGLIGHT, MaterialColor.GLOW_LICHEN).strength(0.3F).lightLevel((blockStatex) -> {
             return 15;
         }).sound(SoundType.FROGLIGHT)));
-        PEARLESCENT_FROGLIGHT = register("pearlescent_froglight", new RotatedPillarBlock(BlockBehaviour.Properties.of(Material.DECORATION).instabreak().lightLevel((blockStatex) -> {
+        PEARLESCENT_FROGLIGHT = register("pearlescent_froglight", new RotatedPillarBlock(BlockBehaviour.Properties.of(Material.FROGLIGHT, MaterialColor.COLOR_PINK).strength(0.3F).lightLevel((blockStatex) -> {
             return 15;
         }).sound(SoundType.FROGLIGHT)));
         FROGSPAWN = register("frogspawn", new FrogspawnBlock(BlockBehaviour.Properties.of(Material.FROGSPAWN).instabreak().noOcclusion().noCollission().sound(SoundType.FROGSPAWN)));

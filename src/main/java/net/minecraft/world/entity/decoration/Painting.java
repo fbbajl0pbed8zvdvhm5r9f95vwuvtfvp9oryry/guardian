@@ -1,17 +1,25 @@
 package net.minecraft.world.entity.decoration;
 
-import com.google.common.collect.Lists;
-import java.util.Iterator;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddPaintingPacket;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.PaintingVariantTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -19,77 +27,106 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public class Painting extends HangingEntity {
-    public Motive motive;
+    private static final EntityDataAccessor<Holder<PaintingVariant>> DATA_PAINTING_VARIANT_ID;
+    private static final ResourceKey<PaintingVariant> DEFAULT_VARIANT;
+
+    private static Holder<PaintingVariant> getDefaultVariant() {
+        return Registry.PAINTING_VARIANT.getHolderOrThrow(DEFAULT_VARIANT);
+    }
 
     public Painting(EntityType<? extends Painting> entityType, Level level) {
         super(entityType, level);
-        this.motive = Motive.KEBAB;
     }
 
-    public Painting(Level level, BlockPos blockPos, Direction direction) {
+    protected void defineSynchedData() {
+        this.entityData.define(DATA_PAINTING_VARIANT_ID, getDefaultVariant());
+    }
+
+    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
+        if (entityDataAccessor == DATA_PAINTING_VARIANT_ID) {
+            this.recalculateBoundingBox();
+        }
+
+    }
+
+    private void setVariant(Holder<PaintingVariant> holder) {
+        this.entityData.set(DATA_PAINTING_VARIANT_ID, holder);
+    }
+
+    public Holder<PaintingVariant> getVariant() {
+        return (Holder)this.entityData.get(DATA_PAINTING_VARIANT_ID);
+    }
+
+    public static Optional<Painting> create(Level level, BlockPos blockPos, Direction direction) {
+        Painting painting = new Painting(level, blockPos);
+        List<Holder<PaintingVariant>> list = new ArrayList();
+        Iterable var10000 = Registry.PAINTING_VARIANT.getTagOrEmpty(PaintingVariantTags.PLACEABLE);
+        Objects.requireNonNull(list);
+        var10000.forEach(list::add);
+        if (list.isEmpty()) {
+            return Optional.empty();
+        } else {
+            painting.setDirection(direction);
+            list.removeIf((holder) -> {
+                painting.setVariant(holder);
+                return !painting.survives();
+            });
+            if (list.isEmpty()) {
+                return Optional.empty();
+            } else {
+                int i = list.stream().mapToInt(Painting::variantArea).max().orElse(0);
+                list.removeIf((holder) -> {
+                    return variantArea(holder) < i;
+                });
+                Optional<Holder<PaintingVariant>> optional = Util.getRandomSafe(list, painting.random);
+                if (optional.isEmpty()) {
+                    return Optional.empty();
+                } else {
+                    painting.setVariant((Holder)optional.get());
+                    painting.setDirection(direction);
+                    return Optional.of(painting);
+                }
+            }
+        }
+    }
+
+    private static int variantArea(Holder<PaintingVariant> holder) {
+        return ((PaintingVariant)holder.value()).getWidth() * ((PaintingVariant)holder.value()).getHeight();
+    }
+
+    private Painting(Level level, BlockPos blockPos) {
         super(EntityType.PAINTING, level, blockPos);
-        this.motive = Motive.KEBAB;
-        List<Motive> list = Lists.newArrayList();
-        int i = 0;
-        Iterator iterator = Registry.MOTIVE.iterator();
-
-        Motive motive2;
-        while(iterator.hasNext()) {
-            motive2 = (Motive)iterator.next();
-            this.motive = motive2;
-            this.setDirection(direction);
-            if (this.survives()) {
-                list.add(motive2);
-                int j = motive2.getWidth() * motive2.getHeight();
-                if (j > i) {
-                    i = j;
-                }
-            }
-        }
-
-        if (!list.isEmpty()) {
-            iterator = list.iterator();
-
-            while(iterator.hasNext()) {
-                motive2 = (Motive)iterator.next();
-                if (motive2.getWidth() * motive2.getHeight() < i) {
-                    iterator.remove();
-                }
-            }
-
-            this.motive = (Motive)list.get(this.random.nextInt(list.size()));
-        }
-
-        this.setDirection(direction);
     }
 
-    public Painting(Level level, BlockPos blockPos, Direction direction, Motive motive) {
-        this(level, blockPos, direction);
-        this.motive = motive;
+    public Painting(Level level, BlockPos blockPos, Direction direction, Holder<PaintingVariant> holder) {
+        this(level, blockPos);
+        this.setVariant(holder);
         this.setDirection(direction);
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putString("Motive", Registry.MOTIVE.getKey(this.motive).toString());
-        compoundTag.putByte("Facing", (byte)this.direction.get2DDataValue());
+        compoundTag.putString("variant", ((ResourceKey)this.getVariant().unwrapKey().orElse(DEFAULT_VARIANT)).location().toString());
+        compoundTag.putByte("facing", (byte)this.direction.get2DDataValue());
         super.addAdditionalSaveData(compoundTag);
     }
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.motive = (Motive)Registry.MOTIVE.get(ResourceLocation.tryParse(compoundTag.getString("Motive")));
-        this.direction = Direction.from2DDataValue(compoundTag.getByte("Facing"));
+        ResourceKey<PaintingVariant> resourceKey = ResourceKey.create(Registry.PAINTING_VARIANT_REGISTRY, ResourceLocation.tryParse(compoundTag.getString("variant")));
+        this.setVariant((Holder)Registry.PAINTING_VARIANT.getHolder(resourceKey).orElseGet(Painting::getDefaultVariant));
+        this.direction = Direction.from2DDataValue(compoundTag.getByte("facing"));
         super.readAdditionalSaveData(compoundTag);
         this.setDirection(this.direction);
     }
 
     public int getWidth() {
-        return this.motive.getWidth();
+        return ((PaintingVariant)this.getVariant().value()).getWidth();
     }
 
     public int getHeight() {
-        return this.motive.getHeight();
+        return ((PaintingVariant)this.getVariant().value()).getHeight();
     }
 
     public void dropItem(@Nullable Entity entity) {
@@ -115,16 +152,29 @@ public class Painting extends HangingEntity {
     }
 
     public void lerpTo(double d, double e, double f, float g, float h, int i, boolean bl) {
-        BlockPos blockPos = this.pos.offset(d - this.getX(), e - this.getY(), f - this.getZ());
-        this.setPos((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ());
+        this.setPos(d, e, f);
+    }
+
+    public Vec3 trackingPosition() {
+        return Vec3.atLowerCornerOf(this.pos);
     }
 
     public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddPaintingPacket(this);
+        return new ClientboundAddEntityPacket(this, this.direction.get3DDataValue(), this.getPos());
+    }
+
+    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
+        super.recreateFromPacket(clientboundAddEntityPacket);
+        this.setDirection(Direction.from3DDataValue(clientboundAddEntityPacket.getData()));
     }
 
     public ItemStack getPickResult() {
         return new ItemStack(Items.PAINTING);
+    }
+
+    static {
+        DATA_PAINTING_VARIANT_ID = SynchedEntityData.defineId(Painting.class, EntityDataSerializers.PAINTING_VARIANT);
+        DEFAULT_VARIANT = PaintingVariants.KEBAB;
     }
 }
 

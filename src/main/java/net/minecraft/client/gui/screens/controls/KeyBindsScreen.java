@@ -12,7 +12,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.OptionsSubScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class KeyBindsScreen extends OptionsSubScreen {
@@ -23,13 +23,13 @@ public class KeyBindsScreen extends OptionsSubScreen {
     private Button resetButton;
 
     public KeyBindsScreen(Screen screen, Options options) {
-        super(screen, options, new TranslatableComponent("controls.keybinds.title"));
+        super(screen, options, Component.translatable("controls.keybinds.title"));
     }
 
     protected void init() {
         this.keyBindsList = new KeyBindsList(this, this.minecraft);
         this.addWidget(this.keyBindsList);
-        this.resetButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 29, 150, 20, new TranslatableComponent("controls.resetAll"), (button) -> {
+        this.resetButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 29, 150, 20, Component.translatable("controls.resetAll"), (button) -> {
             KeyMapping[] var2 = this.options.keyMappings;
             int var3 = var2.length;
 

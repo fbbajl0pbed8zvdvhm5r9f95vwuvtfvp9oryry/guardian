@@ -5,7 +5,6 @@ import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -23,7 +22,7 @@ public enum NarratorStatus {
 
     private NarratorStatus(int i, String string) {
         this.id = i;
-        this.name = new TranslatableComponent(string);
+        this.name = Component.translatable(string);
     }
 
     public int getId() {

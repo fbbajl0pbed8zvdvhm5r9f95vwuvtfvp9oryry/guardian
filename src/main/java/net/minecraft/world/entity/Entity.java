@@ -49,6 +49,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -207,7 +208,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     protected static final EntityDataAccessor<Pose> DATA_POSE;
     private static final EntityDataAccessor<Integer> DATA_TICKS_FROZEN;
     private EntityInLevelCallback levelCallback;
-    private Vec3 packetCoordinates;
+    private final VecDeltaCodec packetPositionCodec;
     public boolean noCulling;
     public boolean hasImpulse;
     private int portalCooldown;
@@ -245,6 +246,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.fluidOnEyes = new HashSet();
         this.firstTick = true;
         this.levelCallback = EntityInLevelCallback.NULL;
+        this.packetPositionCodec = new VecDeltaCodec();
         this.uuid = Mth.createInsecureUUID(this.random);
         this.stringUUID = this.uuid.toString();
         this.tags = Sets.newHashSet();
@@ -256,7 +258,6 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.position = Vec3.ZERO;
         this.blockPosition = BlockPos.ZERO;
         this.chunkPosition = ChunkPos.ZERO;
-        this.packetCoordinates = Vec3.ZERO;
         this.entityData = new SynchedEntityData(this);
         this.entityData.define(DATA_SHARED_FLAGS_ID, (byte)0);
         this.entityData.define(DATA_AIR_SUPPLY_ID, this.getMaxAirSupply());
@@ -297,16 +298,12 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     }
 
-    public void setPacketCoordinates(double d, double e, double f) {
-        this.setPacketCoordinates(new Vec3(d, e, f));
+    public void syncPacketPositionCodec(double d, double e, double f) {
+        this.packetPositionCodec.setBase(new Vec3(d, e, f));
     }
 
-    public void setPacketCoordinates(Vec3 vec3) {
-        this.packetCoordinates = vec3;
-    }
-
-    public Vec3 getPacketCoordinates() {
-        return this.packetCoordinates;
+    public VecDeltaCodec getPositionCodec() {
+        return this.packetPositionCodec;
     }
 
     public EntityType<?> getType() {
@@ -2924,6 +2921,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.position;
     }
 
+    public Vec3 trackingPosition() {
+        return this.position();
+    }
+
     public BlockPos blockPosition() {
         return this.blockPosition;
     }
@@ -3035,7 +3036,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         double d = clientboundAddEntityPacket.getX();
         double e = clientboundAddEntityPacket.getY();
         double f = clientboundAddEntityPacket.getZ();
-        this.setPacketCoordinates(d, e, f);
+        this.syncPacketPositionCodec(d, e, f);
         this.moveTo(d, e, f);
         this.setXRot(clientboundAddEntityPacket.getXRot());
         this.setYRot(clientboundAddEntityPacket.getYRot());

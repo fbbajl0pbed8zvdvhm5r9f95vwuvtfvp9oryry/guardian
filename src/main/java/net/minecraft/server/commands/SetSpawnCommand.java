@@ -12,7 +12,7 @@ import net.minecraft.commands.arguments.AngleArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -43,9 +43,9 @@ public class SetSpawnCommand {
 
         String string = resourceKey.location().toString();
         if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.spawnpoint.success.single", new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ(), f, string, ((ServerPlayer)collection.iterator().next()).getDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.spawnpoint.success.single", blockPos.getX(), blockPos.getY(), blockPos.getZ(), f, string, ((ServerPlayer)collection.iterator().next()).getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.spawnpoint.success.multiple", new Object[]{blockPos.getX(), blockPos.getY(), blockPos.getZ(), f, string, collection.size()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.spawnpoint.success.multiple", blockPos.getX(), blockPos.getY(), blockPos.getZ(), f, string, collection.size()), true);
         }
 
         return collection.size();

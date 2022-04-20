@@ -73,39 +73,30 @@ public abstract class MultifaceBlock extends Block {
         }
     }
 
-    @Nullable
     public static Set<Direction> unpack(byte b) {
-        if (b == -1) {
-            return null;
-        } else {
-            Set<Direction> set = EnumSet.noneOf(Direction.class);
-            Direction[] var2 = Direction.values();
-            int var3 = var2.length;
+        Set<Direction> set = EnumSet.noneOf(Direction.class);
+        Direction[] var2 = Direction.values();
+        int var3 = var2.length;
 
-            for(int var4 = 0; var4 < var3; ++var4) {
-                Direction direction = var2[var4];
-                if ((b & (byte)(1 << direction.ordinal())) > 0) {
-                    set.add(direction);
-                }
+        for(int var4 = 0; var4 < var3; ++var4) {
+            Direction direction = var2[var4];
+            if ((b & (byte)(1 << direction.ordinal())) > 0) {
+                set.add(direction);
             }
-
-            return set;
         }
+
+        return set;
     }
 
-    public static byte pack(@Nullable Collection<Direction> collection) {
-        if (collection == null) {
-            return -1;
-        } else {
-            byte b = 0;
+    public static byte pack(Collection<Direction> collection) {
+        byte b = 0;
 
-            Direction direction;
-            for(Iterator var2 = collection.iterator(); var2.hasNext(); b = (byte)(b | 1 << direction.ordinal())) {
-                direction = (Direction)var2.next();
-            }
-
-            return b;
+        Direction direction;
+        for(Iterator var2 = collection.iterator(); var2.hasNext(); b = (byte)(b | 1 << direction.ordinal())) {
+            direction = (Direction)var2.next();
         }
+
+        return b;
     }
 
     protected boolean isFaceSupported(Direction direction) {

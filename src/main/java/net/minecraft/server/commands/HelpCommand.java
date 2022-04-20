@@ -12,11 +12,10 @@ import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 
 public class HelpCommand {
-    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.help.failed"));
+    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.help.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("help").executes((commandContext) -> {
@@ -25,7 +24,7 @@ public class HelpCommand {
 
             while(var3.hasNext()) {
                 String string = (String)var3.next();
-                ((CommandSourceStack)commandContext.getSource()).sendSuccess(new TextComponent("/" + string), false);
+                ((CommandSourceStack)commandContext.getSource()).sendSuccess(Component.literal("/" + string), false);
             }
 
             return map.size();
@@ -40,8 +39,8 @@ public class HelpCommand {
                 while(var4.hasNext()) {
                     String string = (String)var4.next();
                     CommandSourceStack var10000 = (CommandSourceStack)commandContext.getSource();
-                    String var10003 = parseResults.getReader().getString();
-                    var10000.sendSuccess(new TextComponent("/" + var10003 + " " + string), false);
+                    String var10001 = parseResults.getReader().getString();
+                    var10000.sendSuccess(Component.literal("/" + var10001 + " " + string), false);
                 }
 
                 return map.size();

@@ -10,7 +10,6 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 
 public class ObjectiveDisplayNameFix extends DataFix {
     public ObjectiveDisplayNameFix(Schema schema, boolean bl) {
@@ -23,7 +22,7 @@ public class ObjectiveDisplayNameFix extends DataFix {
             return typed.update(DSL.remainderFinder(), (dynamic) -> {
                 return dynamic.update("DisplayName", (dynamic2) -> {
                     DataResult var10000 = dynamic2.asString().map((string) -> {
-                        return Component.Serializer.toJson(new TextComponent(string));
+                        return Component.Serializer.toJson(Component.literal(string));
                     });
                     Objects.requireNonNull(dynamic);
                     return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createString).result(), dynamic2);

@@ -21,8 +21,6 @@ import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
@@ -32,7 +30,6 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     private static final Component WARNING_TITLE;
     private static final Component BUTTON_ACCEPT;
     private static final Component BUTTON_CANCEL;
-    private static final Component NEW_LINE;
     private OptionsList list;
     private final GpuWarnlistManager gpuWarnlistManager;
     private final int oldMipmaps;
@@ -42,7 +39,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     }
 
     public VideoSettingsScreen(Screen screen, Options options) {
-        super(screen, options, new TranslatableComponent("options.videoTitle"));
+        super(screen, options, Component.translatable("options.videoTitle"));
         this.gpuWarnlistManager = screen.minecraft.getGpuWarnlistManager();
         this.gpuWarnlistManager.resetWarnings();
         if (options.graphicsMode().get() == GraphicsStatus.FABULOUS) {
@@ -68,9 +65,9 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
         OptionInstance<Integer> optionInstance = new OptionInstance("options.fullscreen.resolution", OptionInstance.noTooltip(), (component, integer) -> {
             if (monitor == null) {
-                return new TranslatableComponent("options.fullscreen.unavailable");
+                return Component.translatable("options.fullscreen.unavailable");
             } else {
-                return integer == -1 ? Options.genericValueLabel(component, new TranslatableComponent("options.fullscreen.current")) : Options.genericValueLabel(component, new TextComponent(monitor.getMode(integer).toString()));
+                return integer == -1 ? Options.genericValueLabel(component, Component.translatable("options.fullscreen.current")) : Options.genericValueLabel(component, Component.literal(monitor.getMode(integer).toString()));
             }
         }, new OptionInstance.IntRange(-1, monitor != null ? monitor.getModeCount() - 1 : -1), k, (integer) -> {
             if (monitor != null) {
@@ -105,23 +102,23 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             }
 
             if (this.gpuWarnlistManager.isShowingWarning()) {
-                List<Component> list = Lists.newArrayList((Object[])(WARNING_MESSAGE, NEW_LINE));
+                List<Component> list = Lists.newArrayList((Object[])(WARNING_MESSAGE, CommonComponents.NEW_LINE));
                 String string = this.gpuWarnlistManager.getRendererWarnings();
                 if (string != null) {
-                    list.add(NEW_LINE);
-                    list.add((new TranslatableComponent("options.graphics.warning.renderer", new Object[]{string})).withStyle(ChatFormatting.GRAY));
+                    list.add(CommonComponents.NEW_LINE);
+                    list.add(Component.translatable("options.graphics.warning.renderer", string).withStyle(ChatFormatting.GRAY));
                 }
 
                 String string2 = this.gpuWarnlistManager.getVendorWarnings();
                 if (string2 != null) {
-                    list.add(NEW_LINE);
-                    list.add((new TranslatableComponent("options.graphics.warning.vendor", new Object[]{string2})).withStyle(ChatFormatting.GRAY));
+                    list.add(CommonComponents.NEW_LINE);
+                    list.add(Component.translatable("options.graphics.warning.vendor", string2).withStyle(ChatFormatting.GRAY));
                 }
 
                 String string3 = this.gpuWarnlistManager.getVersionWarnings();
                 if (string3 != null) {
-                    list.add(NEW_LINE);
-                    list.add((new TranslatableComponent("options.graphics.warning.version", new Object[]{string3})).withStyle(ChatFormatting.GRAY));
+                    list.add(CommonComponents.NEW_LINE);
+                    list.add(Component.translatable("options.graphics.warning.version", string3).withStyle(ChatFormatting.GRAY));
                 }
 
                 this.minecraft.setScreen(new PopupScreen(WARNING_TITLE, list, ImmutableList.of(new PopupScreen.ButtonOption(BUTTON_ACCEPT, (button) -> {
@@ -166,12 +163,11 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     }
 
     static {
-        FABULOUS = (new TranslatableComponent("options.graphics.fabulous")).withStyle(ChatFormatting.ITALIC);
-        WARNING_MESSAGE = new TranslatableComponent("options.graphics.warning.message", new Object[]{FABULOUS, FABULOUS});
-        WARNING_TITLE = (new TranslatableComponent("options.graphics.warning.title")).withStyle(ChatFormatting.RED);
-        BUTTON_ACCEPT = new TranslatableComponent("options.graphics.warning.accept");
-        BUTTON_CANCEL = new TranslatableComponent("options.graphics.warning.cancel");
-        NEW_LINE = new TextComponent("\n");
+        FABULOUS = Component.translatable("options.graphics.fabulous").withStyle(ChatFormatting.ITALIC);
+        WARNING_MESSAGE = Component.translatable("options.graphics.warning.message", FABULOUS, FABULOUS);
+        WARNING_TITLE = Component.translatable("options.graphics.warning.title").withStyle(ChatFormatting.RED);
+        BUTTON_ACCEPT = Component.translatable("options.graphics.warning.accept");
+        BUTTON_CANCEL = Component.translatable("options.graphics.warning.cancel");
     }
 }
 

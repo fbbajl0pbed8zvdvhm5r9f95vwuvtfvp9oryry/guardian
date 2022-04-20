@@ -14,7 +14,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.realms.RepeatedNarrator;
 import org.slf4j.Logger;
@@ -36,7 +35,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
 
     public RealmsLongRunningMcoTaskScreen(Screen screen, LongRunningTask longRunningTask) {
         super(NarratorChatListener.NO_TITLE);
-        this.title = TextComponent.EMPTY;
+        this.title = CommonComponents.EMPTY;
         this.buttonLength = 212;
         this.lastScreen = screen;
         this.task = longRunningTask;

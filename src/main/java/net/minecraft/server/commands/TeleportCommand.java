@@ -22,7 +22,7 @@ import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.arguments.coordinates.WorldCoordinates;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public class TeleportCommand {
-    private static final SimpleCommandExceptionType INVALID_POSITION = new SimpleCommandExceptionType(new TranslatableComponent("commands.teleport.invalidPosition"));
+    private static final SimpleCommandExceptionType INVALID_POSITION = new SimpleCommandExceptionType(Component.translatable("commands.teleport.invalidPosition"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("teleport").requires((commandSourceStack) -> {
@@ -73,9 +73,9 @@ public class TeleportCommand {
         }
 
         if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.teleport.success.entity.single", new Object[]{((Entity)collection.iterator().next()).getDisplayName(), entity.getDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.teleport.success.entity.single", ((Entity)collection.iterator().next()).getDisplayName(), entity.getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.teleport.success.entity.multiple", new Object[]{collection.size(), entity.getDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.teleport.success.entity.multiple", collection.size(), entity.getDisplayName()), true);
         }
 
         return collection.size();
@@ -122,9 +122,9 @@ public class TeleportCommand {
         }
 
         if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.teleport.success.location.single", new Object[]{((Entity)collection.iterator().next()).getDisplayName(), formatDouble(vec3.x), formatDouble(vec3.y), formatDouble(vec3.z)}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.teleport.success.location.single", ((Entity)collection.iterator().next()).getDisplayName(), formatDouble(vec3.x), formatDouble(vec3.y), formatDouble(vec3.z)), true);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.teleport.success.location.multiple", new Object[]{collection.size(), formatDouble(vec3.x), formatDouble(vec3.y), formatDouble(vec3.z)}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.teleport.success.location.multiple", collection.size(), formatDouble(vec3.x), formatDouble(vec3.y), formatDouble(vec3.z)), true);
         }
 
         return collection.size();

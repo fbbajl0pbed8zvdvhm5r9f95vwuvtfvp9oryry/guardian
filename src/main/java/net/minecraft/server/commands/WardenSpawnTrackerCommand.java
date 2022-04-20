@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
 public class WardenSpawnTrackerCommand {
@@ -31,9 +31,9 @@ public class WardenSpawnTrackerCommand {
         }
 
         if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.warden_spawn_tracker.set.success.single", new Object[]{((Player)collection.iterator().next()).getDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.warden_spawn_tracker.set.success.single", ((Player)collection.iterator().next()).getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.warden_spawn_tracker.set.success.multiple", new Object[]{collection.size()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.warden_spawn_tracker.set.success.multiple", collection.size()), true);
         }
 
         return collection.size();
@@ -48,9 +48,9 @@ public class WardenSpawnTrackerCommand {
         }
 
         if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.warden_spawn_tracker.clear.success.single", new Object[]{((Player)collection.iterator().next()).getDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.warden_spawn_tracker.clear.success.single", ((Player)collection.iterator().next()).getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.warden_spawn_tracker.clear.success.multiple", new Object[]{collection.size()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.warden_spawn_tracker.clear.success.multiple", collection.size()), true);
         }
 
         return collection.size();

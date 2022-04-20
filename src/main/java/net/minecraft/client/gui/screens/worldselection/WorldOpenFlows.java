@@ -24,7 +24,8 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.ReloadableServerResources;
 import net.minecraft.server.WorldLoader;
@@ -193,7 +194,7 @@ public class WorldOpenFlows {
         CompletableFuture<Boolean> completableFuture = new CompletableFuture();
         Minecraft var10000 = this.minecraft;
         Objects.requireNonNull(completableFuture);
-        var10000.setScreen(new ConfirmScreen(completableFuture::complete, new TranslatableComponent("multiplayer.texturePrompt.failure.line1"), new TranslatableComponent("multiplayer.texturePrompt.failure.line2"), CommonComponents.GUI_PROCEED, CommonComponents.GUI_CANCEL));
+        var10000.setScreen(new ConfirmScreen(completableFuture::complete, Component.translatable("multiplayer.texturePrompt.failure.line1"), Component.translatable("multiplayer.texturePrompt.failure.line2"), CommonComponents.GUI_PROCEED, CommonComponents.GUI_CANCEL));
         return completableFuture;
     }
 
@@ -207,14 +208,14 @@ public class WorldOpenFlows {
     }
 
     private void askForBackup(Screen screen, String string, boolean bl, Runnable runnable) {
-        TranslatableComponent component3;
-        TranslatableComponent component4;
+        MutableComponent component3;
+        MutableComponent component4;
         if (bl) {
-            component3 = new TranslatableComponent("selectWorld.backupQuestion.customized");
-            component4 = new TranslatableComponent("selectWorld.backupWarning.customized");
+            component3 = Component.translatable("selectWorld.backupQuestion.customized");
+            component4 = Component.translatable("selectWorld.backupWarning.customized");
         } else {
-            component3 = new TranslatableComponent("selectWorld.backupQuestion.experimental");
-            component4 = new TranslatableComponent("selectWorld.backupWarning.experimental");
+            component3 = Component.translatable("selectWorld.backupQuestion.experimental");
+            component4 = Component.translatable("selectWorld.backupWarning.experimental");
         }
 
         this.minecraft.setScreen(new BackupConfirmScreen(screen, (blx, bl2) -> {
@@ -238,9 +239,9 @@ public class WorldOpenFlows {
         if (lifecycle == Lifecycle.stable()) {
             runnable.run();
         } else if (lifecycle == Lifecycle.experimental()) {
-            minecraft.setScreen(new ConfirmScreen(booleanConsumer, new TranslatableComponent("selectWorld.import_worldgen_settings.experimental.title"), new TranslatableComponent("selectWorld.import_worldgen_settings.experimental.question")));
+            minecraft.setScreen(new ConfirmScreen(booleanConsumer, Component.translatable("selectWorld.import_worldgen_settings.experimental.title"), Component.translatable("selectWorld.import_worldgen_settings.experimental.question")));
         } else {
-            minecraft.setScreen(new ConfirmScreen(booleanConsumer, new TranslatableComponent("selectWorld.import_worldgen_settings.deprecated.title"), new TranslatableComponent("selectWorld.import_worldgen_settings.deprecated.question")));
+            minecraft.setScreen(new ConfirmScreen(booleanConsumer, Component.translatable("selectWorld.import_worldgen_settings.deprecated.title"), Component.translatable("selectWorld.import_worldgen_settings.deprecated.question")));
         }
 
     }

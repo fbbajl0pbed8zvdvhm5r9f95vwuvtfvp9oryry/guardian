@@ -265,8 +265,55 @@ public class Style {
     }
 
     public String toString() {
-        TextColor var10000 = this.color;
-        return "Style{ color=" + var10000 + ", bold=" + this.bold + ", italic=" + this.italic + ", underlined=" + this.underlined + ", strikethrough=" + this.strikethrough + ", obfuscated=" + this.obfuscated + ", clickEvent=" + this.getClickEvent() + ", hoverEvent=" + this.getHoverEvent() + ", insertion=" + this.getInsertion() + ", font=" + this.getFont() + "}";
+        final StringBuilder stringBuilder = new StringBuilder("{");
+
+        class Collector {
+            private boolean isNotFirst;
+
+            private void prependSeparator() {
+                if (this.isNotFirst) {
+                    stringBuilder.append(',');
+                }
+
+                this.isNotFirst = true;
+            }
+
+            void addFlagString(String string, @Nullable Boolean boolean_) {
+                if (boolean_ != null) {
+                    this.prependSeparator();
+                    if (!boolean_) {
+                        stringBuilder.append('!');
+                    }
+
+                    stringBuilder.append(string);
+                }
+
+            }
+
+            void addValueString(String string, @Nullable Object object) {
+                if (object != null) {
+                    this.prependSeparator();
+                    stringBuilder.append(string);
+                    stringBuilder.append('=');
+                    stringBuilder.append(object);
+                }
+
+            }
+        }
+
+        Collector lvt2 = new Collector();
+        lvt2.addValueString("color", this.color);
+        lvt2.addFlagString("bold", this.bold);
+        lvt2.addFlagString("italic", this.italic);
+        lvt2.addFlagString("underlined", this.underlined);
+        lvt2.addFlagString("strikethrough", this.strikethrough);
+        lvt2.addFlagString("obfuscated", this.obfuscated);
+        lvt2.addValueString("clickEvent", this.clickEvent);
+        lvt2.addValueString("hoverEvent", this.hoverEvent);
+        lvt2.addValueString("insertion", this.insertion);
+        lvt2.addValueString("font", this.font);
+        stringBuilder.append("}");
+        return stringBuilder.toString();
     }
 
     public boolean equals(Object object) {

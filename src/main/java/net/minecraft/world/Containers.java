@@ -41,7 +41,7 @@ public class Containers {
         while(!itemStack.isEmpty()) {
             ItemEntity itemEntity = new ItemEntity(level, j, k, l, itemStack.split(level.random.nextInt(21) + 10));
             float m = 0.05F;
-            itemEntity.setDeltaMovement(level.random.nextGaussian() * 0.05000000074505806, level.random.nextGaussian() * 0.05000000074505806 + 0.20000000298023224, level.random.nextGaussian() * 0.05000000074505806);
+            itemEntity.setDeltaMovement(level.random.triangle(0.0, 0.11485000171139836), level.random.triangle(0.2, 0.11485000171139836), level.random.triangle(0.0, 0.11485000171139836));
             level.addFreshEntity(itemEntity);
         }
 

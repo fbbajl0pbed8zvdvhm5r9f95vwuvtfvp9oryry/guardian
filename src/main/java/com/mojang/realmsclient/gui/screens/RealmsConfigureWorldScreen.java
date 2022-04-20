@@ -25,7 +25,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -37,14 +36,14 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private static final ResourceLocation OFF_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/off_icon.png");
     private static final ResourceLocation EXPIRED_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/expired_icon.png");
     private static final ResourceLocation EXPIRES_SOON_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/expires_soon_icon.png");
-    private static final Component WORLD_LIST_TITLE = new TranslatableComponent("mco.configure.worlds.title");
-    private static final Component TITLE = new TranslatableComponent("mco.configure.world.title");
-    private static final Component MINIGAME_PREFIX = (new TranslatableComponent("mco.configure.current.minigame")).append(": ");
-    private static final Component SERVER_EXPIRED_TOOLTIP = new TranslatableComponent("mco.selectServer.expired");
-    private static final Component SERVER_EXPIRING_SOON_TOOLTIP = new TranslatableComponent("mco.selectServer.expires.soon");
-    private static final Component SERVER_EXPIRING_IN_DAY_TOOLTIP = new TranslatableComponent("mco.selectServer.expires.day");
-    private static final Component SERVER_OPEN_TOOLTIP = new TranslatableComponent("mco.selectServer.open");
-    private static final Component SERVER_CLOSED_TOOLTIP = new TranslatableComponent("mco.selectServer.closed");
+    private static final Component WORLD_LIST_TITLE = Component.translatable("mco.configure.worlds.title");
+    private static final Component TITLE = Component.translatable("mco.configure.world.title");
+    private static final Component MINIGAME_PREFIX = Component.translatable("mco.configure.current.minigame").append(": ");
+    private static final Component SERVER_EXPIRED_TOOLTIP = Component.translatable("mco.selectServer.expired");
+    private static final Component SERVER_EXPIRING_SOON_TOOLTIP = Component.translatable("mco.selectServer.expires.soon");
+    private static final Component SERVER_EXPIRING_IN_DAY_TOOLTIP = Component.translatable("mco.selectServer.expires.day");
+    private static final Component SERVER_OPEN_TOOLTIP = Component.translatable("mco.selectServer.open");
+    private static final Component SERVER_CLOSED_TOOLTIP = Component.translatable("mco.selectServer.closed");
     private static final int DEFAULT_BUTTON_WIDTH = 80;
     private static final int DEFAULT_BUTTON_OFFSET = 5;
     @Nullable
@@ -81,13 +80,13 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.leftX = this.width / 2 - 187;
         this.rightX = this.width / 2 + 190;
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.playersButton = (Button)this.addRenderableWidget(new Button(this.centerButton(0, 3), row(0), 100, 20, new TranslatableComponent("mco.configure.world.buttons.players"), (button) -> {
+        this.playersButton = (Button)this.addRenderableWidget(new Button(this.centerButton(0, 3), row(0), 100, 20, Component.translatable("mco.configure.world.buttons.players"), (button) -> {
             this.minecraft.setScreen(new RealmsPlayerScreen(this, this.serverData));
         }));
-        this.settingsButton = (Button)this.addRenderableWidget(new Button(this.centerButton(1, 3), row(0), 100, 20, new TranslatableComponent("mco.configure.world.buttons.settings"), (button) -> {
+        this.settingsButton = (Button)this.addRenderableWidget(new Button(this.centerButton(1, 3), row(0), 100, 20, Component.translatable("mco.configure.world.buttons.settings"), (button) -> {
             this.minecraft.setScreen(new RealmsSettingsScreen(this, this.serverData.clone()));
         }));
-        this.subscriptionButton = (Button)this.addRenderableWidget(new Button(this.centerButton(2, 3), row(0), 100, 20, new TranslatableComponent("mco.configure.world.buttons.subscription"), (button) -> {
+        this.subscriptionButton = (Button)this.addRenderableWidget(new Button(this.centerButton(2, 3), row(0), 100, 20, Component.translatable("mco.configure.world.buttons.subscription"), (button) -> {
             this.minecraft.setScreen(new RealmsSubscriptionInfoScreen(this, this.serverData.clone(), this.lastScreen));
         }));
         this.slotButtonList.clear();
@@ -96,16 +95,16 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             this.slotButtonList.add(this.addSlotButton(i));
         }
 
-        this.switchMinigameButton = (Button)this.addRenderableWidget(new Button(this.leftButton(0), row(13) - 5, 100, 20, new TranslatableComponent("mco.configure.world.buttons.switchminigame"), (button) -> {
-            this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(new TranslatableComponent("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME));
+        this.switchMinigameButton = (Button)this.addRenderableWidget(new Button(this.leftButton(0), row(13) - 5, 100, 20, Component.translatable("mco.configure.world.buttons.switchminigame"), (button) -> {
+            this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME));
         }));
-        this.optionsButton = (Button)this.addRenderableWidget(new Button(this.leftButton(0), row(13) - 5, 90, 20, new TranslatableComponent("mco.configure.world.buttons.options"), (button) -> {
+        this.optionsButton = (Button)this.addRenderableWidget(new Button(this.leftButton(0), row(13) - 5, 90, 20, Component.translatable("mco.configure.world.buttons.options"), (button) -> {
             this.minecraft.setScreen(new RealmsSlotOptionsScreen(this, ((RealmsWorldOptions)this.serverData.slots.get(this.serverData.activeSlot)).clone(), this.serverData.worldType, this.serverData.activeSlot));
         }));
-        this.backupButton = (Button)this.addRenderableWidget(new Button(this.leftButton(1), row(13) - 5, 90, 20, new TranslatableComponent("mco.configure.world.backup"), (button) -> {
+        this.backupButton = (Button)this.addRenderableWidget(new Button(this.leftButton(1), row(13) - 5, 90, 20, Component.translatable("mco.configure.world.backup"), (button) -> {
             this.minecraft.setScreen(new RealmsBackupScreen(this, this.serverData.clone(), this.serverData.activeSlot));
         }));
-        this.resetWorldButton = (Button)this.addRenderableWidget(new Button(this.leftButton(2), row(13) - 5, 90, 20, new TranslatableComponent("mco.configure.world.buttons.resetworld"), (button) -> {
+        this.resetWorldButton = (Button)this.addRenderableWidget(new Button(this.leftButton(2), row(13) - 5, 90, 20, Component.translatable("mco.configure.world.buttons.resetworld"), (button) -> {
             this.minecraft.setScreen(new RealmsResetWorldScreen(this, this.serverData.clone(), () -> {
                 this.minecraft.execute(() -> {
                     this.minecraft.setScreen(this.getNewScreen());
@@ -287,14 +286,14 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     private void switchToMinigame() {
-        RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(new TranslatableComponent("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME);
-        realmsSelectWorldTemplateScreen.setWarning(new TranslatableComponent("mco.minigame.world.info.line1"), new TranslatableComponent("mco.minigame.world.info.line2"));
+        RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(Component.translatable("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME);
+        realmsSelectWorldTemplateScreen.setWarning(Component.translatable("mco.minigame.world.info.line1"), Component.translatable("mco.minigame.world.info.line2"));
         this.minecraft.setScreen(realmsSelectWorldTemplateScreen);
     }
 
     private void switchToFullSlot(int i, RealmsServer realmsServer) {
-        Component component = new TranslatableComponent("mco.configure.world.slot.switch.question.line1");
-        Component component2 = new TranslatableComponent("mco.configure.world.slot.switch.question.line2");
+        Component component = Component.translatable("mco.configure.world.slot.switch.question.line1");
+        Component component2 = Component.translatable("mco.configure.world.slot.switch.question.line2");
         this.minecraft.setScreen(new RealmsLongConfirmationScreen((bl) -> {
             if (bl) {
                 this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(realmsServer.id, i, () -> {
@@ -310,11 +309,11 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     private void switchToEmptySlot(int i, RealmsServer realmsServer) {
-        Component component = new TranslatableComponent("mco.configure.world.slot.switch.question.line1");
-        Component component2 = new TranslatableComponent("mco.configure.world.slot.switch.question.line2");
+        Component component = Component.translatable("mco.configure.world.slot.switch.question.line1");
+        Component component2 = Component.translatable("mco.configure.world.slot.switch.question.line2");
         this.minecraft.setScreen(new RealmsLongConfirmationScreen((bl) -> {
             if (bl) {
-                RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(this, realmsServer, new TranslatableComponent("mco.configure.world.switch.slot"), new TranslatableComponent("mco.configure.world.switch.slot.subtitle"), 10526880, CommonComponents.GUI_CANCEL, () -> {
+                RealmsResetWorldScreen realmsResetWorldScreen = new RealmsResetWorldScreen(this, realmsServer, Component.translatable("mco.configure.world.switch.slot"), Component.translatable("mco.configure.world.switch.slot.subtitle"), 10526880, CommonComponents.GUI_CANCEL, () -> {
                     this.minecraft.execute(() -> {
                         this.minecraft.setScreen(this.getNewScreen());
                     });
@@ -322,7 +321,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                     this.minecraft.setScreen(this.getNewScreen());
                 });
                 realmsResetWorldScreen.setSlot(i);
-                realmsResetWorldScreen.setResetTitle(new TranslatableComponent("mco.create.world.reset.title"));
+                realmsResetWorldScreen.setResetTitle(Component.translatable("mco.create.world.reset.title"));
                 this.minecraft.setScreen(realmsResetWorldScreen);
             } else {
                 this.minecraft.setScreen(this);
@@ -383,7 +382,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             } else if (m == 1) {
                 this.toolTip = SERVER_EXPIRING_IN_DAY_TOOLTIP;
             } else {
-                this.toolTip = new TranslatableComponent("mco.selectServer.expires.days", new Object[]{m});
+                this.toolTip = Component.translatable("mco.selectServer.expires.days", m);
             }
         }
 

@@ -14,8 +14,7 @@ import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,7 +41,7 @@ public class CreateFlatWorldScreen extends Screen {
     private Button deleteLayerButton;
 
     public CreateFlatWorldScreen(CreateWorldScreen createWorldScreen, Consumer<FlatLevelGeneratorSettings> consumer, FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
-        super(new TranslatableComponent("createWorld.customize.flat.title"));
+        super(Component.translatable("createWorld.customize.flat.title"));
         this.parent = createWorldScreen;
         this.applySettings = consumer;
         this.generator = flatLevelGeneratorSettings;
@@ -57,11 +56,11 @@ public class CreateFlatWorldScreen extends Screen {
     }
 
     protected void init() {
-        this.columnType = new TranslatableComponent("createWorld.customize.flat.tile");
-        this.columnHeight = new TranslatableComponent("createWorld.customize.flat.height");
+        this.columnType = Component.translatable("createWorld.customize.flat.tile");
+        this.columnHeight = Component.translatable("createWorld.customize.flat.height");
         this.list = new DetailsList();
         this.addWidget(this.list);
-        this.deleteLayerButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 52, 150, 20, new TranslatableComponent("createWorld.customize.flat.removeLayer"), (button) -> {
+        this.deleteLayerButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 52, 150, 20, Component.translatable("createWorld.customize.flat.removeLayer"), (button) -> {
             if (this.hasValidSelection()) {
                 List<FlatLayerInfo> list = this.generator.getLayersInfo();
                 int i = this.list.children().indexOf(this.list.getSelected());
@@ -73,7 +72,7 @@ public class CreateFlatWorldScreen extends Screen {
                 this.updateButtonValidity();
             }
         }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 52, 150, 20, new TranslatableComponent("createWorld.customize.presets"), (button) -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 52, 150, 20, Component.translatable("createWorld.customize.presets"), (button) -> {
             this.minecraft.setScreen(new PresetFlatWorldScreen(this));
             this.generator.updateLayers();
             this.updateButtonValidity();
@@ -160,13 +159,13 @@ public class CreateFlatWorldScreen extends Screen {
                 ItemStack itemStack = this.getDisplayItem(blockState);
                 this.blitSlot(poseStack, k, j, itemStack);
                 CreateFlatWorldScreen.this.font.draw(poseStack, itemStack.getHoverName(), (float)(k + 18 + 5), (float)(j + 3), 16777215);
-                TranslatableComponent component3;
+                MutableComponent component3;
                 if (i == 0) {
-                    component3 = new TranslatableComponent("createWorld.customize.flat.layer.top", new Object[]{flatLayerInfo.getHeight()});
+                    component3 = Component.translatable("createWorld.customize.flat.layer.top", flatLayerInfo.getHeight());
                 } else if (i == CreateFlatWorldScreen.this.generator.getLayersInfo().size() - 1) {
-                    component3 = new TranslatableComponent("createWorld.customize.flat.layer.bottom", new Object[]{flatLayerInfo.getHeight()});
+                    component3 = Component.translatable("createWorld.customize.flat.layer.bottom", flatLayerInfo.getHeight());
                 } else {
-                    component3 = new TranslatableComponent("createWorld.customize.flat.layer", new Object[]{flatLayerInfo.getHeight()});
+                    component3 = Component.translatable("createWorld.customize.flat.layer", flatLayerInfo.getHeight());
                 }
 
                 CreateFlatWorldScreen.this.font.draw(poseStack, (Component)component3, (float)(k + 2 + 213 - CreateFlatWorldScreen.this.font.width((FormattedText)component3)), (float)(j + 3), 16777215);
@@ -188,7 +187,7 @@ public class CreateFlatWorldScreen extends Screen {
             public Component getNarration() {
                 FlatLayerInfo flatLayerInfo = (FlatLayerInfo)CreateFlatWorldScreen.this.generator.getLayersInfo().get(CreateFlatWorldScreen.this.generator.getLayersInfo().size() - DetailsList.this.children().indexOf(this) - 1);
                 ItemStack itemStack = this.getDisplayItem(flatLayerInfo.getBlockState());
-                return (Component)(!itemStack.isEmpty() ? new TranslatableComponent("narrator.select", new Object[]{itemStack.getHoverName()}) : TextComponent.EMPTY);
+                return (Component)(!itemStack.isEmpty() ? Component.translatable("narrator.select", itemStack.getHoverName()) : CommonComponents.EMPTY);
             }
 
             public boolean mouseClicked(double d, double e, int i) {

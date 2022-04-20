@@ -69,6 +69,7 @@ public abstract class RenderType extends RenderStateShard {
     private static final RenderType END_GATEWAY;
     public static final CompositeRenderType LINES;
     public static final CompositeRenderType LINE_STRIP;
+    private static final ImmutableList<RenderType> CHUNK_BUFFER_LAYERS;
     private final VertexFormat format;
     private final VertexFormat.Mode mode;
     private final int bufferSize;
@@ -314,7 +315,7 @@ public abstract class RenderType extends RenderStateShard {
 
             bufferBuilder.end();
             this.setupRenderState();
-            BufferUploader.end(bufferBuilder);
+            BufferUploader.drawWithShader(bufferBuilder);
             this.clearRenderState();
         }
     }
@@ -324,7 +325,7 @@ public abstract class RenderType extends RenderStateShard {
     }
 
     public static List<RenderType> chunkBufferLayers() {
-        return ImmutableList.of(solid(), cutoutMipped(), cutout(), translucent(), tripwire());
+        return CHUNK_BUFFER_LAYERS;
     }
 
     public int bufferSize() {
@@ -467,6 +468,7 @@ public abstract class RenderType extends RenderStateShard {
         END_GATEWAY = create("end_gateway", DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS, 256, false, false, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_END_GATEWAY_SHADER).setTextureState(RenderStateShard.MultiTextureStateShard.builder().add(TheEndPortalRenderer.END_SKY_LOCATION, false, false).add(TheEndPortalRenderer.END_PORTAL_LOCATION, false, false).build()).createCompositeState(false));
         LINES = create("lines", DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINES, 256, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_LINES_SHADER).setLineState(new RenderStateShard.LineStateShard(OptionalDouble.empty())).setLayeringState(VIEW_OFFSET_Z_LAYERING).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setOutputState(ITEM_ENTITY_TARGET).setWriteMaskState(COLOR_DEPTH_WRITE).setCullState(NO_CULL).createCompositeState(false));
         LINE_STRIP = create("line_strip", DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINE_STRIP, 256, RenderType.CompositeState.builder().setShaderState(RENDERTYPE_LINES_SHADER).setLineState(new RenderStateShard.LineStateShard(OptionalDouble.empty())).setLayeringState(VIEW_OFFSET_Z_LAYERING).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setOutputState(ITEM_ENTITY_TARGET).setWriteMaskState(COLOR_DEPTH_WRITE).setCullState(NO_CULL).createCompositeState(false));
+        CHUNK_BUFFER_LAYERS = ImmutableList.of(solid(), cutoutMipped(), cutout(), translucent(), tripwire());
     }
 
     @Environment(EnvType.CLIENT)

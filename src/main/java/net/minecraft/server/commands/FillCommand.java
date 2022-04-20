@@ -21,7 +21,7 @@ import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.block.Block;
@@ -33,7 +33,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 public class FillCommand {
     private static final int MAX_FILL_AREA = 32768;
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType((object, object2) -> {
-        return new TranslatableComponent("commands.fill.toobig", new Object[]{object, object2});
+        return Component.translatable("commands.fill.toobig", object, object2);
     });
     static final BlockInput HOLLOW_CORE;
     private static final SimpleCommandExceptionType ERROR_FAILED;
@@ -86,7 +86,7 @@ public class FillCommand {
                             throw ERROR_FAILED.create();
                         }
 
-                        commandSourceStack.sendSuccess(new TranslatableComponent("commands.fill.success", new Object[]{j}), true);
+                        commandSourceStack.sendSuccess(Component.translatable("commands.fill.success", j), true);
                         return j;
                     }
 
@@ -108,7 +108,7 @@ public class FillCommand {
 
     static {
         HOLLOW_CORE = new BlockInput(Blocks.AIR.defaultBlockState(), Collections.emptySet(), (CompoundTag)null);
-        ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.fill.failed"));
+        ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.fill.failed"));
     }
 
     private static enum Mode {

@@ -12,7 +12,7 @@ import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Registry;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 
@@ -57,7 +57,7 @@ public class SuggestionProviders {
         });
         SUMMONABLE_ENTITIES = register(new ResourceLocation("summonable_entities"), (commandContext, suggestionsBuilder) -> {
             return SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.stream().filter(EntityType::canSummon), suggestionsBuilder, EntityType::getKey, (entityType) -> {
-                return new TranslatableComponent(Util.makeDescriptionId("entity", EntityType.getKey(entityType)));
+                return Component.translatable(Util.makeDescriptionId("entity", EntityType.getKey(entityType)));
             });
         });
     }

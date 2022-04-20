@@ -13,7 +13,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class KeyMapping implements Comparable<KeyMapping> {
@@ -148,7 +147,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
         KeyMapping keyMapping = (KeyMapping)ALL.get(string);
         if (keyMapping == null) {
             return () -> {
-                return new TranslatableComponent(string);
+                return Component.translatable(string);
             };
         } else {
             Objects.requireNonNull(keyMapping);

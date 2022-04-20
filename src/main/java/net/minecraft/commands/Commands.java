@@ -31,8 +31,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import net.minecraft.server.commands.AdvancementCommands;
 import net.minecraft.server.commands.AttributeCommand;
@@ -218,8 +216,8 @@ public class Commands {
 
         commandSourceStack.getServer().getProfiler().push(string);
 
-        byte var18;
         try {
+            byte var18;
             try {
                 int var4 = this.dispatcher.execute((StringReader)stringReader, commandSourceStack);
                 return var4;
@@ -231,7 +229,7 @@ public class Commands {
                 commandSourceStack.sendFailure(ComponentUtils.fromMessage(var14.getRawMessage()));
                 if (var14.getInput() != null && var14.getCursor() >= 0) {
                     int i = Math.min(var14.getInput().length(), var14.getCursor());
-                    MutableComponent mutableComponent = (new TextComponent("")).withStyle(ChatFormatting.GRAY).withStyle((style) -> {
+                    MutableComponent mutableComponent = Component.empty().withStyle(ChatFormatting.GRAY).withStyle((style) -> {
                         return style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string));
                     });
                     if (i > 10) {
@@ -240,17 +238,15 @@ public class Commands {
 
                     mutableComponent.append(var14.getInput().substring(Math.max(0, i - 10), i));
                     if (i < var14.getInput().length()) {
-                        Component component = (new TextComponent(var14.getInput().substring(i))).withStyle(new ChatFormatting[]{ChatFormatting.RED, ChatFormatting.UNDERLINE});
+                        Component component = Component.literal(var14.getInput().substring(i)).withStyle(ChatFormatting.RED, ChatFormatting.UNDERLINE);
                         mutableComponent.append((Component)component);
                     }
 
-                    mutableComponent.append((Component)(new TranslatableComponent("command.context.here")).withStyle(new ChatFormatting[]{ChatFormatting.RED, ChatFormatting.ITALIC}));
+                    mutableComponent.append((Component)Component.translatable("command.context.here").withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
                     commandSourceStack.sendFailure(mutableComponent);
                 }
             } catch (Exception var15) {
-                TextComponent var10000 = new TextComponent;
-                var10000.<init>(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
-                MutableComponent mutableComponent2 = var10000;
+                MutableComponent mutableComponent2 = Component.literal(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
                 if (LOGGER.isDebugEnabled()) {
                     LOGGER.error((String)"Command exception: {}", (Object)string, (Object)var15);
                     StackTraceElement[] stackTraceElements = var15.getStackTrace();
@@ -260,11 +256,11 @@ public class Commands {
                     }
                 }
 
-                commandSourceStack.sendFailure((new TranslatableComponent("command.failed")).withStyle((style) -> {
+                commandSourceStack.sendFailure(Component.translatable("command.failed").withStyle((style) -> {
                     return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2));
                 }));
                 if (SharedConstants.IS_RUNNING_IN_IDE) {
-                    commandSourceStack.sendFailure(new TextComponent(Util.describeError(var15)));
+                    commandSourceStack.sendFailure(Component.literal(Util.describeError(var15)));
                     LOGGER.error((String)"'{}' threw an exception", (Object)string, (Object)var15);
                 }
 
@@ -273,11 +269,10 @@ public class Commands {
             }
 
             var18 = 0;
+            return var18;
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
         }
-
-        return var18;
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {

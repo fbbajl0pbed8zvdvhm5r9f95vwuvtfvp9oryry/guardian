@@ -85,7 +85,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SculkChargeParticleOptions;
 import net.minecraft.core.particles.ShriekParticleOption;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.BlockDestructionProgress;
 import net.minecraft.server.level.ChunkMap;
@@ -104,7 +103,6 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -507,7 +505,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             TransparencyShaderException transparencyShaderException = new TransparencyShaderException(string2, var8);
             if (this.minecraft.getResourcePackRepository().getSelectedIds().size() > 1) {
                 Component component = (Component)this.minecraft.getResourceManager().listPacks().findFirst().map((packResources) -> {
-                    return new TextComponent(packResources.getName());
+                    return Component.literal(packResources.getName());
                 }).orElse((Object)null);
                 this.minecraft.options.graphicsMode().set(GraphicsStatus.FANCY);
                 this.minecraft.clearResourcePacksOnError(transparencyShaderException, component);
@@ -564,7 +562,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         this.darkBuffer = new VertexBuffer();
         buildSkyDisc(bufferBuilder, -16.0F);
+        this.darkBuffer.bind();
         this.darkBuffer.upload(bufferBuilder);
+        VertexBuffer.unbind();
     }
 
     private void createLightSky() {
@@ -576,7 +576,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         this.skyBuffer = new VertexBuffer();
         buildSkyDisc(bufferBuilder, 16.0F);
+        this.skyBuffer.bind();
         this.skyBuffer.upload(bufferBuilder);
+        VertexBuffer.unbind();
     }
 
     private static void buildSkyDisc(BufferBuilder bufferBuilder, float f) {
@@ -604,7 +606,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.starBuffer = new VertexBuffer();
         this.drawStars(bufferBuilder);
         bufferBuilder.end();
+        this.starBuffer.bind();
         this.starBuffer.upload(bufferBuilder);
+        VertexBuffer.unbind();
     }
 
     private void drawStars(BufferBuilder bufferBuilder) {
@@ -1491,9 +1495,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         });
         boolean bl = renderType != RenderType.translucent();
         ObjectListIterator<RenderChunkInfo> objectListIterator = this.renderChunksInFrustum.listIterator(bl ? 0 : this.renderChunksInFrustum.size());
-        VertexFormat vertexFormat = renderType.format();
         ShaderInstance shaderInstance = RenderSystem.getShader();
-        BufferUploader.reset();
 
         for(int k = 0; k < 12; ++k) {
             int l = RenderSystem.getShaderTexture(k);
@@ -1539,7 +1541,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         RenderSystem.setupShaderLights(shaderInstance);
         shaderInstance.apply();
         Uniform uniform = shaderInstance.CHUNK_OFFSET;
-        boolean bl2 = false;
 
         while(true) {
             if (bl) {
@@ -1560,8 +1561,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     uniform.upload();
                 }
 
-                vertexBuffer.drawChunkLayer();
-                bl2 = true;
+                vertexBuffer.bind();
+                vertexBuffer.draw();
             }
         }
 
@@ -1570,12 +1571,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         shaderInstance.clear();
-        if (bl2) {
-            vertexFormat.clearBufferState();
-        }
-
         VertexBuffer.unbind();
-        VertexBuffer.unbindVertexArray();
         this.minecraft.getProfiler().pop();
         renderType.clearRenderState();
     }
@@ -1888,7 +1884,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 RenderSystem.depthMask(false);
                 RenderSystem.setShaderColor(g, h, i, 1.0F);
                 ShaderInstance shaderInstance = RenderSystem.getShader();
+                this.skyBuffer.bind();
                 this.skyBuffer.drawWithShader(poseStack.last().pose(), matrix4f, shaderInstance);
+                VertexBuffer.unbind();
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
                 float[] fs = this.level.effects().getSunriseColor(this.level.getTimeOfDay(f), f);
@@ -1922,7 +1920,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     }
 
                     bufferBuilder.end();
-                    BufferUploader.end(bufferBuilder);
+                    BufferUploader.drawWithShader(bufferBuilder);
                     poseStack.popPose();
                 }
 
@@ -1943,7 +1941,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 bufferBuilder.vertex(matrix4f3, t, 100.0F, t).uv(1.0F, 1.0F).endVertex();
                 bufferBuilder.vertex(matrix4f3, -t, 100.0F, t).uv(0.0F, 1.0F).endVertex();
                 bufferBuilder.end();
-                BufferUploader.end(bufferBuilder);
+                BufferUploader.drawWithShader(bufferBuilder);
                 t = 20.0F;
                 RenderSystem.setShaderTexture(0, MOON_LOCATION);
                 int u = this.level.getMoonPhase();
@@ -1959,13 +1957,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 bufferBuilder.vertex(matrix4f3, t, -100.0F, -t).uv(x, p).endVertex();
                 bufferBuilder.vertex(matrix4f3, -t, -100.0F, -t).uv(q, p).endVertex();
                 bufferBuilder.end();
-                BufferUploader.end(bufferBuilder);
+                BufferUploader.drawWithShader(bufferBuilder);
                 RenderSystem.disableTexture();
                 float bb = this.level.getStarBrightness(f) * s;
                 if (bb > 0.0F) {
                     RenderSystem.setShaderColor(bb, bb, bb, bb);
                     FogRenderer.setupNoFog();
+                    this.starBuffer.bind();
                     this.starBuffer.drawWithShader(poseStack.last().pose(), matrix4f, GameRenderer.getPositionShader());
+                    VertexBuffer.unbind();
                     runnable.run();
                 }
 
@@ -1978,7 +1978,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 if (d < 0.0) {
                     poseStack.pushPose();
                     poseStack.translate(0.0, 12.0, 0.0);
+                    this.darkBuffer.bind();
                     this.darkBuffer.drawWithShader(poseStack.last().pose(), matrix4f, shaderInstance);
+                    VertexBuffer.unbind();
                     poseStack.popPose();
                 }
 
@@ -2037,7 +2039,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.cloudBuffer = new VertexBuffer();
                 this.buildClouds(bufferBuilder, m, n, o, vec3);
                 bufferBuilder.end();
+                this.cloudBuffer.bind();
                 this.cloudBuffer.upload(bufferBuilder);
+                VertexBuffer.unbind();
             }
 
             RenderSystem.setShader(GameRenderer::getPositionTexColorNormalShader);
@@ -2047,6 +2051,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             poseStack.scale(12.0F, 1.0F, 12.0F);
             poseStack.translate((double)(-p), (double)q, (double)(-r));
             if (this.cloudBuffer != null) {
+                this.cloudBuffer.bind();
                 int v = this.prevCloudsType == CloudStatus.FANCY ? 0 : 1;
 
                 for(int w = v; w < 2; ++w) {
@@ -2059,6 +2064,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     ShaderInstance shaderInstance = RenderSystem.getShader();
                     this.cloudBuffer.drawWithShader(poseStack.last().pose(), matrix4f, shaderInstance);
                 }
+
+                VertexBuffer.unbind();
             }
 
             poseStack.popPose();
@@ -2317,7 +2324,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
 
             bufferBuilder.end();
-            BufferUploader.end(bufferBuilder);
+            BufferUploader.drawWithShader(bufferBuilder);
             RenderSystem.enableCull();
             RenderSystem.polygonOffset(0.0F, 0.0F);
             RenderSystem.disablePolygonOffset();
@@ -2620,24 +2627,24 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
-    public void levelEvent(Player player, int i, BlockPos blockPos, int j) {
+    public void levelEvent(int i, BlockPos blockPos, int j) {
         RandomSource randomSource = this.level.random;
         int nb;
-        int qb;
+        int l;
         float bb;
-        float xb;
-        double tb;
+        float wb;
+        double sb;
         float ab;
-        int wb;
-        double kc;
+        int vb;
+        double jc;
         double u;
         double v;
-        double lc;
-        int zb;
+        double kc;
+        int yb;
         double db;
-        double mc;
+        double lc;
         double eb;
-        double vb;
+        double ub;
         switch (i) {
             case 1000:
                 this.level.playLocalSound(blockPos, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
@@ -2791,7 +2798,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             case 1501:
                 this.level.playLocalSound(blockPos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (randomSource.nextFloat() - randomSource.nextFloat()) * 0.8F, false);
 
-                for(qb = 0; qb < 8; ++qb) {
+                for(l = 0; l < 8; ++l) {
                     this.level.addParticle(ParticleTypes.LARGE_SMOKE, (double)blockPos.getX() + randomSource.nextDouble(), (double)blockPos.getY() + 1.2, (double)blockPos.getZ() + randomSource.nextDouble(), 0.0, 0.0, 0.0);
                 }
 
@@ -2799,22 +2806,22 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             case 1502:
                 this.level.playLocalSound(blockPos, SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS, 0.5F, 2.6F + (randomSource.nextFloat() - randomSource.nextFloat()) * 0.8F, false);
 
-                for(qb = 0; qb < 5; ++qb) {
-                    kc = (double)blockPos.getX() + randomSource.nextDouble() * 0.6 + 0.2;
-                    lc = (double)blockPos.getY() + randomSource.nextDouble() * 0.6 + 0.2;
-                    mc = (double)blockPos.getZ() + randomSource.nextDouble() * 0.6 + 0.2;
-                    this.level.addParticle(ParticleTypes.SMOKE, kc, lc, mc, 0.0, 0.0, 0.0);
+                for(l = 0; l < 5; ++l) {
+                    jc = (double)blockPos.getX() + randomSource.nextDouble() * 0.6 + 0.2;
+                    kc = (double)blockPos.getY() + randomSource.nextDouble() * 0.6 + 0.2;
+                    lc = (double)blockPos.getZ() + randomSource.nextDouble() * 0.6 + 0.2;
+                    this.level.addParticle(ParticleTypes.SMOKE, jc, kc, lc, 0.0, 0.0, 0.0);
                 }
 
                 return;
             case 1503:
                 this.level.playLocalSound(blockPos, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
 
-                for(qb = 0; qb < 16; ++qb) {
-                    kc = (double)blockPos.getX() + (5.0 + randomSource.nextDouble() * 6.0) / 16.0;
-                    lc = (double)blockPos.getY() + 0.8125;
-                    mc = (double)blockPos.getZ() + (5.0 + randomSource.nextDouble() * 6.0) / 16.0;
-                    this.level.addParticle(ParticleTypes.SMOKE, kc, lc, mc, 0.0, 0.0, 0.0);
+                for(l = 0; l < 16; ++l) {
+                    jc = (double)blockPos.getX() + (5.0 + randomSource.nextDouble() * 6.0) / 16.0;
+                    kc = (double)blockPos.getY() + 0.8125;
+                    lc = (double)blockPos.getZ() + (5.0 + randomSource.nextDouble() * 6.0) / 16.0;
+                    this.level.addParticle(ParticleTypes.SMOKE, jc, kc, lc, 0.0, 0.0, 0.0);
                 }
 
                 return;
@@ -2828,20 +2835,20 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             case 2000:
                 Direction direction = Direction.from3DDataValue(j);
                 nb = direction.getStepX();
-                qb = direction.getStepY();
-                wb = direction.getStepZ();
+                l = direction.getStepY();
+                vb = direction.getStepZ();
                 v = (double)blockPos.getX() + (double)nb * 0.6 + 0.5;
-                db = (double)blockPos.getY() + (double)qb * 0.6 + 0.5;
-                eb = (double)blockPos.getZ() + (double)wb * 0.6 + 0.5;
+                db = (double)blockPos.getY() + (double)l * 0.6 + 0.5;
+                eb = (double)blockPos.getZ() + (double)vb * 0.6 + 0.5;
 
                 for(int n = 0; n < 10; ++n) {
-                    tb = randomSource.nextDouble() * 0.2 + 0.01;
-                    double h = v + (double)nb * 0.01 + (randomSource.nextDouble() - 0.5) * (double)wb * 0.5;
-                    double o = db + (double)qb * 0.01 + (randomSource.nextDouble() - 0.5) * (double)qb * 0.5;
-                    double p = eb + (double)wb * 0.01 + (randomSource.nextDouble() - 0.5) * (double)nb * 0.5;
-                    double q = (double)nb * tb + randomSource.nextGaussian() * 0.01;
-                    double r = (double)qb * tb + randomSource.nextGaussian() * 0.01;
-                    double s = (double)wb * tb + randomSource.nextGaussian() * 0.01;
+                    sb = randomSource.nextDouble() * 0.2 + 0.01;
+                    double h = v + (double)nb * 0.01 + (randomSource.nextDouble() - 0.5) * (double)vb * 0.5;
+                    double o = db + (double)l * 0.01 + (randomSource.nextDouble() - 0.5) * (double)l * 0.5;
+                    double p = eb + (double)vb * 0.01 + (randomSource.nextDouble() - 0.5) * (double)nb * 0.5;
+                    double q = (double)nb * sb + randomSource.nextGaussian() * 0.01;
+                    double r = (double)l * sb + randomSource.nextGaussian() * 0.01;
+                    double s = (double)vb * sb + randomSource.nextGaussian() * 0.01;
                     this.addParticle(ParticleTypes.SMOKE, h, o, p, q, r, s);
                 }
 
@@ -2889,7 +2896,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 u = (double)blockPos.getY();
                 v = (double)blockPos.getZ() + 0.5;
 
-                for(zb = 0; zb < 8; ++zb) {
+                for(yb = 0; yb < 8; ++yb) {
                     this.addParticle(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.ENDER_EYE)), t, u, v, randomSource.nextGaussian() * 0.15, randomSource.nextDouble() * 0.2, randomSource.nextGaussian() * 0.15);
                 }
 
@@ -2913,13 +2920,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 BoneMealItem.addGrowthParticles(this.level, blockPos, j);
                 break;
             case 2006:
-                for(qb = 0; qb < 200; ++qb) {
+                for(l = 0; l < 200; ++l) {
                     bb = randomSource.nextFloat() * 4.0F;
-                    xb = randomSource.nextFloat() * 6.2831855F;
-                    lc = (double)(Mth.cos(xb) * bb);
-                    mc = 0.01 + randomSource.nextDouble() * 0.5;
-                    vb = (double)(Mth.sin(xb) * bb);
-                    Particle particle2 = this.addParticleInternal(ParticleTypes.DRAGON_BREATH, false, (double)blockPos.getX() + lc * 0.1, (double)blockPos.getY() + 0.3, (double)blockPos.getZ() + vb * 0.1, lc, mc, vb);
+                    wb = randomSource.nextFloat() * 6.2831855F;
+                    kc = (double)(Mth.cos(wb) * bb);
+                    lc = 0.01 + randomSource.nextDouble() * 0.5;
+                    ub = (double)(Mth.sin(wb) * bb);
+                    Particle particle2 = this.addParticleInternal(ParticleTypes.DRAGON_BREATH, false, (double)blockPos.getX() + kc * 0.1, (double)blockPos.getY() + 0.3, (double)blockPos.getZ() + ub * 0.1, kc, lc, ub);
                     if (particle2 != null) {
                         particle2.setPower(bb);
                     }
@@ -2933,7 +2940,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.level.addParticle(ParticleTypes.EXPLOSION, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 break;
             case 2009:
-                for(qb = 0; qb < 8; ++qb) {
+                for(l = 0; l < 8; ++l) {
                     this.level.addParticle(ParticleTypes.CLOUD, (double)blockPos.getX() + randomSource.nextDouble(), (double)blockPos.getY() + 1.2, (double)blockPos.getZ() + randomSource.nextDouble(), 0.0, 0.0, 0.0);
                 }
 
@@ -2964,7 +2971,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 break;
             case 3006:
                 nb = j >> 6;
-                float ub;
+                float tb;
                 if (nb > 0) {
                     if (randomSource.nextFloat() < 0.3F + (float)nb * 0.1F) {
                         ab = 0.15F + 0.02F * (float)nb * (float)nb * randomSource.nextFloat();
@@ -2972,32 +2979,32 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         this.level.playLocalSound(blockPos, SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.BLOCKS, ab, bb, false);
                     }
 
-                    qb = j & 63;
+                    byte b = (byte)(j & 63);
                     IntProvider intProvider = UniformInt.of(0, nb);
-                    xb = 0.005F;
+                    wb = 0.005F;
                     Supplier<Vec3> supplier = () -> {
                         return new Vec3(Mth.nextDouble(randomSource, -0.004999999888241291, 0.004999999888241291), Mth.nextDouble(randomSource, -0.004999999888241291, 0.004999999888241291), Mth.nextDouble(randomSource, -0.004999999888241291, 0.004999999888241291));
                     };
-                    if (qb == 0) {
-                        Direction[] var12 = Direction.values();
-                        int var13 = var12.length;
+                    if (b == 0) {
+                        Direction[] var11 = Direction.values();
+                        int var12 = var11.length;
 
-                        for(int var14 = 0; var14 < var13; ++var14) {
-                            Direction direction2 = var12[var14];
-                            float sb = direction2 == Direction.DOWN ? 3.1415927F : 0.0F;
-                            tb = direction2.getAxis() == Direction.Axis.Y ? 0.65 : 0.57;
-                            ParticleUtils.spawnParticlesOnBlockFace(this.level, blockPos, new SculkChargeParticleOptions(sb), intProvider, direction2, supplier, tb);
+                        for(int var13 = 0; var13 < var12; ++var13) {
+                            Direction direction2 = var11[var13];
+                            float rb = direction2 == Direction.DOWN ? 3.1415927F : 0.0F;
+                            sb = direction2.getAxis() == Direction.Axis.Y ? 0.65 : 0.57;
+                            ParticleUtils.spawnParticlesOnBlockFace(this.level, blockPos, new SculkChargeParticleOptions(rb), intProvider, direction2, supplier, sb);
                         }
 
                         return;
                     } else {
-                        Iterator var47 = MultifaceBlock.unpack((byte)j).iterator();
+                        Iterator var47 = MultifaceBlock.unpack(b).iterator();
 
                         while(var47.hasNext()) {
                             Direction direction3 = (Direction)var47.next();
-                            ub = direction3 == Direction.UP ? 3.1415927F : 0.0F;
-                            vb = 0.35;
-                            ParticleUtils.spawnParticlesOnBlockFace(this.level, blockPos, new SculkChargeParticleOptions(ub), intProvider, direction3, supplier, 0.35);
+                            tb = direction3 == Direction.UP ? 3.1415927F : 0.0F;
+                            ub = 0.35;
+                            ParticleUtils.spawnParticlesOnBlockFace(this.level, blockPos, new SculkChargeParticleOptions(tb), intProvider, direction3, supplier, 0.35);
                         }
 
                         return;
@@ -3005,28 +3012,25 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 } else {
                     this.level.playLocalSound(blockPos, SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
                     boolean bl = this.level.getBlockState(blockPos).isCollisionShapeFullBlock(this.level, blockPos);
-                    wb = bl ? 40 : 20;
-                    xb = bl ? 0.45F : 0.25F;
-                    float yb = 0.07F;
+                    vb = bl ? 40 : 20;
+                    wb = bl ? 0.45F : 0.25F;
+                    float xb = 0.07F;
 
-                    for(zb = 0; zb < wb; ++zb) {
-                        float ac = 2.0F * randomSource.nextFloat() - 1.0F;
-                        ub = 2.0F * randomSource.nextFloat() - 1.0F;
-                        float cc = 2.0F * randomSource.nextFloat() - 1.0F;
-                        this.level.addParticle(ParticleTypes.SCULK_CHARGE_POP, (double)blockPos.getX() + 0.5 + (double)(ac * xb), (double)blockPos.getY() + 0.5 + (double)(ub * xb), (double)blockPos.getZ() + 0.5 + (double)(cc * xb), (double)(ac * 0.07F), (double)(ub * 0.07F), (double)(cc * 0.07F));
+                    for(yb = 0; yb < vb; ++yb) {
+                        float zb = 2.0F * randomSource.nextFloat() - 1.0F;
+                        tb = 2.0F * randomSource.nextFloat() - 1.0F;
+                        float bc = 2.0F * randomSource.nextFloat() - 1.0F;
+                        this.level.addParticle(ParticleTypes.SCULK_CHARGE_POP, (double)blockPos.getX() + 0.5 + (double)(zb * wb), (double)blockPos.getY() + 0.5 + (double)(tb * wb), (double)blockPos.getZ() + 0.5 + (double)(bc * wb), (double)(zb * 0.07F), (double)(tb * 0.07F), (double)(bc * 0.07F));
                     }
 
                     return;
                 }
             case 3007:
-                for(qb = 0; qb < 10; ++qb) {
-                    this.level.addParticle(new ShriekParticleOption(qb * 5), false, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + SculkShriekerBlock.TOP_Y, (double)blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                for(l = 0; l < 10; ++l) {
+                    this.level.addParticle(new ShriekParticleOption(l * 5), false, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + SculkShriekerBlock.TOP_Y, (double)blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 }
 
                 this.level.playLocalSound((double)blockPos.getX() + 0.5, (double)blockPos.getY() + SculkShriekerBlock.TOP_Y, (double)blockPos.getZ() + 0.5, SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.BLOCKS, 2.0F, 0.6F + this.level.random.nextFloat() * 0.4F, false);
-                break;
-            case 3008:
-                ParticleUtils.spawnParticlesOnBlockFaces(this.level, blockPos, ParticleTypes.ALLAY_DUST, UniformInt.of(3, 5));
         }
 
     }

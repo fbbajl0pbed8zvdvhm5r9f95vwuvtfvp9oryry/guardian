@@ -20,24 +20,22 @@ import net.minecraft.commands.arguments.ScoreHolderArgument;
 import net.minecraft.commands.arguments.TeamArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
 
 public class TeamCommand {
-    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_EXISTS = new SimpleCommandExceptionType(new TranslatableComponent("commands.team.add.duplicate"));
-    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_EMPTY = new SimpleCommandExceptionType(new TranslatableComponent("commands.team.empty.unchanged"));
-    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_NAME = new SimpleCommandExceptionType(new TranslatableComponent("commands.team.option.name.unchanged"));
-    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_COLOR = new SimpleCommandExceptionType(new TranslatableComponent("commands.team.option.color.unchanged"));
-    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_FRIENDLYFIRE_ENABLED = new SimpleCommandExceptionType(new TranslatableComponent("commands.team.option.friendlyfire.alreadyEnabled"));
-    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_FRIENDLYFIRE_DISABLED = new SimpleCommandExceptionType(new TranslatableComponent("commands.team.option.friendlyfire.alreadyDisabled"));
-    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_FRIENDLYINVISIBLES_ENABLED = new SimpleCommandExceptionType(new TranslatableComponent("commands.team.option.seeFriendlyInvisibles.alreadyEnabled"));
-    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_FRIENDLYINVISIBLES_DISABLED = new SimpleCommandExceptionType(new TranslatableComponent("commands.team.option.seeFriendlyInvisibles.alreadyDisabled"));
-    private static final SimpleCommandExceptionType ERROR_TEAM_NAMETAG_VISIBLITY_UNCHANGED = new SimpleCommandExceptionType(new TranslatableComponent("commands.team.option.nametagVisibility.unchanged"));
-    private static final SimpleCommandExceptionType ERROR_TEAM_DEATH_MESSAGE_VISIBLITY_UNCHANGED = new SimpleCommandExceptionType(new TranslatableComponent("commands.team.option.deathMessageVisibility.unchanged"));
-    private static final SimpleCommandExceptionType ERROR_TEAM_COLLISION_UNCHANGED = new SimpleCommandExceptionType(new TranslatableComponent("commands.team.option.collisionRule.unchanged"));
+    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_EXISTS = new SimpleCommandExceptionType(Component.translatable("commands.team.add.duplicate"));
+    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_EMPTY = new SimpleCommandExceptionType(Component.translatable("commands.team.empty.unchanged"));
+    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_NAME = new SimpleCommandExceptionType(Component.translatable("commands.team.option.name.unchanged"));
+    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_COLOR = new SimpleCommandExceptionType(Component.translatable("commands.team.option.color.unchanged"));
+    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_FRIENDLYFIRE_ENABLED = new SimpleCommandExceptionType(Component.translatable("commands.team.option.friendlyfire.alreadyEnabled"));
+    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_FRIENDLYFIRE_DISABLED = new SimpleCommandExceptionType(Component.translatable("commands.team.option.friendlyfire.alreadyDisabled"));
+    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_FRIENDLYINVISIBLES_ENABLED = new SimpleCommandExceptionType(Component.translatable("commands.team.option.seeFriendlyInvisibles.alreadyEnabled"));
+    private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_FRIENDLYINVISIBLES_DISABLED = new SimpleCommandExceptionType(Component.translatable("commands.team.option.seeFriendlyInvisibles.alreadyDisabled"));
+    private static final SimpleCommandExceptionType ERROR_TEAM_NAMETAG_VISIBLITY_UNCHANGED = new SimpleCommandExceptionType(Component.translatable("commands.team.option.nametagVisibility.unchanged"));
+    private static final SimpleCommandExceptionType ERROR_TEAM_DEATH_MESSAGE_VISIBLITY_UNCHANGED = new SimpleCommandExceptionType(Component.translatable("commands.team.option.deathMessageVisibility.unchanged"));
+    private static final SimpleCommandExceptionType ERROR_TEAM_COLLISION_UNCHANGED = new SimpleCommandExceptionType(Component.translatable("commands.team.option.collisionRule.unchanged"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("team").requires((commandSourceStack) -> {
@@ -109,9 +107,9 @@ public class TeamCommand {
         }
 
         if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.leave.success.single", new Object[]{collection.iterator().next()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.leave.success.single", collection.iterator().next()), true);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.leave.success.multiple", new Object[]{collection.size()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.leave.success.multiple", collection.size()), true);
         }
 
         return collection.size();
@@ -127,9 +125,9 @@ public class TeamCommand {
         }
 
         if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.join.success.single", new Object[]{collection.iterator().next(), playerTeam.getFormattedDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.join.success.single", collection.iterator().next(), playerTeam.getFormattedDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.join.success.multiple", new Object[]{collection.size(), playerTeam.getFormattedDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.join.success.multiple", collection.size(), playerTeam.getFormattedDisplayName()), true);
         }
 
         return collection.size();
@@ -140,7 +138,7 @@ public class TeamCommand {
             throw ERROR_TEAM_NAMETAG_VISIBLITY_UNCHANGED.create();
         } else {
             playerTeam.setNameTagVisibility(visibility);
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.option.nametagVisibility.success", new Object[]{playerTeam.getFormattedDisplayName(), visibility.getDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.option.nametagVisibility.success", playerTeam.getFormattedDisplayName(), visibility.getDisplayName()), true);
             return 0;
         }
     }
@@ -150,7 +148,7 @@ public class TeamCommand {
             throw ERROR_TEAM_DEATH_MESSAGE_VISIBLITY_UNCHANGED.create();
         } else {
             playerTeam.setDeathMessageVisibility(visibility);
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.option.deathMessageVisibility.success", new Object[]{playerTeam.getFormattedDisplayName(), visibility.getDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.option.deathMessageVisibility.success", playerTeam.getFormattedDisplayName(), visibility.getDisplayName()), true);
             return 0;
         }
     }
@@ -160,7 +158,7 @@ public class TeamCommand {
             throw ERROR_TEAM_COLLISION_UNCHANGED.create();
         } else {
             playerTeam.setCollisionRule(collisionRule);
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.option.collisionRule.success", new Object[]{playerTeam.getFormattedDisplayName(), collisionRule.getDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.option.collisionRule.success", playerTeam.getFormattedDisplayName(), collisionRule.getDisplayName()), true);
             return 0;
         }
     }
@@ -174,7 +172,7 @@ public class TeamCommand {
             }
         } else {
             playerTeam.setSeeFriendlyInvisibles(bl);
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.option.seeFriendlyInvisibles." + (bl ? "enabled" : "disabled"), new Object[]{playerTeam.getFormattedDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.option.seeFriendlyInvisibles." + (bl ? "enabled" : "disabled"), playerTeam.getFormattedDisplayName()), true);
             return 0;
         }
     }
@@ -188,7 +186,7 @@ public class TeamCommand {
             }
         } else {
             playerTeam.setAllowFriendlyFire(bl);
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.option.friendlyfire." + (bl ? "enabled" : "disabled"), new Object[]{playerTeam.getFormattedDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.option.friendlyfire." + (bl ? "enabled" : "disabled"), playerTeam.getFormattedDisplayName()), true);
             return 0;
         }
     }
@@ -198,7 +196,7 @@ public class TeamCommand {
             throw ERROR_TEAM_ALREADY_NAME.create();
         } else {
             playerTeam.setDisplayName(component);
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.option.name.success", new Object[]{playerTeam.getFormattedDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.option.name.success", playerTeam.getFormattedDisplayName()), true);
             return 0;
         }
     }
@@ -208,7 +206,7 @@ public class TeamCommand {
             throw ERROR_TEAM_ALREADY_COLOR.create();
         } else {
             playerTeam.setColor(chatFormatting);
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.option.color.success", new Object[]{playerTeam.getFormattedDisplayName(), chatFormatting.getName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.option.color.success", playerTeam.getFormattedDisplayName(), chatFormatting.getName()), true);
             return 0;
         }
     }
@@ -226,7 +224,7 @@ public class TeamCommand {
                 scoreboard.removePlayerFromTeam(string, playerTeam);
             }
 
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.empty.success", new Object[]{collection.size(), playerTeam.getFormattedDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.empty.success", collection.size(), playerTeam.getFormattedDisplayName()), true);
             return collection.size();
         }
     }
@@ -234,12 +232,12 @@ public class TeamCommand {
     private static int deleteTeam(CommandSourceStack commandSourceStack, PlayerTeam playerTeam) {
         Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
         scoreboard.removePlayerTeam(playerTeam);
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.remove.success", new Object[]{playerTeam.getFormattedDisplayName()}), true);
+        commandSourceStack.sendSuccess(Component.translatable("commands.team.remove.success", playerTeam.getFormattedDisplayName()), true);
         return scoreboard.getPlayerTeams().size();
     }
 
     private static int createTeam(CommandSourceStack commandSourceStack, String string) throws CommandSyntaxException {
-        return createTeam(commandSourceStack, string, new TextComponent(string));
+        return createTeam(commandSourceStack, string, Component.literal(string));
     }
 
     private static int createTeam(CommandSourceStack commandSourceStack, String string, Component component) throws CommandSyntaxException {
@@ -249,7 +247,7 @@ public class TeamCommand {
         } else {
             PlayerTeam playerTeam = scoreboard.addPlayerTeam(string);
             playerTeam.setDisplayName(component);
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.add.success", new Object[]{playerTeam.getFormattedDisplayName()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.add.success", playerTeam.getFormattedDisplayName()), true);
             return scoreboard.getPlayerTeams().size();
         }
     }
@@ -257,9 +255,9 @@ public class TeamCommand {
     private static int listMembers(CommandSourceStack commandSourceStack, PlayerTeam playerTeam) {
         Collection<String> collection = playerTeam.getPlayers();
         if (collection.isEmpty()) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.list.members.empty", new Object[]{playerTeam.getFormattedDisplayName()}), false);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.list.members.empty", playerTeam.getFormattedDisplayName()), false);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.list.members.success", new Object[]{playerTeam.getFormattedDisplayName(), collection.size(), ComponentUtils.formatList(collection)}), false);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.list.members.success", playerTeam.getFormattedDisplayName(), collection.size(), ComponentUtils.formatList(collection)), false);
         }
 
         return collection.size();
@@ -268,9 +266,9 @@ public class TeamCommand {
     private static int listTeams(CommandSourceStack commandSourceStack) {
         Collection<PlayerTeam> collection = commandSourceStack.getServer().getScoreboard().getPlayerTeams();
         if (collection.isEmpty()) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.list.teams.empty"), false);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.list.teams.empty"), false);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.list.teams.success", new Object[]{collection.size(), ComponentUtils.formatList(collection, PlayerTeam::getFormattedDisplayName)}), false);
+            commandSourceStack.sendSuccess(Component.translatable("commands.team.list.teams.success", collection.size(), ComponentUtils.formatList(collection, PlayerTeam::getFormattedDisplayName)), false);
         }
 
         return collection.size();
@@ -278,13 +276,13 @@ public class TeamCommand {
 
     private static int setPrefix(CommandSourceStack commandSourceStack, PlayerTeam playerTeam, Component component) {
         playerTeam.setPlayerPrefix(component);
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.option.prefix.success", new Object[]{component}), false);
+        commandSourceStack.sendSuccess(Component.translatable("commands.team.option.prefix.success", component), false);
         return 1;
     }
 
     private static int setSuffix(CommandSourceStack commandSourceStack, PlayerTeam playerTeam, Component component) {
         playerTeam.setPlayerSuffix(component);
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.team.option.suffix.success", new Object[]{component}), false);
+        commandSourceStack.sendSuccess(Component.translatable("commands.team.option.suffix.success", component), false);
         return 1;
     }
 }

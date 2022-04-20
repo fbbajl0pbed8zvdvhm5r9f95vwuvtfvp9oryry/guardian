@@ -16,12 +16,12 @@ import net.minecraft.commands.arguments.ParticleArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public class ParticleCommand {
-    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.particle.failed"));
+    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.particle.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("particle").requires((commandSourceStack) -> {
@@ -57,7 +57,7 @@ public class ParticleCommand {
         if (j == 0) {
             throw ERROR_FAILED.create();
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.particle.success", new Object[]{Registry.PARTICLE_TYPE.getKey(particleOptions.getType()).toString()}), true);
+            commandSourceStack.sendSuccess(Component.translatable("commands.particle.success", Registry.PARTICLE_TYPE.getKey(particleOptions.getType()).toString()), true);
             return j;
         }
     }

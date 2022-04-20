@@ -31,8 +31,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.GameRules;
@@ -48,7 +46,7 @@ public class EditGameRulesScreen extends Screen {
     private final GameRules gameRules;
 
     public EditGameRulesScreen(GameRules gameRules, Consumer<Optional<GameRules>> consumer) {
-        super(new TranslatableComponent("editGamerule.title"));
+        super(Component.translatable("editGamerule.title"));
         this.gameRules = gameRules;
         this.exitCallback = consumer;
     }
@@ -122,17 +120,17 @@ public class EditGameRulesScreen extends Screen {
                 }
 
                 private <T extends GameRules.Value<T>> void addEntry(GameRules.Key<T> key, EntryFactory<T> entryFactory) {
-                    Component component = new TranslatableComponent(key.getDescriptionId());
-                    Component component2 = (new TextComponent(key.getId())).withStyle(ChatFormatting.YELLOW);
+                    Component component = Component.translatable(key.getDescriptionId());
+                    Component component2 = Component.literal(key.getId()).withStyle(ChatFormatting.YELLOW);
                     T value = gameRules.getRule(key);
                     String string = value.serialize();
-                    Component component3 = (new TranslatableComponent("editGamerule.default", new Object[]{new TextComponent(string)})).withStyle(ChatFormatting.GRAY);
+                    Component component3 = Component.translatable("editGamerule.default", Component.literal(string)).withStyle(ChatFormatting.GRAY);
                     String string2 = key.getDescriptionId() + ".description";
                     ImmutableList list2;
                     String string4;
                     if (I18n.exists(string2)) {
                         ImmutableList.Builder<FormattedCharSequence> builder = ImmutableList.builder().add((Object)component2.getVisualOrderText());
-                        Component component4 = new TranslatableComponent(string2);
+                        Component component4 = Component.translatable(string2);
                         List var10000 = EditGameRulesScreen.this.font.split(component4, 150);
                         Objects.requireNonNull(builder);
                         var10000.forEach(builder::add);
@@ -150,7 +148,7 @@ public class EditGameRulesScreen extends Screen {
                 }
             });
             map.entrySet().stream().sorted(Entry.comparingByKey()).forEach((entry) -> {
-                this.addEntry(EditGameRulesScreen.this.new CategoryRuleEntry((new TranslatableComponent(((GameRules.Category)entry.getKey()).getDescriptionId())).withStyle(new ChatFormatting[]{ChatFormatting.BOLD, ChatFormatting.YELLOW})));
+                this.addEntry(EditGameRulesScreen.this.new CategoryRuleEntry(Component.translatable(((GameRules.Category)entry.getKey()).getDescriptionId()).withStyle(ChatFormatting.BOLD, ChatFormatting.YELLOW)));
                 ((Map)entry.getValue()).entrySet().stream().sorted(Entry.comparingByKey(Comparator.comparing(GameRules.Key::getId))).forEach((entryx) -> {
                     this.addEntry((RuleEntry)entryx.getValue());
                 });

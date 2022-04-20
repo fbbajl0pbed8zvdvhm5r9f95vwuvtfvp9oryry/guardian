@@ -15,16 +15,16 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.MobEffectArgument;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 public class EffectCommands {
-    private static final SimpleCommandExceptionType ERROR_GIVE_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.effect.give.failed"));
-    private static final SimpleCommandExceptionType ERROR_CLEAR_EVERYTHING_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.effect.clear.everything.failed"));
-    private static final SimpleCommandExceptionType ERROR_CLEAR_SPECIFIC_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.effect.clear.specific.failed"));
+    private static final SimpleCommandExceptionType ERROR_GIVE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.effect.give.failed"));
+    private static final SimpleCommandExceptionType ERROR_CLEAR_EVERYTHING_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.effect.clear.everything.failed"));
+    private static final SimpleCommandExceptionType ERROR_CLEAR_SPECIFIC_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.effect.clear.specific.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("effect").requires((commandSourceStack) -> {
@@ -77,9 +77,9 @@ public class EffectCommands {
             throw ERROR_GIVE_FAILED.create();
         } else {
             if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(new TranslatableComponent("commands.effect.give.success.single", new Object[]{mobEffect.getDisplayName(), ((Entity)collection.iterator().next()).getDisplayName(), n / 20}), true);
+                commandSourceStack.sendSuccess(Component.translatable("commands.effect.give.success.single", mobEffect.getDisplayName(), ((Entity)collection.iterator().next()).getDisplayName(), n / 20), true);
             } else {
-                commandSourceStack.sendSuccess(new TranslatableComponent("commands.effect.give.success.multiple", new Object[]{mobEffect.getDisplayName(), collection.size(), n / 20}), true);
+                commandSourceStack.sendSuccess(Component.translatable("commands.effect.give.success.multiple", mobEffect.getDisplayName(), collection.size(), n / 20), true);
             }
 
             return j;
@@ -101,9 +101,9 @@ public class EffectCommands {
             throw ERROR_CLEAR_EVERYTHING_FAILED.create();
         } else {
             if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(new TranslatableComponent("commands.effect.clear.everything.success.single", new Object[]{((Entity)collection.iterator().next()).getDisplayName()}), true);
+                commandSourceStack.sendSuccess(Component.translatable("commands.effect.clear.everything.success.single", ((Entity)collection.iterator().next()).getDisplayName()), true);
             } else {
-                commandSourceStack.sendSuccess(new TranslatableComponent("commands.effect.clear.everything.success.multiple", new Object[]{collection.size()}), true);
+                commandSourceStack.sendSuccess(Component.translatable("commands.effect.clear.everything.success.multiple", collection.size()), true);
             }
 
             return i;
@@ -125,9 +125,9 @@ public class EffectCommands {
             throw ERROR_CLEAR_SPECIFIC_FAILED.create();
         } else {
             if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(new TranslatableComponent("commands.effect.clear.specific.success.single", new Object[]{mobEffect.getDisplayName(), ((Entity)collection.iterator().next()).getDisplayName()}), true);
+                commandSourceStack.sendSuccess(Component.translatable("commands.effect.clear.specific.success.single", mobEffect.getDisplayName(), ((Entity)collection.iterator().next()).getDisplayName()), true);
             } else {
-                commandSourceStack.sendSuccess(new TranslatableComponent("commands.effect.clear.specific.success.multiple", new Object[]{mobEffect.getDisplayName(), collection.size()}), true);
+                commandSourceStack.sendSuccess(Component.translatable("commands.effect.clear.specific.success.multiple", mobEffect.getDisplayName(), collection.size()), true);
             }
 
             return i;

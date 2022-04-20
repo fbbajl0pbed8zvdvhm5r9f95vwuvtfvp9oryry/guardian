@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.players.BanListEntry;
 import net.minecraft.server.players.PlayerList;
 
@@ -28,14 +28,14 @@ public class BanListCommands {
 
     private static int showList(CommandSourceStack commandSourceStack, Collection<? extends BanListEntry<?>> collection) {
         if (collection.isEmpty()) {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.banlist.none"), false);
+            commandSourceStack.sendSuccess(Component.translatable("commands.banlist.none"), false);
         } else {
-            commandSourceStack.sendSuccess(new TranslatableComponent("commands.banlist.list", new Object[]{collection.size()}), false);
+            commandSourceStack.sendSuccess(Component.translatable("commands.banlist.list", collection.size()), false);
             Iterator var2 = collection.iterator();
 
             while(var2.hasNext()) {
                 BanListEntry<?> banListEntry = (BanListEntry)var2.next();
-                commandSourceStack.sendSuccess(new TranslatableComponent("commands.banlist.entry", new Object[]{banListEntry.getDisplayName(), banListEntry.getSource(), banListEntry.getReason()}), false);
+                commandSourceStack.sendSuccess(Component.translatable("commands.banlist.entry", banListEntry.getDisplayName(), banListEntry.getSource(), banListEntry.getReason()), false);
             }
         }
 

@@ -10,7 +10,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -27,16 +26,16 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     }
 
     protected MutableComponent createNarrationMessage() {
-        return new TranslatableComponent("gui.narrate.slider", new Object[]{this.getMessage()});
+        return Component.translatable("gui.narrate.slider", this.getMessage());
     }
 
     public void updateNarration(NarrationElementOutput narrationElementOutput) {
         narrationElementOutput.add(NarratedElementType.TITLE, (Component)this.createNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
-                narrationElementOutput.add(NarratedElementType.USAGE, (Component)(new TranslatableComponent("narration.slider.usage.focused")));
+                narrationElementOutput.add(NarratedElementType.USAGE, (Component)Component.translatable("narration.slider.usage.focused"));
             } else {
-                narrationElementOutput.add(NarratedElementType.USAGE, (Component)(new TranslatableComponent("narration.slider.usage.hovered")));
+                narrationElementOutput.add(NarratedElementType.USAGE, (Component)Component.translatable("narration.slider.usage.hovered"));
             }
         }
 

@@ -14,7 +14,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
@@ -33,11 +32,11 @@ public class MsgCommand {
         Consumer consumer2;
         if (entity instanceof ServerPlayer serverPlayer) {
             consumer2 = (component2) -> {
-                serverPlayer.sendMessage((new TranslatableComponent("commands.message.display.outgoing", new Object[]{component2, component})).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}), serverPlayer.getUUID());
+                serverPlayer.sendMessage(Component.translatable("commands.message.display.outgoing", component2, component).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), serverPlayer.getUUID());
             };
         } else {
             consumer2 = (component2) -> {
-                commandSourceStack.sendSuccess((new TranslatableComponent("commands.message.display.outgoing", new Object[]{component2, component})).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}), false);
+                commandSourceStack.sendSuccess(Component.translatable("commands.message.display.outgoing", component2, component).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
             };
         }
 
@@ -46,7 +45,7 @@ public class MsgCommand {
         while(var8.hasNext()) {
             ServerPlayer serverPlayer2 = (ServerPlayer)var8.next();
             consumer2.accept(serverPlayer2.getDisplayName());
-            serverPlayer2.sendMessage((new TranslatableComponent("commands.message.display.incoming", new Object[]{commandSourceStack.getDisplayName(), component})).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}), uUID);
+            serverPlayer2.sendMessage(Component.translatable("commands.message.display.incoming", commandSourceStack.getDisplayName(), component).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), uUID);
         }
 
         return collection.size();

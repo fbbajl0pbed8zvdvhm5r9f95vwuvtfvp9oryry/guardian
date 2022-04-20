@@ -162,10 +162,10 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.KeybindComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.contents.KeybindResolver;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
@@ -421,7 +421,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             j = 0;
         }
 
-        KeybindComponent.setKeyResolver(KeyMapping::createNameSupplier);
+        KeybindResolver.setKeyResolver(KeyMapping::createNameSupplier);
         this.fixerUpper = DataFixers.getDataFixer();
         this.toast = new ToastComponent(this);
         this.gameThread = Thread.currentThread();
@@ -633,7 +633,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.options.save();
         this.reloadResourcePacks(true).thenRun(() -> {
             ToastComponent toastComponent = this.getToasts();
-            SystemToast.addOrUpdate(toastComponent, SystemToast.SystemToastIds.PACK_LOAD_FAILURE, new TranslatableComponent("resourcePack.load_fail"), component);
+            SystemToast.addOrUpdate(toastComponent, SystemToast.SystemToastIds.PACK_LOAD_FAILURE, Component.translatable("resourcePack.load_fail"), component);
         });
     }
 
@@ -877,7 +877,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             while(var20.hasNext()) {
                 ItemStack itemStack = (ItemStack)var20.next();
                 String string = itemStack.getDescriptionId();
-                String string2 = (new TranslatableComponent(string)).getString();
+                String string2 = Component.translatable(string).getString();
                 if (string2.toLowerCase(Locale.ROOT).equals(item.getDescriptionId())) {
                     LOGGER.debug("Missing translation for: {} {} {}", itemStack, string, itemStack.getItem());
                 }
@@ -1228,14 +1228,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this.singleplayerServer.halt(true);
             }
 
-            this.clearLevel(new GenericDirtMessageScreen(new TranslatableComponent("menu.savingLevel")));
+            this.clearLevel(new GenericDirtMessageScreen(Component.translatable("menu.savingLevel")));
         } catch (Throwable var2) {
         }
 
         System.gc();
     }
 
-    public boolean debugClientMetricsStart(Consumer<TranslatableComponent> consumer) {
+    public boolean debugClientMetricsStart(Consumer<Component> consumer) {
         if (this.metricsRecorder.isRecording()) {
             this.debugClientMetricsStop();
             return false;
@@ -1245,16 +1245,16 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                     int i = profileResults.getTickDuration();
                     double d = (double)profileResults.getNanoDuration() / (double)TimeUtil.NANOSECONDS_PER_SECOND;
                     this.execute(() -> {
-                        consumer.accept(new TranslatableComponent("commands.debug.stopped", new Object[]{String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", (double)i / d)}));
+                        consumer.accept(Component.translatable("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", (double)i / d)));
                     });
                 }
             };
             Consumer<Path> consumer3 = (path) -> {
-                Component component = (new TextComponent(path.toString())).withStyle(ChatFormatting.UNDERLINE).withStyle((style) -> {
+                Component component = Component.literal(path.toString()).withStyle(ChatFormatting.UNDERLINE).withStyle((style) -> {
                     return style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path.toFile().getParent()));
                 });
                 this.execute(() -> {
-                    consumer.accept(new TranslatableComponent("debug.profiling.stop", new Object[]{component}));
+                    consumer.accept(Component.translatable("debug.profiling.stop", component));
                 });
             };
             SystemReport systemReport = fillSystemReport(new SystemReport(), this, this.languageManager, this.launchedVersion, this.options);
@@ -1338,8 +1338,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var20) {
-                    var22.addSuppressed(var20);
+                } catch (Throwable var19) {
+                    var22.addSuppressed(var19);
                 }
 
                 throw var22;
@@ -1356,8 +1356,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var19) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
+                    } catch (IOException var20) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
                     }
                 }
 
@@ -1768,8 +1768,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         if (this.level != null) {
             if (!this.pause) {
                 if (!this.options.joinedFirstServer && this.isMultiplayerServer()) {
-                    Component component = new TranslatableComponent("tutorial.socialInteractions.title");
-                    Component component2 = new TranslatableComponent("tutorial.socialInteractions.description", new Object[]{Tutorial.key("socialInteractions")});
+                    Component component = Component.translatable("tutorial.socialInteractions.title");
+                    Component component2 = Component.translatable("tutorial.socialInteractions.description", Tutorial.key("socialInteractions"));
                     this.socialInteractionsToast = new TutorialToast(TutorialToast.Icons.SOCIAL_INTERACTIONS, component, component2, true);
                     this.tutorial.addTimedToast(this.socialInteractionsToast, 160);
                     this.options.joinedFirstServer = true;
@@ -2013,7 +2013,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public void setLevel(ClientLevel clientLevel) {
         ProgressScreen progressScreen = new ProgressScreen(true);
-        progressScreen.progressStartNoAbort(new TranslatableComponent("connect.joining"));
+        progressScreen.progressStartNoAbort(Component.translatable("connect.joining"));
         this.updateScreenAndTick(progressScreen);
         this.level = clientLevel;
         this.updateLevelInEngines(clientLevel);
@@ -2554,7 +2554,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         float m = this.player.yRotO;
         this.gameRenderer.setRenderBlockOutline(false);
 
-        TranslatableComponent var12;
+        MutableComponent var12;
         try {
             this.gameRenderer.setPanoramicMode(true);
             this.levelRenderer.graphicsChanged();
@@ -2603,14 +2603,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 });
             }
 
-            Component component = (new TextComponent(file.getName())).withStyle(ChatFormatting.UNDERLINE).withStyle((style) -> {
+            Component component = Component.literal(file.getName()).withStyle(ChatFormatting.UNDERLINE).withStyle((style) -> {
                 return style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file.getAbsolutePath()));
             });
-            var12 = new TranslatableComponent("screenshot.success", new Object[]{component});
+            var12 = Component.translatable("screenshot.success", component);
             return var12;
         } catch (Exception var18) {
             LOGGER.error((String)"Couldn't save image", (Throwable)var18);
-            var12 = new TranslatableComponent("screenshot.failure", new Object[]{var18.getMessage()});
+            var12 = Component.translatable("screenshot.failure", var18.getMessage());
         } finally {
             this.player.setXRot(f);
             this.player.setYRot(g);
@@ -2656,13 +2656,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             File file2 = screenshot.close();
             GlUtil.freeMemory(byteBuffer);
-            Component component = (new TextComponent(file2.getName())).withStyle(ChatFormatting.UNDERLINE).withStyle((style) -> {
+            Component component = Component.literal(file2.getName()).withStyle(ChatFormatting.UNDERLINE).withStyle((style) -> {
                 return style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file2.getAbsolutePath()));
             });
-            return new TranslatableComponent("screenshot.success", new Object[]{component});
+            return Component.translatable("screenshot.success", component);
         } catch (Exception var15) {
             LOGGER.warn((String)"Couldn't save screenshot", (Throwable)var15);
-            return new TranslatableComponent("screenshot.failure", new Object[]{var15.getMessage()});
+            return Component.translatable("screenshot.failure", var15.getMessage());
         }
     }
 
@@ -2753,27 +2753,27 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         ALT_FONT = new ResourceLocation("alt");
         REGIONAL_COMPLIANCIES = new ResourceLocation("regional_compliancies.json");
         RESOURCE_RELOAD_INITIAL_TASK = CompletableFuture.completedFuture(Unit.INSTANCE);
-        SOCIAL_INTERACTIONS_NOT_AVAILABLE = new TranslatableComponent("multiplayer.socialInteractions.not_available");
+        SOCIAL_INTERACTIONS_NOT_AVAILABLE = Component.translatable("multiplayer.socialInteractions.not_available");
     }
 
     @Environment(EnvType.CLIENT)
     public static enum ChatStatus {
-        ENABLED(TextComponent.EMPTY) {
+        ENABLED(CommonComponents.EMPTY) {
             public boolean isChatAllowed(boolean bl) {
                 return true;
             }
         },
-        DISABLED_BY_OPTIONS((new TranslatableComponent("chat.disabled.options")).withStyle(ChatFormatting.RED)) {
+        DISABLED_BY_OPTIONS(Component.translatable("chat.disabled.options").withStyle(ChatFormatting.RED)) {
             public boolean isChatAllowed(boolean bl) {
                 return false;
             }
         },
-        DISABLED_BY_LAUNCHER((new TranslatableComponent("chat.disabled.launcher")).withStyle(ChatFormatting.RED)) {
+        DISABLED_BY_LAUNCHER(Component.translatable("chat.disabled.launcher").withStyle(ChatFormatting.RED)) {
             public boolean isChatAllowed(boolean bl) {
                 return bl;
             }
         },
-        DISABLED_BY_PROFILE((new TranslatableComponent("chat.disabled.profile")).withStyle(ChatFormatting.RED)) {
+        DISABLED_BY_PROFILE(Component.translatable("chat.disabled.profile").withStyle(ChatFormatting.RED)) {
             public boolean isChatAllowed(boolean bl) {
                 return bl;
             }

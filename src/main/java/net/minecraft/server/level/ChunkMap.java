@@ -567,35 +567,52 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     private CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> scheduleChunkLoad(ChunkPos chunkPos) {
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                this.level.getProfiler().incrementCounter("chunkLoad");
-                CompoundTag compoundTag = this.readChunk(chunkPos);
-                if (compoundTag != null) {
-                    boolean bl = compoundTag.contains("Status", 8);
-                    if (bl) {
-                        ChunkAccess chunkAccess = ChunkSerializer.read(this.level, this.poiManager, chunkPos, compoundTag);
-                        this.markPosition(chunkPos, chunkAccess.getStatus().getChunkType());
-                        return Either.left(chunkAccess);
-                    }
-
+        return this.readChunk(chunkPos).thenApply((optional) -> {
+            return optional.filter((compoundTag) -> {
+                boolean bl = isChunkDataValid(compoundTag);
+                if (!bl) {
                     LOGGER.error((String)"Chunk file at {} is missing level data, skipping", (Object)chunkPos);
                 }
-            } catch (ReportedException var5) {
-                Throwable throwable = var5.getCause();
-                if (!(throwable instanceof IOException)) {
-                    this.markPositionReplaceable(chunkPos);
-                    throw var5;
-                }
 
-                LOGGER.error((String)"Couldn't load chunk {}", (Object)chunkPos, (Object)throwable);
-            } catch (Exception var6) {
-                LOGGER.error((String)"Couldn't load chunk {}", (Object)chunkPos, (Object)var6);
+                return bl;
+            });
+        }).thenApplyAsync((optional) -> {
+            this.level.getProfiler().incrementCounter("chunkLoad");
+            if (optional.isPresent()) {
+                ChunkAccess chunkAccess = ChunkSerializer.read(this.level, this.poiManager, chunkPos, (CompoundTag)optional.get());
+                this.markPosition(chunkPos, chunkAccess.getStatus().getChunkType());
+                return Either.left(chunkAccess);
+            } else {
+                return Either.left(this.createEmptyChunk(chunkPos));
+            }
+        }, this.mainThreadExecutor).exceptionallyAsync((throwable) -> {
+            return this.handleChunkLoadFailure(throwable, chunkPos);
+        }, this.mainThreadExecutor);
+    }
+
+    private static boolean isChunkDataValid(CompoundTag compoundTag) {
+        return compoundTag.contains("Status", 8);
+    }
+
+    private Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> handleChunkLoadFailure(Throwable throwable, ChunkPos chunkPos) {
+        if (throwable instanceof ReportedException reportedException) {
+            Throwable throwable2 = reportedException.getCause();
+            if (!(throwable2 instanceof IOException)) {
+                this.markPositionReplaceable(chunkPos);
+                throw reportedException;
             }
 
-            this.markPositionReplaceable(chunkPos);
-            return Either.left(new ProtoChunk(chunkPos, UpgradeData.EMPTY, this.level, this.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), (BlendingData)null));
-        }, this.mainThreadExecutor);
+            LOGGER.error((String)"Couldn't load chunk {}", (Object)chunkPos, (Object)throwable2);
+        } else if (throwable instanceof IOException) {
+            LOGGER.error((String)"Couldn't load chunk {}", (Object)chunkPos, (Object)throwable);
+        }
+
+        return Either.left(this.createEmptyChunk(chunkPos));
+    }
+
+    private ChunkAccess createEmptyChunk(ChunkPos chunkPos) {
+        this.markPositionReplaceable(chunkPos);
+        return new ProtoChunk(chunkPos, UpgradeData.EMPTY, this.level, this.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), (BlendingData)null);
     }
 
     private void markPositionReplaceable(ChunkPos chunkPos) {
@@ -818,7 +835,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         } else {
             CompoundTag compoundTag2;
             try {
-                compoundTag2 = this.readChunk(chunkPos);
+                compoundTag2 = (CompoundTag)((Optional)this.readChunk(chunkPos).join()).orElse((Object)null);
                 if (compoundTag2 == null) {
                     this.markPositionReplaceable(chunkPos);
                     return false;
@@ -930,10 +947,14 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         }
     }
 
-    @Nullable
-    private CompoundTag readChunk(ChunkPos chunkPos) throws IOException {
-        CompoundTag compoundTag = this.read(chunkPos);
-        return compoundTag == null ? null : this.upgradeChunkTag(this.level.dimension(), this.overworldDataStorage, compoundTag, this.generator.getTypeNameForDataFixer());
+    private CompletableFuture<Optional<CompoundTag>> readChunk(ChunkPos chunkPos) {
+        return this.read(chunkPos).thenApplyAsync((optional) -> {
+            return optional.map(this::upgradeChunkTag);
+        }, Util.backgroundExecutor());
+    }
+
+    private CompoundTag upgradeChunkTag(CompoundTag compoundTag) {
+        return this.upgradeChunkTag(this.level.dimension(), this.overworldDataStorage, compoundTag, this.generator.getTypeNameForDataFixer());
     }
 
     boolean anyPlayerCloseEnoughForSpawning(ChunkPos chunkPos) {

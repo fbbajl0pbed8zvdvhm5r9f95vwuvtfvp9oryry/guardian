@@ -15,13 +15,13 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class SlotArgument implements ArgumentType<Integer> {
     private static final Collection<String> EXAMPLES = Arrays.asList("container.5", "12", "weapon");
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_SLOT = new DynamicCommandExceptionType((object) -> {
-        return new TranslatableComponent("slot.unknown", new Object[]{object});
+        return Component.translatable("slot.unknown", object);
     });
     private static final Map<String, Integer> SLOTS = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
         int n;

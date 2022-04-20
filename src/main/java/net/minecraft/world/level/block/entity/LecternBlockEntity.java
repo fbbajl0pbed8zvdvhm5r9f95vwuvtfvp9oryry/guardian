@@ -6,8 +6,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
@@ -176,7 +174,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         Object component2;
         if (player == null) {
             string2 = "Lectern";
-            component2 = new TextComponent("Lectern");
+            component2 = Component.literal("Lectern");
         } else {
             string2 = player.getName().getString();
             component2 = player.getDisplayName();
@@ -220,7 +218,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     public Component getDisplayName() {
-        return new TranslatableComponent("container.lectern");
+        return Component.translatable("container.lectern");
     }
 }
 

@@ -21,10 +21,9 @@ import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.FormattedCharSequence;
@@ -69,15 +68,15 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         this.id = uUID;
         this.playerName = string;
         this.skinGetter = supplier;
-        this.hideText = new TranslatableComponent("gui.socialInteractions.tooltip.hide", new Object[]{string});
-        this.showText = new TranslatableComponent("gui.socialInteractions.tooltip.show", new Object[]{string});
+        this.hideText = Component.translatable("gui.socialInteractions.tooltip.hide", string);
+        this.showText = Component.translatable("gui.socialInteractions.tooltip.show", string);
         this.hideTooltip = minecraft.font.split(this.hideText, 150);
         this.showTooltip = minecraft.font.split(this.showText, 150);
         PlayerSocialManager playerSocialManager = minecraft.getPlayerSocialManager();
         if (!minecraft.player.getGameProfile().getId().equals(uUID) && !playerSocialManager.isBlocked(uUID)) {
             this.hideButton = new ImageButton(0, 0, 20, 20, 0, 38, 20, SocialInteractionsScreen.SOCIAL_INTERACTIONS_LOCATION, 256, 256, (button) -> {
                 playerSocialManager.hidePlayer(uUID);
-                this.onHiddenOrShown(true, new TranslatableComponent("gui.socialInteractions.hidden_in_chat", new Object[]{string}));
+                this.onHiddenOrShown(true, Component.translatable("gui.socialInteractions.hidden_in_chat", string));
             }, new Button.OnTooltip() {
                 public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
                     PlayerEntry var10000 = PlayerEntry.this;
@@ -93,14 +92,14 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                 public void narrateTooltip(Consumer<Component> consumer) {
                     consumer.accept(PlayerEntry.this.hideText);
                 }
-            }, new TranslatableComponent("gui.socialInteractions.hide")) {
+            }, Component.translatable("gui.socialInteractions.hide")) {
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
             this.showButton = new ImageButton(0, 0, 20, 20, 20, 38, 20, SocialInteractionsScreen.SOCIAL_INTERACTIONS_LOCATION, 256, 256, (button) -> {
                 playerSocialManager.showPlayer(uUID);
-                this.onHiddenOrShown(false, new TranslatableComponent("gui.socialInteractions.shown_in_chat", new Object[]{string}));
+                this.onHiddenOrShown(false, Component.translatable("gui.socialInteractions.shown_in_chat", string));
             }, new Button.OnTooltip() {
                 public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
                     PlayerEntry var10000 = PlayerEntry.this;
@@ -116,7 +115,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                 public void narrateTooltip(Consumer<Component> consumer) {
                     consumer.accept(PlayerEntry.this.showText);
                 }
-            }, new TranslatableComponent("gui.socialInteractions.show")) {
+            }, Component.translatable("gui.socialInteractions.show")) {
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
@@ -136,7 +135,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         int r = p + 24 + 4;
         Component component = this.getStatusComponent();
         int t;
-        if (component == TextComponent.EMPTY) {
+        if (component == CommonComponents.EMPTY) {
             GuiComponent.fill(poseStack, k, j, k + l, j + m, BG_FILL);
             Objects.requireNonNull(this.minecraft.font);
             t = j + (m - 9) / 2;
@@ -202,7 +201,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
 
     MutableComponent getEntryNarationMessage(MutableComponent mutableComponent) {
         Component component = this.getStatusComponent();
-        return component == TextComponent.EMPTY ? (new TextComponent(this.playerName)).append(", ").append((Component)mutableComponent) : (new TextComponent(this.playerName)).append(", ").append(component).append(", ").append((Component)mutableComponent);
+        return component == CommonComponents.EMPTY ? Component.literal(this.playerName).append(", ").append((Component)mutableComponent) : Component.literal(this.playerName).append(", ").append(component).append(", ").append((Component)mutableComponent);
     }
 
     private Component getStatusComponent() {
@@ -217,7 +216,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         } else if (bl) {
             return HIDDEN;
         } else {
-            return this.isRemoved ? OFFLINE : TextComponent.EMPTY;
+            return this.isRemoved ? OFFLINE : CommonComponents.EMPTY;
         }
     }
 
@@ -227,11 +226,11 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     }
 
     static {
-        HIDDEN = (new TranslatableComponent("gui.socialInteractions.status_hidden")).withStyle(ChatFormatting.ITALIC);
-        BLOCKED = (new TranslatableComponent("gui.socialInteractions.status_blocked")).withStyle(ChatFormatting.ITALIC);
-        OFFLINE = (new TranslatableComponent("gui.socialInteractions.status_offline")).withStyle(ChatFormatting.ITALIC);
-        HIDDEN_OFFLINE = (new TranslatableComponent("gui.socialInteractions.status_hidden_offline")).withStyle(ChatFormatting.ITALIC);
-        BLOCKED_OFFLINE = (new TranslatableComponent("gui.socialInteractions.status_blocked_offline")).withStyle(ChatFormatting.ITALIC);
+        HIDDEN = Component.translatable("gui.socialInteractions.status_hidden").withStyle(ChatFormatting.ITALIC);
+        BLOCKED = Component.translatable("gui.socialInteractions.status_blocked").withStyle(ChatFormatting.ITALIC);
+        OFFLINE = Component.translatable("gui.socialInteractions.status_offline").withStyle(ChatFormatting.ITALIC);
+        HIDDEN_OFFLINE = Component.translatable("gui.socialInteractions.status_hidden_offline").withStyle(ChatFormatting.ITALIC);
+        BLOCKED_OFFLINE = Component.translatable("gui.socialInteractions.status_blocked_offline").withStyle(ChatFormatting.ITALIC);
         SKIN_SHADE = FastColor.ARGB32.color(190, 0, 0, 0);
         BG_FILL = FastColor.ARGB32.color(255, 74, 74, 74);
         BG_FILL_REMOVED = FastColor.ARGB32.color(255, 48, 48, 48);

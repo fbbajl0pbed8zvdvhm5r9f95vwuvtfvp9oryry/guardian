@@ -21,7 +21,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FlatLevelGeneratorPresetTags;
@@ -58,7 +57,7 @@ public class PresetFlatWorldScreen extends Screen {
     FlatLevelGeneratorSettings settings;
 
     public PresetFlatWorldScreen(CreateFlatWorldScreen createFlatWorldScreen) {
-        super(new TranslatableComponent("createWorld.customize.presets.title"));
+        super(Component.translatable("createWorld.customize.presets.title"));
         this.parent = createFlatWorldScreen;
     }
 
@@ -168,8 +167,8 @@ public class PresetFlatWorldScreen extends Screen {
 
     protected void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.shareText = new TranslatableComponent("createWorld.customize.presets.share");
-        this.listText = new TranslatableComponent("createWorld.customize.presets.list");
+        this.shareText = Component.translatable("createWorld.customize.presets.share");
+        this.listText = Component.translatable("createWorld.customize.presets.list");
         this.export = new EditBox(this.font, 50, 40, this.width - 100, 20, this.shareText);
         this.export.setMaxLength(1230);
         RegistryAccess registryAccess = this.parent.parent.worldGenSettingsComponent.registryHolder();
@@ -180,7 +179,7 @@ public class PresetFlatWorldScreen extends Screen {
         this.addWidget(this.export);
         this.list = new PresetsList(this.parent.parent.worldGenSettingsComponent.registryHolder());
         this.addWidget(this.list);
-        this.selectButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, new TranslatableComponent("createWorld.customize.presets.select"), (button) -> {
+        this.selectButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, Component.translatable("createWorld.customize.presets.select"), (button) -> {
             FlatLevelGeneratorSettings flatLevelGeneratorSettings = fromString(registry, registry2, this.export.getValue(), this.settings);
             this.parent.setConfig(flatLevelGeneratorSettings);
             this.minecraft.setScreen(this.parent);
@@ -233,7 +232,7 @@ public class PresetFlatWorldScreen extends Screen {
 
     static {
         DEFAULT_BIOME = Biomes.PLAINS;
-        UNKNOWN_PRESET = new TranslatableComponent("flat_world_preset.unknown");
+        UNKNOWN_PRESET = Component.translatable("flat_world_preset.unknown");
     }
 
     @Environment(EnvType.CLIENT)
@@ -278,7 +277,7 @@ public class PresetFlatWorldScreen extends Screen {
             public Entry(Holder<FlatLevelGeneratorPreset> holder) {
                 this.preset = (FlatLevelGeneratorPreset)holder.value();
                 this.name = (Component)holder.unwrapKey().map((resourceKey) -> {
-                    return new TranslatableComponent(resourceKey.location().toLanguageKey("flat_world_preset"));
+                    return Component.translatable(resourceKey.location().toLanguageKey("flat_world_preset"));
                 }).orElse(PresetFlatWorldScreen.UNKNOWN_PRESET);
             }
 
@@ -314,7 +313,7 @@ public class PresetFlatWorldScreen extends Screen {
             }
 
             public Component getNarration() {
-                return new TranslatableComponent("narrator.select", new Object[]{this.name});
+                return Component.translatable("narrator.select", this.name);
             }
         }
     }

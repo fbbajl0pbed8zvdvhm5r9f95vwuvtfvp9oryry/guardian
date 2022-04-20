@@ -14,7 +14,7 @@ import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Registry;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -56,7 +56,7 @@ public class DimensionArgument implements ArgumentType<ResourceLocation> {
             return resourceKey.location().toString();
         }).collect(Collectors.toList());
         ERROR_INVALID_VALUE = new DynamicCommandExceptionType((object) -> {
-            return new TranslatableComponent("argument.dimension.invalid", new Object[]{object});
+            return Component.translatable("argument.dimension.invalid", object);
         });
     }
 }

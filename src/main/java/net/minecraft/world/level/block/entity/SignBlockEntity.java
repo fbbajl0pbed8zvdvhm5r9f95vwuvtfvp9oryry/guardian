@@ -9,10 +9,10 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,8 +40,8 @@ public class SignBlockEntity extends BlockEntity {
 
     public SignBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.SIGN, blockPos, blockState);
-        this.messages = new Component[]{TextComponent.EMPTY, TextComponent.EMPTY, TextComponent.EMPTY, TextComponent.EMPTY};
-        this.filteredMessages = new Component[]{TextComponent.EMPTY, TextComponent.EMPTY, TextComponent.EMPTY, TextComponent.EMPTY};
+        this.messages = new Component[]{CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY};
+        this.filteredMessages = new Component[]{CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY};
         this.isEditable = true;
         this.color = DyeColor.BLACK;
     }
@@ -105,7 +105,7 @@ public class SignBlockEntity extends BlockEntity {
         } catch (Exception var3) {
         }
 
-        return TextComponent.EMPTY;
+        return CommonComponents.EMPTY;
     }
 
     public Component getMessage(int i, boolean bl) {
@@ -190,7 +190,7 @@ public class SignBlockEntity extends BlockEntity {
 
     public CommandSourceStack createCommandSourceStack(@Nullable ServerPlayer serverPlayer) {
         String string = serverPlayer == null ? "Sign" : serverPlayer.getName().getString();
-        Component component = serverPlayer == null ? new TextComponent("Sign") : serverPlayer.getDisplayName();
+        Component component = serverPlayer == null ? Component.literal("Sign") : serverPlayer.getDisplayName();
         return new CommandSourceStack(CommandSource.NULL, Vec3.atCenterOf(this.worldPosition), Vec2.ZERO, (ServerLevel)this.level, 2, string, (Component)component, this.level.getServer(), serverPlayer);
     }
 

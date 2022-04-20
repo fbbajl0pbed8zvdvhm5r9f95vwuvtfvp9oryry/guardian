@@ -7,7 +7,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -167,7 +167,7 @@ class ReportGameListener implements GameTestListener {
         serverLevel.getPlayers((serverPlayer) -> {
             return true;
         }).forEach((serverPlayer) -> {
-            serverPlayer.sendMessage((new TextComponent(string)).withStyle(chatFormatting), Util.NIL_UUID);
+            serverPlayer.sendMessage(Component.literal(string).withStyle(chatFormatting), Util.NIL_UUID);
         });
     }
 

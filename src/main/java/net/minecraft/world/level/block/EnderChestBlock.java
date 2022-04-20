@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
@@ -157,7 +156,7 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
         FACING = HorizontalDirectionalBlock.FACING;
         WATERLOGGED = BlockStateProperties.WATERLOGGED;
         SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 14.0, 15.0);
-        CONTAINER_TITLE = new TranslatableComponent("container.enderchest");
+        CONTAINER_TITLE = Component.translatable("container.enderchest");
     }
 }
 

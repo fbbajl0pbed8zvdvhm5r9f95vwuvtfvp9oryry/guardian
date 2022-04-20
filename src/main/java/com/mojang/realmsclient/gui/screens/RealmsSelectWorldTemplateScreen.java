@@ -32,8 +32,6 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsObjectSelectionList;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.ResourceLocation;
@@ -45,8 +43,8 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     static final ResourceLocation LINK_ICON = new ResourceLocation("realms", "textures/gui/realms/link_icons.png");
     static final ResourceLocation TRAILER_ICON = new ResourceLocation("realms", "textures/gui/realms/trailer_icons.png");
     static final ResourceLocation SLOT_FRAME_LOCATION = new ResourceLocation("realms", "textures/gui/realms/slot_frame.png");
-    static final Component PUBLISHER_LINK_TOOLTIP = new TranslatableComponent("mco.template.info.tooltip");
-    static final Component TRAILER_LINK_TOOLTIP = new TranslatableComponent("mco.template.trailer.tooltip");
+    static final Component PUBLISHER_LINK_TOOLTIP = Component.translatable("mco.template.info.tooltip");
+    static final Component TRAILER_LINK_TOOLTIP = Component.translatable("mco.template.trailer.tooltip");
     private final Consumer<WorldTemplate> callback;
     WorldTemplateObjectSelectionList worldTemplateObjectSelectionList;
     int selectedTemplate;
@@ -103,10 +101,10 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.worldTemplateObjectSelectionList = new WorldTemplateObjectSelectionList(this.worldTemplateObjectSelectionList.getTemplates());
-        this.trailerButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 206, this.height - 32, 100, 20, new TranslatableComponent("mco.template.button.trailer"), (buttonx) -> {
+        this.trailerButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 206, this.height - 32, 100, 20, Component.translatable("mco.template.button.trailer"), (buttonx) -> {
             this.onTrailer();
         }));
-        this.selectButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 32, 100, 20, new TranslatableComponent("mco.template.button.select"), (buttonx) -> {
+        this.selectButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 32, 100, 20, Component.translatable("mco.template.button.select"), (buttonx) -> {
             this.selectTemplate();
         }));
         Component component = this.worldType == RealmsServer.WorldType.MINIGAME ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK;
@@ -114,7 +112,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             this.onClose();
         });
         this.addRenderableWidget(button);
-        this.publisherButton = (Button)this.addRenderableWidget(new Button(this.width / 2 + 112, this.height - 32, 100, 20, new TranslatableComponent("mco.template.button.publisher"), (buttonx) -> {
+        this.publisherButton = (Button)this.addRenderableWidget(new Button(this.width / 2 + 112, this.height - 32, 100, 20, Component.translatable("mco.template.button.publisher"), (buttonx) -> {
             this.onPublish();
         }));
         this.selectButton.active = false;
@@ -317,7 +315,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 int o = lineSegment.isLink() ? 3368635 : 16777215;
                 p = this.font.drawShadow(poseStack, lineSegment.renderedText(), (float)n, (float)l, o);
                 if (lineSegment.isLink() && i > n && i < p && j > l - 3 && j < l + 8) {
-                    this.toolTip = new TextComponent(lineSegment.getLinkUrl());
+                    this.toolTip = Component.literal(lineSegment.getLinkUrl());
                     this.currentLink = lineSegment.getLinkUrl();
                 }
             }
@@ -496,8 +494,8 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         public Component getNarration() {
-            Component component = CommonComponents.joinLines(new TextComponent(this.template.name), new TranslatableComponent("mco.template.select.narrate.authors", new Object[]{this.template.author}), new TextComponent(this.template.recommendedPlayers), new TranslatableComponent("mco.template.select.narrate.version", new Object[]{this.template.version}));
-            return new TranslatableComponent("narrator.select", new Object[]{component});
+            Component component = CommonComponents.joinLines(Component.literal(this.template.name), Component.translatable("mco.template.select.narrate.authors", this.template.author), Component.literal(this.template.recommendedPlayers), Component.translatable("mco.template.select.narrate.version", this.template.version));
+            return Component.translatable("narrator.select", component);
         }
     }
 }

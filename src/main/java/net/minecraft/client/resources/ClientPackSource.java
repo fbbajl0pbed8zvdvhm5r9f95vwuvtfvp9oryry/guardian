@@ -33,7 +33,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.FolderPackResources;
@@ -163,11 +162,11 @@ public class ClientPackSource implements RepositorySource {
                             } else {
                                 ClientPacketListener clientPacketListener = minecraft.getConnection();
                                 if (clientPacketListener != null) {
-                                    clientPacketListener.getConnection().disconnect(new TranslatableComponent("connect.aborted"));
+                                    clientPacketListener.getConnection().disconnect(Component.translatable("connect.aborted"));
                                 }
                             }
 
-                        }, new TranslatableComponent("multiplayer.texturePrompt.failure.line1"), new TranslatableComponent("multiplayer.texturePrompt.failure.line2"), CommonComponents.GUI_PROCEED, new TranslatableComponent("menu.disconnect")));
+                        }, Component.translatable("multiplayer.texturePrompt.failure.line1"), Component.translatable("multiplayer.texturePrompt.failure.line2"), CommonComponents.GUI_PROCEED, Component.translatable("menu.disconnect")));
                     });
                 }
 
@@ -283,7 +282,7 @@ public class ClientPackSource implements RepositorySource {
         LOGGER.info((String)"Applying server pack {}", (Object)file);
         this.serverPack = new Pack("server", true, () -> {
             return new FilePackResources(file);
-        }, new TranslatableComponent("resourcePack.server.name"), packMetadataSection3.getDescription(), PackCompatibility.forMetadata(packMetadataSection3, PackType.CLIENT_RESOURCES), Pack.Position.TOP, true, packSource);
+        }, Component.translatable("resourcePack.server.name"), packMetadataSection3.getDescription(), PackCompatibility.forMetadata(packMetadataSection3, PackType.CLIENT_RESOURCES), Pack.Position.TOP, true, packSource);
         return Minecraft.getInstance().delayTextureReload();
     }
 
@@ -331,10 +330,10 @@ public class ClientPackSource implements RepositorySource {
     }
 
     static {
-        BUILT_IN = new PackMetadataSection(new TranslatableComponent("resourcePack.vanilla.description"), PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion()));
+        BUILT_IN = new PackMetadataSection(Component.translatable("resourcePack.vanilla.description"), PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion()));
         LOGGER = LogUtils.getLogger();
         SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
-        APPLYING_PACK_TEXT = new TranslatableComponent("multiplayer.applyingPack");
+        APPLYING_PACK_TEXT = Component.translatable("multiplayer.applyingPack");
     }
 }
 

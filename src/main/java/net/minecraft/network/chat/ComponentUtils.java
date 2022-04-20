@@ -13,6 +13,8 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.Entity;
 
 public class ComponentUtils {
@@ -41,7 +43,7 @@ public class ComponentUtils {
         if (i > 100) {
             return component.copy();
         } else {
-            MutableComponent mutableComponent = component instanceof ContextAwareComponent ? ((ContextAwareComponent)component).resolve(commandSourceStack, entity, i + 1) : component.plainCopy();
+            MutableComponent mutableComponent = component.getContents().resolve(commandSourceStack, entity, i + 1);
             Iterator var5 = component.getSiblings().iterator();
 
             while(var5.hasNext()) {
@@ -68,21 +70,21 @@ public class ComponentUtils {
 
     public static Component getDisplayName(GameProfile gameProfile) {
         if (gameProfile.getName() != null) {
-            return new TextComponent(gameProfile.getName());
+            return Component.literal(gameProfile.getName());
         } else {
-            return gameProfile.getId() != null ? new TextComponent(gameProfile.getId().toString()) : new TextComponent("(unknown)");
+            return gameProfile.getId() != null ? Component.literal(gameProfile.getId().toString()) : Component.literal("(unknown)");
         }
     }
 
     public static Component formatList(Collection<String> collection) {
         return formatAndSortList(collection, (string) -> {
-            return (new TextComponent(string)).withStyle(ChatFormatting.GREEN);
+            return Component.literal(string).withStyle(ChatFormatting.GREEN);
         });
     }
 
     public static <T extends Comparable<T>> Component formatAndSortList(Collection<T> collection, Function<T, Component> function) {
         if (collection.isEmpty()) {
-            return TextComponent.EMPTY;
+            return CommonComponents.EMPTY;
         } else if (collection.size() == 1) {
             return (Component)function.apply((Comparable)collection.iterator().next());
         } else {
@@ -106,11 +108,11 @@ public class ComponentUtils {
 
     public static <T> MutableComponent formatList(Collection<? extends T> collection, Component component, Function<T, Component> function) {
         if (collection.isEmpty()) {
-            return new TextComponent("");
+            return Component.empty();
         } else if (collection.size() == 1) {
             return ((Component)function.apply(collection.iterator().next())).copy();
         } else {
-            MutableComponent mutableComponent = new TextComponent("");
+            MutableComponent mutableComponent = Component.empty();
             boolean bl = true;
 
             for(Iterator var5 = collection.iterator(); var5.hasNext(); bl = false) {
@@ -127,16 +129,43 @@ public class ComponentUtils {
     }
 
     public static MutableComponent wrapInSquareBrackets(Component component) {
-        return new TranslatableComponent("chat.square_brackets", new Object[]{component});
+        return Component.translatable("chat.square_brackets", component);
     }
 
     public static Component fromMessage(Message message) {
-        return (Component)(message instanceof Component ? (Component)message : new TextComponent(message.getString()));
+        if (message instanceof Component component) {
+            return component;
+        } else {
+            return Component.literal(message.getString());
+        }
+    }
+
+    public static boolean isTranslationResolvable(@Nullable Component component) {
+        if (component instanceof TranslatableContents translatableContents) {
+            String string = translatableContents.getKey();
+            return Language.getInstance().has(string);
+        } else {
+            return true;
+        }
+    }
+
+    /** @deprecated */
+    @Deprecated(
+        forRemoval = true
+    )
+    public static Component replaceTranslatableKey(Component component, String string, String string2) {
+        if (component instanceof TranslatableContents translatableContents) {
+            if (string.equals(translatableContents.getKey())) {
+                return Component.translatable(string2, translatableContents.getArgs());
+            }
+        }
+
+        return component;
     }
 
     static {
-        DEFAULT_SEPARATOR = (new TextComponent(", ")).withStyle(ChatFormatting.GRAY);
-        DEFAULT_NO_STYLE_SEPARATOR = new TextComponent(", ");
+        DEFAULT_SEPARATOR = Component.literal(", ").withStyle(ChatFormatting.GRAY);
+        DEFAULT_NO_STYLE_SEPARATOR = Component.literal(", ");
     }
 }
 

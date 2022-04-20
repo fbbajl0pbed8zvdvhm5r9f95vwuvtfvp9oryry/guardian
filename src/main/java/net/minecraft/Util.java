@@ -35,6 +35,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -368,22 +369,41 @@ public class Util {
     }
 
     public static <V> CompletableFuture<List<V>> sequenceFailFast(List<? extends CompletableFuture<? extends V>> list) {
+        CompletableFuture<List<V>> completableFuture = new CompletableFuture();
+        Objects.requireNonNull(completableFuture);
+        return fallibleSequence(list, completableFuture::completeExceptionally).applyToEither(completableFuture, Function.identity());
+    }
+
+    public static <V> CompletableFuture<List<V>> sequenceFailFastAndCancel(List<? extends CompletableFuture<? extends V>> list) {
+        CompletableFuture<List<V>> completableFuture = new CompletableFuture();
+        return fallibleSequence(list, (throwable) -> {
+            Iterator var3 = list.iterator();
+
+            while(var3.hasNext()) {
+                CompletableFuture<? extends V> completableFuture2 = (CompletableFuture)var3.next();
+                completableFuture2.cancel(true);
+            }
+
+            completableFuture.completeExceptionally(throwable);
+        }).applyToEither(completableFuture, Function.identity());
+    }
+
+    private static <V> CompletableFuture<List<V>> fallibleSequence(List<? extends CompletableFuture<? extends V>> list, Consumer<Throwable> consumer) {
         List<V> list2 = Lists.newArrayListWithCapacity(list.size());
         CompletableFuture<?>[] completableFutures = new CompletableFuture[list.size()];
-        CompletableFuture<Void> completableFuture = new CompletableFuture();
-        list.forEach((completableFuture2) -> {
+        list.forEach((completableFuture) -> {
             int i = list2.size();
             list2.add((Object)null);
-            completableFutures[i] = completableFuture2.whenComplete((object, throwable) -> {
+            completableFutures[i] = completableFuture.whenComplete((object, throwable) -> {
                 if (throwable != null) {
-                    completableFuture.completeExceptionally(throwable);
+                    consumer.accept(throwable);
                 } else {
                     list2.set(i, object);
                 }
 
             });
         });
-        return CompletableFuture.allOf(completableFutures).applyToEither(completableFuture, (void_) -> {
+        return CompletableFuture.allOf(completableFutures).thenApply((void_) -> {
             return list2;
         });
     }

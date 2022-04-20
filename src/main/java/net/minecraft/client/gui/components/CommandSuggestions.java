@@ -42,7 +42,6 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
@@ -219,7 +218,7 @@ public class CommandSuggestions {
     private static FormattedCharSequence getExceptionMessage(CommandSyntaxException commandSyntaxException) {
         Component component = ComponentUtils.fromMessage(commandSyntaxException.getRawMessage());
         String string = commandSyntaxException.getContext();
-        return string == null ? component.getVisualOrderText() : (new TranslatableComponent("command.context.parse_error", new Object[]{component, commandSyntaxException.getCursor(), string})).getVisualOrderText();
+        return string == null ? component.getVisualOrderText() : Component.translatable("command.context.parse_error", component, commandSyntaxException.getCursor(), string).getVisualOrderText();
     }
 
     private void updateUsageInfo() {
@@ -537,7 +536,7 @@ public class CommandSuggestions {
             this.lastNarratedEntry = this.current;
             Suggestion suggestion = (Suggestion)this.suggestionList.get(this.current);
             Message message = suggestion.getTooltip();
-            return message != null ? new TranslatableComponent("narration.suggestion.tooltip", new Object[]{this.current + 1, this.suggestionList.size(), suggestion.getText(), message}) : new TranslatableComponent("narration.suggestion", new Object[]{this.current + 1, this.suggestionList.size(), suggestion.getText()});
+            return message != null ? Component.translatable("narration.suggestion.tooltip", this.current + 1, this.suggestionList.size(), suggestion.getText(), message) : Component.translatable("narration.suggestion", this.current + 1, this.suggestionList.size(), suggestion.getText());
         }
 
         public void hide() {

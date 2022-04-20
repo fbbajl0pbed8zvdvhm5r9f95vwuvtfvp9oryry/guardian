@@ -7,7 +7,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -81,7 +80,7 @@ public class CombatTracker {
 
     public Component getDeathMessage() {
         if (this.entries.isEmpty()) {
-            return new TranslatableComponent("death.attack.generic", new Object[]{this.mob.getDisplayName()});
+            return Component.translatable("death.attack.generic", this.mob.getDisplayName());
         } else {
             CombatEntry combatEntry = this.getMostSignificantFall();
             CombatEntry combatEntry2 = (CombatEntry)this.entries.get(this.entries.size() - 1);
@@ -95,22 +94,22 @@ public class CombatTracker {
                         Entity entity2 = combatEntry.getSource().getEntity();
                         ItemStack itemStack = entity2 instanceof LivingEntity ? ((LivingEntity)entity2).getMainHandItem() : ItemStack.EMPTY;
                         if (!itemStack.isEmpty() && itemStack.hasCustomHoverName()) {
-                            component9 = new TranslatableComponent("death.fell.assist.item", new Object[]{this.mob.getDisplayName(), component2, itemStack.getDisplayName()});
+                            component9 = Component.translatable("death.fell.assist.item", this.mob.getDisplayName(), component2, itemStack.getDisplayName());
                         } else {
-                            component9 = new TranslatableComponent("death.fell.assist", new Object[]{this.mob.getDisplayName(), component2});
+                            component9 = Component.translatable("death.fell.assist", this.mob.getDisplayName(), component2);
                         }
                     } else if (component != null) {
                         ItemStack itemStack2 = entity instanceof LivingEntity ? ((LivingEntity)entity).getMainHandItem() : ItemStack.EMPTY;
                         if (!itemStack2.isEmpty() && itemStack2.hasCustomHoverName()) {
-                            component9 = new TranslatableComponent("death.fell.finish.item", new Object[]{this.mob.getDisplayName(), component, itemStack2.getDisplayName()});
+                            component9 = Component.translatable("death.fell.finish.item", this.mob.getDisplayName(), component, itemStack2.getDisplayName());
                         } else {
-                            component9 = new TranslatableComponent("death.fell.finish", new Object[]{this.mob.getDisplayName(), component});
+                            component9 = Component.translatable("death.fell.finish", this.mob.getDisplayName(), component);
                         }
                     } else {
-                        component9 = new TranslatableComponent("death.fell.killer", new Object[]{this.mob.getDisplayName()});
+                        component9 = Component.translatable("death.fell.killer", this.mob.getDisplayName());
                     }
                 } else {
-                    component9 = new TranslatableComponent("death.fell.accident." + this.getFallLocation(combatEntry), new Object[]{this.mob.getDisplayName()});
+                    component9 = Component.translatable("death.fell.accident." + this.getFallLocation(combatEntry), this.mob.getDisplayName());
                 }
             } else {
                 component9 = combatEntry2.getSource().getLocalizedDeathMessage(this.mob);

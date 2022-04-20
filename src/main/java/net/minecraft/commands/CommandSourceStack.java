@@ -21,8 +21,6 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -37,8 +35,8 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public class CommandSourceStack implements SharedSuggestionProvider {
-    public static final SimpleCommandExceptionType ERROR_NOT_PLAYER = new SimpleCommandExceptionType(new TranslatableComponent("permissions.requires.player"));
-    public static final SimpleCommandExceptionType ERROR_NOT_ENTITY = new SimpleCommandExceptionType(new TranslatableComponent("permissions.requires.entity"));
+    public static final SimpleCommandExceptionType ERROR_NOT_PLAYER = new SimpleCommandExceptionType(Component.translatable("permissions.requires.player"));
+    public static final SimpleCommandExceptionType ERROR_NOT_ENTITY = new SimpleCommandExceptionType(Component.translatable("permissions.requires.entity"));
     private final CommandSource source;
     private final Vec3 worldPosition;
     private final ServerLevel level;
@@ -205,7 +203,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     private void broadcastToAdmins(Component component) {
-        Component component2 = (new TranslatableComponent("chat.type.admin", new Object[]{this.getDisplayName(), component})).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC});
+        Component component2 = Component.translatable("chat.type.admin", this.getDisplayName(), component).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
         if (this.server.getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
             Iterator var3 = this.server.getPlayerList().getPlayers().iterator();
 
@@ -225,7 +223,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
 
     public void sendFailure(Component component) {
         if (this.source.acceptsFailure() && !this.silent) {
-            this.source.sendMessage((new TextComponent("")).append(component).withStyle(ChatFormatting.RED), Util.NIL_UUID);
+            this.source.sendMessage(Component.empty().append(component).withStyle(ChatFormatting.RED), Util.NIL_UUID);
         }
 
     }

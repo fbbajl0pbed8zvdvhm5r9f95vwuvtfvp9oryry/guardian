@@ -25,7 +25,7 @@ public class NarrationThunk<T> {
 
     public static NarrationThunk<?> from(Component component) {
         return new NarrationThunk(component, (consumer, componentx) -> {
-            consumer.accept(componentx.getContents());
+            consumer.accept(componentx.getString());
         });
     }
 

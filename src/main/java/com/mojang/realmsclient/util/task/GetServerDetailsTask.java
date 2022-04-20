@@ -23,8 +23,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -43,7 +42,7 @@ public class GetServerDetailsTask extends LongRunningTask {
     }
 
     public void run() {
-        this.setTitle(new TranslatableComponent("mco.connect.connecting"));
+        this.setTitle(Component.translatable("mco.connect.connecting"));
 
         RealmsServerAddress realmsServerAddress2;
         try {
@@ -58,7 +57,7 @@ public class GetServerDetailsTask extends LongRunningTask {
                     return;
                 case 6006:
                     boolean bl = this.server.ownerUUID.equals(Minecraft.getInstance().getUser().getUuid());
-                    setScreen((Screen)(bl ? new RealmsBrokenWorldScreen(this.lastScreen, this.mainScreen, this.server.id, this.server.worldType == RealmsServer.WorldType.MINIGAME) : new RealmsGenericErrorScreen(new TranslatableComponent("mco.brokenworld.nonowner.title"), new TranslatableComponent("mco.brokenworld.nonowner.error"), this.lastScreen)));
+                    setScreen((Screen)(bl ? new RealmsBrokenWorldScreen(this.lastScreen, this.mainScreen, this.server.id, this.server.worldType == RealmsServer.WorldType.MINIGAME) : new RealmsGenericErrorScreen(Component.translatable("mco.brokenworld.nonowner.title"), Component.translatable("mco.brokenworld.nonowner.error"), this.lastScreen)));
                     return;
                 default:
                     this.error(var5.toString());
@@ -66,7 +65,7 @@ public class GetServerDetailsTask extends LongRunningTask {
                     return;
             }
         } catch (TimeoutException var6) {
-            this.error(new TranslatableComponent("mco.errorMessage.connectionFailure"));
+            this.error(Component.translatable("mco.errorMessage.connectionFailure"));
             return;
         } catch (Exception var7) {
             LOGGER.error((String)"Couldn't connect to world", (Throwable)var7);
@@ -112,7 +111,7 @@ public class GetServerDetailsTask extends LongRunningTask {
                     }).exceptionally((throwable) -> {
                         Minecraft.getInstance().getClientPackSource().clearServerPack();
                         LOGGER.error((String)"Failed to download resource pack from {}", (Object)realmsServerAddress, (Object)throwable);
-                        setScreen(new RealmsGenericErrorScreen(new TextComponent("Failed to download resource pack!"), this.lastScreen));
+                        setScreen(new RealmsGenericErrorScreen(Component.literal("Failed to download resource pack!"), this.lastScreen));
                         return null;
                     });
                     return;
@@ -127,7 +126,7 @@ public class GetServerDetailsTask extends LongRunningTask {
             }
 
         };
-        return new RealmsLongConfirmationScreen(booleanConsumer, RealmsLongConfirmationScreen.Type.Info, new TranslatableComponent("mco.configure.world.resourcepack.question.line1"), new TranslatableComponent("mco.configure.world.resourcepack.question.line2"), true);
+        return new RealmsLongConfirmationScreen(booleanConsumer, RealmsLongConfirmationScreen.Type.Info, Component.translatable("mco.configure.world.resourcepack.question.line1"), Component.translatable("mco.configure.world.resourcepack.question.line2"), true);
     }
 
     private CompletableFuture<?> scheduleResourcePackDownload(RealmsServerAddress realmsServerAddress) {

@@ -16,12 +16,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
 public class EntityDataAccessor implements DataAccessor {
-    private static final SimpleCommandExceptionType ERROR_NO_PLAYERS = new SimpleCommandExceptionType(new TranslatableComponent("commands.data.entity.invalid"));
+    private static final SimpleCommandExceptionType ERROR_NO_PLAYERS = new SimpleCommandExceptionType(Component.translatable("commands.data.entity.invalid"));
     public static final Function<String, DataCommands.DataProvider> PROVIDER = (string) -> {
         return new DataCommands.DataProvider() {
             public DataAccessor access(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
@@ -54,15 +53,15 @@ public class EntityDataAccessor implements DataAccessor {
     }
 
     public Component getModifiedSuccess() {
-        return new TranslatableComponent("commands.data.entity.modified", new Object[]{this.entity.getDisplayName()});
+        return Component.translatable("commands.data.entity.modified", this.entity.getDisplayName());
     }
 
     public Component getPrintSuccess(Tag tag) {
-        return new TranslatableComponent("commands.data.entity.query", new Object[]{this.entity.getDisplayName(), NbtUtils.toPrettyComponent(tag)});
+        return Component.translatable("commands.data.entity.query", this.entity.getDisplayName(), NbtUtils.toPrettyComponent(tag));
     }
 
     public Component getPrintSuccess(NbtPathArgument.NbtPath nbtPath, double d, int i) {
-        return new TranslatableComponent("commands.data.entity.get", new Object[]{nbtPath, this.entity.getDisplayName(), String.format(Locale.ROOT, "%.2f", d), i});
+        return Component.translatable("commands.data.entity.get", nbtPath, this.entity.getDisplayName(), String.format(Locale.ROOT, "%.2f", d), i);
     }
 }
 

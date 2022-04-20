@@ -13,8 +13,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.MobEffectTextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -67,7 +65,7 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
                 }
 
                 if (mobEffectInstance != null) {
-                    List<Component> list = List.of(this.getEffectName(mobEffectInstance), new TextComponent(MobEffectUtil.formatDuration(mobEffectInstance, 1.0F)));
+                    List<Component> list = List.of(this.getEffectName(mobEffectInstance), Component.literal(MobEffectUtil.formatDuration(mobEffectInstance, 1.0F)));
                     this.renderTooltip(poseStack, list, Optional.empty(), i, j);
                 }
             }
@@ -122,8 +120,8 @@ public abstract class EffectRenderingInventoryScreen<T extends AbstractContainer
         MutableComponent mutableComponent = mobEffectInstance.getEffect().getDisplayName().copy();
         if (mobEffectInstance.getAmplifier() >= 1 && mobEffectInstance.getAmplifier() <= 9) {
             MutableComponent var10000 = mutableComponent.append(" ");
-            int var10003 = mobEffectInstance.getAmplifier();
-            var10000.append((Component)(new TranslatableComponent("enchantment.level." + (var10003 + 1))));
+            int var10001 = mobEffectInstance.getAmplifier();
+            var10000.append((Component)Component.translatable("enchantment.level." + (var10001 + 1)));
         }
 
         return mutableComponent;

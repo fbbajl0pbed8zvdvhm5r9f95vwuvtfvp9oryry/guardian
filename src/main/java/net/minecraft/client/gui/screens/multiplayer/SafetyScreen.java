@@ -7,7 +7,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class SafetyScreen extends WarningScreen {
@@ -35,9 +34,9 @@ public class SafetyScreen extends WarningScreen {
     }
 
     static {
-        TITLE = (new TranslatableComponent("multiplayerWarning.header")).withStyle(ChatFormatting.BOLD);
-        CONTENT = new TranslatableComponent("multiplayerWarning.message");
-        CHECK = new TranslatableComponent("multiplayerWarning.check");
+        TITLE = Component.translatable("multiplayerWarning.header").withStyle(ChatFormatting.BOLD);
+        CONTENT = Component.translatable("multiplayerWarning.message");
+        CHECK = Component.translatable("multiplayerWarning.check");
         NARRATION = TITLE.copy().append("\n").append(CONTENT);
     }
 }

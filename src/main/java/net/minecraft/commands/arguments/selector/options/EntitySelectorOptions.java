@@ -25,7 +25,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerAdvancementManager;
@@ -49,22 +48,22 @@ import net.minecraft.world.scores.Team;
 public class EntitySelectorOptions {
     private static final Map<String, Option> OPTIONS = Maps.newHashMap();
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_OPTION = new DynamicCommandExceptionType((object) -> {
-        return new TranslatableComponent("argument.entity.options.unknown", new Object[]{object});
+        return Component.translatable("argument.entity.options.unknown", object);
     });
     public static final DynamicCommandExceptionType ERROR_INAPPLICABLE_OPTION = new DynamicCommandExceptionType((object) -> {
-        return new TranslatableComponent("argument.entity.options.inapplicable", new Object[]{object});
+        return Component.translatable("argument.entity.options.inapplicable", object);
     });
-    public static final SimpleCommandExceptionType ERROR_RANGE_NEGATIVE = new SimpleCommandExceptionType(new TranslatableComponent("argument.entity.options.distance.negative"));
-    public static final SimpleCommandExceptionType ERROR_LEVEL_NEGATIVE = new SimpleCommandExceptionType(new TranslatableComponent("argument.entity.options.level.negative"));
-    public static final SimpleCommandExceptionType ERROR_LIMIT_TOO_SMALL = new SimpleCommandExceptionType(new TranslatableComponent("argument.entity.options.limit.toosmall"));
+    public static final SimpleCommandExceptionType ERROR_RANGE_NEGATIVE = new SimpleCommandExceptionType(Component.translatable("argument.entity.options.distance.negative"));
+    public static final SimpleCommandExceptionType ERROR_LEVEL_NEGATIVE = new SimpleCommandExceptionType(Component.translatable("argument.entity.options.level.negative"));
+    public static final SimpleCommandExceptionType ERROR_LIMIT_TOO_SMALL = new SimpleCommandExceptionType(Component.translatable("argument.entity.options.limit.toosmall"));
     public static final DynamicCommandExceptionType ERROR_SORT_UNKNOWN = new DynamicCommandExceptionType((object) -> {
-        return new TranslatableComponent("argument.entity.options.sort.irreversible", new Object[]{object});
+        return Component.translatable("argument.entity.options.sort.irreversible", object);
     });
     public static final DynamicCommandExceptionType ERROR_GAME_MODE_INVALID = new DynamicCommandExceptionType((object) -> {
-        return new TranslatableComponent("argument.entity.options.mode.invalid", new Object[]{object});
+        return Component.translatable("argument.entity.options.mode.invalid", object);
     });
     public static final DynamicCommandExceptionType ERROR_ENTITY_TYPE_INVALID = new DynamicCommandExceptionType((object) -> {
-        return new TranslatableComponent("argument.entity.options.type.invalid", new Object[]{object});
+        return Component.translatable("argument.entity.options.type.invalid", object);
     });
 
     private static void register(String string, Modifier modifier, Predicate<EntitySelectorParser> predicate, Component component) {
@@ -93,7 +92,7 @@ public class EntitySelectorOptions {
                 }
             }, (entitySelectorParser) -> {
                 return !entitySelectorParser.hasNameEquals();
-            }, new TranslatableComponent("argument.entity.options.name.description"));
+            }, Component.translatable("argument.entity.options.name.description"));
             register("distance", (entitySelectorParser) -> {
                 int i = entitySelectorParser.getReader().getCursor();
                 MinMaxBounds.Doubles doubles = MinMaxBounds.Doubles.fromReader(entitySelectorParser.getReader());
@@ -106,7 +105,7 @@ public class EntitySelectorOptions {
                 }
             }, (entitySelectorParser) -> {
                 return entitySelectorParser.getDistance().isAny();
-            }, new TranslatableComponent("argument.entity.options.distance.description"));
+            }, Component.translatable("argument.entity.options.distance.description"));
             register("level", (entitySelectorParser) -> {
                 int i = entitySelectorParser.getReader().getCursor();
                 MinMaxBounds.Ints ints = MinMaxBounds.Ints.fromReader(entitySelectorParser.getReader());
@@ -119,53 +118,53 @@ public class EntitySelectorOptions {
                 }
             }, (entitySelectorParser) -> {
                 return entitySelectorParser.getLevel().isAny();
-            }, new TranslatableComponent("argument.entity.options.level.description"));
+            }, Component.translatable("argument.entity.options.level.description"));
             register("x", (entitySelectorParser) -> {
                 entitySelectorParser.setWorldLimited();
                 entitySelectorParser.setX(entitySelectorParser.getReader().readDouble());
             }, (entitySelectorParser) -> {
                 return entitySelectorParser.getX() == null;
-            }, new TranslatableComponent("argument.entity.options.x.description"));
+            }, Component.translatable("argument.entity.options.x.description"));
             register("y", (entitySelectorParser) -> {
                 entitySelectorParser.setWorldLimited();
                 entitySelectorParser.setY(entitySelectorParser.getReader().readDouble());
             }, (entitySelectorParser) -> {
                 return entitySelectorParser.getY() == null;
-            }, new TranslatableComponent("argument.entity.options.y.description"));
+            }, Component.translatable("argument.entity.options.y.description"));
             register("z", (entitySelectorParser) -> {
                 entitySelectorParser.setWorldLimited();
                 entitySelectorParser.setZ(entitySelectorParser.getReader().readDouble());
             }, (entitySelectorParser) -> {
                 return entitySelectorParser.getZ() == null;
-            }, new TranslatableComponent("argument.entity.options.z.description"));
+            }, Component.translatable("argument.entity.options.z.description"));
             register("dx", (entitySelectorParser) -> {
                 entitySelectorParser.setWorldLimited();
                 entitySelectorParser.setDeltaX(entitySelectorParser.getReader().readDouble());
             }, (entitySelectorParser) -> {
                 return entitySelectorParser.getDeltaX() == null;
-            }, new TranslatableComponent("argument.entity.options.dx.description"));
+            }, Component.translatable("argument.entity.options.dx.description"));
             register("dy", (entitySelectorParser) -> {
                 entitySelectorParser.setWorldLimited();
                 entitySelectorParser.setDeltaY(entitySelectorParser.getReader().readDouble());
             }, (entitySelectorParser) -> {
                 return entitySelectorParser.getDeltaY() == null;
-            }, new TranslatableComponent("argument.entity.options.dy.description"));
+            }, Component.translatable("argument.entity.options.dy.description"));
             register("dz", (entitySelectorParser) -> {
                 entitySelectorParser.setWorldLimited();
                 entitySelectorParser.setDeltaZ(entitySelectorParser.getReader().readDouble());
             }, (entitySelectorParser) -> {
                 return entitySelectorParser.getDeltaZ() == null;
-            }, new TranslatableComponent("argument.entity.options.dz.description"));
+            }, Component.translatable("argument.entity.options.dz.description"));
             register("x_rotation", (entitySelectorParser) -> {
                 entitySelectorParser.setRotX(WrappedMinMaxBounds.fromReader(entitySelectorParser.getReader(), true, Mth::wrapDegrees));
             }, (entitySelectorParser) -> {
                 return entitySelectorParser.getRotX() == WrappedMinMaxBounds.ANY;
-            }, new TranslatableComponent("argument.entity.options.x_rotation.description"));
+            }, Component.translatable("argument.entity.options.x_rotation.description"));
             register("y_rotation", (entitySelectorParser) -> {
                 entitySelectorParser.setRotY(WrappedMinMaxBounds.fromReader(entitySelectorParser.getReader(), true, Mth::wrapDegrees));
             }, (entitySelectorParser) -> {
                 return entitySelectorParser.getRotY() == WrappedMinMaxBounds.ANY;
-            }, new TranslatableComponent("argument.entity.options.y_rotation.description"));
+            }, Component.translatable("argument.entity.options.y_rotation.description"));
             register("limit", (entitySelectorParser) -> {
                 int i = entitySelectorParser.getReader().getCursor();
                 int j = entitySelectorParser.getReader().readInt();
@@ -178,7 +177,7 @@ public class EntitySelectorOptions {
                 }
             }, (entitySelectorParser) -> {
                 return !entitySelectorParser.isCurrentEntity() && !entitySelectorParser.isLimited();
-            }, new TranslatableComponent("argument.entity.options.limit.description"));
+            }, Component.translatable("argument.entity.options.limit.description"));
             register("sort", (entitySelectorParser) -> {
                 int i = entitySelectorParser.getReader().getCursor();
                 String string = entitySelectorParser.getReader().readUnquotedString();
@@ -208,7 +207,7 @@ public class EntitySelectorOptions {
                 entitySelectorParser.setSorted(true);
             }, (entitySelectorParser) -> {
                 return !entitySelectorParser.isCurrentEntity() && !entitySelectorParser.isSorted();
-            }, new TranslatableComponent("argument.entity.options.sort.description"));
+            }, Component.translatable("argument.entity.options.sort.description"));
             register("gamemode", (entitySelectorParser) -> {
                 entitySelectorParser.setSuggestions((suggestionsBuilder, consumer) -> {
                     String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
@@ -272,7 +271,7 @@ public class EntitySelectorOptions {
                 }
             }, (entitySelectorParser) -> {
                 return !entitySelectorParser.hasGamemodeEquals();
-            }, new TranslatableComponent("argument.entity.options.gamemode.description"));
+            }, Component.translatable("argument.entity.options.gamemode.description"));
             register("team", (entitySelectorParser) -> {
                 boolean bl = entitySelectorParser.shouldInvertValue();
                 String string = entitySelectorParser.getReader().readUnquotedString();
@@ -293,7 +292,7 @@ public class EntitySelectorOptions {
 
             }, (entitySelectorParser) -> {
                 return !entitySelectorParser.hasTeamEquals();
-            }, new TranslatableComponent("argument.entity.options.team.description"));
+            }, Component.translatable("argument.entity.options.team.description"));
             register("type", (entitySelectorParser) -> {
                 entitySelectorParser.setSuggestions((suggestionsBuilder, consumer) -> {
                     SharedSuggestionProvider.suggestResource((Iterable)Registry.ENTITY_TYPE.keySet(), suggestionsBuilder, String.valueOf('!'));
@@ -341,7 +340,7 @@ public class EntitySelectorOptions {
                 }
             }, (entitySelectorParser) -> {
                 return !entitySelectorParser.isTypeLimited();
-            }, new TranslatableComponent("argument.entity.options.type.description"));
+            }, Component.translatable("argument.entity.options.type.description"));
             register("tag", (entitySelectorParser) -> {
                 boolean bl = entitySelectorParser.shouldInvertValue();
                 String string = entitySelectorParser.getReader().readUnquotedString();
@@ -354,7 +353,7 @@ public class EntitySelectorOptions {
                 });
             }, (entitySelectorParser) -> {
                 return true;
-            }, new TranslatableComponent("argument.entity.options.tag.description"));
+            }, Component.translatable("argument.entity.options.tag.description"));
             register("nbt", (entitySelectorParser) -> {
                 boolean bl = entitySelectorParser.shouldInvertValue();
                 CompoundTag compoundTag = (new TagParser(entitySelectorParser.getReader())).readStruct();
@@ -371,7 +370,7 @@ public class EntitySelectorOptions {
                 });
             }, (entitySelectorParser) -> {
                 return true;
-            }, new TranslatableComponent("argument.entity.options.nbt.description"));
+            }, Component.translatable("argument.entity.options.nbt.description"));
             register("scores", (entitySelectorParser) -> {
                 StringReader stringReader = entitySelectorParser.getReader();
                 Map<String, MinMaxBounds.Ints> map = Maps.newHashMap();
@@ -427,7 +426,7 @@ public class EntitySelectorOptions {
                 entitySelectorParser.setHasScores(true);
             }, (entitySelectorParser) -> {
                 return !entitySelectorParser.hasScores();
-            }, new TranslatableComponent("argument.entity.options.scores.description"));
+            }, Component.translatable("argument.entity.options.scores.description"));
             register("advancements", (entitySelectorParser) -> {
                 StringReader stringReader = entitySelectorParser.getReader();
                 Map<ResourceLocation, Predicate<AdvancementProgress>> map = Maps.newHashMap();
@@ -524,7 +523,7 @@ public class EntitySelectorOptions {
                 entitySelectorParser.setHasAdvancements(true);
             }, (entitySelectorParser) -> {
                 return !entitySelectorParser.hasAdvancements();
-            }, new TranslatableComponent("argument.entity.options.advancements.description"));
+            }, Component.translatable("argument.entity.options.advancements.description"));
             register("predicate", (entitySelectorParser) -> {
                 boolean bl = entitySelectorParser.shouldInvertValue();
                 ResourceLocation resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());
@@ -544,7 +543,7 @@ public class EntitySelectorOptions {
                 });
             }, (entitySelectorParser) -> {
                 return true;
-            }, new TranslatableComponent("argument.entity.options.predicate.description"));
+            }, Component.translatable("argument.entity.options.predicate.description"));
         }
     }
 

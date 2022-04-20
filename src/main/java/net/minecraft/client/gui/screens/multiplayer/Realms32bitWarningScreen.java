@@ -7,7 +7,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class Realms32bitWarningScreen extends WarningScreen {
@@ -32,9 +31,9 @@ public class Realms32bitWarningScreen extends WarningScreen {
     }
 
     static {
-        TITLE = (new TranslatableComponent("title.32bit.deprecation.realms.header")).withStyle(ChatFormatting.BOLD);
-        CONTENT = new TranslatableComponent("title.32bit.deprecation.realms");
-        CHECK = new TranslatableComponent("title.32bit.deprecation.realms.check");
+        TITLE = Component.translatable("title.32bit.deprecation.realms.header").withStyle(ChatFormatting.BOLD);
+        CONTENT = Component.translatable("title.32bit.deprecation.realms");
+        CHECK = Component.translatable("title.32bit.deprecation.realms.check");
         NARRATION = TITLE.copy().append("\n").append(CONTENT);
     }
 }

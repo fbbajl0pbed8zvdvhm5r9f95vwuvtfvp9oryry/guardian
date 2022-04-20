@@ -98,7 +98,6 @@ public class ParticleTypes {
     public static final SimpleParticleType ELECTRIC_SPARK;
     public static final SimpleParticleType SCRAPE;
     public static final ParticleType<ShriekParticleOption> SHRIEK;
-    public static final SimpleParticleType ALLAY_DUST;
     public static final Codec<ParticleOptions> CODEC;
 
     private static SimpleParticleType register(String string, boolean bl) {
@@ -215,7 +214,6 @@ public class ParticleTypes {
         SHRIEK = register("shriek", false, ShriekParticleOption.DESERIALIZER, (particleType) -> {
             return ShriekParticleOption.CODEC;
         });
-        ALLAY_DUST = register("allay_dust", true);
         CODEC = Registry.PARTICLE_TYPE.byNameCodec().dispatch("type", ParticleOptions::getType, ParticleType::codec);
     }
 }

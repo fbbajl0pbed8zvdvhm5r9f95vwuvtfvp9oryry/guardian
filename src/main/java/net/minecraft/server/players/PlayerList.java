@@ -34,7 +34,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
@@ -188,11 +188,11 @@ public abstract class PlayerList {
         serverPlayer.getRecipeBook().sendInitialRecipeBook(serverPlayer);
         this.updateEntireScoreboard(serverLevel3.getScoreboard(), serverPlayer);
         this.server.invalidateStatus();
-        TranslatableComponent mutableComponent2;
+        MutableComponent mutableComponent2;
         if (serverPlayer.getGameProfile().getName().equalsIgnoreCase(string)) {
-            mutableComponent2 = new TranslatableComponent("multiplayer.player.joined", new Object[]{serverPlayer.getDisplayName()});
+            mutableComponent2 = Component.translatable("multiplayer.player.joined", serverPlayer.getDisplayName());
         } else {
-            mutableComponent2 = new TranslatableComponent("multiplayer.player.joined.renamed", new Object[]{serverPlayer.getDisplayName(), string});
+            mutableComponent2 = Component.translatable("multiplayer.player.joined.renamed", serverPlayer.getDisplayName(), string);
         }
 
         this.broadcastMessage(mutableComponent2.withStyle(ChatFormatting.YELLOW), ChatType.SYSTEM, Util.NIL_UUID);
@@ -382,27 +382,27 @@ public abstract class PlayerList {
 
     @Nullable
     public Component canPlayerLogin(SocketAddress socketAddress, GameProfile gameProfile) {
-        TranslatableComponent mutableComponent2;
+        MutableComponent mutableComponent2;
         if (this.bans.isBanned(gameProfile)) {
             UserBanListEntry userBanListEntry = (UserBanListEntry)this.bans.get(gameProfile);
-            mutableComponent2 = new TranslatableComponent("multiplayer.disconnect.banned.reason", new Object[]{userBanListEntry.getReason()});
+            mutableComponent2 = Component.translatable("multiplayer.disconnect.banned.reason", userBanListEntry.getReason());
             if (userBanListEntry.getExpires() != null) {
-                mutableComponent2.append((Component)(new TranslatableComponent("multiplayer.disconnect.banned.expiration", new Object[]{BAN_DATE_FORMAT.format(userBanListEntry.getExpires())})));
+                mutableComponent2.append((Component)Component.translatable("multiplayer.disconnect.banned.expiration", BAN_DATE_FORMAT.format(userBanListEntry.getExpires())));
             }
 
             return mutableComponent2;
         } else if (!this.isWhiteListed(gameProfile)) {
-            return new TranslatableComponent("multiplayer.disconnect.not_whitelisted");
+            return Component.translatable("multiplayer.disconnect.not_whitelisted");
         } else if (this.ipBans.isBanned(socketAddress)) {
             IpBanListEntry ipBanListEntry = this.ipBans.get(socketAddress);
-            mutableComponent2 = new TranslatableComponent("multiplayer.disconnect.banned_ip.reason", new Object[]{ipBanListEntry.getReason()});
+            mutableComponent2 = Component.translatable("multiplayer.disconnect.banned_ip.reason", ipBanListEntry.getReason());
             if (ipBanListEntry.getExpires() != null) {
-                mutableComponent2.append((Component)(new TranslatableComponent("multiplayer.disconnect.banned_ip.expiration", new Object[]{BAN_DATE_FORMAT.format(ipBanListEntry.getExpires())})));
+                mutableComponent2.append((Component)Component.translatable("multiplayer.disconnect.banned_ip.expiration", BAN_DATE_FORMAT.format(ipBanListEntry.getExpires())));
             }
 
             return mutableComponent2;
         } else {
-            return this.players.size() >= this.maxPlayers && !this.canBypassPlayerLimit(gameProfile) ? new TranslatableComponent("multiplayer.disconnect.server_full") : null;
+            return this.players.size() >= this.maxPlayers && !this.canBypassPlayerLimit(gameProfile) ? Component.translatable("multiplayer.disconnect.server_full") : null;
         }
     }
 
@@ -426,7 +426,7 @@ public abstract class PlayerList {
 
         while(var8.hasNext()) {
             ServerPlayer serverPlayer3 = (ServerPlayer)var8.next();
-            serverPlayer3.connection.disconnect(new TranslatableComponent("multiplayer.disconnect.duplicate_login"));
+            serverPlayer3.connection.disconnect(Component.translatable("multiplayer.disconnect.duplicate_login"));
         }
 
         return new ServerPlayer(this.server, this.server.overworld(), gameProfile);
@@ -761,7 +761,7 @@ public abstract class PlayerList {
 
     public void removeAll() {
         for(int i = 0; i < this.players.size(); ++i) {
-            ((ServerPlayer)this.players.get(i)).connection.disconnect(new TranslatableComponent("multiplayer.disconnect.server_shutdown"));
+            ((ServerPlayer)this.players.get(i)).connection.disconnect(Component.translatable("multiplayer.disconnect.server_shutdown"));
         }
 
     }
