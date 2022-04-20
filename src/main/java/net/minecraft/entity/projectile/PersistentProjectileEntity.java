@@ -578,7 +578,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     public void applyEnchantmentEffects(LivingEntity entity, float damageModifier) {
         int i = EnchantmentHelper.getEquipmentLevel(Enchantments.POWER, entity);
         int j = EnchantmentHelper.getEquipmentLevel(Enchantments.PUNCH, entity);
-        this.setDamage(damageModifier * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.getDifficulty().getId() * 0.11F));
+        this.setDamage(damageModifier * 2.0F + this.random.method_43385(this.world.getDifficulty().getId() * 0.11, 0.57425));
         if (i > 0) {
             this.setDamage(this.getDamage() + i * 0.5 + 0.5);
         }

@@ -35,9 +35,7 @@ import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -51,7 +49,7 @@ public class RealmsUploadScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ReentrantLock UPLOAD_LOCK = new ReentrantLock();
     private static final String[] DOTS = new String[]{"", ".", ". .", ". . ."};
-    private static final Text VERIFYING_TEXT = new TranslatableText("mco.upload.verifying");
+    private static final Text VERIFYING_TEXT = Text.method_43471("mco.upload.verifying");
     private final RealmsResetWorldScreen parent;
     private final LevelSummary selectedLevel;
     private final long worldId;
@@ -60,7 +58,7 @@ public class RealmsUploadScreen extends RealmsScreen {
     private final RateLimiter narrationRateLimiter;
     @Nullable
     private volatile Text[] statusTexts;
-    private volatile Text status = new TranslatableText("mco.upload.preparing");
+    private volatile Text status = Text.method_43471("mco.upload.preparing");
     private volatile String progress;
     private volatile boolean cancelled;
     private volatile boolean uploadFinished;
@@ -236,7 +234,7 @@ public class RealmsUploadScreen extends RealmsScreen {
         List<Text> list = Lists.newArrayList();
         list.add(this.status);
         if (this.progress != null) {
-            list.add(new LiteralText(this.progress + "%"));
+            list.add(Text.method_43470(this.progress + "%"));
         }
 
         if (this.statusTexts != null) {
@@ -256,7 +254,7 @@ public class RealmsUploadScreen extends RealmsScreen {
 
                     try {
                         if (!UPLOAD_LOCK.tryLock(1L, TimeUnit.SECONDS)) {
-                            this.status = new TranslatableText("mco.upload.close.failure");
+                            this.status = Text.method_43471("mco.upload.close.failure");
                         } else {
                             UploadInfo uploadInfo = null;
 
@@ -277,11 +275,11 @@ public class RealmsUploadScreen extends RealmsScreen {
                             }
 
                             if (uploadInfo == null) {
-                                this.status = new TranslatableText("mco.upload.close.failure");
+                                this.status = Text.method_43471("mco.upload.close.failure");
                             } else {
                                 UploadTokenCache.put(l, uploadInfo.getToken());
                                 if (!uploadInfo.isWorldClosed()) {
-                                    this.status = new TranslatableText("mco.upload.close.failure");
+                                    this.status = Text.method_43471("mco.upload.close.failure");
                                 } else if (this.cancelled) {
                                     this.uploadCancelled();
                                 } else {
@@ -290,7 +288,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                                     if (this.cancelled) {
                                         this.uploadCancelled();
                                     } else if (this.verify(file)) {
-                                        this.status = new TranslatableText("mco.upload.uploading", this.selectedLevel.getDisplayName());
+                                        this.status = Text.method_43469("mco.upload.uploading", this.selectedLevel.getDisplayName());
                                         FileUpload fileUpload = new FileUpload(
                                             file,
                                             this.worldId,
@@ -303,13 +301,13 @@ public class RealmsUploadScreen extends RealmsScreen {
                                         fileUpload.upload(result -> {
                                             if (result.statusCode >= 200 && result.statusCode < 300) {
                                                 this.uploadFinished = true;
-                                                this.status = new TranslatableText("mco.upload.done");
+                                                this.status = Text.method_43471("mco.upload.done");
                                                 this.backButton.setMessage(ScreenTexts.DONE);
                                                 UploadTokenCache.invalidate(l);
                                             } else if (result.statusCode == 400 && result.errorMessage != null) {
-                                                this.setStatusTexts(new TranslatableText("mco.upload.failed", result.errorMessage));
+                                                this.setStatusTexts(Text.method_43469("mco.upload.failed", result.errorMessage));
                                             } else {
-                                                this.setStatusTexts(new TranslatableText("mco.upload.failed", result.statusCode));
+                                                this.setStatusTexts(Text.method_43469("mco.upload.failed", result.statusCode));
                                             }
                                         });
 
@@ -334,8 +332,8 @@ public class RealmsUploadScreen extends RealmsScreen {
                                             && sizeUnit != SizeUnit.B) {
                                             SizeUnit sizeUnit3 = SizeUnit.values()[sizeUnit.ordinal() - 1];
                                             this.setStatusTexts(
-                                                new TranslatableText("mco.upload.size.failure.line1", this.selectedLevel.getDisplayName()),
-                                                new TranslatableText(
+                                                Text.method_43469("mco.upload.size.failure.line1", this.selectedLevel.getDisplayName()),
+                                                Text.method_43469(
                                                     "mco.upload.size.failure.line2",
                                                     SizeUnit.humanReadableSize(m, sizeUnit3),
                                                     SizeUnit.humanReadableSize(5368709120L, sizeUnit3)
@@ -343,8 +341,8 @@ public class RealmsUploadScreen extends RealmsScreen {
                                             );
                                         } else {
                                             this.setStatusTexts(
-                                                new TranslatableText("mco.upload.size.failure.line1", this.selectedLevel.getDisplayName()),
-                                                new TranslatableText(
+                                                Text.method_43469("mco.upload.size.failure.line1", this.selectedLevel.getDisplayName()),
+                                                Text.method_43469(
                                                     "mco.upload.size.failure.line2",
                                                     SizeUnit.humanReadableSize(m, sizeUnit),
                                                     SizeUnit.humanReadableSize(5368709120L, sizeUnit2)
@@ -356,9 +354,9 @@ public class RealmsUploadScreen extends RealmsScreen {
                             }
                         }
                     } catch (IOException iOException) {
-                        this.setStatusTexts(new TranslatableText("mco.upload.failed", iOException.getMessage()));
+                        this.setStatusTexts(Text.method_43469("mco.upload.failed", iOException.getMessage()));
                     } catch (RealmsServiceException realmsServiceException) {
-                        this.setStatusTexts(new TranslatableText("mco.upload.failed", realmsServiceException.toString()));
+                        this.setStatusTexts(Text.method_43469("mco.upload.failed", realmsServiceException.toString()));
                     } catch (InterruptedException interruptedException2) {
                         LOGGER.error("Could not acquire upload lock");
                     } finally {
@@ -386,7 +384,7 @@ public class RealmsUploadScreen extends RealmsScreen {
     }
 
     private void uploadCancelled() {
-        this.status = new TranslatableText("mco.upload.cancelled");
+        this.status = Text.method_43471("mco.upload.cancelled");
         LOGGER.debug("Upload was cancelled");
     }
 

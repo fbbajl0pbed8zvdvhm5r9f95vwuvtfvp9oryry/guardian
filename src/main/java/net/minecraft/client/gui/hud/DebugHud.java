@@ -22,6 +22,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.class_340$class_7412;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
@@ -85,6 +86,7 @@ public class DebugHud extends DrawableHelper {
         types.put(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, "ML");
     });
     private final MinecraftClient client;
+    private final class_340$class_7412 field_38985;
     private final TextRenderer textRenderer;
     private HitResult blockHit;
     private HitResult fluidHit;
@@ -98,9 +100,10 @@ public class DebugHud extends DrawableHelper {
     private static final int field_32192 = -256;
     private static final int field_32193 = -16711936;
 
-    public DebugHud(MinecraftClient client) {
-        this.client = client;
-        this.textRenderer = client.textRenderer;
+    public DebugHud(MinecraftClient minecraftClient) {
+        this.client = minecraftClient;
+        this.field_38985 = new class_340$class_7412();
+        this.textRenderer = minecraftClient.textRenderer;
     }
 
     public void resetChunk() {
@@ -439,6 +442,7 @@ public class DebugHud extends DrawableHelper {
         List<String> list = Lists.newArrayList(
             String.format("Java: %s %dbit", System.getProperty("java.version"), this.client.is64Bit() ? 64 : 32),
             String.format("Mem: % 2d%% %03d/%03dMB", o * 100L / l, toMiB(o), toMiB(l)),
+            String.format("Allocation rate: %03dMB /s", toMiB(this.field_38985.method_43448(o))),
             String.format("Allocated: % 2d%% %03dMB", m * 100L / l, toMiB(m)),
             "",
             String.format("CPU: %s", GlDebugInfo.getCpuInfo()),
@@ -555,7 +559,7 @@ public class DebugHud extends DrawableHelper {
         }
 
         bufferBuilder.end();
-        BufferRenderer.draw(bufferBuilder);
+        BufferRenderer.method_43433(bufferBuilder);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
         if (showFps) {

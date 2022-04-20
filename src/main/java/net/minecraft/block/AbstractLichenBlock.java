@@ -75,12 +75,7 @@ public abstract class AbstractLichenBlock extends Block {
         return set;
     }
 
-    @Nullable
     public static Set<Direction> flagToDirections(byte flag) {
-        if (flag == -1) {
-            return null;
-        }
-
         Set<Direction> set = EnumSet.noneOf(Direction.class);
 
         for (Direction direction : Direction.values()) {
@@ -92,11 +87,7 @@ public abstract class AbstractLichenBlock extends Block {
         return set;
     }
 
-    public static byte directionsToFlag(@Nullable Collection<Direction> directions) {
-        if (directions == null) {
-            return -1;
-        }
-
+    public static byte directionsToFlag(Collection<Direction> directions) {
         byte b = 0;
 
         for (Direction direction : directions) {

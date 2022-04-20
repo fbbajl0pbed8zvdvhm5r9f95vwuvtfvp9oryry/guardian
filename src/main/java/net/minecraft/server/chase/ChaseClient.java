@@ -13,13 +13,13 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Scanner;
 import javax.annotation.Nullable;
+import net.minecraft.client.gui.screen.ScreenTexts;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ChaseCommand;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.RegistryKey;
@@ -159,7 +159,7 @@ public class ChaseClient {
                             serverWorld,
                             4,
                             "",
-                            LiteralText.EMPTY,
+                            ScreenTexts.field_39003,
                             this.minecraftServer,
                             serverPlayerEntity
                         );

@@ -14,7 +14,7 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.test.TestFunctions;
-import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 public class TestClassArgumentType implements ArgumentType<String> {
     private static final Collection<String> EXAMPLES = Arrays.asList("techtests", "mobtests");
@@ -25,7 +25,7 @@ public class TestClassArgumentType implements ArgumentType<String> {
             return string;
         }
 
-        Message message = new LiteralText("No such test class: " + string);
+        Message message = Text.method_43470("No such test class: " + string);
         throw new CommandSyntaxException(new SimpleCommandExceptionType(message), message);
     }
 

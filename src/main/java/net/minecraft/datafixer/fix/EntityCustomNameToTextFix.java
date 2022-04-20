@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.datafixer.schema.IdentifierNormalizingSchema;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
 public class EntityCustomNameToTextFix extends DataFix {
@@ -33,7 +32,7 @@ public class EntityCustomNameToTextFix extends DataFix {
         String string = dynamic.get("CustomName").asString("");
         return string.isEmpty()
             ? dynamic.remove("CustomName")
-            : dynamic.set("CustomName", dynamic.createString(Text.Serializer.toJson(new LiteralText(string))));
+            : dynamic.set("CustomName", dynamic.createString(Text.Serializer.toJson(Text.method_43470(string))));
     }
 }
 

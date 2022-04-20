@@ -97,17 +97,18 @@ public class LandPathNodeMaker extends PathNodeMaker {
                 || this.canPathThrough(mutable.set(box.minX, i, box.maxZ))
                 || this.canPathThrough(mutable.set(box.maxX, i, box.minZ))
                 || this.canPathThrough(mutable.set(box.maxX, i, box.maxZ))) {
-                PathNode pathNode = this.getNode(mutable);
-                pathNode.type = this.getNodeType(this.entity, pathNode.getBlockPos());
-                pathNode.penalty = this.entity.getPathfindingPenalty(pathNode.type);
-                return pathNode;
+                return this.method_43415(mutable);
             }
         }
 
-        PathNode pathNode2 = this.getNode(blockPos2.getX(), i, blockPos2.getZ());
-        pathNode2.type = this.getNodeType(this.entity, pathNode2.getBlockPos());
-        pathNode2.penalty = this.entity.getPathfindingPenalty(pathNode2.type);
-        return pathNode2;
+        return this.method_43415(new BlockPos(blockPos2.getX(), i, blockPos2.getZ()));
+    }
+
+    protected PathNode method_43415(BlockPos blockPos) {
+        PathNode pathNode = this.getNode(blockPos);
+        pathNode.type = this.getNodeType(this.entity, pathNode.getBlockPos());
+        pathNode.penalty = this.entity.getPathfindingPenalty(pathNode.type);
+        return pathNode;
     }
 
     private boolean canPathThrough(BlockPos pos) {
@@ -195,9 +196,17 @@ public class LandPathNodeMaker extends PathNodeMaker {
         }
     }
 
+    private static boolean method_43414(PathNodeType pathNodeType) {
+        return pathNodeType == PathNodeType.FENCE || pathNodeType == PathNodeType.DOOR_WOOD_CLOSED || pathNodeType == PathNodeType.DOOR_IRON_CLOSED;
+    }
+
     private boolean isBlocked(PathNode node) {
-        Vec3d vec3d = new Vec3d(node.x - this.entity.getX(), node.y - this.entity.getY(), node.z - this.entity.getZ());
         Box box = this.entity.getBoundingBox();
+        Vec3d vec3d = new Vec3d(
+            node.x - this.entity.getX() + box.getXLength() / 2.0,
+            node.y - this.entity.getY() + box.getYLength() / 2.0,
+            node.z - this.entity.getZ() + box.getZLength() / 2.0
+        );
         int i = MathHelper.ceil(vec3d.length() / box.getAverageSideLength());
         vec3d = vec3d.multiply(1.0F / i);
 
@@ -243,7 +252,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
             pathNode.penalty = Math.max(pathNode.penalty, f);
         }
 
-        if (nodeType == PathNodeType.FENCE && pathNode != null && pathNode.penalty >= 0.0F && !this.isBlocked(pathNode)) {
+        if (method_43414(nodeType) && pathNode != null && pathNode.penalty >= 0.0F && !this.isBlocked(pathNode)) {
             pathNode = null;
         }
 
@@ -326,7 +335,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
                 }
             }
 
-            if (pathNodeType == PathNodeType.FENCE) {
+            if (method_43414(pathNodeType)) {
                 pathNode = this.getNode(x, y, z);
                 pathNode.visited = true;
                 pathNode.type = pathNodeType;

@@ -13,9 +13,7 @@ import net.minecraft.client.realms.RealmsLabel;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsWorldOptions;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -27,8 +25,8 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     public static final List<Difficulty> DIFFICULTIES = ImmutableList.of(Difficulty.PEACEFUL, Difficulty.EASY, Difficulty.NORMAL, Difficulty.HARD);
     private static final int field_32126 = 0;
     public static final List<GameMode> GAME_MODES = ImmutableList.of(GameMode.SURVIVAL, GameMode.CREATIVE, GameMode.ADVENTURE);
-    private static final Text EDIT_SLOT_NAME = new TranslatableText("mco.configure.world.edit.slot.name");
-    static final Text SPAWN_PROTECTION = new TranslatableText("mco.configure.world.spawnProtection");
+    private static final Text EDIT_SLOT_NAME = Text.method_43471("mco.configure.world.edit.slot.name");
+    static final Text SPAWN_PROTECTION = Text.method_43471("mco.configure.world.spawnProtection");
     private TextFieldWidget nameEdit;
     protected final RealmsConfigureWorldScreen parent;
     private int column1_x;
@@ -48,7 +46,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     RealmsSlotOptionsScreen.SettingsSlider spawnProtectionButton;
 
     public RealmsSlotOptionsScreen(RealmsConfigureWorldScreen parent, RealmsWorldOptions options, RealmsServer.WorldType worldType, int activeSlot) {
-        super(new TranslatableText("mco.configure.world.buttons.options"));
+        super(Text.method_43471("mco.configure.world.buttons.options"));
         this.parent = parent;
         this.options = options;
         this.worldType = worldType;
@@ -106,11 +104,11 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         } else {
             Text text;
             if (this.worldType == RealmsServer.WorldType.ADVENTUREMAP) {
-                text = new TranslatableText("mco.configure.world.edit.subscreen.adventuremap");
+                text = Text.method_43471("mco.configure.world.edit.subscreen.adventuremap");
             } else if (this.worldType == RealmsServer.WorldType.INSPIRATION) {
-                text = new TranslatableText("mco.configure.world.edit.subscreen.inspiration");
+                text = Text.method_43471("mco.configure.world.edit.subscreen.inspiration");
             } else {
-                text = new TranslatableText("mco.configure.world.edit.subscreen.experience");
+                text = Text.method_43471("mco.configure.world.edit.subscreen.experience");
             }
 
             this.addLabel(new RealmsLabel(text, this.width / 2, 26, 16711680));
@@ -124,14 +122,14 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         }
 
         this.nameEdit = new TextFieldWidget(
-            this.client.textRenderer, this.column1_x + 2, row(1), this.column2_x - 4, 20, null, new TranslatableText("mco.configure.world.edit.slot.name")
+            this.client.textRenderer, this.column1_x + 2, row(1), this.column2_x - 4, 20, null, Text.method_43471("mco.configure.world.edit.slot.name")
         );
         this.nameEdit.setMaxLength(10);
         this.nameEdit.setText(this.options.getSlotName(this.activeSlot));
         this.focusOn(this.nameEdit);
         CyclingButtonWidget<Boolean> cyclingButtonWidget = this.addDrawableChild(
             CyclingButtonWidget.onOffBuilder(this.pvp)
-                .build(i, row(1), this.column2_x, 20, new TranslatableText("mco.configure.world.pvp"), (button, pvp) -> this.pvp = pvp)
+                .build(i, row(1), this.column2_x, 20, Text.method_43471("mco.configure.world.pvp"), (button, pvp) -> this.pvp = pvp)
         );
         this.addDrawableChild(
             CyclingButtonWidget.builder(GameMode::getSimpleTranslatableName)
@@ -142,7 +140,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     row(3),
                     this.column2_x,
                     20,
-                    new TranslatableText("selectWorld.gameMode"),
+                    Text.method_43471("selectWorld.gameMode"),
                     (button, gameModeIndex) -> this.gameMode = gameModeIndex
                 )
         );
@@ -153,7 +151,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     row(3),
                     this.column2_x,
                     20,
-                    new TranslatableText("mco.configure.world.spawnAnimals"),
+                    Text.method_43471("mco.configure.world.spawnAnimals"),
                     (button, spawnAnimals) -> this.spawnAnimals = spawnAnimals
                 )
         );
@@ -163,14 +161,14 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                 row(5),
                 this.column2_x,
                 20,
-                new TranslatableText("mco.configure.world.spawnMonsters"),
+                Text.method_43471("mco.configure.world.spawnMonsters"),
                 (button, spawnMonsters) -> this.spawnMonsters = spawnMonsters
             );
         this.addDrawableChild(
             CyclingButtonWidget.builder(Difficulty::getTranslatableName)
                 .values(DIFFICULTIES)
                 .initially(this.difficulty)
-                .build(this.column1_x, row(5), this.column2_x, 20, new TranslatableText("options.difficulty"), (button, difficulty) -> {
+                .build(this.column1_x, row(5), this.column2_x, 20, Text.method_43471("options.difficulty"), (button, difficulty) -> {
                     this.difficulty = difficulty;
                     if (this.worldType == RealmsServer.WorldType.NORMAL) {
                         boolean bl = this.difficulty != Difficulty.PEACEFUL;
@@ -185,7 +183,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         );
         CyclingButtonWidget<Boolean> cyclingButtonWidget4 = this.addDrawableChild(
             CyclingButtonWidget.onOffBuilder(this.spawnNpcs)
-                .build(i, row(7), this.column2_x, 20, new TranslatableText("mco.configure.world.spawnNPCs"), (button, spawnNpcs) -> this.spawnNpcs = spawnNpcs)
+                .build(i, row(7), this.column2_x, 20, Text.method_43471("mco.configure.world.spawnNPCs"), (button, spawnNpcs) -> this.spawnNpcs = spawnNpcs)
         );
         CyclingButtonWidget<Boolean> cyclingButtonWidget5 = this.addDrawableChild(
             CyclingButtonWidget.onOffBuilder(this.forceGameMode)
@@ -194,7 +192,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     row(9),
                     this.column2_x,
                     20,
-                    new TranslatableText("mco.configure.world.forceGameMode"),
+                    Text.method_43471("mco.configure.world.forceGameMode"),
                     (button, forceGameMode) -> this.forceGameMode = forceGameMode
                 )
         );
@@ -205,7 +203,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     row(9),
                     this.column2_x,
                     20,
-                    new TranslatableText("mco.configure.world.commandBlocks"),
+                    Text.method_43471("mco.configure.world.commandBlocks"),
                     (button, commandBlocks) -> this.commandBlocks = commandBlocks
                 )
         );
@@ -224,9 +222,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         }
 
         this.addDrawableChild(
-            new ButtonWidget(
-                this.column1_x, row(13), this.column2_x, 20, new TranslatableText("mco.configure.world.buttons.done"), button -> this.saveSettings()
-            )
+            new ButtonWidget(this.column1_x, row(13), this.column2_x, 20, Text.method_43471("mco.configure.world.buttons.done"), button -> this.saveSettings())
         );
         this.addDrawableChild(new ButtonWidget(i, row(13), this.column2_x, 20, ScreenTexts.CANCEL, button -> this.client.setScreen(this.parent)));
         this.addSelectableChild(this.nameEdit);
@@ -297,7 +293,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         private final double max;
 
         public SettingsSlider(int x, int y, int width, int value, float min, float max) {
-            super(x, y, width, 20, LiteralText.EMPTY, 0.0);
+            super(x, y, width, 20, ScreenTexts.field_39003, 0.0);
             this.min = min;
             this.max = max;
             this.value = (MathHelper.clamp(value, min, max) - min) / (max - min);
@@ -318,7 +314,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     RealmsSlotOptionsScreen.SPAWN_PROTECTION,
                     RealmsSlotOptionsScreen.this.spawnProtection == 0
                         ? ScreenTexts.OFF
-                        : new LiteralText(String.valueOf(RealmsSlotOptionsScreen.this.spawnProtection))
+                        : Text.method_43470(String.valueOf(RealmsSlotOptionsScreen.this.spawnProtection))
                 )
             );
         }

@@ -15,7 +15,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.text.TranslatableText;
+import net.minecraft.text.Text;
 import net.minecraft.util.FileNameUtil;
 import net.minecraft.util.SystemDetails;
 import net.minecraft.util.TimeHelper;
@@ -28,9 +28,9 @@ import org.slf4j.Logger;
 
 public class PerfCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final SimpleCommandExceptionType NOT_RUNNING_EXCEPTION = new SimpleCommandExceptionType(new TranslatableText("commands.perf.notRunning"));
+    private static final SimpleCommandExceptionType NOT_RUNNING_EXCEPTION = new SimpleCommandExceptionType(Text.method_43471("commands.perf.notRunning"));
     private static final SimpleCommandExceptionType ALREADY_RUNNING_EXCEPTION = new SimpleCommandExceptionType(
-        new TranslatableText("commands.perf.alreadyRunning")
+        Text.method_43471("commands.perf.alreadyRunning")
     );
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -51,7 +51,7 @@ public class PerfCommand {
         Consumer<ProfileResult> consumer = result -> sendProfilingStoppedMessage(source, result);
         Consumer<Path> consumer2 = dumpDirectory -> saveReport(source, dumpDirectory, minecraftServer);
         minecraftServer.setupRecorder(consumer, consumer2);
-        source.sendFeedback(new TranslatableText("commands.perf.started"), false);
+        source.sendFeedback(Text.method_43471("commands.perf.started"), false);
         return 0;
     }
 
@@ -77,7 +77,7 @@ public class PerfCommand {
         try {
             string2 = FileNameUtil.getNextUniqueName(RecordDumper.DEBUG_PROFILING_DIRECTORY, string, ".zip");
         } catch (IOException iOException) {
-            source.sendError(new TranslatableText("commands.perf.reportFailed"));
+            source.sendError(Text.method_43471("commands.perf.reportFailed"));
             LOGGER.error("Failed to create report name", iOException);
             return;
         }
@@ -93,7 +93,7 @@ public class PerfCommand {
             LOGGER.warn("Failed to delete temporary profiling file {}", tempProfilingDirectory, iOException2);
         }
 
-        source.sendFeedback(new TranslatableText("commands.perf.reportSaved", string2), false);
+        source.sendFeedback(Text.method_43469("commands.perf.reportSaved", string2), false);
     }
 
     private static void sendProfilingStoppedMessage(ServerCommandSource source, ProfileResult result) {
@@ -101,7 +101,7 @@ public class PerfCommand {
             int i = result.getTickSpan();
             double d = (double)result.getTimeSpan() / TimeHelper.SECOND_IN_NANOS;
             source.sendFeedback(
-                new TranslatableText("commands.perf.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", i / d)), false
+                Text.method_43469("commands.perf.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", i / d)), false
             );
         }
     }

@@ -18,10 +18,14 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
+import net.minecraft.class_7417;
+import net.minecraft.class_7419;
+import net.minecraft.client.gui.screen.ScreenTexts;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
@@ -48,7 +52,7 @@ public interface Text extends Message, StringVisitable {
     /**
      * Returns the string representation of this text itself, excluding siblings.
      */
-    String asString();
+    class_7417 asString();
 
     @Override
     default String getString() {
@@ -83,21 +87,25 @@ public interface Text extends Message, StringVisitable {
     /**
      * Copies the text itself, excluding the styles or siblings.
      */
-    MutableText copy();
+    default MutableText copy() {
+        return MutableText.method_43477(this.asString());
+    }
 
     /**
      * Copies the text itself, the style, and the siblings.
      * 
      * <p>A shallow copy is made for the siblings.
      */
-    MutableText shallowCopy();
+    default MutableText shallowCopy() {
+        return new MutableText(this.asString(), new ArrayList<>(this.getSiblings()), this.getStyle());
+    }
 
     OrderedText asOrderedText();
 
     @Override
     default <T> Optional<T> visit(StringVisitable.StyledVisitor<T> styledVisitor, Style style) {
         Style style2 = this.getStyle().withParent(style);
-        Optional<T> optional = this.visitSelf(styledVisitor, style2);
+        Optional<T> optional = this.asString().visitSelf(styledVisitor, style2);
         if (optional.isPresent()) {
             return optional;
         }
@@ -114,7 +122,7 @@ public interface Text extends Message, StringVisitable {
 
     @Override
     default <T> Optional<T> visit(StringVisitable.Visitor<T> visitor) {
-        Optional<T> optional = this.visitSelf(visitor);
+        Optional<T> optional = this.asString().visitSelf(visitor);
         if (optional.isPresent()) {
             return optional;
         }
@@ -129,36 +137,11 @@ public interface Text extends Message, StringVisitable {
         return Optional.empty();
     }
 
-    /**
-     * Visits the text itself.
-     * 
-     * @see #visit(StyledVisitor, Style)
-     * @return the visitor's return value
-     * 
-     * @param visitor the visitor
-     * @param style the current style
-     */
-    default <T> Optional<T> visitSelf(StringVisitable.StyledVisitor<T> visitor, Style style) {
-        return visitor.accept(style, this.asString());
-    }
-
-    /**
-     * Visits the text itself.
-     * 
-     * @see #visit(Visitor)
-     * @return the visitor's return value
-     * 
-     * @param visitor the visitor
-     */
-    default <T> Optional<T> visitSelf(StringVisitable.Visitor<T> visitor) {
-        return visitor.accept(this.asString());
-    }
-
     default List<Text> getWithStyle(Style style) {
         List<Text> list = Lists.newArrayList();
         this.visit((styleOverride, text) -> {
             if (!text.isEmpty()) {
-                list.add(new LiteralText(text).fillStyle(styleOverride));
+                list.add(method_43470(text).fillStyle(styleOverride));
             }
 
             return Optional.empty();
@@ -170,7 +153,39 @@ public interface Text extends Message, StringVisitable {
      * Creates a literal text with the given string as content.
      */
     static Text of(@Nullable String string) {
-        return string != null ? new LiteralText(string) : LiteralText.EMPTY;
+        return string != null ? method_43470(string) : ScreenTexts.field_39003;
+    }
+
+    static MutableText method_43470(String string) {
+        return MutableText.method_43477(new LiteralText(string));
+    }
+
+    static MutableText method_43471(String string) {
+        return MutableText.method_43477(new TranslatableText(string));
+    }
+
+    static MutableText method_43469(String string, Object... objects) {
+        return MutableText.method_43477(new TranslatableText(string, objects));
+    }
+
+    static MutableText method_43473() {
+        return MutableText.method_43477(class_7417.field_39004);
+    }
+
+    static MutableText method_43472(String string) {
+        return MutableText.method_43477(new KeybindText(string));
+    }
+
+    static MutableText method_43468(String string, boolean bl, Optional<Text> optional, class_7419 lvt3) {
+        return MutableText.method_43477(new NbtText(string, bl, optional, lvt3));
+    }
+
+    static MutableText method_43466(String string, String string2) {
+        return MutableText.method_43477(new ScoreText(string, string2));
+    }
+
+    static MutableText method_43467(String string, Optional<Text> optional) {
+        return MutableText.method_43477(new SelectorText(string, optional));
     }
 
     /**
@@ -208,24 +223,24 @@ public interface Text extends Message, StringVisitable {
 
         public MutableText deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             if (jsonElement.isJsonPrimitive()) {
-                return new LiteralText(jsonElement.getAsString());
+                return Text.method_43470(jsonElement.getAsString());
             }
 
             if (!jsonElement.isJsonObject()) {
                 if (jsonElement.isJsonArray()) {
                     JsonArray jsonArray3 = jsonElement.getAsJsonArray();
-                    MutableText mutableText13 = null;
+                    MutableText mutableText10 = null;
 
                     for (JsonElement jsonElement2 : jsonArray3) {
-                        MutableText mutableText14 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
-                        if (mutableText13 == null) {
-                            mutableText13 = mutableText14;
+                        MutableText mutableText11 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
+                        if (mutableText10 == null) {
+                            mutableText10 = mutableText11;
                         } else {
-                            mutableText13.append(mutableText14);
+                            mutableText10.append(mutableText11);
                         }
                     }
 
-                    return mutableText13;
+                    return mutableText10;
                 } else {
                     throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                 }
@@ -233,23 +248,21 @@ public interface Text extends Message, StringVisitable {
                 JsonObject jsonObject = jsonElement.getAsJsonObject();
                 MutableText mutableText;
                 if (jsonObject.has("text")) {
-                    mutableText = new LiteralText(JsonHelper.getString(jsonObject, "text"));
+                    String string = JsonHelper.getString(jsonObject, "text");
+                    mutableText = string.isEmpty() ? Text.method_43473() : Text.method_43470(string);
                 } else if (jsonObject.has("translate")) {
-                    String string = JsonHelper.getString(jsonObject, "translate");
+                    String string2 = JsonHelper.getString(jsonObject, "translate");
                     if (jsonObject.has("with")) {
                         JsonArray jsonArray = JsonHelper.getArray(jsonObject, "with");
                         Object[] objects = new Object[jsonArray.size()];
 
                         for (int i = 0; i < objects.length; i++) {
-                            objects[i] = this.deserialize(jsonArray.get(i), type, jsonDeserializationContext);
-                            if (objects[i] instanceof LiteralText literalText && literalText.getStyle().isEmpty() && literalText.getSiblings().isEmpty()) {
-                                objects[i] = literalText.getRawString();
-                            }
+                            objects[i] = method_43474(this.deserialize(jsonArray.get(i), type, jsonDeserializationContext));
                         }
 
-                        mutableText = new TranslatableText(string, objects);
+                        mutableText = Text.method_43469(string2, objects);
                     } else {
-                        mutableText = new TranslatableText(string);
+                        mutableText = Text.method_43471(string2);
                     }
                 } else if (jsonObject.has("score")) {
                     JsonObject jsonObject2 = JsonHelper.getObject(jsonObject, "score");
@@ -257,31 +270,34 @@ public interface Text extends Message, StringVisitable {
                         throw new JsonParseException("A score component needs a least a name and an objective");
                     }
 
-                    mutableText = new ScoreText(JsonHelper.getString(jsonObject2, "name"), JsonHelper.getString(jsonObject2, "objective"));
+                    mutableText = Text.method_43466(JsonHelper.getString(jsonObject2, "name"), JsonHelper.getString(jsonObject2, "objective"));
                 } else if (jsonObject.has("selector")) {
                     Optional<Text> optional = this.getSeparator(type, jsonDeserializationContext, jsonObject);
-                    mutableText = new SelectorText(JsonHelper.getString(jsonObject, "selector"), optional);
+                    mutableText = Text.method_43467(JsonHelper.getString(jsonObject, "selector"), optional);
                 } else if (jsonObject.has("keybind")) {
-                    mutableText = new KeybindText(JsonHelper.getString(jsonObject, "keybind"));
+                    mutableText = Text.method_43472(JsonHelper.getString(jsonObject, "keybind"));
                 } else {
                     if (!jsonObject.has("nbt")) {
                         throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                     }
 
-                    String string2 = JsonHelper.getString(jsonObject, "nbt");
+                    String string3 = JsonHelper.getString(jsonObject, "nbt");
                     Optional<Text> optional2 = this.getSeparator(type, jsonDeserializationContext, jsonObject);
                     boolean bl = JsonHelper.getBoolean(jsonObject, "interpret", false);
+                    class_7419 lvt9;
                     if (jsonObject.has("block")) {
-                        mutableText = new NbtText.BlockNbtText(string2, bl, JsonHelper.getString(jsonObject, "block"), optional2);
+                        lvt9 = new BlockNbtText(JsonHelper.getString(jsonObject, "block"));
                     } else if (jsonObject.has("entity")) {
-                        mutableText = new NbtText.EntityNbtText(string2, bl, JsonHelper.getString(jsonObject, "entity"), optional2);
+                        lvt9 = new EntityNbtText(JsonHelper.getString(jsonObject, "entity"));
                     } else {
                         if (!jsonObject.has("storage")) {
                             throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                         }
 
-                        mutableText = new NbtText.StorageNbtText(string2, bl, new Identifier(JsonHelper.getString(jsonObject, "storage")), optional2);
+                        lvt9 = new StorageNbtText(new Identifier(JsonHelper.getString(jsonObject, "storage")));
                     }
+
+                    mutableText = Text.method_43468(string3, bl, optional2, lvt9);
                 }
 
                 if (jsonObject.has("extra")) {
@@ -298,6 +314,15 @@ public interface Text extends Message, StringVisitable {
                 mutableText.setStyle(jsonDeserializationContext.deserialize(jsonElement, Style.class));
                 return mutableText;
             }
+        }
+
+        private static Object method_43474(Object object) {
+            return object instanceof Text text
+                    && text.getStyle().isEmpty()
+                    && text.getSiblings().isEmpty()
+                    && text.asString() instanceof LiteralText literalText
+                ? literalText.string()
+                : object;
         }
 
         private Optional<Text> getSeparator(Type type, JsonDeserializationContext context, JsonObject json) {
@@ -325,17 +350,20 @@ public interface Text extends Message, StringVisitable {
                 JsonArray jsonArray = new JsonArray();
 
                 for (Text text2 : text.getSiblings()) {
-                    jsonArray.add(this.serialize(text2, text2.getClass(), jsonSerializationContext));
+                    jsonArray.add(this.serialize(text2, Text.class, jsonSerializationContext));
                 }
 
                 jsonObject.add("extra", jsonArray);
             }
 
-            if (text instanceof LiteralText) {
-                jsonObject.addProperty("text", ((LiteralText)text).getRawString());
-            } else if (text instanceof TranslatableText translatableText) {
+            class_7417 lvt5 = text.asString();
+            if (lvt5 == class_7417.field_39004) {
+                jsonObject.addProperty("text", "");
+            } else if (lvt5 instanceof LiteralText literalText) {
+                jsonObject.addProperty("text", literalText.string());
+            } else if (lvt5 instanceof TranslatableText translatableText) {
                 jsonObject.addProperty("translate", translatableText.getKey());
-                if (translatableText.getArgs() != null && translatableText.getArgs().length > 0) {
+                if (translatableText.getArgs().length > 0) {
                     JsonArray jsonArray2 = new JsonArray();
 
                     for (Object object : translatableText.getArgs()) {
@@ -348,34 +376,35 @@ public interface Text extends Message, StringVisitable {
 
                     jsonObject.add("with", jsonArray2);
                 }
-            } else if (text instanceof ScoreText scoreText) {
+            } else if (lvt5 instanceof ScoreText scoreText) {
                 JsonObject jsonObject2 = new JsonObject();
                 jsonObject2.addProperty("name", scoreText.getName());
                 jsonObject2.addProperty("objective", scoreText.getObjective());
                 jsonObject.add("score", jsonObject2);
-            } else if (text instanceof SelectorText selectorText) {
+            } else if (lvt5 instanceof SelectorText selectorText) {
                 jsonObject.addProperty("selector", selectorText.getPattern());
                 this.addSeparator(jsonSerializationContext, jsonObject, selectorText.getSeparator());
-            } else if (text instanceof KeybindText keybindText) {
+            } else if (lvt5 instanceof KeybindText keybindText) {
                 jsonObject.addProperty("keybind", keybindText.getKey());
             } else {
-                if (!(text instanceof NbtText nbtText)) {
-                    throw new IllegalArgumentException("Don't know how to serialize " + text + " as a Component");
+                if (!(lvt5 instanceof NbtText nbtText)) {
+                    throw new IllegalArgumentException("Don't know how to serialize " + lvt5 + " as a Component");
                 }
 
                 jsonObject.addProperty("nbt", nbtText.getPath());
                 jsonObject.addProperty("interpret", nbtText.shouldInterpret());
-                this.addSeparator(jsonSerializationContext, jsonObject, nbtText.separator);
-                if (text instanceof NbtText.BlockNbtText blockNbtText) {
-                    jsonObject.addProperty("block", blockNbtText.getPos());
-                } else if (text instanceof NbtText.EntityNbtText entityNbtText) {
-                    jsonObject.addProperty("entity", entityNbtText.getSelector());
+                this.addSeparator(jsonSerializationContext, jsonObject, nbtText.method_43484());
+                class_7419 lvt12 = nbtText.method_43485();
+                if (lvt12 instanceof BlockNbtText blockNbtText) {
+                    jsonObject.addProperty("block", blockNbtText.rawPos());
+                } else if (lvt12 instanceof EntityNbtText entityNbtText) {
+                    jsonObject.addProperty("entity", entityNbtText.rawSelector());
                 } else {
-                    if (!(text instanceof NbtText.StorageNbtText storageNbtText)) {
-                        throw new IllegalArgumentException("Don't know how to serialize " + text + " as a Component");
+                    if (!(lvt12 instanceof StorageNbtText storageNbtText)) {
+                        throw new IllegalArgumentException("Don't know how to serialize " + lvt5 + " as a Component");
                     }
 
-                    jsonObject.addProperty("storage", storageNbtText.getId().toString());
+                    jsonObject.addProperty("storage", storageNbtText.id().toString());
                 }
             }
 

@@ -6,6 +6,7 @@ import com.google.common.collect.Sets;
 import com.google.common.primitives.Doubles;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -377,7 +378,7 @@ public class ChunkBuilder {
                 this.sortTask.cancel();
             }
 
-            if (!chunkData.initializedLayers.contains(layer)) {
+            if (!chunkData.nonEmptyLayers.contains(layer)) {
                 return false;
             }
 
@@ -484,7 +485,7 @@ public class ChunkBuilder {
                 }
 
                 List<CompletableFuture<Void>> list = Lists.newArrayList();
-                chunkData.initializedLayers
+                chunkData.nonEmptyLayers
                     .forEach(renderLayer -> list.add(ChunkBuilder.this.scheduleUpload(buffers.get(renderLayer), BuiltChunk.this.getBuffer(renderLayer))));
                 return Util.combine(list).handle((results, throwable) -> {
                     if (throwable != null && !(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
@@ -503,7 +504,9 @@ public class ChunkBuilder {
                 });
             }
 
-            private Set<BlockEntity> render(float cameraX, float cameraY, float cameraZ, ChunkBuilder.ChunkData data, BlockBufferBuilderStorage buffers) {
+            private Set<BlockEntity> render(
+                float cameraX, float cameraY, float cameraZ, ChunkBuilder.ChunkData data, BlockBufferBuilderStorage blockBufferBuilderStorage
+            ) {
                 int i = 1;
                 BlockPos blockPos = BuiltChunk.this.origin.toImmutable();
                 BlockPos blockPos2 = blockPos.add(15, 15, 15);
@@ -514,6 +517,7 @@ public class ChunkBuilder {
                 MatrixStack matrixStack = new MatrixStack();
                 if (chunkRendererRegion != null) {
                     BlockModelRenderer.enableBrightnessCache();
+                    Set<RenderLayer> set2 = new ReferenceArraySet<>(RenderLayer.getBlockLayers().size());
                     AbstractRandom abstractRandom = AbstractRandom.createAtomic();
                     BlockRenderManager blockRenderManager = MinecraftClient.getInstance().getBlockRenderManager();
 
@@ -534,28 +538,26 @@ public class ChunkBuilder {
                         FluidState fluidState = blockState2.getFluidState();
                         if (!fluidState.isEmpty()) {
                             RenderLayer renderLayer = RenderLayers.getFluidLayer(fluidState);
-                            BufferBuilder bufferBuilder = buffers.get(renderLayer);
-                            if (data.initializedLayers.add(renderLayer)) {
+                            BufferBuilder bufferBuilder = blockBufferBuilderStorage.get(renderLayer);
+                            if (set2.add(renderLayer)) {
                                 BuiltChunk.this.beginBufferBuilding(bufferBuilder);
                             }
 
                             if (blockRenderManager.renderFluid(blockPos3, chunkRendererRegion, bufferBuilder, blockState2, fluidState)) {
-                                data.empty = false;
                                 data.nonEmptyLayers.add(renderLayer);
                             }
                         }
 
                         if (blockState.getRenderType() != BlockRenderType.INVISIBLE) {
                             RenderLayer renderLayer2 = RenderLayers.getBlockLayer(blockState);
-                            BufferBuilder bufferBuilder2 = buffers.get(renderLayer2);
-                            if (data.initializedLayers.add(renderLayer2)) {
+                            BufferBuilder bufferBuilder2 = blockBufferBuilderStorage.get(renderLayer2);
+                            if (set2.add(renderLayer2)) {
                                 BuiltChunk.this.beginBufferBuilding(bufferBuilder2);
                             }
 
                             matrixStack.push();
                             matrixStack.translate(blockPos3.getX() & 15, blockPos3.getY() & 15, blockPos3.getZ() & 15);
                             if (blockRenderManager.renderBlock(blockState, blockPos3, chunkRendererRegion, matrixStack, bufferBuilder2, true, abstractRandom)) {
-                                data.empty = false;
                                 data.nonEmptyLayers.add(renderLayer2);
                             }
 
@@ -564,12 +566,15 @@ public class ChunkBuilder {
                     }
 
                     if (data.nonEmptyLayers.contains(RenderLayer.getTranslucent())) {
-                        BufferBuilder bufferBuilder3 = buffers.get(RenderLayer.getTranslucent());
+                        BufferBuilder bufferBuilder3 = blockBufferBuilderStorage.get(RenderLayer.getTranslucent());
                         bufferBuilder3.sortFrom(cameraX - blockPos.getX(), cameraY - blockPos.getY(), cameraZ - blockPos.getZ());
                         data.bufferState = bufferBuilder3.popState();
                     }
 
-                    data.initializedLayers.stream().map(buffers::get).forEach(BufferBuilder::end);
+                    for (RenderLayer renderLayer3 : set2) {
+                        blockBufferBuilderStorage.get(renderLayer3).end();
+                    }
+
                     BlockModelRenderer.disableBrightnessCache();
                 }
 
@@ -630,7 +635,7 @@ public class ChunkBuilder {
                 float g = (float)vec3d.y;
                 float h = (float)vec3d.z;
                 BufferBuilder.State state = this.data.bufferState;
-                if (state != null && this.data.nonEmptyLayers.contains(RenderLayer.getTranslucent())) {
+                if (state != null && !this.data.isEmpty(RenderLayer.getTranslucent())) {
                     BufferBuilder bufferBuilder = buffers.get(RenderLayer.getTranslucent());
                     BuiltChunk.this.beginBufferBuilding(bufferBuilder);
                     bufferBuilder.restoreState(state);
@@ -695,16 +700,14 @@ public class ChunkBuilder {
                 return false;
             }
         };
-        final Set<RenderLayer> nonEmptyLayers = new ObjectArraySet<>();
-        final Set<RenderLayer> initializedLayers = new ObjectArraySet<>();
-        boolean empty = true;
+        final Set<RenderLayer> nonEmptyLayers = new ObjectArraySet<>(RenderLayer.getBlockLayers().size());
         final List<BlockEntity> blockEntities = Lists.newArrayList();
         ChunkOcclusionData occlusionGraph = new ChunkOcclusionData();
         @Nullable
         BufferBuilder.State bufferState;
 
         public boolean isEmpty() {
-            return this.empty;
+            return this.nonEmptyLayers.isEmpty();
         }
 
         public boolean isEmpty(RenderLayer layer) {
