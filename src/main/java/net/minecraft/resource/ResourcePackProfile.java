@@ -60,7 +60,7 @@ public class ResourcePackProfile {
             PackResourceMetadata packResourceMetadata = resourcePack.parseMetadata(PackResourceMetadata.READER);
             if (packResourceMetadata != null) {
                 return profileFactory.create(
-                    name, Text.method_43470(resourcePack.getName()), alwaysEnabled, packFactory, packResourceMetadata, insertionPosition, packSource
+                    name, Text.literal(resourcePack.getName()), alwaysEnabled, packFactory, packResourceMetadata, insertionPosition, packSource
                 );
             }
 
@@ -116,13 +116,11 @@ public class ResourcePackProfile {
     }
 
     public Text getInformationText(boolean enabled) {
-        return Texts.bracketed(this.source.decorate(Text.method_43470(this.name)))
+        return Texts.bracketed(this.source.decorate(Text.literal(this.name)))
             .styled(
                 style -> style.withColor(enabled ? Formatting.GREEN : Formatting.RED)
                     .withInsertion(StringArgumentType.escapeIfRequired(this.name))
-                    .withHoverEvent(
-                        new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.method_43473().append(this.displayName).append("\n").append(this.description))
-                    )
+                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.empty().append(this.displayName).append("\n").append(this.description)))
             );
     }
 

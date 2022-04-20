@@ -116,7 +116,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
         boolean bl = worldAccess.getFluidState(blockPos).getFluid() == Fluids.WATER;
         return this.getDefaultState()
             .with(WATERLOGGED, bl)
-            .with(SIGNAL_FIRE, this.doesBlockCauseSignalFire(worldAccess.getBlockState(blockPos.down())))
+            .with(SIGNAL_FIRE, this.isSignalFireBaseBlock(worldAccess.getBlockState(blockPos.down())))
             .with(LIT, !bl)
             .with(FACING, ctx.getPlayerFacing());
     }
@@ -130,11 +130,11 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
         }
 
         return direction == Direction.DOWN
-            ? state.with(SIGNAL_FIRE, this.doesBlockCauseSignalFire(neighborState))
+            ? state.with(SIGNAL_FIRE, this.isSignalFireBaseBlock(neighborState))
             : super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
     }
 
-    private boolean doesBlockCauseSignalFire(BlockState state) {
+    private boolean isSignalFireBaseBlock(BlockState state) {
         return state.isOf(Blocks.HAY_BLOCK);
     }
 

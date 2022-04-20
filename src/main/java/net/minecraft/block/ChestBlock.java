@@ -98,7 +98,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
                     if (chestBlockEntity.hasCustomName()) {
                         return chestBlockEntity.getDisplayName();
                     } else {
-                        return chestBlockEntity2.hasCustomName() ? chestBlockEntity2.getDisplayName() : Text.method_43471("container.chestDouble");
+                        return chestBlockEntity2.hasCustomName() ? chestBlockEntity2.getDisplayName() : Text.translatable("container.chestDouble");
                     }
                 }
             });
@@ -320,7 +320,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     public static boolean isChestBlocked(WorldAccess world, BlockPos pos) {
-        return hasBlockOnTop(world, pos) || hasOcelotOnTop(world, pos);
+        return hasBlockOnTop(world, pos) || hasCatOnTop(world, pos);
     }
 
     private static boolean hasBlockOnTop(BlockView world, BlockPos pos) {
@@ -328,7 +328,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return world.getBlockState(blockPos).isSolidBlock(world, blockPos);
     }
 
-    private static boolean hasOcelotOnTop(WorldAccess world, BlockPos pos) {
+    private static boolean hasCatOnTop(WorldAccess world, BlockPos pos) {
         List<CatEntity> list = world.getNonSpectatingEntities(
             CatEntity.class, new Box(pos.getX(), pos.getY() + 1, pos.getZ(), pos.getX() + 1, pos.getY() + 2, pos.getZ() + 1)
         );

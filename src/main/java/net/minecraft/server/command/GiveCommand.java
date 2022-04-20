@@ -54,7 +54,7 @@ public class GiveCommand {
         int i = item.getItem().getMaxCount();
         int j = i * 100;
         if (count > j) {
-            source.sendError(Text.method_43469("commands.give.failed.toomanyitems", j, item.createStack(count, false).toHoverableText()));
+            source.sendError(Text.translatable("commands.give.failed.toomanyitems", j, item.createStack(count, false).toHoverableText()));
             return 0;
         }
 
@@ -97,14 +97,14 @@ public class GiveCommand {
 
         if (targets.size() == 1) {
             source.sendFeedback(
-                Text.method_43469(
+                Text.translatable(
                     "commands.give.success.single", count, item.createStack(count, false).toHoverableText(), targets.iterator().next().getDisplayName()
                 ),
                 true
             );
         } else {
             source.sendFeedback(
-                Text.method_43469("commands.give.success.single", count, item.createStack(count, false).toHoverableText(), targets.size()), true
+                Text.translatable("commands.give.success.single", count, item.createStack(count, false).toHoverableText(), targets.size()), true
             );
         }
 

@@ -25,7 +25,7 @@ public class SimplexNoiseSampler {
     private static final double SQRT_3 = Math.sqrt(3.0);
     private static final double SKEW_FACTOR_2D = 0.5 * (SQRT_3 - 1.0);
     private static final double UNSKEW_FACTOR_2D = (3.0 - SQRT_3) / 6.0;
-    private final int[] permutations = new int[512];
+    private final int[] permutation = new int[512];
     public final double originX;
     public final double originY;
     public final double originZ;
@@ -37,23 +37,23 @@ public class SimplexNoiseSampler {
         int i = 0;
 
         while (i < 256) {
-            this.permutations[i] = i++;
+            this.permutation[i] = i++;
         }
 
         for (int j = 0; j < 256; j++) {
             int k = random.nextInt(256 - j);
-            int l = this.permutations[j];
-            this.permutations[j] = this.permutations[k + j];
-            this.permutations[k + j] = l;
+            int l = this.permutation[j];
+            this.permutation[j] = this.permutation[k + j];
+            this.permutation[k + j] = l;
         }
     }
 
-    private int getGradient(int hash) {
-        return this.permutations[hash & 0xFF];
+    private int map(int input) {
+        return this.permutation[input & 0xFF];
     }
 
-    protected static double dot(int[] gArr, double x, double y, double z) {
-        return gArr[0] * x + gArr[1] * y + gArr[2] * z;
+    protected static double dot(int[] gradient, double x, double y, double z) {
+        return gradient[0] * x + gradient[1] * y + gradient[2] * z;
     }
 
     private double grad(int hash, double x, double y, double z, double distance) {
@@ -94,9 +94,9 @@ public class SimplexNoiseSampler {
         double s = k - 1.0 + 2.0 * UNSKEW_FACTOR_2D;
         int t = i & 0xFF;
         int u = j & 0xFF;
-        int v = this.getGradient(t + this.getGradient(u)) % 12;
-        int w = this.getGradient(t + l + this.getGradient(u + m)) % 12;
-        int z = this.getGradient(t + 1 + this.getGradient(u + 1)) % 12;
+        int v = this.map(t + this.map(u)) % 12;
+        int w = this.map(t + l + this.map(u + m)) % 12;
+        int z = this.map(t + 1 + this.map(u + 1)) % 12;
         double ab = this.grad(v, h, k, 0.0, 0.5);
         double bb = this.grad(w, p, q, 0.0, 0.5);
         double cb = this.grad(z, r, s, 0.0, 0.5);
@@ -181,10 +181,10 @@ public class SimplexNoiseSampler {
         int mc = i & 0xFF;
         int nc = j & 0xFF;
         int oc = k & 0xFF;
-        int pc = this.getGradient(mc + this.getGradient(nc + this.getGradient(oc))) % 12;
-        int qc = this.getGradient(mc + q + this.getGradient(nc + r + this.getGradient(oc + s))) % 12;
-        int rc = this.getGradient(mc + t + this.getGradient(nc + u + this.getGradient(oc + v))) % 12;
-        int sc = this.getGradient(mc + 1 + this.getGradient(nc + 1 + this.getGradient(oc + 1))) % 12;
+        int pc = this.map(mc + this.map(nc + this.map(oc))) % 12;
+        int qc = this.map(mc + q + this.map(nc + r + this.map(oc + s))) % 12;
+        int rc = this.map(mc + t + this.map(nc + u + this.map(oc + v))) % 12;
+        int sc = this.map(mc + 1 + this.map(nc + 1 + this.map(oc + 1))) % 12;
         double tc = this.grad(pc, n, o, p, 0.6);
         double uc = this.grad(qc, dc, ec, fc, 0.6);
         double vc = this.grad(rc, gc, hc, ic, 0.6);

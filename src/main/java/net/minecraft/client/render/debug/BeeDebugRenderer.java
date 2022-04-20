@@ -134,7 +134,7 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
 
     private Map<BlockPos, Set<UUID>> getBlacklistingBees() {
         Map<BlockPos, Set<UUID>> map = Maps.newHashMap();
-        this.bees.values().forEach(bee -> bee.blacklist.forEach(blockPos -> map.computeIfAbsent(blockPos, blockPosx -> Sets.newHashSet()).add(bee.getUuid())));
+        this.bees.values().forEach(bee -> bee.blacklist.forEach(pos -> map.computeIfAbsent(pos, blockPos -> Sets.newHashSet()).add(bee.getUuid())));
         return map;
     }
 
@@ -144,7 +144,7 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
             .values()
             .stream()
             .filter(BeeDebugRenderer.Bee::hasFlower)
-            .forEach(bee -> map.computeIfAbsent(bee.flower, blockPos -> Sets.newHashSet()).add(bee.getUuid()));
+            .forEach(bee -> map.computeIfAbsent(bee.flower, flower -> Sets.newHashSet()).add(bee.getUuid()));
         map.entrySet().forEach(entry -> {
             BlockPos blockPos = entry.getKey();
             Set<UUID> set = entry.getValue();
@@ -299,7 +299,7 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
 
         for (BeeDebugRenderer.Bee bee : this.bees.values()) {
             if (bee.hive != null && !this.hives.containsKey(bee.hive)) {
-                map.computeIfAbsent(bee.hive, blockPos -> Lists.newArrayList()).add(bee.getName());
+                map.computeIfAbsent(bee.hive, hive -> Lists.newArrayList()).add(bee.getName());
             }
         }
 

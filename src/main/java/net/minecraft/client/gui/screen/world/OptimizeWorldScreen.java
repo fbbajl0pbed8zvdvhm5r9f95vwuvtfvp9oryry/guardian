@@ -44,7 +44,7 @@ public class OptimizeWorldScreen extends Screen {
     public static OptimizeWorldScreen create(
         MinecraftClient client, BooleanConsumer callback, DataFixer dataFixer, LevelStorage.Session storageSession, boolean eraseCache
     ) {
-        try (SaveLoader saveLoader = client.method_41735().createSaveLoader(storageSession, false)) {
+        try (SaveLoader saveLoader = client.createIntegratedServerLoader().createSaveLoader(storageSession, false)) {
             SaveProperties saveProperties = saveLoader.saveProperties();
             storageSession.backupLevelDataFile(saveLoader.dynamicRegistryManager(), saveProperties);
             return new OptimizeWorldScreen(callback, dataFixer, storageSession, saveProperties.getLevelInfo(), eraseCache, saveProperties.getGeneratorOptions());
@@ -62,7 +62,7 @@ public class OptimizeWorldScreen extends Screen {
         boolean eraseCache,
         GeneratorOptions generatorOptions
     ) {
-        super(Text.method_43469("optimizeWorld.title", levelInfo.getLevelName()));
+        super(Text.translatable("optimizeWorld.title", levelInfo.getLevelName()));
         this.callback = callback;
         this.updater = new WorldUpdater(storageSession, dataFixer, generatorOptions, eraseCache);
     }
@@ -105,13 +105,13 @@ public class OptimizeWorldScreen extends Screen {
         if (this.updater.getTotalChunkCount() > 0) {
             fill(matrices, i - 1, k - 1, j + 1, l + 1, -16777216);
             drawTextWithShadow(
-                matrices, this.textRenderer, Text.method_43469("optimizeWorld.info.converted", this.updater.getUpgradedChunkCount()), i, 40, 10526880
+                matrices, this.textRenderer, Text.translatable("optimizeWorld.info.converted", this.updater.getUpgradedChunkCount()), i, 40, 10526880
             );
             drawTextWithShadow(
-                matrices, this.textRenderer, Text.method_43469("optimizeWorld.info.skipped", this.updater.getSkippedChunkCount()), i, 40 + 9 + 3, 10526880
+                matrices, this.textRenderer, Text.translatable("optimizeWorld.info.skipped", this.updater.getSkippedChunkCount()), i, 40 + 9 + 3, 10526880
             );
             drawTextWithShadow(
-                matrices, this.textRenderer, Text.method_43469("optimizeWorld.info.total", this.updater.getTotalChunkCount()), i, 40 + (9 + 3) * 2, 10526880
+                matrices, this.textRenderer, Text.translatable("optimizeWorld.info.total", this.updater.getTotalChunkCount()), i, 40 + (9 + 3) * 2, 10526880
             );
             int m = 0;
 

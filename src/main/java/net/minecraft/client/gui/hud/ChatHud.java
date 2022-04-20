@@ -98,7 +98,7 @@ public class ChatHud extends DrawableHelper {
                     matrices.translate(0.0, 0.0, 50.0);
                     this.client
                         .textRenderer
-                        .drawWithShadow(matrices, Text.method_43469("chat.queue", this.messageQueue.size()), 0.0F, 1.0F, 16777215 + (u << 24));
+                        .drawWithShadow(matrices, Text.translatable("chat.queue", this.messageQueue.size()), 0.0F, 1.0F, 16777215 + (u << 24));
                     matrices.pop();
                     RenderSystem.disableBlend();
                 }

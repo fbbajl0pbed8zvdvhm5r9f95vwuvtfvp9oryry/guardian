@@ -21,7 +21,7 @@ import net.minecraft.util.registry.Registry;
 public class ParticleEffectArgumentType implements ArgumentType<ParticleEffect> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "particle with options");
     public static final DynamicCommandExceptionType UNKNOWN_PARTICLE_EXCEPTION = new DynamicCommandExceptionType(
-        id -> Text.method_43469("particle.notFound", id)
+        id -> Text.translatable("particle.notFound", id)
     );
 
     public static ParticleEffectArgumentType particleEffect() {

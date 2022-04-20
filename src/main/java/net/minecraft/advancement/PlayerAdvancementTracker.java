@@ -218,7 +218,7 @@ public class PlayerAdvancementTracker {
                     && this.owner.world.getGameRules().getBoolean(GameRules.ANNOUNCE_ADVANCEMENTS)) {
                     this.playerManager
                         .broadcast(
-                            Text.method_43469(
+                            Text.translatable(
                                 "chat.type.advancement." + advancement.getDisplay().getFrame().getId(),
                                 this.owner.getDisplayName(),
                                 advancement.toHoverableText()

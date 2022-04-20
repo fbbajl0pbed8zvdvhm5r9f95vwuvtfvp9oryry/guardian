@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
@@ -127,53 +128,55 @@ public class LevelStorage {
         return "Anvil";
     }
 
-    public LevelStorage.class_7410 getLevelList() throws LevelStorageException {
+    public LevelStorage.LevelList getLevelList() throws LevelStorageException {
         if (!Files.isDirectory(this.savesDirectory)) {
-            throw new LevelStorageException(Text.method_43471("selectWorld.load_folder_access"));
+            throw new LevelStorageException(Text.translatable("selectWorld.load_folder_access"));
         }
 
         try {
-            List<LevelStorage.class_7411> list = Files.list(this.savesDirectory)
+            List<LevelStorage.LevelSave> list = Files.list(this.savesDirectory)
                 .filter(path -> Files.isDirectory(path))
-                .map(LevelStorage.class_7411::new)
-                .filter(record -> Files.isRegularFile(record.method_43425()) || Files.isRegularFile(record.method_43426()))
+                .map(LevelStorage.LevelSave::new)
+                .filter(levelSave -> Files.isRegularFile(levelSave.getLevelDatPath()) || Files.isRegularFile(levelSave.getLevelDatOldPath()))
                 .toList();
-            return new LevelStorage.class_7410(list);
+            return new LevelStorage.LevelList(list);
         } catch (IOException iOException) {
-            throw new LevelStorageException(Text.method_43471("selectWorld.load_folder_access"));
+            throw new LevelStorageException(Text.translatable("selectWorld.load_folder_access"));
         }
     }
 
-    public CompletableFuture<List<LevelSummary>> method_43417(LevelStorage.class_7410 record) {
-        List<CompletableFuture<LevelSummary>> list = new ArrayList<>(record.levels.size());
+    public CompletableFuture<List<LevelSummary>> loadSummaries(LevelStorage.LevelList levels) {
+        List<CompletableFuture<LevelSummary>> list = new ArrayList<>(levels.levels.size());
 
-        for (LevelStorage.class_7411 record2 : record.levels) {
+        for (LevelStorage.LevelSave levelSave : levels.levels) {
             list.add(
                 CompletableFuture.supplyAsync(
                     () -> {
                         boolean bl;
                         try {
-                            bl = SessionLock.isLocked(record2.path());
+                            bl = SessionLock.isLocked(levelSave.path());
                         } catch (Exception exception) {
-                            LOGGER.warn("Failed to read {} lock", record2.path(), exception);
+                            LOGGER.warn("Failed to read {} lock", levelSave.path(), exception);
                             return null;
                         }
 
                         try {
-                            LevelSummary levelSummary = this.readLevelProperties(record2, this.createLevelDataParser(record2, bl));
+                            LevelSummary levelSummary = this.readLevelProperties(levelSave, this.createLevelDataParser(levelSave, bl));
                             return levelSummary != null ? levelSummary : null;
                         } catch (OutOfMemoryError outOfMemoryError) {
                             CrashMemoryReserve.releaseMemory();
                             System.gc();
-                            LOGGER.error(LogUtils.FATAL_MARKER, "Ran out of memory trying to read summary of {}", record2.method_43422());
+                            LOGGER.error(LogUtils.FATAL_MARKER, "Ran out of memory trying to read summary of {}", levelSave.getRootPath());
                             throw outOfMemoryError;
                         } catch (StackOverflowError stackOverflowError) {
                             LOGGER.error(
                                 LogUtils.FATAL_MARKER,
                                 "Ran out of stack trying to read summary of {}. Assuming corruption; attempting to restore from from level.dat_old.",
-                                record2.method_43422()
+                                levelSave.getRootPath()
                             );
-                            Util.backupAndReplace(record2.method_43425(), record2.method_43426(), record2.method_43424(LocalDateTime.now()), true);
+                            Util.backupAndReplace(
+                                levelSave.getLevelDatPath(), levelSave.getLevelDatOldPath(), levelSave.getCorruptedLevelDatPath(LocalDateTime.now()), true
+                            );
                             throw stackOverflowError;
                         }
                     },
@@ -182,7 +185,7 @@ public class LevelStorage {
             );
         }
 
-        return Util.method_43373(list);
+        return Util.combineCancellable(list).thenApply(summaries -> summaries.stream().filter(Objects::nonNull).toList());
     }
 
     private int getCurrentVersion() {
@@ -190,12 +193,12 @@ public class LevelStorage {
     }
 
     @Nullable
-    <T> T readLevelProperties(LevelStorage.class_7411 record, BiFunction<Path, DataFixer, T> levelDataParser) {
-        if (!Files.exists(record.path())) {
+    <T> T readLevelProperties(LevelStorage.LevelSave levelSave, BiFunction<Path, DataFixer, T> levelDataParser) {
+        if (!Files.exists(levelSave.path())) {
             return null;
         }
 
-        Path path = record.method_43425();
+        Path path = levelSave.getLevelDatPath();
         if (Files.exists(path)) {
             T object = levelDataParser.apply(path, this.dataFixer);
             if (object != null) {
@@ -203,7 +206,7 @@ public class LevelStorage {
             }
         }
 
-        path = record.method_43426();
+        path = levelSave.getLevelDatOldPath();
         return Files.exists(path) ? levelDataParser.apply(path, this.dataFixer) : null;
     }
 
@@ -250,7 +253,7 @@ public class LevelStorage {
         };
     }
 
-    BiFunction<Path, DataFixer, LevelSummary> createLevelDataParser(LevelStorage.class_7411 record, boolean locked) {
+    BiFunction<Path, DataFixer, LevelSummary> createLevelDataParser(LevelStorage.LevelSave levelSave, boolean locked) {
         return (path, dataFixer) -> {
             try {
                 if (loadCompactLevelData(path) instanceof NbtCompound nbtCompound) {
@@ -266,13 +269,13 @@ public class LevelStorage {
                     int j = saveVersionInfo.getLevelFormatVersion();
                     if (j == 19132 || j == 19133) {
                         boolean bl2 = j != this.getCurrentVersion();
-                        Path path2 = record.method_43427();
+                        Path path2 = levelSave.getIconPath();
                         DataPackSettings dataPackSettings = dynamic.get("DataPacks")
                             .result()
                             .map(LevelStorage::parseDataPackSettings)
                             .orElse(DataPackSettings.SAFE_MODE);
                         LevelInfo levelInfo = LevelInfo.fromDynamic(dynamic, dataPackSettings);
-                        return new LevelSummary(levelInfo, saveVersionInfo, record.method_43422(), bl2, locked, path2);
+                        return new LevelSummary(levelInfo, saveVersionInfo, levelSave.getRootPath(), bl2, locked, path2);
                     }
                 } else {
                     LOGGER.warn("Invalid root tag in {}", path);
@@ -327,15 +330,56 @@ public class LevelStorage {
         return new LevelStorage.Session(directoryName);
     }
 
+    public record LevelList(List<LevelStorage.LevelSave> levels) implements Iterable<LevelStorage.LevelSave> {
+        public boolean isEmpty() {
+            return this.levels.isEmpty();
+        }
+
+        @Override
+        public Iterator<LevelStorage.LevelSave> iterator() {
+            return this.levels.iterator();
+        }
+    }
+
+    public record LevelSave(Path path) {
+        public String getRootPath() {
+            return this.path.getFileName().toString();
+        }
+
+        public Path getLevelDatPath() {
+            return this.getPath(WorldSavePath.LEVEL_DAT);
+        }
+
+        public Path getLevelDatOldPath() {
+            return this.getPath(WorldSavePath.LEVEL_DAT_OLD);
+        }
+
+        public Path getCorruptedLevelDatPath(LocalDateTime dateTime) {
+            return this.path.resolve(WorldSavePath.LEVEL_DAT.getRelativePath() + "_corrupted_" + dateTime.format(LevelStorage.TIME_FORMATTER));
+        }
+
+        public Path getIconPath() {
+            return this.getPath(WorldSavePath.ICON_PNG);
+        }
+
+        public Path getSessionLockPath() {
+            return this.getPath(WorldSavePath.SESSION_LOCK);
+        }
+
+        public Path getPath(WorldSavePath savePath) {
+            return this.path.resolve(savePath.getRelativePath());
+        }
+    }
+
     public class Session implements AutoCloseable {
         final SessionLock lock;
-        final LevelStorage.class_7411 directory;
+        final LevelStorage.LevelSave directory;
         private final String directoryName;
         private final Map<WorldSavePath, Path> paths = Maps.newHashMap();
 
         public Session(String directoryName) throws IOException {
             this.directoryName = directoryName;
-            this.directory = new LevelStorage.class_7411(LevelStorage.this.savesDirectory.resolve(directoryName));
+            this.directory = new LevelStorage.LevelSave(LevelStorage.this.savesDirectory.resolve(directoryName));
             this.lock = SessionLock.create(this.directory.path());
         }
 
@@ -344,7 +388,7 @@ public class LevelStorage {
         }
 
         public Path getDirectory(WorldSavePath savePath) {
-            return this.paths.computeIfAbsent(savePath, this.directory::method_43423);
+            return this.paths.computeIfAbsent(savePath, this.directory::getPath);
         }
 
         public Path getWorldDirectory(RegistryKey<World> key) {
@@ -393,8 +437,8 @@ public class LevelStorage {
             try {
                 File file2 = File.createTempFile("level", ".dat", file);
                 NbtIo.writeCompressed(nbtCompound2, file2);
-                File file3 = this.directory.method_43426().toFile();
-                File file4 = this.directory.method_43425().toFile();
+                File file3 = this.directory.getLevelDatOldPath().toFile();
+                File file4 = this.directory.getLevelDatPath().toFile();
                 Util.backupAndReplace(file4, file2, file3);
             } catch (Exception exception) {
                 LevelStorage.LOGGER.error("Failed to save level {}", file, exception);
@@ -402,12 +446,12 @@ public class LevelStorage {
         }
 
         public Optional<Path> getIconFile() {
-            return !this.lock.isValid() ? Optional.empty() : Optional.of(this.directory.method_43427());
+            return !this.lock.isValid() ? Optional.empty() : Optional.of(this.directory.getIconPath());
         }
 
         public void deleteSessionLock() throws IOException {
             this.checkValid();
-            final Path path = this.directory.method_43428();
+            final Path path = this.directory.getSessionLockPath();
             LevelStorage.LOGGER.info("Deleting level {}", this.directoryName);
 
             for (int i = 1; i <= 5; i++) {
@@ -456,7 +500,7 @@ public class LevelStorage {
 
         public void save(String name) throws IOException {
             this.checkValid();
-            Path path = this.directory.method_43425();
+            Path path = this.directory.getLevelDatPath();
             if (Files.exists(path)) {
                 NbtCompound nbtCompound = NbtIo.readCompressed(path.toFile());
                 NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
@@ -502,47 +546,6 @@ public class LevelStorage {
         @Override
         public void close() throws IOException {
             this.lock.close();
-        }
-    }
-
-    public record class_7410(List<LevelStorage.class_7411> levels) implements Iterable<LevelStorage.class_7411> {
-        public boolean method_43421() {
-            return this.levels.isEmpty();
-        }
-
-        @Override
-        public Iterator<LevelStorage.class_7411> iterator() {
-            return this.levels.iterator();
-        }
-    }
-
-    public record class_7411(Path path) {
-        public String method_43422() {
-            return this.path.getFileName().toString();
-        }
-
-        public Path method_43425() {
-            return this.method_43423(WorldSavePath.LEVEL_DAT);
-        }
-
-        public Path method_43426() {
-            return this.method_43423(WorldSavePath.LEVEL_DAT_OLD);
-        }
-
-        public Path method_43424(LocalDateTime localDateTime) {
-            return this.path.resolve(WorldSavePath.LEVEL_DAT.getRelativePath() + "_corrupted_" + localDateTime.format(LevelStorage.TIME_FORMATTER));
-        }
-
-        public Path method_43427() {
-            return this.method_43423(WorldSavePath.ICON_PNG);
-        }
-
-        public Path method_43428() {
-            return this.method_43423(WorldSavePath.SESSION_LOCK);
-        }
-
-        public Path method_43423(WorldSavePath worldSavePath) {
-            return this.path.resolve(worldSavePath.getRelativePath());
         }
     }
 }

@@ -8,6 +8,8 @@ import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import java.lang.management.GarbageCollectorMXBean;
+import java.lang.management.ManagementFactory;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -16,13 +18,13 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_340$class_7412;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
@@ -86,7 +88,7 @@ public class DebugHud extends DrawableHelper {
         types.put(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, "ML");
     });
     private final MinecraftClient client;
-    private final class_340$class_7412 field_38985;
+    private final DebugHud.AllocationRateCalculator allocationRateCalculator;
     private final TextRenderer textRenderer;
     private HitResult blockHit;
     private HitResult fluidHit;
@@ -100,10 +102,10 @@ public class DebugHud extends DrawableHelper {
     private static final int field_32192 = -256;
     private static final int field_32193 = -16711936;
 
-    public DebugHud(MinecraftClient minecraftClient) {
-        this.client = minecraftClient;
-        this.field_38985 = new class_340$class_7412();
-        this.textRenderer = minecraftClient.textRenderer;
+    public DebugHud(MinecraftClient client) {
+        this.client = client;
+        this.allocationRateCalculator = new DebugHud.AllocationRateCalculator();
+        this.textRenderer = client.textRenderer;
     }
 
     public void resetChunk() {
@@ -442,7 +444,7 @@ public class DebugHud extends DrawableHelper {
         List<String> list = Lists.newArrayList(
             String.format("Java: %s %dbit", System.getProperty("java.version"), this.client.is64Bit() ? 64 : 32),
             String.format("Mem: % 2d%% %03d/%03dMB", o * 100L / l, toMiB(o), toMiB(l)),
-            String.format("Allocation rate: %03dMB /s", toMiB(this.field_38985.method_43448(o))),
+            String.format("Allocation rate: %03dMB /s", toMiB(this.allocationRateCalculator.get(o))),
             String.format("Allocated: % 2d%% %03dMB", m * 100L / l, toMiB(m)),
             "",
             String.format("CPU: %s", GlDebugInfo.getCpuInfo()),
@@ -471,7 +473,7 @@ public class DebugHud extends DrawableHelper {
                 list.add(this.propertyToString(entry));
             }
 
-            blockState.streamTags().map(tagKey -> "#" + tagKey.id()).forEach(list::add);
+            blockState.streamTags().map(tag -> "#" + tag.id()).forEach(list::add);
         }
 
         if (this.fluidHit.getType() == HitResult.Type.BLOCK) {
@@ -485,7 +487,7 @@ public class DebugHud extends DrawableHelper {
                 list.add(this.propertyToString(entry2));
             }
 
-            fluidState.streamTags().map(tagKey -> "#" + tagKey.id()).forEach(list::add);
+            fluidState.streamTags().map(tag -> "#" + tag.id()).forEach(list::add);
         }
 
         Entity entity = this.client.targetedEntity;
@@ -559,7 +561,7 @@ public class DebugHud extends DrawableHelper {
         }
 
         bufferBuilder.end();
-        BufferRenderer.method_43433(bufferBuilder);
+        BufferRenderer.drawWithShader(bufferBuilder);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
         if (showFps) {
@@ -616,6 +618,45 @@ public class DebugHud extends DrawableHelper {
 
     private static long toMiB(long bytes) {
         return bytes / 1024L / 1024L;
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class AllocationRateCalculator {
+        private static final int INTERVAL = 500;
+        private static final List<GarbageCollectorMXBean> GARBAGE_COLLECTORS = ManagementFactory.getGarbageCollectorMXBeans();
+        private long lastCalculated = 0L;
+        private long allocatedBytes = -1L;
+        private long collectionCount = -1L;
+        private long allocationRate = 0L;
+
+        long get(long allocatedBytes) {
+            long l = System.currentTimeMillis();
+            if (l - this.lastCalculated < 500L) {
+                return this.allocationRate;
+            }
+
+            long m = getCollectionCount();
+            if (this.lastCalculated != 0L && m == this.collectionCount) {
+                double d = (double)TimeUnit.SECONDS.toMillis(1L) / (l - this.lastCalculated);
+                long n = allocatedBytes - this.allocatedBytes;
+                this.allocationRate = Math.round(n * d);
+            }
+
+            this.lastCalculated = l;
+            this.allocatedBytes = allocatedBytes;
+            this.collectionCount = m;
+            return this.allocationRate;
+        }
+
+        private static long getCollectionCount() {
+            long l = 0L;
+
+            for (GarbageCollectorMXBean garbageCollectorMXBean : GARBAGE_COLLECTORS) {
+                l += garbageCollectorMXBean.getCollectionCount();
+            }
+
+            return l;
+        }
     }
 }
 

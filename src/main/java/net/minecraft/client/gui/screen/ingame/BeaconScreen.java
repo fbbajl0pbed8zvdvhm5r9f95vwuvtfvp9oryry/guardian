@@ -31,8 +31,8 @@ import net.minecraft.util.Identifier;
 @Environment(EnvType.CLIENT)
 public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
     static final Identifier TEXTURE = new Identifier("textures/gui/container/beacon.png");
-    private static final Text PRIMARY_POWER_TEXT = Text.method_43471("block.minecraft.beacon.primary");
-    private static final Text SECONDARY_POWER_TEXT = Text.method_43471("block.minecraft.beacon.secondary");
+    private static final Text PRIMARY_POWER_TEXT = Text.translatable("block.minecraft.beacon.primary");
+    private static final Text SECONDARY_POWER_TEXT = Text.translatable("block.minecraft.beacon.secondary");
     private final List<BeaconScreen.BeaconButtonWidget> buttons = Lists.newArrayList();
     @Nullable
     StatusEffect primaryEffect;
@@ -155,7 +155,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         private boolean disabled;
 
         protected BaseButtonWidget(int x, int y) {
-            super(x, y, 22, 22, ScreenTexts.field_39003);
+            super(x, y, 22, 22, ScreenTexts.EMPTY);
         }
 
         protected BaseButtonWidget(int x, int y, Text message) {
@@ -271,7 +271,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         }
 
         protected MutableText getEffectName(StatusEffect statusEffect) {
-            return Text.method_43471(statusEffect.getTranslationKey());
+            return Text.translatable(statusEffect.getTranslationKey());
         }
 
         @Override
@@ -340,7 +340,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
 
         @Override
         protected MutableText getEffectName(StatusEffect statusEffect) {
-            return Text.method_43471(statusEffect.getTranslationKey()).append(" II");
+            return Text.translatable(statusEffect.getTranslationKey()).append(" II");
         }
 
         @Override

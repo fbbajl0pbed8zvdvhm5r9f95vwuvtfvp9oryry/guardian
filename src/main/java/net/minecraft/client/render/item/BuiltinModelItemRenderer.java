@@ -100,7 +100,7 @@ public class BuiltinModelItemRenderer implements SynchronousResourceReloader {
                         gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
                         nbtCompound.remove("SkullOwner");
                         SkullBlockEntity.loadProperties(
-                            gameProfile, gameProfilex -> nbtCompound.put("SkullOwner", NbtHelper.writeGameProfile(new NbtCompound(), gameProfilex))
+                            gameProfile, profile -> nbtCompound.put("SkullOwner", NbtHelper.writeGameProfile(new NbtCompound(), profile))
                         );
                     }
                 }

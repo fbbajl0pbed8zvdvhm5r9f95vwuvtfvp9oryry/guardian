@@ -159,7 +159,7 @@ public class ChaseClient {
                             serverWorld,
                             4,
                             "",
-                            ScreenTexts.field_39003,
+                            ScreenTexts.EMPTY,
                             this.minecraftServer,
                             serverPlayerEntity
                         );

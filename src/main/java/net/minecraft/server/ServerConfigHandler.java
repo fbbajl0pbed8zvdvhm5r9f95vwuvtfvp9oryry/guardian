@@ -48,7 +48,7 @@ public class ServerConfigHandler {
     }
 
     private static void lookupProfile(MinecraftServer server, Collection<String> bannedPlayers, ProfileLookupCallback callback) {
-        String[] strings = bannedPlayers.stream().filter(stringx -> !StringHelper.isEmpty(stringx)).toArray(String[]::new);
+        String[] strings = bannedPlayers.stream().filter(playerName -> !StringHelper.isEmpty(playerName)).toArray(String[]::new);
         if (server.isOnlineMode()) {
             server.getGameProfileRepo().findProfilesByNames(strings, Agent.MINECRAFT, callback);
         } else {
@@ -457,12 +457,12 @@ public class ServerConfigHandler {
     }
 
     static class ServerConfigException extends RuntimeException {
-        ServerConfigException(String title, Throwable other) {
-            super(title, other);
+        ServerConfigException(String message, Throwable cause) {
+            super(message, cause);
         }
 
-        ServerConfigException(String string) {
-            super(string);
+        ServerConfigException(String message) {
+            super(message);
         }
     }
 }

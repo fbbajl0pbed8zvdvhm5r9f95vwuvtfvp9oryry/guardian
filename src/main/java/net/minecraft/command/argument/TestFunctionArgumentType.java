@@ -29,7 +29,7 @@ public class TestFunctionArgumentType implements ArgumentType<TestFunction> {
             return optional.get();
         }
 
-        Message message = Text.method_43470("No such test: " + string);
+        Message message = Text.literal("No such test: " + string);
         throw new CommandSyntaxException(new SimpleCommandExceptionType(message), message);
     }
 

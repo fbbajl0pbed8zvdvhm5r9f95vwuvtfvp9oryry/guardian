@@ -74,13 +74,13 @@ import org.slf4j.Logger;
 public class CreateWorldScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TEMP_DIR_PREFIX = "mcworld-";
-    private static final Text GAME_MODE_TEXT = Text.method_43471("selectWorld.gameMode");
-    private static final Text ENTER_SEED_TEXT = Text.method_43471("selectWorld.enterSeed");
-    private static final Text SEED_INFO_TEXT = Text.method_43471("selectWorld.seedInfo");
-    private static final Text ENTER_NAME_TEXT = Text.method_43471("selectWorld.enterName");
-    private static final Text RESULT_FOLDER_TEXT = Text.method_43471("selectWorld.resultFolder");
-    private static final Text ALLOW_COMMANDS_INFO_TEXT = Text.method_43471("selectWorld.allowCommands.info");
-    private static final Text PREPARING_TEXT = Text.method_43471("createWorld.preparing");
+    private static final Text GAME_MODE_TEXT = Text.translatable("selectWorld.gameMode");
+    private static final Text ENTER_SEED_TEXT = Text.translatable("selectWorld.enterSeed");
+    private static final Text SEED_INFO_TEXT = Text.translatable("selectWorld.seedInfo");
+    private static final Text ENTER_NAME_TEXT = Text.translatable("selectWorld.enterName");
+    private static final Text RESULT_FOLDER_TEXT = Text.translatable("selectWorld.resultFolder");
+    private static final Text ALLOW_COMMANDS_INFO_TEXT = Text.translatable("selectWorld.allowCommands.info");
+    private static final Text PREPARING_TEXT = Text.translatable("createWorld.preparing");
     @Nullable
     private final Screen parent;
     private TextFieldWidget levelNameField;
@@ -163,7 +163,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     private CreateWorldScreen(@Nullable Screen parent, DataPackSettings dataPackSettings, MoreOptionsDialog moreOptionsDialog) {
-        super(Text.method_43471("selectWorld.create"));
+        super(Text.translatable("selectWorld.create"));
         this.parent = parent;
         this.levelName = I18n.translate("selectWorld.newWorld");
         this.dataPackSettings = dataPackSettings;
@@ -179,10 +179,10 @@ public class CreateWorldScreen extends Screen {
     @Override
     protected void init() {
         this.client.keyboard.setRepeatEvents(true);
-        this.levelNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20, Text.method_43471("selectWorld.enterName")) {
+        this.levelNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20, Text.translatable("selectWorld.enterName")) {
             @Override
             protected MutableText getNarrationMessage() {
-                return ScreenTexts.joinSentences(super.getNarrationMessage(), Text.method_43471("selectWorld.resultFolder"))
+                return ScreenTexts.joinSentences(super.getNarrationMessage(), Text.translatable("selectWorld.resultFolder"))
                     .append(" ")
                     .append(CreateWorldScreen.this.saveDirectoryName);
             }
@@ -213,18 +213,18 @@ public class CreateWorldScreen extends Screen {
             CyclingButtonWidget.builder(Difficulty::getTranslatableName)
                 .values(Difficulty.values())
                 .initially(this.getDifficulty())
-                .build(j, 100, 150, 20, Text.method_43471("options.difficulty"), (button, difficulty) -> this.currentDifficulty = difficulty)
+                .build(j, 100, 150, 20, Text.translatable("options.difficulty"), (button, difficulty) -> this.currentDifficulty = difficulty)
         );
         this.enableCheatsButton = this.addDrawableChild(
             CyclingButtonWidget.onOffBuilder(this.cheatsEnabled && !this.hardcore)
-                .narration(button -> ScreenTexts.joinSentences(button.getGenericNarrationMessage(), Text.method_43471("selectWorld.allowCommands.info")))
-                .build(i, 151, 150, 20, Text.method_43471("selectWorld.allowCommands"), (button, cheatsEnabled) -> {
+                .narration(button -> ScreenTexts.joinSentences(button.getGenericNarrationMessage(), Text.translatable("selectWorld.allowCommands.info")))
+                .build(i, 151, 150, 20, Text.translatable("selectWorld.allowCommands"), (button, cheatsEnabled) -> {
                     this.tweakedCheats = true;
                     this.cheatsEnabled = cheatsEnabled;
                 })
         );
         this.dataPacksButton = this.addDrawableChild(
-            new ButtonWidget(j, 151, 150, 20, Text.method_43471("selectWorld.dataPacks"), button -> this.openPackScreen())
+            new ButtonWidget(j, 151, 150, 20, Text.translatable("selectWorld.dataPacks"), button -> this.openPackScreen())
         );
         this.gameRulesButton = this.addDrawableChild(
             new ButtonWidget(
@@ -232,7 +232,7 @@ public class CreateWorldScreen extends Screen {
                 185,
                 150,
                 20,
-                Text.method_43471("selectWorld.gameRules"),
+                Text.translatable("selectWorld.gameRules"),
                 button -> this.client.setScreen(new EditGameRulesScreen(this.gameRules.copy(), optionalGameRules -> {
                     this.client.setScreen(this);
                     optionalGameRules.ifPresent(gameRules -> this.gameRules = gameRules);
@@ -241,10 +241,10 @@ public class CreateWorldScreen extends Screen {
         );
         this.moreOptionsDialog.init(this, this.client, this.textRenderer);
         this.moreOptionsButton = this.addDrawableChild(
-            new ButtonWidget(j, 185, 150, 20, Text.method_43471("selectWorld.moreWorldOptions"), button -> this.toggleMoreOptions())
+            new ButtonWidget(j, 185, 150, 20, Text.translatable("selectWorld.moreWorldOptions"), button -> this.toggleMoreOptions())
         );
         this.createLevelButton = this.addDrawableChild(
-            new ButtonWidget(i, this.height - 28, 150, 20, Text.method_43471("selectWorld.create"), button -> this.createLevel())
+            new ButtonWidget(i, this.height - 28, 150, 20, Text.translatable("selectWorld.create"), button -> this.createLevel())
         );
         this.createLevelButton.active = !this.levelName.isEmpty();
         this.addDrawableChild(new ButtonWidget(j, this.height - 28, 150, 20, ScreenTexts.CANCEL, button -> this.onCloseScreen()));
@@ -259,8 +259,8 @@ public class CreateWorldScreen extends Screen {
     }
 
     private void updateSettingsLabels() {
-        this.firstGameModeDescriptionLine = Text.method_43471("selectWorld.gameMode." + this.currentMode.translationSuffix + ".line1");
-        this.secondGameModeDescriptionLine = Text.method_43471("selectWorld.gameMode." + this.currentMode.translationSuffix + ".line2");
+        this.firstGameModeDescriptionLine = Text.translatable("selectWorld.gameMode." + this.currentMode.translationSuffix + ".line1");
+        this.secondGameModeDescriptionLine = Text.translatable("selectWorld.gameMode." + this.currentMode.translationSuffix + ".line2");
     }
 
     private void updateSaveFolderName() {
@@ -306,7 +306,7 @@ public class CreateWorldScreen extends Screen {
                 levelInfo, generatorOptionsHolder.generatorOptions(), generatorOptionsHolder.worldSettingsStability()
             );
             this.client
-                .method_41735()
+                .createIntegratedServerLoader()
                 .start(optional.get(), generatorOptionsHolder.dataPackContents(), generatorOptionsHolder.dynamicRegistryManager(), saveProperties);
         }
     }
@@ -392,7 +392,7 @@ public class CreateWorldScreen extends Screen {
         if (moreOptionsOpen) {
             this.moreOptionsButton.setMessage(ScreenTexts.DONE);
         } else {
-            this.moreOptionsButton.setMessage(Text.method_43471("selectWorld.moreWorldOptions"));
+            this.moreOptionsButton.setMessage(Text.translatable("selectWorld.moreWorldOptions"));
         }
 
         this.gameRulesButton.visible = !moreOptionsOpen;
@@ -439,7 +439,7 @@ public class CreateWorldScreen extends Screen {
             drawTextWithShadow(
                 matrices,
                 this.textRenderer,
-                Text.method_43473().append(RESULT_FOLDER_TEXT).append(" ").append(this.saveDirectoryName),
+                Text.empty().append(RESULT_FOLDER_TEXT).append(" ").append(this.saveDirectoryName),
                 this.width / 2 - 100,
                 85,
                 -6250336
@@ -483,7 +483,7 @@ public class CreateWorldScreen extends Screen {
     private void openPackScreen() {
         Pair<File, ResourcePackManager> pair = this.getScannedPack();
         if (pair != null) {
-            this.client.setScreen(new PackScreen(this, pair.getSecond(), this::applyDataPacks, pair.getFirst(), Text.method_43471("dataPack.title")));
+            this.client.setScreen(new PackScreen(this, pair.getSecond(), this::applyDataPacks, pair.getFirst(), Text.translatable("dataPack.title")));
         }
     }
 
@@ -494,7 +494,7 @@ public class CreateWorldScreen extends Screen {
         if (list.equals(this.dataPackSettings.getEnabled())) {
             this.dataPackSettings = dataPackSettings;
         } else {
-            this.client.send(() -> this.client.setScreen(new MessageScreen(Text.method_43471("dataPack.validation.working"))));
+            this.client.send(() -> this.client.setScreen(new MessageScreen(Text.translatable("dataPack.validation.working"))));
             SaveLoading.ServerConfig serverConfig = createServerConfig(dataPackManager, dataPackSettings);
             SaveLoading.<Pair, GeneratorOptionsHolder>load(
                     serverConfig,
@@ -552,10 +552,10 @@ public class CreateWorldScreen extends Screen {
                                                         this.client.setScreen(this);
                                                     }
                                                 },
-                                                Text.method_43471("dataPack.validation.failed"),
-                                                ScreenTexts.field_39003,
-                                                Text.method_43471("dataPack.validation.back"),
-                                                Text.method_43471("dataPack.validation.reset")
+                                                Text.translatable("dataPack.validation.failed"),
+                                                ScreenTexts.EMPTY,
+                                                Text.translatable("dataPack.validation.back"),
+                                                Text.translatable("dataPack.validation.reset")
                                             )
                                         )
                                 );
@@ -688,7 +688,7 @@ public class CreateWorldScreen extends Screen {
         Mode(String translationSuffix, GameMode defaultGameMode) {
             this.translationSuffix = translationSuffix;
             this.defaultGameMode = defaultGameMode;
-            this.text = Text.method_43471("selectWorld.gameMode." + translationSuffix);
+            this.text = Text.translatable("selectWorld.gameMode." + translationSuffix);
         }
 
         public Text asText() {

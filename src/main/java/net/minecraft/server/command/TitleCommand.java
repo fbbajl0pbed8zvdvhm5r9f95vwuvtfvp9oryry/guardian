@@ -110,9 +110,9 @@ public class TitleCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendFeedback(Text.method_43469("commands.title.cleared.single", targets.iterator().next().getDisplayName()), true);
+            source.sendFeedback(Text.translatable("commands.title.cleared.single", targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendFeedback(Text.method_43469("commands.title.cleared.multiple", targets.size()), true);
+            source.sendFeedback(Text.translatable("commands.title.cleared.multiple", targets.size()), true);
         }
 
         return targets.size();
@@ -126,9 +126,9 @@ public class TitleCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendFeedback(Text.method_43469("commands.title.reset.single", targets.iterator().next().getDisplayName()), true);
+            source.sendFeedback(Text.translatable("commands.title.reset.single", targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendFeedback(Text.method_43469("commands.title.reset.multiple", targets.size()), true);
+            source.sendFeedback(Text.translatable("commands.title.reset.multiple", targets.size()), true);
         }
 
         return targets.size();
@@ -142,9 +142,9 @@ public class TitleCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendFeedback(Text.method_43469("commands.title.show." + titleType + ".single", targets.iterator().next().getDisplayName()), true);
+            source.sendFeedback(Text.translatable("commands.title.show." + titleType + ".single", targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendFeedback(Text.method_43469("commands.title.show." + titleType + ".multiple", targets.size()), true);
+            source.sendFeedback(Text.translatable("commands.title.show." + titleType + ".multiple", targets.size()), true);
         }
 
         return targets.size();
@@ -158,9 +158,9 @@ public class TitleCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendFeedback(Text.method_43469("commands.title.times.single", targets.iterator().next().getDisplayName()), true);
+            source.sendFeedback(Text.translatable("commands.title.times.single", targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendFeedback(Text.method_43469("commands.title.times.multiple", targets.size()), true);
+            source.sendFeedback(Text.translatable("commands.title.times.multiple", targets.size()), true);
         }
 
         return targets.size();

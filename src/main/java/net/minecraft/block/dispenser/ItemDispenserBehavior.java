@@ -39,9 +39,9 @@ public class ItemDispenserBehavior implements DispenserBehavior {
         ItemEntity itemEntity = new ItemEntity(world, d, e, f, stack);
         double g = world.random.nextDouble() * 0.1 + 0.2;
         itemEntity.setVelocity(
-            world.random.method_43385(side.getOffsetX() * g, 0.0172275 * speed),
-            world.random.method_43385(0.2, 0.0172275 * speed),
-            world.random.method_43385(side.getOffsetZ() * g, 0.0172275 * speed)
+            world.random.nextPredictable(side.getOffsetX() * g, 0.0172275 * speed),
+            world.random.nextPredictable(0.2, 0.0172275 * speed),
+            world.random.nextPredictable(side.getOffsetZ() * g, 0.0172275 * speed)
         );
         world.spawnEntity(itemEntity);
     }

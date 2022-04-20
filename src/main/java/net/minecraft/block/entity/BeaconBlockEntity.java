@@ -304,7 +304,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
 
     @Override
     public Text getDisplayName() {
-        return this.customName != null ? this.customName : Text.method_43471("container.beacon");
+        return this.customName != null ? this.customName : Text.translatable("container.beacon");
     }
 
     @Override

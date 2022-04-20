@@ -42,9 +42,9 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.Renderer {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableTexture();
         BlockPos blockPos = new BlockPos(camera.getPos().x, 0.0, camera.getPos().z);
-        this.goalSelectors.forEach((integer, list) -> {
-            for (int i = 0; i < list.size(); i++) {
-                GoalSelectorDebugRenderer.GoalSelector goalSelector = list.get(i);
+        this.goalSelectors.forEach((index, selectors) -> {
+            for (int i = 0; i < selectors.size(); i++) {
+                GoalSelectorDebugRenderer.GoalSelector goalSelector = selectors.get(i);
                 if (blockPos.isWithinDistance(goalSelector.pos, 160.0)) {
                     double d = goalSelector.pos.getX() + 0.5;
                     double e = goalSelector.pos.getY() + 2.0 + i * 0.25;

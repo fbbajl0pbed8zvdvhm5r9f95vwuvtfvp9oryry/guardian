@@ -163,7 +163,7 @@ public class ServerNetworkIo {
                             }
 
                             LOGGER.warn("Failed to handle packet for {}", clientConnection.getAddress(), exception);
-                            Text text = Text.method_43470("Internal server error");
+                            Text text = Text.literal("Internal server error");
                             clientConnection.send(new DisconnectS2CPacket(text), future -> clientConnection.disconnect(text));
                             clientConnection.disableAutoRead();
                         }

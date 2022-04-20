@@ -45,7 +45,7 @@ public class SignEditScreen extends Screen {
     private final String[] text;
 
     public SignEditScreen(SignBlockEntity sign, boolean filtered) {
-        super(Text.method_43471("sign.edit"));
+        super(Text.translatable("sign.edit"));
         this.text = IntStream.range(0, 4).mapToObj(row -> sign.getTextOnRow(row, filtered)).map(Text::getString).toArray(String[]::new);
         this.sign = sign;
     }
@@ -59,7 +59,7 @@ public class SignEditScreen extends Screen {
             () -> this.text[this.currentRow],
             text -> {
                 this.text[this.currentRow] = text;
-                this.sign.setTextOnRow(this.currentRow, Text.method_43470(text));
+                this.sign.setTextOnRow(this.currentRow, Text.literal(text));
             },
             SelectionManager.makeClipboardGetter(this.client),
             SelectionManager.makeClipboardSetter(this.client),
@@ -206,7 +206,7 @@ public class SignEditScreen extends Screen {
                     bufferBuilder.vertex(matrix4f, y, l, 0.0F).color(0, 0, 255, 255).next();
                     bufferBuilder.vertex(matrix4f, x, l, 0.0F).color(0, 0, 255, 255).next();
                     bufferBuilder.end();
-                    BufferRenderer.method_43433(bufferBuilder);
+                    BufferRenderer.drawWithShader(bufferBuilder);
                     RenderSystem.disableColorLogicOp();
                     RenderSystem.enableTexture();
                 }

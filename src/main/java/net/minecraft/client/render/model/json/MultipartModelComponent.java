@@ -79,12 +79,12 @@ public class MultipartModelComponent {
             if (set.size() == 1) {
                 if (object.has("OR")) {
                     List<MultipartModelSelector> list = Streams.stream(JsonHelper.getArray(object, "OR"))
-                        .map(jsonElement -> deserializeSelector(jsonElement.getAsJsonObject()))
+                        .map(json -> deserializeSelector(json.getAsJsonObject()))
                         .collect(Collectors.toList());
                     return new OrMultipartModelSelector(list);
                 } else if (object.has("AND")) {
                     List<MultipartModelSelector> list2 = Streams.stream(JsonHelper.getArray(object, "AND"))
-                        .map(jsonElement -> deserializeSelector(jsonElement.getAsJsonObject()))
+                        .map(json -> deserializeSelector(json.getAsJsonObject()))
                         .collect(Collectors.toList());
                     return new AndMultipartModelSelector(list2);
                 } else {

@@ -54,7 +54,7 @@ public class TimeCommand {
     }
 
     private static int executeQuery(ServerCommandSource source, int time) {
-        source.sendFeedback(Text.method_43469("commands.time.query", time), false);
+        source.sendFeedback(Text.translatable("commands.time.query", time), false);
         return time;
     }
 
@@ -63,7 +63,7 @@ public class TimeCommand {
             serverWorld.setTimeOfDay(time);
         }
 
-        source.sendFeedback(Text.method_43469("commands.time.set", time), true);
+        source.sendFeedback(Text.translatable("commands.time.set", time), true);
         return getDayTime(source.getWorld());
     }
 
@@ -73,7 +73,7 @@ public class TimeCommand {
         }
 
         int i = getDayTime(source.getWorld());
-        source.sendFeedback(Text.method_43469("commands.time.set", i), true);
+        source.sendFeedback(Text.translatable("commands.time.set", i), true);
         return i;
     }
 }

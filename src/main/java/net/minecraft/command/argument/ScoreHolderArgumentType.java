@@ -38,7 +38,7 @@ public class ScoreHolderArgumentType implements ArgumentType<ScoreHolderArgument
     };
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "*", "@e");
     private static final SimpleCommandExceptionType EMPTY_SCORE_HOLDER_EXCEPTION = new SimpleCommandExceptionType(
-        Text.method_43471("argument.scoreHolder.empty")
+        Text.translatable("argument.scoreHolder.empty")
     );
     final boolean multiple;
 

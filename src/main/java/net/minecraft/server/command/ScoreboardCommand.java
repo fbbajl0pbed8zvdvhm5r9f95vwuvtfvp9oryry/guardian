@@ -31,22 +31,22 @@ import net.minecraft.text.Texts;
 
 public class ScoreboardCommand {
     private static final SimpleCommandExceptionType OBJECTIVES_ADD_DUPLICATE_EXCEPTION = new SimpleCommandExceptionType(
-        Text.method_43471("commands.scoreboard.objectives.add.duplicate")
+        Text.translatable("commands.scoreboard.objectives.add.duplicate")
     );
     private static final SimpleCommandExceptionType OBJECTIVES_DISPLAY_ALREADY_EMPTY_EXCEPTION = new SimpleCommandExceptionType(
-        Text.method_43471("commands.scoreboard.objectives.display.alreadyEmpty")
+        Text.translatable("commands.scoreboard.objectives.display.alreadyEmpty")
     );
     private static final SimpleCommandExceptionType OBJECTIVES_DISPLAY_ALREADY_SET_EXCEPTION = new SimpleCommandExceptionType(
-        Text.method_43471("commands.scoreboard.objectives.display.alreadySet")
+        Text.translatable("commands.scoreboard.objectives.display.alreadySet")
     );
     private static final SimpleCommandExceptionType PLAYERS_ENABLE_FAILED_EXCEPTION = new SimpleCommandExceptionType(
-        Text.method_43471("commands.scoreboard.players.enable.failed")
+        Text.translatable("commands.scoreboard.players.enable.failed")
     );
     private static final SimpleCommandExceptionType PLAYERS_ENABLE_INVALID_EXCEPTION = new SimpleCommandExceptionType(
-        Text.method_43471("commands.scoreboard.players.enable.invalid")
+        Text.translatable("commands.scoreboard.players.enable.invalid")
     );
     private static final Dynamic2CommandExceptionType PLAYERS_GET_NULL_EXCEPTION = new Dynamic2CommandExceptionType(
-        (objective, target) -> Text.method_43469("commands.scoreboard.players.get.null", objective, target)
+        (objective, target) -> Text.translatable("commands.scoreboard.players.get.null", objective, target)
     );
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -67,7 +67,7 @@ public class ScoreboardCommand {
                                                         context.getSource(),
                                                         StringArgumentType.getString(context, "objective"),
                                                         ScoreboardCriterionArgumentType.getCriterion(context, "criteria"),
-                                                        Text.method_43470(StringArgumentType.getString(context, "objective"))
+                                                        Text.literal(StringArgumentType.getString(context, "objective"))
                                                     )
                                                 )
                                                 .then(
@@ -351,7 +351,7 @@ public class ScoreboardCommand {
 
         ScoreboardPlayerScore scoreboardPlayerScore = scoreboard.getPlayerScore(target, objective);
         source.sendFeedback(
-            Text.method_43469("commands.scoreboard.players.get.success", target, scoreboardPlayerScore.getScore(), objective.toHoverableText()), false
+            Text.translatable("commands.scoreboard.players.get.success", target, scoreboardPlayerScore.getScore(), objective.toHoverableText()), false
         );
         return scoreboardPlayerScore.getScore();
     }
@@ -380,12 +380,12 @@ public class ScoreboardCommand {
 
         if (targets.size() == 1) {
             source.sendFeedback(
-                Text.method_43469("commands.scoreboard.players.operation.success.single", targetObjective.toHoverableText(), targets.iterator().next(), i),
+                Text.translatable("commands.scoreboard.players.operation.success.single", targetObjective.toHoverableText(), targets.iterator().next(), i),
                 true
             );
         } else {
             source.sendFeedback(
-                Text.method_43469("commands.scoreboard.players.operation.success.multiple", targetObjective.toHoverableText(), targets.size()), true
+                Text.translatable("commands.scoreboard.players.operation.success.multiple", targetObjective.toHoverableText(), targets.size()), true
             );
         }
 
@@ -414,10 +414,10 @@ public class ScoreboardCommand {
 
         if (targets.size() == 1) {
             source.sendFeedback(
-                Text.method_43469("commands.scoreboard.players.enable.success.single", objective.toHoverableText(), targets.iterator().next()), true
+                Text.translatable("commands.scoreboard.players.enable.success.single", objective.toHoverableText(), targets.iterator().next()), true
             );
         } else {
-            source.sendFeedback(Text.method_43469("commands.scoreboard.players.enable.success.multiple", objective.toHoverableText(), targets.size()), true);
+            source.sendFeedback(Text.translatable("commands.scoreboard.players.enable.success.multiple", objective.toHoverableText(), targets.size()), true);
         }
 
         return i;
@@ -431,9 +431,9 @@ public class ScoreboardCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendFeedback(Text.method_43469("commands.scoreboard.players.reset.all.single", targets.iterator().next()), true);
+            source.sendFeedback(Text.translatable("commands.scoreboard.players.reset.all.single", targets.iterator().next()), true);
         } else {
-            source.sendFeedback(Text.method_43469("commands.scoreboard.players.reset.all.multiple", targets.size()), true);
+            source.sendFeedback(Text.translatable("commands.scoreboard.players.reset.all.multiple", targets.size()), true);
         }
 
         return targets.size();
@@ -448,10 +448,10 @@ public class ScoreboardCommand {
 
         if (targets.size() == 1) {
             source.sendFeedback(
-                Text.method_43469("commands.scoreboard.players.reset.specific.single", objective.toHoverableText(), targets.iterator().next()), true
+                Text.translatable("commands.scoreboard.players.reset.specific.single", objective.toHoverableText(), targets.iterator().next()), true
             );
         } else {
-            source.sendFeedback(Text.method_43469("commands.scoreboard.players.reset.specific.multiple", objective.toHoverableText(), targets.size()), true);
+            source.sendFeedback(Text.translatable("commands.scoreboard.players.reset.specific.multiple", objective.toHoverableText(), targets.size()), true);
         }
 
         return targets.size();
@@ -467,10 +467,10 @@ public class ScoreboardCommand {
 
         if (targets.size() == 1) {
             source.sendFeedback(
-                Text.method_43469("commands.scoreboard.players.set.success.single", objective.toHoverableText(), targets.iterator().next(), score), true
+                Text.translatable("commands.scoreboard.players.set.success.single", objective.toHoverableText(), targets.iterator().next(), score), true
             );
         } else {
-            source.sendFeedback(Text.method_43469("commands.scoreboard.players.set.success.multiple", objective.toHoverableText(), targets.size(), score), true);
+            source.sendFeedback(Text.translatable("commands.scoreboard.players.set.success.multiple", objective.toHoverableText(), targets.size(), score), true);
         }
 
         return score * targets.size();
@@ -488,10 +488,10 @@ public class ScoreboardCommand {
 
         if (targets.size() == 1) {
             source.sendFeedback(
-                Text.method_43469("commands.scoreboard.players.add.success.single", score, objective.toHoverableText(), targets.iterator().next(), i), true
+                Text.translatable("commands.scoreboard.players.add.success.single", score, objective.toHoverableText(), targets.iterator().next(), i), true
             );
         } else {
-            source.sendFeedback(Text.method_43469("commands.scoreboard.players.add.success.multiple", score, objective.toHoverableText(), targets.size()), true);
+            source.sendFeedback(Text.translatable("commands.scoreboard.players.add.success.multiple", score, objective.toHoverableText(), targets.size()), true);
         }
 
         return i;
@@ -509,11 +509,11 @@ public class ScoreboardCommand {
 
         if (targets.size() == 1) {
             source.sendFeedback(
-                Text.method_43469("commands.scoreboard.players.remove.success.single", score, objective.toHoverableText(), targets.iterator().next(), i), true
+                Text.translatable("commands.scoreboard.players.remove.success.single", score, objective.toHoverableText(), targets.iterator().next(), i), true
             );
         } else {
             source.sendFeedback(
-                Text.method_43469("commands.scoreboard.players.remove.success.multiple", score, objective.toHoverableText(), targets.size()), true
+                Text.translatable("commands.scoreboard.players.remove.success.multiple", score, objective.toHoverableText(), targets.size()), true
             );
         }
 
@@ -523,9 +523,9 @@ public class ScoreboardCommand {
     private static int executeListPlayers(ServerCommandSource source) {
         Collection<String> collection = source.getServer().getScoreboard().getKnownPlayers();
         if (collection.isEmpty()) {
-            source.sendFeedback(Text.method_43471("commands.scoreboard.players.list.empty"), false);
+            source.sendFeedback(Text.translatable("commands.scoreboard.players.list.empty"), false);
         } else {
-            source.sendFeedback(Text.method_43469("commands.scoreboard.players.list.success", collection.size(), Texts.joinOrdered(collection)), false);
+            source.sendFeedback(Text.translatable("commands.scoreboard.players.list.success", collection.size(), Texts.joinOrdered(collection)), false);
         }
 
         return collection.size();
@@ -534,13 +534,13 @@ public class ScoreboardCommand {
     private static int executeListScores(ServerCommandSource source, String target) {
         Map<ScoreboardObjective, ScoreboardPlayerScore> map = source.getServer().getScoreboard().getPlayerObjectives(target);
         if (map.isEmpty()) {
-            source.sendFeedback(Text.method_43469("commands.scoreboard.players.list.entity.empty", target), false);
+            source.sendFeedback(Text.translatable("commands.scoreboard.players.list.entity.empty", target), false);
         } else {
-            source.sendFeedback(Text.method_43469("commands.scoreboard.players.list.entity.success", target, map.size()), false);
+            source.sendFeedback(Text.translatable("commands.scoreboard.players.list.entity.success", target, map.size()), false);
 
             for (Entry<ScoreboardObjective, ScoreboardPlayerScore> entry : map.entrySet()) {
                 source.sendFeedback(
-                    Text.method_43469("commands.scoreboard.players.list.entity.entry", entry.getKey().toHoverableText(), entry.getValue().getScore()), false
+                    Text.translatable("commands.scoreboard.players.list.entity.entry", entry.getKey().toHoverableText(), entry.getValue().getScore()), false
                 );
             }
         }
@@ -555,7 +555,7 @@ public class ScoreboardCommand {
         }
 
         scoreboard.setObjectiveSlot(slot, null);
-        source.sendFeedback(Text.method_43469("commands.scoreboard.objectives.display.cleared", Scoreboard.getDisplaySlotNames()[slot]), true);
+        source.sendFeedback(Text.translatable("commands.scoreboard.objectives.display.cleared", Scoreboard.getDisplaySlotNames()[slot]), true);
         return 0;
     }
 
@@ -567,7 +567,7 @@ public class ScoreboardCommand {
 
         scoreboard.setObjectiveSlot(slot, objective);
         source.sendFeedback(
-            Text.method_43469("commands.scoreboard.objectives.display.set", Scoreboard.getDisplaySlotNames()[slot], objective.getDisplayName()), true
+            Text.translatable("commands.scoreboard.objectives.display.set", Scoreboard.getDisplaySlotNames()[slot], objective.getDisplayName()), true
         );
         return 0;
     }
@@ -575,7 +575,7 @@ public class ScoreboardCommand {
     private static int executeModifyObjective(ServerCommandSource source, ScoreboardObjective objective, Text displayName) {
         if (!objective.getDisplayName().equals(displayName)) {
             objective.setDisplayName(displayName);
-            source.sendFeedback(Text.method_43469("commands.scoreboard.objectives.modify.displayname", objective.getName(), objective.toHoverableText()), true);
+            source.sendFeedback(Text.translatable("commands.scoreboard.objectives.modify.displayname", objective.getName(), objective.toHoverableText()), true);
         }
 
         return 0;
@@ -584,7 +584,7 @@ public class ScoreboardCommand {
     private static int executeModifyRenderType(ServerCommandSource source, ScoreboardObjective objective, ScoreboardCriterion.RenderType type) {
         if (objective.getRenderType() != type) {
             objective.setRenderType(type);
-            source.sendFeedback(Text.method_43469("commands.scoreboard.objectives.modify.rendertype", objective.toHoverableText()), true);
+            source.sendFeedback(Text.translatable("commands.scoreboard.objectives.modify.rendertype", objective.toHoverableText()), true);
         }
 
         return 0;
@@ -593,7 +593,7 @@ public class ScoreboardCommand {
     private static int executeRemoveObjective(ServerCommandSource source, ScoreboardObjective objective) {
         Scoreboard scoreboard = source.getServer().getScoreboard();
         scoreboard.removeObjective(objective);
-        source.sendFeedback(Text.method_43469("commands.scoreboard.objectives.remove.success", objective.toHoverableText()), true);
+        source.sendFeedback(Text.translatable("commands.scoreboard.objectives.remove.success", objective.toHoverableText()), true);
         return scoreboard.getObjectives().size();
     }
 
@@ -605,17 +605,17 @@ public class ScoreboardCommand {
 
         scoreboard.addObjective(objective, criteria, displayName, criteria.getDefaultRenderType());
         ScoreboardObjective scoreboardObjective = scoreboard.getNullableObjective(objective);
-        source.sendFeedback(Text.method_43469("commands.scoreboard.objectives.add.success", scoreboardObjective.toHoverableText()), true);
+        source.sendFeedback(Text.translatable("commands.scoreboard.objectives.add.success", scoreboardObjective.toHoverableText()), true);
         return scoreboard.getObjectives().size();
     }
 
     private static int executeListObjectives(ServerCommandSource source) {
         Collection<ScoreboardObjective> collection = source.getServer().getScoreboard().getObjectives();
         if (collection.isEmpty()) {
-            source.sendFeedback(Text.method_43471("commands.scoreboard.objectives.list.empty"), false);
+            source.sendFeedback(Text.translatable("commands.scoreboard.objectives.list.empty"), false);
         } else {
             source.sendFeedback(
-                Text.method_43469(
+                Text.translatable(
                     "commands.scoreboard.objectives.list.success", collection.size(), Texts.join(collection, ScoreboardObjective::toHoverableText)
                 ),
                 false

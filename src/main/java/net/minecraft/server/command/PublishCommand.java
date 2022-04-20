@@ -9,9 +9,9 @@ import net.minecraft.client.util.NetworkUtils;
 import net.minecraft.text.Text;
 
 public class PublishCommand {
-    private static final SimpleCommandExceptionType FAILED_EXCEPTION = new SimpleCommandExceptionType(Text.method_43471("commands.publish.failed"));
+    private static final SimpleCommandExceptionType FAILED_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("commands.publish.failed"));
     private static final DynamicCommandExceptionType ALREADY_PUBLISHED_EXCEPTION = new DynamicCommandExceptionType(
-        port -> Text.method_43469("commands.publish.alreadyPublished", port)
+        port -> Text.translatable("commands.publish.alreadyPublished", port)
     );
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -35,7 +35,7 @@ public class PublishCommand {
             throw FAILED_EXCEPTION.create();
         }
 
-        source.sendFeedback(Text.method_43469("commands.publish.success", port), true);
+        source.sendFeedback(Text.translatable("commands.publish.success", port), true);
         return port;
     }
 }

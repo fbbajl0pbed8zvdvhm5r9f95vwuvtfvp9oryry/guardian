@@ -21,10 +21,8 @@ public class AndMultipartModelSelector implements MultipartModelSelector {
 
     @Override
     public Predicate<BlockState> getPredicate(StateManager<Block, BlockState> stateFactory) {
-        List<Predicate<BlockState>> list = Streams.stream(this.selectors)
-            .map(multipartModelSelector -> multipartModelSelector.getPredicate(stateFactory))
-            .collect(Collectors.toList());
-        return blockState -> list.stream().allMatch(predicate -> predicate.test(blockState));
+        List<Predicate<BlockState>> list = Streams.stream(this.selectors).map(selector -> selector.getPredicate(stateFactory)).collect(Collectors.toList());
+        return state -> list.stream().allMatch(predicate -> predicate.test(state));
     }
 }
 
