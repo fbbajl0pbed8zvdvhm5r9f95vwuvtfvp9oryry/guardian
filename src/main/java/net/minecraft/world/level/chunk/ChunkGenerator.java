@@ -95,7 +95,7 @@ public abstract class ChunkGenerator {
     private final Map<ConcentricRingsStructurePlacement, CompletableFuture<List<ChunkPos>>> ringPositions = new Object2ObjectArrayMap<>();
     private boolean hasGeneratedPositions;
 
-    protected static final <T extends ChunkGenerator> P1<Mu<T>, Registry<StructureSet>> commonCodec(Instance<T> instance) {
+    protected static <T extends ChunkGenerator> P1<Mu<T>, Registry<StructureSet>> commonCodec(Instance<T> instance) {
         return instance.group(RegistryOps.retrieveRegistry(Registry.STRUCTURE_SET_REGISTRY).forGetter(chunkGenerator -> chunkGenerator.structureSets));
     }
 
@@ -120,15 +120,17 @@ public abstract class ChunkGenerator {
             .forEach(
                 holder -> {
                     StructureSet structureSet = holder.value();
+                    boolean bl = false;
 
                     for (StructureSet.StructureSelectionEntry structureSelectionEntry : structureSet.structures()) {
-                        this.placementsForStructure
-                            .computeIfAbsent(structureSelectionEntry.structure().value(), structure -> new ArrayList<>())
-                            .add(structureSet.placement());
+                        Structure structure = structureSelectionEntry.structure().value();
+                        if (structure.biomes().stream().anyMatch(set::contains)) {
+                            this.placementsForStructure.computeIfAbsent(structure, structurex -> new ArrayList<>()).add(structureSet.placement());
+                            bl = true;
+                        }
                     }
 
-                    if (structureSet.placement() instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement
-                        && set.stream().anyMatch(concentricRingsStructurePlacement.preferredBiomes()::contains)) {
+                    if (bl && structureSet.placement() instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
                         this.ringPositions
                             .put(
                                 concentricRingsStructurePlacement,
@@ -229,28 +231,20 @@ public abstract class ChunkGenerator {
     public Pair<BlockPos, Holder<Structure>> findNearestMapStructure(
         ServerLevel serverLevel, HolderSet<Structure> holderSet, BlockPos blockPos, int i, boolean bl
     ) {
-        Set<Holder<Biome>> set = holderSet.stream().flatMap(holder -> holder.value().biomes().stream()).collect(Collectors.toSet());
-        if (set.isEmpty()) {
-            return null;
+        Map<StructurePlacement, Set<Holder<Structure>>> map = new Object2ObjectArrayMap<>();
+
+        for (Holder<Structure> holder : holderSet) {
+            for (StructurePlacement structurePlacement : this.getPlacementsForStructure(holder, serverLevel.getChunkSource().randomState())) {
+                map.computeIfAbsent(structurePlacement, structurePlacementx -> new ObjectArraySet<>()).add(holder);
+            }
         }
 
-        Set<Holder<Biome>> set2 = this.runtimeBiomeSource.possibleBiomes();
-        if (Collections.disjoint(set2, set)) {
+        if (map.isEmpty()) {
             return null;
         }
 
         Pair<BlockPos, Holder<Structure>> pair = null;
         double d = Double.MAX_VALUE;
-        Map<StructurePlacement, Set<Holder<Structure>>> map = new Object2ObjectArrayMap<>();
-
-        for (Holder<Structure> holder : holderSet) {
-            if (!set2.stream().noneMatch(holder.value().biomes()::contains)) {
-                for (StructurePlacement structurePlacement : this.getPlacementsForStructure(holder, serverLevel.getChunkSource().randomState())) {
-                    map.computeIfAbsent(structurePlacement, structurePlacementx -> new ObjectArraySet<>()).add(holder);
-                }
-            }
-        }
-
         StructureManager structureManager = serverLevel.structureManager();
         List<Entry<StructurePlacement, Set<Holder<Structure>>>> list = new ArrayList<>(map.size());
 

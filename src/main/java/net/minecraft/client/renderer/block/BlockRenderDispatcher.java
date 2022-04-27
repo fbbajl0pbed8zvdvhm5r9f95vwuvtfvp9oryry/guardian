@@ -58,7 +58,7 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         }
     }
 
-    public boolean renderBatched(
+    public void renderBatched(
         BlockState blockState,
         BlockPos blockPos,
         BlockAndTintGetter blockAndTintGetter,
@@ -69,9 +69,8 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
     ) {
         try {
             RenderShape renderShape = blockState.getRenderShape();
-            return renderShape != RenderShape.MODEL
-                ? false
-                : this.modelRenderer
+            if (renderShape == RenderShape.MODEL) {
+                this.modelRenderer
                     .tesselateBlock(
                         blockAndTintGetter,
                         this.getBlockModel(blockState),
@@ -84,6 +83,7 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
                         blockState.getSeed(blockPos),
                         OverlayTexture.NO_OVERLAY
                     );
+            }
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating block in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
@@ -92,11 +92,11 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         }
     }
 
-    public boolean renderLiquid(
+    public void renderLiquid(
         BlockPos blockPos, BlockAndTintGetter blockAndTintGetter, VertexConsumer vertexConsumer, BlockState blockState, FluidState fluidState
     ) {
         try {
-            return this.liquidBlockRenderer.tesselate(blockAndTintGetter, blockPos, vertexConsumer, blockState, fluidState);
+            this.liquidBlockRenderer.tesselate(blockAndTintGetter, blockPos, vertexConsumer, blockState, fluidState);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating liquid in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");

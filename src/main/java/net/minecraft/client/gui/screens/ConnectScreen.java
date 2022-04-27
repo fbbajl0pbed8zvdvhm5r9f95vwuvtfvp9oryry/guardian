@@ -24,6 +24,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
+import net.minecraft.world.entity.player.ProfilePublicKey;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -82,6 +83,8 @@ public class ConnectScreen extends Screen {
                     }
 
                     inetSocketAddress = optional.get();
+                    String string = minecraft.getUser().getName();
+                    ProfilePublicKey profilePublicKey = minecraft.getProfileKeyPairManager().profilePublicKey();
                     ConnectScreen.this.connection = Connection.connectToServer(inetSocketAddress, minecraft.options.useNativeTransport());
                     ConnectScreen.this.connection
                         .setListener(
@@ -91,7 +94,7 @@ public class ConnectScreen extends Screen {
                         );
                     ConnectScreen.this.connection
                         .send(new ClientIntentionPacket(inetSocketAddress.getHostName(), inetSocketAddress.getPort(), ConnectionProtocol.LOGIN));
-                    ConnectScreen.this.connection.send(new ServerboundHelloPacket(minecraft.getUser().getGameProfile()));
+                    ConnectScreen.this.connection.send(new ServerboundHelloPacket(string, Optional.ofNullable(profilePublicKey)));
                 } catch (Exception exception) {
                     if (ConnectScreen.this.aborted) {
                         return;
@@ -105,7 +108,7 @@ public class ConnectScreen extends Screen {
                     }
 
                     ConnectScreen.LOGGER.error("Couldn't connect to server", exception);
-                    String string = inetSocketAddress == null
+                    String string2 = inetSocketAddress == null
                         ? exception3.getMessage()
                         : exception3.getMessage()
                             .replaceAll(inetSocketAddress.getHostName() + ":" + inetSocketAddress.getPort(), "")
@@ -113,7 +116,7 @@ public class ConnectScreen extends Screen {
                     minecraft.execute(
                         () -> minecraft.setScreen(
                             new DisconnectedScreen(
-                                ConnectScreen.this.parent, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", string)
+                                ConnectScreen.this.parent, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", string2)
                             )
                         )
                     );

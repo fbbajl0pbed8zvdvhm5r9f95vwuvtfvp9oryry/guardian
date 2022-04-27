@@ -35,6 +35,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         this.pathTypesByPosCache.clear();
     }
 
+    @Nullable
     @Override
     public Node getStart() {
         return super.getNode(
@@ -42,9 +43,10 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         );
     }
 
+    @Nullable
     @Override
     public Target getGoal(double d, double e, double f) {
-        return new Target(super.getNode(Mth.floor(d), Mth.floor(e), Mth.floor(f)));
+        return this.getTargetFromNode(super.getNode(Mth.floor(d), Mth.floor(e), Mth.floor(f)));
     }
 
     @Override
@@ -88,10 +90,12 @@ public class SwimNodeEvaluator extends NodeEvaluator {
             float f = this.mob.getPathfindingMalus(blockPathTypes);
             if (f >= 0.0F) {
                 node = super.getNode(i, j, k);
-                node.type = blockPathTypes;
-                node.costMalus = Math.max(node.costMalus, f);
-                if (this.level.getFluidState(new BlockPos(i, j, k)).isEmpty()) {
-                    node.costMalus += 8.0F;
+                if (node != null) {
+                    node.type = blockPathTypes;
+                    node.costMalus = Math.max(node.costMalus, f);
+                    if (this.level.getFluidState(new BlockPos(i, j, k)).isEmpty()) {
+                        node.costMalus += 8.0F;
+                    }
                 }
             }
         }

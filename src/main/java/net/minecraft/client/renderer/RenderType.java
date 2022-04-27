@@ -905,9 +905,9 @@ public abstract class RenderType extends RenderStateShard {
                 bufferBuilder.setQuadSortOrigin(i, j, k);
             }
 
-            bufferBuilder.end();
+            BufferBuilder.RenderedBuffer renderedBuffer = bufferBuilder.end();
             this.setupRenderState();
-            BufferUploader.drawWithShader(bufferBuilder);
+            BufferUploader.drawWithShader(renderedBuffer);
             this.clearRenderState();
         }
     }
