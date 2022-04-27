@@ -12,7 +12,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
@@ -43,8 +42,14 @@ public class MangroveRootPlacer extends RootPlacer {
         TreeConfiguration treeConfiguration
     ) {
         List<BlockPos> list = Lists.newArrayList();
-        if (!this.canPlaceRoot(levelSimulatedReader, blockPos2)) {
-            return false;
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+
+        while (mutableBlockPos.getY() < blockPos2.getY()) {
+            if (!this.canPlaceRoot(levelSimulatedReader, mutableBlockPos)) {
+                return false;
+            }
+
+            mutableBlockPos.move(Direction.UP);
         }
 
         list.add(blockPos2.below());
@@ -110,8 +115,9 @@ public class MangroveRootPlacer extends RootPlacer {
         }
     }
 
+    @Override
     protected boolean canPlaceRoot(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
-        return TreeFeature.validTreePos(levelSimulatedReader, blockPos)
+        return super.canPlaceRoot(levelSimulatedReader, blockPos)
             || levelSimulatedReader.isStateAtPosition(blockPos, blockState -> blockState.is(this.mangroveRootPlacement.canGrowThrough()));
     }
 

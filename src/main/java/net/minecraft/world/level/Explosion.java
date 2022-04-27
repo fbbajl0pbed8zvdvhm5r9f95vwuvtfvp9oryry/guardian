@@ -261,6 +261,7 @@ public class Explosion {
 
         if (bl2) {
             ObjectArrayList<Pair<ItemStack, BlockPos>> objectArrayList = new ObjectArrayList<>();
+            boolean bl3 = this.getSourceMob() instanceof Player;
             Util.shuffle(this.toBlow, this.level.random);
 
             for (BlockPos blockPos : this.toBlow) {
@@ -269,9 +270,9 @@ public class Explosion {
                 if (!blockState.isAir()) {
                     BlockPos blockPos2 = blockPos.immutable();
                     this.level.getProfiler().push("explosion_blocks");
-                    if (block.dropFromExplosion(this) && this.level instanceof ServerLevel) {
+                    if (block.dropFromExplosion(this) && this.level instanceof ServerLevel serverLevel) {
                         BlockEntity blockEntity = blockState.hasBlockEntity() ? this.level.getBlockEntity(blockPos) : null;
-                        LootContext.Builder builder = new LootContext.Builder((ServerLevel)this.level)
+                        LootContext.Builder builder = new LootContext.Builder(serverLevel)
                             .withRandom(this.level.random)
                             .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))
                             .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
@@ -281,6 +282,7 @@ public class Explosion {
                             builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
+                        blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, bl3);
                         blockState.getDrops(builder).forEach(itemStack -> addBlockDrops(objectArrayList, itemStack, blockPos2));
                     }
 
