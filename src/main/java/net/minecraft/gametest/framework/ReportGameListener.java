@@ -167,7 +167,7 @@ class ReportGameListener implements GameTestListener {
         serverLevel.getPlayers((serverPlayer) -> {
             return true;
         }).forEach((serverPlayer) -> {
-            serverPlayer.sendMessage(Component.literal(string).withStyle(chatFormatting), Util.NIL_UUID);
+            serverPlayer.sendSystemMessage(Component.literal(string).withStyle(chatFormatting));
         });
     }
 

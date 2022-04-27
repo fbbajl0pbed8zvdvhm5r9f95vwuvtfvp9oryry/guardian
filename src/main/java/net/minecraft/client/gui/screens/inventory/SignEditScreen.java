@@ -214,8 +214,7 @@ public class SignEditScreen extends Screen {
                     bufferBuilder.vertex(matrix4f, var32, (float)(o + 9), 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.vertex(matrix4f, (float)bb, (float)o, 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.vertex(matrix4f, (float)ab, (float)o, 0.0F).color(0, 0, 255, 255).endVertex();
-                    bufferBuilder.end();
-                    BufferUploader.drawWithShader(bufferBuilder);
+                    BufferUploader.drawWithShader(bufferBuilder.end());
                     RenderSystem.disableColorLogicOp();
                     RenderSystem.enableTexture();
                 }

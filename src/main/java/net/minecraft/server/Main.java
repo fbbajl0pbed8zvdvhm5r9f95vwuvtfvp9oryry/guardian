@@ -147,28 +147,30 @@ public class Main {
                 DataPackConfig dataPackConfig = (DataPackConfig)Objects.requireNonNullElse(levelStorageAccess.getDataPacks(), DataPackConfig.DEFAULT);
                 WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, dataPackConfig, bl);
                 WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, dedicatedServerSettings.getProperties().functionPermissionLevel);
-                worldStem2 = (WorldStem)WorldStem.load(initConfig, (resourceManager, dataPackConfigx) -> {
-                    RegistryAccess.Writable writable = RegistryAccess.builtinCopy();
-                    DynamicOps<Tag> dynamicOps = RegistryOps.createAndLoad(NbtOps.INSTANCE, writable, (ResourceManager)resourceManager);
-                    WorldData worldData = levelStorageAccess.getDataTag(dynamicOps, dataPackConfigx, writable.allElementsLifecycle());
-                    if (worldData != null) {
-                        return Pair.of(worldData, writable.freeze());
-                    } else {
-                        LevelSettings levelSettings2;
-                        WorldGenSettings worldGenSettings2;
-                        if (optionSet.has(optionSpec3)) {
-                            levelSettings2 = MinecraftServer.DEMO_SETTINGS;
-                            worldGenSettings2 = WorldPresets.demoSettings(writable);
+                worldStem2 = (WorldStem)Util.blockUntilDone((executor) -> {
+                    return WorldStem.load(initConfig, (resourceManager, dataPackConfig) -> {
+                        RegistryAccess.Writable writable = RegistryAccess.builtinCopy();
+                        DynamicOps<Tag> dynamicOps = RegistryOps.createAndLoad(NbtOps.INSTANCE, writable, (ResourceManager)resourceManager);
+                        WorldData worldData = levelStorageAccess.getDataTag(dynamicOps, dataPackConfig, writable.allElementsLifecycle());
+                        if (worldData != null) {
+                            return Pair.of(worldData, writable.freeze());
                         } else {
-                            DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
-                            levelSettings2 = new LevelSettings(dedicatedServerProperties.levelName, dedicatedServerProperties.gamemode, dedicatedServerProperties.hardcore, dedicatedServerProperties.difficulty, false, new GameRules(), dataPackConfigx);
-                            worldGenSettings2 = optionSet.has(optionSpec4) ? dedicatedServerProperties.getWorldGenSettings(writable).withBonusChest() : dedicatedServerProperties.getWorldGenSettings(writable);
-                        }
+                            LevelSettings levelSettings2;
+                            WorldGenSettings worldGenSettings2;
+                            if (optionSet.has(optionSpec3)) {
+                                levelSettings2 = MinecraftServer.DEMO_SETTINGS;
+                                worldGenSettings2 = WorldPresets.demoSettings(writable);
+                            } else {
+                                DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
+                                levelSettings2 = new LevelSettings(dedicatedServerProperties.levelName, dedicatedServerProperties.gamemode, dedicatedServerProperties.hardcore, dedicatedServerProperties.difficulty, false, new GameRules(), dataPackConfig);
+                                worldGenSettings2 = optionSet.has(optionSpec4) ? dedicatedServerProperties.getWorldGenSettings(writable).withBonusChest() : dedicatedServerProperties.getWorldGenSettings(writable);
+                            }
 
-                        PrimaryLevelData primaryLevelData = new PrimaryLevelData(levelSettings2, worldGenSettings2, Lifecycle.stable());
-                        return Pair.of(primaryLevelData, writable.freeze());
-                    }
-                }, Util.backgroundExecutor(), Runnable::run).get();
+                            PrimaryLevelData primaryLevelData = new PrimaryLevelData(levelSettings2, worldGenSettings2, Lifecycle.stable());
+                            return Pair.of(primaryLevelData, writable.freeze());
+                        }
+                    }, Util.backgroundExecutor(), executor);
+                }).get();
             } catch (Exception var38) {
                 LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode", (Throwable)var38);
                 return;

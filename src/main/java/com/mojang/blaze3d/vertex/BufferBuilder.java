@@ -1,21 +1,20 @@
 package com.mojang.blaze3d.vertex;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
 import com.google.common.primitives.Floats;
 import com.mojang.blaze3d.platform.MemoryTracker;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Vector3f;
 import it.unimi.dsi.fastutil.ints.IntArrays;
 import it.unimi.dsi.fastutil.ints.IntConsumer;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
+import org.apache.commons.lang3.mutable.MutableInt;
+import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -23,11 +22,9 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     private static final int GROWTH_SIZE = 2097152;
     private static final Logger LOGGER = LogUtils.getLogger();
     private ByteBuffer buffer;
-    private final List<DrawState> drawStates = Lists.newArrayList();
-    private int lastPoppedStateIndex;
-    private int totalRenderedBytes;
+    private int renderedBufferCount;
+    private int renderedBufferPointer;
     private int nextElementByte;
-    private int totalUploadedBytes;
     private int vertices;
     @Nullable
     private VertexFormatElement currentElement;
@@ -96,10 +93,10 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     }
 
     public void restoreSortState(SortState sortState) {
-        this.buffer.clear();
+        this.buffer.rewind();
         this.mode = sortState.mode;
         this.vertices = sortState.vertices;
-        this.nextElementByte = this.totalRenderedBytes;
+        this.nextElementByte = this.renderedBufferPointer;
         this.sortingPoints = sortState.sortingPoints;
         this.sortX = sortState.sortX;
         this.sortY = sortState.sortY;
@@ -116,7 +113,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             this.switchFormat(vertexFormat);
             this.currentElement = (VertexFormatElement)vertexFormat.getElements().get(0);
             this.elementIndex = 0;
-            this.buffer.clear();
+            this.buffer.rewind();
         }
     }
 
@@ -130,27 +127,35 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         }
     }
 
-    private IntConsumer intConsumer(VertexFormat.IndexType indexType) {
+    private IntConsumer intConsumer(int i, VertexFormat.IndexType indexType) {
+        MutableInt mutableInt = new MutableInt(i);
+        IntConsumer var10000;
         switch (indexType) {
             case BYTE:
-                return (i) -> {
-                    this.buffer.put((byte)i);
+                var10000 = (ix) -> {
+                    this.buffer.put(mutableInt.getAndIncrement(), (byte)ix);
                 };
+                break;
             case SHORT:
-                return (i) -> {
-                    this.buffer.putShort((short)i);
+                var10000 = (ix) -> {
+                    this.buffer.putShort(mutableInt.getAndAdd(2), (short)ix);
                 };
+                break;
             case INT:
-            default:
-                return (i) -> {
-                    this.buffer.putInt(i);
+                var10000 = (ix) -> {
+                    this.buffer.putInt(mutableInt.getAndAdd(4), ix);
                 };
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
         }
+
+        return var10000;
     }
 
     private Vector3f[] makeQuadSortingPoints() {
         FloatBuffer floatBuffer = this.buffer.asFloatBuffer();
-        int i = this.totalRenderedBytes / 4;
+        int i = this.renderedBufferPointer / 4;
         int j = this.format.getIntegerSize();
         int k = j * this.mode.primitiveStride;
         int l = this.vertices / this.mode.primitiveStride;
@@ -186,8 +191,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         IntArrays.mergeSort(is, (ix, jx) -> {
             return Floats.compare(fs[jx], fs[ix]);
         });
-        IntConsumer intConsumer = this.intConsumer(indexType);
-        this.buffer.position(this.nextElementByte);
+        IntConsumer intConsumer = this.intConsumer(this.nextElementByte, indexType);
         int[] var10 = is;
         int var11 = is.length;
 
@@ -203,37 +207,72 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
 
     }
 
-    public void end() {
+    public boolean isCurrentBatchEmpty() {
+        return this.vertices == 0;
+    }
+
+    @Nullable
+    public RenderedBuffer endOrDiscardIfEmpty() {
+        this.ensureDrawing();
+        if (this.isCurrentBatchEmpty()) {
+            this.reset();
+            return null;
+        } else {
+            RenderedBuffer renderedBuffer = this.storeRenderedBuffer();
+            this.reset();
+            return renderedBuffer;
+        }
+    }
+
+    public RenderedBuffer end() {
+        this.ensureDrawing();
+        RenderedBuffer renderedBuffer = this.storeRenderedBuffer();
+        this.reset();
+        return renderedBuffer;
+    }
+
+    private void ensureDrawing() {
         if (!this.building) {
             throw new IllegalStateException("Not building!");
-        } else {
-            int i = this.mode.indexCount(this.vertices);
-            int j = !this.indexOnly ? this.vertices * this.format.getVertexSize() : 0;
-            VertexFormat.IndexType indexType = VertexFormat.IndexType.least(i);
-            boolean bl2;
-            if (this.sortingPoints != null) {
-                int k = Mth.roundToward(i * indexType.bytes, 4);
-                this.ensureCapacity(k);
-                this.putSortedQuadIndices(indexType);
-                bl2 = false;
-                this.nextElementByte += k;
-                this.totalRenderedBytes += j + k;
-            } else {
-                bl2 = true;
-                this.totalRenderedBytes += j;
-            }
-
-            this.building = false;
-            this.drawStates.add(new DrawState(this.format, this.vertices, i, this.mode, indexType, this.indexOnly, bl2));
-            this.vertices = 0;
-            this.currentElement = null;
-            this.elementIndex = 0;
-            this.sortingPoints = null;
-            this.sortX = Float.NaN;
-            this.sortY = Float.NaN;
-            this.sortZ = Float.NaN;
-            this.indexOnly = false;
         }
+    }
+
+    private RenderedBuffer storeRenderedBuffer() {
+        int i = this.mode.indexCount(this.vertices);
+        int j = !this.indexOnly ? this.vertices * this.format.getVertexSize() : 0;
+        VertexFormat.IndexType indexType = VertexFormat.IndexType.least(i);
+        boolean bl2;
+        int m;
+        int n;
+        if (this.sortingPoints != null) {
+            n = Mth.roundToward(i * indexType.bytes, 4);
+            this.ensureCapacity(n);
+            this.putSortedQuadIndices(indexType);
+            bl2 = false;
+            this.nextElementByte += n;
+            m = j + n;
+        } else {
+            bl2 = true;
+            m = j;
+        }
+
+        n = this.renderedBufferPointer;
+        this.renderedBufferPointer += m;
+        ++this.renderedBufferCount;
+        DrawState drawState = new DrawState(this.format, this.vertices, i, this.mode, indexType, this.indexOnly, bl2);
+        return new RenderedBuffer(n, drawState);
+    }
+
+    private void reset() {
+        this.building = false;
+        this.vertices = 0;
+        this.currentElement = null;
+        this.elementIndex = 0;
+        this.sortingPoints = null;
+        this.sortX = Float.NaN;
+        this.sortY = Float.NaN;
+        this.sortZ = Float.NaN;
+        this.indexOnly = false;
     }
 
     public void putByte(int i, byte b) {
@@ -256,10 +295,7 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             this.ensureVertexCapacity();
             if (this.mode == VertexFormat.Mode.LINES || this.mode == VertexFormat.Mode.LINE_STRIP) {
                 int i = this.format.getVertexSize();
-                this.buffer.position(this.nextElementByte);
-                ByteBuffer byteBuffer = this.buffer.duplicate();
-                byteBuffer.position(this.nextElementByte - i).limit(this.nextElementByte);
-                this.buffer.put(byteBuffer);
+                this.buffer.put(this.nextElementByte, this.buffer, this.nextElementByte - i, i);
                 this.nextElementByte += i;
                 ++this.vertices;
                 this.ensureVertexCapacity();
@@ -326,34 +362,25 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
         }
     }
 
-    public Pair<DrawState, ByteBuffer> popNextBuffer() {
-        DrawState drawState = (DrawState)this.drawStates.get(this.lastPoppedStateIndex++);
-        this.buffer.position(this.totalUploadedBytes);
-        this.totalUploadedBytes += Mth.roundToward(drawState.bufferSize(), 4);
-        this.buffer.limit(this.totalUploadedBytes);
-        if (this.lastPoppedStateIndex == this.drawStates.size() && this.vertices == 0) {
+    void releaseRenderedBuffer() {
+        if (this.renderedBufferCount > 0 && --this.renderedBufferCount == 0) {
             this.clear();
         }
 
-        ByteBuffer byteBuffer = this.buffer.slice();
-        this.buffer.clear();
-        return Pair.of(drawState, byteBuffer);
     }
 
     public void clear() {
-        if (this.totalRenderedBytes != this.totalUploadedBytes) {
-            LOGGER.warn((String)"Bytes mismatch {} {}", (Object)this.totalRenderedBytes, (Object)this.totalUploadedBytes);
+        if (this.renderedBufferCount > 0) {
+            LOGGER.warn("Clearing BufferBuilder with unused batches");
         }
 
         this.discard();
     }
 
     public void discard() {
-        this.totalRenderedBytes = 0;
-        this.totalUploadedBytes = 0;
+        this.renderedBufferCount = 0;
+        this.renderedBufferPointer = 0;
         this.nextElementByte = 0;
-        this.drawStates.clear();
-        this.lastPoppedStateIndex = 0;
     }
 
     public VertexFormatElement currentElement() {
@@ -366,6 +393,10 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
 
     public boolean building() {
         return this.building;
+    }
+
+    ByteBuffer bufferSlice(int i, int j) {
+        return MemoryUtil.memSlice(this.buffer, i, j - i);
     }
 
     @Environment(EnvType.CLIENT)
@@ -389,16 +420,49 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class DrawState {
-        private final VertexFormat format;
-        private final int vertexCount;
-        private final int indexCount;
-        private final VertexFormat.Mode mode;
-        private final VertexFormat.IndexType indexType;
-        private final boolean indexOnly;
-        private final boolean sequentialIndex;
+    public class RenderedBuffer {
+        private final int pointer;
+        private final DrawState drawState;
+        private boolean released;
 
-        DrawState(VertexFormat vertexFormat, int i, int j, VertexFormat.Mode mode, VertexFormat.IndexType indexType, boolean bl, boolean bl2) {
+        RenderedBuffer(int i, DrawState drawState) {
+            this.pointer = i;
+            this.drawState = drawState;
+        }
+
+        public ByteBuffer vertexBuffer() {
+            int i = this.pointer + this.drawState.vertexBufferStart();
+            int j = this.pointer + this.drawState.vertexBufferEnd();
+            return BufferBuilder.this.bufferSlice(i, j);
+        }
+
+        public ByteBuffer indexBuffer() {
+            int i = this.pointer + this.drawState.indexBufferStart();
+            int j = this.pointer + this.drawState.indexBufferEnd();
+            return BufferBuilder.this.bufferSlice(i, j);
+        }
+
+        public DrawState drawState() {
+            return this.drawState;
+        }
+
+        public boolean isEmpty() {
+            return this.drawState.vertexCount == 0;
+        }
+
+        public void release() {
+            if (this.released) {
+                throw new IllegalStateException("Buffer has already been released!");
+            } else {
+                BufferBuilder.this.releaseRenderedBuffer();
+                this.released = true;
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static record DrawState(VertexFormat format, int vertexCount, int indexCount, VertexFormat.Mode mode, VertexFormat.IndexType indexType, boolean indexOnly, boolean sequentialIndex) {
+        public DrawState(VertexFormat vertexFormat, int i, int j, VertexFormat.Mode mode, VertexFormat.IndexType indexType, boolean bl, boolean bl2) {
             this.format = vertexFormat;
             this.vertexCount = i;
             this.indexCount = j;
@@ -406,26 +470,6 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
             this.indexType = indexType;
             this.indexOnly = bl;
             this.sequentialIndex = bl2;
-        }
-
-        public VertexFormat format() {
-            return this.format;
-        }
-
-        public int vertexCount() {
-            return this.vertexCount;
-        }
-
-        public int indexCount() {
-            return this.indexCount;
-        }
-
-        public VertexFormat.Mode mode() {
-            return this.mode;
-        }
-
-        public VertexFormat.IndexType indexType() {
-            return this.indexType;
         }
 
         public int vertexBufferSize() {
@@ -454,6 +498,26 @@ public class BufferBuilder extends DefaultedVertexConsumer implements BufferVert
 
         public int bufferSize() {
             return this.indexBufferEnd();
+        }
+
+        public VertexFormat format() {
+            return this.format;
+        }
+
+        public int vertexCount() {
+            return this.vertexCount;
+        }
+
+        public int indexCount() {
+            return this.indexCount;
+        }
+
+        public VertexFormat.Mode mode() {
+            return this.mode;
+        }
+
+        public VertexFormat.IndexType indexType() {
+            return this.indexType;
         }
 
         public boolean indexOnly() {

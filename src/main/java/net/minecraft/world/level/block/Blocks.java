@@ -1997,7 +1997,7 @@ public class Blocks {
         }).emissiveRendering((blockStatex, blockGetter, blockPos) -> {
             return SculkSensorBlock.getPhase(blockStatex) == SculkSensorPhase.ACTIVE;
         }), 8));
-        SCULK = register("sculk", new SculkBlock(BlockBehaviour.Properties.of(Material.SCULK).strength(0.6F).sound(SoundType.SCULK)));
+        SCULK = register("sculk", new SculkBlock(BlockBehaviour.Properties.of(Material.SCULK).strength(0.2F).sound(SoundType.SCULK)));
         SCULK_VEIN = register("sculk_vein", new SculkVeinBlock(BlockBehaviour.Properties.of(Material.SCULK).noCollission().strength(0.2F).sound(SoundType.SCULK_VEIN)));
         SCULK_CATALYST = register("sculk_catalyst", new SculkCatalystBlock(BlockBehaviour.Properties.of(Material.SCULK).strength(3.0F, 3.0F).sound(SoundType.SCULK_CATALYST).lightLevel((blockStatex) -> {
             return 6;

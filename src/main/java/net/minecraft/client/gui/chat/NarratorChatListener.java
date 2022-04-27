@@ -2,7 +2,7 @@ package net.minecraft.client.gui.chat;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.text2speech.Narrator;
-import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -10,10 +10,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.NarratorStatus;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
+import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentUtils;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -23,14 +23,14 @@ public class NarratorChatListener implements ChatListener {
     public static final NarratorChatListener INSTANCE;
     private final Narrator narrator = Narrator.getNarrator();
 
-    public void handle(ChatType chatType, Component component, UUID uUID) {
+    public void handle(ChatType chatType, Component component, @Nullable ChatSender chatSender) {
         NarratorStatus narratorStatus = getStatus();
         if (narratorStatus != NarratorStatus.OFF) {
             if (!this.narrator.active()) {
                 this.logNarratedMessage(component.getString());
             } else {
                 if (narratorStatus == NarratorStatus.ALL || narratorStatus == NarratorStatus.CHAT && chatType == ChatType.CHAT || narratorStatus == NarratorStatus.SYSTEM && chatType == ChatType.SYSTEM) {
-                    Component component2 = ComponentUtils.replaceTranslatableKey(component, "chat.type.text", "chat.type.text.narrate");
+                    Component component2 = this.decorateMessage(chatType, component, chatSender);
                     String string = component2.getString();
                     this.logNarratedMessage(string);
                     this.narrator.say(string, chatType.shouldInterrupt());
@@ -38,6 +38,10 @@ public class NarratorChatListener implements ChatListener {
 
             }
         }
+    }
+
+    private Component decorateMessage(ChatType chatType, Component component, @Nullable ChatSender chatSender) {
+        return (Component)(chatSender != null && chatType == ChatType.CHAT ? Component.translatable("chat.type.text.narrate", chatSender.name(), component) : component);
     }
 
     public void sayNow(Component component) {

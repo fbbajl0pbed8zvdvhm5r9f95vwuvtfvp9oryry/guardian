@@ -138,7 +138,7 @@ public class Structures {
             return mobCategory;
         }, (mobCategory) -> {
             return new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create());
-        })), GenerationStep.Decoration.UNDERGROUND_DECORATION, TerrainAdjustment.BEARD_BOX), AncientCityStructurePieces.START, 7, ConstantHeight.of(VerticalAnchor.absolute(-51)), false, Optional.empty(), 100));
+        })), GenerationStep.Decoration.UNDERGROUND_DECORATION, TerrainAdjustment.BEARD_BOX), AncientCityStructurePieces.START, Optional.empty(), 7, ConstantHeight.of(VerticalAnchor.absolute(-51)), false, Optional.empty(), 100));
     }
 }
 

@@ -97,7 +97,7 @@ public abstract class ChunkGenerator {
     private final Map<ConcentricRingsStructurePlacement, CompletableFuture<List<ChunkPos>>> ringPositions;
     private boolean hasGeneratedPositions;
 
-    protected static final <T extends ChunkGenerator> Products.P1<RecordCodecBuilder.Mu<T>, Registry<StructureSet>> commonCodec(RecordCodecBuilder.Instance<T> instance) {
+    protected static <T extends ChunkGenerator> Products.P1<RecordCodecBuilder.Mu<T>, Registry<StructureSet>> commonCodec(RecordCodecBuilder.Instance<T> instance) {
         return instance.group(RegistryOps.retrieveRegistry(Registry.STRUCTURE_SET_REGISTRY).forGetter((chunkGenerator) -> {
             return chunkGenerator.structureSets;
         }));
@@ -124,21 +124,26 @@ public abstract class ChunkGenerator {
         Set<Holder<Biome>> set = this.runtimeBiomeSource.possibleBiomes();
         this.possibleStructureSets().forEach((holder) -> {
             StructureSet structureSet = (StructureSet)holder.value();
-            Iterator var5 = structureSet.structures().iterator();
+            boolean bl = false;
+            Iterator var6 = structureSet.structures().iterator();
 
-            while(var5.hasNext()) {
-                StructureSet.StructureSelectionEntry structureSelectionEntry = (StructureSet.StructureSelectionEntry)var5.next();
-                ((List)this.placementsForStructure.computeIfAbsent((Structure)structureSelectionEntry.structure().value(), (structure) -> {
-                    return new ArrayList();
-                })).add(structureSet.placement());
+            while(var6.hasNext()) {
+                StructureSet.StructureSelectionEntry structureSelectionEntry = (StructureSet.StructureSelectionEntry)var6.next();
+                Structure structure = (Structure)structureSelectionEntry.structure().value();
+                Stream var10000 = structure.biomes().stream();
+                Objects.requireNonNull(set);
+                if (var10000.anyMatch(set::contains)) {
+                    ((List)this.placementsForStructure.computeIfAbsent(structure, (structurex) -> {
+                        return new ArrayList();
+                    })).add(structureSet.placement());
+                    bl = true;
+                }
             }
 
-            StructurePlacement structurePlacement = structureSet.placement();
-            if (structurePlacement instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
-                Stream var10000 = set.stream();
-                HolderSet var10001 = concentricRingsStructurePlacement.preferredBiomes();
-                Objects.requireNonNull(var10001);
-                if (var10000.anyMatch(var10001::contains)) {
+            if (bl) {
+                StructurePlacement structurePlacement = structureSet.placement();
+                if (structurePlacement instanceof ConcentricRingsStructurePlacement) {
+                    ConcentricRingsStructurePlacement concentricRingsStructurePlacement = (ConcentricRingsStructurePlacement)structurePlacement;
                     this.ringPositions.put(concentricRingsStructurePlacement, this.generateRingPositions(holder, randomState, concentricRingsStructurePlacement));
                 }
             }
@@ -210,96 +215,76 @@ public abstract class ChunkGenerator {
 
     @Nullable
     public Pair<BlockPos, Holder<Structure>> findNearestMapStructure(ServerLevel serverLevel, HolderSet<Structure> holderSet, BlockPos blockPos, int i, boolean bl) {
-        Set<Holder<Biome>> set = (Set)holderSet.stream().flatMap((holderx) -> {
-            return ((Structure)holderx.value()).biomes().stream();
-        }).collect(Collectors.toSet());
-        if (set.isEmpty()) {
+        Map<StructurePlacement, Set<Holder<Structure>>> map = new Object2ObjectArrayMap();
+        Iterator var7 = holderSet.iterator();
+
+        while(var7.hasNext()) {
+            Holder<Structure> holder = (Holder)var7.next();
+            Iterator var9 = this.getPlacementsForStructure(holder, serverLevel.getChunkSource().randomState()).iterator();
+
+            while(var9.hasNext()) {
+                StructurePlacement structurePlacement = (StructurePlacement)var9.next();
+                ((Set)map.computeIfAbsent(structurePlacement, (structurePlacementx) -> {
+                    return new ObjectArraySet();
+                })).add(holder);
+            }
+        }
+
+        if (map.isEmpty()) {
             return null;
         } else {
-            Set<Holder<Biome>> set2 = this.runtimeBiomeSource.possibleBiomes();
-            if (Collections.disjoint(set2, set)) {
-                return null;
-            } else {
-                Pair<BlockPos, Holder<Structure>> pair = null;
-                double d = Double.MAX_VALUE;
-                Map<StructurePlacement, Set<Holder<Structure>>> map = new Object2ObjectArrayMap();
-                Iterator var12 = holderSet.iterator();
+            Pair<BlockPos, Holder<Structure>> pair = null;
+            double d = Double.MAX_VALUE;
+            StructureManager structureManager = serverLevel.structureManager();
+            List<Map.Entry<StructurePlacement, Set<Holder<Structure>>>> list = new ArrayList(map.size());
+            Iterator var12 = map.entrySet().iterator();
 
-                while(true) {
-                    Holder holder;
-                    Iterator var14;
-                    Stream var10000;
-                    HolderSet var10001;
-                    do {
-                        if (!var12.hasNext()) {
-                            StructureManager structureManager = serverLevel.structureManager();
-                            List<Map.Entry<StructurePlacement, Set<Holder<Structure>>>> list = new ArrayList(map.size());
-                            var14 = map.entrySet().iterator();
+            while(var12.hasNext()) {
+                Map.Entry<StructurePlacement, Set<Holder<Structure>>> entry = (Map.Entry)var12.next();
+                StructurePlacement structurePlacement2 = (StructurePlacement)entry.getKey();
+                if (structurePlacement2 instanceof ConcentricRingsStructurePlacement) {
+                    ConcentricRingsStructurePlacement concentricRingsStructurePlacement = (ConcentricRingsStructurePlacement)structurePlacement2;
+                    Pair<BlockPos, Holder<Structure>> pair2 = this.getNearestGeneratedStructure((Set)entry.getValue(), serverLevel, structureManager, blockPos, bl, concentricRingsStructurePlacement);
+                    BlockPos blockPos2 = (BlockPos)pair2.getFirst();
+                    double e = blockPos.distSqr(blockPos2);
+                    if (e < d) {
+                        d = e;
+                        pair = pair2;
+                    }
+                } else if (structurePlacement2 instanceof RandomSpreadStructurePlacement) {
+                    list.add(entry);
+                }
+            }
 
-                            while(var14.hasNext()) {
-                                Map.Entry<StructurePlacement, Set<Holder<Structure>>> entry = (Map.Entry)var14.next();
-                                StructurePlacement structurePlacement2 = (StructurePlacement)entry.getKey();
-                                if (structurePlacement2 instanceof ConcentricRingsStructurePlacement) {
-                                    ConcentricRingsStructurePlacement concentricRingsStructurePlacement = (ConcentricRingsStructurePlacement)structurePlacement2;
-                                    Pair<BlockPos, Holder<Structure>> pair2 = this.getNearestGeneratedStructure((Set)entry.getValue(), serverLevel, structureManager, blockPos, bl, concentricRingsStructurePlacement);
-                                    BlockPos blockPos2 = (BlockPos)pair2.getFirst();
-                                    double e = blockPos.distSqr(blockPos2);
-                                    if (e < d) {
-                                        d = e;
-                                        pair = pair2;
-                                    }
-                                } else if (structurePlacement2 instanceof RandomSpreadStructurePlacement) {
-                                    list.add(entry);
-                                }
+            if (!list.isEmpty()) {
+                int j = SectionPos.blockToSectionCoord(blockPos.getX());
+                int k = SectionPos.blockToSectionCoord(blockPos.getZ());
+
+                for(int l = 0; l <= i; ++l) {
+                    boolean bl2 = false;
+                    Iterator var29 = list.iterator();
+
+                    while(var29.hasNext()) {
+                        Map.Entry<StructurePlacement, Set<Holder<Structure>>> entry2 = (Map.Entry)var29.next();
+                        RandomSpreadStructurePlacement randomSpreadStructurePlacement = (RandomSpreadStructurePlacement)entry2.getKey();
+                        Pair<BlockPos, Holder<Structure>> pair3 = getNearestGeneratedStructure((Set)entry2.getValue(), serverLevel, structureManager, j, k, l, bl, serverLevel.getSeed(), randomSpreadStructurePlacement);
+                        if (pair3 != null) {
+                            bl2 = true;
+                            double f = blockPos.distSqr((Vec3i)pair3.getFirst());
+                            if (f < d) {
+                                d = f;
+                                pair = pair3;
                             }
-
-                            if (!list.isEmpty()) {
-                                int j = SectionPos.blockToSectionCoord(blockPos.getX());
-                                int k = SectionPos.blockToSectionCoord(blockPos.getZ());
-
-                                for(int l = 0; l <= i; ++l) {
-                                    boolean bl2 = false;
-                                    Iterator var31 = list.iterator();
-
-                                    while(var31.hasNext()) {
-                                        Map.Entry<StructurePlacement, Set<Holder<Structure>>> entry2 = (Map.Entry)var31.next();
-                                        RandomSpreadStructurePlacement randomSpreadStructurePlacement = (RandomSpreadStructurePlacement)entry2.getKey();
-                                        Pair<BlockPos, Holder<Structure>> pair3 = getNearestGeneratedStructure((Set)entry2.getValue(), serverLevel, structureManager, j, k, l, bl, serverLevel.getSeed(), randomSpreadStructurePlacement);
-                                        if (pair3 != null) {
-                                            bl2 = true;
-                                            double f = blockPos.distSqr((Vec3i)pair3.getFirst());
-                                            if (f < d) {
-                                                d = f;
-                                                pair = pair3;
-                                            }
-                                        }
-                                    }
-
-                                    if (bl2) {
-                                        return pair;
-                                    }
-                                }
-                            }
-
-                            return pair;
                         }
+                    }
 
-                        holder = (Holder)var12.next();
-                        var10000 = set2.stream();
-                        var10001 = ((Structure)holder.value()).biomes();
-                        Objects.requireNonNull(var10001);
-                    } while(var10000.noneMatch(var10001::contains));
-
-                    var14 = this.getPlacementsForStructure(holder, serverLevel.getChunkSource().randomState()).iterator();
-
-                    while(var14.hasNext()) {
-                        StructurePlacement structurePlacement = (StructurePlacement)var14.next();
-                        ((Set)map.computeIfAbsent(structurePlacement, (structurePlacementx) -> {
-                            return new ObjectArraySet();
-                        })).add(holder);
+                    if (bl2) {
+                        return pair;
                     }
                 }
             }
+
+            return pair;
         }
     }
 

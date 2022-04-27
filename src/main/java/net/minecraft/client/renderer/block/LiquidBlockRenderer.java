@@ -67,7 +67,7 @@ public class LiquidBlockRenderer {
         return !isFaceOccludedBySelf(blockAndTintGetter, blockPos, blockState, direction) && !isNeighborSameFluid(fluidState, fluidState2);
     }
 
-    public boolean tesselate(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos, VertexConsumer vertexConsumer, BlockState blockState, FluidState fluidState) {
+    public void tesselate(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos, VertexConsumer vertexConsumer, BlockState blockState, FluidState fluidState) {
         boolean bl = fluidState.is(FluidTags.LAVA);
         TextureAtlasSprite[] textureAtlasSprites = bl ? this.lavaIcons : this.waterIcons;
         int i = bl ? 16777215 : BiomeColors.getAverageWaterColor(blockAndTintGetter, blockPos);
@@ -92,10 +92,7 @@ public class LiquidBlockRenderer {
         boolean bl5 = shouldRenderFace(blockAndTintGetter, blockPos, fluidState, blockState, Direction.SOUTH, fluidState5);
         boolean bl6 = shouldRenderFace(blockAndTintGetter, blockPos, fluidState, blockState, Direction.WEST, fluidState6);
         boolean bl7 = shouldRenderFace(blockAndTintGetter, blockPos, fluidState, blockState, Direction.EAST, fluidState7);
-        if (!bl2 && !bl3 && !bl7 && !bl6 && !bl4 && !bl5) {
-            return false;
-        } else {
-            boolean bl8 = false;
+        if (bl2 || bl3 || bl7 || bl6 || bl4 || bl5) {
             float j = blockAndTintGetter.getShade(Direction.DOWN, true);
             float k = blockAndTintGetter.getShade(Direction.UP, true);
             float l = blockAndTintGetter.getShade(Direction.NORTH, true);
@@ -138,7 +135,6 @@ public class LiquidBlockRenderer {
             float nd;
             float od;
             if (bl2 && !isFaceOccludedByNeighbor(blockAndTintGetter, blockPos, Direction.UP, Math.min(Math.min(x, z), Math.min(y, w)), blockState3)) {
-                bl8 = true;
                 x -= 0.001F;
                 z -= 0.001F;
                 y -= 0.001F;
@@ -217,11 +213,10 @@ public class LiquidBlockRenderer {
                 this.vertex(vertexConsumer, d, e + (double)cb, ab, sb, ub, wb, pb, tb, kc);
                 this.vertex(vertexConsumer, d + 1.0, e + (double)cb, ab, sb, ub, wb, rb, tb, kc);
                 this.vertex(vertexConsumer, d + 1.0, e + (double)cb, ab + 1.0, sb, ub, wb, rb, hd, kc);
-                bl8 = true;
             }
 
             int oc = this.getLightColor(blockAndTintGetter, blockPos);
-            Iterator var77 = Direction.Plane.HORIZONTAL.iterator();
+            Iterator var76 = Direction.Plane.HORIZONTAL.iterator();
 
             while(true) {
                 Direction direction;
@@ -229,14 +224,14 @@ public class LiquidBlockRenderer {
                 double ld;
                 double kd;
                 double md;
-                boolean bl12;
+                boolean bl11;
                 do {
                     do {
-                        if (!var77.hasNext()) {
-                            return bl8;
+                        if (!var76.hasNext()) {
+                            return;
                         }
 
-                        direction = (Direction)var77.next();
+                        direction = (Direction)var76.next();
                         switch (direction) {
                             case NORTH:
                                 hd = x;
@@ -245,7 +240,7 @@ public class LiquidBlockRenderer {
                                 kd = d + 1.0;
                                 ld = ab + 0.0010000000474974513;
                                 md = ab + 0.0010000000474974513;
-                                bl12 = bl4;
+                                bl11 = bl4;
                                 break;
                             case SOUTH:
                                 hd = y;
@@ -254,7 +249,7 @@ public class LiquidBlockRenderer {
                                 kd = d;
                                 ld = ab + 1.0 - 0.0010000000474974513;
                                 md = ab + 1.0 - 0.0010000000474974513;
-                                bl12 = bl5;
+                                bl11 = bl5;
                                 break;
                             case WEST:
                                 hd = z;
@@ -263,7 +258,7 @@ public class LiquidBlockRenderer {
                                 kd = d + 0.0010000000474974513;
                                 ld = ab + 1.0;
                                 md = ab;
-                                bl12 = bl6;
+                                bl11 = bl6;
                                 break;
                             default:
                                 hd = w;
@@ -272,12 +267,11 @@ public class LiquidBlockRenderer {
                                 kd = d + 1.0 - 0.0010000000474974513;
                                 ld = ab;
                                 md = ab + 1.0;
-                                bl12 = bl7;
+                                bl11 = bl7;
                         }
-                    } while(!bl12);
+                    } while(!bl11);
                 } while(isFaceOccludedByNeighbor(blockAndTintGetter, blockPos, direction, Math.max(hd, id), blockAndTintGetter.getBlockState(blockPos.relative(direction))));
 
-                bl8 = true;
                 BlockPos blockPos2 = blockPos.relative(direction);
                 TextureAtlasSprite textureAtlasSprite3 = textureAtlasSprites[1];
                 if (!bl) {

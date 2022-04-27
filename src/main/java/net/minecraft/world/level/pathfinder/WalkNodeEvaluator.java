@@ -49,6 +49,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         super.done();
     }
 
+    @Nullable
     public Node getStart() {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         int i = this.mob.getBlockY();
@@ -97,10 +98,14 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return this.getStartNode(new BlockPos(blockPos.getX(), i, blockPos.getZ()));
     }
 
+    @Nullable
     protected Node getStartNode(BlockPos blockPos) {
         Node node = this.getNode(blockPos);
-        node.type = this.getBlockPathType(this.mob, node.asBlockPos());
-        node.costMalus = this.mob.getPathfindingMalus(node.type);
+        if (node != null) {
+            node.type = this.getBlockPathType(this.mob, node.asBlockPos());
+            node.costMalus = this.mob.getPathfindingMalus(node.type);
+        }
+
         return node;
     }
 
@@ -109,8 +114,9 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return this.mob.getPathfindingMalus(blockPathTypes) >= 0.0F;
     }
 
+    @Nullable
     public Target getGoal(double d, double e, double f) {
-        return new Target(this.getNode(Mth.floor(d), Mth.floor(e), Mth.floor(f)));
+        return this.getTargetFromNode(this.getNode(Mth.floor(d), Mth.floor(e), Mth.floor(f)));
     }
 
     public int getNeighbors(Node[] nodes, Node node) {
@@ -235,18 +241,14 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             float f = this.mob.getPathfindingMalus(blockPathTypes2);
             double g = (double)this.mob.getBbWidth() / 2.0;
             if (f >= 0.0F) {
-                node = this.getNode(i, j, k);
-                node.type = blockPathTypes2;
-                node.costMalus = Math.max(node.costMalus, f);
+                node = this.getNodeAndUpdateCostToMax(i, j, k, blockPathTypes2, f);
             }
 
             if (doesBlockHavePartialCollision(blockPathTypes) && node != null && node.costMalus >= 0.0F && !this.canReachWithoutCollision(node)) {
                 node = null;
             }
 
-            if (blockPathTypes2 == BlockPathTypes.WALKABLE || this.isAmphibious() && blockPathTypes2 == BlockPathTypes.WATER) {
-                return node;
-            } else {
+            if (blockPathTypes2 != BlockPathTypes.WALKABLE && (!this.isAmphibious() || blockPathTypes2 != BlockPathTypes.WATER)) {
                 if ((node == null || node.costMalus < 0.0F) && l > 0 && blockPathTypes2 != BlockPathTypes.FENCE && blockPathTypes2 != BlockPathTypes.UNPASSABLE_RAIL && blockPathTypes2 != BlockPathTypes.TRAPDOOR && blockPathTypes2 != BlockPathTypes.POWDER_SNOW) {
                     node = this.findAcceptedNode(i, j + 1, k, l - 1, d, direction, blockPathTypes);
                     if (node != null && (node.type == BlockPathTypes.OPEN || node.type == BlockPathTypes.WALKABLE) && this.mob.getBbWidth() < 1.0F) {
@@ -271,9 +273,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                             return node;
                         }
 
-                        node = this.getNode(i, j, k);
-                        node.type = blockPathTypes2;
-                        node.costMalus = Math.max(node.costMalus, this.mob.getPathfindingMalus(blockPathTypes2));
+                        node = this.getNodeAndUpdateCostToMax(i, j, k, blockPathTypes2, this.mob.getPathfindingMalus(blockPathTypes2));
                     }
                 }
 
@@ -283,49 +283,63 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
                     while(blockPathTypes2 == BlockPathTypes.OPEN) {
                         --j;
-                        Node node4;
                         if (j < this.mob.level.getMinBuildHeight()) {
-                            node4 = this.getNode(i, o, k);
-                            node4.type = BlockPathTypes.BLOCKED;
-                            node4.costMalus = -1.0F;
-                            return node4;
+                            return this.getBlockedNode(i, o, k);
                         }
 
                         if (n++ >= this.mob.getMaxFallDistance()) {
-                            node4 = this.getNode(i, j, k);
-                            node4.type = BlockPathTypes.BLOCKED;
-                            node4.costMalus = -1.0F;
-                            return node4;
+                            return this.getBlockedNode(i, j, k);
                         }
 
                         blockPathTypes2 = this.getCachedBlockType(this.mob, i, j, k);
                         f = this.mob.getPathfindingMalus(blockPathTypes2);
                         if (blockPathTypes2 != BlockPathTypes.OPEN && f >= 0.0F) {
-                            node = this.getNode(i, j, k);
-                            node.type = blockPathTypes2;
-                            node.costMalus = Math.max(node.costMalus, f);
+                            node = this.getNodeAndUpdateCostToMax(i, j, k, blockPathTypes2, f);
                             break;
                         }
 
                         if (f < 0.0F) {
-                            node4 = this.getNode(i, j, k);
-                            node4.type = BlockPathTypes.BLOCKED;
-                            node4.costMalus = -1.0F;
-                            return node4;
+                            return this.getBlockedNode(i, j, k);
                         }
                     }
                 }
 
                 if (doesBlockHavePartialCollision(blockPathTypes2)) {
                     node = this.getNode(i, j, k);
-                    node.closed = true;
-                    node.type = blockPathTypes2;
-                    node.costMalus = blockPathTypes2.getMalus();
+                    if (node != null) {
+                        node.closed = true;
+                        node.type = blockPathTypes2;
+                        node.costMalus = blockPathTypes2.getMalus();
+                    }
                 }
 
                 return node;
+            } else {
+                return node;
             }
         }
+    }
+
+    @Nullable
+    private Node getNodeAndUpdateCostToMax(int i, int j, int k, BlockPathTypes blockPathTypes, float f) {
+        Node node = this.getNode(i, j, k);
+        if (node != null) {
+            node.type = blockPathTypes;
+            node.costMalus = Math.max(node.costMalus, f);
+        }
+
+        return node;
+    }
+
+    @Nullable
+    private Node getBlockedNode(int i, int j, int k) {
+        Node node = this.getNode(i, j, k);
+        if (node != null) {
+            node.type = BlockPathTypes.BLOCKED;
+            node.costMalus = -1.0F;
+        }
+
+        return node;
     }
 
     private boolean hasCollisions(AABB aABB) {

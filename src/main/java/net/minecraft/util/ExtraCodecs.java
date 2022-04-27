@@ -13,7 +13,10 @@ import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
+import com.mojang.serialization.codecs.PrimitiveCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.time.Instant;
+import java.time.format.DateTimeFormatter;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -39,6 +42,7 @@ public class ExtraCodecs {
     public static final Codec<Integer> POSITIVE_INT;
     public static final Codec<Float> POSITIVE_FLOAT;
     public static final Codec<Pattern> PATTERN;
+    public static final Codec<Instant> INSTANT_ISO8601;
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> codec, Codec<S> codec2) {
         return new XorCodec(codec, codec2);
@@ -254,6 +258,19 @@ public class ExtraCodecs {
         }));
     }
 
+    public static Codec<Instant> instantCodec(DateTimeFormatter dateTimeFormatter) {
+        PrimitiveCodec var10000 = Codec.STRING;
+        Function var10001 = (string) -> {
+            try {
+                return DataResult.success(Instant.from(dateTimeFormatter.parse(string)));
+            } catch (Exception var3) {
+                return DataResult.error(var3.getMessage());
+            }
+        };
+        Objects.requireNonNull(dateTimeFormatter);
+        return var10000.comapFlatMap(var10001, dateTimeFormatter::format);
+    }
+
     static {
         UUID = UUIDUtil.CODEC;
         NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, (integer) -> {
@@ -272,6 +289,7 @@ public class ExtraCodecs {
                 return DataResult.error("Invalid regex pattern '" + string + "': " + var2.getMessage());
             }
         }, Pattern::pattern);
+        INSTANT_ISO8601 = instantCodec(DateTimeFormatter.ISO_INSTANT);
     }
 
     private static final class XorCodec<F, S> implements Codec<Either<F, S>> {

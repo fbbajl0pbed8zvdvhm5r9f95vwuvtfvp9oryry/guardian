@@ -305,9 +305,7 @@ public abstract class AbstractContainerMenu {
         return (Slot)this.slots.get(i);
     }
 
-    public ItemStack quickMoveStack(Player player, int i) {
-        return ((Slot)this.slots.get(i)).getItem();
-    }
+    public abstract ItemStack quickMoveStack(Player var1, int var2);
 
     public void clicked(int i, int j, ClickType clickType, Player player) {
         try {

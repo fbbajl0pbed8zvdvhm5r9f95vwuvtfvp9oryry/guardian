@@ -47,10 +47,10 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<State> {
             }, executor2);
         }, completableFuture);
         this.total.start();
-        this.allDone.thenAcceptAsync(this::finish, executor2);
+        this.allDone = this.allDone.thenApplyAsync(this::finish, executor2);
     }
 
-    private void finish(List<State> list) {
+    private List<State> finish(List<State> list) {
         this.total.stop();
         int i = 0;
         LOGGER.info((String)"Resource reload finished after {} ms", (Object)this.total.elapsed(TimeUnit.MILLISECONDS));
@@ -68,6 +68,7 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<State> {
         }
 
         LOGGER.info((String)"Total blocking time: {} ms", (Object)i);
+        return list;
     }
 
     public static class State {

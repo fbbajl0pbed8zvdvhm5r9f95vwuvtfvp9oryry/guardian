@@ -3,7 +3,6 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.util.Iterator;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
@@ -21,7 +20,7 @@ public class TellRawCommand {
 
             for(Iterator var2 = EntityArgument.getPlayers(commandContext, "targets").iterator(); var2.hasNext(); ++i) {
                 ServerPlayer serverPlayer = (ServerPlayer)var2.next();
-                serverPlayer.sendMessage(ComponentUtils.updateForEntity((CommandSourceStack)commandContext.getSource(), (Component)ComponentArgument.getComponent(commandContext, "message"), serverPlayer, 0), Util.NIL_UUID);
+                serverPlayer.sendSystemMessage(ComponentUtils.updateForEntity((CommandSourceStack)commandContext.getSource(), (Component)ComponentArgument.getComponent(commandContext, "message"), serverPlayer, 0));
             }
 
             return i;

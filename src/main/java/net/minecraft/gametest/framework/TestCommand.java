@@ -21,7 +21,6 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.blocks.BlockInput;
@@ -386,7 +385,7 @@ public class TestCommand {
         serverLevel.getPlayers((serverPlayer) -> {
             return true;
         }).forEach((serverPlayer) -> {
-            serverPlayer.sendMessage(Component.literal("" + chatFormatting + string), Util.NIL_UUID);
+            serverPlayer.sendSystemMessage(Component.literal("" + chatFormatting + string));
         });
     }
 

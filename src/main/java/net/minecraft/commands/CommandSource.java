@@ -1,11 +1,10 @@
 package net.minecraft.commands;
 
-import java.util.UUID;
 import net.minecraft.network.chat.Component;
 
 public interface CommandSource {
     CommandSource NULL = new CommandSource() {
-        public void sendMessage(Component component, UUID uUID) {
+        public void sendSystemMessage(Component component) {
         }
 
         public boolean acceptsSuccess() {
@@ -21,7 +20,7 @@ public interface CommandSource {
         }
     };
 
-    void sendMessage(Component var1, UUID var2);
+    void sendSystemMessage(Component var1);
 
     boolean acceptsSuccess();
 

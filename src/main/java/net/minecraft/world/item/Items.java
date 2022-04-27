@@ -1102,6 +1102,7 @@ public class Items {
     public static final Item MOJANG_BANNER_PATTERN;
     public static final Item GLOBE_BANNER_PATTERN;
     public static final Item PIGLIN_BANNER_PATTERN;
+    public static final Item GOAT_HORN;
     public static final Item COMPOSTER;
     public static final Item BARREL;
     public static final Item SMOKER;
@@ -2308,6 +2309,7 @@ public class Items {
         MOJANG_BANNER_PATTERN = registerItem((String)"mojang_banner_pattern", new BannerPatternItem(BannerPattern.MOJANG, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.EPIC)));
         GLOBE_BANNER_PATTERN = registerItem((String)"globe_banner_pattern", new BannerPatternItem(BannerPattern.GLOBE, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
         PIGLIN_BANNER_PATTERN = registerItem((String)"piglin_banner_pattern", new BannerPatternItem(BannerPattern.PIGLIN, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
+        GOAT_HORN = registerItem((String)"goat_horn", new GoatHornItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC).stacksTo(1)));
         COMPOSTER = registerBlock(Blocks.COMPOSTER, CreativeModeTab.TAB_DECORATIONS);
         BARREL = registerBlock(Blocks.BARREL, CreativeModeTab.TAB_DECORATIONS);
         SMOKER = registerBlock(Blocks.SMOKER, CreativeModeTab.TAB_DECORATIONS);

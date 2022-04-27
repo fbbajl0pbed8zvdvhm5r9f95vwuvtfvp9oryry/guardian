@@ -171,7 +171,7 @@ public class LevelStorageSource {
         }
 
         return Util.sequenceFailFastAndCancel(list).thenApply((listx) -> {
-            return listx.stream().filter(Objects::nonNull).toList();
+            return listx.stream().filter(Objects::nonNull).sorted().toList();
         });
     }
 

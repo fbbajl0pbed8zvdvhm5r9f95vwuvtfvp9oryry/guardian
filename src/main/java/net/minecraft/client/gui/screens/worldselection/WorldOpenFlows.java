@@ -175,9 +175,7 @@ public class WorldOpenFlows {
                     }
 
                 }, this.minecraft).exceptionally((throwable) -> {
-                    this.minecraft.delayCrash(() -> {
-                        return CrashReport.forThrowable(throwable, "Load world");
-                    });
+                    this.minecraft.delayCrash(CrashReport.forThrowable(throwable, "Load world"));
                     return null;
                 });
             } else {

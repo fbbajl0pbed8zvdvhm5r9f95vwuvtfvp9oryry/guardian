@@ -36,12 +36,16 @@ public class PathFinder {
         this.openSet.clear();
         this.nodeEvaluator.prepare(pathNavigationRegion, mob);
         Node node = this.nodeEvaluator.getStart();
-        Map<Target, BlockPos> map = (Map)set.stream().collect(Collectors.toMap((blockPos) -> {
-            return this.nodeEvaluator.getGoal((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ());
-        }, Function.identity()));
-        Path path = this.findPath(pathNavigationRegion.getProfiler(), node, map, f, i, g);
-        this.nodeEvaluator.done();
-        return path;
+        if (node == null) {
+            return null;
+        } else {
+            Map<Target, BlockPos> map = (Map)set.stream().collect(Collectors.toMap((blockPos) -> {
+                return this.nodeEvaluator.getGoal((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ());
+            }, Function.identity()));
+            Path path = this.findPath(pathNavigationRegion.getProfiler(), node, map, f, i, g);
+            this.nodeEvaluator.done();
+            return path;
+        }
     }
 
     @Nullable

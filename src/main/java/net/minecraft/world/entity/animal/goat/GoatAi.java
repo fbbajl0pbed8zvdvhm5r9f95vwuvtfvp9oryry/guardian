@@ -96,6 +96,8 @@ public class GoatAi {
             return goat.isBaby() ? 1.0 : 2.5;
         }, (goat) -> {
             return goat.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_RAM_IMPACT : SoundEvents.GOAT_RAM_IMPACT;
+        }, (goat) -> {
+            return goat.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_HORN_BREAK : SoundEvents.GOAT_HORN_BREAK;
         })), Pair.of(1, new PrepareRamNearestTarget((goat) -> {
             return goat.isScreamingGoat() ? TIME_BETWEEN_RAMS_SCREAMER.getMinValue() : TIME_BETWEEN_RAMS.getMinValue();
         }, 4, 7, 1.25F, RAM_TARGET_CONDITIONS, 20, (goat) -> {

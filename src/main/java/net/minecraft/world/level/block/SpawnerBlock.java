@@ -27,10 +27,13 @@ public class SpawnerBlock extends BaseEntityBlock {
         return createTickerHelper(blockEntityType, BlockEntityType.MOB_SPAWNER, level.isClientSide ? SpawnerBlockEntity::clientTick : SpawnerBlockEntity::serverTick);
     }
 
-    public void spawnAfterBreak(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack) {
-        super.spawnAfterBreak(blockState, serverLevel, blockPos, itemStack);
-        int i = 15 + serverLevel.random.nextInt(15) + serverLevel.random.nextInt(15);
-        this.popExperience(serverLevel, blockPos, i);
+    public void spawnAfterBreak(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, boolean bl) {
+        super.spawnAfterBreak(blockState, serverLevel, blockPos, itemStack, bl);
+        if (bl) {
+            int i = 15 + serverLevel.random.nextInt(15) + serverLevel.random.nextInt(15);
+            this.popExperience(serverLevel, blockPos, i);
+        }
+
     }
 
     public RenderShape getRenderShape(BlockState blockState) {

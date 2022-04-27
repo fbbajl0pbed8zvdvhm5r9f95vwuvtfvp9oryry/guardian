@@ -15,7 +15,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
@@ -36,33 +35,39 @@ public class MangroveRootPlacer extends RootPlacer {
 
     public boolean placeRoots(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, RandomSource randomSource, BlockPos blockPos, BlockPos blockPos2, TreeConfiguration treeConfiguration) {
         List<BlockPos> list = Lists.newArrayList();
-        if (!this.canPlaceRoot(levelSimulatedReader, blockPos2)) {
-            return false;
-        } else {
-            list.add(blockPos2.below());
-            Iterator var8 = Direction.Plane.HORIZONTAL.iterator();
+        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
 
-            while(var8.hasNext()) {
-                Direction direction = (Direction)var8.next();
-                BlockPos blockPos3 = blockPos2.relative(direction);
-                List<BlockPos> list2 = Lists.newArrayList();
-                if (!this.simulateRoots(levelSimulatedReader, randomSource, blockPos3, direction, blockPos2, list2, 0)) {
-                    return false;
-                }
-
-                list.addAll(list2);
-                list.add(blockPos2.relative(direction));
+        while(mutableBlockPos.getY() < blockPos2.getY()) {
+            if (!this.canPlaceRoot(levelSimulatedReader, mutableBlockPos)) {
+                return false;
             }
 
-            var8 = list.iterator();
-
-            while(var8.hasNext()) {
-                BlockPos blockPos4 = (BlockPos)var8.next();
-                this.placeRoot(levelSimulatedReader, biConsumer, randomSource, blockPos4, treeConfiguration);
-            }
-
-            return true;
+            mutableBlockPos.move(Direction.UP);
         }
+
+        list.add(blockPos2.below());
+        Iterator var9 = Direction.Plane.HORIZONTAL.iterator();
+
+        while(var9.hasNext()) {
+            Direction direction = (Direction)var9.next();
+            BlockPos blockPos3 = blockPos2.relative(direction);
+            List<BlockPos> list2 = Lists.newArrayList();
+            if (!this.simulateRoots(levelSimulatedReader, randomSource, blockPos3, direction, blockPos2, list2, 0)) {
+                return false;
+            }
+
+            list.addAll(list2);
+            list.add(blockPos2.relative(direction));
+        }
+
+        var9 = list.iterator();
+
+        while(var9.hasNext()) {
+            BlockPos blockPos4 = (BlockPos)var9.next();
+            this.placeRoot(levelSimulatedReader, biConsumer, randomSource, blockPos4, treeConfiguration);
+        }
+
+        return true;
     }
 
     private boolean simulateRoots(LevelSimulatedReader levelSimulatedReader, RandomSource randomSource, BlockPos blockPos, Direction direction, BlockPos blockPos2, List<BlockPos> list, int i) {
@@ -105,7 +110,7 @@ public class MangroveRootPlacer extends RootPlacer {
     }
 
     protected boolean canPlaceRoot(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
-        return TreeFeature.validTreePos(levelSimulatedReader, blockPos) || levelSimulatedReader.isStateAtPosition(blockPos, (blockState) -> {
+        return super.canPlaceRoot(levelSimulatedReader, blockPos) || levelSimulatedReader.isStateAtPosition(blockPos, (blockState) -> {
             return blockState.is(this.mangroveRootPlacement.canGrowThrough());
         });
     }

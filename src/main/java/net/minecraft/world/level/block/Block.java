@@ -274,7 +274,7 @@ public class Block extends BlockBehaviour implements ItemLike {
         blockState.getDrops(builder).forEach((itemStack) -> {
             popResource(serverLevel, (BlockPos)blockPos, itemStack);
         });
-        blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY);
+        blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, true);
     }
 
     public static void dropResources(BlockState blockState, Level level, BlockPos blockPos) {
@@ -282,7 +282,7 @@ public class Block extends BlockBehaviour implements ItemLike {
             getDrops(blockState, (ServerLevel)level, blockPos, (BlockEntity)null).forEach((itemStack) -> {
                 popResource(level, blockPos, itemStack);
             });
-            blockState.spawnAfterBreak((ServerLevel)level, blockPos, ItemStack.EMPTY);
+            blockState.spawnAfterBreak((ServerLevel)level, blockPos, ItemStack.EMPTY, true);
         }
 
     }
@@ -292,7 +292,7 @@ public class Block extends BlockBehaviour implements ItemLike {
             getDrops(blockState, (ServerLevel)levelAccessor, blockPos, blockEntity).forEach((itemStack) -> {
                 popResource((ServerLevel)levelAccessor, (BlockPos)blockPos, itemStack);
             });
-            blockState.spawnAfterBreak((ServerLevel)levelAccessor, blockPos, ItemStack.EMPTY);
+            blockState.spawnAfterBreak((ServerLevel)levelAccessor, blockPos, ItemStack.EMPTY, true);
         }
 
     }
@@ -302,7 +302,7 @@ public class Block extends BlockBehaviour implements ItemLike {
             getDrops(blockState, (ServerLevel)level, blockPos, blockEntity, entity, itemStack).forEach((itemStackx) -> {
                 popResource(level, blockPos, itemStackx);
             });
-            blockState.spawnAfterBreak((ServerLevel)level, blockPos, itemStack);
+            blockState.spawnAfterBreak((ServerLevel)level, blockPos, itemStack, true);
         }
 
     }

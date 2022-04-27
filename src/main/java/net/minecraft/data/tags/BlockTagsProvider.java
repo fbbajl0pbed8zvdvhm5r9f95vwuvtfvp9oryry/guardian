@@ -34,6 +34,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.WARPED_STEMS).add((Object[])(Blocks.WARPED_STEM, Blocks.STRIPPED_WARPED_STEM, Blocks.WARPED_HYPHAE, Blocks.STRIPPED_WARPED_HYPHAE));
         this.tag(BlockTags.MANGROVE_LOGS).add((Object[])(Blocks.MANGROVE_LOG, Blocks.MANGROVE_WOOD, Blocks.STRIPPED_MANGROVE_LOG, Blocks.STRIPPED_MANGROVE_WOOD));
         this.tag(BlockTags.LOGS_THAT_BURN).addTag(BlockTags.DARK_OAK_LOGS).addTag(BlockTags.OAK_LOGS).addTag(BlockTags.ACACIA_LOGS).addTag(BlockTags.BIRCH_LOGS).addTag(BlockTags.JUNGLE_LOGS).addTag(BlockTags.SPRUCE_LOGS).addTag(BlockTags.MANGROVE_LOGS);
+        this.tag(BlockTags.OVERWORLD_NATURAL_LOGS).add((Object)Blocks.ACACIA_LOG).add((Object)Blocks.BIRCH_LOG).add((Object)Blocks.OAK_LOG).add((Object)Blocks.JUNGLE_LOG).add((Object)Blocks.SPRUCE_LOG).add((Object)Blocks.DARK_OAK_LOG).add((Object)Blocks.MANGROVE_LOG);
         this.tag(BlockTags.LOGS).addTag(BlockTags.LOGS_THAT_BURN).addTag(BlockTags.CRIMSON_STEMS).addTag(BlockTags.WARPED_STEMS);
         this.tag(BlockTags.ANVIL).add((Object[])(Blocks.ANVIL, Blocks.CHIPPED_ANVIL, Blocks.DAMAGED_ANVIL));
         this.tag(BlockTags.SMALL_FLOWERS).add((Object[])(Blocks.DANDELION, Blocks.POPPY, Blocks.BLUE_ORCHID, Blocks.ALLIUM, Blocks.AZURE_BLUET, Blocks.RED_TULIP, Blocks.ORANGE_TULIP, Blocks.WHITE_TULIP, Blocks.PINK_TULIP, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.LILY_OF_THE_VALLEY, Blocks.WITHER_ROSE));
@@ -153,13 +154,14 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.REPLACEABLE_PLANTS).add((Object[])(Blocks.GRASS, Blocks.FERN, Blocks.DEAD_BUSH, Blocks.VINE, Blocks.GLOW_LICHEN, Blocks.SUNFLOWER, Blocks.LILAC, Blocks.ROSE_BUSH, Blocks.PEONY, Blocks.TALL_GRASS, Blocks.LARGE_FERN, Blocks.HANGING_ROOTS));
         this.tag(BlockTags.FROG_PREFER_JUMP_TO).add((Object[])(Blocks.LILY_PAD, Blocks.BIG_DRIPLEAF));
         this.tag(BlockTags.SCULK_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.DIRT).addTag(BlockTags.TERRACOTTA).addTag(BlockTags.NYLIUM).addTag(BlockTags.BASE_STONE_NETHER).addTag(BlockTags.SAND).add((Object)Blocks.GRAVEL).add((Object)Blocks.SOUL_SAND).add((Object)Blocks.SOUL_SOIL).add((Object)Blocks.CALCITE).add((Object)Blocks.SMOOTH_BASALT).add((Object)Blocks.CLAY).add((Object)Blocks.DRIPSTONE_BLOCK).add((Object)Blocks.END_STONE).add((Object)Blocks.RED_SANDSTONE).add((Object)Blocks.SANDSTONE);
-        this.tag(BlockTags.SCULK_REPLACEABLE_WORLD_GEN).addTag(BlockTags.SCULK_REPLACEABLE).add((Object)Blocks.DEEPSLATE_BRICKS).add((Object)Blocks.DEEPSLATE_TILES).add((Object)Blocks.COBBLED_DEEPSLATE).add((Object)Blocks.CRACKED_DEEPSLATE_BRICKS).add((Object)Blocks.CRACKED_DEEPSLATE_TILES);
+        this.tag(BlockTags.SCULK_REPLACEABLE_WORLD_GEN).addTag(BlockTags.SCULK_REPLACEABLE).add((Object)Blocks.DEEPSLATE_BRICKS).add((Object)Blocks.DEEPSLATE_TILES).add((Object)Blocks.COBBLED_DEEPSLATE).add((Object)Blocks.CRACKED_DEEPSLATE_BRICKS).add((Object)Blocks.CRACKED_DEEPSLATE_TILES).add((Object)Blocks.POLISHED_DEEPSLATE);
         this.tag(BlockTags.CONVERTABLE_TO_MUD).add((Object[])(Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT));
         this.tag(BlockTags.ANCIENT_CITY_REPLACEABLE).add((Object)Blocks.DEEPSLATE).add((Object)Blocks.DEEPSLATE_BRICKS).add((Object)Blocks.DEEPSLATE_TILES).add((Object)Blocks.DEEPSLATE_BRICK_SLAB).add((Object)Blocks.DEEPSLATE_TILE_SLAB).add((Object)Blocks.DEEPSLATE_BRICK_STAIRS).add((Object)Blocks.DEEPSLATE_TILE_WALL).add((Object)Blocks.DEEPSLATE_BRICK_WALL).add((Object)Blocks.COBBLED_DEEPSLATE).add((Object)Blocks.CRACKED_DEEPSLATE_BRICKS).add((Object)Blocks.CRACKED_DEEPSLATE_TILES).add((Object)Blocks.GRAY_WOOL);
         this.tag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH).add((Object[])(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MANGROVE_ROOTS, Blocks.MANGROVE_LEAVES, Blocks.MANGROVE_LOG, Blocks.MANGROVE_PROPAGULE, Blocks.MOSS_CARPET, Blocks.VINE));
         this.tag(BlockTags.MANGROVE_ROOTS_CAN_GROW_THROUGH).add((Object[])(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MANGROVE_ROOTS, Blocks.MOSS_CARPET, Blocks.VINE, Blocks.MANGROVE_PROPAGULE, Blocks.SNOW));
         this.tag(BlockTags.DEAD_BUSH_MAY_PLACE_ON).addTag(BlockTags.SAND).addTag(BlockTags.TERRACOTTA).addTag(BlockTags.DIRT);
         this.tag(BlockTags.COMPLETES_FIND_TREE_TUTORIAL).addTag(BlockTags.LOGS).addTag(BlockTags.LEAVES).addTag(BlockTags.WART_BLOCKS);
+        this.tag(BlockTags.SNAPS_GOAT_HORN).addTag(BlockTags.OVERWORLD_NATURAL_LOGS).add((Object)Blocks.STONE).add((Object)Blocks.PACKED_ICE).add((Object)Blocks.IRON_ORE).add((Object)Blocks.COAL_ORE).add((Object)Blocks.EMERALD_ORE);
     }
 }
 

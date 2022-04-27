@@ -88,6 +88,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final String textFilteringConfig;
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> playerIdleTimeout;
     public final Settings<DedicatedServerProperties>.MutableValue<Boolean> whiteList;
+    public final boolean enforceSecureProfile;
     private final WorldGenProperties worldGenProperties;
     @Nullable
     private WorldGenSettings worldGenSettings;
@@ -136,6 +137,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.textFilteringConfig = this.get("text-filtering-config", "");
         this.playerIdleTimeout = this.getMutable("player-idle-timeout", 0);
         this.whiteList = this.getMutable("white-list", false);
+        this.enforceSecureProfile = this.get("enforce-secure-profile", false);
         this.worldGenProperties = new WorldGenProperties(this.get("level-seed", ""), (JsonObject)this.get("generator-settings", (string) -> {
             return GsonHelper.parse(!string.isEmpty() ? string : "{}");
         }, new JsonObject()), this.get("generate-structures", true), (String)this.get("level-type", (string) -> {

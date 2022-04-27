@@ -32,7 +32,7 @@ public class MsgCommand {
         Consumer consumer2;
         if (entity instanceof ServerPlayer serverPlayer) {
             consumer2 = (component2) -> {
-                serverPlayer.sendMessage(Component.translatable("commands.message.display.outgoing", component2, component).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), serverPlayer.getUUID());
+                serverPlayer.sendUnsignedMessageFrom(Component.translatable("commands.message.display.outgoing", component2, component).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), serverPlayer.getUUID());
             };
         } else {
             consumer2 = (component2) -> {
@@ -45,7 +45,7 @@ public class MsgCommand {
         while(var8.hasNext()) {
             ServerPlayer serverPlayer2 = (ServerPlayer)var8.next();
             consumer2.accept(serverPlayer2.getDisplayName());
-            serverPlayer2.sendMessage(Component.translatable("commands.message.display.incoming", commandSourceStack.getDisplayName(), component).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), uUID);
+            serverPlayer2.sendUnsignedMessageFrom(Component.translatable("commands.message.display.incoming", commandSourceStack.getDisplayName(), component).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), uUID);
         }
 
         return collection.size();

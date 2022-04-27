@@ -108,7 +108,7 @@ public class Boat extends Entity {
     }
 
     protected Entity.MovementEmission getMovementEmission() {
-        return Entity.MovementEmission.NONE;
+        return Entity.MovementEmission.EVENTS;
     }
 
     protected void defineSynchedData() {
@@ -185,9 +185,9 @@ public class Boat extends Entity {
         this.level.addParticle(ParticleTypes.SPLASH, this.getX() + (double)this.random.nextFloat(), this.getY() + 0.7, this.getZ() + (double)this.random.nextFloat(), 0.0, 0.0, 0.0);
         if (this.random.nextInt(20) == 0) {
             this.level.playLocalSound(this.getX(), this.getY(), this.getZ(), this.getSwimSplashSound(), this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat(), false);
+            this.gameEvent(GameEvent.SPLASH, this.getControllingPassenger());
         }
 
-        this.gameEvent(GameEvent.SPLASH, this.getControllingPassenger());
     }
 
     public void push(Entity entity) {
@@ -294,7 +294,6 @@ public class Boat extends Entity {
                         double d = i == 1 ? -vec3.z : vec3.z;
                         double e = i == 1 ? vec3.x : -vec3.x;
                         this.level.playSound((Player)null, this.getX() + d, this.getY(), this.getZ() + e, soundEvent, this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat());
-                        this.level.gameEvent(this.getControllingPassenger(), GameEvent.SPLASH, new Vec3(this.getX() + d, this.getY(), this.getZ() + e));
                     }
                 }
 

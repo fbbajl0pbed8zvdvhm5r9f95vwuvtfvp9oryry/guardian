@@ -1,6 +1,5 @@
 package net.minecraft.server.rcon;
 
-import java.util.UUID;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -33,7 +32,7 @@ public class RconConsoleSource implements CommandSource {
         return new CommandSourceStack(this, Vec3.atLowerCornerOf(serverLevel.getSharedSpawnPos()), Vec2.ZERO, serverLevel, 4, "Rcon", RCON_COMPONENT, this.server, (Entity)null);
     }
 
-    public void sendMessage(Component component, UUID uUID) {
+    public void sendSystemMessage(Component component) {
         this.buffer.append(component.getString());
     }
 

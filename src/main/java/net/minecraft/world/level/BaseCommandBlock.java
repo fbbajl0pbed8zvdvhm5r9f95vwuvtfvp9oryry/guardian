@@ -2,7 +2,6 @@ package net.minecraft.world.level;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -162,7 +161,7 @@ public abstract class BaseCommandBlock implements CommandSource {
 
     }
 
-    public void sendMessage(Component component, UUID uUID) {
+    public void sendSystemMessage(Component component) {
         if (this.trackOutput) {
             SimpleDateFormat var10001 = TIME_FORMAT;
             Date var10002 = new Date();

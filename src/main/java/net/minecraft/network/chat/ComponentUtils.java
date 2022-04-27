@@ -149,20 +149,6 @@ public class ComponentUtils {
         }
     }
 
-    /** @deprecated */
-    @Deprecated(
-        forRemoval = true
-    )
-    public static Component replaceTranslatableKey(Component component, String string, String string2) {
-        if (component instanceof TranslatableContents translatableContents) {
-            if (string.equals(translatableContents.getKey())) {
-                return Component.translatable(string2, translatableContents.getArgs());
-            }
-        }
-
-        return component;
-    }
-
     static {
         DEFAULT_SEPARATOR = Component.literal(", ").withStyle(ChatFormatting.GRAY);
         DEFAULT_NO_STYLE_SEPARATOR = Component.literal(", ");

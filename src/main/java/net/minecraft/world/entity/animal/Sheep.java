@@ -335,6 +335,10 @@ public class Sheep extends Animal implements Shearable {
 
     private static CraftingContainer makeContainer(DyeColor dyeColor, DyeColor dyeColor2) {
         CraftingContainer craftingContainer = new CraftingContainer(new AbstractContainerMenu((MenuType)null, -1) {
+            public ItemStack quickMoveStack(Player player, int i) {
+                return ItemStack.EMPTY;
+            }
+
             public boolean stillValid(Player player) {
                 return false;
             }

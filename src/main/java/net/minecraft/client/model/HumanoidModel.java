@@ -25,6 +25,8 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
     private static final float SPYGLASS_ARM_ROT_Y = 0.2617994F;
     private static final float SPYGLASS_ARM_ROT_X = 1.9198622F;
     private static final float SPYGLASS_ARM_CROUCH_ROT_X = 0.2617994F;
+    public static final float TOOT_HORN_XROT_BASE = 1.4835298F;
+    public static final float TOOT_HORN_YROT_BASE = 0.5235988F;
     public final ModelPart head;
     public final ModelPart hat;
     public final ModelPart body;
@@ -267,6 +269,10 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
             case SPYGLASS:
                 this.rightArm.xRot = Mth.clamp(this.head.xRot - 1.9198622F - (livingEntity.isCrouching() ? 0.2617994F : 0.0F), -2.4F, 3.3F);
                 this.rightArm.yRot = this.head.yRot - 0.2617994F;
+                break;
+            case TOOT_HORN:
+                this.rightArm.xRot = Mth.clamp(this.head.xRot, -1.2F, 1.2F) - 1.4835298F;
+                this.rightArm.yRot = this.head.yRot - 0.5235988F;
         }
 
     }
@@ -303,6 +309,10 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
             case SPYGLASS:
                 this.leftArm.xRot = Mth.clamp(this.head.xRot - 1.9198622F - (livingEntity.isCrouching() ? 0.2617994F : 0.0F), -2.4F, 3.3F);
                 this.leftArm.yRot = this.head.yRot + 0.2617994F;
+                break;
+            case TOOT_HORN:
+                this.leftArm.xRot = Mth.clamp(this.head.xRot, -1.2F, 1.2F) - 1.4835298F;
+                this.leftArm.yRot = this.head.yRot + 0.5235988F;
         }
 
     }
@@ -408,7 +418,8 @@ public class HumanoidModel<T extends LivingEntity> extends AgeableListModel<T> i
         THROW_SPEAR(false),
         CROSSBOW_CHARGE(true),
         CROSSBOW_HOLD(true),
-        SPYGLASS(false);
+        SPYGLASS(false),
+        TOOT_HORN(false);
 
         private final boolean twoHanded;
 

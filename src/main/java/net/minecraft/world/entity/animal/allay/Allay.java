@@ -1,18 +1,26 @@
 package net.minecraft.world.entity.animal.allay;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.GameEventTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -48,18 +56,20 @@ import net.minecraft.world.level.gameevent.DynamicGameEventListener;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
-import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.level.gameevent.vibrations.VibrationListener;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
 
-public class Allay extends PathfinderMob implements InventoryCarrier, GameEventListener {
+public class Allay extends PathfinderMob implements InventoryCarrier, VibrationListener.VibrationListenerConfig {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int GAME_EVENT_LISTENER_RANGE = 16;
     private static final Vec3i ITEM_PICKUP_REACH = new Vec3i(1, 1, 1);
     private static final int ANIMATION_DURATION = 5;
     protected static final ImmutableList<SensorType<? extends Sensor<? super Allay>>> SENSOR_TYPES;
     protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES;
     public static final ImmutableList<Float> THROW_SOUND_PITCHES;
-    private final EntityPositionSource entityPositionSource = new EntityPositionSource(this, this.getEyeHeight());
-    private final DynamicGameEventListener<Allay> dynamicGameEventListener;
+    private final DynamicGameEventListener<VibrationListener> dynamicGameEventListener;
     private final SimpleContainer inventory = new SimpleContainer(1);
     private float holdingItemAnimationTicks;
     private float holdingItemAnimationTicks0;
@@ -68,7 +78,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, GameEventL
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 20, true);
         this.setCanPickUpLoot(this.canPickUpLoot());
-        this.dynamicGameEventListener = new DynamicGameEventListener(this);
+        this.dynamicGameEventListener = new DynamicGameEventListener(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this, (VibrationListener.ReceivingEvent)null, 0, 0));
     }
 
     protected Brain.Provider<Allay> brainProvider() {
@@ -184,6 +194,8 @@ public class Allay extends PathfinderMob implements InventoryCarrier, GameEventL
             } else {
                 this.holdingItemAnimationTicks = Mth.clamp(this.holdingItemAnimationTicks - 1.0F, 0.0F, 5.0F);
             }
+        } else {
+            ((VibrationListener)this.dynamicGameEventListener.getListener()).tick(this.level);
         }
 
     }
@@ -194,6 +206,10 @@ public class Allay extends PathfinderMob implements InventoryCarrier, GameEventL
 
     public boolean hasItemInHand() {
         return !this.getItemInHand(InteractionHand.MAIN_HAND).isEmpty();
+    }
+
+    public boolean canTakeItem(ItemStack itemStack) {
+        return false;
     }
 
     private boolean isOnPickupCooldown() {
@@ -247,24 +263,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, GameEventL
     }
 
     protected void pickUpItem(ItemEntity itemEntity) {
-        ItemStack itemStack = itemEntity.getItem();
-        if (this.wantsToPickUp(itemStack)) {
-            SimpleContainer simpleContainer = this.getInventory();
-            boolean bl = simpleContainer.canAddItem(itemStack);
-            if (!bl) {
-                return;
-            }
-
-            this.onItemPickup(itemEntity);
-            this.take(itemEntity, itemStack.getCount());
-            ItemStack itemStack2 = simpleContainer.addItem(itemStack);
-            if (itemStack2.isEmpty()) {
-                itemEntity.discard();
-            } else {
-                itemStack.setCount(itemStack2.getCount());
-            }
-        }
-
+        InventoryCarrier.pickUpItem(this, this, itemEntity);
     }
 
     protected void sendDebugPackets() {
@@ -276,29 +275,12 @@ public class Allay extends PathfinderMob implements InventoryCarrier, GameEventL
         return !this.isOnGround();
     }
 
-    public PositionSource getListenerSource() {
-        return this.entityPositionSource;
-    }
-
-    public int getListenerRadius() {
-        return 16;
-    }
-
     public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> biConsumer) {
         Level var3 = this.level;
         if (var3 instanceof ServerLevel serverLevel) {
             biConsumer.accept(this.dynamicGameEventListener, serverLevel);
         }
 
-    }
-
-    public boolean handleGameEvent(ServerLevel serverLevel, GameEvent gameEvent, GameEvent.Context context, Vec3 vec3) {
-        if (gameEvent != GameEvent.NOTE_BLOCK_PLAY) {
-            return false;
-        } else {
-            AllayAi.hearNoteblock(this, new BlockPos(vec3));
-            return true;
-        }
     }
 
     public boolean isFlying() {
@@ -322,6 +304,51 @@ public class Allay extends PathfinderMob implements InventoryCarrier, GameEventL
 
     public boolean removeWhenFarAway(double d) {
         return false;
+    }
+
+    public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
+        if (this.isNoAi()) {
+            return false;
+        } else if (!this.brain.hasMemoryValue(MemoryModuleType.LIKED_NOTEBLOCK_POSITION)) {
+            return true;
+        } else {
+            Optional<GlobalPos> optional = this.brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
+            return optional.isPresent() && ((GlobalPos)optional.get()).dimension() == serverLevel.dimension() && ((GlobalPos)optional.get()).pos().equals(blockPos);
+        }
+    }
+
+    public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, int i) {
+        if (gameEvent == GameEvent.NOTE_BLOCK_PLAY) {
+            AllayAi.hearNoteblock(this, new BlockPos(blockPos));
+        }
+
+    }
+
+    public TagKey<GameEvent> getListenableEvents() {
+        return GameEventTags.ALLAY_CAN_LISTEN;
+    }
+
+    public void addAdditionalSaveData(CompoundTag compoundTag) {
+        super.addAdditionalSaveData(compoundTag);
+        DataResult var10000 = VibrationListener.codec(this).encodeStart(NbtOps.INSTANCE, (VibrationListener)this.dynamicGameEventListener.getListener());
+        Logger var10001 = LOGGER;
+        Objects.requireNonNull(var10001);
+        var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
+            compoundTag.put("listener", tag);
+        });
+    }
+
+    public void readAdditionalSaveData(CompoundTag compoundTag) {
+        super.readAdditionalSaveData(compoundTag);
+        if (compoundTag.contains("listener", 10)) {
+            DataResult var10000 = VibrationListener.codec(this).parse(new Dynamic(NbtOps.INSTANCE, compoundTag.getCompound("listener")));
+            Logger var10001 = LOGGER;
+            Objects.requireNonNull(var10001);
+            var10000.resultOrPartial(var10001::error).ifPresent((vibrationListener) -> {
+                this.dynamicGameEventListener.updateListener(vibrationListener, this.level);
+            });
+        }
+
     }
 
     static {

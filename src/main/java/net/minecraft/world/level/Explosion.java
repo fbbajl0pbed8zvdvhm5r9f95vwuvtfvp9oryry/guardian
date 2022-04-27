@@ -239,26 +239,32 @@ public class Explosion {
 
         if (bl2) {
             ObjectArrayList<Pair<ItemStack, BlockPos>> objectArrayList = new ObjectArrayList();
+            boolean bl3 = this.getSourceMob() instanceof Player;
             Util.shuffle(this.toBlow, this.level.random);
-            ObjectListIterator var4 = this.toBlow.iterator();
+            ObjectListIterator var5 = this.toBlow.iterator();
 
-            while(var4.hasNext()) {
-                BlockPos blockPos = (BlockPos)var4.next();
+            while(var5.hasNext()) {
+                BlockPos blockPos = (BlockPos)var5.next();
                 BlockState blockState = this.level.getBlockState(blockPos);
                 Block block = blockState.getBlock();
                 if (!blockState.isAir()) {
                     BlockPos blockPos2 = blockPos.immutable();
                     this.level.getProfiler().push("explosion_blocks");
-                    if (block.dropFromExplosion(this) && this.level instanceof ServerLevel) {
-                        BlockEntity blockEntity = blockState.hasBlockEntity() ? this.level.getBlockEntity(blockPos) : null;
-                        LootContext.Builder builder = (new LootContext.Builder((ServerLevel)this.level)).withRandom(this.level.random).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos)).withParameter(LootContextParams.TOOL, ItemStack.EMPTY).withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity).withOptionalParameter(LootContextParams.THIS_ENTITY, this.source);
-                        if (this.blockInteraction == Explosion.BlockInteraction.DESTROY) {
-                            builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
-                        }
+                    if (block.dropFromExplosion(this)) {
+                        Level var11 = this.level;
+                        if (var11 instanceof ServerLevel) {
+                            ServerLevel serverLevel = (ServerLevel)var11;
+                            BlockEntity blockEntity = blockState.hasBlockEntity() ? this.level.getBlockEntity(blockPos) : null;
+                            LootContext.Builder builder = (new LootContext.Builder(serverLevel)).withRandom(this.level.random).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos)).withParameter(LootContextParams.TOOL, ItemStack.EMPTY).withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity).withOptionalParameter(LootContextParams.THIS_ENTITY, this.source);
+                            if (this.blockInteraction == Explosion.BlockInteraction.DESTROY) {
+                                builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
+                            }
 
-                        blockState.getDrops(builder).forEach((itemStack) -> {
-                            addBlockDrops(objectArrayList, itemStack, blockPos2);
-                        });
+                            blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, bl3);
+                            blockState.getDrops(builder).forEach((itemStack) -> {
+                                addBlockDrops(objectArrayList, itemStack, blockPos2);
+                            });
+                        }
                     }
 
                     this.level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 3);
@@ -267,19 +273,19 @@ public class Explosion {
                 }
             }
 
-            var4 = objectArrayList.iterator();
+            var5 = objectArrayList.iterator();
 
-            while(var4.hasNext()) {
-                Pair<ItemStack, BlockPos> pair = (Pair)var4.next();
+            while(var5.hasNext()) {
+                Pair<ItemStack, BlockPos> pair = (Pair)var5.next();
                 Block.popResource(this.level, (BlockPos)pair.getSecond(), (ItemStack)pair.getFirst());
             }
         }
 
         if (this.fire) {
-            ObjectListIterator var11 = this.toBlow.iterator();
+            ObjectListIterator var13 = this.toBlow.iterator();
 
-            while(var11.hasNext()) {
-                BlockPos blockPos3 = (BlockPos)var11.next();
+            while(var13.hasNext()) {
+                BlockPos blockPos3 = (BlockPos)var13.next();
                 if (this.random.nextInt(3) == 0 && this.level.getBlockState(blockPos3).isAir() && this.level.getBlockState(blockPos3.below()).isSolidRender(this.level, blockPos3.below())) {
                     this.level.setBlockAndUpdate(blockPos3, BaseFireBlock.getState(this.level, blockPos3));
                 }
