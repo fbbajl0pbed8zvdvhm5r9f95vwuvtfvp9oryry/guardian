@@ -167,7 +167,7 @@ public class Shader implements GlShader, AutoCloseable {
             if (this.attributeNames != null) {
                 int l = 0;
 
-                for (String string3 : format.getShaderAttributes()) {
+                for (String string3 : format.getAttributeNames()) {
                     GlUniform.bindAttribLocation(this.programId, l, string3);
                     this.loadedAttributeIds.add(l);
                     l++;

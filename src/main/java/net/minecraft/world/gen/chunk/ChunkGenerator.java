@@ -103,7 +103,7 @@ public abstract class ChunkGenerator {
     private final Map<ConcentricRingsStructurePlacement, CompletableFuture<List<ChunkPos>>> concentricRingPositions = new Object2ObjectArrayMap<>();
     private boolean hasComputedStructurePlacements;
 
-    protected static final <T extends ChunkGenerator> P1<Mu<T>, Registry<StructureSet>> createStructureSetRegistryGetter(Instance<T> instance) {
+    protected static <T extends ChunkGenerator> P1<Mu<T>, Registry<StructureSet>> createStructureSetRegistryGetter(Instance<T> instance) {
         return instance.group(RegistryOps.createRegistryCodec(Registry.STRUCTURE_SET_KEY).forGetter(chunkGenerator -> chunkGenerator.structureSetRegistry));
     }
 
@@ -135,15 +135,17 @@ public abstract class ChunkGenerator {
             .forEach(
                 structureSet -> {
                     StructureSet structureSet2 = structureSet.value();
+                    boolean bl = false;
 
                     for (StructureSet.WeightedEntry weightedEntry : structureSet2.structures()) {
-                        this.structurePlacements
-                            .computeIfAbsent(weightedEntry.structure().value(), structureType -> new ArrayList<>())
-                            .add(structureSet2.placement());
+                        StructureType structureType = weightedEntry.structure().value();
+                        if (structureType.getValidBiomes().stream().anyMatch(set::contains)) {
+                            this.structurePlacements.computeIfAbsent(structureType, structureTypex -> new ArrayList<>()).add(structureSet2.placement());
+                            bl = true;
+                        }
                     }
 
-                    if (structureSet2.placement() instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement
-                        && set.stream().anyMatch(concentricRingsStructurePlacement.getPreferredBiomes()::contains)) {
+                    if (bl && structureSet2.placement() instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
                         this.concentricRingPositions
                             .put(
                                 concentricRingsStructurePlacement,
@@ -259,30 +261,20 @@ public abstract class ChunkGenerator {
     public Pair<BlockPos, RegistryEntry<StructureType>> locateStructure(
         ServerWorld world, RegistryEntryList<StructureType> structures, BlockPos center, int radius, boolean skipExistingChunks
     ) {
-        Set<RegistryEntry<Biome>> set = structures.stream()
-            .flatMap(registryEntry -> registryEntry.value().getValidBiomes().stream())
-            .collect(Collectors.toSet());
-        if (set.isEmpty()) {
-            return null;
+        Map<StructurePlacement, Set<RegistryEntry<StructureType>>> map = new Object2ObjectArrayMap<>();
+
+        for (RegistryEntry<StructureType> registryEntry : structures) {
+            for (StructurePlacement structurePlacement : this.method_41055(registryEntry, world.getChunkManager().getNoiseConfig())) {
+                map.computeIfAbsent(structurePlacement, structurePlacementx -> new ObjectArraySet<>()).add(registryEntry);
+            }
         }
 
-        Set<RegistryEntry<Biome>> set2 = this.biomeSource.getBiomes();
-        if (Collections.disjoint(set2, set)) {
+        if (map.isEmpty()) {
             return null;
         }
 
         Pair<BlockPos, RegistryEntry<StructureType>> pair = null;
         double d = Double.MAX_VALUE;
-        Map<StructurePlacement, Set<RegistryEntry<StructureType>>> map = new Object2ObjectArrayMap<>();
-
-        for (RegistryEntry<StructureType> registryEntry : structures) {
-            if (!set2.stream().noneMatch(registryEntry.value().getValidBiomes()::contains)) {
-                for (StructurePlacement structurePlacement : this.method_41055(registryEntry, world.getChunkManager().getNoiseConfig())) {
-                    map.computeIfAbsent(structurePlacement, structurePlacementx -> new ObjectArraySet<>()).add(registryEntry);
-                }
-            }
-        }
-
         StructureAccessor structureAccessor = world.getStructureAccessor();
         List<Entry<StructurePlacement, Set<RegistryEntry<StructureType>>>> list = new ArrayList<>(map.size());
 

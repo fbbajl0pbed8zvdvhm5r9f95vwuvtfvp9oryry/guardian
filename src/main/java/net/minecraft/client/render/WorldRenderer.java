@@ -36,6 +36,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_287$class_7433;
 import net.minecraft.block.AbstractLichenBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -591,9 +592,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         this.darkSkyBuffer = new VertexBuffer();
-        renderSky(bufferBuilder, -16.0F);
+        class_287$class_7433 lvt3 = renderSky(bufferBuilder, -16.0F);
         this.darkSkyBuffer.bind();
-        this.darkSkyBuffer.upload(bufferBuilder);
+        this.darkSkyBuffer.upload(lvt3);
         VertexBuffer.unbind();
     }
 
@@ -605,13 +606,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         this.lightSkyBuffer = new VertexBuffer();
-        renderSky(bufferBuilder, 16.0F);
+        class_287$class_7433 lvt3 = renderSky(bufferBuilder, 16.0F);
         this.lightSkyBuffer.bind();
-        this.lightSkyBuffer.upload(bufferBuilder);
+        this.lightSkyBuffer.upload(lvt3);
         VertexBuffer.unbind();
     }
 
-    private static void renderSky(BufferBuilder builder, float f) {
+    private static class_287$class_7433 renderSky(BufferBuilder builder, float f) {
         float g = Math.signum(f) * 512.0F;
         float h = 512.0F;
         RenderSystem.setShader(GameRenderer::getPositionShader);
@@ -622,7 +623,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             builder.vertex(g * MathHelper.cos(i * (float) (Math.PI / 180.0)), f, 512.0F * MathHelper.sin(i * (float) (Math.PI / 180.0))).next();
         }
 
-        builder.end();
+        return builder.end();
     }
 
     private void renderStars() {
@@ -634,14 +635,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         this.starsBuffer = new VertexBuffer();
-        this.renderStars(bufferBuilder);
-        bufferBuilder.end();
+        class_287$class_7433 lvt3 = this.renderStars(bufferBuilder);
         this.starsBuffer.bind();
-        this.starsBuffer.upload(bufferBuilder);
+        this.starsBuffer.upload(lvt3);
         VertexBuffer.unbind();
     }
 
-    private void renderStars(BufferBuilder buffer) {
+    private class_287$class_7433 renderStars(BufferBuilder buffer) {
         AbstractRandom abstractRandom = AbstractRandom.createAtomic(10842L);
         buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
 
@@ -686,6 +686,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
             }
         }
+
+        return buffer.end();
     }
 
     public void setWorld(@Nullable ClientWorld world) {
@@ -1886,8 +1888,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                             bufferBuilder.vertex(matrix4f, p * 120.0F, q * 120.0F, -q * 40.0F * fs[3]).color(fs[0], fs[1], fs[2], 0.0F).next();
                         }
 
-                        bufferBuilder.end();
-                        BufferRenderer.drawWithShader(bufferBuilder);
+                        BufferRenderer.drawWithShader(bufferBuilder.end());
                         matrices.pop();
                     }
 
@@ -1909,8 +1910,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     bufferBuilder.vertex(matrix4f2, s, 100.0F, -s).texture(1.0F, 0.0F).next();
                     bufferBuilder.vertex(matrix4f2, s, 100.0F, s).texture(1.0F, 1.0F).next();
                     bufferBuilder.vertex(matrix4f2, -s, 100.0F, s).texture(0.0F, 1.0F).next();
-                    bufferBuilder.end();
-                    BufferRenderer.drawWithShader(bufferBuilder);
+                    BufferRenderer.drawWithShader(bufferBuilder.end());
                     s = 20.0F;
                     RenderSystem.setShaderTexture(0, MOON_PHASES);
                     int t = this.world.getMoonPhase();
@@ -1925,8 +1925,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     bufferBuilder.vertex(matrix4f2, s, -100.0F, s).texture(w, z).next();
                     bufferBuilder.vertex(matrix4f2, s, -100.0F, -s).texture(w, x).next();
                     bufferBuilder.vertex(matrix4f2, -s, -100.0F, -s).texture(y, x).next();
-                    bufferBuilder.end();
-                    BufferRenderer.drawWithShader(bufferBuilder);
+                    BufferRenderer.drawWithShader(bufferBuilder.end());
                     RenderSystem.disableTexture();
                     float ab = this.world.method_23787(tickDelta) * r;
                     if (ab > 0.0F) {
@@ -2016,10 +2015,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
 
                 this.cloudsBuffer = new VertexBuffer();
-                this.renderClouds(bufferBuilder, l, m, n, vec3d);
-                bufferBuilder.end();
+                class_287$class_7433 lvt31 = this.renderClouds(bufferBuilder, l, m, n, vec3d);
                 this.cloudsBuffer.bind();
-                this.cloudsBuffer.upload(bufferBuilder);
+                this.cloudsBuffer.upload(lvt31);
                 VertexBuffer.unbind();
             }
 
@@ -2054,7 +2052,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    private void renderClouds(BufferBuilder builder, double x, double y, double z, Vec3d color) {
+    private class_287$class_7433 renderClouds(BufferBuilder builder, double x, double y, double z, Vec3d color) {
         float f = 4.0F;
         float g = 0.00390625F;
         int i = 8;
@@ -2258,6 +2256,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
             }
         }
+
+        return builder.end();
     }
 
     private void updateChunks(Camera camera) {
@@ -2399,8 +2399,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
             }
 
-            bufferBuilder.end();
-            BufferRenderer.drawWithShader(bufferBuilder);
+            BufferRenderer.drawWithShader(bufferBuilder.end());
             RenderSystem.enableCull();
             RenderSystem.polygonOffset(0.0F, 0.0F);
             RenderSystem.disablePolygonOffset();

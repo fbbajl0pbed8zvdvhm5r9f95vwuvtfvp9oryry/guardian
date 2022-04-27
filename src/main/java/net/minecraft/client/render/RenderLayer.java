@@ -8,6 +8,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_287$class_7433;
 import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.util.Identifier;
@@ -973,9 +974,9 @@ public abstract class RenderLayer extends RenderPhase {
                 buffer.sortFrom(cameraX, cameraY, cameraZ);
             }
 
-            buffer.end();
+            class_287$class_7433 lvt5 = buffer.end();
             this.startDrawing();
-            BufferRenderer.drawWithShader(buffer);
+            BufferRenderer.drawWithShader(lvt5);
             this.endDrawing();
         }
     }

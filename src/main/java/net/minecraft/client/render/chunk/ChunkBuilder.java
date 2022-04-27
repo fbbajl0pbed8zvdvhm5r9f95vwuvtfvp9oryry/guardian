@@ -7,6 +7,7 @@ import com.google.common.primitives.Doubles;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import it.unimi.dsi.fastutil.objects.ReferenceArraySet;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -23,6 +24,8 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_287$class_7433;
+import net.minecraft.class_846$class_851$class_4578$class_7435;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -127,8 +130,7 @@ public class ChunkBuilder {
                     .thenCompose(future -> (CompletionStage<ChunkBuilder.Result>)future)
                     .whenComplete((result, throwable) -> {
                         if (throwable != null) {
-                            CrashReport crashReport = CrashReport.create(throwable, "Batching chunks");
-                            MinecraftClient.getInstance().setCrashReportSupplier(() -> MinecraftClient.getInstance().addDetailsToCrashReport(crashReport));
+                            MinecraftClient.getInstance().setCrashReportSupplierAndAddDetails(CrashReport.create(throwable, "Batching chunks"));
                         } else {
                             this.mailbox.send(() -> {
                                 if (result == ChunkBuilder.Result.SUCCESSFUL) {
@@ -219,12 +221,12 @@ public class ChunkBuilder {
         });
     }
 
-    public CompletableFuture<Void> scheduleUpload(BufferBuilder buffer, VertexBuffer glBuffer) {
-        return CompletableFuture.runAsync(() -> {}, this.uploadQueue::add).thenCompose(void_ -> this.upload(buffer, glBuffer));
-    }
-
-    private CompletableFuture<Void> upload(BufferBuilder buffer, VertexBuffer glBuffer) {
-        return glBuffer.submitUpload(buffer);
+    public CompletableFuture<Void> scheduleUpload(class_287$class_7433 lvt1, VertexBuffer glBuffer) {
+        return CompletableFuture.runAsync(() -> {
+            glBuffer.bind();
+            glBuffer.upload(lvt1);
+            VertexBuffer.unbind();
+        }, this.uploadQueue::add);
     }
 
     private void clear() {
@@ -422,15 +424,15 @@ public class ChunkBuilder {
             chunkRenderer.send(task);
         }
 
-        void setNoCullingBlockEntities(Set<BlockEntity> noCullingBlockEntities) {
-            Set<BlockEntity> set = Sets.newHashSet(noCullingBlockEntities);
+        void setNoCullingBlockEntities(Collection<BlockEntity> collection) {
+            Set<BlockEntity> set = Sets.newHashSet(collection);
             Set<BlockEntity> set2;
             synchronized (this.blockEntities) {
                 set2 = Sets.newHashSet(this.blockEntities);
                 set.removeAll(this.blockEntities);
-                set2.removeAll(noCullingBlockEntities);
+                set2.removeAll(collection);
                 this.blockEntities.clear();
-                this.blockEntities.addAll(noCullingBlockEntities);
+                this.blockEntities.addAll(collection);
             }
 
             ChunkBuilder.this.worldRenderer.updateNoCullingBlockEntities(set2, set);
@@ -460,62 +462,65 @@ public class ChunkBuilder {
             public CompletableFuture<ChunkBuilder.Result> run(BlockBufferBuilderStorage buffers) {
                 if (this.cancelled.get()) {
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
-                }
-
-                if (!BuiltChunk.this.shouldBuild()) {
+                } else if (!BuiltChunk.this.shouldBuild()) {
                     this.region = null;
                     BuiltChunk.this.scheduleRebuild(false);
                     this.cancelled.set(true);
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
-                }
-
-                if (this.cancelled.get()) {
+                } else if (this.cancelled.get()) {
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
-                }
-
-                Vec3d vec3d = ChunkBuilder.this.getCameraPosition();
-                float f = (float)vec3d.x;
-                float g = (float)vec3d.y;
-                float h = (float)vec3d.z;
-                ChunkBuilder.ChunkData chunkData = new ChunkBuilder.ChunkData();
-                Set<BlockEntity> set = this.render(f, g, h, chunkData, buffers);
-                BuiltChunk.this.setNoCullingBlockEntities(set);
-                if (this.cancelled.get()) {
-                    return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
-                }
-
-                List<CompletableFuture<Void>> list = Lists.newArrayList();
-                chunkData.nonEmptyLayers
-                    .forEach(renderLayer -> list.add(ChunkBuilder.this.scheduleUpload(buffers.get(renderLayer), BuiltChunk.this.getBuffer(renderLayer))));
-                return Util.combine(list).handle((results, throwable) -> {
-                    if (throwable != null && !(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
-                        CrashReport crashReport = CrashReport.create(throwable, "Rendering chunk");
-                        MinecraftClient.getInstance().setCrashReportSupplier(() -> crashReport);
-                    }
-
+                } else {
+                    Vec3d vec3d = ChunkBuilder.this.getCameraPosition();
+                    float f = (float)vec3d.x;
+                    float g = (float)vec3d.y;
+                    float h = (float)vec3d.z;
+                    class_846$class_851$class_4578$class_7435 lvt6 = this.render(f, g, h, buffers);
+                    BuiltChunk.this.setNoCullingBlockEntities(lvt6.field_39079);
                     if (this.cancelled.get()) {
-                        return ChunkBuilder.Result.CANCELLED;
-                    }
+                        lvt6.field_39081.values().forEach(class_287$class_7433::method_43585);
+                        return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
+                    } else {
+                        ChunkBuilder.ChunkData chunkData = new ChunkBuilder.ChunkData();
+                        chunkData.occlusionGraph = lvt6.field_39082;
+                        chunkData.blockEntities.addAll(lvt6.field_39080);
+                        chunkData.bufferState = lvt6.field_39083;
+                        List<CompletableFuture<Void>> list = Lists.newArrayList();
+                        lvt6.field_39081.forEach((renderLayer, lvt4) -> {
+                            list.add(ChunkBuilder.this.scheduleUpload(lvt4, BuiltChunk.this.getBuffer(renderLayer)));
+                            chunkData.nonEmptyLayers.add(renderLayer);
+                        });
+                        return Util.combine(list).handle((results, throwable) -> {
+                            if (throwable != null && !(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
+                                MinecraftClient.getInstance().setCrashReportSupplierAndAddDetails(CrashReport.create(throwable, "Rendering chunk"));
+                            }
 
-                    BuiltChunk.this.data.set(chunkData);
-                    BuiltChunk.this.field_36374.set(0);
-                    ChunkBuilder.this.worldRenderer.addBuiltChunk(BuiltChunk.this);
-                    return ChunkBuilder.Result.SUCCESSFUL;
-                });
+                            if (this.cancelled.get()) {
+                                return ChunkBuilder.Result.CANCELLED;
+                            }
+
+                            BuiltChunk.this.data.set(chunkData);
+                            BuiltChunk.this.field_36374.set(0);
+                            ChunkBuilder.this.worldRenderer.addBuiltChunk(BuiltChunk.this);
+                            return ChunkBuilder.Result.SUCCESSFUL;
+                        });
+                    }
+                }
             }
 
-            private Set<BlockEntity> render(float cameraX, float cameraY, float cameraZ, ChunkBuilder.ChunkData data, BlockBufferBuilderStorage builderStorage) {
+            private class_846$class_851$class_4578$class_7435 render(
+                float cameraX, float cameraY, float cameraZ, BlockBufferBuilderStorage blockBufferBuilderStorage
+            ) {
+                class_846$class_851$class_4578$class_7435 lvt5 = new class_846$class_851$class_4578$class_7435();
                 int i = 1;
                 BlockPos blockPos = BuiltChunk.this.origin.toImmutable();
                 BlockPos blockPos2 = blockPos.add(15, 15, 15);
                 ChunkOcclusionDataBuilder chunkOcclusionDataBuilder = new ChunkOcclusionDataBuilder();
-                Set<BlockEntity> set = Sets.newHashSet();
                 ChunkRendererRegion chunkRendererRegion = this.region;
                 this.region = null;
                 MatrixStack matrixStack = new MatrixStack();
                 if (chunkRendererRegion != null) {
                     BlockModelRenderer.enableBrightnessCache();
-                    Set<RenderLayer> set2 = new ReferenceArraySet<>(RenderLayer.getBlockLayers().size());
+                    Set<RenderLayer> set = new ReferenceArraySet<>(RenderLayer.getBlockLayers().size());
                     AbstractRandom abstractRandom = AbstractRandom.createAtomic();
                     BlockRenderManager blockRenderManager = MinecraftClient.getInstance().getBlockRenderManager();
 
@@ -528,7 +533,7 @@ public class ChunkBuilder {
                         if (blockState.hasBlockEntity()) {
                             BlockEntity blockEntity = chunkRendererRegion.getBlockEntity(blockPos3);
                             if (blockEntity != null) {
-                                this.addBlockEntity(data, set, blockEntity);
+                                this.addBlockEntity(lvt5, blockEntity);
                             }
                         }
 
@@ -536,56 +541,56 @@ public class ChunkBuilder {
                         FluidState fluidState = blockState2.getFluidState();
                         if (!fluidState.isEmpty()) {
                             RenderLayer renderLayer = RenderLayers.getFluidLayer(fluidState);
-                            BufferBuilder bufferBuilder = builderStorage.get(renderLayer);
-                            if (set2.add(renderLayer)) {
+                            BufferBuilder bufferBuilder = blockBufferBuilderStorage.get(renderLayer);
+                            if (set.add(renderLayer)) {
                                 BuiltChunk.this.beginBufferBuilding(bufferBuilder);
                             }
 
-                            if (blockRenderManager.renderFluid(blockPos3, chunkRendererRegion, bufferBuilder, blockState2, fluidState)) {
-                                data.nonEmptyLayers.add(renderLayer);
-                            }
+                            blockRenderManager.renderFluid(blockPos3, chunkRendererRegion, bufferBuilder, blockState2, fluidState);
                         }
 
                         if (blockState.getRenderType() != BlockRenderType.INVISIBLE) {
                             RenderLayer renderLayer2 = RenderLayers.getBlockLayer(blockState);
-                            BufferBuilder bufferBuilder2 = builderStorage.get(renderLayer2);
-                            if (set2.add(renderLayer2)) {
+                            BufferBuilder bufferBuilder2 = blockBufferBuilderStorage.get(renderLayer2);
+                            if (set.add(renderLayer2)) {
                                 BuiltChunk.this.beginBufferBuilding(bufferBuilder2);
                             }
 
                             matrixStack.push();
                             matrixStack.translate(blockPos3.getX() & 15, blockPos3.getY() & 15, blockPos3.getZ() & 15);
-                            if (blockRenderManager.renderBlock(blockState, blockPos3, chunkRendererRegion, matrixStack, bufferBuilder2, true, abstractRandom)) {
-                                data.nonEmptyLayers.add(renderLayer2);
-                            }
-
+                            blockRenderManager.renderBlock(blockState, blockPos3, chunkRendererRegion, matrixStack, bufferBuilder2, true, abstractRandom);
                             matrixStack.pop();
                         }
                     }
 
-                    if (data.nonEmptyLayers.contains(RenderLayer.getTranslucent())) {
-                        BufferBuilder bufferBuilder3 = builderStorage.get(RenderLayer.getTranslucent());
-                        bufferBuilder3.sortFrom(cameraX - blockPos.getX(), cameraY - blockPos.getY(), cameraZ - blockPos.getZ());
-                        data.bufferState = bufferBuilder3.popState();
+                    if (set.contains(RenderLayer.getTranslucent())) {
+                        BufferBuilder bufferBuilder3 = blockBufferBuilderStorage.get(RenderLayer.getTranslucent());
+                        if (!bufferBuilder3.method_43574()) {
+                            bufferBuilder3.sortFrom(cameraX - blockPos.getX(), cameraY - blockPos.getY(), cameraZ - blockPos.getZ());
+                            lvt5.field_39083 = bufferBuilder3.popState();
+                        }
                     }
 
-                    for (RenderLayer renderLayer3 : set2) {
-                        builderStorage.get(renderLayer3).end();
+                    for (RenderLayer renderLayer3 : set) {
+                        class_287$class_7433 lvt17 = blockBufferBuilderStorage.get(renderLayer3).method_43575();
+                        if (lvt17 != null) {
+                            lvt5.field_39081.put(renderLayer3, lvt17);
+                        }
                     }
 
                     BlockModelRenderer.disableBrightnessCache();
                 }
 
-                data.occlusionGraph = chunkOcclusionDataBuilder.build();
-                return set;
+                lvt5.field_39082 = chunkOcclusionDataBuilder.build();
+                return lvt5;
             }
 
-            private <E extends BlockEntity> void addBlockEntity(ChunkBuilder.ChunkData data, Set<BlockEntity> blockEntities, E blockEntity) {
+            private <E extends BlockEntity> void addBlockEntity(class_846$class_851$class_4578$class_7435 lvt1, E blockEntity) {
                 BlockEntityRenderer<E> blockEntityRenderer = MinecraftClient.getInstance().getBlockEntityRenderDispatcher().get(blockEntity);
                 if (blockEntityRenderer != null) {
-                    data.blockEntities.add(blockEntity);
+                    lvt1.field_39080.add(blockEntity);
                     if (blockEntityRenderer.rendersOutsideBoundingBox(blockEntity)) {
-                        blockEntities.add(blockEntity);
+                        lvt1.field_39079.add(blockEntity);
                     }
                 }
             }
@@ -639,23 +644,23 @@ public class ChunkBuilder {
                     bufferBuilder.restoreState(state);
                     bufferBuilder.sortFrom(f - BuiltChunk.this.origin.getX(), g - BuiltChunk.this.origin.getY(), h - BuiltChunk.this.origin.getZ());
                     this.data.bufferState = bufferBuilder.popState();
-                    bufferBuilder.end();
+                    class_287$class_7433 lvt8 = bufferBuilder.end();
                     if (this.cancelled.get()) {
+                        lvt8.method_43585();
                         return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
+                    } else {
+                        CompletableFuture<ChunkBuilder.Result> completableFuture = ChunkBuilder.this.scheduleUpload(
+                                lvt8, BuiltChunk.this.getBuffer(RenderLayer.getTranslucent())
+                            )
+                            .thenApply(void_ -> ChunkBuilder.Result.CANCELLED);
+                        return completableFuture.handle((result, throwable) -> {
+                            if (throwable != null && !(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
+                                MinecraftClient.getInstance().setCrashReportSupplierAndAddDetails(CrashReport.create(throwable, "Rendering chunk"));
+                            }
+
+                            return this.cancelled.get() ? ChunkBuilder.Result.CANCELLED : ChunkBuilder.Result.SUCCESSFUL;
+                        });
                     }
-
-                    CompletableFuture<ChunkBuilder.Result> completableFuture = ChunkBuilder.this.scheduleUpload(
-                            buffers.get(RenderLayer.getTranslucent()), BuiltChunk.this.getBuffer(RenderLayer.getTranslucent())
-                        )
-                        .thenApply(void_ -> ChunkBuilder.Result.CANCELLED);
-                    return completableFuture.handle((result, throwable) -> {
-                        if (throwable != null && !(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
-                            CrashReport crashReport = CrashReport.create(throwable, "Rendering chunk");
-                            MinecraftClient.getInstance().setCrashReportSupplier(() -> crashReport);
-                        }
-
-                        return this.cancelled.get() ? ChunkBuilder.Result.CANCELLED : ChunkBuilder.Result.SUCCESSFUL;
-                    });
                 } else {
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                 }

@@ -5,7 +5,6 @@ import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.command.argument.TextArgumentType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Texts;
-import net.minecraft.util.Util;
 
 public class TellRawCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -21,9 +20,8 @@ public class TellRawCommand {
                                         int i = 0;
 
                                         for (ServerPlayerEntity serverPlayerEntity : EntityArgumentType.getPlayers(context, "targets")) {
-                                            serverPlayerEntity.sendSystemMessage(
-                                                Texts.parse(context.getSource(), TextArgumentType.getTextArgument(context, "message"), serverPlayerEntity, 0),
-                                                Util.NIL_UUID
+                                            serverPlayerEntity.sendMessage(
+                                                Texts.parse(context.getSource(), TextArgumentType.getTextArgument(context, "message"), serverPlayerEntity, 0)
                                             );
                                             i++;
                                         }

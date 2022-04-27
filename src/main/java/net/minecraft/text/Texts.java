@@ -143,12 +143,5 @@ public class Texts {
             return true;
         }
     }
-
-    @Deprecated(forRemoval = true)
-    public static Text brokenReplaceTranslationKey(Text text, String oldKey, String updatedKey) {
-        return text instanceof TranslatableTextContent translatableTextContent && oldKey.equals(translatableTextContent.getKey())
-            ? Text.translatable(updatedKey, translatableTextContent.getArgs())
-            : text;
-    }
 }
 

@@ -274,6 +274,7 @@ public class Explosion {
 
         if (bl) {
             ObjectArrayList<Pair<ItemStack, BlockPos>> objectArrayList = new ObjectArrayList<>();
+            boolean bl2 = this.getCausingEntity() instanceof PlayerEntity;
             Util.shuffle(this.affectedBlocks, this.world.random);
 
             for (BlockPos blockPos : this.affectedBlocks) {
@@ -282,9 +283,9 @@ public class Explosion {
                 if (!blockState.isAir()) {
                     BlockPos blockPos2 = blockPos.toImmutable();
                     this.world.getProfiler().push("explosion_blocks");
-                    if (block.shouldDropItemsOnExplosion(this) && this.world instanceof ServerWorld) {
+                    if (block.shouldDropItemsOnExplosion(this) && this.world instanceof ServerWorld serverWorld) {
                         BlockEntity blockEntity = blockState.hasBlockEntity() ? this.world.getBlockEntity(blockPos) : null;
-                        LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world)
+                        LootContext.Builder builder = new LootContext.Builder(serverWorld)
                             .random(this.world.random)
                             .parameter(LootContextParameters.ORIGIN, Vec3d.ofCenter(blockPos))
                             .parameter(LootContextParameters.TOOL, ItemStack.EMPTY)
@@ -294,6 +295,7 @@ public class Explosion {
                             builder.parameter(LootContextParameters.EXPLOSION_RADIUS, this.power);
                         }
 
+                        blockState.onStacksDropped(serverWorld, blockPos, ItemStack.EMPTY, bl2);
                         blockState.getDroppedStacks(builder).forEach(stack -> tryMergeStack(objectArrayList, stack, blockPos2));
                     }
 

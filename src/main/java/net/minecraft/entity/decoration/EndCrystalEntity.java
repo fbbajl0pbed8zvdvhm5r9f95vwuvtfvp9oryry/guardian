@@ -99,7 +99,7 @@ public class EndCrystalEntity extends Entity {
         }
 
         if (!this.isRemoved() && !this.world.isClient) {
-            super.kill();
+            this.remove(Entity.RemovalReason.KILLED);
             if (!source.isExplosive()) {
                 this.world.createExplosion(null, this.getX(), this.getY(), this.getZ(), 6.0F, Explosion.DestructionType.DESTROY);
             }

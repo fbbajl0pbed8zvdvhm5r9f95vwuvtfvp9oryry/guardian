@@ -80,7 +80,7 @@ public class VillagerResemblingModel<T extends Entity> extends SinglePartEntityM
         );
         ModelPartData modelPartData3 = modelPartData2.addChild(
             EntityModelPartNames.HAT,
-            ModelPartBuilder.create().uv(32, 0).cuboid(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F, new Dilation(0.5F)),
+            ModelPartBuilder.create().uv(32, 0).cuboid(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F, new Dilation(0.51F)),
             ModelTransform.NONE
         );
         modelPartData3.addChild(
@@ -98,7 +98,7 @@ public class VillagerResemblingModel<T extends Entity> extends SinglePartEntityM
         );
         modelPartData4.addChild(
             EntityModelPartNames.JACKET,
-            ModelPartBuilder.create().uv(0, 38).cuboid(-4.0F, 0.0F, -3.0F, 8.0F, 18.0F, 6.0F, new Dilation(0.5F)),
+            ModelPartBuilder.create().uv(0, 38).cuboid(-4.0F, 0.0F, -3.0F, 8.0F, 20.0F, 6.0F, new Dilation(0.5F)),
             ModelTransform.NONE
         );
         modelPartData.addChild(

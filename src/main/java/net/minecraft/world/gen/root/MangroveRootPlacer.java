@@ -12,7 +12,6 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.intprovider.IntProvider;
 import net.minecraft.util.math.random.AbstractRandom;
 import net.minecraft.world.TestableWorld;
-import net.minecraft.world.gen.feature.TreeFeature;
 import net.minecraft.world.gen.feature.TreeFeatureConfig;
 import net.minecraft.world.gen.stateprovider.BlockStateProvider;
 
@@ -38,8 +37,14 @@ public class MangroveRootPlacer extends RootPlacer {
         TestableWorld world, BiConsumer<BlockPos, BlockState> replacer, AbstractRandom random, BlockPos pos, BlockPos trunkPos, TreeFeatureConfig config
     ) {
         List<BlockPos> list = Lists.newArrayList();
-        if (!this.canGrowThrough(world, trunkPos)) {
-            return false;
+        BlockPos.Mutable mutable = pos.mutableCopy();
+
+        while (mutable.getY() < trunkPos.getY()) {
+            if (!this.canGrowThrough(world, mutable)) {
+                return false;
+            }
+
+            mutable.move(Direction.UP);
         }
 
         list.add(trunkPos.down());
@@ -99,8 +104,9 @@ public class MangroveRootPlacer extends RootPlacer {
         }
     }
 
+    @Override
     protected boolean canGrowThrough(TestableWorld world, BlockPos pos) {
-        return TreeFeature.canReplace(world, pos) || world.testBlockState(pos, state -> state.isIn(this.mangroveRootPlacement.canGrowThrough()));
+        return super.canGrowThrough(world, pos) || world.testBlockState(pos, state -> state.isIn(this.mangroveRootPlacement.canGrowThrough()));
     }
 
     @Override

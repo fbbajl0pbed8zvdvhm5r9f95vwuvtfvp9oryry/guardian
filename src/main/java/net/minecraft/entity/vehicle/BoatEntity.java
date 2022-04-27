@@ -112,7 +112,7 @@ public class BoatEntity extends Entity {
 
     @Override
     protected Entity.MoveEffect getMoveEffect() {
-        return Entity.MoveEffect.NONE;
+        return Entity.MoveEffect.EVENTS;
     }
 
     @Override
@@ -203,9 +203,8 @@ public class BoatEntity extends Entity {
                 .playSound(
                     this.getX(), this.getY(), this.getZ(), this.getSplashSound(), this.getSoundCategory(), 1.0F, 0.8F + 0.4F * this.random.nextFloat(), false
                 );
+            this.emitGameEvent(GameEvent.SPLASH, this.getPrimaryPassenger());
         }
-
-        this.emitGameEvent(GameEvent.SPLASH, this.getPrimaryPassenger());
     }
 
     @Override
@@ -329,7 +328,6 @@ public class BoatEntity extends Entity {
                                 1.0F,
                                 0.8F + 0.4F * this.random.nextFloat()
                             );
-                        this.world.emitGameEvent(this.getPrimaryPassenger(), GameEvent.SPLASH, new Vec3d(this.getX() + d, this.getY(), this.getZ() + e));
                     }
                 }
 
