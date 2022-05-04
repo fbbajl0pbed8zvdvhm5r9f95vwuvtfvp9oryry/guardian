@@ -52,7 +52,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.MissingResourceException;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -99,7 +98,6 @@ import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.client.gui.screens.social.PlayerSocialManager;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldOpenFlows;
@@ -145,10 +143,10 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.client.searchtree.MutableSearchTree;
-import net.minecraft.client.searchtree.ReloadableIdSearchTree;
-import net.minecraft.client.searchtree.ReloadableSearchTree;
+import net.minecraft.client.searchtree.FullTextSearchTree;
+import net.minecraft.client.searchtree.IdSearchTree;
 import net.minecraft.client.searchtree.SearchRegistry;
+import net.minecraft.client.searchtree.SearchTree;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundManager;
@@ -697,46 +695,37 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     private void createSearchTrees() {
-        ReloadableSearchTree<ItemStack> reloadableSearchTree = new ReloadableSearchTree((itemStack) -> {
-            return itemStack.getTooltipLines((Player)null, TooltipFlag.Default.NORMAL).stream().map((component) -> {
-                return ChatFormatting.stripFormatting(component.getString()).trim();
-            }).filter((string) -> {
-                return !string.isEmpty();
-            });
-        }, (itemStack) -> {
-            return Stream.of(Registry.ITEM.getKey(itemStack.getItem()));
+        this.searchRegistry.register(SearchRegistry.CREATIVE_NAMES, (list) -> {
+            return new FullTextSearchTree((itemStack) -> {
+                return itemStack.getTooltipLines((Player)null, TooltipFlag.Default.NORMAL).stream().map((component) -> {
+                    return ChatFormatting.stripFormatting(component.getString()).trim();
+                }).filter((string) -> {
+                    return !string.isEmpty();
+                });
+            }, (itemStack) -> {
+                return Stream.of(Registry.ITEM.getKey(itemStack.getItem()));
+            }, list);
         });
-        ReloadableIdSearchTree<ItemStack> reloadableIdSearchTree = new ReloadableIdSearchTree((itemStack) -> {
-            return itemStack.getTags().map(TagKey::location);
+        this.searchRegistry.register(SearchRegistry.CREATIVE_TAGS, (list) -> {
+            return new IdSearchTree((itemStack) -> {
+                return itemStack.getTags().map(TagKey::location);
+            }, list);
         });
-        NonNullList<ItemStack> nonNullList = NonNullList.create();
-        Iterator var4 = Registry.ITEM.iterator();
-
-        while(var4.hasNext()) {
-            Item item = (Item)var4.next();
-            item.fillItemCategory(CreativeModeTab.TAB_SEARCH, nonNullList);
-        }
-
-        nonNullList.forEach((itemStack) -> {
-            reloadableSearchTree.add(itemStack);
-            reloadableIdSearchTree.add(itemStack);
+        this.searchRegistry.register(SearchRegistry.RECIPE_COLLECTIONS, (list) -> {
+            return new FullTextSearchTree((recipeCollection) -> {
+                return recipeCollection.getRecipes().stream().flatMap((recipe) -> {
+                    return recipe.getResultItem().getTooltipLines((Player)null, TooltipFlag.Default.NORMAL).stream();
+                }).map((component) -> {
+                    return ChatFormatting.stripFormatting(component.getString()).trim();
+                }).filter((string) -> {
+                    return !string.isEmpty();
+                });
+            }, (recipeCollection) -> {
+                return recipeCollection.getRecipes().stream().map((recipe) -> {
+                    return Registry.ITEM.getKey(recipe.getResultItem().getItem());
+                });
+            }, list);
         });
-        ReloadableSearchTree<RecipeCollection> reloadableSearchTree2 = new ReloadableSearchTree((recipeCollection) -> {
-            return recipeCollection.getRecipes().stream().flatMap((recipe) -> {
-                return recipe.getResultItem().getTooltipLines((Player)null, TooltipFlag.Default.NORMAL).stream();
-            }).map((component) -> {
-                return ChatFormatting.stripFormatting(component.getString()).trim();
-            }).filter((string) -> {
-                return !string.isEmpty();
-            });
-        }, (recipeCollection) -> {
-            return recipeCollection.getRecipes().stream().map((recipe) -> {
-                return Registry.ITEM.getKey(recipe.getResultItem().getItem());
-            });
-        });
-        this.searchRegistry.register(SearchRegistry.CREATIVE_NAMES, reloadableSearchTree);
-        this.searchRegistry.register(SearchRegistry.CREATIVE_TAGS, reloadableIdSearchTree);
-        this.searchRegistry.register(SearchRegistry.RECIPE_COLLECTIONS, reloadableSearchTree2);
     }
 
     private void onFullscreenError(int i, long l) {
@@ -2023,7 +2012,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         connection.setListener(new ClientHandshakePacketListenerImpl(connection, this, (Screen)null, (component) -> {
         }));
         connection.send(new ClientIntentionPacket(socketAddress.toString(), 0, ConnectionProtocol.LOGIN));
-        connection.send(new ServerboundHelloPacket(this.getUser().getName(), Optional.ofNullable(this.profileKeyPairManager.profilePublicKey())));
+        connection.send(new ServerboundHelloPacket(this.getUser().getName(), this.profileKeyPairManager.profilePublicKeyData()));
         this.pendingConnection = connection;
     }
 
@@ -2492,8 +2481,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.itemRenderer;
     }
 
-    public <T> MutableSearchTree<T> getSearchTree(SearchRegistry.Key<T> key) {
+    public <T> SearchTree<T> getSearchTree(SearchRegistry.Key<T> key) {
         return this.searchRegistry.getTree(key);
+    }
+
+    public <T> void populateSearchTree(SearchRegistry.Key<T> key, List<T> list) {
+        this.searchRegistry.populate(key, list);
     }
 
     public FrameTimer getFrameTimer() {

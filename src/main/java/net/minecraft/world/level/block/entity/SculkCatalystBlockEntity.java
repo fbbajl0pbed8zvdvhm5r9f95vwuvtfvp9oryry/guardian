@@ -18,7 +18,6 @@ import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
-import net.minecraft.world.phys.Vec3;
 
 public class SculkCatalystBlockEntity extends BlockEntity implements GameEventListener {
     private final BlockPositionSource blockPosSource;
@@ -30,6 +29,10 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
         this.sculkSpreader = SculkSpreader.createLevelSpreader();
     }
 
+    public boolean handleEventsImmediately() {
+        return true;
+    }
+
     public PositionSource getListenerSource() {
         return this.blockPosSource;
     }
@@ -38,29 +41,38 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
         return 8;
     }
 
-    public boolean handleGameEvent(ServerLevel serverLevel, GameEvent gameEvent, GameEvent.Context context, Vec3 vec3) {
-        if (gameEvent == GameEvent.ENTITY_DIE) {
-            Entity var6 = context.sourceEntity();
-            if (var6 instanceof LivingEntity) {
-                LivingEntity livingEntity = (LivingEntity)var6;
-                if (!livingEntity.wasExperienceConsumed()) {
-                    this.sculkSpreader.addCursors(new BlockPos(vec3.relative(Direction.UP, 0.5)), livingEntity.getExperienceReward());
-                    livingEntity.skipDropExperience();
-                    LivingEntity livingEntity2 = livingEntity.getLastHurtByMob();
-                    if (livingEntity2 instanceof ServerPlayer) {
-                        ServerPlayer serverPlayer = (ServerPlayer)livingEntity2;
-                        DamageSource damageSource = livingEntity.getLastDamageSource() == null ? DamageSource.playerAttack(serverPlayer) : livingEntity.getLastDamageSource();
-                        CriteriaTriggers.KILL_MOB_NEAR_SCULK_CATALYST.trigger(serverPlayer, context.sourceEntity(), damageSource);
+    public boolean handleGameEvent(ServerLevel serverLevel, GameEvent.Message message) {
+        if (this.isRemoved()) {
+            return false;
+        } else {
+            GameEvent.Context context = message.context();
+            if (message.gameEvent() == GameEvent.ENTITY_DIE) {
+                Entity var5 = context.sourceEntity();
+                if (var5 instanceof LivingEntity) {
+                    LivingEntity livingEntity = (LivingEntity)var5;
+                    if (!livingEntity.wasExperienceConsumed()) {
+                        int i = livingEntity.getExperienceReward();
+                        if (livingEntity.shouldDropExperience() && i > 0) {
+                            this.sculkSpreader.addCursors(new BlockPos(message.source().relative(Direction.UP, 0.5)), i);
+                        }
+
+                        livingEntity.skipDropExperience();
+                        LivingEntity livingEntity2 = livingEntity.getLastHurtByMob();
+                        if (livingEntity2 instanceof ServerPlayer) {
+                            ServerPlayer serverPlayer = (ServerPlayer)livingEntity2;
+                            DamageSource damageSource = livingEntity.getLastDamageSource() == null ? DamageSource.playerAttack(serverPlayer) : livingEntity.getLastDamageSource();
+                            CriteriaTriggers.KILL_MOB_NEAR_SCULK_CATALYST.trigger(serverPlayer, context.sourceEntity(), damageSource);
+                        }
+
+                        SculkCatalystBlock.bloom(serverLevel, this.worldPosition, this.getBlockState(), serverLevel.getRandom());
                     }
 
-                    SculkCatalystBlock.bloom(serverLevel, this.worldPosition, this.getBlockState(), serverLevel.getRandom());
+                    return true;
                 }
-
-                return true;
             }
-        }
 
-        return false;
+            return false;
+        }
     }
 
     public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, SculkCatalystBlockEntity sculkCatalystBlockEntity) {

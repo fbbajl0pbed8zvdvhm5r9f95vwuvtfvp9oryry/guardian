@@ -2,7 +2,6 @@ package net.minecraft.commands.arguments;
 
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
@@ -14,8 +13,9 @@ import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.SignedMessage;
 
-public class MessageArgument implements ArgumentType<Message> {
+public class MessageArgument implements SignedArgument<Message> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Hello world!", "foo", "@e", "Hello @p :)");
 
     public static MessageArgument message() {
@@ -23,7 +23,18 @@ public class MessageArgument implements ArgumentType<Message> {
     }
 
     public static Component getMessage(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return ((Message)commandContext.getArgument(string, Message.class)).toComponent((CommandSourceStack)commandContext.getSource(), ((CommandSourceStack)commandContext.getSource()).hasPermission(2));
+        Message message = (Message)commandContext.getArgument(string, Message.class);
+        return resolveComponent((CommandSourceStack)commandContext.getSource(), message);
+    }
+
+    public static SignedMessage getSignedMessage(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        Message message = (Message)commandContext.getArgument(string, Message.class);
+        Component component = Component.literal(message.getText());
+        return ((CommandSourceStack)commandContext.getSource()).getSigningContext().signArgument(commandContext, string, component);
+    }
+
+    private static Component resolveComponent(CommandSourceStack commandSourceStack, Message message) throws CommandSyntaxException {
+        return message.toComponent(commandSourceStack, commandSourceStack.hasPermission(2));
     }
 
     public Message parse(StringReader stringReader) throws CommandSyntaxException {
@@ -32,6 +43,10 @@ public class MessageArgument implements ArgumentType<Message> {
 
     public Collection<String> getExamples() {
         return EXAMPLES;
+    }
+
+    public Component getPlainSignableComponent(Message message) {
+        return Component.literal(message.getText());
     }
 
     public static class Message {

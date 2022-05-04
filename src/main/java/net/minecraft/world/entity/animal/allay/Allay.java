@@ -259,7 +259,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationL
 
     public boolean wantsToPickUp(ItemStack itemStack) {
         ItemStack itemStack2 = this.getItemInHand(InteractionHand.MAIN_HAND);
-        return !itemStack2.isEmpty() && itemStack2.sameItemStackIgnoreDurability(itemStack) && this.inventory.canAddItem(itemStack2);
+        return !itemStack2.isEmpty() && itemStack2.sameItemStackIgnoreDurability(itemStack) && this.inventory.canAddItem(itemStack);
     }
 
     protected void pickUpItem(ItemEntity itemEntity) {
@@ -307,13 +307,15 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationL
     }
 
     public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
-        if (this.isNoAi()) {
-            return false;
-        } else if (!this.brain.hasMemoryValue(MemoryModuleType.LIKED_NOTEBLOCK_POSITION)) {
-            return true;
+        if (this.level == serverLevel && !this.isRemoved() && !this.isNoAi()) {
+            if (!this.brain.hasMemoryValue(MemoryModuleType.LIKED_NOTEBLOCK_POSITION)) {
+                return true;
+            } else {
+                Optional<GlobalPos> optional = this.brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
+                return optional.isPresent() && ((GlobalPos)optional.get()).dimension() == serverLevel.dimension() && ((GlobalPos)optional.get()).pos().equals(blockPos);
+            }
         } else {
-            Optional<GlobalPos> optional = this.brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
-            return optional.isPresent() && ((GlobalPos)optional.get()).dimension() == serverLevel.dimension() && ((GlobalPos)optional.get()).pos().equals(blockPos);
+            return false;
         }
     }
 
@@ -330,6 +332,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationL
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
+        compoundTag.put("Inventory", this.inventory.createTag());
         DataResult var10000 = VibrationListener.codec(this).encodeStart(NbtOps.INSTANCE, (VibrationListener)this.dynamicGameEventListener.getListener());
         Logger var10001 = LOGGER;
         Objects.requireNonNull(var10001);
@@ -340,6 +343,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationL
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
+        this.inventory.fromTag(compoundTag.getList("Inventory", 10));
         if (compoundTag.contains("listener", 10)) {
             DataResult var10000 = VibrationListener.codec(this).parse(new Dynamic(NbtOps.INSTANCE, compoundTag.getCompound("listener")));
             Logger var10001 = LOGGER;
@@ -351,9 +355,13 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationL
 
     }
 
+    protected boolean shouldStayCloseToLeashHolder() {
+        return false;
+    }
+
     static {
-        SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS);
-        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.PATH, MemoryModuleType.LOOK_TARGET, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryModuleType.LIKED_PLAYER, MemoryModuleType.LIKED_NOTEBLOCK_POSITION, MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS, MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS);
+        SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.NEAREST_ITEMS);
+        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.PATH, MemoryModuleType.LOOK_TARGET, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.HURT_BY, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryModuleType.LIKED_PLAYER, MemoryModuleType.LIKED_NOTEBLOCK_POSITION, MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS, MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS);
         THROW_SOUND_PITCHES = ImmutableList.of(0.5625F, 0.625F, 0.75F, 0.9375F, 1.0F, 1.0F, 1.125F, 1.25F, 1.5F, 1.875F, 2.0F, 2.25F, 2.5F, 3.0F, 3.75F, 4.0F);
     }
 }

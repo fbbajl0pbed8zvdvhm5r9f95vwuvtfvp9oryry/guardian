@@ -172,8 +172,15 @@ public class VanillaPackResources implements PackResources {
         try {
             Stream var10000 = stream.filter((pathx) -> {
                 return !pathx.endsWith(".mcmeta") && Files.isRegularFile(pathx, new LinkOption[0]);
-            }).map((path2x) -> {
-                return new ResourceLocation(string, path2.relativize(path2x).toString().replaceAll("\\\\", "/"));
+            }).mapMulti((path2x, consumer) -> {
+                String string2 = path2.relativize(path2x).toString().replaceAll("\\\\", "/");
+                ResourceLocation resourceLocation = ResourceLocation.tryBuild(string, string2);
+                if (resourceLocation == null) {
+                    Util.logAndPauseIfInIde("Invalid path in datapack: %s:%s, ignoring".formatted(string, string2));
+                } else {
+                    consumer.accept(resourceLocation);
+                }
+
             }).filter(predicate);
             Objects.requireNonNull(collection);
             var10000.forEach(collection::add);

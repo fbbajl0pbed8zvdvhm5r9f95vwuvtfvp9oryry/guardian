@@ -2,7 +2,6 @@ package net.minecraft.client.gui;
 
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -16,7 +15,6 @@ import com.mojang.math.Vector3f;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -137,12 +135,11 @@ public class Gui extends GuiComponent {
     private int screenHeight;
     private float autosaveIndicatorValue;
     private float lastAutosaveIndicatorValue;
-    private final Map<ChatType, List<ChatListener>> chatListeners;
+    private final List<ChatListener> chatListeners;
     private float scopeScale;
 
     public Gui(Minecraft minecraft, ItemRenderer itemRenderer) {
         this.lastToolHighlight = ItemStack.EMPTY;
-        this.chatListeners = Maps.newHashMap();
         this.minecraft = minecraft;
         this.itemRenderer = itemRenderer;
         this.debugScreen = new DebugScreenOverlay(minecraft);
@@ -151,20 +148,7 @@ public class Gui extends GuiComponent {
         this.tabList = new PlayerTabOverlay(minecraft, this);
         this.bossOverlay = new BossHealthOverlay(minecraft);
         this.subtitleOverlay = new SubtitleOverlay(minecraft);
-        ChatType[] var3 = ChatType.values();
-        int var4 = var3.length;
-
-        for(int var5 = 0; var5 < var4; ++var5) {
-            ChatType chatType = var3[var5];
-            this.chatListeners.put(chatType, Lists.newArrayList());
-        }
-
-        ChatListener chatListener = NarratorChatListener.INSTANCE;
-        ((List)this.chatListeners.get(ChatType.CHAT)).add(new StandardChatListener(minecraft));
-        ((List)this.chatListeners.get(ChatType.CHAT)).add(chatListener);
-        ((List)this.chatListeners.get(ChatType.SYSTEM)).add(new StandardChatListener(minecraft));
-        ((List)this.chatListeners.get(ChatType.SYSTEM)).add(chatListener);
-        ((List)this.chatListeners.get(ChatType.GAME_INFO)).add(new OverlayChatListener(minecraft));
+        this.chatListeners = List.of(new StandardChatListener(minecraft), NarratorChatListener.INSTANCE, new OverlayChatListener(minecraft));
         this.resetTitleTimes();
     }
 
@@ -1283,7 +1267,7 @@ public class Gui extends GuiComponent {
     public void handlePlayerChat(ChatType chatType, Component component, ChatSender chatSender) {
         if (!this.minecraft.isBlocked(chatSender.uuid())) {
             if (!(Boolean)this.minecraft.options.hideMatchedNames().get() || !this.minecraft.isBlocked(this.guessChatUUID(component))) {
-                Iterator var4 = ((List)this.chatListeners.get(chatType)).iterator();
+                Iterator var4 = this.chatListeners.iterator();
 
                 while(var4.hasNext()) {
                     ChatListener chatListener = (ChatListener)var4.next();
@@ -1296,7 +1280,7 @@ public class Gui extends GuiComponent {
 
     public void handleSystemChat(ChatType chatType, Component component) {
         if (!(Boolean)this.minecraft.options.hideMatchedNames().get() || !this.minecraft.isBlocked(this.guessChatUUID(component))) {
-            Iterator var3 = ((List)this.chatListeners.get(chatType)).iterator();
+            Iterator var3 = this.chatListeners.iterator();
 
             while(var3.hasNext()) {
                 ChatListener chatListener = (ChatListener)var3.next();

@@ -27,8 +27,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.inventory.Hotbar;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.searchtree.MutableSearchTree;
 import net.minecraft.client.searchtree.SearchRegistry;
+import net.minecraft.client.searchtree.SearchTree;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.CommonComponents;
@@ -349,7 +349,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 item.fillItemCategory(CreativeModeTab.TAB_SEARCH, ((ItemPickerMenu)this.menu).items);
             }
         } else {
-            MutableSearchTree searchTree2;
+            SearchTree searchTree2;
             if (string.startsWith("#")) {
                 string = string.substring(1);
                 searchTree2 = this.minecraft.getSearchTree(SearchRegistry.CREATIVE_TAGS);

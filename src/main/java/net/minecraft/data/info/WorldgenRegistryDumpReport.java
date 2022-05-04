@@ -1,7 +1,5 @@
 package net.minecraft.data.info;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicOps;
@@ -24,7 +22,6 @@ import org.slf4j.Logger;
 
 public class WorldgenRegistryDumpReport implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = (new GsonBuilder()).setPrettyPrinting().create();
     private final DataGenerator generator;
 
     public WorldgenRegistryDumpReport(DataGenerator dataGenerator) {
@@ -61,7 +58,7 @@ public class WorldgenRegistryDumpReport implements DataProvider {
                 LOGGER.error((String)"Couldn't serialize element {}: {}", (Object)path, (Object)string);
             });
             if (optional.isPresent()) {
-                DataProvider.save(GSON, cachedOutput, (JsonElement)optional.get(), path);
+                DataProvider.saveStable(cachedOutput, (JsonElement)optional.get(), path);
             }
         } catch (IOException var6) {
             LOGGER.error((String)"Couldn't save element {}", (Object)path, (Object)var6);

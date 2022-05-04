@@ -224,9 +224,11 @@ public class ChunkRenderDispatcher {
 
     public CompletableFuture<Void> uploadChunkLayer(BufferBuilder.RenderedBuffer renderedBuffer, VertexBuffer vertexBuffer) {
         Runnable var10000 = () -> {
-            vertexBuffer.bind();
-            vertexBuffer.upload(renderedBuffer);
-            VertexBuffer.unbind();
+            if (!vertexBuffer.isInvalid()) {
+                vertexBuffer.bind();
+                vertexBuffer.upload(renderedBuffer);
+                VertexBuffer.unbind();
+            }
         };
         Queue var10001 = this.toUpload;
         Objects.requireNonNull(var10001);

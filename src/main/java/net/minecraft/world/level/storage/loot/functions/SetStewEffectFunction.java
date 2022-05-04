@@ -68,7 +68,7 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<Builder> {
-        private final Map<MobEffect, NumberProvider> effectDurationMap = Maps.newHashMap();
+        private final Map<MobEffect, NumberProvider> effectDurationMap = Maps.newLinkedHashMap();
 
         protected Builder getThis() {
             return this;
@@ -110,7 +110,7 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
         }
 
         public SetStewEffectFunction deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
-            Map<MobEffect, NumberProvider> map = Maps.newHashMap();
+            Map<MobEffect, NumberProvider> map = Maps.newLinkedHashMap();
             if (jsonObject.has("effects")) {
                 JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "effects");
                 Iterator var6 = jsonArray.iterator();

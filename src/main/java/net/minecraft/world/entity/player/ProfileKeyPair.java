@@ -10,7 +10,7 @@ import net.minecraft.util.ExtraCodecs;
 
 public record ProfileKeyPair(PrivateKey privateKey, ProfilePublicKey publicKey, Instant refreshedAfter) {
     public static final Codec<ProfileKeyPair> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Crypt.PRIVATE_KEY_CODEC.fieldOf("private_key").forGetter(ProfileKeyPair::privateKey), ProfilePublicKey.CODEC.fieldOf("public_key").forGetter(ProfileKeyPair::publicKey), ExtraCodecs.INSTANT_ISO8601.fieldOf("refreshed_after").forGetter(ProfileKeyPair::refreshedAfter)).apply(instance, (Function3)(ProfileKeyPair::new));
+        return instance.group(Crypt.PRIVATE_KEY_CODEC.fieldOf("private_key").forGetter(ProfileKeyPair::privateKey), ProfilePublicKey.TRUSTED_CODEC.fieldOf("public_key").forGetter(ProfileKeyPair::publicKey), ExtraCodecs.INSTANT_ISO8601.fieldOf("refreshed_after").forGetter(ProfileKeyPair::refreshedAfter)).apply(instance, (Function3)(ProfileKeyPair::new));
     });
 
     public ProfileKeyPair(PrivateKey privateKey, ProfilePublicKey profilePublicKey, Instant instant) {

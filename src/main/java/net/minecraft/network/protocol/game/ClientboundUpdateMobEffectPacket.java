@@ -52,13 +52,9 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         this.effectAmplifier = friendlyByteBuf.readByte();
         this.effectDurationTicks = friendlyByteBuf.readVarInt();
         this.flags = friendlyByteBuf.readByte();
-        boolean bl = friendlyByteBuf.readBoolean();
-        if (bl) {
-            this.factorData = (MobEffectInstance.FactorData)friendlyByteBuf.readWithCodec(MobEffectInstance.FactorData.CODEC);
-        } else {
-            this.factorData = null;
-        }
-
+        this.factorData = (MobEffectInstance.FactorData)friendlyByteBuf.readNullable((friendlyByteBufx) -> {
+            return (MobEffectInstance.FactorData)friendlyByteBufx.readWithCodec(MobEffectInstance.FactorData.CODEC);
+        });
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
@@ -67,12 +63,9 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         friendlyByteBuf.writeByte(this.effectAmplifier);
         friendlyByteBuf.writeVarInt(this.effectDurationTicks);
         friendlyByteBuf.writeByte(this.flags);
-        boolean bl = this.factorData != null;
-        friendlyByteBuf.writeBoolean(bl);
-        if (bl) {
-            friendlyByteBuf.writeWithCodec(MobEffectInstance.FactorData.CODEC, this.factorData);
-        }
-
+        friendlyByteBuf.writeNullable(this.factorData, (friendlyByteBufx, factorData) -> {
+            friendlyByteBufx.writeWithCodec(MobEffectInstance.FactorData.CODEC, factorData);
+        });
     }
 
     public boolean isSuperLongDuration() {

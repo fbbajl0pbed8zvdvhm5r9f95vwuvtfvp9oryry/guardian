@@ -50,7 +50,7 @@ public class IntegratedServer extends MinecraftServer {
 
     public IntegratedServer(Thread thread, Minecraft minecraft, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, WorldStem worldStem, MinecraftSessionService minecraftSessionService, GameProfileRepository gameProfileRepository, GameProfileCache gameProfileCache, ChunkProgressListenerFactory chunkProgressListenerFactory) {
         super(thread, levelStorageAccess, packRepository, worldStem, minecraft.getProxy(), minecraft.getFixerUpper(), minecraftSessionService, gameProfileRepository, gameProfileCache, chunkProgressListenerFactory);
-        this.setSingleplayerName(minecraft.getUser().getName());
+        this.setSingleplayerProfile(minecraft.getUser().getGameProfile());
         this.setDemo(minecraft.isDemo());
         this.setPlayerList(new IntegratedPlayerList(this, this.registryAccess(), this.playerDataStorage));
         this.minecraft = minecraft;
@@ -63,8 +63,9 @@ public class IntegratedServer extends MinecraftServer {
         this.setFlightAllowed(true);
         this.initializeKeyPair();
         this.loadLevel();
-        String var10001 = this.getSingleplayerName();
-        this.setMotd(var10001 + " - " + this.getWorldData().getLevelName());
+        GameProfile gameProfile = this.getSingleplayerProfile();
+        String string = this.getWorldData().getLevelName();
+        this.setMotd(gameProfile != null ? gameProfile.getName() + " - " + string : string);
         return true;
     }
 
@@ -235,7 +236,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     public boolean isSingleplayerOwner(GameProfile gameProfile) {
-        return gameProfile.getName().equalsIgnoreCase(this.getSingleplayerName());
+        return this.getSingleplayerProfile() != null && gameProfile.getName().equalsIgnoreCase(this.getSingleplayerProfile().getName());
     }
 
     public int getScaledTrackingDistance(int i) {

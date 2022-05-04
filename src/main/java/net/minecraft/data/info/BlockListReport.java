@@ -1,8 +1,6 @@
 package net.minecraft.data.info;
 
 import com.google.common.collect.UnmodifiableIterator;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -21,7 +19,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
 
 public class BlockListReport implements DataProvider {
-    private static final Gson GSON = (new GsonBuilder()).setPrettyPrinting().create();
     private final DataGenerator generator;
 
     public BlockListReport(DataGenerator dataGenerator) {
@@ -89,7 +86,7 @@ public class BlockListReport implements DataProvider {
         }
 
         Path path = this.generator.getOutputFolder().resolve("reports/blocks.json");
-        DataProvider.save(GSON, cachedOutput, jsonObject, path);
+        DataProvider.saveStable(cachedOutput, jsonObject, path);
     }
 
     public String getName() {

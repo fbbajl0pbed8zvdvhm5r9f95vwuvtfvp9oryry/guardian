@@ -11,6 +11,7 @@ import net.minecraft.Util;
 
 public final class UUIDUtil {
     public static final Codec<UUID> CODEC;
+    public static final int UUID_BYTES = 16;
     private static final String UUID_PREFIX_OFFLINE_PLAYER = "OfflinePlayer:";
 
     private UUIDUtil() {

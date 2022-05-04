@@ -12,7 +12,6 @@ import java.io.File;
 import java.net.SocketAddress;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
-import java.time.Instant;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -35,7 +34,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.SignedMessage;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
@@ -69,18 +70,19 @@ import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.server.network.TextFilter;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagNetworkSerialization;
-import net.minecraft.util.Crypt;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -210,10 +212,9 @@ public abstract class PlayerList {
         serverLevel3.addNewPlayer(serverPlayer);
         this.server.getCustomBossEvents().onPlayerConnect(serverPlayer);
         this.sendLevelInfo(serverPlayer, serverLevel3);
-        if (!this.server.getResourcePack().isEmpty()) {
-            serverPlayer.sendTexturePack(this.server.getResourcePack(), this.server.getResourcePackHash(), this.server.isResourcePackRequired(), this.server.getResourcePackPrompt());
-        }
-
+        this.server.getServerResourcePack().ifPresent((serverResourcePackInfo) -> {
+            serverPlayer.sendTexturePack(serverResourcePackInfo.url(), serverResourcePackInfo.hash(), serverResourcePackInfo.isRequired(), serverResourcePackInfo.prompt());
+        });
         Iterator var24 = serverPlayer.getActiveEffects().iterator();
 
         while(var24.hasNext()) {
@@ -326,7 +327,7 @@ public abstract class PlayerList {
     public CompoundTag load(ServerPlayer serverPlayer) {
         CompoundTag compoundTag = this.server.getWorldData().getLoadedPlayerTag();
         CompoundTag compoundTag3;
-        if (serverPlayer.getName().getString().equals(this.server.getSingleplayerName()) && compoundTag != null) {
+        if (this.server.isSingleplayerOwner(serverPlayer.getGameProfile()) && compoundTag != null) {
             compoundTag3 = compoundTag;
             serverPlayer.load(compoundTag);
             LOGGER.debug("loading single player");
@@ -408,7 +409,7 @@ public abstract class PlayerList {
         }
     }
 
-    public ServerPlayer getPlayerForLogin(GameProfile gameProfile) {
+    public ServerPlayer getPlayerForLogin(GameProfile gameProfile, @Nullable ProfilePublicKey profilePublicKey) {
         UUID uUID = UUIDUtil.getOrCreatePlayerUUID(gameProfile);
         List<ServerPlayer> list = Lists.newArrayList();
 
@@ -424,14 +425,14 @@ public abstract class PlayerList {
             list.add(serverPlayer2);
         }
 
-        Iterator var8 = list.iterator();
+        Iterator var9 = list.iterator();
 
-        while(var8.hasNext()) {
-            ServerPlayer serverPlayer3 = (ServerPlayer)var8.next();
+        while(var9.hasNext()) {
+            ServerPlayer serverPlayer3 = (ServerPlayer)var9.next();
             serverPlayer3.connection.disconnect(Component.translatable("multiplayer.disconnect.duplicate_login"));
         }
 
-        return new ServerPlayer(this.server, this.server.overworld(), gameProfile);
+        return new ServerPlayer(this.server, this.server.overworld(), gameProfile, profilePublicKey);
     }
 
     public ServerPlayer respawn(ServerPlayer serverPlayer, boolean bl) {
@@ -449,7 +450,7 @@ public abstract class PlayerList {
         }
 
         ServerLevel serverLevel2 = serverLevel != null && optional2.isPresent() ? serverLevel : this.server.overworld();
-        ServerPlayer serverPlayer2 = new ServerPlayer(this.server, serverLevel2, serverPlayer.getGameProfile());
+        ServerPlayer serverPlayer2 = new ServerPlayer(this.server, serverLevel2, serverPlayer.getGameProfile(), serverPlayer.getProfilePublicKey());
         serverPlayer2.connection = serverPlayer.connection;
         serverPlayer2.restoreFrom(serverPlayer, bl);
         serverPlayer2.setId(serverPlayer.getId());
@@ -541,7 +542,7 @@ public abstract class PlayerList {
 
     }
 
-    public void broadcastToTeam(Player player, Component component) {
+    public void broadcastSystemToTeam(Player player, Component component) {
         Team team = player.getTeam();
         if (team != null) {
             Collection<String> collection = team.getPlayers();
@@ -551,22 +552,22 @@ public abstract class PlayerList {
                 String string = (String)var5.next();
                 ServerPlayer serverPlayer = this.getPlayerByName(string);
                 if (serverPlayer != null && serverPlayer != player) {
-                    serverPlayer.sendUnsignedMessageFrom(component, player.getUUID());
+                    serverPlayer.sendSystemMessage(component);
                 }
             }
 
         }
     }
 
-    public void broadcastToAllExceptTeam(Player player, Component component) {
+    public void broadcastSystemToAllExceptTeam(Player player, Component component) {
         Team team = player.getTeam();
         if (team == null) {
-            this.broadcastUnsignedMessage(component, ChatType.SYSTEM, player.getUUID());
+            this.broadcastSystemMessage(component, ChatType.SYSTEM);
         } else {
             for(int i = 0; i < this.players.size(); ++i) {
                 ServerPlayer serverPlayer = (ServerPlayer)this.players.get(i);
                 if (serverPlayer.getTeam() != team) {
-                    serverPlayer.sendUnsignedMessageFrom(component, player.getUUID());
+                    serverPlayer.sendSystemMessage(component);
                 }
             }
 
@@ -768,26 +769,13 @@ public abstract class PlayerList {
 
     }
 
-    /** @deprecated */
-    @Deprecated
-    public void broadcastUnsignedMessage(Component component, ChatType chatType, UUID uUID) {
-        this.server.sendSystemMessage(component);
-        Iterator var4 = this.players.iterator();
-
-        while(var4.hasNext()) {
-            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
-            serverPlayer.sendUnsignedMessageFrom(component, chatType, uUID);
-        }
-
-    }
-
-    public void broadcastSystemMessage(Component component, ChatType chatType) {
+    public void broadcastSystemMessage(Component component, ResourceKey<ChatType> resourceKey) {
         this.broadcastSystemMessage(component, (serverPlayer) -> {
             return component;
-        }, chatType);
+        }, resourceKey);
     }
 
-    public void broadcastSystemMessage(Component component, Function<ServerPlayer, Component> function, ChatType chatType) {
+    public void broadcastSystemMessage(Component component, Function<ServerPlayer, Component> function, ResourceKey<ChatType> resourceKey) {
         this.server.sendSystemMessage(component);
         Iterator var4 = this.players.iterator();
 
@@ -795,21 +783,41 @@ public abstract class PlayerList {
             ServerPlayer serverPlayer = (ServerPlayer)var4.next();
             Component component2 = (Component)function.apply(serverPlayer);
             if (component2 != null) {
-                serverPlayer.sendSystemMessage(component2, chatType);
+                serverPlayer.sendSystemMessage(component2, resourceKey);
             }
         }
 
     }
 
-    public void broadcastPlayerMessage(Component component, Function<ServerPlayer, Component> function, ChatType chatType, ChatSender chatSender, Instant instant, Crypt.SaltSignaturePair saltSignaturePair) {
-        this.server.logMessageFrom(chatSender, component);
-        Iterator var7 = this.players.iterator();
+    public void broadcastChatMessage(SignedMessage signedMessage, TextFilter.FilteredText filteredText, ServerPlayer serverPlayer, ResourceKey<ChatType> resourceKey) {
+        SignedMessage signedMessage3;
+        if (!filteredText.getFiltered().isEmpty()) {
+            Component component = Component.literal(filteredText.getFiltered());
+            signedMessage3 = new SignedMessage(component, MessageSignature.unsigned());
+        } else {
+            signedMessage3 = null;
+        }
 
-        while(var7.hasNext()) {
-            ServerPlayer serverPlayer = (ServerPlayer)var7.next();
-            Component component2 = (Component)function.apply(serverPlayer);
-            if (component2 != null) {
-                serverPlayer.sendPlayerMessage(component2, chatType, chatSender, instant, saltSignaturePair);
+        this.broadcastChatMessage(signedMessage, (serverPlayer2) -> {
+            return serverPlayer.shouldFilterMessageTo(serverPlayer2) ? signedMessage3 : signedMessage;
+        }, serverPlayer.asChatSender(), resourceKey);
+    }
+
+    public void broadcastChatMessage(SignedMessage signedMessage, ChatSender chatSender, ResourceKey<ChatType> resourceKey) {
+        this.broadcastChatMessage(signedMessage, (serverPlayer) -> {
+            return signedMessage;
+        }, chatSender, resourceKey);
+    }
+
+    public void broadcastChatMessage(SignedMessage signedMessage, Function<ServerPlayer, SignedMessage> function, ChatSender chatSender, ResourceKey<ChatType> resourceKey) {
+        this.server.logMessageFrom(chatSender, signedMessage.content());
+        Iterator var5 = this.players.iterator();
+
+        while(var5.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var5.next();
+            SignedMessage signedMessage2 = (SignedMessage)function.apply(serverPlayer);
+            if (signedMessage2 != null) {
+                serverPlayer.sendChatMessage(signedMessage2, chatSender, resourceKey);
             }
         }
 

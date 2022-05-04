@@ -231,6 +231,9 @@ public class RealmsMainScreen extends RealmsScreen {
             this.realmsSelectionListAdded = true;
             this.magicalSpecialHackyFocus(this.realmSelectionList);
             this.formattedPopup = MultiLineLabel.create(this.font, POPUP_TEXT, 100);
+            this.hasUnreadNews = REALMS_DATA_FETCHER.hasUnreadNews();
+            this.newsLink = REALMS_DATA_FETCHER.newsLink();
+            this.numberOfPendingInvites = REALMS_DATA_FETCHER.getPendingInvitesCount();
         }
     }
 
@@ -292,7 +295,9 @@ public class RealmsMainScreen extends RealmsScreen {
             this.configureButton.active = !this.shouldShowPopup();
             this.leaveButton.active = !this.shouldShowPopup();
             this.newsButton.active = true;
+            this.newsButton.visible = this.newsLink != null;
             this.pendingInvitesButton.active = true;
+            this.pendingInvitesButton.visible = true;
             this.showPopupButton.active = !this.shouldShowPopup();
         } else {
             hideWidgets(new AbstractWidget[]{this.playButton, this.renewButton, this.configureButton, this.createTrialButton, this.buyARealmButton, this.closeButton, this.newsButton, this.pendingInvitesButton, this.showPopupButton, this.leaveButton});
@@ -329,25 +334,26 @@ public class RealmsMainScreen extends RealmsScreen {
         ++this.animTick;
         if (hasParentalConsent()) {
             REALMS_DATA_FETCHER.init();
+            boolean bl = false;
             if (REALMS_DATA_FETCHER.isFetchedSinceLastTry(RealmsDataFetcher.Task.SERVER_LIST)) {
                 List<RealmsServer> list = REALMS_DATA_FETCHER.getServers();
                 RealmsServer realmsServer = this.getSelectedServer();
                 Entry entry = null;
                 this.realmSelectionList.clear();
-                boolean bl = !this.hasFetchedServers;
-                if (bl) {
+                boolean bl2 = !this.hasFetchedServers;
+                if (bl2) {
                     this.hasFetchedServers = true;
                 }
 
                 if (list != null) {
-                    boolean bl2 = false;
-                    Iterator var6 = list.iterator();
+                    boolean bl3 = false;
+                    Iterator var7 = list.iterator();
 
                     RealmsServer realmsServer3;
-                    while(var6.hasNext()) {
-                        realmsServer3 = (RealmsServer)var6.next();
+                    while(var7.hasNext()) {
+                        realmsServer3 = (RealmsServer)var7.next();
                         if (this.isSelfOwnedNonExpiredServer(realmsServer3)) {
-                            bl2 = true;
+                            bl3 = true;
                         }
                     }
 
@@ -356,10 +362,10 @@ public class RealmsMainScreen extends RealmsScreen {
                         this.realmSelectionList.addEntry(new TrialEntry());
                     }
 
-                    var6 = this.realmsServers.iterator();
+                    var7 = this.realmsServers.iterator();
 
-                    while(var6.hasNext()) {
-                        realmsServer3 = (RealmsServer)var6.next();
+                    while(var7.hasNext()) {
+                        realmsServer3 = (RealmsServer)var7.next();
                         ServerEntry serverEntry = new ServerEntry(realmsServer3);
                         this.realmSelectionList.addEntry(serverEntry);
                         if (realmsServer != null && realmsServer.id == realmsServer3.id) {
@@ -367,14 +373,14 @@ public class RealmsMainScreen extends RealmsScreen {
                         }
                     }
 
-                    if (!regionsPinged && bl2) {
+                    if (!regionsPinged && bl3) {
                         regionsPinged = true;
                         this.pingRegions();
                     }
                 }
 
-                if (bl) {
-                    this.updateButtonStates((RealmsServer)null);
+                if (bl2) {
+                    bl = true;
                 } else {
                     this.realmSelectionList.setSelected((Entry)entry);
                 }
@@ -388,31 +394,31 @@ public class RealmsMainScreen extends RealmsScreen {
             }
 
             if (REALMS_DATA_FETCHER.isFetchedSinceLastTry(RealmsDataFetcher.Task.TRIAL_AVAILABLE) && !this.createdTrial) {
-                boolean bl3 = REALMS_DATA_FETCHER.isTrialAvailable();
-                if (bl3 != this.trialsAvailable && this.shouldShowPopup()) {
-                    this.trialsAvailable = bl3;
+                boolean bl4 = REALMS_DATA_FETCHER.isTrialAvailable();
+                if (bl4 != this.trialsAvailable && this.shouldShowPopup()) {
+                    this.trialsAvailable = bl4;
                     this.showingPopup = false;
                 } else {
-                    this.trialsAvailable = bl3;
+                    this.trialsAvailable = bl4;
                 }
             }
 
             if (REALMS_DATA_FETCHER.isFetchedSinceLastTry(RealmsDataFetcher.Task.LIVE_STATS)) {
                 RealmsServerPlayerLists realmsServerPlayerLists = REALMS_DATA_FETCHER.getLivestats();
-                Iterator var11 = realmsServerPlayerLists.servers.iterator();
+                Iterator var12 = realmsServerPlayerLists.servers.iterator();
 
-                label93:
+                label97:
                 while(true) {
                     while(true) {
-                        if (!var11.hasNext()) {
-                            break label93;
+                        if (!var12.hasNext()) {
+                            break label97;
                         }
 
-                        RealmsServerPlayerList realmsServerPlayerList = (RealmsServerPlayerList)var11.next();
-                        Iterator var13 = this.realmsServers.iterator();
+                        RealmsServerPlayerList realmsServerPlayerList = (RealmsServerPlayerList)var12.next();
+                        Iterator var14 = this.realmsServers.iterator();
 
-                        while(var13.hasNext()) {
-                            RealmsServer realmsServer4 = (RealmsServer)var13.next();
+                        while(var14.hasNext()) {
+                            RealmsServer realmsServer4 = (RealmsServer)var14.next();
                             if (realmsServer4.id == realmsServerPlayerList.serverId) {
                                 realmsServer4.updateServerPing(realmsServerPlayerList);
                                 break;
@@ -425,11 +431,16 @@ public class RealmsMainScreen extends RealmsScreen {
             if (REALMS_DATA_FETCHER.isFetchedSinceLastTry(RealmsDataFetcher.Task.UNREAD_NEWS)) {
                 this.hasUnreadNews = REALMS_DATA_FETCHER.hasUnreadNews();
                 this.newsLink = REALMS_DATA_FETCHER.newsLink();
+                bl = true;
             }
 
             REALMS_DATA_FETCHER.markClean();
             if (this.shouldShowPopup()) {
                 ++this.carouselTick;
+            }
+
+            if (bl) {
+                this.updateButtonStates((RealmsServer)null);
             }
 
             if (this.showPopupButton != null) {

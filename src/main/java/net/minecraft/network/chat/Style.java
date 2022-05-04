@@ -8,8 +8,12 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.datafixers.util.Function8;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.lang.reflect.Type;
 import java.util.Objects;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.ResourceLocationException;
@@ -18,6 +22,25 @@ import net.minecraft.util.GsonHelper;
 
 public class Style {
     public static final Style EMPTY = new Style((TextColor)null, (Boolean)null, (Boolean)null, (Boolean)null, (Boolean)null, (Boolean)null, (ClickEvent)null, (HoverEvent)null, (String)null, (ResourceLocation)null);
+    public static final Codec<Style> FORMATTING_CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(TextColor.CODEC.optionalFieldOf("color").forGetter((style) -> {
+            return Optional.ofNullable(style.color);
+        }), Codec.BOOL.optionalFieldOf("bold").forGetter((style) -> {
+            return Optional.ofNullable(style.bold);
+        }), Codec.BOOL.optionalFieldOf("italic").forGetter((style) -> {
+            return Optional.ofNullable(style.italic);
+        }), Codec.BOOL.optionalFieldOf("underlined").forGetter((style) -> {
+            return Optional.ofNullable(style.underlined);
+        }), Codec.BOOL.optionalFieldOf("strikethrough").forGetter((style) -> {
+            return Optional.ofNullable(style.strikethrough);
+        }), Codec.BOOL.optionalFieldOf("obfuscated").forGetter((style) -> {
+            return Optional.ofNullable(style.obfuscated);
+        }), Codec.STRING.optionalFieldOf("insertion").forGetter((style) -> {
+            return Optional.ofNullable(style.insertion);
+        }), ResourceLocation.CODEC.optionalFieldOf("font").forGetter((style) -> {
+            return Optional.ofNullable(style.font);
+        })).apply(instance, (Function8)(Style::create));
+    });
     public static final ResourceLocation DEFAULT_FONT = new ResourceLocation("minecraft", "default");
     @Nullable
     final TextColor color;
@@ -39,6 +62,10 @@ public class Style {
     final String insertion;
     @Nullable
     final ResourceLocation font;
+
+    private static Style create(Optional<TextColor> optional, Optional<Boolean> optional2, Optional<Boolean> optional3, Optional<Boolean> optional4, Optional<Boolean> optional5, Optional<Boolean> optional6, Optional<String> optional7, Optional<ResourceLocation> optional8) {
+        return new Style((TextColor)optional.orElse((Object)null), (Boolean)optional2.orElse((Object)null), (Boolean)optional3.orElse((Object)null), (Boolean)optional4.orElse((Object)null), (Boolean)optional5.orElse((Object)null), (Boolean)optional6.orElse((Object)null), (ClickEvent)null, (HoverEvent)null, (String)optional7.orElse((Object)null), (ResourceLocation)optional8.orElse((Object)null));
+    }
 
     Style(@Nullable TextColor textColor, @Nullable Boolean boolean_, @Nullable Boolean boolean_2, @Nullable Boolean boolean_3, @Nullable Boolean boolean_4, @Nullable Boolean boolean_5, @Nullable ClickEvent clickEvent, @Nullable HoverEvent hoverEvent, @Nullable String string, @Nullable ResourceLocation resourceLocation) {
         this.color = textColor;

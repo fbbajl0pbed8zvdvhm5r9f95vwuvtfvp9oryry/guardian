@@ -7,6 +7,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.OverworldBiomeBuilder;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -352,7 +353,7 @@ public interface Aquifer {
             double p;
             double q;
             int t;
-            if (isDeepDarkRegion(this.erosion.compute(singlePointContext), this.depth.compute(singlePointContext))) {
+            if (OverworldBiomeBuilder.isDeepDarkRegion(this.erosion.compute(singlePointContext), this.depth.compute(singlePointContext))) {
                 p = -1.0;
                 q = -1.0;
             } else {
@@ -375,14 +376,6 @@ public interface Aquifer {
             }
 
             return t;
-        }
-
-        private static boolean isDeepDarkRegion(double d, double e) {
-            if (d > -0.375) {
-                return false;
-            } else {
-                return e > 0.9;
-            }
         }
 
         private int computeRandomizedFluidSurfaceLevel(int i, int j, int k, int l) {

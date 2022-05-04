@@ -21,7 +21,7 @@ public class IntegratedPlayerList extends PlayerList {
     }
 
     protected void save(ServerPlayer serverPlayer) {
-        if (serverPlayer.getName().getString().equals(this.getServer().getSingleplayerName())) {
+        if (this.getServer().isSingleplayerOwner(serverPlayer.getGameProfile())) {
             this.playerData = serverPlayer.saveWithoutId(new CompoundTag());
         }
 
@@ -29,7 +29,7 @@ public class IntegratedPlayerList extends PlayerList {
     }
 
     public Component canPlayerLogin(SocketAddress socketAddress, GameProfile gameProfile) {
-        return (Component)(gameProfile.getName().equalsIgnoreCase(this.getServer().getSingleplayerName()) && this.getPlayerByName(gameProfile.getName()) != null ? Component.translatable("multiplayer.disconnect.name_taken") : super.canPlayerLogin(socketAddress, gameProfile));
+        return (Component)(this.getServer().isSingleplayerOwner(gameProfile) && this.getPlayerByName(gameProfile.getName()) != null ? Component.translatable("multiplayer.disconnect.name_taken") : super.canPlayerLogin(socketAddress, gameProfile));
     }
 
     public IntegratedServer getServer() {

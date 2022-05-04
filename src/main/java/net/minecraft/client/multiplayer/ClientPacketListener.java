@@ -52,7 +52,6 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
-import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.client.particle.ItemPickupParticle;
 import net.minecraft.client.player.KeyboardInput;
@@ -70,12 +69,12 @@ import net.minecraft.client.resources.sounds.MinecartSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
-import net.minecraft.client.searchtree.MutableSearchTree;
 import net.minecraft.client.searchtree.SearchRegistry;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.PositionImpl;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -84,6 +83,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -241,6 +241,7 @@ import net.minecraft.world.inventory.HorseInventoryMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
@@ -448,7 +449,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
         float g = (float)(clientboundAddPlayerPacket.getyRot() * 360) / 256.0F;
         float h = (float)(clientboundAddPlayerPacket.getxRot() * 360) / 256.0F;
         int i = clientboundAddPlayerPacket.getEntityId();
-        RemotePlayer remotePlayer = new RemotePlayer(this.minecraft.level, this.getPlayerInfo(clientboundAddPlayerPacket.getPlayerId()).getProfile());
+        PlayerInfo playerInfo = this.getPlayerInfo(clientboundAddPlayerPacket.getPlayerId());
+        RemotePlayer remotePlayer = new RemotePlayer(this.minecraft.level, playerInfo.getProfile(), playerInfo.getProfilePublicKey());
         remotePlayer.setId(i);
         remotePlayer.syncPacketPositionCodec(d, e, f);
         remotePlayer.absMoveTo(d, e, f, g, h);
@@ -716,20 +718,24 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public void handleSystemChat(ClientboundSystemChatPacket clientboundSystemChatPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundSystemChatPacket, this, (BlockableEventLoop)this.minecraft);
-        this.minecraft.gui.handleSystemChat(clientboundSystemChatPacket.type(), clientboundSystemChatPacket.content());
+        Registry<ChatType> registry = this.level.registryAccess().registryOrThrow(Registry.CHAT_TYPE_REGISTRY);
+        ChatType chatType = clientboundSystemChatPacket.resolveType(registry);
+        this.minecraft.gui.handleSystemChat(chatType, clientboundSystemChatPacket.content());
     }
 
     public void handlePlayerChat(ClientboundPlayerChatPacket clientboundPlayerChatPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundPlayerChatPacket, this, (BlockableEventLoop)this.minecraft);
         if (clientboundPlayerChatPacket.hasExpired(Instant.now())) {
-            LOGGER.warn((String)"Received expired player chat packet from {}", (Object)clientboundPlayerChatPacket.sender().name().getString());
+            LOGGER.warn((String)"Received expired chat packet from {}", (Object)clientboundPlayerChatPacket.sender().name().getString());
         }
 
         if (!this.hasValidSignature(clientboundPlayerChatPacket)) {
-            LOGGER.warn((String)"Received unsigned player chat packet from {}", (Object)clientboundPlayerChatPacket.sender().name().getString());
+            LOGGER.warn((String)"Received unsigned chat packet from {}", (Object)clientboundPlayerChatPacket.sender().name().getString());
         }
 
-        this.minecraft.gui.handlePlayerChat(clientboundPlayerChatPacket.type(), clientboundPlayerChatPacket.content(), clientboundPlayerChatPacket.sender());
+        Registry<ChatType> registry = this.level.registryAccess().registryOrThrow(Registry.CHAT_TYPE_REGISTRY);
+        ChatType chatType = clientboundPlayerChatPacket.resolveType(registry);
+        this.minecraft.gui.handlePlayerChat(chatType, clientboundPlayerChatPacket.content(), clientboundPlayerChatPacket.sender());
     }
 
     private boolean hasValidSignature(ClientboundPlayerChatPacket clientboundPlayerChatPacket) {
@@ -737,8 +743,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
         if (playerInfo == null) {
             return false;
         } else {
-            ProfilePublicKey.Trusted trusted = playerInfo.getProfilePublicKey();
-            return trusted != null && clientboundPlayerChatPacket.isSignatureValid(trusted);
+            ProfilePublicKey profilePublicKey = playerInfo.getProfilePublicKey();
+            return profilePublicKey != null && clientboundPlayerChatPacket.getSignedMessage().verify(profilePublicKey);
         }
     }
 
@@ -1177,14 +1183,9 @@ public class ClientPacketListener implements ClientGamePacketListener {
     public void handleUpdateRecipes(ClientboundUpdateRecipesPacket clientboundUpdateRecipesPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundUpdateRecipesPacket, this, (BlockableEventLoop)this.minecraft);
         this.recipeManager.replaceRecipes(clientboundUpdateRecipesPacket.getRecipes());
-        MutableSearchTree<RecipeCollection> mutableSearchTree = this.minecraft.getSearchTree(SearchRegistry.RECIPE_COLLECTIONS);
-        mutableSearchTree.clear();
         ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
         clientRecipeBook.setupCollections(this.recipeManager.getRecipes());
-        List var10000 = clientRecipeBook.getCollections();
-        Objects.requireNonNull(mutableSearchTree);
-        var10000.forEach(mutableSearchTree::add);
-        mutableSearchTree.refresh();
+        this.minecraft.populateSearchTree(SearchRegistry.RECIPE_COLLECTIONS, clientRecipeBook.getCollections());
     }
 
     public void handleLookAt(ClientboundPlayerLookAtPacket clientboundPlayerLookAtPacket) {
@@ -1309,7 +1310,16 @@ public class ClientPacketListener implements ClientGamePacketListener {
             Blocks.rebuildCache();
         }
 
-        this.minecraft.getSearchTree(SearchRegistry.CREATIVE_TAGS).refresh();
+        NonNullList<ItemStack> nonNullList = NonNullList.create();
+        Iterator var3 = Registry.ITEM.iterator();
+
+        while(var3.hasNext()) {
+            Item item = (Item)var3.next();
+            item.fillItemCategory(CreativeModeTab.TAB_SEARCH, nonNullList);
+        }
+
+        this.minecraft.populateSearchTree(SearchRegistry.CREATIVE_NAMES, nonNullList);
+        this.minecraft.populateSearchTree(SearchRegistry.CREATIVE_TAGS, nonNullList);
     }
 
     private <T> void updateTagsForRegistry(ResourceKey<? extends Registry<? extends T>> resourceKey, TagNetworkSerialization.NetworkPayload networkPayload) {
@@ -1721,7 +1731,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                 this.minecraft.debugRenderer.raidDebugRenderer.setRaidCenters(collection);
                             } else {
                                 int rb;
-                                int vb;
+                                int sb;
                                 double ob;
                                 double pb;
                                 double qb;
@@ -1736,21 +1746,14 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                     rb = friendlyByteBuf.readInt();
                                     String string4 = friendlyByteBuf.readUtf();
                                     String string5 = friendlyByteBuf.readUtf();
-                                    int z = friendlyByteBuf.readInt();
+                                    sb = friendlyByteBuf.readInt();
                                     float h = friendlyByteBuf.readFloat();
                                     float ab = friendlyByteBuf.readFloat();
                                     String string6 = friendlyByteBuf.readUtf();
+                                    Path path2 = (Path)friendlyByteBuf.readNullable(Path::createFromStream);
                                     boolean bl2 = friendlyByteBuf.readBoolean();
-                                    Path path3;
-                                    if (bl2) {
-                                        path3 = Path.createFromStream(friendlyByteBuf);
-                                    } else {
-                                        path3 = null;
-                                    }
-
-                                    boolean bl3 = friendlyByteBuf.readBoolean();
-                                    vb = friendlyByteBuf.readInt();
-                                    BrainDebugRenderer.BrainDump brainDump = new BrainDebugRenderer.BrainDump(uUID2, rb, string4, string5, z, h, ab, position2, string6, path3, bl3, vb);
+                                    int bb = friendlyByteBuf.readInt();
+                                    BrainDebugRenderer.BrainDump brainDump = new BrainDebugRenderer.BrainDump(uUID2, rb, string4, string5, sb, h, ab, position2, string6, path2, bl2, bb);
                                     int cb = friendlyByteBuf.readVarInt();
 
                                     int eb;
@@ -1806,28 +1809,14 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                     position2 = new PositionImpl(ob, pb, qb);
                                     uUID2 = friendlyByteBuf.readUUID();
                                     rb = friendlyByteBuf.readInt();
-                                    boolean bl4 = friendlyByteBuf.readBoolean();
-                                    BlockPos blockPos8 = null;
-                                    if (bl4) {
-                                        blockPos8 = friendlyByteBuf.readBlockPos();
-                                    }
-
-                                    boolean bl5 = friendlyByteBuf.readBoolean();
-                                    BlockPos blockPos9 = null;
-                                    if (bl5) {
-                                        blockPos9 = friendlyByteBuf.readBlockPos();
-                                    }
-
-                                    int sb = friendlyByteBuf.readInt();
-                                    boolean bl6 = friendlyByteBuf.readBoolean();
-                                    Path path4 = null;
-                                    if (bl6) {
-                                        path4 = Path.createFromStream(friendlyByteBuf);
-                                    }
-
-                                    BeeDebugRenderer.BeeInfo beeInfo = new BeeDebugRenderer.BeeInfo(uUID2, rb, position2, path4, blockPos8, blockPos9, sb);
+                                    BlockPos blockPos8 = (BlockPos)friendlyByteBuf.readNullable(FriendlyByteBuf::readBlockPos);
+                                    BlockPos blockPos9 = (BlockPos)friendlyByteBuf.readNullable(FriendlyByteBuf::readBlockPos);
+                                    sb = friendlyByteBuf.readInt();
+                                    Path path3 = (Path)friendlyByteBuf.readNullable(Path::createFromStream);
+                                    BeeDebugRenderer.BeeInfo beeInfo = new BeeDebugRenderer.BeeInfo(uUID2, rb, position2, path3, blockPos8, blockPos9, sb);
                                     int tb = friendlyByteBuf.readVarInt();
 
+                                    int vb;
                                     for(vb = 0; vb < tb; ++vb) {
                                         String string11 = friendlyByteBuf.readUtf();
                                         beeInfo.goals.add(string11);
@@ -1848,8 +1837,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
                                         string12 = friendlyByteBuf.readUtf();
                                         bc = friendlyByteBuf.readInt();
                                         ac = friendlyByteBuf.readInt();
-                                        boolean bl7 = friendlyByteBuf.readBoolean();
-                                        BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos12, string12, bc, ac, bl7, this.level.getGameTime());
+                                        boolean bl3 = friendlyByteBuf.readBoolean();
+                                        BeeDebugRenderer.HiveInfo hiveInfo = new BeeDebugRenderer.HiveInfo(blockPos12, string12, bc, ac, bl3, this.level.getGameTime());
                                         this.minecraft.debugRenderer.beeDebugRenderer.addOrUpdateHiveInfo(hiveInfo);
                                     } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_TEST_CLEAR.equals(resourceLocation)) {
                                         this.minecraft.debugRenderer.gameTestDebugRenderer.clear();

@@ -96,7 +96,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
     }
 
     public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable GameEvent.Context context) {
-        return this.canShriek(serverLevel);
+        return !this.isRemoved() && this.canShriek(serverLevel);
     }
 
     public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, int i) {

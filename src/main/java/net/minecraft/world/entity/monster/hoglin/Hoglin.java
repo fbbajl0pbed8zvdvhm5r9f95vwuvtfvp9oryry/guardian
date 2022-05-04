@@ -207,7 +207,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         return this.attackAnimationRemainingTicks;
     }
 
-    protected boolean shouldDropExperience() {
+    public boolean shouldDropExperience() {
         return true;
     }
 

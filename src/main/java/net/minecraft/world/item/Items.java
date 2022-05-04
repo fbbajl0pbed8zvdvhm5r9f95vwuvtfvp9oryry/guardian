@@ -4,6 +4,8 @@ import java.util.Optional;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BannerPatternTags;
+import net.minecraft.tags.InstrumentTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
@@ -11,7 +13,6 @@ import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.material.Fluids;
 
 public class Items {
@@ -2303,13 +2304,13 @@ public class Items {
         CROSSBOW = registerItem((String)"crossbow", new CrossbowItem((new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_COMBAT).durability(465)));
         SUSPICIOUS_STEW = registerItem((String)"suspicious_stew", new SuspiciousStewItem((new Item.Properties()).stacksTo(1).food(Foods.SUSPICIOUS_STEW)));
         LOOM = registerBlock(Blocks.LOOM, CreativeModeTab.TAB_DECORATIONS);
-        FLOWER_BANNER_PATTERN = registerItem((String)"flower_banner_pattern", new BannerPatternItem(BannerPattern.FLOWER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
-        CREEPER_BANNER_PATTERN = registerItem((String)"creeper_banner_pattern", new BannerPatternItem(BannerPattern.CREEPER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.UNCOMMON)));
-        SKULL_BANNER_PATTERN = registerItem((String)"skull_banner_pattern", new BannerPatternItem(BannerPattern.SKULL, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.UNCOMMON)));
-        MOJANG_BANNER_PATTERN = registerItem((String)"mojang_banner_pattern", new BannerPatternItem(BannerPattern.MOJANG, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.EPIC)));
-        GLOBE_BANNER_PATTERN = registerItem((String)"globe_banner_pattern", new BannerPatternItem(BannerPattern.GLOBE, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
-        PIGLIN_BANNER_PATTERN = registerItem((String)"piglin_banner_pattern", new BannerPatternItem(BannerPattern.PIGLIN, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
-        GOAT_HORN = registerItem((String)"goat_horn", new GoatHornItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC).stacksTo(1)));
+        FLOWER_BANNER_PATTERN = registerItem((String)"flower_banner_pattern", new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_FLOWER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
+        CREEPER_BANNER_PATTERN = registerItem((String)"creeper_banner_pattern", new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_CREEPER, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.UNCOMMON)));
+        SKULL_BANNER_PATTERN = registerItem((String)"skull_banner_pattern", new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_SKULL, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.UNCOMMON)));
+        MOJANG_BANNER_PATTERN = registerItem((String)"mojang_banner_pattern", new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_MOJANG, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC).rarity(Rarity.EPIC)));
+        GLOBE_BANNER_PATTERN = registerItem((String)"globe_banner_pattern", new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_GLOBE, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
+        PIGLIN_BANNER_PATTERN = registerItem((String)"piglin_banner_pattern", new BannerPatternItem(BannerPatternTags.PATTERN_ITEM_PIGLIN, (new Item.Properties()).stacksTo(1).tab(CreativeModeTab.TAB_MISC)));
+        GOAT_HORN = registerItem((String)"goat_horn", new InstrumentItem((new Item.Properties()).tab(CreativeModeTab.TAB_MISC).stacksTo(1), InstrumentTags.GOAT_HORNS));
         COMPOSTER = registerBlock(Blocks.COMPOSTER, CreativeModeTab.TAB_DECORATIONS);
         BARREL = registerBlock(Blocks.BARREL, CreativeModeTab.TAB_DECORATIONS);
         SMOKER = registerBlock(Blocks.SMOKER, CreativeModeTab.TAB_DECORATIONS);

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.gameevent;
 
+import java.util.function.BiConsumer;
 import net.minecraft.world.phys.Vec3;
 
 public interface GameEventDispatcher {
@@ -14,7 +15,8 @@ public interface GameEventDispatcher {
         public void unregister(GameEventListener gameEventListener) {
         }
 
-        public void post(GameEvent gameEvent, Vec3 vec3, GameEvent.Context context) {
+        public boolean walkListeners(GameEvent gameEvent, Vec3 vec3, GameEvent.Context context, BiConsumer<GameEventListener, Vec3> biConsumer) {
+            return false;
         }
     };
 
@@ -24,6 +26,6 @@ public interface GameEventDispatcher {
 
     void unregister(GameEventListener var1);
 
-    void post(GameEvent var1, Vec3 var2, GameEvent.Context var3);
+    boolean walkListeners(GameEvent var1, Vec3 var2, GameEvent.Context var3, BiConsumer<GameEventListener, Vec3> var4);
 }
 

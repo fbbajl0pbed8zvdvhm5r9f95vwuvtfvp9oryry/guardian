@@ -1,6 +1,8 @@
 package net.minecraft.network.chat;
 
 import com.google.common.collect.ImmutableMap;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -10,9 +12,8 @@ import net.minecraft.ChatFormatting;
 
 public final class TextColor {
     private static final String CUSTOM_COLOR_PREFIX = "#";
-    private static final Map<ChatFormatting, TextColor> LEGACY_FORMAT_TO_COLOR = (Map)Stream.of(ChatFormatting.values()).filter(ChatFormatting::isColor).collect(ImmutableMap.toImmutableMap(Function.identity(), (chatFormatting) -> {
-        return new TextColor(chatFormatting.getColor(), chatFormatting.getName());
-    }));
+    public static final Codec<TextColor> CODEC;
+    private static final Map<ChatFormatting, TextColor> LEGACY_FORMAT_TO_COLOR;
     private static final Map<String, TextColor> NAMED_COLORS;
     private final int value;
     @Nullable
@@ -83,6 +84,13 @@ public final class TextColor {
     }
 
     static {
+        CODEC = Codec.STRING.comapFlatMap((string) -> {
+            TextColor textColor = parseColor(string);
+            return textColor != null ? DataResult.success(textColor) : DataResult.error("String is not a valid color name or hex color code");
+        }, TextColor::serialize);
+        LEGACY_FORMAT_TO_COLOR = (Map)Stream.of(ChatFormatting.values()).filter(ChatFormatting::isColor).collect(ImmutableMap.toImmutableMap(Function.identity(), (chatFormatting) -> {
+            return new TextColor(chatFormatting.getColor(), chatFormatting.getName());
+        }));
         NAMED_COLORS = (Map)LEGACY_FORMAT_TO_COLOR.values().stream().collect(ImmutableMap.toImmutableMap((textColor) -> {
             return textColor.name;
         }, Function.identity()));

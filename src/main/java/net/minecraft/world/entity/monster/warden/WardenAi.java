@@ -93,7 +93,7 @@ public class WardenAi {
     }
 
     private static void initInvestigateActivity(Brain<Warden> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(Activity.INVESTIGATE, 5, ImmutableList.of(new SetRoarTarget(Warden::getEntityAngryAt), new GoToTargetLocation(MemoryModuleType.DISTURBANCE_LOCATION, 2, 0.7F), new DoNothing(10, 20)), MemoryModuleType.DISTURBANCE_LOCATION);
+        brain.addActivityAndRemoveMemoryWhenStopped(Activity.INVESTIGATE, 5, ImmutableList.of(new SetRoarTarget(Warden::getEntityAngryAt), new GoToTargetLocation(MemoryModuleType.DISTURBANCE_LOCATION, 2, 0.7F)), MemoryModuleType.DISTURBANCE_LOCATION);
     }
 
     private static void initSniffingActivity(Brain<Warden> brain) {
@@ -106,7 +106,7 @@ public class WardenAi {
 
     private static void initFightActivity(Warden warden, Brain<Warden> brain) {
         brain.addActivityAndRemoveMemoryWhenStopped(Activity.FIGHT, 10, ImmutableList.of(DIG_COOLDOWN_SETTER, new StopAttackingIfTargetInvalid((livingEntity) -> {
-            return warden.getAngerLevel() != AngerLevel.ANGRY || !warden.canTargetEntity(livingEntity);
+            return !warden.getAngerLevel().isAngry() || !warden.canTargetEntity(livingEntity);
         }, WardenAi::onTargetInvalid, false), new SetEntityLookTarget((livingEntity) -> {
             return isTarget(warden, livingEntity);
         }, (float)warden.getAttributeValue(Attributes.FOLLOW_RANGE)), new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.2F), new SonicBoom(), new MeleeAttack(18)), MemoryModuleType.ATTACK_TARGET);

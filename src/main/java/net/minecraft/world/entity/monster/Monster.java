@@ -100,7 +100,7 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         return Mob.createMobAttributes().add(Attributes.ATTACK_DAMAGE);
     }
 
-    protected boolean shouldDropExperience() {
+    public boolean shouldDropExperience() {
         return true;
     }
 

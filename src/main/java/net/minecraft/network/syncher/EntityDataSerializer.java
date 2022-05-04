@@ -1,8 +1,6 @@
 package net.minecraft.network.syncher;
 
 import java.util.Optional;
-import java.util.function.BiConsumer;
-import java.util.function.Function;
 import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 
@@ -17,34 +15,20 @@ public interface EntityDataSerializer<T> {
 
     T copy(T var1);
 
-    static <T> EntityDataSerializer<T> simple(final BiConsumer<FriendlyByteBuf, T> biConsumer, final Function<FriendlyByteBuf, T> function) {
+    static <T> EntityDataSerializer<T> simple(final FriendlyByteBuf.Writer<T> writer, final FriendlyByteBuf.Reader<T> reader) {
         return new ForValueType<T>() {
             public void write(FriendlyByteBuf friendlyByteBuf, T object) {
-                biConsumer.accept(friendlyByteBuf, object);
+                writer.accept(friendlyByteBuf, object);
             }
 
             public T read(FriendlyByteBuf friendlyByteBuf) {
-                return function.apply(friendlyByteBuf);
+                return reader.apply(friendlyByteBuf);
             }
         };
     }
 
-    static <T> EntityDataSerializer<Optional<T>> optional(final BiConsumer<FriendlyByteBuf, T> biConsumer, final Function<FriendlyByteBuf, T> function) {
-        return new ForValueType<Optional<T>>() {
-            public void write(FriendlyByteBuf friendlyByteBuf, Optional<T> optional) {
-                if (optional.isPresent()) {
-                    friendlyByteBuf.writeBoolean(true);
-                    biConsumer.accept(friendlyByteBuf, optional.get());
-                } else {
-                    friendlyByteBuf.writeBoolean(false);
-                }
-
-            }
-
-            public Optional<T> read(FriendlyByteBuf friendlyByteBuf) {
-                return friendlyByteBuf.readBoolean() ? Optional.of(function.apply(friendlyByteBuf)) : Optional.empty();
-            }
-        };
+    static <T> EntityDataSerializer<Optional<T>> optional(FriendlyByteBuf.Writer<T> writer, FriendlyByteBuf.Reader<T> reader) {
+        return simple(writer.asOptional(), reader.asOptional());
     }
 
     static <T extends Enum<T>> EntityDataSerializer<T> simpleEnum(Class<T> class_) {

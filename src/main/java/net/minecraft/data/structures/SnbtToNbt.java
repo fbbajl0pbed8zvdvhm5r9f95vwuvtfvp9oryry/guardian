@@ -1,6 +1,9 @@
 package net.minecraft.data.structures;
 
 import com.google.common.collect.Lists;
+import com.google.common.hash.HashCode;
+import com.google.common.hash.Hashing;
+import com.google.common.hash.HashingOutputStream;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
@@ -98,41 +101,42 @@ public class SnbtToNbt implements DataProvider {
         try {
             BufferedReader bufferedReader = Files.newBufferedReader(path);
 
-            TaskResult var10;
+            TaskResult var11;
             try {
                 String string2 = IOUtils.toString((Reader)bufferedReader);
                 CompoundTag compoundTag = this.applyFilters(string, NbtUtils.snbtToStructure(string2));
                 ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                NbtIo.writeCompressed(compoundTag, (OutputStream)byteArrayOutputStream);
+                HashingOutputStream hashingOutputStream = new HashingOutputStream(Hashing.sha1(), byteArrayOutputStream);
+                NbtIo.writeCompressed(compoundTag, (OutputStream)hashingOutputStream);
                 byte[] bs = byteArrayOutputStream.toByteArray();
-                String string3 = SHA1.hashBytes(bs).toString();
-                String string5;
+                HashCode hashCode = hashingOutputStream.hash();
+                String string4;
                 if (DUMP_SNBT_TO != null) {
-                    string5 = NbtUtils.structureToSnbt(compoundTag);
+                    string4 = NbtUtils.structureToSnbt(compoundTag);
                 } else {
-                    string5 = null;
+                    string4 = null;
                 }
 
-                var10 = new TaskResult(string, bs, string5, string3);
-            } catch (Throwable var12) {
+                var11 = new TaskResult(string, bs, string4, hashCode);
+            } catch (Throwable var13) {
                 if (bufferedReader != null) {
                     try {
                         bufferedReader.close();
-                    } catch (Throwable var11) {
-                        var12.addSuppressed(var11);
+                    } catch (Throwable var12) {
+                        var13.addSuppressed(var12);
                     }
                 }
 
-                throw var12;
+                throw var13;
             }
 
             if (bufferedReader != null) {
                 bufferedReader.close();
             }
 
-            return var10;
-        } catch (Throwable var13) {
-            throw new StructureConversionException(path, var13);
+            return var11;
+        } catch (Throwable var14) {
+            throw new StructureConversionException(path, var14);
         }
     }
 
@@ -163,18 +167,29 @@ public class SnbtToNbt implements DataProvider {
         CompoundTag apply(String var1, CompoundTag var2);
     }
 
-    static class TaskResult {
-        final String name;
-        final byte[] payload;
-        @Nullable
-        final String snbtPayload;
-        final String hash;
-
-        public TaskResult(String string, byte[] bs, @Nullable String string2, String string3) {
+    static record TaskResult(String name, byte[] payload, @Nullable String snbtPayload, HashCode hash) {
+        TaskResult(String string, byte[] bs, @Nullable String string2, HashCode hashCode) {
             this.name = string;
             this.payload = bs;
             this.snbtPayload = string2;
-            this.hash = string3;
+            this.hash = hashCode;
+        }
+
+        public String name() {
+            return this.name;
+        }
+
+        public byte[] payload() {
+            return this.payload;
+        }
+
+        @Nullable
+        public String snbtPayload() {
+            return this.snbtPayload;
+        }
+
+        public HashCode hash() {
+            return this.hash;
         }
     }
 

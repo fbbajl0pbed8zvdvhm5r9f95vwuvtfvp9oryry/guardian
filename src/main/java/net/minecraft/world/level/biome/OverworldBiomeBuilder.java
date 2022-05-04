@@ -26,6 +26,8 @@ public final class OverworldBiomeBuilder {
     public static final float FAR_INLAND_START = 0.3F;
     public static final float EROSION_INDEX_1_START = -0.78F;
     public static final float EROSION_INDEX_2_START = -0.375F;
+    private static final float EROSION_DEEP_DARK_DRYNESS_THRESHOLD = -0.225F;
+    private static final float DEPTH_DEEP_DARK_DRYNESS_THRESHOLD = 0.9F;
     private final Climate.Parameter FULL_RANGE = Climate.Parameter.span(-1.0F, 1.0F);
     private final Climate.Parameter[] temperatures = new Climate.Parameter[]{Climate.Parameter.span(-1.0F, -0.45F), Climate.Parameter.span(-0.45F, -0.15F), Climate.Parameter.span(-0.15F, 0.2F), Climate.Parameter.span(0.2F, 0.55F), Climate.Parameter.span(0.55F, 1.0F)};
     private final Climate.Parameter[] humidities = new Climate.Parameter[]{Climate.Parameter.span(-1.0F, -0.35F), Climate.Parameter.span(-0.35F, -0.1F), Climate.Parameter.span(-0.1F, 0.1F), Climate.Parameter.span(0.1F, 0.3F), Climate.Parameter.span(0.3F, 1.0F)};
@@ -402,6 +404,10 @@ public final class OverworldBiomeBuilder {
 
     private void addBottomBiome(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer, Climate.Parameter parameter, Climate.Parameter parameter2, Climate.Parameter parameter3, Climate.Parameter parameter4, Climate.Parameter parameter5, float f, ResourceKey<Biome> resourceKey) {
         consumer.accept(Pair.of(Climate.parameters(parameter, parameter2, parameter3, parameter4, Climate.Parameter.point(1.1F), parameter5, f), resourceKey));
+    }
+
+    public static boolean isDeepDarkRegion(double d, double e) {
+        return d < -0.22499999403953552 && e > 0.8999999761581421;
     }
 
     public static String getDebugStringForPeaksAndValleys(double d) {

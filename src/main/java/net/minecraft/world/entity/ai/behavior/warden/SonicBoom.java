@@ -1,6 +1,8 @@
 package net.minecraft.world.entity.ai.behavior.warden;
 
 import com.google.common.collect.ImmutableMap;
+import java.util.Objects;
+import java.util.Optional;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -22,7 +24,7 @@ public class SonicBoom extends Behavior<Warden> {
     private static final double KNOCKBACK_VERTICAL = 0.5;
     private static final double KNOCKBACK_HORIZONTAL = 2.5;
     public static final int COOLDOWN = 40;
-    private static final int TICKS_BEFORE_PLAYING_SOUND = 34;
+    private static final int TICKS_BEFORE_PLAYING_SOUND = Mth.ceil(34.0);
     private static final int DURATION = Mth.ceil(60.0F);
 
     public SonicBoom() {
@@ -39,15 +41,17 @@ public class SonicBoom extends Behavior<Warden> {
 
     protected void start(ServerLevel serverLevel, Warden warden, long l) {
         warden.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_COOLING_DOWN, true, (long)DURATION);
-        warden.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_SOUND_DELAY, Unit.INSTANCE, 34L);
+        warden.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_SOUND_DELAY, Unit.INSTANCE, (long)TICKS_BEFORE_PLAYING_SOUND);
         serverLevel.broadcastEntityEvent(warden, (byte)62);
         warden.playSound(SoundEvents.WARDEN_SONIC_CHARGE, 3.0F, 1.0F);
     }
 
     protected void tick(ServerLevel serverLevel, Warden warden, long l) {
         if (!warden.getBrain().hasMemoryValue(MemoryModuleType.SONIC_BOOM_SOUND_DELAY) && !warden.getBrain().hasMemoryValue(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN)) {
-            warden.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN, Unit.INSTANCE, (long)(DURATION - 34));
-            warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).filter((livingEntity) -> {
+            warden.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN, Unit.INSTANCE, (long)(DURATION - TICKS_BEFORE_PLAYING_SOUND));
+            Optional var10000 = warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
+            Objects.requireNonNull(warden);
+            var10000.filter(warden::canTargetEntity).filter((livingEntity) -> {
                 return warden.closerThan(livingEntity, 15.0, 20.0);
             }).ifPresent((livingEntity) -> {
                 Vec3 vec3 = warden.position().add(0.0, 1.600000023841858, 0.0);

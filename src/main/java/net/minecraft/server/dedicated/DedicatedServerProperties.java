@@ -1,5 +1,6 @@
 package net.minecraft.server.dedicated;
 
+import com.google.common.base.Strings;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
@@ -13,13 +14,16 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -35,6 +39,7 @@ import org.slf4j.Logger;
 
 public class DedicatedServerProperties extends Settings<DedicatedServerProperties> {
     static final Logger LOGGER = LogUtils.getLogger();
+    private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
     public final boolean onlineMode = this.get("online-mode", true);
     public final boolean preventProxyConnections = this.get("prevent-proxy-connections", false);
     public final String serverIp = this.get("server-ip", "");
@@ -42,9 +47,6 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final boolean spawnNpcs = this.get("spawn-npcs", true);
     public final boolean pvp = this.get("pvp", true);
     public final boolean allowFlight = this.get("allow-flight", false);
-    public final String resourcePack = this.get("resource-pack", "");
-    public final boolean requireResourcePack = this.get("require-resource-pack", false);
-    public final String resourcePackPrompt = this.get("resource-pack-prompt", "");
     public final String motd = this.get("motd", "A Minecraft Server");
     public final boolean forceGameMode = this.get("force-gamemode", false);
     public final boolean enforceWhitelist = this.get("enforce-whitelist", false);
@@ -59,9 +61,6 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final boolean enableRcon;
     public final int rconPort;
     public final String rconPassword;
-    @Nullable
-    public final String resourcePackHash;
-    public final String resourcePackSha1;
     public final boolean hardcore;
     public final boolean allowNether;
     public final boolean spawnMonsters;
@@ -86,6 +85,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final boolean hideOnlinePlayers;
     public final int entityBroadcastRangePercentage;
     public final String textFilteringConfig;
+    public Optional<MinecraftServer.ServerResourcePackInfo> serverResourcePackInfo;
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> playerIdleTimeout;
     public final Settings<DedicatedServerProperties>.MutableValue<Boolean> whiteList;
     public final boolean enforceSecureProfile;
@@ -105,8 +105,6 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.enableRcon = this.get("enable-rcon", false);
         this.rconPort = this.get("rcon.port", 25575);
         this.rconPassword = this.get("rcon.password", "");
-        this.resourcePackHash = this.getLegacyString("resource-pack-hash");
-        this.resourcePackSha1 = this.get("resource-pack-sha1", "");
         this.hardcore = this.get("hardcore", false);
         this.allowNether = this.get("allow-nether", true);
         this.spawnMonsters = this.get("spawn-monsters", true);
@@ -143,6 +141,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         }, new JsonObject()), this.get("generate-structures", true), (String)this.get("level-type", (string) -> {
             return string.toLowerCase(Locale.ROOT);
         }, WorldPresets.NORMAL.location().toString()));
+        this.serverResourcePackInfo = getServerPackInfo(this.get("resource-pack", ""), this.get("resource-pack-sha1", ""), this.getLegacyString("resource-pack-hash"), this.get("require-resource-pack", false), this.get("resource-pack-prompt", ""));
     }
 
     public static DedicatedServerProperties fromFile(Path path) {
@@ -153,6 +152,47 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         DedicatedServerProperties dedicatedServerProperties = new DedicatedServerProperties(properties);
         dedicatedServerProperties.getWorldGenSettings(registryAccess);
         return dedicatedServerProperties;
+    }
+
+    @Nullable
+    private static Component parseResourcePackPrompt(String string) {
+        if (!Strings.isNullOrEmpty(string)) {
+            try {
+                return Component.Serializer.fromJson(string);
+            } catch (Exception var2) {
+                LOGGER.warn((String)"Failed to parse resource pack prompt '{}'", (Object)string, (Object)var2);
+            }
+        }
+
+        return null;
+    }
+
+    private static Optional<MinecraftServer.ServerResourcePackInfo> getServerPackInfo(String string, String string2, @Nullable String string3, boolean bl, String string4) {
+        if (string.isEmpty()) {
+            return Optional.empty();
+        } else {
+            String string7;
+            if (!string2.isEmpty()) {
+                string7 = string2;
+                if (!Strings.isNullOrEmpty(string3)) {
+                    LOGGER.warn("resource-pack-hash is deprecated and found along side resource-pack-sha1. resource-pack-hash will be ignored.");
+                }
+            } else if (!Strings.isNullOrEmpty(string3)) {
+                LOGGER.warn("resource-pack-hash is deprecated. Please use resource-pack-sha1 instead.");
+                string7 = string3;
+            } else {
+                string7 = "";
+            }
+
+            if (string7.isEmpty()) {
+                LOGGER.warn("You specified a resource pack without providing a sha1 hash. Pack will be updated on the client only if you change the name of the pack.");
+            } else if (!SHA1.matcher(string7).matches()) {
+                LOGGER.warn("Invalid sha1 for resource-pack-sha1");
+            }
+
+            Component component = parseResourcePackPrompt(string4);
+            return Optional.of(new MinecraftServer.ServerResourcePackInfo(string, string7, bl, component));
+        }
     }
 
     public WorldGenSettings getWorldGenSettings(RegistryAccess registryAccess) {

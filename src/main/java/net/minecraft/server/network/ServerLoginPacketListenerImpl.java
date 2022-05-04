@@ -59,7 +59,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
     @Nullable
     private ServerPlayer delayedAcceptPlayer;
     @Nullable
-    private ProfilePublicKey.Trusted playerProfilePublicKey;
+    private ProfilePublicKey playerProfilePublicKey;
 
     public ServerLoginPacketListenerImpl(MinecraftServer minecraftServer, Connection connection) {
         this.state = ServerLoginPacketListenerImpl.State.HELLO;
@@ -119,15 +119,11 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
             }
 
             this.gameProfile = this.server.getSessionService().fillProfileProperties(this.gameProfile, true);
-            if (this.playerProfilePublicKey != null) {
-                this.playerProfilePublicKey.data().fillGameProfile(this.gameProfile);
-            }
-
             this.connection.send(new ClientboundGameProfilePacket(this.gameProfile));
             ServerPlayer serverPlayer = this.server.getPlayerList().getPlayer(this.gameProfile.getId());
 
             try {
-                ServerPlayer serverPlayer2 = this.server.getPlayerList().getPlayerForLogin(this.gameProfile);
+                ServerPlayer serverPlayer2 = this.server.getPlayerList().getPlayerForLogin(this.gameProfile, this.playerProfilePublicKey);
                 if (serverPlayer != null) {
                     this.state = ServerLoginPacketListenerImpl.State.DELAY_ACCEPT;
                     this.delayedAcceptPlayer = serverPlayer2;
@@ -162,9 +158,9 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
     }
 
     @Nullable
-    private static ProfilePublicKey.Trusted validatePublicKey(ServerboundHelloPacket serverboundHelloPacket, MinecraftSessionService minecraftSessionService, boolean bl) throws PublicKeyParseException {
+    private static ProfilePublicKey validatePublicKey(ServerboundHelloPacket serverboundHelloPacket, MinecraftSessionService minecraftSessionService, boolean bl) throws PublicKeyParseException {
         try {
-            Optional<ProfilePublicKey> optional = serverboundHelloPacket.publicKey();
+            Optional<ProfilePublicKey.Data> optional = serverboundHelloPacket.publicKey();
             if (optional.isEmpty()) {
                 if (bl) {
                     throw new PublicKeyParseException(MISSING_PROFILE_PUBLIC_KEY);
@@ -172,7 +168,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
                     return null;
                 }
             } else {
-                return ((ProfilePublicKey)optional.get()).verify(minecraftSessionService);
+                return ProfilePublicKey.parseAndValidate(minecraftSessionService, (ProfilePublicKey.Data)optional.get());
             }
         } catch (InsecurePublicKeyException.MissingException var4) {
             if (bl) {
@@ -190,7 +186,6 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
     public void handleHello(ServerboundHelloPacket serverboundHelloPacket) {
         Validate.validState(this.state == ServerLoginPacketListenerImpl.State.HELLO, "Unexpected hello packet");
         Validate.validState(isValidUsername(serverboundHelloPacket.name()), "Invalid characters in username");
-        this.gameProfile = new GameProfile((UUID)null, serverboundHelloPacket.name());
 
         try {
             this.playerProfilePublicKey = validatePublicKey(serverboundHelloPacket, this.server.getSessionService(), this.server.enforceSecureProfile());
@@ -200,13 +195,20 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
             return;
         }
 
-        if (!this.server.isSingleplayer() && this.server.usesAuthentication() && !this.connection.isMemoryConnection()) {
-            this.state = ServerLoginPacketListenerImpl.State.KEY;
-            this.connection.send(new ClientboundHelloPacket("", this.server.getKeyPair().getPublic().getEncoded(), this.nonce));
-        } else {
+        GameProfile gameProfile = this.server.getSingleplayerProfile();
+        if (gameProfile != null && serverboundHelloPacket.name().equalsIgnoreCase(gameProfile.getName())) {
+            this.gameProfile = gameProfile;
             this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
-        }
+        } else {
+            this.gameProfile = new GameProfile((UUID)null, serverboundHelloPacket.name());
+            if (this.server.usesAuthentication() && !this.connection.isMemoryConnection()) {
+                this.state = ServerLoginPacketListenerImpl.State.KEY;
+                this.connection.send(new ClientboundHelloPacket("", this.server.getKeyPair().getPublic().getEncoded(), this.nonce));
+            } else {
+                this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
+            }
 
+        }
     }
 
     public static boolean isValidUsername(String string) {

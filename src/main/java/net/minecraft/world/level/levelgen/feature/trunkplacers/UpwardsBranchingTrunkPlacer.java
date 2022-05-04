@@ -71,7 +71,7 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
     }
 
     private void placeBranch(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, RandomSource randomSource, int i, TreeConfiguration treeConfiguration, List<FoliagePlacer.FoliageAttachment> list, BlockPos.MutableBlockPos mutableBlockPos, int j, Direction direction, int k, int l) {
-        int m = 0;
+        int m = j + k;
         int n = mutableBlockPos.getX();
         int o = mutableBlockPos.getZ();
 
@@ -80,6 +80,7 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
                 int q = j + p;
                 n += direction.getStepX();
                 o += direction.getStepZ();
+                m = q;
                 if (this.placeLog(levelSimulatedReader, biConsumer, randomSource, mutableBlockPos.set(n, q, o), treeConfiguration)) {
                     m = q + 1;
                 }

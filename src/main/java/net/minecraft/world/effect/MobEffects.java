@@ -9,7 +9,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public class MobEffects {
-    private static final int DARKNESS_EFFECT_FACTOR_PADDING_DURATION = 120;
+    private static final int DARKNESS_EFFECT_FACTOR_PADDING_DURATION_TICKS = 22;
     public static final MobEffect MOVEMENT_SPEED;
     public static final MobEffect MOVEMENT_SLOWDOWN;
     public static final MobEffect DIG_SPEED;
@@ -100,7 +100,7 @@ public class MobEffects {
         });
         HERO_OF_THE_VILLAGE = register(32, "hero_of_the_village", new MobEffect(MobEffectCategory.BENEFICIAL, 4521796));
         DARKNESS = register(33, "darkness", (new MobEffect(MobEffectCategory.HARMFUL, 2696993)).setFactorDataFactory(() -> {
-            return new MobEffectInstance.FactorData(120);
+            return new MobEffectInstance.FactorData(22);
         }));
     }
 }

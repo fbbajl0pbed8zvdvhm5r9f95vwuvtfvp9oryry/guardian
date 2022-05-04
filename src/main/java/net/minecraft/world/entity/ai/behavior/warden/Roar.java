@@ -32,18 +32,7 @@ public class Roar extends Behavior<Warden> {
     }
 
     protected boolean canStillUse(ServerLevel serverLevel, Warden warden, long l) {
-        Brain<Warden> brain = warden.getBrain();
-        Optional<LivingEntity> optional = brain.getMemory(MemoryModuleType.ROAR_TARGET);
-        if (optional.isPresent()) {
-            LivingEntity livingEntity = (LivingEntity)optional.get();
-            if (warden.canTargetEntity(livingEntity)) {
-                return true;
-            }
-
-            brain.eraseMemory(MemoryModuleType.ROAR_TARGET);
-        }
-
-        return false;
+        return true;
     }
 
     protected void tick(ServerLevel serverLevel, Warden warden, long l) {

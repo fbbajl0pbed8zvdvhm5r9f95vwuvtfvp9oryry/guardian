@@ -4,9 +4,6 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -49,7 +46,6 @@ import org.slf4j.Logger;
 
 public class RecipeProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = (new GsonBuilder()).setPrettyPrinting().create();
     private static final ImmutableList<ItemLike> COAL_SMELTABLES;
     private static final ImmutableList<ItemLike> IRON_SMELTABLES;
     private static final ImmutableList<ItemLike> COPPER_SMELTABLES;
@@ -88,8 +84,7 @@ public class RecipeProvider implements DataProvider {
 
     private static void saveRecipe(CachedOutput cachedOutput, JsonObject jsonObject, Path path) {
         try {
-            String string = GSON.toJson((JsonElement)jsonObject);
-            cachedOutput.writeIfNeeded(path, string);
+            DataProvider.saveStable(cachedOutput, jsonObject, path);
         } catch (IOException var4) {
             LOGGER.error((String)"Couldn't save recipe {}", (Object)path, (Object)var4);
         }
@@ -98,8 +93,7 @@ public class RecipeProvider implements DataProvider {
 
     private static void saveAdvancement(CachedOutput cachedOutput, JsonObject jsonObject, Path path) {
         try {
-            String string = GSON.toJson((JsonElement)jsonObject);
-            cachedOutput.writeIfNeeded(path, string);
+            DataProvider.saveStable(cachedOutput, jsonObject, path);
         } catch (IOException var4) {
             LOGGER.error((String)"Couldn't save recipe advancement {}", (Object)path, (Object)var4);
         }

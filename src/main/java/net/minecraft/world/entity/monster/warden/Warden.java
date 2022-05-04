@@ -9,7 +9,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -84,6 +83,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     private static final int ANGERMANAGEMENT_TICK_DELAY = 20;
     private static final int DEFAULT_ANGER = 35;
     private static final int PROJECTILE_ANGER = 10;
+    private static final int ON_HURT_ANGER_BOOST = 20;
     private static final int RECENT_PROJECTILE_TICK_THRESHOLD = 100;
     private static final int TOUCH_COOLDOWN_TICKS = 20;
     private static final int DIGGING_PARTICLES_AMOUNT = 30;
@@ -100,7 +100,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     public AnimationState attackAnimationState = new AnimationState();
     public AnimationState sonicBoomAnimationState = new AnimationState();
     private final DynamicGameEventListener<VibrationListener> dynamicGameEventListener = new DynamicGameEventListener(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this, (VibrationListener.ReceivingEvent)null, 0, 0));
-    private AngerManagement angerManagement = new AngerManagement(Collections.emptyList());
+    private AngerManagement angerManagement = new AngerManagement(this::canTargetEntity, Collections.emptyList());
 
     public Warden(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -287,7 +287,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     private void clientDiggingParticles(AnimationState animationState) {
-        if ((float)(Util.getMillis() - animationState.startTime()) < 4500.0F) {
+        if ((float)animationState.getAccumulatedTime() < 4500.0F) {
             RandomSource randomSource = this.getRandom();
             BlockState blockState = this.level.getBlockState(this.blockPosition().below());
             if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
@@ -347,10 +347,14 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         return GameEventTags.WARDEN_CAN_LISTEN;
     }
 
+    public boolean canTriggerAvoidVibration() {
+        return true;
+    }
+
     public boolean canTargetEntity(@Nullable Entity entity) {
         boolean var10000;
         if (entity instanceof LivingEntity livingEntity) {
-            if (EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity) && !this.isAlliedTo(entity) && livingEntity.getType() != EntityType.ARMOR_STAND && livingEntity.getType() != EntityType.WARDEN && !livingEntity.isInvulnerable() && !livingEntity.isDeadOrDying() && this.level.getWorldBorder().isWithinBounds(livingEntity.getBoundingBox())) {
+            if (this.level == entity.level && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity) && !this.isAlliedTo(entity) && livingEntity.getType() != EntityType.ARMOR_STAND && livingEntity.getType() != EntityType.WARDEN && !livingEntity.isInvulnerable() && !livingEntity.isDeadOrDying() && this.level.getWorldBorder().isWithinBounds(livingEntity.getBoundingBox())) {
                 var10000 = true;
                 return var10000;
             }
@@ -367,7 +371,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        DataResult var10000 = AngerManagement.CODEC.encodeStart(NbtOps.INSTANCE, this.angerManagement);
+        DataResult var10000 = AngerManagement.codec(this::canTargetEntity).encodeStart(NbtOps.INSTANCE, this.angerManagement);
         Logger var10001 = LOGGER;
         Objects.requireNonNull(var10001);
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
@@ -386,7 +390,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         DataResult var10000;
         Logger var10001;
         if (compoundTag.contains("anger")) {
-            var10000 = AngerManagement.CODEC.parse(new Dynamic(NbtOps.INSTANCE, compoundTag.get("anger")));
+            var10000 = AngerManagement.codec(this::canTargetEntity).parse(new Dynamic(NbtOps.INSTANCE, compoundTag.get("anger")));
             var10001 = LOGGER;
             Objects.requireNonNull(var10001);
             var10000.resultOrPartial(var10001::error).ifPresent((angerManagement) -> {
@@ -429,11 +433,9 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     public void increaseAngerAt(@Nullable Entity entity, int i, boolean bl) {
         if (!this.isNoAi() && this.canTargetEntity(entity)) {
             WardenAi.setDigCooldown(this);
-            boolean bl2 = this.getEntityAngryAt().filter((livingEntity) -> {
-                return !(livingEntity instanceof Player);
-            }).isPresent();
+            boolean bl2 = !(this.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse((Object)null) instanceof Player);
             int j = this.angerManagement.increaseAnger(entity, i);
-            if (entity instanceof Player && bl2 && AngerLevel.byAnger(j) == AngerLevel.ANGRY) {
+            if (entity instanceof Player && bl2 && AngerLevel.byAnger(j).isAngry()) {
                 this.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
             }
 
@@ -445,7 +447,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     public Optional<LivingEntity> getEntityAngryAt() {
-        return this.getAngerLevel() == AngerLevel.ANGRY ? this.angerManagement.getActiveEntity() : Optional.empty();
+        return this.getAngerLevel().isAngry() ? this.angerManagement.getActiveEntity() : Optional.empty();
     }
 
     @Nullable
@@ -514,7 +516,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
-        if (!this.isNoAi() && !this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN) && !this.isDiggingOrEmerging() && serverLevel.getWorldBorder().isWithinBounds(blockPos)) {
+        if (!this.isNoAi() && !this.isDeadOrDying() && !this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN) && !this.isDiggingOrEmerging() && serverLevel.getWorldBorder().isWithinBounds(blockPos) && !this.isRemoved() && this.level == serverLevel) {
             Entity var7 = context.sourceEntity();
             boolean var10000;
             if (var7 instanceof LivingEntity) {
@@ -555,10 +557,11 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
             this.increaseAngerAt(entity);
         }
 
-        if (this.getAngerLevel() != AngerLevel.ANGRY && (entity2 != null || (Boolean)this.angerManagement.getActiveEntity().map((livingEntity) -> {
-            return livingEntity == entity;
-        }).orElse(true))) {
-            WardenAi.setDisturbanceLocation(this, blockPos2);
+        if (!this.getAngerLevel().isAngry()) {
+            Optional<LivingEntity> optional = this.angerManagement.getActiveEntity();
+            if (entity2 != null || optional.isEmpty() || optional.get() == entity) {
+                WardenAi.setDisturbanceLocation(this, blockPos2);
+            }
         }
 
     }

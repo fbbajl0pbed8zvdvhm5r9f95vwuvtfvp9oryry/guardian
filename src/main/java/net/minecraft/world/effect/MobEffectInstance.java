@@ -1,7 +1,7 @@
 package net.minecraft.world.effect;
 
 import com.google.common.collect.ComparisonChain;
-import com.mojang.datafixers.util.Function6;
+import com.mojang.datafixers.util.Function7;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -320,6 +320,8 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         public static final Codec<FactorData> CODEC = RecordCodecBuilder.create((instance) -> {
             return instance.group(ExtraCodecs.NON_NEGATIVE_INT.fieldOf("padding_duration").forGetter((factorData) -> {
                 return factorData.paddingDuration;
+            }), Codec.FLOAT.fieldOf("factor_start").orElse(0.0F).forGetter((factorData) -> {
+                return factorData.factorStart;
             }), Codec.FLOAT.fieldOf("factor_target").orElse(1.0F).forGetter((factorData) -> {
                 return factorData.factorTarget;
             }), Codec.FLOAT.fieldOf("factor_current").orElse(0.0F).forGetter((factorData) -> {
@@ -330,45 +332,42 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
                 return factorData.factorPreviousFrame;
             }), Codec.BOOL.fieldOf("had_effect_last_tick").orElse(false).forGetter((factorData) -> {
                 return factorData.hadEffectLastTick;
-            })).apply(instance, (Function6)(FactorData::new));
+            })).apply(instance, (Function7)(FactorData::new));
         });
-        private int paddingDuration;
+        private final int paddingDuration;
+        private float factorStart;
         private float factorTarget;
         private float factorCurrent;
         int effectChangedTimestamp;
         private float factorPreviousFrame;
         private boolean hadEffectLastTick;
 
-        public FactorData(int i, float f, float g, int j, float h, boolean bl) {
+        public FactorData(int i, float f, float g, float h, int j, float k, boolean bl) {
             this.paddingDuration = i;
-            this.factorTarget = f;
-            this.factorCurrent = g;
+            this.factorStart = f;
+            this.factorTarget = g;
+            this.factorCurrent = h;
             this.effectChangedTimestamp = j;
-            this.factorPreviousFrame = h;
+            this.factorPreviousFrame = k;
             this.hadEffectLastTick = bl;
         }
 
         public FactorData(int i) {
-            this(i, 1.0F, 0.0F, 0, 0.0F, false);
+            this(i, 0.0F, 1.0F, 0.0F, 0, 0.0F, false);
         }
 
         public void update(MobEffectInstance mobEffectInstance) {
             this.factorPreviousFrame = this.factorCurrent;
             boolean bl = mobEffectInstance.duration > this.paddingDuration;
-            if (this.hadEffectLastTick) {
-                if (!bl) {
-                    this.effectChangedTimestamp = mobEffectInstance.duration;
-                    this.hadEffectLastTick = false;
-                    this.factorTarget = 0.0F;
-                }
-            } else if (bl) {
+            if (this.hadEffectLastTick != bl) {
+                this.hadEffectLastTick = bl;
                 this.effectChangedTimestamp = mobEffectInstance.duration;
-                this.hadEffectLastTick = true;
-                this.factorTarget = 1.0F;
+                this.factorStart = this.factorCurrent;
+                this.factorTarget = bl ? 1.0F : 0.0F;
             }
 
             float f = Mth.clamp(((float)this.effectChangedTimestamp - (float)mobEffectInstance.duration) / (float)this.paddingDuration, 0.0F, 1.0F);
-            this.factorCurrent = Mth.lerp(f, this.factorCurrent, this.factorTarget);
+            this.factorCurrent = Mth.lerp(f, this.factorStart, this.factorTarget);
         }
 
         public float getFactor(float f) {

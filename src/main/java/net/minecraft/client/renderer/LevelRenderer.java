@@ -1854,142 +1854,137 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     public void renderSky(PoseStack poseStack, Matrix4f matrix4f, float f, Camera camera, boolean bl, Runnable runnable) {
         runnable.run();
         if (!bl) {
-            label59: {
-                FogType fogType = camera.getFluidInCamera();
-                if (fogType != FogType.POWDER_SNOW && fogType != FogType.LAVA) {
-                    Entity var9 = camera.getEntity();
-                    if (!(var9 instanceof LivingEntity)) {
-                        break label59;
-                    }
-
-                    LivingEntity livingEntity = (LivingEntity)var9;
-                    if (!livingEntity.hasEffect(MobEffects.BLINDNESS)) {
-                        break label59;
-                    }
-                }
-
-                return;
-            }
-
-            if (this.minecraft.level.effects().skyType() == DimensionSpecialEffects.SkyType.END) {
-                this.renderEndSky(poseStack);
-            } else if (this.minecraft.level.effects().skyType() == DimensionSpecialEffects.SkyType.NORMAL) {
-                RenderSystem.disableTexture();
-                Vec3 vec3 = this.level.getSkyColor(this.minecraft.gameRenderer.getMainCamera().getPosition(), f);
-                float g = (float)vec3.x;
-                float h = (float)vec3.y;
-                float i = (float)vec3.z;
-                FogRenderer.levelFogColor();
-                BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
-                RenderSystem.depthMask(false);
-                RenderSystem.setShaderColor(g, h, i, 1.0F);
-                ShaderInstance shaderInstance = RenderSystem.getShader();
-                this.skyBuffer.bind();
-                this.skyBuffer.drawWithShader(poseStack.last().pose(), matrix4f, shaderInstance);
-                VertexBuffer.unbind();
-                RenderSystem.enableBlend();
-                RenderSystem.defaultBlendFunc();
-                float[] fs = this.level.effects().getSunriseColor(this.level.getTimeOfDay(f), f);
-                float s;
-                float t;
-                float p;
-                float q;
-                float r;
-                if (fs != null) {
-                    RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            FogType fogType = camera.getFluidInCamera();
+            if (fogType != FogType.POWDER_SNOW && fogType != FogType.LAVA && !this.doesMobEffectBlockSky(camera)) {
+                if (this.minecraft.level.effects().skyType() == DimensionSpecialEffects.SkyType.END) {
+                    this.renderEndSky(poseStack);
+                } else if (this.minecraft.level.effects().skyType() == DimensionSpecialEffects.SkyType.NORMAL) {
                     RenderSystem.disableTexture();
-                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                    poseStack.pushPose();
-                    poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
-                    s = Mth.sin(this.level.getSunAngle(f)) < 0.0F ? 180.0F : 0.0F;
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(s));
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
-                    float k = fs[0];
-                    t = fs[1];
-                    float m = fs[2];
-                    Matrix4f matrix4f2 = poseStack.last().pose();
-                    bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
-                    bufferBuilder.vertex(matrix4f2, 0.0F, 100.0F, 0.0F).color(k, t, m, fs[3]).endVertex();
-                    int n = true;
+                    Vec3 vec3 = this.level.getSkyColor(this.minecraft.gameRenderer.getMainCamera().getPosition(), f);
+                    float g = (float)vec3.x;
+                    float h = (float)vec3.y;
+                    float i = (float)vec3.z;
+                    FogRenderer.levelFogColor();
+                    BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
+                    RenderSystem.depthMask(false);
+                    RenderSystem.setShaderColor(g, h, i, 1.0F);
+                    ShaderInstance shaderInstance = RenderSystem.getShader();
+                    this.skyBuffer.bind();
+                    this.skyBuffer.drawWithShader(poseStack.last().pose(), matrix4f, shaderInstance);
+                    VertexBuffer.unbind();
+                    RenderSystem.enableBlend();
+                    RenderSystem.defaultBlendFunc();
+                    float[] fs = this.level.effects().getSunriseColor(this.level.getTimeOfDay(f), f);
+                    float s;
+                    float t;
+                    float p;
+                    float q;
+                    float r;
+                    if (fs != null) {
+                        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+                        RenderSystem.disableTexture();
+                        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                        poseStack.pushPose();
+                        poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+                        s = Mth.sin(this.level.getSunAngle(f)) < 0.0F ? 180.0F : 0.0F;
+                        poseStack.mulPose(Vector3f.ZP.rotationDegrees(s));
+                        poseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+                        float k = fs[0];
+                        t = fs[1];
+                        float m = fs[2];
+                        Matrix4f matrix4f2 = poseStack.last().pose();
+                        bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
+                        bufferBuilder.vertex(matrix4f2, 0.0F, 100.0F, 0.0F).color(k, t, m, fs[3]).endVertex();
+                        int n = true;
 
-                    for(int o = 0; o <= 16; ++o) {
-                        p = (float)o * 6.2831855F / 16.0F;
-                        q = Mth.sin(p);
-                        r = Mth.cos(p);
-                        bufferBuilder.vertex(matrix4f2, q * 120.0F, r * 120.0F, -r * 40.0F * fs[3]).color(fs[0], fs[1], fs[2], 0.0F).endVertex();
+                        for(int o = 0; o <= 16; ++o) {
+                            p = (float)o * 6.2831855F / 16.0F;
+                            q = Mth.sin(p);
+                            r = Mth.cos(p);
+                            bufferBuilder.vertex(matrix4f2, q * 120.0F, r * 120.0F, -r * 40.0F * fs[3]).color(fs[0], fs[1], fs[2], 0.0F).endVertex();
+                        }
+
+                        BufferUploader.drawWithShader(bufferBuilder.end());
+                        poseStack.popPose();
                     }
 
-                    BufferUploader.drawWithShader(bufferBuilder.end());
-                    poseStack.popPose();
-                }
-
-                RenderSystem.enableTexture();
-                RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-                poseStack.pushPose();
-                s = 1.0F - this.level.getRainLevel(f);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, s);
-                poseStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-                poseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(f) * 360.0F));
-                Matrix4f matrix4f3 = poseStack.last().pose();
-                t = 30.0F;
-                RenderSystem.setShader(GameRenderer::getPositionTexShader);
-                RenderSystem.setShaderTexture(0, SUN_LOCATION);
-                bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-                bufferBuilder.vertex(matrix4f3, -t, 100.0F, -t).uv(0.0F, 0.0F).endVertex();
-                bufferBuilder.vertex(matrix4f3, t, 100.0F, -t).uv(1.0F, 0.0F).endVertex();
-                bufferBuilder.vertex(matrix4f3, t, 100.0F, t).uv(1.0F, 1.0F).endVertex();
-                bufferBuilder.vertex(matrix4f3, -t, 100.0F, t).uv(0.0F, 1.0F).endVertex();
-                BufferUploader.drawWithShader(bufferBuilder.end());
-                t = 20.0F;
-                RenderSystem.setShaderTexture(0, MOON_LOCATION);
-                int u = this.level.getMoonPhase();
-                int v = u % 4;
-                int w = u / 4 % 2;
-                float x = (float)(v + 0) / 4.0F;
-                p = (float)(w + 0) / 2.0F;
-                q = (float)(v + 1) / 4.0F;
-                r = (float)(w + 1) / 2.0F;
-                bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-                bufferBuilder.vertex(matrix4f3, -t, -100.0F, t).uv(q, r).endVertex();
-                bufferBuilder.vertex(matrix4f3, t, -100.0F, t).uv(x, r).endVertex();
-                bufferBuilder.vertex(matrix4f3, t, -100.0F, -t).uv(x, p).endVertex();
-                bufferBuilder.vertex(matrix4f3, -t, -100.0F, -t).uv(q, p).endVertex();
-                BufferUploader.drawWithShader(bufferBuilder.end());
-                RenderSystem.disableTexture();
-                float bb = this.level.getStarBrightness(f) * s;
-                if (bb > 0.0F) {
-                    RenderSystem.setShaderColor(bb, bb, bb, bb);
-                    FogRenderer.setupNoFog();
-                    this.starBuffer.bind();
-                    this.starBuffer.drawWithShader(poseStack.last().pose(), matrix4f, GameRenderer.getPositionShader());
-                    VertexBuffer.unbind();
-                    runnable.run();
-                }
-
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                RenderSystem.disableBlend();
-                poseStack.popPose();
-                RenderSystem.disableTexture();
-                RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
-                double d = this.minecraft.player.getEyePosition(f).y - this.level.getLevelData().getHorizonHeight(this.level);
-                if (d < 0.0) {
+                    RenderSystem.enableTexture();
+                    RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
                     poseStack.pushPose();
-                    poseStack.translate(0.0, 12.0, 0.0);
-                    this.darkBuffer.bind();
-                    this.darkBuffer.drawWithShader(poseStack.last().pose(), matrix4f, shaderInstance);
-                    VertexBuffer.unbind();
+                    s = 1.0F - this.level.getRainLevel(f);
+                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, s);
+                    poseStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
+                    poseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(f) * 360.0F));
+                    Matrix4f matrix4f3 = poseStack.last().pose();
+                    t = 30.0F;
+                    RenderSystem.setShader(GameRenderer::getPositionTexShader);
+                    RenderSystem.setShaderTexture(0, SUN_LOCATION);
+                    bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+                    bufferBuilder.vertex(matrix4f3, -t, 100.0F, -t).uv(0.0F, 0.0F).endVertex();
+                    bufferBuilder.vertex(matrix4f3, t, 100.0F, -t).uv(1.0F, 0.0F).endVertex();
+                    bufferBuilder.vertex(matrix4f3, t, 100.0F, t).uv(1.0F, 1.0F).endVertex();
+                    bufferBuilder.vertex(matrix4f3, -t, 100.0F, t).uv(0.0F, 1.0F).endVertex();
+                    BufferUploader.drawWithShader(bufferBuilder.end());
+                    t = 20.0F;
+                    RenderSystem.setShaderTexture(0, MOON_LOCATION);
+                    int u = this.level.getMoonPhase();
+                    int v = u % 4;
+                    int w = u / 4 % 2;
+                    float x = (float)(v + 0) / 4.0F;
+                    p = (float)(w + 0) / 2.0F;
+                    q = (float)(v + 1) / 4.0F;
+                    r = (float)(w + 1) / 2.0F;
+                    bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+                    bufferBuilder.vertex(matrix4f3, -t, -100.0F, t).uv(q, r).endVertex();
+                    bufferBuilder.vertex(matrix4f3, t, -100.0F, t).uv(x, r).endVertex();
+                    bufferBuilder.vertex(matrix4f3, t, -100.0F, -t).uv(x, p).endVertex();
+                    bufferBuilder.vertex(matrix4f3, -t, -100.0F, -t).uv(q, p).endVertex();
+                    BufferUploader.drawWithShader(bufferBuilder.end());
+                    RenderSystem.disableTexture();
+                    float bb = this.level.getStarBrightness(f) * s;
+                    if (bb > 0.0F) {
+                        RenderSystem.setShaderColor(bb, bb, bb, bb);
+                        FogRenderer.setupNoFog();
+                        this.starBuffer.bind();
+                        this.starBuffer.drawWithShader(poseStack.last().pose(), matrix4f, GameRenderer.getPositionShader());
+                        VertexBuffer.unbind();
+                        runnable.run();
+                    }
+
+                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+                    RenderSystem.disableBlend();
                     poseStack.popPose();
-                }
+                    RenderSystem.disableTexture();
+                    RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
+                    double d = this.minecraft.player.getEyePosition(f).y - this.level.getLevelData().getHorizonHeight(this.level);
+                    if (d < 0.0) {
+                        poseStack.pushPose();
+                        poseStack.translate(0.0, 12.0, 0.0);
+                        this.darkBuffer.bind();
+                        this.darkBuffer.drawWithShader(poseStack.last().pose(), matrix4f, shaderInstance);
+                        VertexBuffer.unbind();
+                        poseStack.popPose();
+                    }
 
-                if (this.level.effects().hasGround()) {
-                    RenderSystem.setShaderColor(g * 0.2F + 0.04F, h * 0.2F + 0.04F, i * 0.6F + 0.1F, 1.0F);
-                } else {
-                    RenderSystem.setShaderColor(g, h, i, 1.0F);
-                }
+                    if (this.level.effects().hasGround()) {
+                        RenderSystem.setShaderColor(g * 0.2F + 0.04F, h * 0.2F + 0.04F, i * 0.6F + 0.1F, 1.0F);
+                    } else {
+                        RenderSystem.setShaderColor(g, h, i, 1.0F);
+                    }
 
-                RenderSystem.enableTexture();
-                RenderSystem.depthMask(true);
+                    RenderSystem.enableTexture();
+                    RenderSystem.depthMask(true);
+                }
             }
+        }
+    }
+
+    private boolean doesMobEffectBlockSky(Camera camera) {
+        Entity var3 = camera.getEntity();
+        if (!(var3 instanceof LivingEntity livingEntity)) {
+            return false;
+        } else {
+            return livingEntity.hasEffect(MobEffects.BLINDNESS) || livingEntity.hasEffect(MobEffects.DARKNESS);
         }
     }
 

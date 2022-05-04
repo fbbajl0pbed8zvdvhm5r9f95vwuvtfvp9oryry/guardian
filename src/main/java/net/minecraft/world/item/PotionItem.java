@@ -136,7 +136,7 @@ public class PotionItem extends Item {
     }
 
     public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
-        if (this.allowdedIn(creativeModeTab)) {
+        if (this.allowedIn(creativeModeTab)) {
             Iterator var3 = Registry.POTION.iterator();
 
             while(var3.hasNext()) {

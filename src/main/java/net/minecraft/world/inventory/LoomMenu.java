@@ -1,10 +1,15 @@
 package net.minecraft.world.inventory;
 
+import com.google.common.collect.ImmutableList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BannerPatternTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,18 +19,21 @@ import net.minecraft.world.item.BannerPatternItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class LoomMenu extends AbstractContainerMenu {
+    private static final int PATTERN_NOT_SET = -1;
     private static final int INV_SLOT_START = 4;
     private static final int INV_SLOT_END = 31;
     private static final int USE_ROW_SLOT_START = 31;
     private static final int USE_ROW_SLOT_END = 40;
     private final ContainerLevelAccess access;
     final DataSlot selectedBannerPatternIndex;
+    private List<Holder<BannerPattern>> selectablePatterns;
     Runnable slotUpdateListener;
     final Slot bannerSlot;
     final Slot dyeSlot;
@@ -42,6 +50,7 @@ public class LoomMenu extends AbstractContainerMenu {
     public LoomMenu(int i, Inventory inventory, final ContainerLevelAccess containerLevelAccess) {
         super(MenuType.LOOM, i);
         this.selectedBannerPatternIndex = DataSlot.standalone();
+        this.selectablePatterns = List.of();
         this.slotUpdateListener = () -> {
         };
         this.inputContainer = new SimpleContainer(3) {
@@ -82,7 +91,7 @@ public class LoomMenu extends AbstractContainerMenu {
                 LoomMenu.this.bannerSlot.remove(1);
                 LoomMenu.this.dyeSlot.remove(1);
                 if (!LoomMenu.this.bannerSlot.hasItem() || !LoomMenu.this.dyeSlot.hasItem()) {
-                    LoomMenu.this.selectedBannerPatternIndex.set(0);
+                    LoomMenu.this.selectedBannerPatternIndex.set(-1);
                 }
 
                 containerLevelAccess.execute((level, blockPos) -> {
@@ -111,21 +120,31 @@ public class LoomMenu extends AbstractContainerMenu {
         this.addDataSlot(this.selectedBannerPatternIndex);
     }
 
-    public int getSelectedBannerPatternIndex() {
-        return this.selectedBannerPatternIndex.get();
-    }
-
     public boolean stillValid(Player player) {
         return stillValid(this.access, player, Blocks.LOOM);
     }
 
     public boolean clickMenuButton(Player player, int i) {
-        if (i > 0 && i <= BannerPattern.AVAILABLE_PATTERNS) {
+        if (i >= 0 && i < this.selectablePatterns.size()) {
             this.selectedBannerPatternIndex.set(i);
-            this.setupResultSlot();
+            this.setupResultSlot((Holder)this.selectablePatterns.get(i));
             return true;
         } else {
             return false;
+        }
+    }
+
+    private List<Holder<BannerPattern>> getSelectablePatterns(ItemStack itemStack) {
+        if (itemStack.isEmpty()) {
+            return (List)Registry.BANNER_PATTERN.getTag(BannerPatternTags.NO_ITEM_REQUIRED).map(ImmutableList::copyOf).orElse(ImmutableList.of());
+        } else {
+            Item var3 = itemStack.getItem();
+            if (var3 instanceof BannerPatternItem) {
+                BannerPatternItem bannerPatternItem = (BannerPatternItem)var3;
+                return (List)Registry.BANNER_PATTERN.getTag(bannerPatternItem.getBannerPattern()).map(ImmutableList::copyOf).orElse(ImmutableList.of());
+            } else {
+                return List.of();
+            }
         }
     }
 
@@ -133,22 +152,56 @@ public class LoomMenu extends AbstractContainerMenu {
         ItemStack itemStack = this.bannerSlot.getItem();
         ItemStack itemStack2 = this.dyeSlot.getItem();
         ItemStack itemStack3 = this.patternSlot.getItem();
-        ItemStack itemStack4 = this.resultSlot.getItem();
-        if (!itemStack4.isEmpty() && (itemStack.isEmpty() || itemStack2.isEmpty() || this.selectedBannerPatternIndex.get() <= 0 || this.selectedBannerPatternIndex.get() >= BannerPattern.COUNT - BannerPattern.PATTERN_ITEM_COUNT && itemStack3.isEmpty())) {
-            this.resultSlot.set(ItemStack.EMPTY);
-            this.selectedBannerPatternIndex.set(0);
-        } else if (!itemStack3.isEmpty() && itemStack3.getItem() instanceof BannerPatternItem) {
-            CompoundTag compoundTag = BlockItem.getBlockEntityData(itemStack);
-            boolean bl = compoundTag != null && compoundTag.contains("Patterns", 9) && !itemStack.isEmpty() && compoundTag.getList("Patterns", 10).size() >= 6;
-            if (bl) {
+        if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
+            int i = this.selectedBannerPatternIndex.get();
+            List<Holder<BannerPattern>> list = this.selectablePatterns;
+            this.selectablePatterns = this.getSelectablePatterns(itemStack3);
+            Holder holder5;
+            if (this.selectablePatterns.size() == 1) {
                 this.selectedBannerPatternIndex.set(0);
+                holder5 = (Holder)this.selectablePatterns.get(0);
+            } else if (i == -1) {
+                this.selectedBannerPatternIndex.set(-1);
+                holder5 = null;
             } else {
-                this.selectedBannerPatternIndex.set(((BannerPatternItem)itemStack3.getItem()).getBannerPattern().ordinal());
+                Holder<BannerPattern> holder3 = (Holder)list.get(i);
+                int j = this.selectablePatterns.indexOf(holder3);
+                if (j != -1) {
+                    holder5 = holder3;
+                    this.selectedBannerPatternIndex.set(j);
+                } else {
+                    holder5 = null;
+                    this.selectedBannerPatternIndex.set(-1);
+                }
             }
-        }
 
-        this.setupResultSlot();
-        this.broadcastChanges();
+            if (holder5 != null) {
+                CompoundTag compoundTag = BlockItem.getBlockEntityData(itemStack);
+                boolean bl = compoundTag != null && compoundTag.contains("Patterns", 9) && !itemStack.isEmpty() && compoundTag.getList("Patterns", 10).size() >= 6;
+                if (bl) {
+                    this.selectedBannerPatternIndex.set(-1);
+                    this.resultSlot.set(ItemStack.EMPTY);
+                } else {
+                    this.setupResultSlot(holder5);
+                }
+            } else {
+                this.resultSlot.set(ItemStack.EMPTY);
+            }
+
+            this.broadcastChanges();
+        } else {
+            this.resultSlot.set(ItemStack.EMPTY);
+            this.selectablePatterns = List.of();
+            this.selectedBannerPatternIndex.set(-1);
+        }
+    }
+
+    public List<Holder<BannerPattern>> getSelectablePatterns() {
+        return this.selectablePatterns;
+    }
+
+    public int getSelectedBannerPatternIndex() {
+        return this.selectedBannerPatternIndex.get();
     }
 
     public void registerUpdateListener(Runnable runnable) {
@@ -214,39 +267,36 @@ public class LoomMenu extends AbstractContainerMenu {
         });
     }
 
-    private void setupResultSlot() {
-        if (this.selectedBannerPatternIndex.get() > 0) {
-            ItemStack itemStack = this.bannerSlot.getItem();
-            ItemStack itemStack2 = this.dyeSlot.getItem();
-            ItemStack itemStack3 = ItemStack.EMPTY;
-            if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
-                itemStack3 = itemStack.copy();
-                itemStack3.setCount(1);
-                BannerPattern bannerPattern = BannerPattern.values()[this.selectedBannerPatternIndex.get()];
-                DyeColor dyeColor = ((DyeItem)itemStack2.getItem()).getDyeColor();
-                CompoundTag compoundTag = BlockItem.getBlockEntityData(itemStack3);
-                ListTag listTag2;
-                if (compoundTag != null && compoundTag.contains("Patterns", 9)) {
-                    listTag2 = compoundTag.getList("Patterns", 10);
-                } else {
-                    listTag2 = new ListTag();
-                    if (compoundTag == null) {
-                        compoundTag = new CompoundTag();
-                    }
-
-                    compoundTag.put("Patterns", listTag2);
+    private void setupResultSlot(Holder<BannerPattern> holder) {
+        ItemStack itemStack = this.bannerSlot.getItem();
+        ItemStack itemStack2 = this.dyeSlot.getItem();
+        ItemStack itemStack3 = ItemStack.EMPTY;
+        if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
+            itemStack3 = itemStack.copy();
+            itemStack3.setCount(1);
+            DyeColor dyeColor = ((DyeItem)itemStack2.getItem()).getDyeColor();
+            CompoundTag compoundTag = BlockItem.getBlockEntityData(itemStack3);
+            ListTag listTag2;
+            if (compoundTag != null && compoundTag.contains("Patterns", 9)) {
+                listTag2 = compoundTag.getList("Patterns", 10);
+            } else {
+                listTag2 = new ListTag();
+                if (compoundTag == null) {
+                    compoundTag = new CompoundTag();
                 }
 
-                CompoundTag compoundTag2 = new CompoundTag();
-                compoundTag2.putString("Pattern", bannerPattern.getHashname());
-                compoundTag2.putInt("Color", dyeColor.getId());
-                listTag2.add(compoundTag2);
-                BlockItem.setBlockEntityData(itemStack3, BlockEntityType.BANNER, compoundTag);
+                compoundTag.put("Patterns", listTag2);
             }
 
-            if (!ItemStack.matches(itemStack3, this.resultSlot.getItem())) {
-                this.resultSlot.set(itemStack3);
-            }
+            CompoundTag compoundTag2 = new CompoundTag();
+            compoundTag2.putString("Pattern", ((BannerPattern)holder.value()).getHashname());
+            compoundTag2.putInt("Color", dyeColor.getId());
+            listTag2.add(compoundTag2);
+            BlockItem.setBlockEntityData(itemStack3, BlockEntityType.BANNER, compoundTag);
+        }
+
+        if (!ItemStack.matches(itemStack3, this.resultSlot.getItem())) {
+            this.resultSlot.set(itemStack3);
         }
 
     }

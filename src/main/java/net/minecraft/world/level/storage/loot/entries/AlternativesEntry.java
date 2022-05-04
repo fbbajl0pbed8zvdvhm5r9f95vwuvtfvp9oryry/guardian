@@ -1,7 +1,11 @@
 package net.minecraft.world.level.storage.loot.entries;
 
 import com.google.common.collect.Lists;
+import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.stream.Stream;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import org.apache.commons.lang3.ArrayUtils;
@@ -53,6 +57,14 @@ public class AlternativesEntry extends CompositeEntryBase {
 
     public static Builder alternatives(LootPoolEntryContainer.Builder<?>... builders) {
         return new Builder(builders);
+    }
+
+    public static <E> Builder alternatives(Collection<E> collection, Function<E, LootPoolEntryContainer.Builder<?>> function) {
+        Stream var10002 = collection.stream();
+        Objects.requireNonNull(function);
+        return new Builder((LootPoolEntryContainer.Builder[])var10002.map(function::apply).toArray((i) -> {
+            return new LootPoolEntryContainer.Builder[i];
+        }));
     }
 
     public static class Builder extends LootPoolEntryContainer.Builder<Builder> {

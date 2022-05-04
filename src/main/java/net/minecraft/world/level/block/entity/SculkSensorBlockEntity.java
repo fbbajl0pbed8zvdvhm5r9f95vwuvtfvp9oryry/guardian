@@ -62,8 +62,12 @@ public class SculkSensorBlockEntity extends BlockEntity implements VibrationList
         return this.lastVibrationFrequency;
     }
 
+    public boolean canTriggerAvoidVibration() {
+        return true;
+    }
+
     public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable GameEvent.Context context) {
-        return !blockPos.equals(this.getBlockPos()) || gameEvent != GameEvent.BLOCK_DESTROY && gameEvent != GameEvent.BLOCK_PLACE ? SculkSensorBlock.canActivate(this.getBlockState()) : false;
+        return !this.isRemoved() && (!blockPos.equals(this.getBlockPos()) || gameEvent != GameEvent.BLOCK_DESTROY && gameEvent != GameEvent.BLOCK_PLACE) ? SculkSensorBlock.canActivate(this.getBlockState()) : false;
     }
 
     public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, int i) {
