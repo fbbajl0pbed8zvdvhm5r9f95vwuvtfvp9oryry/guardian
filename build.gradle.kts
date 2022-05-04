@@ -43,7 +43,15 @@ dependencies {
     implementation("com.ibm.icu:icu4j:70.1")
     implementation("com.mojang:javabridge:1.2.24")
     implementation("net.sf.jopt-simple:jopt-simple:5.0.4")
-    implementation("io.netty:netty-all:4.1.68.Final")
+    implementation("io.netty:netty-common:4.1.77.Final")
+    implementation("io.netty:netty-buffer:4.1.77.Final")
+    implementation("io.netty:netty-codec:4.1.77.Final")
+    implementation("io.netty:netty-handler:4.1.77.Final")
+    implementation("io.netty:netty-resolver:4.1.77.Final")
+    implementation("io.netty:netty-transport:4.1.77.Final")
+    implementation("io.netty:netty-transport-native-unix-common:4.1.77.Final")
+    implementation("io.netty:netty-transport-classes-epoll:4.1.77.Final")
+    implementation("io.netty:netty-transport-native-epoll:4.1.77.Final")
     implementation("com.google.guava:failureaccess:1.0.1")
     implementation("com.google.guava:guava:31.0.1-jre")
     implementation("org.apache.commons:commons-lang3:3.12.0")
@@ -67,9 +75,19 @@ dependencies {
     implementation("org.lwjgl:lwjgl-glfw:3.3.1")
     implementation("org.lwjgl:lwjgl-stb:3.3.1")
     implementation("org.lwjgl:lwjgl-tinyfd:3.3.1")
-    implementation("com.mojang:text2speech:1.13.9")
+    implementation("com.mojang:text2speech:1.16.7")
 
     if (os_name == "osx") {
         implementation("ca.weblite:java-objc-bridge:1.1")
+    }
+
+    if (os_name == "windows") {
+        implementation("org.lwjgl:lwjgl-glfw:3.3.1:natives-windows-arm64")
+        implementation("org.lwjgl:lwjgl-jemalloc:3.3.1:natives-windows-arm64")
+        implementation("org.lwjgl:lwjgl-openal:3.3.1:natives-windows-arm64")
+        implementation("org.lwjgl:lwjgl-opengl:3.3.1:natives-windows-arm64")
+        implementation("org.lwjgl:lwjgl-stb:3.3.1:natives-windows-arm64")
+        implementation("org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows-arm64")
+        implementation("org.lwjgl:lwjgl:3.3.1:natives-windows-arm64")
     }
 }

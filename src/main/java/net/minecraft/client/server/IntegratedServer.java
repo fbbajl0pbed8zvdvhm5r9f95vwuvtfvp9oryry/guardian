@@ -68,7 +68,7 @@ public class IntegratedServer extends MinecraftServer {
             gameProfileCache,
             chunkProgressListenerFactory
         );
-        this.setSingleplayerName(minecraft.getUser().getName());
+        this.setSingleplayerProfile(minecraft.getUser().getGameProfile());
         this.setDemo(minecraft.isDemo());
         this.setPlayerList(new IntegratedPlayerList(this, this.registryAccess(), this.playerDataStorage));
         this.minecraft = minecraft;
@@ -82,7 +82,9 @@ public class IntegratedServer extends MinecraftServer {
         this.setFlightAllowed(true);
         this.initializeKeyPair();
         this.loadLevel();
-        this.setMotd(this.getSingleplayerName() + " - " + this.getWorldData().getLevelName());
+        GameProfile gameProfile = this.getSingleplayerProfile();
+        String string = this.getWorldData().getLevelName();
+        this.setMotd(gameProfile != null ? gameProfile.getName() + " - " + string : string);
         return true;
     }
 
@@ -257,7 +259,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public boolean isSingleplayerOwner(GameProfile gameProfile) {
-        return gameProfile.getName().equalsIgnoreCase(this.getSingleplayerName());
+        return this.getSingleplayerProfile() != null && gameProfile.getName().equalsIgnoreCase(this.getSingleplayerProfile().getName());
     }
 
     @Override

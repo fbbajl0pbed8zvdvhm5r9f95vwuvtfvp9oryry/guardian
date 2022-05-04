@@ -103,11 +103,13 @@ public class VibrationListener implements GameEventListener {
     }
 
     @Override
-    public boolean handleGameEvent(ServerLevel serverLevel, GameEvent gameEvent, GameEvent.Context context, Vec3 vec3) {
+    public boolean handleGameEvent(ServerLevel serverLevel, GameEvent.Message message) {
         if (this.receivingEvent != null) {
             return false;
         }
 
+        GameEvent gameEvent = message.gameEvent();
+        GameEvent.Context context = message.context();
         if (!this.config.isValidVibration(gameEvent, context)) {
             return false;
         }
@@ -117,6 +119,7 @@ public class VibrationListener implements GameEventListener {
             return false;
         }
 
+        Vec3 vec3 = message.source();
         Vec3 vec32 = optional.get();
         if (!this.config.shouldListen(serverLevel, this, new BlockPos(vec3), gameEvent, context)) {
             return false;
@@ -201,6 +204,10 @@ public class VibrationListener implements GameEventListener {
             return GameEventTags.VIBRATIONS;
         }
 
+        default boolean canTriggerAvoidVibration() {
+            return false;
+        }
+
         default boolean isValidVibration(GameEvent gameEvent, GameEvent.Context context) {
             if (!gameEvent.is(this.getListenableEvents())) {
                 return false;
@@ -213,7 +220,7 @@ public class VibrationListener implements GameEventListener {
                 }
 
                 if (entity.isSteppingCarefully() && gameEvent.is(GameEventTags.IGNORE_VIBRATIONS_SNEAKING)) {
-                    if (entity instanceof ServerPlayer serverPlayer) {
+                    if (this.canTriggerAvoidVibration() && entity instanceof ServerPlayer serverPlayer) {
                         CriteriaTriggers.AVOID_VIBRATION.trigger(serverPlayer);
                     }
 

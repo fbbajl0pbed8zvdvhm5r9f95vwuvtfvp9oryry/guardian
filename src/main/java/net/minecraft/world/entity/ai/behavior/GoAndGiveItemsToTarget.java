@@ -89,7 +89,7 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
         }
 
         Optional<PositionTracker> optional = this.targetPositionGetter.apply(livingEntity);
-        return optional.isPresent() && optional.get().isVisibleBy(livingEntity);
+        return optional.isPresent();
     }
 
     private static Vec3 getThrowPosition(PositionTracker positionTracker) {

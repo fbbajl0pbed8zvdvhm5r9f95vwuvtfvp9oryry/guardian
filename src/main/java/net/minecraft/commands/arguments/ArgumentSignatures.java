@@ -1,0 +1,57 @@
+package net.minecraft.commands.arguments;
+
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.context.ParsedArgument;
+import com.mojang.brigadier.context.ParsedCommandNode;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
+import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Crypt;
+
+public record ArgumentSignatures(long salt, Map<String, byte[]> signatures) {
+    private static final int MAX_ARGUMENT_NAME_LENGTH = 16;
+
+    public ArgumentSignatures(FriendlyByteBuf friendlyByteBuf) {
+        this(friendlyByteBuf.readLong(), friendlyByteBuf.readMap(friendlyByteBufx -> friendlyByteBufx.readUtf(16), FriendlyByteBuf::readByteArray));
+    }
+
+    public static ArgumentSignatures empty() {
+        return new ArgumentSignatures(0L, Map.of());
+    }
+
+    @Nullable
+    public Crypt.SaltSignaturePair get(String string) {
+        byte[] bs = this.signatures.get(string);
+        return bs != null ? new Crypt.SaltSignaturePair(this.salt, bs) : null;
+    }
+
+    public void write(FriendlyByteBuf friendlyByteBuf) {
+        friendlyByteBuf.writeLong(this.salt);
+        friendlyByteBuf.writeMap(this.signatures, (friendlyByteBufx, string) -> friendlyByteBufx.writeUtf(string, 16), FriendlyByteBuf::writeByteArray);
+    }
+
+    public static Map<String, Component> collectLastChildPlainSignableComponents(CommandContextBuilder<?> commandContextBuilder) {
+        CommandContextBuilder<?> commandContextBuilder2 = commandContextBuilder.getLastChild();
+        Map<String, Component> map = new Object2ObjectArrayMap<>();
+
+        for (ParsedCommandNode<?> parsedCommandNode : commandContextBuilder2.getNodes()) {
+            if (parsedCommandNode.getNode() instanceof ArgumentCommandNode<?, ?> argumentCommandNode
+                && argumentCommandNode.getType() instanceof SignedArgument<?> signedArgument) {
+                ParsedArgument<?, ?> parsedArgument = commandContextBuilder2.getArguments().get(argumentCommandNode.getName());
+                if (parsedArgument != null) {
+                    map.put(argumentCommandNode.getName(), getPlainComponentUnchecked(signedArgument, parsedArgument));
+                }
+            }
+        }
+
+        return map;
+    }
+
+    private static <T> Component getPlainComponentUnchecked(SignedArgument<T> signedArgument, ParsedArgument<?, ?> parsedArgument) {
+        return signedArgument.getPlainSignableComponent((T)parsedArgument.getResult());
+    }
+}
+
