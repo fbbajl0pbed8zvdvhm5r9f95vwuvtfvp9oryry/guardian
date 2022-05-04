@@ -29,7 +29,7 @@ public class MacWindowUtil {
     }
 
     private static void toggleFullscreen(NSObject handle) {
-        handle.send("toggleFullScreen:");
+        handle.send("toggleFullScreen:", Pointer.NULL);
     }
 
     public static void setApplicationIconImage(InputStream stream) throws IOException {

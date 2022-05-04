@@ -72,10 +72,10 @@ public class SelectorTextContent implements TextContent {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object
+    public boolean equals(Object o) {
+        return this == o
             ? true
-            : object instanceof SelectorTextContent selectorTextContent
+            : o instanceof SelectorTextContent selectorTextContent
                 && this.pattern.equals(selectorTextContent.pattern)
                 && this.separator.equals(selectorTextContent.separator);
     }

@@ -1,5 +1,6 @@
 package net.minecraft.data;
 
+import com.google.common.hash.HashCode;
 import com.google.common.hash.Hashing;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
@@ -131,18 +132,18 @@ public class DataCache {
         );
     }
 
-    record CachedData(String version, Map<Path, String> data) {
+    record CachedData(String version, Map<Path, HashCode> data) {
         CachedData(String version) {
             this(version, new HashMap<>());
         }
 
         @Nullable
-        public String get(Path path) {
+        public HashCode get(Path path) {
             return this.data.get(path);
         }
 
-        public void put(Path path, String value) {
-            this.data.put(path, value);
+        public void put(Path path, HashCode hashCode) {
+            this.data.put(path, hashCode);
         }
 
         public int size() {
@@ -158,10 +159,10 @@ public class DataCache {
 
                 String[] strings = string.substring("// ".length()).split("\t", 2);
                 String string2 = strings[0];
-                Map<Path, String> map = new HashMap<>();
+                Map<Path, HashCode> map = new HashMap<>();
                 bufferedReader.lines().forEach(line -> {
                     int i = line.indexOf(32);
-                    map.put(root.resolve(line.substring(i + 1)), line.substring(0, i));
+                    map.put(root.resolve(line.substring(i + 1)), HashCode.fromString(line.substring(0, i)));
                 });
                 return new DataCache.CachedData(string2, Map.copyOf(map));
             }
@@ -175,8 +176,8 @@ public class DataCache {
                 bufferedWriter.write(description);
                 bufferedWriter.newLine();
 
-                for (Entry<Path, String> entry : this.data.entrySet()) {
-                    bufferedWriter.write(entry.getValue());
+                for (Entry<Path, HashCode> entry : this.data.entrySet()) {
+                    bufferedWriter.write(entry.getValue().toString());
                     bufferedWriter.write(32);
                     bufferedWriter.write(root.relativize(entry.getKey()).toString());
                     bufferedWriter.newLine();
@@ -197,28 +198,13 @@ public class DataCache {
             this.newCache = new DataCache.CachedData(versionName);
         }
 
-        private boolean isCacheInvalid(Path path, String hash) {
-            return !Objects.equals(this.oldCache.get(path), hash) || !Files.exists(path);
+        private boolean isCacheInvalid(Path path, HashCode hashCode) {
+            return !Objects.equals(this.oldCache.get(path), hashCode) || !Files.exists(path);
         }
 
         @Override
-        public void write(Path path, String data) throws IOException {
-            String string = Hashing.sha1().hashUnencodedChars(data).toString();
-            if (this.isCacheInvalid(path, string)) {
-                this.cacheMissCount++;
-                Files.createDirectories(path.getParent());
-
-                try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-                    bufferedWriter.write(data);
-                }
-            }
-
-            this.newCache.put(path, string);
-        }
-
-        @Override
-        public void write(Path path, byte[] data, String hash) throws IOException {
-            if (this.isCacheInvalid(path, hash)) {
+        public void write(Path path, byte[] data, HashCode hashCode) throws IOException {
+            if (this.isCacheInvalid(path, hashCode)) {
                 this.cacheMissCount++;
                 Files.createDirectories(path.getParent());
 
@@ -227,7 +213,7 @@ public class DataCache {
                 }
             }
 
-            this.newCache.put(path, hash);
+            this.newCache.put(path, hashCode);
         }
     }
 }

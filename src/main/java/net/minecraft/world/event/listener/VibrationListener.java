@@ -95,12 +95,14 @@ public class VibrationListener implements GameEventListener {
     }
 
     @Override
-    public boolean listen(ServerWorld world, GameEvent event, GameEvent.Emitter emitter, Vec3d pos) {
+    public boolean listen(ServerWorld world, GameEvent.Message event) {
         if (this.vibration != null) {
             return false;
         }
 
-        if (!this.callback.canAccept(event, emitter)) {
+        GameEvent gameEvent = event.getEvent();
+        GameEvent.Emitter emitter = event.getEmitter();
+        if (!this.callback.canAccept(gameEvent, emitter)) {
             return false;
         }
 
@@ -109,16 +111,17 @@ public class VibrationListener implements GameEventListener {
             return false;
         }
 
-        Vec3d vec3d = optional.get();
-        if (!this.callback.accepts(world, this, new BlockPos(pos), event, emitter)) {
+        Vec3d vec3d = event.getEmitterPos();
+        Vec3d vec3d2 = optional.get();
+        if (!this.callback.accepts(world, this, new BlockPos(vec3d), gameEvent, emitter)) {
             return false;
         }
 
-        if (isOccluded(world, pos, vec3d)) {
+        if (isOccluded(world, vec3d, vec3d2)) {
             return false;
         }
 
-        this.listen(world, event, emitter, pos, vec3d);
+        this.listen(world, gameEvent, emitter, vec3d, vec3d2);
         return true;
     }
 
@@ -150,6 +153,10 @@ public class VibrationListener implements GameEventListener {
             return GameEventTags.VIBRATIONS;
         }
 
+        default boolean triggersAvoidCriterion() {
+            return false;
+        }
+
         default boolean canAccept(GameEvent gameEvent, GameEvent.Emitter emitter) {
             if (!gameEvent.isIn(this.getTag())) {
                 return false;
@@ -162,7 +169,7 @@ public class VibrationListener implements GameEventListener {
                 }
 
                 if (entity.bypassesSteppingEffects() && gameEvent.isIn(GameEventTags.IGNORE_VIBRATIONS_SNEAKING)) {
-                    if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
+                    if (this.triggersAvoidCriterion() && entity instanceof ServerPlayerEntity serverPlayerEntity) {
                         Criteria.AVOID_VIBRATION.trigger(serverPlayerEntity);
                     }
 

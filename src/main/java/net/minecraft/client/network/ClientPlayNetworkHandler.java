@@ -52,7 +52,6 @@ import net.minecraft.client.gui.screen.ingame.HorseScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.recipebook.RecipeBookProvider;
 import net.minecraft.client.gui.screen.recipebook.RecipeBookWidget;
-import net.minecraft.client.gui.screen.recipebook.RecipeResultCollection;
 import net.minecraft.client.input.KeyboardInput;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.ServerList;
@@ -67,7 +66,6 @@ import net.minecraft.client.render.debug.NeighborUpdateDebugRenderer;
 import net.minecraft.client.render.debug.VillageDebugRenderer;
 import net.minecraft.client.render.debug.WorldGenAttemptDebugRenderer;
 import net.minecraft.client.search.SearchManager;
-import net.minecraft.client.search.SearchableContainer;
 import net.minecraft.client.sound.AbstractBeeSoundInstance;
 import net.minecraft.client.sound.AggressiveBeeSoundInstance;
 import net.minecraft.client.sound.GuardianAttackSoundInstance;
@@ -104,12 +102,14 @@ import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.FilledMapItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.network.MessageType;
 import net.minecraft.network.NetworkThreadUtils;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketByteBuf;
@@ -248,6 +248,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -460,8 +461,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
         float g = packet.getYaw() * 360 / 256.0F;
         float h = packet.getPitch() * 360 / 256.0F;
         int i = packet.getId();
+        PlayerListEntry playerListEntry = this.getPlayerListEntry(packet.getPlayerUuid());
         OtherClientPlayerEntity otherClientPlayerEntity = new OtherClientPlayerEntity(
-            this.client.world, this.getPlayerListEntry(packet.getPlayerUuid()).getProfile()
+            this.client.world, playerListEntry.getProfile(), playerListEntry.getPublicKeyData()
         );
         otherClientPlayerEntity.setId(i);
         otherClientPlayerEntity.updateTrackedPosition(d, e, f);
@@ -765,21 +767,25 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     @Override
     public void onGameMessage(GameMessageS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        this.client.inGameHud.onGameMessage(packet.type(), packet.content());
+        Registry<MessageType> registry = this.world.getRegistryManager().get(Registry.MESSAGE_TYPE_KEY);
+        MessageType messageType = packet.getMessageType(registry);
+        this.client.inGameHud.onGameMessage(messageType, packet.content());
     }
 
     @Override
     public void onChatMessage(ChatMessageS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         if (packet.isExpired(Instant.now())) {
-            LOGGER.warn("Received expired player chat packet from {}", packet.sender().name().getString());
+            LOGGER.warn("Received expired chat packet from {}", packet.sender().name().getString());
         }
 
         if (!this.isSignatureValid(packet)) {
-            LOGGER.warn("Received unsigned player chat packet from {}", packet.sender().name().getString());
+            LOGGER.warn("Received unsigned chat packet from {}", packet.sender().name().getString());
         }
 
-        this.client.inGameHud.onChatMessage(packet.type(), packet.content(), packet.sender());
+        Registry<MessageType> registry = this.world.getRegistryManager().get(Registry.MESSAGE_TYPE_KEY);
+        MessageType messageType = packet.getMessageType(registry);
+        this.client.inGameHud.onChatMessage(messageType, packet.content(), packet.sender());
     }
 
     /**
@@ -793,8 +799,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             return false;
         }
 
-        PlayerPublicKey.PublicKeyData publicKeyData = playerListEntry.getPublicKeyData();
-        return publicKeyData != null && packet.isSignatureValid(publicKeyData);
+        PlayerPublicKey playerPublicKey = playerListEntry.getPublicKeyData();
+        return playerPublicKey != null && packet.getSignedMessage().verify(playerPublicKey);
     }
 
     @Override
@@ -1303,12 +1309,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
     public void onSynchronizeRecipes(SynchronizeRecipesS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         this.recipeManager.setRecipes(packet.getRecipes());
-        SearchableContainer<RecipeResultCollection> searchableContainer = this.client.getSearchableContainer(SearchManager.RECIPE_OUTPUT);
-        searchableContainer.clear();
         ClientRecipeBook clientRecipeBook = this.client.player.getRecipeBook();
         clientRecipeBook.reload(this.recipeManager.values());
-        clientRecipeBook.getOrderedResults().forEach(searchableContainer::add);
-        searchableContainer.reload();
+        this.client.reloadSearchProvider(SearchManager.RECIPE_OUTPUT, clientRecipeBook.getOrderedResults());
     }
 
     @Override
@@ -1411,7 +1414,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             Blocks.refreshShapeCache();
         }
 
-        this.client.getSearchableContainer(SearchManager.ITEM_TAG).reload();
+        DefaultedList<ItemStack> defaultedList = DefaultedList.of();
+
+        for (Item item : Registry.ITEM) {
+            item.appendStacks(ItemGroup.SEARCH, defaultedList);
+        }
+
+        this.client.reloadSearchProvider(SearchManager.ITEM_TOOLTIP, defaultedList);
+        this.client.reloadSearchProvider(SearchManager.ITEM_TAG, defaultedList);
     }
 
     private <T> void loadTags(RegistryKey<? extends Registry<? extends T>> registryKey, TagPacketSerializer.Serialized serialized) {
@@ -1913,17 +1923,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 float h = packetByteBuf.readFloat();
                 float ab = packetByteBuf.readFloat();
                 String string6 = packetByteBuf.readString();
+                Path path2 = packetByteBuf.readNullable(Path::fromBuffer);
                 boolean bl2 = packetByteBuf.readBoolean();
-                Path path2;
-                if (bl2) {
-                    path2 = Path.fromBuffer(packetByteBuf);
-                } else {
-                    path2 = null;
-                }
-
-                boolean bl3 = packetByteBuf.readBoolean();
                 int bb = packetByteBuf.readInt();
-                VillageDebugRenderer.Brain brain = new VillageDebugRenderer.Brain(uUID, y, string4, string5, z, h, ab, position, string6, path2, bl3, bb);
+                VillageDebugRenderer.Brain brain = new VillageDebugRenderer.Brain(uUID, y, string4, string5, z, h, ab, position, string6, path2, bl2, bb);
                 int cb = packetByteBuf.readVarInt();
 
                 for (int db = 0; db < cb; db++) {
@@ -1974,26 +1977,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 Position position2 = new PositionImpl(ob, pb, qb);
                 UUID uUID2 = packetByteBuf.readUuid();
                 int rb = packetByteBuf.readInt();
-                boolean bl4 = packetByteBuf.readBoolean();
-                BlockPos blockPos8 = null;
-                if (bl4) {
-                    blockPos8 = packetByteBuf.readBlockPos();
-                }
-
-                boolean bl5 = packetByteBuf.readBoolean();
-                BlockPos blockPos9 = null;
-                if (bl5) {
-                    blockPos9 = packetByteBuf.readBlockPos();
-                }
-
+                BlockPos blockPos8 = packetByteBuf.readNullable(PacketByteBuf::readBlockPos);
+                BlockPos blockPos9 = packetByteBuf.readNullable(PacketByteBuf::readBlockPos);
                 int sb = packetByteBuf.readInt();
-                boolean bl6 = packetByteBuf.readBoolean();
-                Path path4 = null;
-                if (bl6) {
-                    path4 = Path.fromBuffer(packetByteBuf);
-                }
-
-                BeeDebugRenderer.Bee bee = new BeeDebugRenderer.Bee(uUID2, rb, position2, path4, blockPos8, blockPos9, sb);
+                Path path3 = packetByteBuf.readNullable(Path::fromBuffer);
+                BeeDebugRenderer.Bee bee = new BeeDebugRenderer.Bee(uUID2, rb, position2, path3, blockPos8, blockPos9, sb);
                 int tb = packetByteBuf.readVarInt();
 
                 for (int ub = 0; ub < tb; ub++) {
@@ -2014,8 +2002,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
                 String string12 = packetByteBuf.readString();
                 int xb = packetByteBuf.readInt();
                 int yb = packetByteBuf.readInt();
-                boolean bl7 = packetByteBuf.readBoolean();
-                BeeDebugRenderer.Hive hive = new BeeDebugRenderer.Hive(blockPos11, string12, xb, yb, bl7, this.world.getTime());
+                boolean bl3 = packetByteBuf.readBoolean();
+                BeeDebugRenderer.Hive hive = new BeeDebugRenderer.Hive(blockPos11, string12, xb, yb, bl3, this.world.getTime());
                 this.client.debugRenderer.beeDebugRenderer.addHive(hive);
             } else if (CustomPayloadS2CPacket.DEBUG_GAME_TEST_CLEAR.equals(identifier)) {
                 this.client.debugRenderer.gameTestDebugRenderer.clear();

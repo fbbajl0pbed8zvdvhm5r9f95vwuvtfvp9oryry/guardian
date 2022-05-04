@@ -167,10 +167,15 @@ public class DefaultResourcePack implements ResourcePack {
         Path path = root.resolve(namespace);
 
         try (Stream<Path> stream = Files.walk(path.resolve(prefix))) {
-            stream.filter(pathx -> !pathx.endsWith(".mcmeta") && Files.isRegularFile(pathx))
-                .map(pathx -> new Identifier(namespace, path.relativize(pathx).toString().replaceAll("\\\\", "/")))
-                .filter(allowedPathPredicate)
-                .forEach(results::add);
+            stream.filter(pathx -> !pathx.endsWith(".mcmeta") && Files.isRegularFile(pathx)).<Identifier>mapMulti((pathx, consumer) -> {
+                String string2 = path.relativize(pathx).toString().replaceAll("\\\\", "/");
+                Identifier identifier = Identifier.of(namespace, string2);
+                if (identifier == null) {
+                    Util.error("Invalid path in datapack: %s:%s, ignoring".formatted(namespace, string2));
+                } else {
+                    consumer.accept(identifier);
+                }
+            }).filter(allowedPathPredicate).forEach(results::add);
         }
     }
 

@@ -160,10 +160,10 @@ public class TranslatableTextContent implements TextContent {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object
+    public boolean equals(Object o) {
+        return this == o
             ? true
-            : object instanceof TranslatableTextContent translatableTextContent
+            : o instanceof TranslatableTextContent translatableTextContent
                 && this.key.equals(translatableTextContent.key)
                 && Arrays.equals(this.args, translatableTextContent.args);
     }

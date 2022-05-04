@@ -8,6 +8,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.network.Packet;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.encryption.PlayerPublicKey;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -22,15 +23,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
         this.entries = Lists.newArrayListWithCapacity(players.length);
 
         for (ServerPlayerEntity serverPlayerEntity : players) {
-            this.entries
-                .add(
-                    new PlayerListS2CPacket.Entry(
-                        serverPlayerEntity.getGameProfile(),
-                        serverPlayerEntity.pingMilliseconds,
-                        serverPlayerEntity.interactionManager.getGameMode(),
-                        serverPlayerEntity.getPlayerListName()
-                    )
-                );
+            this.entries.add(entryFromPlayer(serverPlayerEntity));
         }
     }
 
@@ -39,21 +32,21 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
         this.entries = Lists.newArrayListWithCapacity(players.size());
 
         for (ServerPlayerEntity serverPlayerEntity : players) {
-            this.entries
-                .add(
-                    new PlayerListS2CPacket.Entry(
-                        serverPlayerEntity.getGameProfile(),
-                        serverPlayerEntity.pingMilliseconds,
-                        serverPlayerEntity.interactionManager.getGameMode(),
-                        serverPlayerEntity.getPlayerListName()
-                    )
-                );
+            this.entries.add(entryFromPlayer(serverPlayerEntity));
         }
     }
 
     public PlayerListS2CPacket(PacketByteBuf buf) {
         this.action = buf.readEnumConstant(PlayerListS2CPacket.Action.class);
         this.entries = buf.readList(this.action::read);
+    }
+
+    private static PlayerListS2CPacket.Entry entryFromPlayer(ServerPlayerEntity player) {
+        PlayerPublicKey playerPublicKey = player.getPublicKey();
+        PlayerPublicKey.PublicKeyData publicKeyData = playerPublicKey != null ? playerPublicKey.data() : null;
+        return new PlayerListS2CPacket.Entry(
+            player.getGameProfile(), player.pingMilliseconds, player.interactionManager.getGameMode(), player.getPlayerListName(), publicKeyData
+        );
     }
 
     @Override
@@ -74,20 +67,6 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
         return this.action;
     }
 
-    @Nullable
-    static Text readOptionalText(PacketByteBuf buf) {
-        return buf.readBoolean() ? buf.readText() : null;
-    }
-
-    static void writeOptionalText(PacketByteBuf buf, @Nullable Text text) {
-        if (text == null) {
-            buf.writeBoolean(false);
-        } else {
-            buf.writeBoolean(true);
-            buf.writeText(text);
-        }
-    }
-
     @Override
     public String toString() {
         return MoreObjects.toStringHelper(this).add("action", this.action).add("entries", this.entries).toString();
@@ -100,8 +79,9 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
                 GameProfile gameProfile = buf.readGameProfile();
                 GameMode gameMode = GameMode.byId(buf.readVarInt());
                 int i = buf.readVarInt();
-                Text text = PlayerListS2CPacket.readOptionalText(buf);
-                return new PlayerListS2CPacket.Entry(gameProfile, i, gameMode, text);
+                Text text = buf.readNullable(PacketByteBuf::readText);
+                PlayerPublicKey.PublicKeyData publicKeyData = buf.readNullable(buf2 -> buf2.decode(PlayerPublicKey.PublicKeyData.CODEC));
+                return new PlayerListS2CPacket.Entry(gameProfile, i, gameMode, text, publicKeyData);
             }
 
             @Override
@@ -109,7 +89,8 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
                 buf.writeGameProfile(entry.getProfile());
                 buf.writeVarInt(entry.getGameMode().getId());
                 buf.writeVarInt(entry.getLatency());
-                PlayerListS2CPacket.writeOptionalText(buf, entry.getDisplayName());
+                buf.writeNullable(entry.getDisplayName(), PacketByteBuf::writeText);
+                buf.writeNullable(entry.getPublicKeyData(), (buf2, publicKeyData) -> buf2.encode(PlayerPublicKey.PublicKeyData.CODEC, publicKeyData));
             }
         },
         UPDATE_GAME_MODE {
@@ -117,7 +98,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
             protected PlayerListS2CPacket.Entry read(PacketByteBuf buf) {
                 GameProfile gameProfile = new GameProfile(buf.readUuid(), null);
                 GameMode gameMode = GameMode.byId(buf.readVarInt());
-                return new PlayerListS2CPacket.Entry(gameProfile, 0, gameMode, null);
+                return new PlayerListS2CPacket.Entry(gameProfile, 0, gameMode, null, null);
             }
 
             @Override
@@ -131,7 +112,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
             protected PlayerListS2CPacket.Entry read(PacketByteBuf buf) {
                 GameProfile gameProfile = new GameProfile(buf.readUuid(), null);
                 int i = buf.readVarInt();
-                return new PlayerListS2CPacket.Entry(gameProfile, i, null, null);
+                return new PlayerListS2CPacket.Entry(gameProfile, i, null, null, null);
             }
 
             @Override
@@ -144,21 +125,21 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
             @Override
             protected PlayerListS2CPacket.Entry read(PacketByteBuf buf) {
                 GameProfile gameProfile = new GameProfile(buf.readUuid(), null);
-                Text text = PlayerListS2CPacket.readOptionalText(buf);
-                return new PlayerListS2CPacket.Entry(gameProfile, 0, null, text);
+                Text text = buf.readNullable(PacketByteBuf::readText);
+                return new PlayerListS2CPacket.Entry(gameProfile, 0, null, text, null);
             }
 
             @Override
             protected void write(PacketByteBuf buf, PlayerListS2CPacket.Entry entry) {
                 buf.writeUuid(entry.getProfile().getId());
-                PlayerListS2CPacket.writeOptionalText(buf, entry.getDisplayName());
+                buf.writeNullable(entry.getDisplayName(), PacketByteBuf::writeText);
             }
         },
         REMOVE_PLAYER {
             @Override
             protected PlayerListS2CPacket.Entry read(PacketByteBuf buf) {
                 GameProfile gameProfile = new GameProfile(buf.readUuid(), null);
-                return new PlayerListS2CPacket.Entry(gameProfile, 0, null, null);
+                return new PlayerListS2CPacket.Entry(gameProfile, 0, null, null, null);
             }
 
             @Override
@@ -178,12 +159,17 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
         private final GameProfile profile;
         @Nullable
         private final Text displayName;
+        @Nullable
+        private final PlayerPublicKey.PublicKeyData publicKeyData;
 
-        public Entry(GameProfile profile, int latency, @Nullable GameMode gameMode, @Nullable Text displayName) {
+        public Entry(
+            GameProfile profile, int latency, @Nullable GameMode gameMode, @Nullable Text displayName, @Nullable PlayerPublicKey.PublicKeyData publicKeyData
+        ) {
             this.profile = profile;
             this.latency = latency;
             this.gameMode = gameMode;
             this.displayName = displayName;
+            this.publicKeyData = publicKeyData;
         }
 
         public GameProfile getProfile() {
@@ -203,6 +189,11 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
             return this.displayName;
         }
 
+        @Nullable
+        public PlayerPublicKey.PublicKeyData getPublicKeyData() {
+            return this.publicKeyData;
+        }
+
         @Override
         public String toString() {
             return MoreObjects.toStringHelper(this)
@@ -210,6 +201,7 @@ public class PlayerListS2CPacket implements Packet<ClientPlayPacketListener> {
                 .add("gameMode", this.gameMode)
                 .add("profile", this.profile)
                 .add("displayName", this.displayName == null ? null : Text.Serializer.toJson(this.displayName))
+                .add("profilePublicKey", this.publicKeyData)
                 .toString();
         }
     }

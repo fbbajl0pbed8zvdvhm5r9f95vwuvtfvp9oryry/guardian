@@ -19,7 +19,7 @@ public class KeybindTextContent implements TextContent {
 
     private Text getTranslated() {
         if (this.translated == null) {
-            this.translated = KeybindTranslations.FACTORY.apply(this.key);
+            this.translated = KeybindTranslations.factory.apply(this.key);
         }
 
         return this.translated.get();
@@ -36,8 +36,8 @@ public class KeybindTextContent implements TextContent {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof KeybindTextContent keybindTextContent && this.key.equals(keybindTextContent.key);
+    public boolean equals(Object o) {
+        return this == o ? true : o instanceof KeybindTextContent keybindTextContent && this.key.equals(keybindTextContent.key);
     }
 
     @Override

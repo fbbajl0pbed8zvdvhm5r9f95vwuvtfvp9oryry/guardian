@@ -90,12 +90,10 @@ public class ScoreTextContent implements TextContent {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object
+    public boolean equals(Object o) {
+        return this == o
             ? true
-            : object instanceof ScoreTextContent scoreTextContent
-                && this.name.equals(scoreTextContent.name)
-                && this.objective.equals(scoreTextContent.objective);
+            : o instanceof ScoreTextContent scoreTextContent && this.name.equals(scoreTextContent.name) && this.objective.equals(scoreTextContent.objective);
     }
 
     @Override

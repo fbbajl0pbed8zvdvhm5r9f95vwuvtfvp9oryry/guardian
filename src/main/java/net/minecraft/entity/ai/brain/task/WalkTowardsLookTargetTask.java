@@ -31,7 +31,7 @@ public class WalkTowardsLookTargetTask<E extends LivingEntity> extends Task<E> {
         }
 
         LookTarget lookTarget = optional.get();
-        return lookTarget.isSeenBy(entity) && !entity.getPos().isInRange(lookTarget.getPos(), this.searchRange);
+        return !entity.getPos().isInRange(lookTarget.getPos(), this.searchRange);
     }
 
     @Override

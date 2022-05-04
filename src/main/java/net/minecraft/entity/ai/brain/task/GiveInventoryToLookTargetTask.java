@@ -88,7 +88,7 @@ public class GiveInventoryToLookTargetTask<E extends LivingEntity & InventoryOwn
         }
 
         Optional<LookTarget> optional = this.lookTargetFunction.apply(entity);
-        return optional.isPresent() && optional.get().isSeenBy(entity);
+        return optional.isPresent();
     }
 
     private static Vec3d offsetTarget(LookTarget target) {

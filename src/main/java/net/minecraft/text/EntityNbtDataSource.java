@@ -44,8 +44,8 @@ public record EntityNbtDataSource(String rawSelector, @Nullable EntitySelector s
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof EntityNbtDataSource entityNbtDataSource && this.rawSelector.equals(entityNbtDataSource.rawSelector);
+    public boolean equals(Object o) {
+        return this == o ? true : o instanceof EntityNbtDataSource entityNbtDataSource && this.rawSelector.equals(entityNbtDataSource.rawSelector);
     }
 
     @Override

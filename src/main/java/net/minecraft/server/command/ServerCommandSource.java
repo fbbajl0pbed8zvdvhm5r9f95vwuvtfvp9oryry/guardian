@@ -17,6 +17,8 @@ import javax.annotation.Nullable;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.Entity;
+import net.minecraft.network.MessageSender;
+import net.minecraft.network.encryption.CommandArgumentSigner;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -56,6 +58,7 @@ public class ServerCommandSource implements CommandSource {
     private final ResultConsumer<ServerCommandSource> resultConsumer;
     private final EntityAnchorArgumentType.EntityAnchor entityAnchor;
     private final Vec2f rotation;
+    private final CommandArgumentSigner signer;
 
     public ServerCommandSource(
         CommandOutput output,
@@ -80,7 +83,8 @@ public class ServerCommandSource implements CommandSource {
             entity,
             false,
             (context, success, result) -> {},
-            EntityAnchorArgumentType.EntityAnchor.FEET
+            EntityAnchorArgumentType.EntityAnchor.FEET,
+            CommandArgumentSigner.NONE
         );
     }
 
@@ -96,7 +100,8 @@ public class ServerCommandSource implements CommandSource {
         @Nullable Entity entity,
         boolean silent,
         @Nullable ResultConsumer<ServerCommandSource> consumer,
-        EntityAnchorArgumentType.EntityAnchor entityAnchor
+        EntityAnchorArgumentType.EntityAnchor entityAnchor,
+        CommandArgumentSigner signer
     ) {
         this.output = output;
         this.position = pos;
@@ -110,6 +115,7 @@ public class ServerCommandSource implements CommandSource {
         this.resultConsumer = consumer;
         this.entityAnchor = entityAnchor;
         this.rotation = rot;
+        this.signer = signer;
     }
 
     public ServerCommandSource withOutput(CommandOutput output) {
@@ -127,7 +133,8 @@ public class ServerCommandSource implements CommandSource {
                 this.entity,
                 this.silent,
                 this.resultConsumer,
-                this.entityAnchor
+                this.entityAnchor,
+                this.signer
             );
     }
 
@@ -146,7 +153,8 @@ public class ServerCommandSource implements CommandSource {
                 entity,
                 this.silent,
                 this.resultConsumer,
-                this.entityAnchor
+                this.entityAnchor,
+                this.signer
             );
     }
 
@@ -165,7 +173,8 @@ public class ServerCommandSource implements CommandSource {
                 this.entity,
                 this.silent,
                 this.resultConsumer,
-                this.entityAnchor
+                this.entityAnchor,
+                this.signer
             );
     }
 
@@ -184,7 +193,8 @@ public class ServerCommandSource implements CommandSource {
                 this.entity,
                 this.silent,
                 this.resultConsumer,
-                this.entityAnchor
+                this.entityAnchor,
+                this.signer
             );
     }
 
@@ -203,7 +213,8 @@ public class ServerCommandSource implements CommandSource {
                 this.entity,
                 this.silent,
                 consumer,
-                this.entityAnchor
+                this.entityAnchor,
+                this.signer
             );
     }
 
@@ -226,7 +237,8 @@ public class ServerCommandSource implements CommandSource {
                 this.entity,
                 true,
                 this.resultConsumer,
-                this.entityAnchor
+                this.entityAnchor,
+                this.signer
             )
             : this;
     }
@@ -246,7 +258,8 @@ public class ServerCommandSource implements CommandSource {
                 this.entity,
                 this.silent,
                 this.resultConsumer,
-                this.entityAnchor
+                this.entityAnchor,
+                this.signer
             );
     }
 
@@ -265,7 +278,8 @@ public class ServerCommandSource implements CommandSource {
                 this.entity,
                 this.silent,
                 this.resultConsumer,
-                this.entityAnchor
+                this.entityAnchor,
+                this.signer
             );
     }
 
@@ -284,7 +298,8 @@ public class ServerCommandSource implements CommandSource {
                 this.entity,
                 this.silent,
                 this.resultConsumer,
-                anchor
+                anchor,
+                this.signer
             );
     }
 
@@ -307,7 +322,8 @@ public class ServerCommandSource implements CommandSource {
             this.entity,
             this.silent,
             this.resultConsumer,
-            this.entityAnchor
+            this.entityAnchor,
+            this.signer
         );
     }
 
@@ -326,12 +342,36 @@ public class ServerCommandSource implements CommandSource {
         return this.withRotation(new Vec2f(h, i));
     }
 
+    public ServerCommandSource withSigner(CommandArgumentSigner signer) {
+        return signer == this.signer
+            ? this
+            : new ServerCommandSource(
+                this.output,
+                this.position,
+                this.rotation,
+                this.world,
+                this.level,
+                this.name,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.resultConsumer,
+                this.entityAnchor,
+                signer
+            );
+    }
+
     public Text getDisplayName() {
         return this.displayName;
     }
 
     public String getName() {
         return this.name;
+    }
+
+    public MessageSender getChatMessageSender() {
+        return this.entity != null ? this.entity.asMessageSender() : MessageSender.of(this.getDisplayName());
     }
 
     @Override
@@ -370,11 +410,15 @@ public class ServerCommandSource implements CommandSource {
      * Gets the player from this command source or throws a command syntax exception if this command source is not a player.
      */
     public ServerPlayerEntity getPlayer() throws CommandSyntaxException {
-        if (!(this.entity instanceof ServerPlayerEntity)) {
-            throw REQUIRES_PLAYER_EXCEPTION.create();
+        if (this.entity instanceof ServerPlayerEntity serverPlayerEntity) {
+            return serverPlayerEntity;
         } else {
-            return (ServerPlayerEntity)this.entity;
+            throw REQUIRES_PLAYER_EXCEPTION.create();
         }
+    }
+
+    public boolean isExecutedByPlayer() {
+        return this.entity instanceof ServerPlayerEntity;
     }
 
     public Vec2f getRotation() {
@@ -387,6 +431,10 @@ public class ServerCommandSource implements CommandSource {
 
     public EntityAnchorArgumentType.EntityAnchor getEntityAnchor() {
         return this.entityAnchor;
+    }
+
+    public CommandArgumentSigner getSigner() {
+        return this.signer;
     }
 
     public void sendFeedback(Text message, boolean broadcastToOps) {

@@ -807,7 +807,7 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void emitGameEvent(GameEvent event, Vec3d pos, @Nullable GameEvent.Emitter emitter) {
+    public void emitGameEvent(GameEvent event, Vec3d emitterPos, GameEvent.Emitter emitter) {
     }
 
     protected Map<String, MapState> getMapStates() {

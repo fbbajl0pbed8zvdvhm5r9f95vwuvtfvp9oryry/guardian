@@ -223,9 +223,11 @@ public class ChunkBuilder {
 
     public CompletableFuture<Void> scheduleUpload(class_287$class_7433 lvt1, VertexBuffer glBuffer) {
         return CompletableFuture.runAsync(() -> {
-            glBuffer.bind();
-            glBuffer.upload(lvt1);
-            VertexBuffer.unbind();
+            if (!glBuffer.isClosed()) {
+                glBuffer.bind();
+                glBuffer.upload(lvt1);
+                VertexBuffer.unbind();
+            }
         }, this.uploadQueue::add);
     }
 

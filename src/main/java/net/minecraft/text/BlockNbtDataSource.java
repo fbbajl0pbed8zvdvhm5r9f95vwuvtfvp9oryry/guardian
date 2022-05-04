@@ -48,8 +48,8 @@ public record BlockNbtDataSource(String rawPos, @Nullable PosArgument pos) imple
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof BlockNbtDataSource blockNbtDataSource && this.rawPos.equals(blockNbtDataSource.rawPos);
+    public boolean equals(Object o) {
+        return this == o ? true : o instanceof BlockNbtDataSource blockNbtDataSource && this.rawPos.equals(blockNbtDataSource.rawPos);
     }
 
     @Override

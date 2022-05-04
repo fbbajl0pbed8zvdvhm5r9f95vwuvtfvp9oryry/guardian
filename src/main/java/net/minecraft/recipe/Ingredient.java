@@ -133,7 +133,7 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public static Ingredient fromPacket(PacketByteBuf buf) {
-        return ofEntries(buf.readList(PacketByteBuf::readItemStack).stream().map(Ingredient.StackEntry::new));
+        return ofEntries(buf.<ItemStack>readList(PacketByteBuf::readItemStack).stream().map(Ingredient.StackEntry::new));
     }
 
     public static Ingredient fromJson(@Nullable JsonElement json) {

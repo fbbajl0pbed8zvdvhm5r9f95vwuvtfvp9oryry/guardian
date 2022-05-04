@@ -1,5 +1,7 @@
 package net.minecraft.data.server;
 
+import java.util.Comparator;
+import java.util.Map.Entry;
 import java.util.function.Consumer;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementFrame;
@@ -35,6 +37,7 @@ import net.minecraft.tag.BlockTags;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.Registry;
+import net.minecraft.util.registry.RegistryKey;
 
 public class HusbandryTabAdvancementGenerator implements Consumer<Consumer<Advancement>> {
     private static final EntityType<?>[] BREEDABLE_ANIMALS = new EntityType[]{
@@ -568,6 +571,8 @@ public class HusbandryTabAdvancementGenerator implements Consumer<Consumer<Advan
     private Advancement.Builder requireAllCatsTamed(Advancement.Builder builder) {
         Registry.CAT_VARIANT
             .getEntrySet()
+            .stream()
+            .sorted(Entry.comparingByKey(Comparator.comparing(RegistryKey::getValue)))
             .forEach(
                 entry -> builder.criterion(
                     entry.getKey().getValue().toString(),

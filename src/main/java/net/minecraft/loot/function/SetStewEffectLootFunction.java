@@ -69,7 +69,7 @@ public class SetStewEffectLootFunction extends ConditionalLootFunction {
     }
 
     public static class Builder extends ConditionalLootFunction.Builder<SetStewEffectLootFunction.Builder> {
-        private final Map<StatusEffect, LootNumberProvider> map = Maps.newHashMap();
+        private final Map<StatusEffect, LootNumberProvider> map = Maps.newLinkedHashMap();
 
         protected SetStewEffectLootFunction.Builder getThisBuilder() {
             return this;
@@ -109,7 +109,7 @@ public class SetStewEffectLootFunction extends ConditionalLootFunction {
         }
 
         public SetStewEffectLootFunction fromJson(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootCondition[] lootConditions) {
-            Map<StatusEffect, LootNumberProvider> map = Maps.newHashMap();
+            Map<StatusEffect, LootNumberProvider> map = Maps.newLinkedHashMap();
             if (jsonObject.has("effects")) {
                 for (JsonElement jsonElement : JsonHelper.getArray(jsonObject, "effects")) {
                     String string = JsonHelper.getString(jsonElement.getAsJsonObject(), "type");

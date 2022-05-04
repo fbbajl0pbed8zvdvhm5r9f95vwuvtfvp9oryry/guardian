@@ -64,9 +64,9 @@ public class BiomeTagProvider extends AbstractTagProvider<Biome> {
             .add(new RegistryKey[]{BiomeKeys.SAVANNA_PLATEAU})
             .add(new RegistryKey[]{BiomeKeys.WINDSWEPT_SAVANNA});
         AbstractTagProvider.ObjectBuilder<Biome> objectBuilder = this.getOrCreateTagBuilder(BiomeTags.IS_NETHER);
-        MultiNoiseBiomeSource.Preset.NETHER.stream().forEach(registryKey -> objectBuilder.add(new RegistryKey[]{registryKey}));
+        MultiNoiseBiomeSource.Preset.NETHER.stream().forEach(biome -> objectBuilder.add(new RegistryKey[]{biome}));
         AbstractTagProvider.ObjectBuilder<Biome> objectBuilder2 = this.getOrCreateTagBuilder(BiomeTags.IS_OVERWORLD);
-        MultiNoiseBiomeSource.Preset.OVERWORLD.stream().forEach(registryKey -> objectBuilder2.add(new RegistryKey[]{registryKey}));
+        MultiNoiseBiomeSource.Preset.OVERWORLD.stream().forEach(biome -> objectBuilder2.add(new RegistryKey[]{biome}));
         this.getOrCreateTagBuilder(BiomeTags.IS_END)
             .add(new RegistryKey[]{BiomeKeys.THE_END})
             .add(new RegistryKey[]{BiomeKeys.END_HIGHLANDS})
