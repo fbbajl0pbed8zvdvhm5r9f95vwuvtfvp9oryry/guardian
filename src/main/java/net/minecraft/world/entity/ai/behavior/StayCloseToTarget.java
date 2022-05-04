@@ -30,7 +30,7 @@ public class StayCloseToTarget<E extends LivingEntity> extends Behavior<E> {
         }
 
         PositionTracker positionTracker = optional.get();
-        return positionTracker.isVisibleBy(livingEntity) && !livingEntity.position().closerThan(positionTracker.currentPosition(), this.tooFar);
+        return !livingEntity.position().closerThan(positionTracker.currentPosition(), this.tooFar);
     }
 
     @Override

@@ -1,6 +1,7 @@
 package net.minecraft.client.multiplayer;
 
 import com.google.gson.JsonParser;
+import com.mojang.authlib.exceptions.MinecraftClientException;
 import com.mojang.authlib.minecraft.UserApiService;
 import com.mojang.authlib.yggdrasil.response.KeyPairResponse;
 import com.mojang.logging.LogUtils;
@@ -40,7 +41,7 @@ public class ProfileKeyPairManager {
 
     private CompletableFuture<ProfileKeyPair> readOrFetchProfileKeyPair(UserApiService userApiService) {
         return CompletableFuture.supplyAsync(() -> {
-            Optional<ProfileKeyPair> optional = this.readProfileKeyPair().filter(profileKeyPair -> !profileKeyPair.publicKey().hasExpired());
+            Optional<ProfileKeyPair> optional = this.readProfileKeyPair().filter(profileKeyPair -> !profileKeyPair.publicKey().data().hasExpired());
             if (optional.isPresent() && !optional.get().dueRefresh()) {
                 return optional.get();
             }
@@ -49,7 +50,7 @@ public class ProfileKeyPairManager {
                 ProfileKeyPair profileKeyPair = this.fetchProfileKeyPair(userApiService);
                 this.writeProfileKeyPair(profileKeyPair);
                 return profileKeyPair;
-            } catch (IOException | CryptException exception) {
+            } catch (IOException | CryptException | MinecraftClientException exception) {
                 LOGGER.error("Failed to retrieve profile key pair", exception);
                 this.writeProfileKeyPair(null);
                 return optional.orElse(null);
@@ -92,9 +93,12 @@ public class ProfileKeyPairManager {
     private ProfileKeyPair fetchProfileKeyPair(UserApiService userApiService) throws CryptException, IOException {
         KeyPairResponse keyPairResponse = userApiService.getKeyPair();
         if (keyPairResponse != null) {
+            ProfilePublicKey.Data data = new ProfilePublicKey.Data(
+                Instant.parse(keyPairResponse.getExpiresAt()), keyPairResponse.getPublicKey(), keyPairResponse.getPublicKeySignature()
+            );
             return new ProfileKeyPair(
                 Crypt.stringToPemRsaPrivateKey(keyPairResponse.getPrivateKey()),
-                new ProfilePublicKey(Instant.parse(keyPairResponse.getExpiresAt()), keyPairResponse.getPublicKey(), keyPairResponse.getPublicKeySignature()),
+                ProfilePublicKey.parseTrusted(data),
                 Instant.parse(keyPairResponse.getRefreshedAfter())
             );
         } else {
@@ -109,9 +113,14 @@ public class ProfileKeyPairManager {
             return null;
         }
 
-        Signature signature = Signature.getInstance("SHA1withRSA");
+        Signature signature = Signature.getInstance("SHA256withRSA");
         signature.initSign(privateKey);
         return signature;
+    }
+
+    public Optional<ProfilePublicKey.Data> profilePublicKeyData() {
+        ProfilePublicKey profilePublicKey = this.profilePublicKey();
+        return Optional.ofNullable(profilePublicKey).map(ProfilePublicKey::data);
     }
 
     @Nullable
