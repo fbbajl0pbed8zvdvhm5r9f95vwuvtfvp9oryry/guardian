@@ -102,7 +102,7 @@ public class ReloadableServerResources {
         Map<TagKey<T>, List<Holder<T>>> map = loadResult.tags()
             .entrySet()
             .stream()
-            .collect(Collectors.toUnmodifiableMap(entry -> TagKey.create(resourceKey, entry.getKey()), entry -> entry.getValue().getValues()));
+            .collect(Collectors.toUnmodifiableMap(entry -> TagKey.create(resourceKey, entry.getKey()), entry -> List.copyOf(entry.getValue())));
         registryAccess.registryOrThrow(resourceKey).bindTags(map);
     }
 }

@@ -27,7 +27,7 @@ import org.slf4j.Logger;
 
 public class LootTableProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final DataGenerator generator;
+    private final DataGenerator.PathProvider pathProvider;
     private final List<Pair<Supplier<Consumer<BiConsumer<ResourceLocation, LootTable.Builder>>>, LootContextParamSet>> subProviders = ImmutableList.of(
         Pair.of(FishingLoot::new, LootContextParamSets.FISHING),
         Pair.of(ChestLoot::new, LootContextParamSets.CHEST),
@@ -38,12 +38,11 @@ public class LootTableProvider implements DataProvider {
     );
 
     public LootTableProvider(DataGenerator dataGenerator) {
-        this.generator = dataGenerator;
+        this.pathProvider = dataGenerator.createPathProvider(DataGenerator.Target.DATA_PACK, "loot_tables");
     }
 
     @Override
     public void run(CachedOutput cachedOutput) {
-        Path path = this.generator.getOutputFolder();
         Map<ResourceLocation, LootTable> map = Maps.newHashMap();
         this.subProviders.forEach(pair -> pair.getFirst().get().accept((resourceLocationx, builder) -> {
             if (map.put(resourceLocationx, builder.setParamSet(pair.getSecond()).build()) != null) {
@@ -64,18 +63,14 @@ public class LootTableProvider implements DataProvider {
         }
 
         map.forEach((resourceLocationx, lootTable) -> {
-            Path path2 = createPath(path, resourceLocationx);
+            Path path = this.pathProvider.json(resourceLocationx);
 
             try {
-                DataProvider.saveStable(cachedOutput, LootTables.serialize(lootTable), path2);
+                DataProvider.saveStable(cachedOutput, LootTables.serialize(lootTable), path);
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't save loot table {}", path2, iOException);
+                LOGGER.error("Couldn't save loot table {}", path, iOException);
             }
         });
-    }
-
-    private static Path createPath(Path path, ResourceLocation resourceLocation) {
-        return path.resolve("data/" + resourceLocation.getNamespace() + "/loot_tables/" + resourceLocation.getPath() + ".json");
     }
 
     @Override

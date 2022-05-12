@@ -4,11 +4,13 @@ import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 
@@ -32,7 +34,10 @@ public class AssignProfessionFromJobSite extends Behavior<Villager> {
             Optional.ofNullable(minecraftServer.getLevel(globalPos.dimension()))
                 .flatMap(serverLevelx -> serverLevelx.getPoiManager().getType(globalPos.pos()))
                 .flatMap(
-                    poiType -> Registry.VILLAGER_PROFESSION.stream().filter(villagerProfession -> villagerProfession.getJobPoiType() == poiType).findFirst()
+                    holder -> Registry.VILLAGER_PROFESSION
+                        .stream()
+                        .filter(villagerProfession -> villagerProfession.heldJobSite().test((Holder<PoiType>)holder))
+                        .findFirst()
                 )
                 .ifPresent(villagerProfession -> {
                     villager.setVillagerData(villager.getVillagerData().setProfession(villagerProfession));

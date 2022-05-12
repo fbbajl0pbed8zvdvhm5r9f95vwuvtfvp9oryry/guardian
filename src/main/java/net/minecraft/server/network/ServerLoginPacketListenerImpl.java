@@ -166,7 +166,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
                     return null;
                 }
             } else {
-                return ProfilePublicKey.parseAndValidate(minecraftSessionService, optional.get());
+                return ProfilePublicKey.createValidated(minecraftSessionService, optional.get());
             }
         } catch (MissingException missingException) {
             if (bl) {
@@ -190,8 +190,10 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
             this.playerProfilePublicKey = validatePublicKey(serverboundHelloPacket, this.server.getSessionService(), this.server.enforceSecureProfile());
         } catch (ServerLoginPacketListenerImpl.PublicKeyParseException publicKeyParseException) {
             LOGGER.error(publicKeyParseException.getMessage(), publicKeyParseException.getCause());
-            this.disconnect(publicKeyParseException.getComponent());
-            return;
+            if (!this.connection.isMemoryConnection()) {
+                this.disconnect(publicKeyParseException.getComponent());
+                return;
+            }
         }
 
         GameProfile gameProfile = this.server.getSingleplayerProfile();
