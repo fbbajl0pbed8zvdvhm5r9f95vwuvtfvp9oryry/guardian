@@ -256,8 +256,13 @@ public class ChatComponent extends GuiComponent {
         }
     }
 
+    @Nullable
+    public ChatScreen getFocusedChat() {
+        return this.minecraft.screen instanceof ChatScreen chatScreen ? chatScreen : null;
+    }
+
     private boolean isChatFocused() {
-        return this.minecraft.screen instanceof ChatScreen;
+        return this.getFocusedChat() != null;
     }
 
     private void removeById(int i) {

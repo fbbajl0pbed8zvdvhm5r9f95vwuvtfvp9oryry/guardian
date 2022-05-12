@@ -202,8 +202,7 @@ public class JigsawPlacement {
             generationContext, holder, Optional.of(resourceLocation), i, blockPos, false, Optional.empty(), 128
         );
         if (optional.isPresent()) {
-            StructurePiecesBuilder structurePiecesBuilder = new StructurePiecesBuilder();
-            optional.get().generator().accept(structurePiecesBuilder);
+            StructurePiecesBuilder structurePiecesBuilder = optional.get().getPiecesBuilder();
 
             for (StructurePiece structurePiece : structurePiecesBuilder.build().pieces()) {
                 if (structurePiece instanceof PoolElementStructurePiece poolElementStructurePiece) {

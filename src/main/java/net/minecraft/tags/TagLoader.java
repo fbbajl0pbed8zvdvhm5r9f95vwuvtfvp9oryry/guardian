@@ -1,13 +1,19 @@
 package net.minecraft.tags;
 
 import com.google.common.collect.HashMultimap;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
+import com.google.common.collect.ImmutableSet.Builder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JsonOps;
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -18,18 +24,17 @@ import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
 
 public class TagLoader<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = new Gson();
     private static final String PATH_SUFFIX = ".json";
     private static final int PATH_SUFFIX_LENGTH = ".json".length();
-    private final Function<ResourceLocation, Optional<T>> idToValue;
+    final Function<ResourceLocation, Optional<T>> idToValue;
     private final String directory;
 
     public TagLoader(Function<ResourceLocation, Optional<T>> function, String string) {
@@ -37,8 +42,8 @@ public class TagLoader<T> {
         this.directory = string;
     }
 
-    public Map<ResourceLocation, Tag.Builder> load(ResourceManager resourceManager) {
-        Map<ResourceLocation, Tag.Builder> map = Maps.newHashMap();
+    public Map<ResourceLocation, List<TagLoader.EntryWithSource>> load(ResourceManager resourceManager) {
+        Map<ResourceLocation, List<TagLoader.EntryWithSource>> map = Maps.newHashMap();
 
         for (Entry<ResourceLocation, List<Resource>> entry : resourceManager.listResourceStacks(
                 this.directory, resourceLocationx -> resourceLocationx.getPath().endsWith(".json")
@@ -52,12 +57,15 @@ public class TagLoader<T> {
 
             for (Resource resource : entry.getValue()) {
                 try (Reader reader = resource.openAsReader()) {
-                    JsonObject jsonObject = GsonHelper.fromJson(GSON, reader, JsonObject.class);
-                    if (jsonObject == null) {
-                        throw new NullPointerException("Invalid JSON contents");
+                    JsonElement jsonElement = JsonParser.parseReader(reader);
+                    List<TagLoader.EntryWithSource> list = map.computeIfAbsent(resourceLocation2, resourceLocationx -> new ArrayList<>());
+                    TagFile tagFile = TagFile.CODEC.parse(new Dynamic<>(JsonOps.INSTANCE, jsonElement)).getOrThrow(false, LOGGER::error);
+                    if (tagFile.replace()) {
+                        list.clear();
                     }
 
-                    map.computeIfAbsent(resourceLocation2, resourceLocationx -> Tag.Builder.tag()).addFromJson(jsonObject, resource.sourcePackId());
+                    String string2 = resource.sourcePackId();
+                    tagFile.entries().forEach(tagEntry -> list.add(new TagLoader.EntryWithSource(tagEntry, string2)));
                 } catch (Exception exception) {
                     LOGGER.error("Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resource.sourcePackId(), exception);
                 }
@@ -68,17 +76,17 @@ public class TagLoader<T> {
     }
 
     private static void visitDependenciesAndElement(
-        Map<ResourceLocation, Tag.Builder> map,
+        Map<ResourceLocation, List<TagLoader.EntryWithSource>> map,
         Multimap<ResourceLocation, ResourceLocation> multimap,
         Set<ResourceLocation> set,
         ResourceLocation resourceLocation,
-        BiConsumer<ResourceLocation, Tag.Builder> biConsumer
+        BiConsumer<ResourceLocation, List<TagLoader.EntryWithSource>> biConsumer
     ) {
         if (set.add(resourceLocation)) {
             multimap.get(resourceLocation).forEach(resourceLocationx -> visitDependenciesAndElement(map, multimap, set, resourceLocationx, biConsumer));
-            Tag.Builder builder = map.get(resourceLocation);
-            if (builder != null) {
-                biConsumer.accept(resourceLocation, builder);
+            List<TagLoader.EntryWithSource> list = map.get(resourceLocation);
+            if (list != null) {
+                biConsumer.accept(resourceLocation, list);
             }
         }
     }
@@ -100,19 +108,45 @@ public class TagLoader<T> {
         }
     }
 
-    public Map<ResourceLocation, Tag<T>> build(Map<ResourceLocation, Tag.Builder> map) {
-        Map<ResourceLocation, Tag<T>> map2 = Maps.newHashMap();
-        Function<ResourceLocation, Tag<T>> function = map2::get;
-        Function<ResourceLocation, T> function2 = resourceLocation -> this.idToValue.apply(resourceLocation).orElse(null);
+    private Either<Collection<TagLoader.EntryWithSource>, Collection<T>> build(TagEntry.Lookup<T> lookup, List<TagLoader.EntryWithSource> list) {
+        Builder<T> builder = ImmutableSet.builder();
+        List<TagLoader.EntryWithSource> list2 = new ArrayList<>();
+
+        for (TagLoader.EntryWithSource entryWithSource : list) {
+            if (!entryWithSource.entry().build(lookup, builder::add)) {
+                list2.add(entryWithSource);
+            }
+        }
+
+        return list2.isEmpty() ? Either.right(builder.build()) : Either.left(list2);
+    }
+
+    public Map<ResourceLocation, Collection<T>> build(Map<ResourceLocation, List<TagLoader.EntryWithSource>> map) {
+        final Map<ResourceLocation, Collection<T>> map2 = Maps.newHashMap();
+        TagEntry.Lookup<T> lookup = new TagEntry.Lookup<T>() {
+            @Nullable
+            @Override
+            public T element(ResourceLocation resourceLocation) {
+                return TagLoader.this.idToValue.apply(resourceLocation).orElse(null);
+            }
+
+            @Nullable
+            @Override
+            public Collection<T> tag(ResourceLocation resourceLocation) {
+                return map2.get(resourceLocation);
+            }
+        };
         Multimap<ResourceLocation, ResourceLocation> multimap = HashMultimap.create();
         map.forEach(
-            (resourceLocation, builder) -> builder.visitRequiredDependencies(
-                resourceLocation2 -> addDependencyIfNotCyclic(multimap, resourceLocation, resourceLocation2)
+            (resourceLocation, list) -> list.forEach(
+                entryWithSource -> entryWithSource.entry
+                    .visitRequiredDependencies(resourceLocation2 -> addDependencyIfNotCyclic(multimap, resourceLocation, resourceLocation2))
             )
         );
         map.forEach(
-            (resourceLocation, builder) -> builder.visitOptionalDependencies(
-                resourceLocation2 -> addDependencyIfNotCyclic(multimap, resourceLocation, resourceLocation2)
+            (resourceLocation, list) -> list.forEach(
+                entryWithSource -> entryWithSource.entry
+                    .visitOptionalDependencies(resourceLocation2 -> addDependencyIfNotCyclic(multimap, resourceLocation, resourceLocation2))
             )
         );
         Set<ResourceLocation> set = Sets.newHashSet();
@@ -123,7 +157,7 @@ public class TagLoader<T> {
                     multimap,
                     set,
                     resourceLocation,
-                    (resourceLocationx, builder) -> builder.build(function, function2)
+                    (resourceLocationx, list) -> this.build(lookup, list)
                         .ifLeft(
                             collection -> LOGGER.error(
                                 "Couldn't load tag {} as it is missing following references: {}",
@@ -131,14 +165,21 @@ public class TagLoader<T> {
                                 collection.stream().map(Objects::toString).collect(Collectors.joining(", "))
                             )
                         )
-                        .ifRight(tag -> map2.put(resourceLocationx, (Tag<T>)tag))
+                        .ifRight(collection -> map2.put(resourceLocationx, (Collection<T>)collection))
                 )
             );
         return map2;
     }
 
-    public Map<ResourceLocation, Tag<T>> loadAndBuild(ResourceManager resourceManager) {
+    public Map<ResourceLocation, Collection<T>> loadAndBuild(ResourceManager resourceManager) {
         return this.build(this.load(resourceManager));
+    }
+
+    public record EntryWithSource(TagEntry entry, String source) {
+        @Override
+        public String toString() {
+            return this.entry + " (from " + this.source + ")";
+        }
     }
 }
 

@@ -9,14 +9,18 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.MinecartChest;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
@@ -404,7 +408,7 @@ public class MineshaftPieces {
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
-            if (!this.edgesLiquid(worldGenLevel, boundingBox)) {
+            if (!this.isInInvalidLocation(worldGenLevel, boundingBox)) {
                 int i = 0;
                 int j = 2;
                 int k = 0;
@@ -869,7 +873,7 @@ public class MineshaftPieces {
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
-            if (!this.edgesLiquid(worldGenLevel, boundingBox)) {
+            if (!this.isInInvalidLocation(worldGenLevel, boundingBox)) {
                 BlockState blockState = this.type.getPlanksState();
                 if (this.isTwoFloored) {
                     this.generateBox(
@@ -997,15 +1001,18 @@ public class MineshaftPieces {
 
     abstract static class MineShaftPiece extends StructurePiece {
         protected MineshaftStructure.Type type;
+        private final TagKey<Biome> biomeTag;
 
         public MineShaftPiece(StructurePieceType structurePieceType, int i, MineshaftStructure.Type type, BoundingBox boundingBox) {
             super(structurePieceType, i, boundingBox);
             this.type = type;
+            this.biomeTag = type == MineshaftStructure.Type.MESA ? BiomeTags.HAS_MINESHAFT_MESA : BiomeTags.HAS_MINESHAFT;
         }
 
         public MineShaftPiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
             super(structurePieceType, compoundTag);
             this.type = MineshaftStructure.Type.byId(compoundTag.getInt("MST"));
+            this.biomeTag = this.type == MineshaftStructure.Type.MESA ? BiomeTags.HAS_MINESHAFT_MESA : BiomeTags.HAS_MINESHAFT;
         }
 
         @Override
@@ -1032,22 +1039,25 @@ public class MineshaftPieces {
             return true;
         }
 
-        protected boolean edgesLiquid(BlockGetter blockGetter, BoundingBox boundingBox) {
+        protected boolean isInInvalidLocation(LevelAccessor levelAccessor, BoundingBox boundingBox) {
             int i = Math.max(this.boundingBox.minX() - 1, boundingBox.minX());
             int j = Math.max(this.boundingBox.minY() - 1, boundingBox.minY());
             int k = Math.max(this.boundingBox.minZ() - 1, boundingBox.minZ());
             int l = Math.min(this.boundingBox.maxX() + 1, boundingBox.maxX());
             int m = Math.min(this.boundingBox.maxY() + 1, boundingBox.maxY());
             int n = Math.min(this.boundingBox.maxZ() + 1, boundingBox.maxZ());
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos((i + l) / 2, (j + m) / 2, (k + n) / 2);
+            if (!levelAccessor.getBiome(mutableBlockPos).is(this.biomeTag)) {
+                return true;
+            }
 
             for (int o = i; o <= l; o++) {
                 for (int p = k; p <= n; p++) {
-                    if (blockGetter.getBlockState(mutableBlockPos.set(o, j, p)).getMaterial().isLiquid()) {
+                    if (levelAccessor.getBlockState(mutableBlockPos.set(o, j, p)).getMaterial().isLiquid()) {
                         return true;
                     }
 
-                    if (blockGetter.getBlockState(mutableBlockPos.set(o, m, p)).getMaterial().isLiquid()) {
+                    if (levelAccessor.getBlockState(mutableBlockPos.set(o, m, p)).getMaterial().isLiquid()) {
                         return true;
                     }
                 }
@@ -1055,11 +1065,11 @@ public class MineshaftPieces {
 
             for (int q = i; q <= l; q++) {
                 for (int r = j; r <= m; r++) {
-                    if (blockGetter.getBlockState(mutableBlockPos.set(q, r, k)).getMaterial().isLiquid()) {
+                    if (levelAccessor.getBlockState(mutableBlockPos.set(q, r, k)).getMaterial().isLiquid()) {
                         return true;
                     }
 
-                    if (blockGetter.getBlockState(mutableBlockPos.set(q, r, n)).getMaterial().isLiquid()) {
+                    if (levelAccessor.getBlockState(mutableBlockPos.set(q, r, n)).getMaterial().isLiquid()) {
                         return true;
                     }
                 }
@@ -1067,11 +1077,11 @@ public class MineshaftPieces {
 
             for (int s = k; s <= n; s++) {
                 for (int t = j; t <= m; t++) {
-                    if (blockGetter.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
+                    if (levelAccessor.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
                         return true;
                     }
 
-                    if (blockGetter.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
+                    if (levelAccessor.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
                         return true;
                     }
                 }
@@ -1276,7 +1286,7 @@ public class MineshaftPieces {
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
-            if (!this.edgesLiquid(worldGenLevel, boundingBox)) {
+            if (!this.isInInvalidLocation(worldGenLevel, boundingBox)) {
                 this.generateBox(
                     worldGenLevel,
                     boundingBox,
@@ -1432,7 +1442,7 @@ public class MineshaftPieces {
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
-            if (!this.edgesLiquid(worldGenLevel, boundingBox)) {
+            if (!this.isInInvalidLocation(worldGenLevel, boundingBox)) {
                 this.generateBox(worldGenLevel, boundingBox, 0, 5, 0, 2, 7, 1, CAVE_AIR, CAVE_AIR, false);
                 this.generateBox(worldGenLevel, boundingBox, 0, 0, 7, 2, 2, 8, CAVE_AIR, CAVE_AIR, false);
 

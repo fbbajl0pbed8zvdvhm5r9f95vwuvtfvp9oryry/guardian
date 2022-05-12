@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -36,7 +37,7 @@ public class YieldJobSite extends Behavior<Villager> {
 
     protected void start(ServerLevel serverLevel, Villager villager, long l) {
         BlockPos blockPos = villager.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).get().pos();
-        Optional<PoiType> optional = serverLevel.getPoiManager().getType(blockPos);
+        Optional<Holder<PoiType>> optional = serverLevel.getPoiManager().getType(blockPos);
         if (optional.isPresent()) {
             BehaviorUtils.getNearbyVillagersWithCondition(villager, villagerx -> this.nearbyWantsJobsite(optional.get(), villagerx, blockPos))
                 .findFirst()
@@ -48,17 +49,17 @@ public class YieldJobSite extends Behavior<Villager> {
         }
     }
 
-    private boolean nearbyWantsJobsite(PoiType poiType, Villager villager, BlockPos blockPos) {
+    private boolean nearbyWantsJobsite(Holder<PoiType> holder, Villager villager, BlockPos blockPos) {
         boolean bl = villager.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).isPresent();
         if (bl) {
             return false;
         } else {
             Optional<GlobalPos> optional = villager.getBrain().getMemory(MemoryModuleType.JOB_SITE);
             VillagerProfession villagerProfession = villager.getVillagerData().getProfession();
-            if (villager.getVillagerData().getProfession() == VillagerProfession.NONE || !villagerProfession.getJobPoiType().getPredicate().test(poiType)) {
-                return false;
+            if (villagerProfession.heldJobSite().test(holder)) {
+                return !optional.isPresent() ? this.canReachPos(villager, blockPos, holder.value()) : optional.get().pos().equals(blockPos);
             } else {
-                return !optional.isPresent() ? this.canReachPos(villager, blockPos, poiType) : optional.get().pos().equals(blockPos);
+                return false;
             }
         }
     }
@@ -73,7 +74,7 @@ public class YieldJobSite extends Behavior<Villager> {
     }
 
     private boolean canReachPos(Villager villager, BlockPos blockPos, PoiType poiType) {
-        Path path = villager.getNavigation().createPath(blockPos, poiType.getValidRange());
+        Path path = villager.getNavigation().createPath(blockPos, poiType.validRange());
         return path != null && path.canReach();
     }
 

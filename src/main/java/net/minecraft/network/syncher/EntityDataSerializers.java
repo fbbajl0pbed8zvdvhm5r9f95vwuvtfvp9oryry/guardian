@@ -99,8 +99,7 @@ public class EntityDataSerializers {
         FriendlyByteBuf::writeUUID, FriendlyByteBuf::readUUID
     );
     public static final EntityDataSerializer<Optional<GlobalPos>> OPTIONAL_GLOBAL_POS = EntityDataSerializer.optional(
-        (friendlyByteBuf, globalPos) -> friendlyByteBuf.writeWithCodec(GlobalPos.CODEC, globalPos),
-        friendlyByteBuf -> friendlyByteBuf.readWithCodec(GlobalPos.CODEC)
+        FriendlyByteBuf::writeGlobalPos, FriendlyByteBuf::readGlobalPos
     );
     public static final EntityDataSerializer<CompoundTag> COMPOUND_TAG = new EntityDataSerializer<CompoundTag>() {
         public void write(FriendlyByteBuf friendlyByteBuf, CompoundTag compoundTag) {
