@@ -88,9 +88,7 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
                 GameType gameType = GameType.byId(friendlyByteBuf.readVarInt());
                 int i = friendlyByteBuf.readVarInt();
                 Component component = (Component)friendlyByteBuf.readNullable(FriendlyByteBuf::readComponent);
-                ProfilePublicKey.Data data = (ProfilePublicKey.Data)friendlyByteBuf.readNullable((friendlyByteBufx) -> {
-                    return (ProfilePublicKey.Data)friendlyByteBufx.readWithCodec(ProfilePublicKey.Data.CODEC);
-                });
+                ProfilePublicKey.Data data = (ProfilePublicKey.Data)friendlyByteBuf.readNullable(ProfilePublicKey.Data::new);
                 return new PlayerUpdate(gameProfile, i, gameType, component, data);
             }
 
@@ -100,7 +98,7 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
                 friendlyByteBuf.writeVarInt(playerUpdate.getLatency());
                 friendlyByteBuf.writeNullable(playerUpdate.getDisplayName(), FriendlyByteBuf::writeComponent);
                 friendlyByteBuf.writeNullable(playerUpdate.getProfilePublicKey(), (friendlyByteBufx, data) -> {
-                    friendlyByteBufx.writeWithCodec(ProfilePublicKey.Data.CODEC, data);
+                    data.write(friendlyByteBufx);
                 });
             }
         },

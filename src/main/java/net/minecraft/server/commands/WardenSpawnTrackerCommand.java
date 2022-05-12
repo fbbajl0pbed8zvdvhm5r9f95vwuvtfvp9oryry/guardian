@@ -17,7 +17,7 @@ public class WardenSpawnTrackerCommand {
             return commandSourceStack.hasPermission(2);
         })).then(Commands.literal("clear").executes((commandContext) -> {
             return resetTracker((CommandSourceStack)commandContext.getSource(), ImmutableList.of(((CommandSourceStack)commandContext.getSource()).getPlayerOrException()));
-        }))).then(Commands.literal("set").then(Commands.argument("warning_level", IntegerArgumentType.integer(0, 3)).executes((commandContext) -> {
+        }))).then(Commands.literal("set").then(Commands.argument("warning_level", IntegerArgumentType.integer(0, 4)).executes((commandContext) -> {
             return setWarningLevel((CommandSourceStack)commandContext.getSource(), ImmutableList.of(((CommandSourceStack)commandContext.getSource()).getPlayerOrException()), IntegerArgumentType.getInteger(commandContext, "warning_level"));
         }))));
     }

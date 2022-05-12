@@ -11,7 +11,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 
 public class LocateHidingPlace extends Behavior<LivingEntity> {
     private final float speedModifier;
@@ -27,8 +27,8 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, LivingEntity livingEntity) {
-        Optional<BlockPos> optional = serverLevel.getPoiManager().find((poiType) -> {
-            return poiType == PoiType.HOME;
+        Optional<BlockPos> optional = serverLevel.getPoiManager().find((holder) -> {
+            return holder.is(PoiTypes.HOME);
         }, (blockPos) -> {
             return true;
         }, livingEntity.blockPosition(), this.closeEnoughDist + 1, PoiManager.Occupancy.ANY);
@@ -44,13 +44,13 @@ public class LocateHidingPlace extends Behavior<LivingEntity> {
     protected void start(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
         Brain<?> brain = livingEntity.getBrain();
         Optional<BlockPos> optional = this.currentPos;
-        if (!optional.isPresent()) {
-            optional = serverLevel.getPoiManager().getRandom((poiType) -> {
-                return poiType == PoiType.HOME;
+        if (optional.isEmpty()) {
+            optional = serverLevel.getPoiManager().getRandom((holder) -> {
+                return holder.is(PoiTypes.HOME);
             }, (blockPos) -> {
                 return true;
             }, PoiManager.Occupancy.ANY, livingEntity.blockPosition(), this.radius, livingEntity.getRandom());
-            if (!optional.isPresent()) {
+            if (optional.isEmpty()) {
                 Optional<GlobalPos> optional2 = brain.getMemory(MemoryModuleType.HOME);
                 if (optional2.isPresent()) {
                     optional = Optional.of(((GlobalPos)optional2.get()).pos());

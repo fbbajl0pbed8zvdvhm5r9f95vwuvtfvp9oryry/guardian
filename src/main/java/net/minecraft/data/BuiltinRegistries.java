@@ -21,6 +21,7 @@ import net.minecraft.data.worldgen.Structures;
 import net.minecraft.data.worldgen.biome.Biomes;
 import net.minecraft.data.worldgen.features.FeatureUtils;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
@@ -61,19 +62,22 @@ public class BuiltinRegistries {
     public static final Registry<NoiseGeneratorSettings> NOISE_GENERATOR_SETTINGS;
     public static final Registry<WorldPreset> WORLD_PRESET;
     public static final Registry<FlatLevelGeneratorPreset> FLAT_LEVEL_GENERATOR_PRESET;
+    public static final Registry<ChatType> CHAT_TYPE;
     public static final RegistryAccess ACCESS;
 
-    private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, Supplier<? extends Holder<? extends T>> supplier) {
-        return registerSimple(resourceKey, Lifecycle.stable(), supplier);
+    private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, RegistryBootstrap<T> registryBootstrap) {
+        return registerSimple(resourceKey, Lifecycle.stable(), registryBootstrap);
     }
 
-    private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, Supplier<? extends Holder<? extends T>> supplier) {
-        return internalRegister(resourceKey, new MappedRegistry(resourceKey, lifecycle, (Function)null), supplier, lifecycle);
+    private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, RegistryBootstrap<T> registryBootstrap) {
+        return internalRegister(resourceKey, new MappedRegistry(resourceKey, lifecycle, (Function)null), registryBootstrap, lifecycle);
     }
 
-    private static <T, R extends WritableRegistry<T>> R internalRegister(ResourceKey<? extends Registry<T>> resourceKey, R writableRegistry, Supplier<? extends Holder<? extends T>> supplier, Lifecycle lifecycle) {
+    private static <T, R extends WritableRegistry<T>> R internalRegister(ResourceKey<? extends Registry<T>> resourceKey, R writableRegistry, RegistryBootstrap<T> registryBootstrap, Lifecycle lifecycle) {
         ResourceLocation resourceLocation = resourceKey.location();
-        LOADERS.put(resourceLocation, supplier);
+        LOADERS.put(resourceLocation, () -> {
+            return registryBootstrap.run(writableRegistry);
+        });
         WRITABLE_REGISTRY.register(resourceKey, writableRegistry, lifecycle);
         return writableRegistry;
     }
@@ -101,14 +105,14 @@ public class BuiltinRegistries {
     static {
         REGISTRY = WRITABLE_REGISTRY;
         DIMENSION_TYPE = registerSimple(Registry.DIMENSION_TYPE_REGISTRY, DimensionTypes::bootstrap);
-        CONFIGURED_CARVER = registerSimple(Registry.CONFIGURED_CARVER_REGISTRY, () -> {
+        CONFIGURED_CARVER = registerSimple(Registry.CONFIGURED_CARVER_REGISTRY, (registry) -> {
             return Carvers.CAVE;
         });
         CONFIGURED_FEATURE = registerSimple(Registry.CONFIGURED_FEATURE_REGISTRY, FeatureUtils::bootstrap);
         PLACED_FEATURE = registerSimple(Registry.PLACED_FEATURE_REGISTRY, PlacementUtils::bootstrap);
         STRUCTURES = registerSimple(Registry.STRUCTURE_REGISTRY, Structures::bootstrap);
         STRUCTURE_SETS = registerSimple(Registry.STRUCTURE_SET_REGISTRY, StructureSets::bootstrap);
-        PROCESSOR_LIST = registerSimple(Registry.PROCESSOR_LIST_REGISTRY, () -> {
+        PROCESSOR_LIST = registerSimple(Registry.PROCESSOR_LIST_REGISTRY, (registry) -> {
             return ProcessorLists.ZOMBIE_PLAINS;
         });
         TEMPLATE_POOL = registerSimple(Registry.TEMPLATE_POOL_REGISTRY, Pools::bootstrap);
@@ -118,6 +122,7 @@ public class BuiltinRegistries {
         NOISE_GENERATOR_SETTINGS = registerSimple(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, NoiseGeneratorSettings::bootstrap);
         WORLD_PRESET = registerSimple(Registry.WORLD_PRESET_REGISTRY, WorldPresets::bootstrap);
         FLAT_LEVEL_GENERATOR_PRESET = registerSimple(Registry.FLAT_LEVEL_GENERATOR_PRESET_REGISTRY, FlatLevelGeneratorPresets::bootstrap);
+        CHAT_TYPE = registerSimple(Registry.CHAT_TYPE_REGISTRY, ChatType::bootstrap);
         LOADERS.forEach((resourceLocation, supplier) -> {
             if (!((Holder)supplier.get()).isBound()) {
                 LOGGER.error((String)"Unable to bootstrap registry '{}'", (Object)resourceLocation);
@@ -126,6 +131,11 @@ public class BuiltinRegistries {
         });
         Registry.checkRegistry(WRITABLE_REGISTRY);
         ACCESS = RegistryAccess.fromRegistryOfRegistries(REGISTRY);
+    }
+
+    @FunctionalInterface
+    interface RegistryBootstrap<T> {
+        Holder<? extends T> run(Registry<T> var1);
     }
 }
 

@@ -221,16 +221,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         level.setBlock(blockPos, (BlockState)((BlockState)blockState.setValue(PHASE, SculkSensorPhase.ACTIVE)).setValue(POWER, i), 3);
         level.scheduleTick(blockPos, blockState.getBlock(), 40);
         updateNeighbours(level, blockPos);
-        if (entity instanceof Player) {
-            level.gameEvent(entity, GameEvent.SCULK_SENSOR_TENDRILS_CLICKING, blockPos);
-        } else if (entity != null) {
-            Entity var6 = entity.getControllingPassenger();
-            if (var6 instanceof Player) {
-                Player player = (Player)var6;
-                level.gameEvent(player, GameEvent.SCULK_SENSOR_TENDRILS_CLICKING, blockPos);
-            }
-        }
-
+        level.gameEvent(entity, GameEvent.SCULK_SENSOR_TENDRILS_CLICKING, blockPos);
         if (!(Boolean)blockState.getValue(WATERLOGGED)) {
             level.playSound((Player)null, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, SoundEvents.SCULK_CLICKING, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.2F + 0.8F);
         }

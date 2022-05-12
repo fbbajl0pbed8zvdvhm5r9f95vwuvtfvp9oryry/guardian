@@ -1,5 +1,6 @@
 package net.minecraft.tags;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -61,8 +62,8 @@ public class TagManager implements PreparableReloadListener {
         CUSTOM_REGISTRY_DIRECTORIES = Map.of(Registry.BLOCK_REGISTRY, "tags/blocks", Registry.ENTITY_TYPE_REGISTRY, "tags/entity_types", Registry.FLUID_REGISTRY, "tags/fluids", Registry.GAME_EVENT_REGISTRY, "tags/game_events", Registry.ITEM_REGISTRY, "tags/items");
     }
 
-    public static record LoadResult<T>(ResourceKey<? extends Registry<T>> key, Map<ResourceLocation, Tag<Holder<T>>> tags) {
-        public LoadResult(ResourceKey<? extends Registry<T>> resourceKey, Map<ResourceLocation, Tag<Holder<T>>> map) {
+    public static record LoadResult<T>(ResourceKey<? extends Registry<T>> key, Map<ResourceLocation, Collection<Holder<T>>> tags) {
+        public LoadResult(ResourceKey<? extends Registry<T>> resourceKey, Map<ResourceLocation, Collection<Holder<T>>> map) {
             this.key = resourceKey;
             this.tags = map;
         }
@@ -71,7 +72,7 @@ public class TagManager implements PreparableReloadListener {
             return this.key;
         }
 
-        public Map<ResourceLocation, Tag<Holder<T>>> tags() {
+        public Map<ResourceLocation, Collection<Holder<T>>> tags() {
             return this.tags;
         }
     }

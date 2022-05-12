@@ -14,7 +14,6 @@ import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.Tag;
 
 public class FunctionArgument implements ArgumentType<Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "#foo");
@@ -36,11 +35,10 @@ public class FunctionArgument implements ArgumentType<Result> {
             resourceLocation2 = ResourceLocation.read(stringReader);
             return new Result() {
                 public Collection<CommandFunction> create(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
-                    Tag<CommandFunction> tag = FunctionArgument.getFunctionTag(commandContext, resourceLocation2);
-                    return tag.getValues();
+                    return FunctionArgument.getFunctionTag(commandContext, resourceLocation2);
                 }
 
-                public Pair<ResourceLocation, Either<CommandFunction, Tag<CommandFunction>>> unwrap(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
+                public Pair<ResourceLocation, Either<CommandFunction, Collection<CommandFunction>>> unwrap(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
                     return Pair.of(resourceLocation2, Either.right(FunctionArgument.getFunctionTag(commandContext, resourceLocation2)));
                 }
             };
@@ -51,7 +49,7 @@ public class FunctionArgument implements ArgumentType<Result> {
                     return Collections.singleton(FunctionArgument.getFunction(commandContext, resourceLocation2));
                 }
 
-                public Pair<ResourceLocation, Either<CommandFunction, Tag<CommandFunction>>> unwrap(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
+                public Pair<ResourceLocation, Either<CommandFunction, Collection<CommandFunction>>> unwrap(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
                     return Pair.of(resourceLocation2, Either.left(FunctionArgument.getFunction(commandContext, resourceLocation2)));
                 }
             };
@@ -64,12 +62,12 @@ public class FunctionArgument implements ArgumentType<Result> {
         });
     }
 
-    static Tag<CommandFunction> getFunctionTag(CommandContext<CommandSourceStack> commandContext, ResourceLocation resourceLocation) throws CommandSyntaxException {
-        Tag<CommandFunction> tag = ((CommandSourceStack)commandContext.getSource()).getServer().getFunctions().getTag(resourceLocation);
-        if (tag == null) {
+    static Collection<CommandFunction> getFunctionTag(CommandContext<CommandSourceStack> commandContext, ResourceLocation resourceLocation) throws CommandSyntaxException {
+        Collection<CommandFunction> collection = ((CommandSourceStack)commandContext.getSource()).getServer().getFunctions().getTag(resourceLocation);
+        if (collection == null) {
             throw ERROR_UNKNOWN_TAG.create(resourceLocation.toString());
         } else {
-            return tag;
+            return collection;
         }
     }
 
@@ -77,7 +75,7 @@ public class FunctionArgument implements ArgumentType<Result> {
         return ((Result)commandContext.getArgument(string, Result.class)).create(commandContext);
     }
 
-    public static Pair<ResourceLocation, Either<CommandFunction, Tag<CommandFunction>>> getFunctionOrTag(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+    public static Pair<ResourceLocation, Either<CommandFunction, Collection<CommandFunction>>> getFunctionOrTag(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         return ((Result)commandContext.getArgument(string, Result.class)).unwrap(commandContext);
     }
 
@@ -88,7 +86,7 @@ public class FunctionArgument implements ArgumentType<Result> {
     public interface Result {
         Collection<CommandFunction> create(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
 
-        Pair<ResourceLocation, Either<CommandFunction, Tag<CommandFunction>>> unwrap(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
+        Pair<ResourceLocation, Either<CommandFunction, Collection<CommandFunction>>> unwrap(CommandContext<CommandSourceStack> var1) throws CommandSyntaxException;
     }
 }
 

@@ -30,8 +30,8 @@ public class FlatLevelGeneratorPresets {
     public static final ResourceKey<FlatLevelGeneratorPreset> REDSTONE_READY = register("redstone_ready");
     public static final ResourceKey<FlatLevelGeneratorPreset> THE_VOID = register("the_void");
 
-    public static Holder<FlatLevelGeneratorPreset> bootstrap() {
-        return (new Bootstrap()).run();
+    public static Holder<FlatLevelGeneratorPreset> bootstrap(Registry<FlatLevelGeneratorPreset> registry) {
+        return (new Bootstrap(registry)).run();
     }
 
     private static ResourceKey<FlatLevelGeneratorPreset> register(String string) {
@@ -43,10 +43,10 @@ public class FlatLevelGeneratorPresets {
         private final Registry<Biome> biomes;
         private final Registry<StructureSet> structureSets;
 
-        Bootstrap() {
-            this.presets = BuiltinRegistries.FLAT_LEVEL_GENERATOR_PRESET;
+        Bootstrap(Registry<FlatLevelGeneratorPreset> registry) {
             this.biomes = BuiltinRegistries.BIOME;
             this.structureSets = BuiltinRegistries.STRUCTURE_SETS;
+            this.presets = registry;
         }
 
         private Holder<FlatLevelGeneratorPreset> register(ResourceKey<FlatLevelGeneratorPreset> resourceKey, ItemLike itemLike, ResourceKey<Biome> resourceKey2, Set<ResourceKey<StructureSet>> set, boolean bl, boolean bl2, FlatLayerInfo... flatLayerInfos) {

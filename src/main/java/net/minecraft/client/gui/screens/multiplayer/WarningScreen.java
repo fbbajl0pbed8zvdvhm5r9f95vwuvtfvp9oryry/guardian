@@ -10,6 +10,7 @@ import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 
 @Environment(EnvType.CLIENT)
 public abstract class WarningScreen extends Screen {
@@ -17,30 +18,27 @@ public abstract class WarningScreen extends Screen {
     private final Component content;
     private final Component check;
     private final Component narration;
-    protected final Screen previous;
     @Nullable
     protected Checkbox stopShowing;
     private MultiLineLabel message;
 
-    protected WarningScreen(Component component, Component component2, Component component3, Component component4, Screen screen) {
+    protected WarningScreen(Component component, Component component2, Component component3, Component component4) {
         super(NarratorChatListener.NO_TITLE);
         this.message = MultiLineLabel.EMPTY;
         this.titleComponent = component;
         this.content = component2;
         this.check = component3;
         this.narration = component4;
-        this.previous = screen;
     }
 
     protected abstract void initButtons(int var1);
 
     protected void init() {
         super.init();
-        this.message = MultiLineLabel.create(this.font, this.content, this.width - 50);
-        int var10000 = this.message.getLineCount() + 1;
-        Objects.requireNonNull(this.font);
-        int i = var10000 * 9 * 2;
-        this.stopShowing = new Checkbox(this.width / 2 - 155 + 80, 76 + i, 150, 20, this.check, false);
+        this.message = MultiLineLabel.create(this.font, this.content, this.width - 100);
+        int i = (this.message.getLineCount() + 1) * this.getLineHeight();
+        int j = this.font.width((FormattedText)this.check);
+        this.stopShowing = new Checkbox(this.width / 2 - j / 2 - 8, 76 + i, j + 24, 20, this.check, false);
         this.addRenderableWidget(this.stopShowing);
         this.initButtons(i);
     }
@@ -50,12 +48,16 @@ public abstract class WarningScreen extends Screen {
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderDirtBackground(0);
+        this.renderBackground(poseStack);
         drawString(poseStack, this.font, this.titleComponent, 25, 30, 16777215);
-        MultiLineLabel var10000 = this.message;
-        Objects.requireNonNull(this.font);
-        var10000.renderLeftAligned(poseStack, 25, 70, 9 * 2, 16777215);
+        int k = this.width / 2 - this.message.getWidth() / 2;
+        this.message.renderLeftAligned(poseStack, k, 70, this.getLineHeight(), 16777215);
         super.render(poseStack, i, j, f);
+    }
+
+    protected int getLineHeight() {
+        Objects.requireNonNull(this.font);
+        return 9 * 2;
     }
 }
 

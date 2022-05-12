@@ -141,12 +141,16 @@ public class ComponentUtils {
     }
 
     public static boolean isTranslationResolvable(@Nullable Component component) {
-        if (component instanceof TranslatableContents translatableContents) {
-            String string = translatableContents.getKey();
-            return Language.getInstance().has(string);
-        } else {
-            return true;
+        if (component != null) {
+            ComponentContents var2 = component.getContents();
+            if (var2 instanceof TranslatableContents) {
+                TranslatableContents translatableContents = (TranslatableContents)var2;
+                String string = translatableContents.getKey();
+                return Language.getInstance().has(string);
+            }
         }
+
+        return true;
     }
 
     static {

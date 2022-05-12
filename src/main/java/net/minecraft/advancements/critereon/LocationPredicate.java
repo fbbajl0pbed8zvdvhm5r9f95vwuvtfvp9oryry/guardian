@@ -83,16 +83,14 @@ public class LocationPredicate {
                 return false;
             } else if (this.structure != null && (!bl || !serverLevel.structureManager().getStructureWithPieceAt(blockPos, this.structure).isValid())) {
                 return false;
-            } else if (this.smokey == null || bl && this.smokey == CampfireBlock.isSmokeyPos(serverLevel, blockPos)) {
-                if (!this.light.matches(serverLevel, blockPos)) {
-                    return false;
-                } else if (!this.block.matches(serverLevel, blockPos)) {
-                    return false;
-                } else {
-                    return this.fluid.matches(serverLevel, blockPos);
-                }
-            } else {
+            } else if (this.smokey != null && (!bl || this.smokey != CampfireBlock.isSmokeyPos(serverLevel, blockPos))) {
                 return false;
+            } else if (!this.light.matches(serverLevel, blockPos)) {
+                return false;
+            } else if (!this.block.matches(serverLevel, blockPos)) {
+                return false;
+            } else {
+                return this.fluid.matches(serverLevel, blockPos);
             }
         }
     }

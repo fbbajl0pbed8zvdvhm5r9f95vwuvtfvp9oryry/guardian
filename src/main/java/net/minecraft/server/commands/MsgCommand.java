@@ -12,7 +12,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.SignedMessage;
+import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.level.ServerPlayer;
 
 public class MsgCommand {
@@ -24,13 +24,14 @@ public class MsgCommand {
         commandDispatcher.register((LiteralArgumentBuilder)Commands.literal("w").redirect(literalCommandNode));
     }
 
-    private static int sendMessage(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, SignedMessage signedMessage) {
-        Iterator var3 = collection.iterator();
+    private static int sendMessage(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, PlayerChatMessage playerChatMessage) {
+        PlayerChatMessage playerChatMessage2 = commandSourceStack.getServer().getChatDecorator().decorate(commandSourceStack.getPlayer(), playerChatMessage);
+        Iterator var4 = collection.iterator();
 
-        while(var3.hasNext()) {
-            ServerPlayer serverPlayer = (ServerPlayer)var3.next();
-            commandSourceStack.sendSuccess(Component.translatable("commands.message.display.outgoing", serverPlayer.getDisplayName(), signedMessage.content()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
-            serverPlayer.sendChatMessage(signedMessage, commandSourceStack.asChatSender(), ChatType.MSG_COMMAND);
+        while(var4.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
+            commandSourceStack.sendSuccess(Component.translatable("commands.message.display.outgoing", serverPlayer.getDisplayName(), playerChatMessage2.serverContent()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), false);
+            serverPlayer.sendChatMessage(playerChatMessage2, commandSourceStack.asChatSender(), ChatType.MSG_COMMAND);
         }
 
         return collection.size();

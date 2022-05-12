@@ -42,7 +42,7 @@ public class GoToPotentialJobSite extends Behavior<Villager> {
             ServerLevel serverLevel2 = serverLevel.getServer().getLevel(globalPos.dimension());
             if (serverLevel2 != null) {
                 PoiManager poiManager = serverLevel2.getPoiManager();
-                if (poiManager.exists(blockPos, (poiType) -> {
+                if (poiManager.exists(blockPos, (holder) -> {
                     return true;
                 })) {
                     poiManager.release(blockPos);

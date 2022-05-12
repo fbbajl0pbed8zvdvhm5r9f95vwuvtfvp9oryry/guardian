@@ -7,15 +7,15 @@ import java.util.UUID;
 import net.minecraft.commands.arguments.ArgumentSignatures;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
-import net.minecraft.network.chat.SignedMessage;
+import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.util.Crypt;
 
 public interface CommandSigningContext {
     CommandSigningContext NONE = (commandContext, string, component) -> {
-        return new SignedMessage(component, MessageSignature.unsigned());
+        return PlayerChatMessage.unsigned(component);
     };
 
-    SignedMessage signArgument(CommandContext<CommandSourceStack> var1, String var2, Component var3) throws CommandSyntaxException;
+    PlayerChatMessage signArgument(CommandContext<CommandSourceStack> var1, String var2, Component var3) throws CommandSyntaxException;
 
     public static record PlainArguments(UUID sender, Instant timeStamp, ArgumentSignatures argumentSignatures) implements CommandSigningContext {
         public PlainArguments(UUID uUID, Instant instant, ArgumentSignatures argumentSignatures) {
@@ -24,9 +24,9 @@ public interface CommandSigningContext {
             this.argumentSignatures = argumentSignatures;
         }
 
-        public SignedMessage signArgument(CommandContext<CommandSourceStack> commandContext, String string, Component component) {
+        public PlayerChatMessage signArgument(CommandContext<CommandSourceStack> commandContext, String string, Component component) {
             Crypt.SaltSignaturePair saltSignaturePair = this.argumentSignatures.get(string);
-            return saltSignaturePair != null ? new SignedMessage(component, new MessageSignature(this.sender, this.timeStamp, saltSignaturePair)) : new SignedMessage(component, MessageSignature.unsigned());
+            return saltSignaturePair != null ? PlayerChatMessage.signed(component, new MessageSignature(this.sender, this.timeStamp, saltSignaturePair)) : PlayerChatMessage.unsigned(component);
         }
 
         public UUID sender() {

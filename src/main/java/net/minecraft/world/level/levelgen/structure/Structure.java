@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen.structure;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -81,8 +82,7 @@ public abstract class Structure {
     public StructureStart generate(RegistryAccess registryAccess, ChunkGenerator chunkGenerator, BiomeSource biomeSource, RandomState randomState, StructureTemplateManager structureTemplateManager, long l, ChunkPos chunkPos, int i, LevelHeightAccessor levelHeightAccessor, Predicate<Holder<Biome>> predicate) {
         Optional<GenerationStub> optional = this.findGenerationPoint(new GenerationContext(registryAccess, chunkGenerator, biomeSource, randomState, structureTemplateManager, l, chunkPos, levelHeightAccessor, predicate));
         if (optional.isPresent() && isValidBiome((GenerationStub)optional.get(), chunkGenerator, randomState, predicate)) {
-            StructurePiecesBuilder structurePiecesBuilder = new StructurePiecesBuilder();
-            ((GenerationStub)optional.get()).generator().accept(structurePiecesBuilder);
+            StructurePiecesBuilder structurePiecesBuilder = ((GenerationStub)optional.get()).getPiecesBuilder();
             StructureStart structureStart = new StructureStart(this, chunkPos, i, structurePiecesBuilder.build());
             if (structureStart.isValid()) {
                 return structureStart;
@@ -250,17 +250,31 @@ public abstract class Structure {
         }
     }
 
-    public static record GenerationStub(BlockPos position, Consumer<StructurePiecesBuilder> generator) {
+    public static record GenerationStub(BlockPos position, Either<Consumer<StructurePiecesBuilder>, StructurePiecesBuilder> generator) {
         public GenerationStub(BlockPos blockPos, Consumer<StructurePiecesBuilder> consumer) {
+            this(blockPos, Either.left(consumer));
+        }
+
+        public GenerationStub(BlockPos blockPos, Either<Consumer<StructurePiecesBuilder>, StructurePiecesBuilder> either) {
             this.position = blockPos;
-            this.generator = consumer;
+            this.generator = either;
+        }
+
+        public StructurePiecesBuilder getPiecesBuilder() {
+            return (StructurePiecesBuilder)this.generator.map((consumer) -> {
+                StructurePiecesBuilder structurePiecesBuilder = new StructurePiecesBuilder();
+                consumer.accept(structurePiecesBuilder);
+                return structurePiecesBuilder;
+            }, (structurePiecesBuilder) -> {
+                return structurePiecesBuilder;
+            });
         }
 
         public BlockPos position() {
             return this.position;
         }
 
-        public Consumer<StructurePiecesBuilder> generator() {
+        public Either<Consumer<StructurePiecesBuilder>, StructurePiecesBuilder> generator() {
             return this.generator;
         }
     }

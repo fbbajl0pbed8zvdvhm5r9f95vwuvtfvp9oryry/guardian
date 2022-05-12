@@ -190,6 +190,19 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         }
     }
 
+    @Nullable
+    public ServerPlayer getPlayer() {
+        Entity var2 = this.entity;
+        ServerPlayer var10000;
+        if (var2 instanceof ServerPlayer serverPlayer) {
+            var10000 = serverPlayer;
+        } else {
+            var10000 = null;
+        }
+
+        return var10000;
+    }
+
     public boolean isPlayer() {
         return this.entity instanceof ServerPlayer;
     }

@@ -10,6 +10,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.WorldVersion;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import org.slf4j.Logger;
 
@@ -35,6 +36,10 @@ public class DataGenerator {
 
     public Path getOutputFolder() {
         return this.outputFolder;
+    }
+
+    public Path getOutputFolder(Target target) {
+        return this.getOutputFolder().resolve(target.directory);
     }
 
     public void run() throws IOException {
@@ -72,8 +77,44 @@ public class DataGenerator {
         this.allProviders.add(dataProvider);
     }
 
+    public PathProvider createPathProvider(Target target, String string) {
+        return new PathProvider(this, target, string);
+    }
+
     static {
         Bootstrap.bootStrap();
+    }
+
+    public static enum Target {
+        DATA_PACK("data"),
+        RESOURCE_PACK("assets"),
+        REPORTS("reports");
+
+        final String directory;
+
+        private Target(String string) {
+            this.directory = string;
+        }
+    }
+
+    public static class PathProvider {
+        private final Path root;
+        private final String kind;
+
+        PathProvider(DataGenerator dataGenerator, Target target, String string) {
+            this.root = dataGenerator.getOutputFolder(target);
+            this.kind = string;
+        }
+
+        public Path file(ResourceLocation resourceLocation, String string) {
+            Path var10000 = this.root.resolve(resourceLocation.getNamespace()).resolve(this.kind);
+            String var10001 = resourceLocation.getPath();
+            return var10000.resolve(var10001 + "." + string);
+        }
+
+        public Path json(ResourceLocation resourceLocation) {
+            return this.root.resolve(resourceLocation.getNamespace()).resolve(this.kind).resolve(resourceLocation.getPath() + ".json");
+        }
     }
 }
 

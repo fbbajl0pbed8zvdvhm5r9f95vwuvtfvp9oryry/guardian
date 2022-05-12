@@ -13,14 +13,19 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.SectionTracker;
+import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -38,12 +43,12 @@ public class PoiManager extends SectionStorage<PoiSection> {
     private final DistanceTracker distanceTracker = new DistanceTracker();
     private final LongSet loadedChunks = new LongOpenHashSet();
 
-    public PoiManager(Path path, DataFixer dataFixer, boolean bl, LevelHeightAccessor levelHeightAccessor) {
-        super(path, PoiSection::codec, PoiSection::new, dataFixer, DataFixTypes.POI_CHUNK, bl, levelHeightAccessor);
+    public PoiManager(Path path, DataFixer dataFixer, boolean bl, RegistryAccess registryAccess, LevelHeightAccessor levelHeightAccessor) {
+        super(path, PoiSection::codec, PoiSection::new, dataFixer, DataFixTypes.POI_CHUNK, bl, registryAccess, levelHeightAccessor);
     }
 
-    public void add(BlockPos blockPos, PoiType poiType) {
-        ((PoiSection)this.getOrCreate(SectionPos.asLong(blockPos))).add(blockPos, poiType);
+    public void add(BlockPos blockPos, Holder<PoiType> holder) {
+        ((PoiSection)this.getOrCreate(SectionPos.asLong(blockPos))).add(blockPos, holder);
     }
 
     public void remove(BlockPos blockPos) {
@@ -52,16 +57,17 @@ public class PoiManager extends SectionStorage<PoiSection> {
         });
     }
 
-    public long getCountInRange(Predicate<PoiType> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
+    public long getCountInRange(Predicate<Holder<PoiType>> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
         return this.getInRange(predicate, blockPos, i, occupancy).count();
     }
 
-    public boolean existsAtPosition(PoiType poiType, BlockPos blockPos) {
-        Objects.requireNonNull(poiType);
-        return this.exists(blockPos, poiType::equals);
+    public boolean existsAtPosition(ResourceKey<PoiType> resourceKey, BlockPos blockPos) {
+        return this.exists(blockPos, (holder) -> {
+            return holder.is(resourceKey);
+        });
     }
 
-    public Stream<PoiRecord> getInSquare(Predicate<PoiType> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
+    public Stream<PoiRecord> getInSquare(Predicate<Holder<PoiType>> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
         int j = Math.floorDiv(i, 16) + 1;
         return ChunkPos.rangeClosed(new ChunkPos(blockPos), j).flatMap((chunkPos) -> {
             return this.getInChunk(predicate, chunkPos, occupancy);
@@ -71,7 +77,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
         });
     }
 
-    public Stream<PoiRecord> getInRange(Predicate<PoiType> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
+    public Stream<PoiRecord> getInRange(Predicate<Holder<PoiType>> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
         int j = i * i;
         return this.getInSquare(predicate, blockPos, i, occupancy).filter((poiRecord) -> {
             return poiRecord.getPos().distSqr(blockPos) <= (double)j;
@@ -79,7 +85,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     @VisibleForDebug
-    public Stream<PoiRecord> getInChunk(Predicate<PoiType> predicate, ChunkPos chunkPos, Occupancy occupancy) {
+    public Stream<PoiRecord> getInChunk(Predicate<Holder<PoiType>> predicate, ChunkPos chunkPos, Occupancy occupancy) {
         return IntStream.range(this.levelHeightAccessor.getMinSection(), this.levelHeightAccessor.getMaxSection()).boxed().map((integer) -> {
             return this.getOrLoad(SectionPos.of(chunkPos, integer).asLong());
         }).filter(Optional::isPresent).flatMap((optional) -> {
@@ -87,42 +93,58 @@ public class PoiManager extends SectionStorage<PoiSection> {
         });
     }
 
-    public Stream<BlockPos> findAll(Predicate<PoiType> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, Occupancy occupancy) {
+    public Stream<BlockPos> findAll(Predicate<Holder<PoiType>> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, Occupancy occupancy) {
         return this.getInRange(predicate, blockPos, i, occupancy).map(PoiRecord::getPos).filter(predicate2);
     }
 
-    public Stream<BlockPos> findAllClosestFirst(Predicate<PoiType> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, Occupancy occupancy) {
-        return this.findAll(predicate, predicate2, blockPos, i, occupancy).sorted(Comparator.comparingDouble((blockPos2) -> {
-            return blockPos2.distSqr(blockPos);
+    public Stream<Pair<Holder<PoiType>, BlockPos>> findAllWithType(Predicate<Holder<PoiType>> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, Occupancy occupancy) {
+        return this.getInRange(predicate, blockPos, i, occupancy).filter((poiRecord) -> {
+            return predicate2.test(poiRecord.getPos());
+        }).map((poiRecord) -> {
+            return Pair.of(poiRecord.getPoiType(), poiRecord.getPos());
+        });
+    }
+
+    public Stream<Pair<Holder<PoiType>, BlockPos>> findAllClosestFirstWithType(Predicate<Holder<PoiType>> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, Occupancy occupancy) {
+        return this.findAllWithType(predicate, predicate2, blockPos, i, occupancy).sorted(Comparator.comparingDouble((pair) -> {
+            return ((BlockPos)pair.getSecond()).distSqr(blockPos);
         }));
     }
 
-    public Optional<BlockPos> find(Predicate<PoiType> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, Occupancy occupancy) {
+    public Optional<BlockPos> find(Predicate<Holder<PoiType>> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, Occupancy occupancy) {
         return this.findAll(predicate, predicate2, blockPos, i, occupancy).findFirst();
     }
 
-    public Optional<BlockPos> findClosest(Predicate<PoiType> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
+    public Optional<BlockPos> findClosest(Predicate<Holder<PoiType>> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
         return this.getInRange(predicate, blockPos, i, occupancy).map(PoiRecord::getPos).min(Comparator.comparingDouble((blockPos2) -> {
             return blockPos2.distSqr(blockPos);
         }));
     }
 
-    public Optional<BlockPos> findClosest(Predicate<PoiType> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, Occupancy occupancy) {
+    public Optional<Pair<Holder<PoiType>, BlockPos>> findClosestWithType(Predicate<Holder<PoiType>> predicate, BlockPos blockPos, int i, Occupancy occupancy) {
+        return this.getInRange(predicate, blockPos, i, occupancy).min(Comparator.comparingDouble((poiRecord) -> {
+            return poiRecord.getPos().distSqr(blockPos);
+        })).map((poiRecord) -> {
+            return Pair.of(poiRecord.getPoiType(), poiRecord.getPos());
+        });
+    }
+
+    public Optional<BlockPos> findClosest(Predicate<Holder<PoiType>> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i, Occupancy occupancy) {
         return this.getInRange(predicate, blockPos, i, occupancy).map(PoiRecord::getPos).filter(predicate2).min(Comparator.comparingDouble((blockPos2) -> {
             return blockPos2.distSqr(blockPos);
         }));
     }
 
-    public Optional<BlockPos> take(Predicate<PoiType> predicate, Predicate<BlockPos> predicate2, BlockPos blockPos, int i) {
+    public Optional<BlockPos> take(Predicate<Holder<PoiType>> predicate, BiPredicate<Holder<PoiType>, BlockPos> biPredicate, BlockPos blockPos, int i) {
         return this.getInRange(predicate, blockPos, i, PoiManager.Occupancy.HAS_SPACE).filter((poiRecord) -> {
-            return predicate2.test(poiRecord.getPos());
+            return biPredicate.test(poiRecord.getPoiType(), poiRecord.getPos());
         }).findFirst().map((poiRecord) -> {
             poiRecord.acquireTicket();
             return poiRecord.getPos();
         });
     }
 
-    public Optional<BlockPos> getRandom(Predicate<PoiType> predicate, Predicate<BlockPos> predicate2, Occupancy occupancy, BlockPos blockPos, int i, RandomSource randomSource) {
+    public Optional<BlockPos> getRandom(Predicate<Holder<PoiType>> predicate, Predicate<BlockPos> predicate2, Occupancy occupancy, BlockPos blockPos, int i, RandomSource randomSource) {
         List<PoiRecord> list = Util.toShuffledList(this.getInRange(predicate, blockPos, i, occupancy), randomSource);
         return list.stream().filter((poiRecord) -> {
             return predicate2.test(poiRecord.getPos());
@@ -137,13 +159,13 @@ public class PoiManager extends SectionStorage<PoiSection> {
         });
     }
 
-    public boolean exists(BlockPos blockPos, Predicate<PoiType> predicate) {
+    public boolean exists(BlockPos blockPos, Predicate<Holder<PoiType>> predicate) {
         return (Boolean)this.getOrLoad(SectionPos.asLong(blockPos)).map((poiSection) -> {
             return poiSection.exists(blockPos, predicate);
         }).orElse(false);
     }
 
-    public Optional<PoiType> getType(BlockPos blockPos) {
+    public Optional<Holder<PoiType>> getType(BlockPos blockPos) {
         return this.getOrLoad(SectionPos.asLong(blockPos)).flatMap((poiSection) -> {
             return poiSection.getType(blockPos);
         });
@@ -166,7 +188,9 @@ public class PoiManager extends SectionStorage<PoiSection> {
     boolean isVillageCenter(long l) {
         Optional<PoiSection> optional = this.get(l);
         return optional == null ? false : (Boolean)optional.map((poiSection) -> {
-            return poiSection.getRecords(PoiType.ALL, PoiManager.Occupancy.IS_OCCUPIED).count() > 0L;
+            return poiSection.getRecords((holder) -> {
+                return holder.is(PoiTypeTags.VILLAGE);
+            }, PoiManager.Occupancy.IS_OCCUPIED).findAny().isPresent();
         }).orElse(false);
     }
 
@@ -204,16 +228,16 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     private static boolean mayHavePoi(LevelChunkSection levelChunkSection) {
-        Set var10001 = PoiType.ALL_STATES;
+        Set var10001 = PoiTypes.ALL_STATES;
         Objects.requireNonNull(var10001);
         return levelChunkSection.maybeHas(var10001::contains);
     }
 
-    private void updateFromSection(LevelChunkSection levelChunkSection, SectionPos sectionPos, BiConsumer<BlockPos, PoiType> biConsumer) {
+    private void updateFromSection(LevelChunkSection levelChunkSection, SectionPos sectionPos, BiConsumer<BlockPos, Holder<PoiType>> biConsumer) {
         sectionPos.blocksInside().forEach((blockPos) -> {
             BlockState blockState = levelChunkSection.getBlockState(SectionPos.sectionRelative(blockPos.getX()), SectionPos.sectionRelative(blockPos.getY()), SectionPos.sectionRelative(blockPos.getZ()));
-            PoiType.forState(blockState).ifPresent((poiType) -> {
-                biConsumer.accept(blockPos, poiType);
+            PoiTypes.forState(blockState).ifPresent((holder) -> {
+                biConsumer.accept(blockPos, holder);
             });
         });
     }

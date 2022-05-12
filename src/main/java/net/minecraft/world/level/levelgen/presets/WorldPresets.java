@@ -36,8 +36,8 @@ public class WorldPresets {
     public static final ResourceKey<WorldPreset> SINGLE_BIOME_SURFACE = register("single_biome_surface");
     public static final ResourceKey<WorldPreset> DEBUG = register("debug_all_block_states");
 
-    public static Holder<WorldPreset> bootstrap() {
-        return (new Bootstrap()).run();
+    public static Holder<WorldPreset> bootstrap(Registry<WorldPreset> registry) {
+        return (new Bootstrap(registry)).run();
     }
 
     private static ResourceKey<WorldPreset> register(String string) {
@@ -88,8 +88,7 @@ public class WorldPresets {
         private final Holder<NoiseGeneratorSettings> endNoiseSettings;
         private final LevelStem endStem;
 
-        Bootstrap() {
-            this.presets = BuiltinRegistries.WORLD_PRESET;
+        Bootstrap(Registry<WorldPreset> registry) {
             this.dimensionTypes = BuiltinRegistries.DIMENSION_TYPE;
             this.biomes = BuiltinRegistries.BIOME;
             this.structureSets = BuiltinRegistries.STRUCTURE_SETS;
@@ -102,6 +101,7 @@ public class WorldPresets {
             this.endDimensionType = this.dimensionTypes.getOrCreateHolder(BuiltinDimensionTypes.END);
             this.endNoiseSettings = this.noiseSettings.getOrCreateHolder(NoiseGeneratorSettings.END);
             this.endStem = new LevelStem(this.endDimensionType, new NoiseBasedChunkGenerator(this.structureSets, this.noises, new TheEndBiomeSource(this.biomes), this.endNoiseSettings));
+            this.presets = registry;
         }
 
         private LevelStem makeOverworld(ChunkGenerator chunkGenerator) {

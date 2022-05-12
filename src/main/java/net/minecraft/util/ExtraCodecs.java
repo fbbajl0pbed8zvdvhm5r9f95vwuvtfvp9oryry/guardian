@@ -17,6 +17,7 @@ import com.mojang.serialization.codecs.PrimitiveCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -34,6 +35,7 @@ import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.mutable.MutableObject;
 
 public class ExtraCodecs {
@@ -43,6 +45,8 @@ public class ExtraCodecs {
     public static final Codec<Float> POSITIVE_FLOAT;
     public static final Codec<Pattern> PATTERN;
     public static final Codec<Instant> INSTANT_ISO8601;
+    public static final Codec<byte[]> BASE64_STRING;
+    public static final Codec<TagOrElementLocation> TAG_OR_ELEMENT_ID;
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> codec, Codec<S> codec2) {
         return new XorCodec(codec, codec2);
@@ -290,6 +294,22 @@ public class ExtraCodecs {
             }
         }, Pattern::pattern);
         INSTANT_ISO8601 = instantCodec(DateTimeFormatter.ISO_INSTANT);
+        BASE64_STRING = Codec.STRING.comapFlatMap((string) -> {
+            try {
+                return DataResult.success(Base64.getDecoder().decode(string));
+            } catch (IllegalArgumentException var2) {
+                return DataResult.error("Malformed base64 string");
+            }
+        }, (bs) -> {
+            return Base64.getEncoder().encodeToString(bs);
+        });
+        TAG_OR_ELEMENT_ID = Codec.STRING.comapFlatMap((string) -> {
+            return string.startsWith("#") ? ResourceLocation.read(string.substring(1)).map((resourceLocation) -> {
+                return new TagOrElementLocation(resourceLocation, true);
+            }) : ResourceLocation.read(string).map((resourceLocation) -> {
+                return new TagOrElementLocation(resourceLocation, false);
+            });
+        }, TagOrElementLocation::decoratedId);
     }
 
     private static final class XorCodec<F, S> implements Codec<Either<F, S>> {
@@ -415,6 +435,29 @@ public class ExtraCodecs {
 
         public Supplier<Codec<A>> delegate() {
             return this.delegate;
+        }
+    }
+
+    public static record TagOrElementLocation(ResourceLocation id, boolean tag) {
+        public TagOrElementLocation(ResourceLocation resourceLocation, boolean bl) {
+            this.id = resourceLocation;
+            this.tag = bl;
+        }
+
+        public String toString() {
+            return this.decoratedId();
+        }
+
+        private String decoratedId() {
+            return this.tag ? "#" + this.id : this.id.toString();
+        }
+
+        public ResourceLocation id() {
+            return this.id;
+        }
+
+        public boolean tag() {
+            return this.tag;
         }
     }
 }

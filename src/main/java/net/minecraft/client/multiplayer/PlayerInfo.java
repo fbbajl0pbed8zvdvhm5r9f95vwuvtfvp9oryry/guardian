@@ -53,7 +53,7 @@ public class PlayerInfo {
         try {
             ProfilePublicKey.Data data = playerUpdate.getProfilePublicKey();
             if (data != null) {
-                profilePublicKey = ProfilePublicKey.parseAndValidate(minecraftSessionService, data);
+                profilePublicKey = ProfilePublicKey.createValidated(minecraftSessionService, data);
             }
         } catch (InsecurePublicKeyException | CryptException var5) {
             LOGGER.error((String)"Failed to retrieve publicKey property for profile {}", (Object)this.profile.getId(), (Object)var5);

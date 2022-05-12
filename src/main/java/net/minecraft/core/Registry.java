@@ -46,6 +46,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.animal.CatVariant;
 import net.minecraft.world.entity.animal.FrogVariant;
 import net.minecraft.world.entity.decoration.PaintingVariant;
@@ -198,7 +199,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final Registry<StatType<?>> STAT_TYPE;
     public static final DefaultedRegistry<VillagerType> VILLAGER_TYPE;
     public static final DefaultedRegistry<VillagerProfession> VILLAGER_PROFESSION;
-    public static final DefaultedRegistry<PoiType> POINT_OF_INTEREST_TYPE;
+    public static final Registry<PoiType> POINT_OF_INTEREST_TYPE;
     public static final DefaultedRegistry<MemoryModuleType<?>> MEMORY_MODULE_TYPE;
     public static final DefaultedRegistry<SensorType<?>> SENSOR_TYPE;
     public static final Registry<Schedule> SCHEDULE;
@@ -269,7 +270,6 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final Registry<StructureProcessorType<?>> STRUCTURE_PROCESSOR;
     public static final Registry<StructurePoolElementType<?>> STRUCTURE_POOL_ELEMENT;
     public static final ResourceKey<Registry<ChatType>> CHAT_TYPE_REGISTRY;
-    public static final Registry<ChatType> CHAT_TYPE;
     public static final ResourceKey<Registry<CatVariant>> CAT_VARIANT_REGISTRY;
     public static final Registry<CatVariant> CAT_VARIANT;
     public static final ResourceKey<Registry<FrogVariant>> FROG_VARIANT_REGISTRY;
@@ -647,9 +647,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         VILLAGER_PROFESSION = registerDefaulted(VILLAGER_PROFESSION_REGISTRY, "none", (registry) -> {
             return VillagerProfession.NONE;
         });
-        POINT_OF_INTEREST_TYPE = registerDefaulted(POINT_OF_INTEREST_TYPE_REGISTRY, "unemployed", (registry) -> {
-            return PoiType.UNEMPLOYED;
-        });
+        POINT_OF_INTEREST_TYPE = registerSimple(POINT_OF_INTEREST_TYPE_REGISTRY, PoiTypes::bootstrap);
         MEMORY_MODULE_TYPE = registerDefaulted(MEMORY_MODULE_TYPE_REGISTRY, "dummy", (registry) -> {
             return MemoryModuleType.DUMMY;
         });
@@ -780,7 +778,6 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
             return StructurePoolElementType.EMPTY;
         });
         CHAT_TYPE_REGISTRY = createRegistryKey("chat_type");
-        CHAT_TYPE = registerSimple(CHAT_TYPE_REGISTRY, ChatType::bootstrap);
         CAT_VARIANT_REGISTRY = createRegistryKey("cat_variant");
         CAT_VARIANT = registerSimple(CAT_VARIANT_REGISTRY, (registry) -> {
             return CatVariant.BLACK;

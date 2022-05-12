@@ -39,6 +39,10 @@ public interface MultiLineLabel {
         public int getLineCount() {
             return 0;
         }
+
+        public int getWidth() {
+            return 0;
+        }
     };
 
     static MultiLineLabel create(Font font, FormattedText formattedText, int i) {
@@ -67,6 +71,10 @@ public interface MultiLineLabel {
 
     static MultiLineLabel createFixed(final Font font, final List<TextWithWidth> list) {
         return list.isEmpty() ? EMPTY : new MultiLineLabel() {
+            private final int width = list.stream().mapToInt((textWithWidth) -> {
+                return textWithWidth.width;
+            }).max().orElse(0);
+
             public int renderCentered(PoseStack poseStack, int i, int j) {
                 Objects.requireNonNull(font);
                 return this.renderCentered(poseStack, i, j, 9, 16777215);
@@ -118,6 +126,10 @@ public interface MultiLineLabel {
             public int getLineCount() {
                 return list.size();
             }
+
+            public int getWidth() {
+                return this.width;
+            }
         };
     }
 
@@ -132,6 +144,8 @@ public interface MultiLineLabel {
     void renderBackgroundCentered(PoseStack var1, int var2, int var3, int var4, int var5, int var6);
 
     int getLineCount();
+
+    int getWidth();
 
     @Environment(EnvType.CLIENT)
     public static class TextWithWidth {

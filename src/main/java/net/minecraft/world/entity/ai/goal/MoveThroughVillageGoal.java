@@ -10,13 +10,13 @@ import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.ai.util.GoalUtils;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -62,15 +62,21 @@ public class MoveThroughVillageGoal extends Goal {
                         if (!serverLevel.isVillage(blockPos2x)) {
                             return Double.NEGATIVE_INFINITY;
                         } else {
-                            Optional<BlockPos> optional = serverLevel.getPoiManager().find(PoiType.ALL, this::hasNotVisited, blockPos2x, 10, PoiManager.Occupancy.IS_OCCUPIED);
-                            return !optional.isPresent() ? Double.NEGATIVE_INFINITY : -((BlockPos)optional.get()).distSqr(blockPos);
+                            Optional<BlockPos> optional = serverLevel.getPoiManager().find((holder) -> {
+                                return holder.is(PoiTypeTags.VILLAGE);
+                            }, this::hasNotVisited, blockPos2x, 10, PoiManager.Occupancy.IS_OCCUPIED);
+                            return (Double)optional.map((blockPos2) -> {
+                                return -blockPos2.distSqr(blockPos);
+                            }).orElse(Double.NEGATIVE_INFINITY);
                         }
                     });
                     if (vec3 == null) {
                         return false;
                     } else {
-                        Optional<BlockPos> optional = serverLevel.getPoiManager().find(PoiType.ALL, this::hasNotVisited, new BlockPos(vec3), 10, PoiManager.Occupancy.IS_OCCUPIED);
-                        if (!optional.isPresent()) {
+                        Optional<BlockPos> optional = serverLevel.getPoiManager().find((holder) -> {
+                            return holder.is(PoiTypeTags.VILLAGE);
+                        }, this::hasNotVisited, new BlockPos(vec3), 10, PoiManager.Occupancy.IS_OCCUPIED);
+                        if (optional.isEmpty()) {
                             return false;
                         } else {
                             this.poiPos = ((BlockPos)optional.get()).immutable();

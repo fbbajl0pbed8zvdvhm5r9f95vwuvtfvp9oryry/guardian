@@ -54,32 +54,30 @@ public class RecipeProvider implements DataProvider {
     private static final ImmutableList<ItemLike> LAPIS_SMELTABLES;
     private static final ImmutableList<ItemLike> REDSTONE_SMELTABLES;
     private static final ImmutableList<ItemLike> EMERALD_SMELTABLES;
-    private final DataGenerator generator;
+    private final DataGenerator.PathProvider recipePathProvider;
+    private final DataGenerator.PathProvider advancementPathProvider;
     private static final Map<BlockFamily.Variant, BiFunction<ItemLike, ItemLike, RecipeBuilder>> shapeBuilders;
 
     public RecipeProvider(DataGenerator dataGenerator) {
-        this.generator = dataGenerator;
+        this.recipePathProvider = dataGenerator.createPathProvider(DataGenerator.Target.DATA_PACK, "recipes");
+        this.advancementPathProvider = dataGenerator.createPathProvider(DataGenerator.Target.DATA_PACK, "advancements");
     }
 
     public void run(CachedOutput cachedOutput) {
-        Path path = this.generator.getOutputFolder();
         Set<ResourceLocation> set = Sets.newHashSet();
         buildCraftingRecipes((finishedRecipe) -> {
             if (!set.add(finishedRecipe.getId())) {
                 throw new IllegalStateException("Duplicate recipe " + finishedRecipe.getId());
             } else {
-                JsonObject var10001 = finishedRecipe.serializeRecipe();
-                String var10003 = finishedRecipe.getId().getNamespace();
-                saveRecipe(cachedOutput, var10001, path.resolve("data/" + var10003 + "/recipes/" + finishedRecipe.getId().getPath() + ".json"));
+                saveRecipe(cachedOutput, finishedRecipe.serializeRecipe(), this.recipePathProvider.json(finishedRecipe.getId()));
                 JsonObject jsonObject = finishedRecipe.serializeAdvancement();
                 if (jsonObject != null) {
-                    var10003 = finishedRecipe.getId().getNamespace();
-                    saveAdvancement(cachedOutput, jsonObject, path.resolve("data/" + var10003 + "/advancements/" + finishedRecipe.getAdvancementId().getPath() + ".json"));
+                    saveAdvancement(cachedOutput, jsonObject, this.advancementPathProvider.json(finishedRecipe.getAdvancementId()));
                 }
 
             }
         });
-        saveAdvancement(cachedOutput, Advancement.Builder.advancement().addCriterion("impossible", (CriterionTriggerInstance)(new ImpossibleTrigger.TriggerInstance())).serializeToJson(), path.resolve("data/minecraft/advancements/recipes/root.json"));
+        saveAdvancement(cachedOutput, Advancement.Builder.advancement().addCriterion("impossible", (CriterionTriggerInstance)(new ImpossibleTrigger.TriggerInstance())).serializeToJson(), this.advancementPathProvider.json(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT));
     }
 
     private static void saveRecipe(CachedOutput cachedOutput, JsonObject jsonObject, Path path) {

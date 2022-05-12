@@ -14,9 +14,11 @@ public class Realms32bitWarningScreen extends WarningScreen {
     private static final Component CONTENT;
     private static final Component CHECK;
     private static final Component NARRATION;
+    private final Screen previous;
 
     public Realms32bitWarningScreen(Screen screen) {
-        super(TITLE, CONTENT, CHECK, NARRATION, screen);
+        super(TITLE, CONTENT, CHECK, NARRATION);
+        this.previous = screen;
     }
 
     protected void initButtons(int i) {

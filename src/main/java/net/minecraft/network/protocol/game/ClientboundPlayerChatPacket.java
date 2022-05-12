@@ -3,25 +3,27 @@ package net.minecraft.network.protocol.game;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
+import java.util.Optional;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
-import net.minecraft.network.chat.SignedMessage;
+import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.util.Crypt;
 
-public record ClientboundPlayerChatPacket(Component content, int typeId, ChatSender sender, Instant timeStamp, Crypt.SaltSignaturePair saltSignature) implements Packet<ClientGamePacketListener> {
+public record ClientboundPlayerChatPacket(Component signedContent, Optional<Component> unsignedContent, int typeId, ChatSender sender, Instant timeStamp, Crypt.SaltSignaturePair saltSignature) implements Packet<ClientGamePacketListener> {
     private static final Duration MESSAGE_EXPIRES_AFTER;
 
     public ClientboundPlayerChatPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readComponent(), friendlyByteBuf.readVarInt(), new ChatSender(friendlyByteBuf), Instant.ofEpochSecond(friendlyByteBuf.readLong()), new Crypt.SaltSignaturePair(friendlyByteBuf));
+        this(friendlyByteBuf.readComponent(), friendlyByteBuf.readOptional(FriendlyByteBuf::readComponent), friendlyByteBuf.readVarInt(), new ChatSender(friendlyByteBuf), friendlyByteBuf.readInstant(), new Crypt.SaltSignaturePair(friendlyByteBuf));
     }
 
-    public ClientboundPlayerChatPacket(Component component, int i, ChatSender chatSender, Instant instant, Crypt.SaltSignaturePair saltSignaturePair) {
-        this.content = component;
+    public ClientboundPlayerChatPacket(Component component, Optional<Component> optional, int i, ChatSender chatSender, Instant instant, Crypt.SaltSignaturePair saltSignaturePair) {
+        this.signedContent = component;
+        this.unsignedContent = optional;
         this.typeId = i;
         this.sender = chatSender;
         this.timeStamp = instant;
@@ -29,11 +31,12 @@ public record ClientboundPlayerChatPacket(Component content, int typeId, ChatSen
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeComponent(this.content);
+        friendlyByteBuf.writeComponent(this.signedContent);
+        friendlyByteBuf.writeOptional(this.unsignedContent, FriendlyByteBuf::writeComponent);
         friendlyByteBuf.writeVarInt(this.typeId);
         this.sender.write(friendlyByteBuf);
-        friendlyByteBuf.writeLong(this.timeStamp.getEpochSecond());
-        this.saltSignature.write(friendlyByteBuf);
+        friendlyByteBuf.writeInstant(this.timeStamp);
+        Crypt.SaltSignaturePair.write(friendlyByteBuf, this.saltSignature);
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
@@ -44,9 +47,9 @@ public record ClientboundPlayerChatPacket(Component content, int typeId, ChatSen
         return true;
     }
 
-    public SignedMessage getSignedMessage() {
+    public PlayerChatMessage getMessage() {
         MessageSignature messageSignature = new MessageSignature(this.sender.uuid(), this.timeStamp, this.saltSignature);
-        return new SignedMessage(this.content, messageSignature);
+        return new PlayerChatMessage(this.signedContent, messageSignature, this.unsignedContent);
     }
 
     private Instant getExpiresAt() {
@@ -61,8 +64,12 @@ public record ClientboundPlayerChatPacket(Component content, int typeId, ChatSen
         return (ChatType)Objects.requireNonNull((ChatType)registry.byId(this.typeId), "Invalid chat type");
     }
 
-    public Component content() {
-        return this.content;
+    public Component signedContent() {
+        return this.signedContent;
+    }
+
+    public Optional<Component> unsignedContent() {
+        return this.unsignedContent;
     }
 
     public int typeId() {

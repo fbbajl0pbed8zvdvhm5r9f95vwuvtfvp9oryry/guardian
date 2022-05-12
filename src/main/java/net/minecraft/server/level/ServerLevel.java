@@ -86,6 +86,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.village.ReputationEventType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
@@ -347,7 +348,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         profilerFiller.push("entityManagement");
         this.entityManager.tick();
-        profilerFiller.push("gameEvents");
+        profilerFiller.popPush("gameEvents");
         this.sendGameEvents();
         profilerFiller.pop();
     }
@@ -482,8 +483,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     private Optional<BlockPos> findLightningRod(BlockPos blockPos) {
-        Optional<BlockPos> optional = this.getPoiManager().findClosest((poiType) -> {
-            return poiType == PoiType.LIGHTNING_ROD;
+        Optional<BlockPos> optional = this.getPoiManager().findClosest((holder) -> {
+            return holder.is(PoiTypes.LIGHTNING_ROD);
         }, (blockPosx) -> {
             return blockPosx.getY() == this.getHeight(Heightmap.Types.WORLD_SURFACE, blockPosx.getX(), blockPosx.getZ()) - 1;
         }, blockPos, 128, PoiManager.Occupancy.ANY);
@@ -1208,19 +1209,19 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public void onBlockStateChange(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
-        Optional<PoiType> optional = PoiType.forState(blockState);
-        Optional<PoiType> optional2 = PoiType.forState(blockState2);
+        Optional<Holder<PoiType>> optional = PoiTypes.forState(blockState);
+        Optional<Holder<PoiType>> optional2 = PoiTypes.forState(blockState2);
         if (!Objects.equals(optional, optional2)) {
             BlockPos blockPos2 = blockPos.immutable();
-            optional.ifPresent((poiType) -> {
+            optional.ifPresent((holder) -> {
                 this.getServer().execute(() -> {
                     this.getPoiManager().remove(blockPos2);
                     DebugPackets.sendPoiRemovedPacket(this, blockPos2);
                 });
             });
-            optional2.ifPresent((poiType) -> {
+            optional2.ifPresent((holder) -> {
                 this.getServer().execute(() -> {
-                    this.getPoiManager().add(blockPos2, poiType);
+                    this.getPoiManager().add(blockPos2, holder);
                     DebugPackets.sendPoiAddedPacket(this, blockPos2);
                 });
             });
@@ -1294,8 +1295,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var15) {
-                    var22.addSuppressed(var15);
+                } catch (Throwable var13) {
+                    var22.addSuppressed(var13);
                 }
             }
 
@@ -1316,8 +1317,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var13) {
-                    var18.addSuppressed(var13);
+                } catch (Throwable var11) {
+                    var18.addSuppressed(var11);
                 }
             }
 
@@ -1333,16 +1334,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             chunkMap.dumpChunks(writer3);
-        } catch (Throwable var20) {
+        } catch (Throwable var19) {
             if (writer3 != null) {
                 try {
                     writer3.close();
                 } catch (Throwable var12) {
-                    var20.addSuppressed(var12);
+                    var19.addSuppressed(var12);
                 }
             }
 
-            throw var20;
+            throw var19;
         }
 
         if (writer3 != null) {
@@ -1354,16 +1355,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var21) {
+        } catch (Throwable var17) {
             if (writer4 != null) {
                 try {
                     writer4.close();
                 } catch (Throwable var14) {
-                    var21.addSuppressed(var14);
+                    var17.addSuppressed(var14);
                 }
             }
 
-            throw var21;
+            throw var17;
         }
 
         if (writer4 != null) {
@@ -1375,16 +1376,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var17) {
+        } catch (Throwable var20) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var16) {
-                    var17.addSuppressed(var16);
+                } catch (Throwable var15) {
+                    var20.addSuppressed(var15);
                 }
             }
 
-            throw var17;
+            throw var20;
         }
 
         if (writer5 != null) {
@@ -1396,16 +1397,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var19) {
+        } catch (Throwable var21) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var11) {
-                    var19.addSuppressed(var11);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var19;
+            throw var21;
         }
 
         if (writer6 != null) {

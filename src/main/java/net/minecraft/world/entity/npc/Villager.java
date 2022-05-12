@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -72,6 +73,7 @@ import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.ai.village.ReputationEventType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.player.Player;
@@ -120,7 +122,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     private boolean assignProfessionWhenSpawned;
     private static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES;
     private static final ImmutableList<SensorType<? extends Sensor<? super Villager>>> SENSOR_TYPES;
-    public static final Map<MemoryModuleType<GlobalPos>, BiPredicate<Villager, PoiType>> POI_MEMORIES;
+    public static final Map<MemoryModuleType<GlobalPos>, BiPredicate<Villager, Holder<PoiType>>> POI_MEMORIES;
 
     public Villager(EntityType<? extends Villager> entityType, Level level) {
         this(entityType, level, VillagerType.PLAINS);
@@ -511,7 +513,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     public void playWorkSound() {
-        SoundEvent soundEvent = this.getVillagerData().getProfession().getWorkSound();
+        SoundEvent soundEvent = this.getVillagerData().getProfession().workSound();
         if (soundEvent != null) {
             this.playSound(soundEvent, this.getSoundVolume(), this.getVoicePitch());
         }
@@ -605,9 +607,9 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
                 ServerLevel serverLevel = minecraftServer.getLevel(globalPos.dimension());
                 if (serverLevel != null) {
                     PoiManager poiManager = serverLevel.getPoiManager();
-                    Optional<PoiType> optional = poiManager.getType(globalPos.pos());
-                    BiPredicate<Villager, PoiType> biPredicate = (BiPredicate)POI_MEMORIES.get(memoryModuleType);
-                    if (optional.isPresent() && biPredicate.test(this, (PoiType)optional.get())) {
+                    Optional<Holder<PoiType>> optional = poiManager.getType(globalPos.pos());
+                    BiPredicate<Villager, Holder<PoiType>> biPredicate = (BiPredicate)POI_MEMORIES.get(memoryModuleType);
+                    if (optional.isPresent() && biPredicate.test(this, (Holder)optional.get())) {
                         poiManager.release(globalPos.pos());
                         DebugPackets.sendPoiTicketCountPacket(serverLevel, globalPos.pos());
                     }
@@ -758,7 +760,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
 
     public boolean wantsToPickUp(ItemStack itemStack) {
         Item item = itemStack.getItem();
-        return (WANTED_ITEMS.contains(item) || this.getVillagerData().getProfession().getRequestedItems().contains(item)) && this.getInventory().canAddItem(itemStack);
+        return (WANTED_ITEMS.contains(item) || this.getVillagerData().getProfession().requestedItems().contains(item)) && this.getInventory().canAddItem(itemStack);
     }
 
     public boolean hasExcessFood() {
@@ -901,14 +903,14 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         WANTED_ITEMS = ImmutableSet.of(Items.BREAD, Items.POTATO, Items.CARROT, Items.WHEAT, Items.WHEAT_SEEDS, Items.BEETROOT, Items.BEETROOT_SEEDS);
         MEMORY_TYPES = ImmutableList.of(MemoryModuleType.HOME, MemoryModuleType.JOB_SITE, MemoryModuleType.POTENTIAL_JOB_SITE, MemoryModuleType.MEETING_POINT, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.VISIBLE_VILLAGER_BABIES, MemoryModuleType.NEAREST_PLAYERS, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryModuleType.WALK_TARGET, MemoryModuleType.LOOK_TARGET, MemoryModuleType.INTERACTION_TARGET, MemoryModuleType.BREED_TARGET, MemoryModuleType.PATH, MemoryModuleType.DOORS_TO_CLOSE, MemoryModuleType.NEAREST_BED, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.NEAREST_HOSTILE, MemoryModuleType.SECONDARY_JOB_SITE, MemoryModuleType.HIDING_PLACE, MemoryModuleType.HEARD_BELL_TIME, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.LAST_SLEPT, MemoryModuleType.LAST_WOKEN, MemoryModuleType.LAST_WORKED_AT_POI, MemoryModuleType.GOLEM_DETECTED_RECENTLY);
         SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.NEAREST_BED, SensorType.HURT_BY, SensorType.VILLAGER_HOSTILES, SensorType.VILLAGER_BABIES, SensorType.SECONDARY_POIS, SensorType.GOLEM_DETECTED);
-        POI_MEMORIES = ImmutableMap.of(MemoryModuleType.HOME, (villager, poiType) -> {
-            return poiType == PoiType.HOME;
-        }, MemoryModuleType.JOB_SITE, (villager, poiType) -> {
-            return villager.getVillagerData().getProfession().getJobPoiType() == poiType;
-        }, MemoryModuleType.POTENTIAL_JOB_SITE, (villager, poiType) -> {
-            return PoiType.ALL_JOBS.test(poiType);
-        }, MemoryModuleType.MEETING_POINT, (villager, poiType) -> {
-            return poiType == PoiType.MEETING;
+        POI_MEMORIES = ImmutableMap.of(MemoryModuleType.HOME, (villager, holder) -> {
+            return holder.is(PoiTypes.HOME);
+        }, MemoryModuleType.JOB_SITE, (villager, holder) -> {
+            return villager.getVillagerData().getProfession().heldJobSite().test(holder);
+        }, MemoryModuleType.POTENTIAL_JOB_SITE, (villager, holder) -> {
+            return VillagerProfession.ALL_ACQUIRABLE_JOBS.test(holder);
+        }, MemoryModuleType.MEETING_POINT, (villager, holder) -> {
+            return holder.is(PoiTypes.MEETING);
         });
     }
 }

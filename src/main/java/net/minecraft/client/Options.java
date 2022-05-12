@@ -173,6 +173,10 @@ public class Options {
     private static final Component CHAT_TOOLTIP_HIDE_MATCHED_NAMES;
     private final OptionInstance<Boolean> hideMatchedNames;
     private final OptionInstance<Boolean> showAutosaveIndicator;
+    private static final Component CHAT_TOOLTIP_PREVIEW;
+    private final OptionInstance<Boolean> chatPreview;
+    private static final Component CHAT_TOOLTIP_ONLY_SHOW_SIGNED;
+    private final OptionInstance<Boolean> onlyShowSignedChat;
     public final KeyMapping keyUp;
     public final KeyMapping keyLeft;
     public final KeyMapping keyDown;
@@ -426,6 +430,14 @@ public class Options {
 
     public OptionInstance<Boolean> showAutosaveIndicator() {
         return this.showAutosaveIndicator;
+    }
+
+    public OptionInstance<Boolean> chatPreview() {
+        return this.chatPreview;
+    }
+
+    public OptionInstance<Boolean> onlyShowSignedChat() {
+        return this.onlyShowSignedChat;
     }
 
     public OptionInstance<Integer> fov() {
@@ -758,6 +770,8 @@ public class Options {
         });
         this.hideMatchedNames = OptionInstance.createBoolean("options.hideMatchedNames", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_HIDE_MATCHED_NAMES), true);
         this.showAutosaveIndicator = OptionInstance.createBoolean("options.autosaveIndicator", true);
+        this.chatPreview = OptionInstance.createBoolean("options.chatPreview", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_PREVIEW), true);
+        this.onlyShowSignedChat = OptionInstance.createBoolean("options.onlyShowSignedChat", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_ONLY_SHOW_SIGNED), false);
         this.keyUp = new KeyMapping("key.forward", 87, "key.categories.movement");
         this.keyLeft = new KeyMapping("key.left", 65, "key.categories.movement");
         this.keyDown = new KeyMapping("key.back", 83, "key.categories.movement");
@@ -984,6 +998,8 @@ public class Options {
         this.syncWrites = fieldAccess.process("syncChunkWrites", this.syncWrites);
         fieldAccess.process("showAutosaveIndicator", this.showAutosaveIndicator);
         fieldAccess.process("allowServerListing", this.allowServerListing);
+        fieldAccess.process("chatPreview", this.chatPreview);
+        fieldAccess.process("onlyShowSignedChat", this.onlyShowSignedChat);
         KeyMapping[] var2 = this.keyMappings;
         int var3 = var2.length;
 
@@ -1385,6 +1401,8 @@ public class Options {
         MOVEMENT_TOGGLE = Component.translatable("options.key.toggle");
         MOVEMENT_HOLD = Component.translatable("options.key.hold");
         CHAT_TOOLTIP_HIDE_MATCHED_NAMES = Component.translatable("options.hideMatchedNames.tooltip");
+        CHAT_TOOLTIP_PREVIEW = Component.translatable("options.chatPreview.tooltip");
+        CHAT_TOOLTIP_ONLY_SHOW_SIGNED = Component.translatable("options.onlyShowSignedChat.tooltip");
         ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT = Component.translatable("options.screenEffectScale.tooltip");
         ACCESSIBILITY_TOOLTIP_FOV_EFFECT = Component.translatable("options.fovEffectScale.tooltip");
         ACCESSIBILITY_TOOLTIP_DARKNESS_EFFECT = Component.translatable("options.darknessEffectScale.tooltip");

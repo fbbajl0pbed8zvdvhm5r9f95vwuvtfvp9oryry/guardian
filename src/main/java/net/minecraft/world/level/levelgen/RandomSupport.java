@@ -21,7 +21,7 @@ public final class RandomSupport {
         return new Seed128bit(mixStafford13(m), mixStafford13(n));
     }
 
-    public static long seedUniquifier() {
+    public static long generateUniqueSeed() {
         return SEED_UNIQUIFIER.updateAndGet((l) -> {
             return l * 1181783497276652981L;
         }) ^ System.nanoTime();

@@ -31,9 +31,9 @@ public class AssignProfessionFromJobSite extends Behavior<Villager> {
             MinecraftServer minecraftServer = serverLevel.getServer();
             Optional.ofNullable(minecraftServer.getLevel(globalPos.dimension())).flatMap((serverLevelx) -> {
                 return serverLevelx.getPoiManager().getType(globalPos.pos());
-            }).flatMap((poiType) -> {
+            }).flatMap((holder) -> {
                 return Registry.VILLAGER_PROFESSION.stream().filter((villagerProfession) -> {
-                    return villagerProfession.getJobPoiType() == poiType;
+                    return villagerProfession.heldJobSite().test(holder);
                 }).findFirst();
             }).ifPresent((villagerProfession) -> {
                 villager.setVillagerData(villager.getVillagerData().setProfession(villagerProfession));

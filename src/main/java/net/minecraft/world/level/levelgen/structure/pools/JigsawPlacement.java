@@ -140,8 +140,7 @@ public class JigsawPlacement {
         });
         Optional<Structure.GenerationStub> optional = addPieces(generationContext, holder, Optional.of(resourceLocation), i, blockPos, false, Optional.empty(), 128);
         if (optional.isPresent()) {
-            StructurePiecesBuilder structurePiecesBuilder = new StructurePiecesBuilder();
-            ((Structure.GenerationStub)optional.get()).generator().accept(structurePiecesBuilder);
+            StructurePiecesBuilder structurePiecesBuilder = ((Structure.GenerationStub)optional.get()).getPiecesBuilder();
             Iterator var13 = structurePiecesBuilder.build().pieces().iterator();
 
             while(var13.hasNext()) {

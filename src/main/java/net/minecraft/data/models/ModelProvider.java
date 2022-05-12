@@ -10,10 +10,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
@@ -28,14 +27,15 @@ import org.slf4j.Logger;
 
 public class ModelProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final DataGenerator generator;
+    private final DataGenerator.PathProvider blockStatePathProvider;
+    private final DataGenerator.PathProvider modelPathProvider;
 
     public ModelProvider(DataGenerator dataGenerator) {
-        this.generator = dataGenerator;
+        this.blockStatePathProvider = dataGenerator.createPathProvider(DataGenerator.Target.RESOURCE_PACK, "blockstates");
+        this.modelPathProvider = dataGenerator.createPathProvider(DataGenerator.Target.RESOURCE_PACK, "models");
     }
 
     public void run(CachedOutput cachedOutput) {
-        Path path = this.generator.getOutputFolder();
         Map<Block, BlockStateGenerator> map = Maps.newHashMap();
         Consumer<BlockStateGenerator> consumer = (blockStateGenerator) -> {
             Block block = blockStateGenerator.getBlock();
@@ -56,9 +56,9 @@ public class ModelProvider implements DataProvider {
         Consumer<Item> consumer2 = set::add;
         (new BlockModelGenerators(consumer, biConsumer, consumer2)).run();
         (new ItemModelGenerators(biConsumer)).run();
-        List<Block> list = (List)Registry.BLOCK.stream().filter((block) -> {
+        List<Block> list = Registry.BLOCK.stream().filter((block) -> {
             return !map.containsKey(block);
-        }).collect(Collectors.toList());
+        }).toList();
         if (!list.isEmpty()) {
             throw new IllegalStateException("Missing blockstate definitions for: " + list);
         } else {
@@ -76,33 +76,26 @@ public class ModelProvider implements DataProvider {
                 }
 
             });
-            this.saveCollection(cachedOutput, path, map, ModelProvider::createBlockStatePath);
-            this.saveCollection(cachedOutput, path, map2, ModelProvider::createModelPath);
+            this.saveCollection(cachedOutput, map, (block) -> {
+                return this.blockStatePathProvider.json(block.builtInRegistryHolder().key().location());
+            });
+            DataGenerator.PathProvider var10003 = this.modelPathProvider;
+            Objects.requireNonNull(var10003);
+            this.saveCollection(cachedOutput, map2, var10003::json);
         }
     }
 
-    private <T> void saveCollection(CachedOutput cachedOutput, Path path, Map<T, ? extends Supplier<JsonElement>> map, BiFunction<Path, T, Path> biFunction) {
+    private <T> void saveCollection(CachedOutput cachedOutput, Map<T, ? extends Supplier<JsonElement>> map, Function<T, Path> function) {
         map.forEach((object, supplier) -> {
-            Path path2 = (Path)biFunction.apply(path, object);
+            Path path = (Path)function.apply(object);
 
             try {
-                DataProvider.saveStable(cachedOutput, (JsonElement)supplier.get(), path2);
-            } catch (Exception var7) {
-                LOGGER.error((String)"Couldn't save {}", (Object)path2, (Object)var7);
+                DataProvider.saveStable(cachedOutput, (JsonElement)supplier.get(), path);
+            } catch (Exception var6) {
+                LOGGER.error((String)"Couldn't save {}", (Object)path, (Object)var6);
             }
 
         });
-    }
-
-    private static Path createBlockStatePath(Path path, Block block) {
-        ResourceLocation resourceLocation = Registry.BLOCK.getKey(block);
-        String var10001 = resourceLocation.getNamespace();
-        return path.resolve("assets/" + var10001 + "/blockstates/" + resourceLocation.getPath() + ".json");
-    }
-
-    private static Path createModelPath(Path path, ResourceLocation resourceLocation) {
-        String var10001 = resourceLocation.getNamespace();
-        return path.resolve("assets/" + var10001 + "/models/" + resourceLocation.getPath() + ".json");
     }
 
     public String getName() {

@@ -4,10 +4,10 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -48,19 +48,11 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
-        Entity entity4;
-        if (entity instanceof Player) {
-            entity4 = entity;
-        } else if (entity.getControllingPassenger() instanceof Player) {
-            entity4 = entity.getControllingPassenger();
-        } else {
-            entity4 = null;
-        }
-
         if (level instanceof ServerLevel serverLevel) {
-            if (entity4 != null) {
+            ServerPlayer serverPlayer = SculkShriekerBlockEntity.tryGetPlayer(entity);
+            if (serverPlayer != null) {
                 serverLevel.getBlockEntity(blockPos, BlockEntityType.SCULK_SHRIEKER).ifPresent((sculkShriekerBlockEntity) -> {
-                    sculkShriekerBlockEntity.shriek(serverLevel, entity4);
+                    sculkShriekerBlockEntity.tryShriek(serverLevel, serverPlayer);
                 });
             }
         }
@@ -72,7 +64,7 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
         if (level instanceof ServerLevel serverLevel) {
             if ((Boolean)blockState.getValue(SHRIEKING) && !blockState.is(blockState2.getBlock())) {
                 serverLevel.getBlockEntity(blockPos, BlockEntityType.SCULK_SHRIEKER).ifPresent((sculkShriekerBlockEntity) -> {
-                    sculkShriekerBlockEntity.replyOrSummon(serverLevel);
+                    sculkShriekerBlockEntity.tryRespond(serverLevel);
                 });
             }
         }
@@ -84,7 +76,7 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
         if ((Boolean)blockState.getValue(SHRIEKING)) {
             serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(SHRIEKING, false), 3);
             serverLevel.getBlockEntity(blockPos, BlockEntityType.SCULK_SHRIEKER).ifPresent((sculkShriekerBlockEntity) -> {
-                sculkShriekerBlockEntity.replyOrSummon(serverLevel);
+                sculkShriekerBlockEntity.tryRespond(serverLevel);
             });
         }
 

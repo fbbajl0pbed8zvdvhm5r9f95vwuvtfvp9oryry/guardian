@@ -16,7 +16,13 @@ public class Pools {
         return BuiltinRegistries.register(BuiltinRegistries.TEMPLATE_POOL, (ResourceLocation)structureTemplatePool.getName(), structureTemplatePool);
     }
 
-    public static Holder<StructureTemplatePool> bootstrap() {
+    /** @deprecated */
+    @Deprecated
+    public static void forceBootstrap() {
+        bootstrap(BuiltinRegistries.TEMPLATE_POOL);
+    }
+
+    public static Holder<StructureTemplatePool> bootstrap(Registry<StructureTemplatePool> registry) {
         BastionPieces.bootstrap();
         PillagerOutpostPools.bootstrap();
         VillagePools.bootstrap();
@@ -27,7 +33,6 @@ public class Pools {
     static {
         EMPTY = ResourceKey.create(Registry.TEMPLATE_POOL_REGISTRY, new ResourceLocation("empty"));
         BUILTIN_EMPTY = register(new StructureTemplatePool(EMPTY.location(), EMPTY.location(), ImmutableList.of(), StructureTemplatePool.Projection.RIGID));
-        bootstrap();
     }
 }
 

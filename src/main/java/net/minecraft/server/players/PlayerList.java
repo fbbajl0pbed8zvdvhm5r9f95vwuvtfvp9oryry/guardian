@@ -34,9 +34,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.SignedMessage;
+import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
@@ -180,7 +179,7 @@ public abstract class PlayerList {
         GameRules gameRules = serverLevel3.getGameRules();
         boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
         boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
-        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), levelData.isHardcore(), serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.gameMode.getPreviousGameModeForPlayer(), this.server.levelKeys(), this.registryHolder, serverLevel3.dimensionTypeRegistration(), serverLevel3.dimension(), BiomeManager.obfuscateSeed(serverLevel3.getSeed()), this.getMaxPlayers(), this.viewDistance, this.simulationDistance, bl2, !bl, serverLevel3.isDebug(), serverLevel3.isFlat()));
+        serverGamePacketListenerImpl.send(new ClientboundLoginPacket(serverPlayer.getId(), levelData.isHardcore(), serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.gameMode.getPreviousGameModeForPlayer(), this.server.levelKeys(), this.registryHolder, serverLevel3.dimensionTypeId(), serverLevel3.dimension(), BiomeManager.obfuscateSeed(serverLevel3.getSeed()), this.getMaxPlayers(), this.viewDistance, this.simulationDistance, bl2, !bl, serverLevel3.isDebug(), serverLevel3.isFlat()));
         serverGamePacketListenerImpl.send(new ClientboundCustomPayloadPacket(ClientboundCustomPayloadPacket.BRAND, (new FriendlyByteBuf(Unpooled.buffer())).writeUtf(this.getServer().getServerModName())));
         serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
         serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(serverPlayer.getAbilities()));
@@ -215,6 +214,7 @@ public abstract class PlayerList {
         this.server.getServerResourcePack().ifPresent((serverResourcePackInfo) -> {
             serverPlayer.sendTexturePack(serverResourcePackInfo.url(), serverResourcePackInfo.hash(), serverResourcePackInfo.isRequired(), serverResourcePackInfo.prompt());
         });
+        serverPlayer.sendServerStatus(this.server.getStatus());
         Iterator var24 = serverPlayer.getActiveEffects().iterator();
 
         while(var24.hasNext()) {
@@ -487,7 +487,7 @@ public abstract class PlayerList {
         }
 
         LevelData levelData = serverPlayer2.level.getLevelData();
-        serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.level.dimensionTypeRegistration(), serverPlayer2.level.dimension(), BiomeManager.obfuscateSeed(serverPlayer2.getLevel().getSeed()), serverPlayer2.gameMode.getGameModeForPlayer(), serverPlayer2.gameMode.getPreviousGameModeForPlayer(), serverPlayer2.getLevel().isDebug(), serverPlayer2.getLevel().isFlat(), bl));
+        serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.level.dimensionTypeId(), serverPlayer2.level.dimension(), BiomeManager.obfuscateSeed(serverPlayer2.getLevel().getSeed()), serverPlayer2.gameMode.getGameModeForPlayer(), serverPlayer2.gameMode.getPreviousGameModeForPlayer(), serverPlayer2.getLevel().isDebug(), serverPlayer2.getLevel().isFlat(), bl));
         serverPlayer2.connection.teleport(serverPlayer2.getX(), serverPlayer2.getY(), serverPlayer2.getZ(), serverPlayer2.getYRot(), serverPlayer2.getXRot());
         serverPlayer2.connection.send(new ClientboundSetDefaultSpawnPositionPacket(serverLevel2.getSharedSpawnPos(), serverLevel2.getSharedSpawnAngle()));
         serverPlayer2.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
@@ -789,35 +789,40 @@ public abstract class PlayerList {
 
     }
 
-    public void broadcastChatMessage(SignedMessage signedMessage, TextFilter.FilteredText filteredText, ServerPlayer serverPlayer, ResourceKey<ChatType> resourceKey) {
-        SignedMessage signedMessage3;
-        if (!filteredText.getFiltered().isEmpty()) {
-            Component component = Component.literal(filteredText.getFiltered());
-            signedMessage3 = new SignedMessage(component, MessageSignature.unsigned());
-        } else {
-            signedMessage3 = null;
-        }
-
-        this.broadcastChatMessage(signedMessage, (serverPlayer2) -> {
-            return serverPlayer.shouldFilterMessageTo(serverPlayer2) ? signedMessage3 : signedMessage;
+    public void broadcastChatMessage(PlayerChatMessage playerChatMessage, TextFilter.FilteredText filteredText, ServerPlayer serverPlayer, ResourceKey<ChatType> resourceKey) {
+        PlayerChatMessage playerChatMessage2 = this.getFilteredMessage(serverPlayer, playerChatMessage, filteredText);
+        this.broadcastChatMessage(playerChatMessage, (serverPlayer2) -> {
+            return serverPlayer.shouldFilterMessageTo(serverPlayer2) ? playerChatMessage2 : playerChatMessage;
         }, serverPlayer.asChatSender(), resourceKey);
     }
 
-    public void broadcastChatMessage(SignedMessage signedMessage, ChatSender chatSender, ResourceKey<ChatType> resourceKey) {
-        this.broadcastChatMessage(signedMessage, (serverPlayer) -> {
-            return signedMessage;
+    @Nullable
+    private PlayerChatMessage getFilteredMessage(ServerPlayer serverPlayer, PlayerChatMessage playerChatMessage, TextFilter.FilteredText filteredText) {
+        if (!filteredText.isFiltered()) {
+            return playerChatMessage;
+        } else if (filteredText.getFiltered().isEmpty()) {
+            return null;
+        } else {
+            Component component = Component.literal(filteredText.getFiltered());
+            return PlayerChatMessage.unsigned(this.server.getChatDecorator().decorate(serverPlayer, (Component)component));
+        }
+    }
+
+    public void broadcastChatMessage(PlayerChatMessage playerChatMessage, ChatSender chatSender, ResourceKey<ChatType> resourceKey) {
+        this.broadcastChatMessage(playerChatMessage, (serverPlayer) -> {
+            return playerChatMessage;
         }, chatSender, resourceKey);
     }
 
-    public void broadcastChatMessage(SignedMessage signedMessage, Function<ServerPlayer, SignedMessage> function, ChatSender chatSender, ResourceKey<ChatType> resourceKey) {
-        this.server.logMessageFrom(chatSender, signedMessage.content());
+    public void broadcastChatMessage(PlayerChatMessage playerChatMessage, Function<ServerPlayer, PlayerChatMessage> function, ChatSender chatSender, ResourceKey<ChatType> resourceKey) {
+        this.server.logMessageFrom(chatSender, playerChatMessage.serverContent());
         Iterator var5 = this.players.iterator();
 
         while(var5.hasNext()) {
             ServerPlayer serverPlayer = (ServerPlayer)var5.next();
-            SignedMessage signedMessage2 = (SignedMessage)function.apply(serverPlayer);
-            if (signedMessage2 != null) {
-                serverPlayer.sendChatMessage(signedMessage2, chatSender, resourceKey);
+            PlayerChatMessage playerChatMessage2 = (PlayerChatMessage)function.apply(serverPlayer);
+            if (playerChatMessage2 != null) {
+                serverPlayer.sendChatMessage(playerChatMessage2, chatSender, resourceKey);
             }
         }
 

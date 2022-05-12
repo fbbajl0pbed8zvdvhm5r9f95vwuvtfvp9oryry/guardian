@@ -17,7 +17,7 @@ public class Sniffing<E extends Warden> extends Behavior<E> {
     private static final double ANGER_FROM_SNIFFING_MAX_DISTANCE_Y = 20.0;
 
     public Sniffing(int i) {
-        super(ImmutableMap.of(MemoryModuleType.IS_SNIFFING, MemoryStatus.VALUE_PRESENT, MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.NEAREST_ATTACKABLE, MemoryStatus.REGISTERED), i);
+        super(ImmutableMap.of(MemoryModuleType.IS_SNIFFING, MemoryStatus.VALUE_PRESENT, MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.NEAREST_ATTACKABLE, MemoryStatus.REGISTERED, MemoryModuleType.DISTURBANCE_LOCATION, MemoryStatus.REGISTERED, MemoryModuleType.SNIFF_COOLDOWN, MemoryStatus.REGISTERED), i);
     }
 
     protected boolean canStillUse(ServerLevel serverLevel, E warden, long l) {
@@ -41,7 +41,10 @@ public class Sniffing<E extends Warden> extends Behavior<E> {
                 warden.increaseAngerAt(livingEntity);
             }
 
-            WardenAi.setDisturbanceLocation(warden, livingEntity.blockPosition());
+            if (!warden.getBrain().hasMemoryValue(MemoryModuleType.DISTURBANCE_LOCATION)) {
+                WardenAi.setDisturbanceLocation(warden, livingEntity.blockPosition());
+            }
+
         });
     }
 }

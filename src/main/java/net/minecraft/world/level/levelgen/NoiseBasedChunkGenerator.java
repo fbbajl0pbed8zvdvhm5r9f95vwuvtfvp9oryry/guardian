@@ -214,7 +214,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         BiomeManager biomeManager2 = biomeManager.withDifferentSource((ix, jx, kx) -> {
             return this.biomeSource.getNoiseBiome(ix, jx, kx, randomState.sampler());
         });
-        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
+        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
         int i = true;
         ChunkPos chunkPos = chunkAccess.getPos();
         NoiseChunk noiseChunk = chunkAccess.getOrCreateNoiseChunk((chunkAccessx) -> {
@@ -381,7 +381,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         if (!((NoiseGeneratorSettings)this.settings.value()).disableMobGeneration()) {
             ChunkPos chunkPos = worldGenRegion.getCenter();
             Holder<Biome> holder = worldGenRegion.getBiome(chunkPos.getWorldPosition().atY(worldGenRegion.getMaxBuildHeight() - 1));
-            WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
+            WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
             worldgenRandom.setDecorationSeed(worldGenRegion.getSeed(), chunkPos.getMinBlockX(), chunkPos.getMinBlockZ());
             NaturalSpawner.spawnMobsForChunkGeneration(worldGenRegion, holder, chunkPos, worldgenRandom);
         }

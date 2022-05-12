@@ -7,14 +7,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Vector3f;
 import com.mojang.realmsclient.RealmsMainScreen;
-import com.mojang.realmsclient.client.RealmsClient;
-import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -23,6 +20,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
@@ -31,7 +29,6 @@ import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-import net.minecraft.client.gui.screens.multiplayer.Realms32bitWarningScreen;
 import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.renderer.CubeMap;
@@ -71,9 +68,7 @@ public class TitleScreen extends Screen {
     private final boolean fading;
     private long fadeInStart;
     @Nullable
-    private Warning32Bit warning32Bit;
-    private RealmsClient realmsClient;
-    private boolean realms32bitWarningShown;
+    private WarningLabel warningLabel;
 
     public TitleScreen() {
         this(false);
@@ -82,10 +77,8 @@ public class TitleScreen extends Screen {
     public TitleScreen(boolean bl) {
         super(Component.translatable("narrator.screen.title"));
         this.panorama = new PanoramaRenderer(CUBE_MAP);
-        this.realms32bitWarningShown = false;
         this.fading = bl;
         this.minceraftEasterEgg = (double)RandomSource.create().nextFloat() < 1.0E-4;
-        this.realmsClient = RealmsClient.create();
     }
 
     private boolean realmsNotificationsEnabled() {
@@ -97,20 +90,7 @@ public class TitleScreen extends Screen {
             this.realmsNotificationsScreen.tick();
         }
 
-        this.showRealms32BitWarningIfNeeded();
-    }
-
-    private void showRealms32BitWarningIfNeeded() {
-        try {
-            if (this.warning32Bit != null && !this.minecraft.options.skipRealms32bitWarning && !this.realms32bitWarningShown && (Boolean)this.warning32Bit.realmsSubscriptionFuture.getNow(false)) {
-                this.realms32bitWarningShown = true;
-                this.minecraft.setScreen(new Realms32bitWarningScreen(this));
-            }
-        } catch (CompletionException var2) {
-            LOGGER.warn((String)"Failed to retrieve realms subscriptions", (Throwable)var2);
-            this.realms32bitWarningShown = true;
-        }
-
+        this.minecraft.getRealms32BitWarningStatus().showRealms32BitWarningIfNeeded(this);
     }
 
     public static CompletableFuture<Void> preloadResources(TextureManager textureManager, Executor executor) {
@@ -165,20 +145,9 @@ public class TitleScreen extends Screen {
         }
 
         if (!this.minecraft.is64Bit()) {
-            CompletableFuture<Boolean> completableFuture = this.warning32Bit != null ? this.warning32Bit.realmsSubscriptionFuture : CompletableFuture.supplyAsync(this::hasRealmsSubscription, Util.backgroundExecutor());
-            this.warning32Bit = new Warning32Bit(MultiLineLabel.create(this.font, Component.translatable("title.32bit.deprecation"), 350, 2), this.width / 2, l - 24, completableFuture);
+            this.warningLabel = new WarningLabel(this.font, MultiLineLabel.create(this.font, Component.translatable("title.32bit.deprecation"), 350, 2), this.width / 2, l - 24);
         }
 
-    }
-
-    private boolean hasRealmsSubscription() {
-        try {
-            return this.realmsClient.listWorlds().servers.stream().anyMatch((realmsServer) -> {
-                return realmsServer.ownerUUID != null && !realmsServer.expired && realmsServer.ownerUUID.equals(this.minecraft.getUser().getUuid());
-            });
-        } catch (RealmsServiceException var2) {
-            return false;
-        }
     }
 
     private void createNormalMenuOptions(int i, int j) {
@@ -329,17 +298,8 @@ public class TitleScreen extends Screen {
 
             RenderSystem.setShaderTexture(0, MINECRAFT_EDITION);
             blit(poseStack, l + 88, 67, 0.0F, 0.0F, 98, 14, 128, 16);
-            if (this.warning32Bit != null) {
-                MultiLineLabel var10000 = this.warning32Bit.label;
-                int var10002 = this.warning32Bit.x;
-                int var10003 = this.warning32Bit.y;
-                Objects.requireNonNull(this.font);
-                var10000.renderBackgroundCentered(poseStack, var10002, var10003, 9, 2, 1428160512);
-                var10000 = this.warning32Bit.label;
-                var10002 = this.warning32Bit.x;
-                var10003 = this.warning32Bit.y;
-                Objects.requireNonNull(this.font);
-                var10000.renderCentered(poseStack, var10002, var10003, 9, 16777215 | n);
+            if (this.warningLabel != null) {
+                this.warningLabel.render(poseStack, n);
             }
 
             if (this.splash != null) {
@@ -429,12 +389,29 @@ public class TitleScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    static record Warning32Bit(MultiLineLabel label, int x, int y, CompletableFuture<Boolean> realmsSubscriptionFuture) {
-        Warning32Bit(MultiLineLabel multiLineLabel, int i, int j, CompletableFuture<Boolean> completableFuture) {
+    private static record WarningLabel(Font font, MultiLineLabel label, int x, int y) {
+        WarningLabel(Font font, MultiLineLabel multiLineLabel, int i, int j) {
+            this.font = font;
             this.label = multiLineLabel;
             this.x = i;
             this.y = j;
-            this.realmsSubscriptionFuture = completableFuture;
+        }
+
+        public void render(PoseStack poseStack, int i) {
+            MultiLineLabel var10000 = this.label;
+            int var10002 = this.x;
+            int var10003 = this.y;
+            Objects.requireNonNull(this.font);
+            var10000.renderBackgroundCentered(poseStack, var10002, var10003, 9, 2, 1428160512);
+            var10000 = this.label;
+            var10002 = this.x;
+            var10003 = this.y;
+            Objects.requireNonNull(this.font);
+            var10000.renderCentered(poseStack, var10002, var10003, 9, 16777215 | i);
+        }
+
+        public Font font() {
+            return this.font;
         }
 
         public MultiLineLabel label() {
@@ -447,10 +424,6 @@ public class TitleScreen extends Screen {
 
         public int y() {
             return this.y;
-        }
-
-        public CompletableFuture<Boolean> realmsSubscriptionFuture() {
-            return this.realmsSubscriptionFuture;
         }
     }
 }

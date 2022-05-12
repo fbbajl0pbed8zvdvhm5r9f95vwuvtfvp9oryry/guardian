@@ -31,16 +31,15 @@ import org.slf4j.Logger;
 
 public class LootTableProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final DataGenerator generator;
+    private final DataGenerator.PathProvider pathProvider;
     private final List<Pair<Supplier<Consumer<BiConsumer<ResourceLocation, LootTable.Builder>>>, LootContextParamSet>> subProviders;
 
     public LootTableProvider(DataGenerator dataGenerator) {
         this.subProviders = ImmutableList.of(Pair.of(FishingLoot::new, LootContextParamSets.FISHING), Pair.of(ChestLoot::new, LootContextParamSets.CHEST), Pair.of(EntityLoot::new, LootContextParamSets.ENTITY), Pair.of(BlockLoot::new, LootContextParamSets.BLOCK), Pair.of(PiglinBarterLoot::new, LootContextParamSets.PIGLIN_BARTER), Pair.of(GiftLoot::new, LootContextParamSets.GIFT));
-        this.generator = dataGenerator;
+        this.pathProvider = dataGenerator.createPathProvider(DataGenerator.Target.DATA_PACK, "loot_tables");
     }
 
     public void run(CachedOutput cachedOutput) {
-        Path path = this.generator.getOutputFolder();
         Map<ResourceLocation, LootTable> map = Maps.newHashMap();
         this.subProviders.forEach((pair) -> {
             ((Consumer)((Supplier)pair.getFirst()).get()).accept((resourceLocation, builder) -> {
@@ -56,10 +55,10 @@ public class LootTableProvider implements DataProvider {
         Objects.requireNonNull(map);
         ValidationContext validationContext = new ValidationContext(var10002, var10003, map::get);
         Set<ResourceLocation> set = Sets.difference(BuiltInLootTables.all(), map.keySet());
-        Iterator var6 = set.iterator();
+        Iterator var5 = set.iterator();
 
-        while(var6.hasNext()) {
-            ResourceLocation resourceLocation = (ResourceLocation)var6.next();
+        while(var5.hasNext()) {
+            ResourceLocation resourceLocation = (ResourceLocation)var5.next();
             validationContext.reportProblem("Missing built-in table: " + resourceLocation);
         }
 
@@ -74,21 +73,16 @@ public class LootTableProvider implements DataProvider {
             throw new IllegalStateException("Failed to validate loot tables, see logs");
         } else {
             map.forEach((resourceLocationx, lootTable) -> {
-                Path path2 = createPath(path, resourceLocationx);
+                Path path = this.pathProvider.json(resourceLocationx);
 
                 try {
-                    DataProvider.saveStable(cachedOutput, LootTables.serialize(lootTable), path2);
+                    DataProvider.saveStable(cachedOutput, LootTables.serialize(lootTable), path);
                 } catch (IOException var6) {
-                    LOGGER.error((String)"Couldn't save loot table {}", (Object)path2, (Object)var6);
+                    LOGGER.error((String)"Couldn't save loot table {}", (Object)path, (Object)var6);
                 }
 
             });
         }
-    }
-
-    private static Path createPath(Path path, ResourceLocation resourceLocation) {
-        String var10001 = resourceLocation.getNamespace();
-        return path.resolve("data/" + var10001 + "/loot_tables/" + resourceLocation.getPath() + ".json");
     }
 
     public String getName() {
