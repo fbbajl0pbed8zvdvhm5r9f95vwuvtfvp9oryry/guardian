@@ -135,11 +135,11 @@ public class LoomScreenHandler extends ScreenHandler {
         }
     }
 
-    private List<RegistryEntry<BannerPattern>> method_43705(ItemStack itemStack) {
-        if (itemStack.isEmpty()) {
+    private List<RegistryEntry<BannerPattern>> getPatternsFor(ItemStack stack) {
+        if (stack.isEmpty()) {
             return Registry.BANNER_PATTERN.getEntryList(BannerPatternTags.NO_ITEM_REQUIRED).map(ImmutableList::copyOf).orElse(ImmutableList.of());
         } else {
-            return itemStack.getItem() instanceof BannerPatternItem bannerPatternItem
+            return stack.getItem() instanceof BannerPatternItem bannerPatternItem
                 ? Registry.BANNER_PATTERN.getEntryList(bannerPatternItem.getPattern()).map(ImmutableList::copyOf).orElse(ImmutableList.of())
                 : List.of();
         }
@@ -153,7 +153,7 @@ public class LoomScreenHandler extends ScreenHandler {
         if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
             int i = this.selectedPattern.get();
             List<RegistryEntry<BannerPattern>> list = this.bannerPatterns;
-            this.bannerPatterns = this.method_43705(itemStack3);
+            this.bannerPatterns = this.getPatternsFor(itemStack3);
             RegistryEntry<BannerPattern> registryEntry;
             if (this.bannerPatterns.size() == 1) {
                 this.selectedPattern.set(0);
@@ -268,7 +268,7 @@ public class LoomScreenHandler extends ScreenHandler {
         this.context.run((world, pos) -> this.dropInventory(player, this.input));
     }
 
-    private void updateOutputSlot(RegistryEntry<BannerPattern> registryEntry) {
+    private void updateOutputSlot(RegistryEntry<BannerPattern> pattern) {
         ItemStack itemStack = this.bannerSlot.getStack();
         ItemStack itemStack2 = this.dyeSlot.getStack();
         ItemStack itemStack3 = ItemStack.EMPTY;
@@ -290,7 +290,7 @@ public class LoomScreenHandler extends ScreenHandler {
             }
 
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound2.putString("Pattern", registryEntry.value().getId());
+            nbtCompound2.putString("Pattern", pattern.value().getId());
             nbtCompound2.putInt("Color", dyeColor.getId());
             nbtList.add(nbtCompound2);
             BlockItem.setBlockEntityNbt(itemStack3, BlockEntityType.BANNER, nbtCompound);

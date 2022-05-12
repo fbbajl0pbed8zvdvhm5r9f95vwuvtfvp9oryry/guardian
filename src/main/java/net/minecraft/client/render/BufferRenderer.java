@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_287$class_7433;
 import net.minecraft.client.gl.VertexBuffer;
 
 @Environment(EnvType.CLIENT)
@@ -23,37 +22,37 @@ public class BufferRenderer {
         currentVertexBuffer = null;
     }
 
-    public static void drawWithShader(class_287$class_7433 lvt0) {
+    public static void drawWithShader(BufferBuilder.BuiltBuffer buffer) {
         if (!RenderSystem.isOnRenderThreadOrInit()) {
-            RenderSystem.recordRenderCall(() -> drawWithShaderInternal(lvt0));
+            RenderSystem.recordRenderCall(() -> drawWithShaderInternal(buffer));
         } else {
-            drawWithShaderInternal(lvt0);
+            drawWithShaderInternal(buffer);
         }
     }
 
-    private static void drawWithShaderInternal(class_287$class_7433 lvt0) {
-        VertexBuffer vertexBuffer = getVertexBuffer(lvt0);
+    private static void drawWithShaderInternal(BufferBuilder.BuiltBuffer buffer) {
+        VertexBuffer vertexBuffer = getVertexBuffer(buffer);
         if (vertexBuffer != null) {
             vertexBuffer.draw(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), RenderSystem.getShader());
         }
     }
 
-    public static void drawWithoutShader(class_287$class_7433 lvt0) {
-        VertexBuffer vertexBuffer = getVertexBuffer(lvt0);
+    public static void drawWithoutShader(BufferBuilder.BuiltBuffer buffer) {
+        VertexBuffer vertexBuffer = getVertexBuffer(buffer);
         if (vertexBuffer != null) {
             vertexBuffer.drawElements();
         }
     }
 
     @Nullable
-    private static VertexBuffer getVertexBuffer(class_287$class_7433 lvt0) {
+    private static VertexBuffer getVertexBuffer(BufferBuilder.BuiltBuffer buffer) {
         RenderSystem.assertOnRenderThread();
-        if (lvt0.method_43584()) {
-            lvt0.method_43585();
+        if (buffer.isEmpty()) {
+            buffer.release();
             return null;
         } else {
-            VertexBuffer vertexBuffer = bindAndSet(lvt0.method_43583().format());
-            vertexBuffer.upload(lvt0);
+            VertexBuffer vertexBuffer = bindAndSet(buffer.getParameters().format());
+            vertexBuffer.upload(buffer);
             return vertexBuffer;
         }
     }

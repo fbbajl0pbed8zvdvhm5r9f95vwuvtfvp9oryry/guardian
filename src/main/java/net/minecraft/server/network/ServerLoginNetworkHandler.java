@@ -226,8 +226,10 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
             this.publicKey = getVerifiedPublicKey(packet, this.server.getSessionService(), this.server.shouldEnforceSecureProfile());
         } catch (ServerLoginNetworkHandler.LoginException loginException) {
             LOGGER.error(loginException.getMessage(), loginException.getCause());
-            this.disconnect(loginException.getMessageText());
-            return;
+            if (!this.connection.isLocal()) {
+                this.disconnect(loginException.getMessageText());
+                return;
+            }
         }
 
         GameProfile gameProfile = this.server.getHostProfile();

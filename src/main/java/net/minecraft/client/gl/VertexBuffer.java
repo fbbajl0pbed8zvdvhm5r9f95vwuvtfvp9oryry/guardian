@@ -7,7 +7,6 @@ import java.nio.ByteBuffer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_287$class_7433;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
@@ -36,19 +35,19 @@ public class VertexBuffer implements AutoCloseable {
         this.vertexArrayId = GlStateManager._glGenVertexArrays();
     }
 
-    public void upload(class_287$class_7433 lvt1) {
+    public void upload(BufferBuilder.BuiltBuffer buffer) {
         if (!this.isClosed()) {
             RenderSystem.assertOnRenderThread();
 
             try {
-                BufferBuilder.DrawArrayParameters drawArrayParameters = lvt1.method_43583();
-                this.vertexFormat = this.configureVertexFormat(drawArrayParameters, lvt1.method_43581());
-                this.indexBuffer = this.configureIndexBuffer(drawArrayParameters, lvt1.method_43582());
+                BufferBuilder.DrawArrayParameters drawArrayParameters = buffer.getParameters();
+                this.vertexFormat = this.configureVertexFormat(drawArrayParameters, buffer.getVertexBuffer());
+                this.indexBuffer = this.configureIndexBuffer(drawArrayParameters, buffer.getIndexBuffer());
                 this.vertexCount = drawArrayParameters.indexCount();
                 this.indexType = drawArrayParameters.indexType();
                 this.drawMode = drawArrayParameters.mode();
             } finally {
-                lvt1.method_43585();
+                buffer.release();
             }
         }
     }

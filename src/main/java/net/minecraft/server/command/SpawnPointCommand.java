@@ -19,7 +19,10 @@ public class SpawnPointCommand {
                 .requires(source -> source.hasPermissionLevel(2))
                 .executes(
                     context -> execute(
-                        context.getSource(), Collections.singleton(context.getSource().getPlayer()), new BlockPos(context.getSource().getPosition()), 0.0F
+                        context.getSource(),
+                        Collections.singleton(context.getSource().getPlayerOrThrow()),
+                        new BlockPos(context.getSource().getPosition()),
+                        0.0F
                     )
                 )
                 .then(

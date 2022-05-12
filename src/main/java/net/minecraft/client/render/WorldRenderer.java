@@ -36,7 +36,6 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_287$class_7433;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -592,9 +591,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         this.darkSkyBuffer = new VertexBuffer();
-        class_287$class_7433 lvt3 = renderSky(bufferBuilder, -16.0F);
+        BufferBuilder.BuiltBuffer builtBuffer = renderSky(bufferBuilder, -16.0F);
         this.darkSkyBuffer.bind();
-        this.darkSkyBuffer.upload(lvt3);
+        this.darkSkyBuffer.upload(builtBuffer);
         VertexBuffer.unbind();
     }
 
@@ -606,13 +605,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         this.lightSkyBuffer = new VertexBuffer();
-        class_287$class_7433 lvt3 = renderSky(bufferBuilder, 16.0F);
+        BufferBuilder.BuiltBuffer builtBuffer = renderSky(bufferBuilder, 16.0F);
         this.lightSkyBuffer.bind();
-        this.lightSkyBuffer.upload(lvt3);
+        this.lightSkyBuffer.upload(builtBuffer);
         VertexBuffer.unbind();
     }
 
-    private static class_287$class_7433 renderSky(BufferBuilder builder, float f) {
+    private static BufferBuilder.BuiltBuffer renderSky(BufferBuilder builder, float f) {
         float g = Math.signum(f) * 512.0F;
         float h = 512.0F;
         RenderSystem.setShader(GameRenderer::getPositionShader);
@@ -635,13 +634,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         this.starsBuffer = new VertexBuffer();
-        class_287$class_7433 lvt3 = this.renderStars(bufferBuilder);
+        BufferBuilder.BuiltBuffer builtBuffer = this.renderStars(bufferBuilder);
         this.starsBuffer.bind();
-        this.starsBuffer.upload(lvt3);
+        this.starsBuffer.upload(builtBuffer);
         VertexBuffer.unbind();
     }
 
-    private class_287$class_7433 renderStars(BufferBuilder buffer) {
+    private BufferBuilder.BuiltBuffer renderStars(BufferBuilder buffer) {
         AbstractRandom abstractRandom = AbstractRandom.createAtomic(10842L);
         buffer.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
 
@@ -2019,9 +2018,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
 
                 this.cloudsBuffer = new VertexBuffer();
-                class_287$class_7433 lvt31 = this.renderClouds(bufferBuilder, l, m, n, vec3d);
+                BufferBuilder.BuiltBuffer builtBuffer = this.renderClouds(bufferBuilder, l, m, n, vec3d);
                 this.cloudsBuffer.bind();
-                this.cloudsBuffer.upload(lvt31);
+                this.cloudsBuffer.upload(builtBuffer);
                 VertexBuffer.unbind();
             }
 
@@ -2056,7 +2055,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    private class_287$class_7433 renderClouds(BufferBuilder builder, double x, double y, double z, Vec3d color) {
+    private BufferBuilder.BuiltBuffer renderClouds(BufferBuilder builder, double x, double y, double z, Vec3d color) {
         float f = 4.0F;
         float g = 0.00390625F;
         int i = 8;

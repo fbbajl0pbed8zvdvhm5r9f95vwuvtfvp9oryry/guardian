@@ -239,7 +239,7 @@ public class ChatHud extends DrawableHelper {
     }
 
     @Nullable
-    public Style getText(double x, double y) {
+    public Style getTextStyleAt(double x, double y) {
         if (this.isChatFocused() && !this.client.options.hudHidden && !this.isChatHidden()) {
             double d = x - 2.0;
             double e = this.client.getWindow().getScaledHeight() - y - 40.0;
@@ -264,8 +264,13 @@ public class ChatHud extends DrawableHelper {
         }
     }
 
+    @Nullable
+    public ChatScreen getChatScreen() {
+        return this.client.currentScreen instanceof ChatScreen chatScreen ? chatScreen : null;
+    }
+
     private boolean isChatFocused() {
-        return this.client.currentScreen instanceof ChatScreen;
+        return this.getChatScreen() != null;
     }
 
     private void removeMessage(int messageId) {

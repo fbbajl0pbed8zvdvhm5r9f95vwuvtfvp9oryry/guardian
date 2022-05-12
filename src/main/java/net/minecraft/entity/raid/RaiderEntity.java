@@ -43,7 +43,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.poi.PointOfInterestStorage;
-import net.minecraft.world.poi.PointOfInterestType;
+import net.minecraft.world.poi.PointOfInterestTypes;
 
 public abstract class RaiderEntity extends PatrolEntity {
     protected static final TrackedData<Boolean> CELEBRATING = DataTracker.registerData(RaiderEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
@@ -320,7 +320,7 @@ public abstract class RaiderEntity extends PatrolEntity {
             BlockPos blockPos = this.raider.getBlockPos();
             Optional<BlockPos> optional = serverWorld.getPointOfInterestStorage()
                 .getPosition(
-                    poiType -> poiType == PointOfInterestType.HOME,
+                    registryEntry -> registryEntry.matchesKey(PointOfInterestTypes.HOME),
                     this::canLootHome,
                     PointOfInterestStorage.OccupationStatus.ANY,
                     blockPos,

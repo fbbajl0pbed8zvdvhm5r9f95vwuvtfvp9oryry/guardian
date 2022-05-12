@@ -146,7 +146,7 @@ public class DataPackContents {
         Map<TagKey<T>, List<RegistryEntry<T>>> map = tags.tags()
             .entrySet()
             .stream()
-            .collect(Collectors.toUnmodifiableMap(entry -> TagKey.of(registryKey, entry.getKey()), entry -> entry.getValue().values()));
+            .collect(Collectors.toUnmodifiableMap(entry -> TagKey.of(registryKey, entry.getKey()), entry -> List.copyOf(entry.getValue())));
         dynamicRegistryManager.get(registryKey).populateTags(map);
     }
 }

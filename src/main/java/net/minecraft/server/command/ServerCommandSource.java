@@ -407,14 +407,24 @@ public class ServerCommandSource implements CommandSource {
     }
 
     /**
-     * Gets the player from this command source or throws a command syntax exception if this command source is not a player.
+     * {@return the player from this command source}
+     * 
+     * @throws CommandSyntaxException if this command source is not a player
      */
-    public ServerPlayerEntity getPlayer() throws CommandSyntaxException {
+    public ServerPlayerEntity getPlayerOrThrow() throws CommandSyntaxException {
         if (this.entity instanceof ServerPlayerEntity serverPlayerEntity) {
             return serverPlayerEntity;
         } else {
             throw REQUIRES_PLAYER_EXCEPTION.create();
         }
+    }
+
+    /**
+     * {@return the player from this command source, or {@code null} if the source is not a player}
+     */
+    @Nullable
+    public ServerPlayerEntity getPlayer() {
+        return this.entity instanceof ServerPlayerEntity serverPlayerEntity ? serverPlayerEntity : null;
     }
 
     public boolean isExecutedByPlayer() {

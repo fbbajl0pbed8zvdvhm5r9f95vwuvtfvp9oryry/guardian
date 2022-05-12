@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.brain.task;
 
 import com.google.common.collect.ImmutableMap;
 import net.minecraft.entity.EntityPose;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
@@ -13,6 +14,7 @@ import net.minecraft.util.Unit;
 
 public class RoarTask extends Task<WardenEntity> {
     private static final int SOUND_DELAY = 25;
+    private static final int ANGER_INCREASE = 20;
 
     public RoarTask() {
         super(
@@ -34,8 +36,10 @@ public class RoarTask extends Task<WardenEntity> {
         Brain<WardenEntity> brain = wardenEntity.getBrain();
         brain.remember(MemoryModuleType.ROAR_SOUND_DELAY, Unit.INSTANCE, 25L);
         brain.forget(MemoryModuleType.WALK_TARGET);
-        LookTargetUtil.lookAt(wardenEntity, wardenEntity.getBrain().getOptionalMemory(MemoryModuleType.ROAR_TARGET).get());
+        LivingEntity livingEntity = wardenEntity.getBrain().getOptionalMemory(MemoryModuleType.ROAR_TARGET).get();
+        LookTargetUtil.lookAt(wardenEntity, livingEntity);
         wardenEntity.setPose(EntityPose.ROARING);
+        wardenEntity.increaseAngerAt(livingEntity, 20, false);
     }
 
     protected boolean shouldKeepRunning(ServerWorld serverWorld, WardenEntity wardenEntity, long l) {
