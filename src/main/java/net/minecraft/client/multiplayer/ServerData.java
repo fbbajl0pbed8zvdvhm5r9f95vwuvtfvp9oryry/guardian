@@ -37,9 +37,11 @@ public class ServerData {
     private boolean lan;
     @Nullable
     private ChatPreview chatPreview;
+    private boolean chatPreviewEnabled;
 
     public ServerData(String string, String string2, boolean bl) {
         this.packStatus = ServerData.ServerPackStatus.PROMPT;
+        this.chatPreviewEnabled = true;
         this.name = string;
         this.ip = string2;
         this.lan = bl;
@@ -139,15 +141,23 @@ public class ServerData {
         return this.chatPreview;
     }
 
+    public void setChatPreviewEnabled(boolean bl) {
+        this.chatPreviewEnabled = bl;
+    }
+
     public boolean previewsChat() {
-        return this.chatPreview != null;
+        return this.chatPreviewEnabled && this.chatPreview != null;
+    }
+
+    public void copyNameIconFrom(ServerData serverData) {
+        this.ip = serverData.ip;
+        this.name = serverData.name;
+        this.iconB64 = serverData.iconB64;
     }
 
     public void copyFrom(ServerData serverData) {
-        this.ip = serverData.ip;
-        this.name = serverData.name;
+        this.copyNameIconFrom(serverData);
         this.setResourcePackStatus(serverData.getResourcePackStatus());
-        this.iconB64 = serverData.iconB64;
         this.lan = serverData.lan;
         this.chatPreview = (ChatPreview)Util.mapNullable(serverData.chatPreview, ChatPreview::copy);
     }

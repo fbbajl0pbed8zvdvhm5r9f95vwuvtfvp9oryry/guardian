@@ -66,7 +66,7 @@ public class FlatLevelGeneratorPresets {
                 flatLevelGeneratorSettings.getLayersInfo().add(flatLayerInfos[i]);
             }
 
-            flatLevelGeneratorSettings.setBiome(this.biomes.getOrCreateHolder(resourceKey2));
+            flatLevelGeneratorSettings.setBiome(this.biomes.getOrCreateHolderOrThrow(resourceKey2));
             return BuiltinRegistries.register(this.presets, (ResourceKey)resourceKey, new FlatLevelGeneratorPreset(itemLike.asItem().builtInRegistryHolder(), flatLevelGeneratorSettings));
         }
 

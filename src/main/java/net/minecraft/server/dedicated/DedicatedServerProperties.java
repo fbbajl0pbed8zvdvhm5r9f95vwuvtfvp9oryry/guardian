@@ -87,7 +87,6 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final String textFilteringConfig;
     public Optional<MinecraftServer.ServerResourcePackInfo> serverResourcePackInfo;
     public final boolean previewsChat;
-    public final boolean testRainbowChat;
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> playerIdleTimeout;
     public final Settings<DedicatedServerProperties>.MutableValue<Boolean> whiteList;
     public final boolean enforceSecureProfile;
@@ -136,7 +135,6 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         }, 100);
         this.textFilteringConfig = this.get("text-filtering-config", "");
         this.previewsChat = this.get("previews-chat", false);
-        this.testRainbowChat = this.get("test-rainbow-chat", false);
         this.playerIdleTimeout = this.getMutable("player-idle-timeout", 0);
         this.whiteList = this.getMutable("white-list", false);
         this.enforceSecureProfile = this.get("enforce-secure-profile", false);

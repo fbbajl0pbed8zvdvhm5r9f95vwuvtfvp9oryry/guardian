@@ -1,6 +1,7 @@
 package net.minecraft.world.level.chunk;
 
 import com.google.common.base.Stopwatch;
+import com.google.common.base.Suppliers;
 import com.mojang.datafixers.Products;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
@@ -14,7 +15,6 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -58,15 +58,15 @@ import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.FeatureSorter;
 import net.minecraft.world.level.biome.MobSpawnSettings;
-import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -87,12 +87,13 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
 public abstract class ChunkGenerator {
-    private static final Logger LOGGER;
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<ChunkGenerator> CODEC;
     protected final Registry<StructureSet> structureSets;
     protected final BiomeSource biomeSource;
-    protected final BiomeSource runtimeBiomeSource;
+    private final Supplier<List<FeatureSorter.StepFeatureData>> featuresPerStep;
     protected final Optional<HolderSet<StructureSet>> structureOverrides;
+    private final Function<Holder<Biome>, BiomeGenerationSettings> generationSettingsGetter;
     private final Map<Structure, List<StructurePlacement>> placementsForStructure;
     private final Map<ConcentricRingsStructurePlacement, CompletableFuture<List<ChunkPos>>> ringPositions;
     private boolean hasGeneratedPositions;
@@ -104,16 +105,23 @@ public abstract class ChunkGenerator {
     }
 
     public ChunkGenerator(Registry<StructureSet> registry, Optional<HolderSet<StructureSet>> optional, BiomeSource biomeSource) {
-        this(registry, optional, biomeSource, biomeSource);
+        this(registry, optional, biomeSource, (holder) -> {
+            return ((Biome)holder.value()).getGenerationSettings();
+        });
     }
 
-    public ChunkGenerator(Registry<StructureSet> registry, Optional<HolderSet<StructureSet>> optional, BiomeSource biomeSource, BiomeSource biomeSource2) {
+    public ChunkGenerator(Registry<StructureSet> registry, Optional<HolderSet<StructureSet>> optional, BiomeSource biomeSource, Function<Holder<Biome>, BiomeGenerationSettings> function) {
         this.placementsForStructure = new Object2ObjectOpenHashMap();
         this.ringPositions = new Object2ObjectArrayMap();
         this.structureSets = registry;
         this.biomeSource = biomeSource;
-        this.runtimeBiomeSource = biomeSource2;
+        this.generationSettingsGetter = function;
         this.structureOverrides = optional;
+        this.featuresPerStep = Suppliers.memoize(() -> {
+            return FeatureSorter.buildFeaturesPerStep(List.copyOf(biomeSource.possibleBiomes()), (holder) -> {
+                return ((BiomeGenerationSettings)function.apply(holder)).features();
+            }, true);
+        });
     }
 
     public Stream<Holder<StructureSet>> possibleStructureSets() {
@@ -121,7 +129,7 @@ public abstract class ChunkGenerator {
     }
 
     private void generatePositions(RandomState randomState) {
-        Set<Holder<Biome>> set = this.runtimeBiomeSource.possibleBiomes();
+        Set<Holder<Biome>> set = this.biomeSource.possibleBiomes();
         this.possibleStructureSets().forEach((holder) -> {
             StructureSet structureSet = (StructureSet)holder.value();
             boolean bl = false;
@@ -206,7 +214,7 @@ public abstract class ChunkGenerator {
 
     public CompletableFuture<ChunkAccess> createBiomes(Registry<Biome> registry, Executor executor, RandomState randomState, Blender blender, StructureManager structureManager, ChunkAccess chunkAccess) {
         return CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("init_biomes", () -> {
-            chunkAccess.fillBiomesFromNoise(this.runtimeBiomeSource, randomState.sampler());
+            chunkAccess.fillBiomesFromNoise(this.biomeSource, randomState.sampler());
             return chunkAccess;
         }), Util.backgroundExecutor());
     }
@@ -391,31 +399,24 @@ public abstract class ChunkGenerator {
             Map<Integer, List<Structure>> map = (Map)registry.stream().collect(Collectors.groupingBy((structurex) -> {
                 return structurex.step().ordinal();
             }));
-            List<BiomeSource.StepFeatureData> list = this.biomeSource.featuresPerStep();
+            List<FeatureSorter.StepFeatureData> list = (List)this.featuresPerStep.get();
             WorldgenRandom worldgenRandom = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
             long l = worldgenRandom.setDecorationSeed(worldGenLevel.getSeed(), blockPos.getX(), blockPos.getZ());
-            Set<Biome> set = new ObjectArraySet();
-            if (this instanceof FlatLevelSource) {
-                Stream var10000 = this.biomeSource.possibleBiomes().stream().map(Holder::value);
-                Objects.requireNonNull(set);
-                var10000.forEach(set::add);
-            } else {
-                ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach((chunkPosx) -> {
-                    ChunkAccess chunkAccess = worldGenLevel.getChunk(chunkPosx.x, chunkPosx.z);
-                    LevelChunkSection[] var4 = chunkAccess.getSections();
-                    int var5 = var4.length;
+            Set<Holder<Biome>> set = new ObjectArraySet();
+            ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach((chunkPosx) -> {
+                ChunkAccess chunkAccess = worldGenLevel.getChunk(chunkPosx.x, chunkPosx.z);
+                LevelChunkSection[] var4 = chunkAccess.getSections();
+                int var5 = var4.length;
 
-                    for(int var6 = 0; var6 < var5; ++var6) {
-                        LevelChunkSection levelChunkSection = var4[var6];
-                        levelChunkSection.getBiomes().getAll((holder) -> {
-                            set.add((Biome)holder.value());
-                        });
-                    }
+                for(int var6 = 0; var6 < var5; ++var6) {
+                    LevelChunkSection levelChunkSection = var4[var6];
+                    PalettedContainer var10000 = levelChunkSection.getBiomes();
+                    Objects.requireNonNull(set);
+                    var10000.getAll(set::add);
+                }
 
-                });
-                set.retainAll((Collection)this.biomeSource.possibleBiomes().stream().map(Holder::value).collect(Collectors.toSet()));
-            }
-
+            });
+            set.retainAll(this.biomeSource.possibleBiomes());
             int i = list.size();
 
             try {
@@ -424,8 +425,8 @@ public abstract class ChunkGenerator {
 
                 for(int k = 0; k < j; ++k) {
                     int m = 0;
+                    CrashReportCategory var10000;
                     Iterator var20;
-                    CrashReportCategory var33;
                     if (structureManager.shouldGenerateStructures()) {
                         List<Structure> list2 = (List)map.getOrDefault(k, Collections.emptyList());
 
@@ -445,9 +446,9 @@ public abstract class ChunkGenerator {
                                 });
                             } catch (Exception var29) {
                                 CrashReport crashReport = CrashReport.forThrowable(var29, "Feature placement");
-                                var33 = crashReport.addCategory("Feature");
+                                var10000 = crashReport.addCategory("Feature");
                                 Objects.requireNonNull(supplier);
-                                var33.setDetail("Description", supplier::get);
+                                var10000.setDetail("Description", supplier::get);
                                 throw new ReportedException(crashReport);
                             }
                         }
@@ -458,11 +459,11 @@ public abstract class ChunkGenerator {
                         var20 = set.iterator();
 
                         while(var20.hasNext()) {
-                            Biome biome = (Biome)var20.next();
-                            List<HolderSet<PlacedFeature>> list3 = biome.getGenerationSettings().features();
+                            Holder<Biome> holder = (Holder)var20.next();
+                            List<HolderSet<PlacedFeature>> list3 = ((BiomeGenerationSettings)this.generationSettingsGetter.apply(holder)).features();
                             if (k < list3.size()) {
                                 HolderSet<PlacedFeature> holderSet = (HolderSet)list3.get(k);
-                                BiomeSource.StepFeatureData stepFeatureData = (BiomeSource.StepFeatureData)list.get(k);
+                                FeatureSorter.StepFeatureData stepFeatureData = (FeatureSorter.StepFeatureData)list.get(k);
                                 holderSet.stream().map(Holder::value).forEach((placedFeaturex) -> {
                                     intSet.add(stepFeatureData.indexMapping().applyAsInt(placedFeaturex));
                                 });
@@ -472,7 +473,7 @@ public abstract class ChunkGenerator {
                         int n = intSet.size();
                         int[] is = intSet.toIntArray();
                         Arrays.sort(is);
-                        BiomeSource.StepFeatureData stepFeatureData2 = (BiomeSource.StepFeatureData)list.get(k);
+                        FeatureSorter.StepFeatureData stepFeatureData2 = (FeatureSorter.StepFeatureData)list.get(k);
 
                         for(int o = 0; o < n; ++o) {
                             int p = is[o];
@@ -489,9 +490,9 @@ public abstract class ChunkGenerator {
                                 placedFeature.placeWithBiomeCheck(worldGenLevel, this, worldgenRandom, blockPos);
                             } catch (Exception var30) {
                                 CrashReport crashReport2 = CrashReport.forThrowable(var30, "Feature placement");
-                                var33 = crashReport2.addCategory("Feature");
+                                var10000 = crashReport2.addCategory("Feature");
                                 Objects.requireNonNull(supplier2);
-                                var33.setDetail("Description", supplier2::get);
+                                var10000.setDetail("Description", supplier2::get);
                                 throw new ReportedException(crashReport2);
                             }
                         }
@@ -545,7 +546,7 @@ public abstract class ChunkGenerator {
     }
 
     public BiomeSource getBiomeSource() {
-        return this.runtimeBiomeSource;
+        return this.biomeSource;
     }
 
     public abstract int getGenDepth();
@@ -641,9 +642,8 @@ public abstract class ChunkGenerator {
         Structure structure = (Structure)structureSelectionEntry.structure().value();
         int i = fetchReferences(structureManager, chunkAccess, sectionPos, structure);
         HolderSet<Biome> holderSet = structure.biomes();
-        Predicate<Holder<Biome>> predicate = (holder) -> {
-            return holderSet.contains(this.adjustBiome(holder));
-        };
+        Objects.requireNonNull(holderSet);
+        Predicate<Holder<Biome>> predicate = holderSet::contains;
         StructureStart structureStart = structure.generate(registryAccess, this, this.biomeSource, randomState, structureTemplateManager, l, chunkPos, i, chunkAccess, predicate);
         if (structureStart.isValid()) {
             structureManager.setStartForStructure(sectionPos, structure, structureStart, chunkAccess);
@@ -656,10 +656,6 @@ public abstract class ChunkGenerator {
     private static int fetchReferences(StructureManager structureManager, ChunkAccess chunkAccess, SectionPos sectionPos, Structure structure) {
         StructureStart structureStart = structureManager.getStartForStructure(sectionPos, structure, chunkAccess);
         return structureStart != null ? structureStart.getReferences() : 0;
-    }
-
-    protected Holder<Biome> adjustBiome(Holder<Biome> holder) {
-        return holder;
     }
 
     public void createReferences(WorldGenLevel worldGenLevel, StructureManager structureManager, ChunkAccess chunkAccess) {
@@ -747,11 +743,13 @@ public abstract class ChunkGenerator {
 
     public abstract void addDebugScreenInfo(List<String> var1, RandomState var2, BlockPos var3);
 
+    /** @deprecated */
+    @Deprecated
+    public BiomeGenerationSettings getBiomeGenerationSettings(Holder<Biome> holder) {
+        return (BiomeGenerationSettings)this.generationSettingsGetter.apply(holder);
+    }
+
     static {
-        Registry.register(Registry.CHUNK_GENERATOR, (String)"noise", NoiseBasedChunkGenerator.CODEC);
-        Registry.register(Registry.CHUNK_GENERATOR, (String)"flat", FlatLevelSource.CODEC);
-        Registry.register(Registry.CHUNK_GENERATOR, (String)"debug", DebugLevelSource.CODEC);
-        LOGGER = LogUtils.getLogger();
         CODEC = Registry.CHUNK_GENERATOR.byNameCodec().dispatchStable(ChunkGenerator::codec, Function.identity());
     }
 }

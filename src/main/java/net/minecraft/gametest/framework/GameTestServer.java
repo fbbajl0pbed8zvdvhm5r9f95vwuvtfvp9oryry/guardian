@@ -22,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.Services;
 import net.minecraft.server.WorldLoader;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +30,7 @@ import net.minecraft.server.level.progress.LoggerChunkProgressListener;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.util.SignatureValidator;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.DataPackConfig;
@@ -47,12 +49,10 @@ import org.slf4j.Logger;
 public class GameTestServer extends MinecraftServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int PROGRESS_REPORT_INTERVAL = 20;
+    private static final Services NO_SERVICES;
     private final List<GameTestBatch> testBatches;
     private final BlockPos spawnPos;
-    private static final GameRules TEST_GAME_RULES = (GameRules)Util.make(new GameRules(), (gameRules) -> {
-        ((GameRules.BooleanValue)gameRules.getRule(GameRules.RULE_DOMOBSPAWNING)).set(false, (MinecraftServer)null);
-        ((GameRules.BooleanValue)gameRules.getRule(GameRules.RULE_WEATHER_CYCLE)).set(false, (MinecraftServer)null);
-    });
+    private static final GameRules TEST_GAME_RULES;
     private static final LevelSettings TEST_SETTINGS;
     @Nullable
     private MultipleTestTracker testTracker;
@@ -87,7 +87,7 @@ public class GameTestServer extends MinecraftServer {
     }
 
     private GameTestServer(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, WorldStem worldStem, Collection<GameTestBatch> collection, BlockPos blockPos) {
-        super(thread, levelStorageAccess, packRepository, worldStem, Proxy.NO_PROXY, DataFixers.getDataFixer(), (MinecraftSessionService)null, (GameProfileRepository)null, (GameProfileCache)null, LoggerChunkProgressListener::new);
+        super(thread, levelStorageAccess, packRepository, worldStem, Proxy.NO_PROXY, DataFixers.getDataFixer(), NO_SERVICES, LoggerChunkProgressListener::new);
         this.testBatches = Lists.newArrayList((Iterable)collection);
         this.spawnPos = blockPos;
     }
@@ -148,10 +148,13 @@ public class GameTestServer extends MinecraftServer {
 
     public void onServerExit() {
         super.onServerExit();
+        LOGGER.info("Game test server shutting down");
         System.exit(this.testTracker.getFailedRequiredCount());
     }
 
     public void onServerCrash(CrashReport crashReport) {
+        super.onServerCrash(crashReport);
+        LOGGER.error((String)"Game test server crashed\n{}", (Object)crashReport.getFriendlyReport());
         System.exit(1);
     }
 
@@ -210,6 +213,11 @@ public class GameTestServer extends MinecraftServer {
     }
 
     static {
+        NO_SERVICES = new Services((MinecraftSessionService)null, SignatureValidator.NO_VALIDATION, (GameProfileRepository)null, (GameProfileCache)null);
+        TEST_GAME_RULES = (GameRules)Util.make(new GameRules(), (gameRules) -> {
+            ((GameRules.BooleanValue)gameRules.getRule(GameRules.RULE_DOMOBSPAWNING)).set(false, (MinecraftServer)null);
+            ((GameRules.BooleanValue)gameRules.getRule(GameRules.RULE_WEATHER_CYCLE)).set(false, (MinecraftServer)null);
+        });
         TEST_SETTINGS = new LevelSettings("Test Level", GameType.CREATIVE, false, Difficulty.NORMAL, true, TEST_GAME_RULES, DataPackConfig.DEFAULT);
     }
 }

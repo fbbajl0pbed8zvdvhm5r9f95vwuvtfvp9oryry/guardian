@@ -1,9 +1,11 @@
 package net.minecraft.world.level.dimension;
 
-import com.mojang.datafixers.util.Function16;
+import com.mojang.datafixers.util.Function15;
+import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -17,10 +19,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
+import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-public record DimensionType(OptionalLong fixedTime, boolean hasSkyLight, boolean hasCeiling, boolean ultraWarm, boolean natural, double coordinateScale, boolean piglinSafe, boolean bedWorks, boolean respawnAnchorWorks, boolean hasRaids, int minY, int height, int logicalHeight, TagKey<Block> infiniburn, ResourceLocation effectsLocation, float ambientLight) {
+public record DimensionType(OptionalLong fixedTime, boolean hasSkyLight, boolean hasCeiling, boolean ultraWarm, boolean natural, double coordinateScale, boolean bedWorks, boolean respawnAnchorWorks, int minY, int height, int logicalHeight, TagKey<Block> infiniburn, ResourceLocation effectsLocation, float ambientLight, MonsterSettings monsterSettings) {
     public static final int BITS_FOR_Y;
     public static final int MIN_HEIGHT = 16;
     public static final int Y_SIZE;
@@ -33,7 +36,7 @@ public record DimensionType(OptionalLong fixedTime, boolean hasSkyLight, boolean
     public static final float[] MOON_BRIGHTNESS_PER_PHASE;
     public static final Codec<Holder<DimensionType>> CODEC;
 
-    public DimensionType(OptionalLong optionalLong, boolean bl, boolean bl2, boolean bl3, boolean bl4, double d, boolean bl5, boolean bl6, boolean bl7, boolean bl8, int i, int j, int k, TagKey<Block> tagKey, ResourceLocation resourceLocation, float f) {
+    public DimensionType(OptionalLong optionalLong, boolean bl, boolean bl2, boolean bl3, boolean bl4, double d, boolean bl5, boolean bl6, int i, int j, int k, TagKey<Block> tagKey, ResourceLocation resourceLocation, float f, MonsterSettings monsterSettings) {
         if (j < 16) {
             throw new IllegalStateException("height has to be at least 16");
         } else if (i + j > MAX_Y + 1) {
@@ -51,16 +54,15 @@ public record DimensionType(OptionalLong fixedTime, boolean hasSkyLight, boolean
             this.ultraWarm = bl3;
             this.natural = bl4;
             this.coordinateScale = d;
-            this.piglinSafe = bl5;
-            this.bedWorks = bl6;
-            this.respawnAnchorWorks = bl7;
-            this.hasRaids = bl8;
+            this.bedWorks = bl5;
+            this.respawnAnchorWorks = bl6;
             this.minY = i;
             this.height = j;
             this.logicalHeight = k;
             this.infiniburn = tagKey;
             this.effectsLocation = resourceLocation;
             this.ambientLight = f;
+            this.monsterSettings = monsterSettings;
         }
     }
 
@@ -116,6 +118,22 @@ public record DimensionType(OptionalLong fixedTime, boolean hasSkyLight, boolean
         return (int)(l / 24000L % 8L + 8L) % 8;
     }
 
+    public boolean piglinSafe() {
+        return this.monsterSettings.piglinSafe();
+    }
+
+    public boolean hasRaids() {
+        return this.monsterSettings.hasRaids();
+    }
+
+    public IntProvider monsterSpawnLightTest() {
+        return this.monsterSettings.monsterSpawnLightTest();
+    }
+
+    public int monsterSpawnBlockLightLimit() {
+        return this.monsterSettings.monsterSpawnBlockLightLimit();
+    }
+
     public OptionalLong fixedTime() {
         return this.fixedTime;
     }
@@ -140,20 +158,12 @@ public record DimensionType(OptionalLong fixedTime, boolean hasSkyLight, boolean
         return this.coordinateScale;
     }
 
-    public boolean piglinSafe() {
-        return this.piglinSafe;
-    }
-
     public boolean bedWorks() {
         return this.bedWorks;
     }
 
     public boolean respawnAnchorWorks() {
         return this.respawnAnchorWorks;
-    }
-
-    public boolean hasRaids() {
-        return this.hasRaids;
     }
 
     public int minY() {
@@ -180,6 +190,10 @@ public record DimensionType(OptionalLong fixedTime, boolean hasSkyLight, boolean
         return this.ambientLight;
     }
 
+    public MonsterSettings monsterSettings() {
+        return this.monsterSettings;
+    }
+
     static {
         BITS_FOR_Y = BlockPos.PACKED_Y_LENGTH;
         Y_SIZE = (1 << BITS_FOR_Y) - 32;
@@ -188,22 +202,39 @@ public record DimensionType(OptionalLong fixedTime, boolean hasSkyLight, boolean
         WAY_ABOVE_MAX_Y = MAX_Y << 4;
         WAY_BELOW_MIN_Y = MIN_Y << 4;
         DIRECT_CODEC = ExtraCodecs.catchDecoderException(RecordCodecBuilder.create((instance) -> {
-            return instance.group(Codec.LONG.optionalFieldOf("fixed_time").xmap((optional) -> {
-                return (OptionalLong)optional.map(OptionalLong::of).orElseGet(OptionalLong::empty);
-            }, (optionalLong) -> {
-                return optionalLong.isPresent() ? Optional.of(optionalLong.getAsLong()) : Optional.empty();
-            }).forGetter((dimensionType) -> {
-                return dimensionType.fixedTime;
-            }), Codec.BOOL.fieldOf("has_skylight").forGetter(DimensionType::hasSkyLight), Codec.BOOL.fieldOf("has_ceiling").forGetter(DimensionType::hasCeiling), Codec.BOOL.fieldOf("ultrawarm").forGetter(DimensionType::ultraWarm), Codec.BOOL.fieldOf("natural").forGetter(DimensionType::natural), Codec.doubleRange(9.999999747378752E-6, 3.0E7).fieldOf("coordinate_scale").forGetter(DimensionType::coordinateScale), Codec.BOOL.fieldOf("piglin_safe").forGetter(DimensionType::piglinSafe), Codec.BOOL.fieldOf("bed_works").forGetter(DimensionType::bedWorks), Codec.BOOL.fieldOf("respawn_anchor_works").forGetter(DimensionType::respawnAnchorWorks), Codec.BOOL.fieldOf("has_raids").forGetter(DimensionType::hasRaids), Codec.intRange(MIN_Y, MAX_Y).fieldOf("min_y").forGetter(DimensionType::minY), Codec.intRange(16, Y_SIZE).fieldOf("height").forGetter(DimensionType::height), Codec.intRange(0, Y_SIZE).fieldOf("logical_height").forGetter(DimensionType::logicalHeight), TagKey.hashedCodec(Registry.BLOCK_REGISTRY).fieldOf("infiniburn").forGetter((dimensionType) -> {
-                return dimensionType.infiniburn;
-            }), ResourceLocation.CODEC.fieldOf("effects").orElse(BuiltinDimensionTypes.OVERWORLD_EFFECTS).forGetter((dimensionType) -> {
-                return dimensionType.effectsLocation;
-            }), Codec.FLOAT.fieldOf("ambient_light").forGetter((dimensionType) -> {
-                return dimensionType.ambientLight;
-            })).apply(instance, (Function16)(DimensionType::new));
+            return instance.group(ExtraCodecs.asOptionalLong(Codec.LONG.optionalFieldOf("fixed_time")).forGetter(DimensionType::fixedTime), Codec.BOOL.fieldOf("has_skylight").forGetter(DimensionType::hasSkyLight), Codec.BOOL.fieldOf("has_ceiling").forGetter(DimensionType::hasCeiling), Codec.BOOL.fieldOf("ultrawarm").forGetter(DimensionType::ultraWarm), Codec.BOOL.fieldOf("natural").forGetter(DimensionType::natural), Codec.doubleRange(9.999999747378752E-6, 3.0E7).fieldOf("coordinate_scale").forGetter(DimensionType::coordinateScale), Codec.BOOL.fieldOf("bed_works").forGetter(DimensionType::bedWorks), Codec.BOOL.fieldOf("respawn_anchor_works").forGetter(DimensionType::respawnAnchorWorks), Codec.intRange(MIN_Y, MAX_Y).fieldOf("min_y").forGetter(DimensionType::minY), Codec.intRange(16, Y_SIZE).fieldOf("height").forGetter(DimensionType::height), Codec.intRange(0, Y_SIZE).fieldOf("logical_height").forGetter(DimensionType::logicalHeight), TagKey.hashedCodec(Registry.BLOCK_REGISTRY).fieldOf("infiniburn").forGetter(DimensionType::infiniburn), ResourceLocation.CODEC.fieldOf("effects").orElse(BuiltinDimensionTypes.OVERWORLD_EFFECTS).forGetter(DimensionType::effectsLocation), Codec.FLOAT.fieldOf("ambient_light").forGetter(DimensionType::ambientLight), DimensionType.MonsterSettings.CODEC.forGetter(DimensionType::monsterSettings)).apply(instance, (Function15)(DimensionType::new));
         }));
         MOON_BRIGHTNESS_PER_PHASE = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
         CODEC = RegistryFileCodec.create(Registry.DIMENSION_TYPE_REGISTRY, DIRECT_CODEC);
+    }
+
+    public static record MonsterSettings(boolean piglinSafe, boolean hasRaids, IntProvider monsterSpawnLightTest, int monsterSpawnBlockLightLimit) {
+        public static final MapCodec<MonsterSettings> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+            return instance.group(Codec.BOOL.fieldOf("piglin_safe").forGetter(MonsterSettings::piglinSafe), Codec.BOOL.fieldOf("has_raids").forGetter(MonsterSettings::hasRaids), IntProvider.codec(0, 15).fieldOf("monster_spawn_light_level").forGetter(MonsterSettings::monsterSpawnLightTest), Codec.intRange(0, 15).fieldOf("monster_spawn_block_light_limit").forGetter(MonsterSettings::monsterSpawnBlockLightLimit)).apply(instance, (Function4)(MonsterSettings::new));
+        });
+
+        public MonsterSettings(boolean bl, boolean bl2, IntProvider intProvider, int i) {
+            this.piglinSafe = bl;
+            this.hasRaids = bl2;
+            this.monsterSpawnLightTest = intProvider;
+            this.monsterSpawnBlockLightLimit = i;
+        }
+
+        public boolean piglinSafe() {
+            return this.piglinSafe;
+        }
+
+        public boolean hasRaids() {
+            return this.hasRaids;
+        }
+
+        public IntProvider monsterSpawnLightTest() {
+            return this.monsterSpawnLightTest;
+        }
+
+        public int monsterSpawnBlockLightLimit() {
+            return this.monsterSpawnBlockLightLimit;
+        }
     }
 }
 

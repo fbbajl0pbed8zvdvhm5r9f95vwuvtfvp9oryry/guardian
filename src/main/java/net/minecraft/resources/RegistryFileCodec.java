@@ -64,12 +64,14 @@ public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
                     ResourceKey<E> resourceKey = ResourceKey.create(this.registryKey, (ResourceLocation)pair.getFirst());
                     Optional<RegistryLoader.Bound> optional2 = registryOps.registryLoader();
                     if (optional2.isPresent()) {
-                        return ((RegistryLoader.Bound)optional2.get()).overrideElementFromResources(this.registryKey, this.elementCodec, resourceKey, registryOps.getAsJson()).map((holderx) -> {
-                            return Pair.of(holderx, pair.getSecond());
+                        return ((RegistryLoader.Bound)optional2.get()).overrideElementFromResources(this.registryKey, this.elementCodec, resourceKey, registryOps.getAsJson()).map((holder) -> {
+                            return Pair.of(holder, pair.getSecond());
                         });
                     } else {
-                        Holder<E> holder = registry.getOrCreateHolder(resourceKey);
-                        return DataResult.success(Pair.of(holder, pair.getSecond()), Lifecycle.stable());
+                        DataResult<Holder<E>> dataResult2 = registry.getOrCreateHolder(resourceKey);
+                        return dataResult2.map((holder) -> {
+                            return Pair.of(holder, pair.getSecond());
+                        }).setLifecycle(Lifecycle.stable());
                     }
                 }
             }

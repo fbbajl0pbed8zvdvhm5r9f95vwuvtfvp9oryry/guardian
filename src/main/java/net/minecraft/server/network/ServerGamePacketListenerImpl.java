@@ -4,6 +4,11 @@ import com.google.common.collect.Lists;
 import com.google.common.primitives.Floats;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.context.ParsedCommandNode;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
+import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.logging.LogUtils;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
@@ -18,6 +23,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
@@ -33,6 +39,7 @@ import net.minecraft.Util;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.PreviewedArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -40,8 +47,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.ChatDecorator;
 import net.minecraft.network.chat.ChatPreviewThrottler;
 import net.minecraft.network.chat.ChatType;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.PlayerChatMessage;
@@ -128,7 +137,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -161,6 +169,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 
 public class ServerGamePacketListenerImpl implements ServerPlayerConnection, ServerGamePacketListener {
@@ -203,8 +212,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     private int receivedMovePacketCount;
     private int knownMovePacketCount;
     private final ChatPreviewThrottler chatPreviewThrottler = new ChatPreviewThrottler();
+    private final AtomicReference<Instant> lastChatTimeStamp;
 
     public ServerGamePacketListenerImpl(MinecraftServer minecraftServer, Connection connection, ServerPlayer serverPlayer) {
+        this.lastChatTimeStamp = new AtomicReference(Instant.EPOCH);
         this.server = minecraftServer;
         this.connection = connection;
         connection.setListener(this);
@@ -337,11 +348,11 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         ((CompletableFuture)biFunction.apply(this.player.getTextFilter(), object)).thenAcceptAsync(consumer2, blockableEventLoop);
     }
 
-    private void filterTextPacket(String string, Consumer<TextFilter.FilteredText> consumer) {
+    private void filterTextPacket(String string, Consumer<FilteredText<String>> consumer) {
         this.filterTextPacket(string, consumer, TextFilter::processStreamMessage);
     }
 
-    private void filterTextPacket(List<String> list, Consumer<List<TextFilter.FilteredText>> consumer) {
+    private void filterTextPacket(List<String> list, Consumer<List<FilteredText<String>>> consumer) {
         this.filterTextPacket(list, consumer, TextFilter::processMessageBundle);
     }
 
@@ -708,21 +719,21 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
             Objects.requireNonNull(list);
             var10000.forEach(list::add);
             this.filterTextPacket((List)list, optional.isPresent() ? (listx) -> {
-                this.signBook((TextFilter.FilteredText)listx.get(0), listx.subList(1, listx.size()), i);
+                this.signBook((FilteredText)listx.get(0), listx.subList(1, listx.size()), i);
             } : (listx) -> {
                 this.updateBookContents(listx, i);
             });
         }
     }
 
-    private void updateBookContents(List<TextFilter.FilteredText> list, int i) {
+    private void updateBookContents(List<FilteredText<String>> list, int i) {
         ItemStack itemStack = this.player.getInventory().getItem(i);
         if (itemStack.is(Items.WRITABLE_BOOK)) {
             this.updateBookPages(list, UnaryOperator.identity(), itemStack);
         }
     }
 
-    private void signBook(TextFilter.FilteredText filteredText, List<TextFilter.FilteredText> list, int i) {
+    private void signBook(FilteredText<String> filteredText, List<FilteredText<String>> list, int i) {
         ItemStack itemStack = this.player.getInventory().getItem(i);
         if (itemStack.is(Items.WRITABLE_BOOK)) {
             ItemStack itemStack2 = new ItemStack(Items.WRITTEN_BOOK);
@@ -733,10 +744,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
 
             itemStack2.addTagElement("author", StringTag.valueOf(this.player.getName().getString()));
             if (this.player.isTextFilteringEnabled()) {
-                itemStack2.addTagElement("title", StringTag.valueOf(filteredText.getFiltered()));
+                itemStack2.addTagElement("title", StringTag.valueOf((String)filteredText.filteredOrElse("")));
             } else {
-                itemStack2.addTagElement("filtered_title", StringTag.valueOf(filteredText.getFiltered()));
-                itemStack2.addTagElement("title", StringTag.valueOf(filteredText.getRaw()));
+                itemStack2.addTagElement("filtered_title", StringTag.valueOf((String)filteredText.filteredOrElse("")));
+                itemStack2.addTagElement("title", StringTag.valueOf((String)filteredText.raw()));
             }
 
             this.updateBookPages(list, (string) -> {
@@ -746,11 +757,11 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         }
     }
 
-    private void updateBookPages(List<TextFilter.FilteredText> list, UnaryOperator<String> unaryOperator, ItemStack itemStack) {
+    private void updateBookPages(List<FilteredText<String>> list, UnaryOperator<String> unaryOperator, ItemStack itemStack) {
         ListTag listTag = new ListTag();
         if (this.player.isTextFilteringEnabled()) {
             Stream var10000 = list.stream().map((filteredTextx) -> {
-                return StringTag.valueOf((String)unaryOperator.apply(filteredTextx.getFiltered()));
+                return StringTag.valueOf((String)unaryOperator.apply((String)filteredTextx.filteredOrElse("")));
             });
             Objects.requireNonNull(listTag);
             var10000.forEach(listTag::add);
@@ -759,12 +770,11 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
             int i = 0;
 
             for(int j = list.size(); i < j; ++i) {
-                TextFilter.FilteredText filteredText = (TextFilter.FilteredText)list.get(i);
-                String string = filteredText.getRaw();
+                FilteredText<String> filteredText = (FilteredText)list.get(i);
+                String string = (String)filteredText.raw();
                 listTag.add(StringTag.valueOf((String)unaryOperator.apply(string)));
-                String string2 = filteredText.getFiltered();
-                if (!string.equals(string2)) {
-                    compoundTag.putString(String.valueOf(i), (String)unaryOperator.apply(string2));
+                if (filteredText.isFiltered()) {
+                    compoundTag.putString(String.valueOf(i), (String)unaryOperator.apply((String)filteredText.filteredOrElse("")));
                 }
             }
 
@@ -1151,29 +1161,52 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     public void handleChat(ServerboundChatPacket serverboundChatPacket) {
         if (isChatMessageIllegal(serverboundChatPacket.getMessage())) {
             this.disconnect(Component.translatable("multiplayer.disconnect.illegal_characters"));
-        } else if (serverboundChatPacket.hasExpired(Instant.now())) {
-            LOGGER.warn((String)"{} tried to send expired message: '{}'", (Object)this.player.getName().getString(), (Object)serverboundChatPacket.getMessage());
         } else {
-            this.filterTextPacket(serverboundChatPacket.getMessage(), (filteredText) -> {
-                this.handleChat(serverboundChatPacket, filteredText);
-            });
+            Instant instant = serverboundChatPacket.getTimeStamp();
+            if (!this.isChatExpired(instant) && !this.isChatOutOfOrder(instant)) {
+                this.filterTextPacket(serverboundChatPacket.getMessage(), (filteredText) -> {
+                    this.handleChat(serverboundChatPacket, filteredText);
+                });
+            } else {
+                LOGGER.warn((String)"{} tried to send expired or out-of-order message: '{}'", (Object)this.player.getName().getString(), (Object)serverboundChatPacket.getMessage());
+            }
         }
     }
 
     public void handleChatCommand(ServerboundChatCommandPacket serverboundChatCommandPacket) {
         if (isChatMessageIllegal(serverboundChatCommandPacket.command())) {
             this.disconnect(Component.translatable("multiplayer.disconnect.illegal_characters"));
-        } else if (serverboundChatCommandPacket.hasExpired(Instant.now())) {
-            LOGGER.warn((String)"{} tried to send expired command: '{}'", (Object)this.player.getName().getString(), (Object)serverboundChatCommandPacket.command());
         } else {
-            PacketUtils.ensureRunningOnSameThread(serverboundChatCommandPacket, this, (ServerLevel)this.player.getLevel());
-            if (this.resetLastActionTime()) {
-                CommandSourceStack commandSourceStack = this.player.createCommandSourceStack().withSigningContext(serverboundChatCommandPacket.signingContext(this.player.getUUID()));
-                this.server.getCommands().performCommand(commandSourceStack, serverboundChatCommandPacket.command());
-                this.detectRateSpam();
-            }
+            Instant instant = serverboundChatCommandPacket.timeStamp();
+            if (!this.isChatExpired(instant) && !this.isChatOutOfOrder(instant)) {
+                PacketUtils.ensureRunningOnSameThread(serverboundChatCommandPacket, this, (ServerLevel)this.player.getLevel());
+                if (this.resetLastActionTime()) {
+                    CommandSourceStack commandSourceStack = this.player.createCommandSourceStack().withSigningContext(serverboundChatCommandPacket.signingContext(this.player.getUUID()));
+                    this.server.getCommands().performCommand(commandSourceStack, serverboundChatCommandPacket.command());
+                    this.detectRateSpam();
+                }
 
+            } else {
+                LOGGER.warn((String)"{} tried to send expired or out-of-order command: '{}'", (Object)this.player.getName().getString(), (Object)serverboundChatCommandPacket.command());
+            }
         }
+    }
+
+    private boolean isChatExpired(Instant instant) {
+        Instant instant2 = instant.plus(ServerboundChatPacket.MESSAGE_EXPIRES_AFTER);
+        return Instant.now().isAfter(instant2);
+    }
+
+    private boolean isChatOutOfOrder(Instant instant) {
+        Instant instant2;
+        do {
+            instant2 = (Instant)this.lastChatTimeStamp.get();
+            if (instant.isBefore(instant2)) {
+                return true;
+            }
+        } while(!this.lastChatTimeStamp.compareAndSet(instant2, instant));
+
+        return false;
     }
 
     private static boolean isChatMessageIllegal(String string) {
@@ -1198,21 +1231,23 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         }
     }
 
-    private void handleChat(ServerboundChatPacket serverboundChatPacket, TextFilter.FilteredText filteredText) {
+    private void handleChat(ServerboundChatPacket serverboundChatPacket, FilteredText<String> filteredText) {
         if (this.resetLastActionTime()) {
-            Component component = Component.literal(serverboundChatPacket.getMessage());
             MessageSignature messageSignature = serverboundChatPacket.getSignature(this.player.getUUID());
-            PlayerChatMessage playerChatMessage = this.server.getChatDecorator().decorate(this.player, component, messageSignature, serverboundChatPacket.signedPreview());
-            ProfilePublicKey profilePublicKey = this.player.getProfilePublicKey();
-            if (profilePublicKey != null && !playerChatMessage.verify(profilePublicKey)) {
-                LOGGER.warn((String)"{} sent message with invalid signature: '{}'", (Object)this.player.getName().getString(), (Object)playerChatMessage.signedContent().getString());
-                return;
-            }
-
-            this.server.getPlayerList().broadcastChatMessage(playerChatMessage, filteredText, this.player, ChatType.CHAT);
-            this.detectRateSpam();
+            boolean bl = serverboundChatPacket.signedPreview();
+            ChatDecorator chatDecorator = this.server.getChatDecorator();
+            chatDecorator.decorateChat(this.player, filteredText.map(Component::literal), messageSignature, bl).thenAcceptAsync(this::broadcastChatMessage, this.server);
         }
 
+    }
+
+    private void broadcastChatMessage(FilteredText<PlayerChatMessage> filteredText) {
+        if (!((PlayerChatMessage)filteredText.raw()).verify(this.player)) {
+            LOGGER.warn((String)"{} sent message with invalid signature: '{}'", (Object)this.player.getName().getString(), (Object)((PlayerChatMessage)filteredText.raw()).signedContent().getString());
+        } else {
+            this.server.getPlayerList().broadcastChatMessage(filteredText, this.player, ChatType.CHAT);
+            this.detectRateSpam();
+        }
     }
 
     private void detectRateSpam() {
@@ -1225,19 +1260,60 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
 
     public void handleChatPreview(ServerboundChatPreviewPacket serverboundChatPreviewPacket) {
         if (this.server.previewsChat()) {
-            this.chatPreviewThrottler.execute(() -> {
+            this.chatPreviewThrottler.schedule(() -> {
+                int i = serverboundChatPreviewPacket.queryId();
                 String string = serverboundChatPreviewPacket.query();
-                Component component = Component.literal(string);
-                Component component2 = this.server.getChatDecorator().decorate(this.player, (Component)component);
-                if (!component.equals(component2)) {
-                    this.send(new ClientboundChatPreviewPacket(serverboundChatPreviewPacket.queryId(), component2));
-                } else {
-                    this.send(new ClientboundChatPreviewPacket(serverboundChatPreviewPacket.queryId(), (Component)null));
-                }
-
+                return this.queryPreview(string).thenAccept((component) -> {
+                    this.send(new ClientboundChatPreviewPacket(i, component));
+                });
             });
         }
 
+    }
+
+    private CompletableFuture<Component> queryPreview(String string) {
+        String string2 = StringUtils.normalizeSpace(string);
+        return string2.startsWith("/") ? this.queryCommandPreview(string2.substring(1)) : this.queryChatPreview(string);
+    }
+
+    private CompletableFuture<Component> queryChatPreview(String string) {
+        Component component = Component.literal(string);
+        return this.server.getChatDecorator().decorate(this.player, component).thenApply((component2) -> {
+            return !component.equals(component2) ? component2 : null;
+        });
+    }
+
+    private CompletableFuture<Component> queryCommandPreview(String string) {
+        CommandSourceStack commandSourceStack = this.player.createCommandSourceStack();
+        ParseResults<CommandSourceStack> parseResults = this.server.getCommands().getDispatcher().parse((String)string, commandSourceStack);
+        return this.getPreviewedArgument(parseResults.getContext());
+    }
+
+    private CompletableFuture<Component> getPreviewedArgument(CommandContextBuilder<CommandSourceStack> commandContextBuilder) {
+        CommandContextBuilder<CommandSourceStack> commandContextBuilder2 = commandContextBuilder.getLastChild();
+        if (commandContextBuilder2.getArguments().isEmpty()) {
+            return CompletableFuture.completedFuture((Object)null);
+        } else {
+            List<? extends ParsedCommandNode<?>> list = commandContextBuilder2.getNodes();
+
+            for(int i = list.size() - 1; i >= 0; --i) {
+                CommandNode<?> commandNode = ((ParsedCommandNode)list.get(i)).getNode();
+                if (commandNode instanceof ArgumentCommandNode) {
+                    ArgumentCommandNode<?, ?> argumentCommandNode = (ArgumentCommandNode)commandNode;
+
+                    try {
+                        CompletableFuture<Component> completableFuture = PreviewedArgument.resolvePreviewed(argumentCommandNode, commandContextBuilder2);
+                        if (completableFuture != null) {
+                            return completableFuture;
+                        }
+                    } catch (CommandSyntaxException var8) {
+                        return CompletableFuture.completedFuture((Object)null);
+                    }
+                }
+            }
+
+            return CompletableFuture.completedFuture((Object)null);
+        }
     }
 
     public void handleAnimate(ServerboundSwingPacket serverboundSwingPacket) {
@@ -1473,7 +1549,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
         });
     }
 
-    private void updateSignText(ServerboundSignUpdatePacket serverboundSignUpdatePacket, List<TextFilter.FilteredText> list) {
+    private void updateSignText(ServerboundSignUpdatePacket serverboundSignUpdatePacket, List<FilteredText<String>> list) {
         this.player.resetLastActionTime();
         ServerLevel serverLevel = this.player.getLevel();
         BlockPos blockPos = serverboundSignUpdatePacket.getPos();
@@ -1491,11 +1567,11 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
             }
 
             for(int i = 0; i < list.size(); ++i) {
-                TextFilter.FilteredText filteredText = (TextFilter.FilteredText)list.get(i);
+                FilteredText<Component> filteredText = ((FilteredText)list.get(i)).map(Component::literal);
                 if (this.player.isTextFilteringEnabled()) {
-                    signBlockEntity.setMessage(i, Component.literal(filteredText.getFiltered()));
+                    signBlockEntity.setMessage(i, (Component)filteredText.filteredOrElse(CommonComponents.EMPTY));
                 } else {
-                    signBlockEntity.setMessage(i, Component.literal(filteredText.getRaw()), Component.literal(filteredText.getFiltered()));
+                    signBlockEntity.setMessage(i, (Component)filteredText.raw(), (Component)filteredText.filteredOrElse(CommonComponents.EMPTY));
                 }
             }
 

@@ -94,11 +94,20 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
             BitSet bitSet = new BitSet();
             ChunkPos.rangeClosed(chunkPos, chunkPos2).forEach((chunkPosx) -> {
                 CollectFields collectFields = new CollectFields(new FieldSelector[]{new FieldSelector(IntTag.TYPE, "DataVersion"), new FieldSelector(CompoundTag.TYPE, "blending_data")});
-                this.scanChunk(chunkPosx, collectFields).join();
+
+                try {
+                    this.scanChunk(chunkPosx, collectFields).join();
+                } catch (Exception var7) {
+                    LOGGER.warn((String)"Failed to scan chunk {}", (Object)chunkPosx, (Object)var7);
+                    return;
+                }
+
                 Tag tag = collectFields.getResult();
                 if (tag instanceof CompoundTag compoundTag) {
-                    int i = chunkPosx.getRegionLocalZ() * 32 + chunkPosx.getRegionLocalX();
-                    bitSet.set(i, this.isOldChunk(compoundTag));
+                    if (this.isOldChunk(compoundTag)) {
+                        int i = chunkPosx.getRegionLocalZ() * 32 + chunkPosx.getRegionLocalX();
+                        bitSet.set(i);
+                    }
                 }
 
             });

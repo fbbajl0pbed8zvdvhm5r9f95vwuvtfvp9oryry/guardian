@@ -37,7 +37,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     public final boolean active;
     private final Player owner;
 
-    public InventoryMenu(Inventory inventory, boolean bl, Player player) {
+    public InventoryMenu(Inventory inventory, boolean bl, final Player player) {
         super((MenuType)null, 0);
         this.active = bl;
         this.owner = player;
@@ -54,6 +54,11 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         for(n = 0; n < 4; ++n) {
             final EquipmentSlot equipmentSlot = SLOT_IDS[n];
             this.addSlot(new Slot(inventory, 39 - n, 8, 8 + n * 18) {
+                public void set(ItemStack itemStack) {
+                    super.set(itemStack);
+                    player.onEquipItem(equipmentSlot, itemStack);
+                }
+
                 public int getMaxStackSize() {
                     return 1;
                 }
@@ -62,9 +67,9 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
                     return equipmentSlot == Mob.getEquipmentSlotForItem(itemStack);
                 }
 
-                public boolean mayPickup(Player player) {
+                public boolean mayPickup(Player playerx) {
                     ItemStack itemStack = this.getItem();
-                    return !itemStack.isEmpty() && !player.isCreative() && EnchantmentHelper.hasBindingCurse(itemStack) ? false : super.mayPickup(player);
+                    return !itemStack.isEmpty() && !playerx.isCreative() && EnchantmentHelper.hasBindingCurse(itemStack) ? false : super.mayPickup(playerx);
                 }
 
                 public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {

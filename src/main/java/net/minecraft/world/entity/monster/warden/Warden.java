@@ -106,7 +106,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     public AnimationState diggingAnimationState = new AnimationState();
     public AnimationState attackAnimationState = new AnimationState();
     public AnimationState sonicBoomAnimationState = new AnimationState();
-    private final DynamicGameEventListener<VibrationListener> dynamicGameEventListener = new DynamicGameEventListener(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this, (VibrationListener.ReceivingEvent)null, 0, 0));
+    private final DynamicGameEventListener<VibrationListener> dynamicGameEventListener = new DynamicGameEventListener(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this, (VibrationListener.ReceivingEvent)null, 0.0F, 0));
     private AngerManagement angerManagement = new AngerManagement(this::canTargetEntity, Collections.emptyList());
 
     public Warden(EntityType<? extends Monster> entityType, Level level) {
@@ -270,11 +270,11 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     public void handleEntityEvent(byte b) {
         if (b == 4) {
             this.roarAnimationState.stop();
-            this.attackAnimationState.start();
+            this.attackAnimationState.start(this.tickCount);
         } else if (b == 61) {
             this.tendrilAnimation = 10;
         } else if (b == 62) {
-            this.sonicBoomAnimationState.start();
+            this.sonicBoomAnimationState.start(this.tickCount);
         } else {
             super.handleEntityEvent(b);
         }
@@ -314,16 +314,16 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         if (DATA_POSE.equals(entityDataAccessor)) {
             switch (this.getPose()) {
                 case EMERGING:
-                    this.emergeAnimationState.start();
+                    this.emergeAnimationState.start(this.tickCount);
                     break;
                 case DIGGING:
-                    this.diggingAnimationState.start();
+                    this.diggingAnimationState.start(this.tickCount);
                     break;
                 case ROARING:
-                    this.roarAnimationState.start();
+                    this.roarAnimationState.start(this.tickCount);
                     break;
                 case SNIFFING:
-                    this.sniffAnimationState.start();
+                    this.sniffAnimationState.start(this.tickCount);
             }
         }
 
@@ -549,7 +549,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         }
     }
 
-    public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, int i) {
+    public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, float f) {
         this.brain.setMemoryWithExpiry(MemoryModuleType.VIBRATION_COOLDOWN, Unit.INSTANCE, 40L);
         serverLevel.broadcastEntityEvent(this, (byte)61);
         this.playSound(SoundEvents.WARDEN_TENDRIL_CLICKS, 5.0F, this.getVoicePitch());

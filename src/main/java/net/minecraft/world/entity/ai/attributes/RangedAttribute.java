@@ -28,8 +28,7 @@ public class RangedAttribute extends Attribute {
     }
 
     public double sanitizeValue(double d) {
-        d = Mth.clamp(d, this.minValue, this.maxValue);
-        return d;
+        return Double.isNaN(d) ? this.minValue : Mth.clamp(d, this.minValue, this.maxValue);
     }
 }
 

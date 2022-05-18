@@ -144,7 +144,7 @@ public class ChaseClient {
 
     private void handleTeleport(Scanner scanner) {
         this.parseTarget(scanner).ifPresent((teleportTarget) -> {
-            this.executeCommand(String.format(Locale.ROOT, "/execute in %s run tp @s %.3f %.3f %.3f %.3f %.3f", teleportTarget.level.location(), teleportTarget.pos.x, teleportTarget.pos.y, teleportTarget.pos.z, teleportTarget.rot.y, teleportTarget.rot.x));
+            this.executeCommand(String.format(Locale.ROOT, "execute in %s run tp @s %.3f %.3f %.3f %.3f %.3f", teleportTarget.level.location(), teleportTarget.pos.x, teleportTarget.pos.y, teleportTarget.pos.z, teleportTarget.rot.y, teleportTarget.rot.x));
         });
     }
 

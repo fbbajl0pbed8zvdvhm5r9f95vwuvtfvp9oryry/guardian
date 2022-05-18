@@ -218,11 +218,11 @@ public final class Biome {
         return FoliageColor.get(d, e);
     }
 
-    public final float getDownfall() {
+    public float getDownfall() {
         return this.climateSettings.downfall;
     }
 
-    public final float getBaseTemperature() {
+    public float getBaseTemperature() {
         return this.climateSettings.temperature;
     }
 
@@ -230,11 +230,11 @@ public final class Biome {
         return this.specialEffects;
     }
 
-    public final int getWaterColor() {
+    public int getWaterColor() {
         return this.specialEffects.getWaterColor();
     }
 
-    public final int getWaterFogColor() {
+    public int getWaterFogColor() {
         return this.specialEffects.getWaterFogColor();
     }
 
@@ -266,7 +266,7 @@ public final class Biome {
         BIOME_INFO_NOISE = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(2345L)), ImmutableList.of(0));
     }
 
-    static class ClimateSettings {
+    static record ClimateSettings(Precipitation precipitation, float temperature, TemperatureModifier temperatureModifier, float downfall) {
         public static final MapCodec<ClimateSettings> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
             return instance.group(Biome.Precipitation.CODEC.fieldOf("precipitation").forGetter((climateSettings) -> {
                 return climateSettings.precipitation;
@@ -278,16 +278,28 @@ public final class Biome {
                 return climateSettings.downfall;
             })).apply(instance, (Function4)(ClimateSettings::new));
         });
-        final Precipitation precipitation;
-        final float temperature;
-        final TemperatureModifier temperatureModifier;
-        final float downfall;
 
         ClimateSettings(Precipitation precipitation, float f, TemperatureModifier temperatureModifier, float g) {
             this.precipitation = precipitation;
             this.temperature = f;
             this.temperatureModifier = temperatureModifier;
             this.downfall = g;
+        }
+
+        public Precipitation precipitation() {
+            return this.precipitation;
+        }
+
+        public float temperature() {
+            return this.temperature;
+        }
+
+        public TemperatureModifier temperatureModifier() {
+            return this.temperatureModifier;
+        }
+
+        public float downfall() {
+            return this.downfall;
         }
     }
 
@@ -369,10 +381,6 @@ public final class Biome {
 
         public BiomeBuilder() {
             this.temperatureModifier = Biome.TemperatureModifier.NONE;
-        }
-
-        public static BiomeBuilder from(Biome biome) {
-            return (new BiomeBuilder()).precipitation(biome.getPrecipitation()).temperature(biome.getBaseTemperature()).downfall(biome.getDownfall()).specialEffects(biome.getSpecialEffects()).generationSettings(biome.getGenerationSettings()).mobSpawnSettings(biome.getMobSettings());
         }
 
         public BiomeBuilder precipitation(Precipitation precipitation) {

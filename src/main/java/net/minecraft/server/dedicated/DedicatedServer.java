@@ -2,8 +2,6 @@ package net.minecraft.server.dedicated;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.GameProfileRepository;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
@@ -29,10 +27,10 @@ import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.chat.ChatDecorator;
 import net.minecraft.server.ConsoleInput;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerInterface;
+import net.minecraft.server.Services;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.gui.MinecraftServerGui;
 import net.minecraft.server.level.ServerLevel;
@@ -73,14 +71,12 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     private MinecraftServerGui gui;
     @Nullable
     private final TextFilterClient textFilterClient;
-    private final ChatDecorator chatDecorator;
 
-    public DedicatedServer(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, WorldStem worldStem, DedicatedServerSettings dedicatedServerSettings, DataFixer dataFixer, MinecraftSessionService minecraftSessionService, GameProfileRepository gameProfileRepository, GameProfileCache gameProfileCache, ChunkProgressListenerFactory chunkProgressListenerFactory) {
-        super(thread, levelStorageAccess, packRepository, worldStem, Proxy.NO_PROXY, dataFixer, minecraftSessionService, gameProfileRepository, gameProfileCache, chunkProgressListenerFactory);
+    public DedicatedServer(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, WorldStem worldStem, DedicatedServerSettings dedicatedServerSettings, DataFixer dataFixer, Services services, ChunkProgressListenerFactory chunkProgressListenerFactory) {
+        super(thread, levelStorageAccess, packRepository, worldStem, Proxy.NO_PROXY, dataFixer, services, chunkProgressListenerFactory);
         this.settings = dedicatedServerSettings;
         this.rconConsoleSource = new RconConsoleSource(this);
         this.textFilterClient = TextFilterClient.createFromConfig(dedicatedServerSettings.getProperties().textFilteringConfig);
-        this.chatDecorator = this.getProperties().testRainbowChat ? ChatDecorator.testRainbowChat() : ChatDecorator.PLAIN;
     }
 
     public boolean initServer() throws IOException {
@@ -161,7 +157,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         } else {
             this.setPlayerList(new DedicatedPlayerList(this, this.registryAccess(), this.playerDataStorage));
             long l = Util.getNanos();
-            SkullBlockEntity.setup(this.getProfileCache(), this.getSessionService(), this);
+            SkullBlockEntity.setup(this.services, this);
             GameProfileCache.setUsesAuthentication(this.usesAuthentication());
             LOGGER.info((String)"Preparing level \"{}\"", (Object)this.getLevelIdName());
             this.loadLevel();
@@ -304,7 +300,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     public void handleConsoleInputs() {
         while(!this.consoleInput.isEmpty()) {
             ConsoleInput consoleInput = (ConsoleInput)this.consoleInput.remove(0);
-            this.getCommands().performCommand(consoleInput.source, consoleInput.msg);
+            this.getCommands().performPrefixedCommand(consoleInput.source, consoleInput.msg);
         }
 
     }
@@ -323,10 +319,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     public boolean previewsChat() {
         return this.getProperties().previewsChat;
-    }
-
-    public ChatDecorator getChatDecorator() {
-        return this.chatDecorator;
     }
 
     public DedicatedPlayerList getPlayerList() {
@@ -511,7 +503,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     public String runCommand(String string) {
         this.rconConsoleSource.prepareForCommand();
         this.executeBlocking(() -> {
-            this.getCommands().performCommand(this.rconConsoleSource.createCommandSourceStack(), string);
+            this.getCommands().performPrefixedCommand(this.rconConsoleSource.createCommandSourceStack(), string);
         });
         return this.rconConsoleSource.getCommandResponse();
     }

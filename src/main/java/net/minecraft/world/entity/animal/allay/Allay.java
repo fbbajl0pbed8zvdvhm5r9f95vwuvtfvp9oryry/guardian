@@ -78,7 +78,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationL
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 20, true);
         this.setCanPickUpLoot(this.canPickUpLoot());
-        this.dynamicGameEventListener = new DynamicGameEventListener(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this, (VibrationListener.ReceivingEvent)null, 0, 0));
+        this.dynamicGameEventListener = new DynamicGameEventListener(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this, (VibrationListener.ReceivingEvent)null, 0.0F, 0));
     }
 
     protected Brain.Provider<Allay> brainProvider() {
@@ -319,7 +319,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationL
         }
     }
 
-    public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, int i) {
+    public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, float f) {
         if (gameEvent == GameEvent.NOTE_BLOCK_PLAY) {
             AllayAi.hearNoteblock(this, new BlockPos(blockPos));
         }

@@ -94,12 +94,12 @@ public class WorldPresets {
             this.structureSets = BuiltinRegistries.STRUCTURE_SETS;
             this.noiseSettings = BuiltinRegistries.NOISE_GENERATOR_SETTINGS;
             this.noises = BuiltinRegistries.NOISE;
-            this.overworldDimensionType = this.dimensionTypes.getOrCreateHolder(BuiltinDimensionTypes.OVERWORLD);
-            this.netherDimensionType = this.dimensionTypes.getOrCreateHolder(BuiltinDimensionTypes.NETHER);
-            this.netherNoiseSettings = this.noiseSettings.getOrCreateHolder(NoiseGeneratorSettings.NETHER);
+            this.overworldDimensionType = this.dimensionTypes.getOrCreateHolderOrThrow(BuiltinDimensionTypes.OVERWORLD);
+            this.netherDimensionType = this.dimensionTypes.getOrCreateHolderOrThrow(BuiltinDimensionTypes.NETHER);
+            this.netherNoiseSettings = this.noiseSettings.getOrCreateHolderOrThrow(NoiseGeneratorSettings.NETHER);
             this.netherStem = new LevelStem(this.netherDimensionType, new NoiseBasedChunkGenerator(this.structureSets, this.noises, MultiNoiseBiomeSource.Preset.NETHER.biomeSource(this.biomes), this.netherNoiseSettings));
-            this.endDimensionType = this.dimensionTypes.getOrCreateHolder(BuiltinDimensionTypes.END);
-            this.endNoiseSettings = this.noiseSettings.getOrCreateHolder(NoiseGeneratorSettings.END);
+            this.endDimensionType = this.dimensionTypes.getOrCreateHolderOrThrow(BuiltinDimensionTypes.END);
+            this.endNoiseSettings = this.noiseSettings.getOrCreateHolderOrThrow(NoiseGeneratorSettings.END);
             this.endStem = new LevelStem(this.endDimensionType, new NoiseBasedChunkGenerator(this.structureSets, this.noises, new TheEndBiomeSource(this.biomes), this.endNoiseSettings));
             this.presets = registry;
         }
@@ -122,13 +122,13 @@ public class WorldPresets {
 
         public Holder<WorldPreset> run() {
             MultiNoiseBiomeSource multiNoiseBiomeSource = MultiNoiseBiomeSource.Preset.OVERWORLD.biomeSource(this.biomes);
-            Holder<NoiseGeneratorSettings> holder = this.noiseSettings.getOrCreateHolder(NoiseGeneratorSettings.OVERWORLD);
+            Holder<NoiseGeneratorSettings> holder = this.noiseSettings.getOrCreateHolderOrThrow(NoiseGeneratorSettings.OVERWORLD);
             this.registerCustomOverworldPreset(WorldPresets.NORMAL, this.makeNoiseBasedOverworld(multiNoiseBiomeSource, holder));
-            Holder<NoiseGeneratorSettings> holder2 = this.noiseSettings.getOrCreateHolder(NoiseGeneratorSettings.LARGE_BIOMES);
+            Holder<NoiseGeneratorSettings> holder2 = this.noiseSettings.getOrCreateHolderOrThrow(NoiseGeneratorSettings.LARGE_BIOMES);
             this.registerCustomOverworldPreset(WorldPresets.LARGE_BIOMES, this.makeNoiseBasedOverworld(multiNoiseBiomeSource, holder2));
-            Holder<NoiseGeneratorSettings> holder3 = this.noiseSettings.getOrCreateHolder(NoiseGeneratorSettings.AMPLIFIED);
+            Holder<NoiseGeneratorSettings> holder3 = this.noiseSettings.getOrCreateHolderOrThrow(NoiseGeneratorSettings.AMPLIFIED);
             this.registerCustomOverworldPreset(WorldPresets.AMPLIFIED, this.makeNoiseBasedOverworld(multiNoiseBiomeSource, holder3));
-            this.registerCustomOverworldPreset(WorldPresets.SINGLE_BIOME_SURFACE, this.makeNoiseBasedOverworld(new FixedBiomeSource(this.biomes.getOrCreateHolder(Biomes.PLAINS)), holder));
+            this.registerCustomOverworldPreset(WorldPresets.SINGLE_BIOME_SURFACE, this.makeNoiseBasedOverworld(new FixedBiomeSource(this.biomes.getOrCreateHolderOrThrow(Biomes.PLAINS)), holder));
             this.registerCustomOverworldPreset(WorldPresets.FLAT, this.makeOverworld(new FlatLevelSource(this.structureSets, FlatLevelGeneratorSettings.getDefault(this.biomes, this.structureSets))));
             return this.registerCustomOverworldPreset(WorldPresets.DEBUG, this.makeOverworld(new DebugLevelSource(this.structureSets, this.biomes)));
         }

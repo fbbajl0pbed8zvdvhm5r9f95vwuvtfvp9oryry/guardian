@@ -23,6 +23,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -47,6 +48,8 @@ public class ExtraCodecs {
     public static final Codec<Instant> INSTANT_ISO8601;
     public static final Codec<byte[]> BASE64_STRING;
     public static final Codec<TagOrElementLocation> TAG_OR_ELEMENT_ID;
+    public static final Function<Optional<Long>, OptionalLong> toOptionalLong;
+    public static final Function<OptionalLong, Optional<Long>> fromOptionalLong;
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> codec, Codec<S> codec2) {
         return new XorCodec(codec, codec2);
@@ -275,6 +278,10 @@ public class ExtraCodecs {
         return var10000.comapFlatMap(var10001, dateTimeFormatter::format);
     }
 
+    public static MapCodec<OptionalLong> asOptionalLong(MapCodec<Optional<Long>> mapCodec) {
+        return mapCodec.xmap(toOptionalLong, fromOptionalLong);
+    }
+
     static {
         UUID = UUIDUtil.CODEC;
         NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, (integer) -> {
@@ -310,6 +317,12 @@ public class ExtraCodecs {
                 return new TagOrElementLocation(resourceLocation, false);
             });
         }, TagOrElementLocation::decoratedId);
+        toOptionalLong = (optional) -> {
+            return (OptionalLong)optional.map(OptionalLong::of).orElseGet(OptionalLong::empty);
+        };
+        fromOptionalLong = (optionalLong) -> {
+            return optionalLong.isPresent() ? Optional.of(optionalLong.getAsLong()) : Optional.empty();
+        };
     }
 
     private static final class XorCodec<F, S> implements Codec<Either<F, S>> {

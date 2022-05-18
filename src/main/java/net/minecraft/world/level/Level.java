@@ -112,7 +112,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         this.levelData = writableLevelData;
         this.dimensionTypeRegistration = holder;
         this.dimensionTypeId = (ResourceKey)holder.unwrapKey().orElseThrow(() -> {
-            return new IllegalArgumentException("Dimensions must be registered");
+            return new IllegalArgumentException("Dimension must be registered, got " + holder);
         });
         final DimensionType dimensionType = (DimensionType)holder.value();
         this.dimension = resourceKey;

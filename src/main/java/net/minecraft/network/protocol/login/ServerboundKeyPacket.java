@@ -1,10 +1,8 @@
 package net.minecraft.network.protocol.login;
 
 import com.mojang.datafixers.util.Either;
-import java.security.GeneralSecurityException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
-import java.security.Signature;
 import java.util.Arrays;
 import java.util.Optional;
 import javax.crypto.SecretKey;
@@ -50,14 +48,10 @@ public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
         return (Boolean)this.nonceOrSaltSignature.map((bsx) -> {
             return false;
         }, (saltSignaturePair) -> {
-            try {
-                Signature signature = profilePublicKey.verifySignature();
-                signature.update(bs);
-                signature.update(saltSignaturePair.saltAsBytes());
-                return signature.verify(saltSignaturePair.signature());
-            } catch (CryptException | GeneralSecurityException var4) {
-                return false;
-            }
+            return profilePublicKey.createSignatureValidator().validate((output) -> {
+                output.update(bs);
+                output.update(saltSignaturePair.saltAsBytes());
+            }, saltSignaturePair.signature());
         });
     }
 

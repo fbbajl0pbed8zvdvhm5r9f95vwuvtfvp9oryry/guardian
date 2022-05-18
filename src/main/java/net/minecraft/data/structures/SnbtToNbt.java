@@ -146,7 +146,7 @@ public class SnbtToNbt implements DataProvider {
             path3 = DUMP_SNBT_TO.resolve(taskResult.name + ".snbt");
 
             try {
-                NbtToSnbt.writeSnbt(path3, taskResult.snbtPayload);
+                NbtToSnbt.writeSnbt(CachedOutput.NO_CACHE, path3, taskResult.snbtPayload);
             } catch (IOException var7) {
                 LOGGER.error("Couldn't write structure SNBT {} at {}", taskResult.name, path3, var7);
             }

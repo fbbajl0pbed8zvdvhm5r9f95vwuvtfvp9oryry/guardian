@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 
@@ -22,8 +23,8 @@ public class BiomeFilter extends PlacementFilter {
         PlacedFeature placedFeature = (PlacedFeature)placementContext.topFeature().orElseThrow(() -> {
             return new IllegalStateException("Tried to biome check an unregistered feature, or a feature that should not restrict the biome");
         });
-        Biome biome = (Biome)placementContext.getLevel().getBiome(blockPos).value();
-        return biome.getGenerationSettings().hasFeature(placedFeature);
+        Holder<Biome> holder = placementContext.getLevel().getBiome(blockPos);
+        return placementContext.generator().getBiomeGenerationSettings(holder).hasFeature(placedFeature);
     }
 
     public PlacementModifierType<?> type() {

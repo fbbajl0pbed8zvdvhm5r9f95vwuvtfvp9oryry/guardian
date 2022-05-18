@@ -821,7 +821,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
                 return villager.wantsToSpawnGolem(l);
             }).limit(5L).collect(Collectors.toList());
             if (list2.size() >= i) {
-                if (SpawnUtil.trySpawnMob(EntityType.IRON_GOLEM, MobSpawnType.MOB_SUMMONED, serverLevel, this.blockPosition(), 10, 8, 6).isPresent()) {
+                if (SpawnUtil.trySpawnMob(EntityType.IRON_GOLEM, MobSpawnType.MOB_SUMMONED, serverLevel, this.blockPosition(), 10, 8, 6, SpawnUtil.Strategy.LEGACY_IRON_GOLEM).isPresent()) {
                     list.forEach(GolemSensor::golemDetected);
                 }
             }

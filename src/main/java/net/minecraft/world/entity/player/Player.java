@@ -1586,8 +1586,9 @@ public abstract class Player extends LivingEntity {
         return new LivingEntity.Fallsounds(SoundEvents.PLAYER_SMALL_FALL, SoundEvents.PLAYER_BIG_FALL);
     }
 
-    public void killed(ServerLevel serverLevel, LivingEntity livingEntity) {
+    public boolean wasKilled(ServerLevel serverLevel, LivingEntity livingEntity) {
         this.awardStat(Stats.ENTITY_KILLED.get(livingEntity.getType()));
+        return true;
     }
 
     public void makeStuckInBlock(BlockState blockState, Vec3 vec3) {
@@ -1741,19 +1742,21 @@ public abstract class Player extends LivingEntity {
         }
     }
 
+    protected boolean doesEmitEquipEvent(EquipmentSlot equipmentSlot) {
+        return equipmentSlot.getType() == EquipmentSlot.Type.ARMOR;
+    }
+
     public void setItemSlot(EquipmentSlot equipmentSlot, ItemStack itemStack) {
         this.verifyEquippedItem(itemStack);
         if (equipmentSlot == EquipmentSlot.MAINHAND) {
-            this.equipEventAndSound(itemStack, false);
             this.inventory.items.set(this.inventory.selected, itemStack);
         } else if (equipmentSlot == EquipmentSlot.OFFHAND) {
-            this.equipEventAndSound(itemStack, true);
             this.inventory.offhand.set(0, itemStack);
         } else if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
-            this.equipEventAndSound(itemStack, true);
             this.inventory.armor.set(equipmentSlot.getIndex(), itemStack);
         }
 
+        this.onEquipItem(equipmentSlot, itemStack);
     }
 
     public boolean addItem(ItemStack itemStack) {

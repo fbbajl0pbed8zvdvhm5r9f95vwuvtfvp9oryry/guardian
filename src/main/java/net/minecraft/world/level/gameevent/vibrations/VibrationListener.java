@@ -35,7 +35,7 @@ public class VibrationListener implements GameEventListener {
     protected final VibrationListenerConfig config;
     @Nullable
     protected ReceivingEvent receivingEvent;
-    protected int receivingDistance;
+    protected float receivingDistance;
     protected int travelTimeInTicks;
 
     public static Codec<VibrationListener> codec(VibrationListenerConfig vibrationListenerConfig) {
@@ -46,23 +46,23 @@ public class VibrationListener implements GameEventListener {
                 return vibrationListener.listenerRange;
             }), VibrationListener.ReceivingEvent.CODEC.optionalFieldOf("event").forGetter((vibrationListener) -> {
                 return Optional.ofNullable(vibrationListener.receivingEvent);
-            }), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("event_distance").orElse(0).forGetter((vibrationListener) -> {
+            }), Codec.floatRange(0.0F, Float.MAX_VALUE).fieldOf("event_distance").orElse(0.0F).forGetter((vibrationListener) -> {
                 return vibrationListener.receivingDistance;
             }), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("event_delay").orElse(0).forGetter((vibrationListener) -> {
                 return vibrationListener.travelTimeInTicks;
-            })).apply(instance, (Function5)((positionSource, integer, optional, integer2, integer3) -> {
-                return new VibrationListener(positionSource, integer, vibrationListenerConfig, (ReceivingEvent)optional.orElse((Object)null), integer2, integer3);
+            })).apply(instance, (Function5)((positionSource, integer, optional, float_, integer2) -> {
+                return new VibrationListener(positionSource, integer, vibrationListenerConfig, (ReceivingEvent)optional.orElse((Object)null), float_, integer2);
             }));
         });
     }
 
-    public VibrationListener(PositionSource positionSource, int i, VibrationListenerConfig vibrationListenerConfig, @Nullable ReceivingEvent receivingEvent, int j, int k) {
+    public VibrationListener(PositionSource positionSource, int i, VibrationListenerConfig vibrationListenerConfig, @Nullable ReceivingEvent receivingEvent, float f, int j) {
         this.listenerSource = positionSource;
         this.listenerRange = i;
         this.config = vibrationListenerConfig;
         this.receivingEvent = receivingEvent;
-        this.receivingDistance = j;
-        this.travelTimeInTicks = k;
+        this.receivingDistance = f;
+        this.travelTimeInTicks = j;
     }
 
     public void tick(Level level) {
@@ -116,9 +116,9 @@ public class VibrationListener implements GameEventListener {
     }
 
     private void scheduleSignal(ServerLevel serverLevel, GameEvent gameEvent, GameEvent.Context context, Vec3 vec3, Vec3 vec32) {
-        this.receivingDistance = Mth.floor(vec3.distanceTo(vec32));
+        this.receivingDistance = (float)vec3.distanceTo(vec32);
         this.receivingEvent = new ReceivingEvent(gameEvent, this.receivingDistance, vec3, context.sourceEntity());
-        this.travelTimeInTicks = this.receivingDistance;
+        this.travelTimeInTicks = Mth.floor(this.receivingDistance);
         serverLevel.sendParticles(new VibrationParticleOption(this.listenerSource, this.travelTimeInTicks), vec3.x, vec3.y, vec3.z, 1, 0.0, 0.0, 0.0, 0.0);
         this.config.onSignalSchedule();
     }
@@ -185,34 +185,34 @@ public class VibrationListener implements GameEventListener {
 
         boolean shouldListen(ServerLevel var1, GameEventListener var2, BlockPos var3, GameEvent var4, GameEvent.Context var5);
 
-        void onSignalReceive(ServerLevel var1, GameEventListener var2, BlockPos var3, GameEvent var4, @Nullable Entity var5, @Nullable Entity var6, int var7);
+        void onSignalReceive(ServerLevel var1, GameEventListener var2, BlockPos var3, GameEvent var4, @Nullable Entity var5, @Nullable Entity var6, float var7);
 
         default void onSignalSchedule() {
         }
     }
 
-    public static record ReceivingEvent(GameEvent gameEvent, int distance, Vec3 pos, @Nullable UUID uuid, @Nullable UUID projectileOwnerUuid, @Nullable Entity entity) {
+    public static record ReceivingEvent(GameEvent gameEvent, float distance, Vec3 pos, @Nullable UUID uuid, @Nullable UUID projectileOwnerUuid, @Nullable Entity entity) {
         public static final Codec<ReceivingEvent> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Registry.GAME_EVENT.byNameCodec().fieldOf("game_event").forGetter(ReceivingEvent::gameEvent), ExtraCodecs.NON_NEGATIVE_INT.fieldOf("distance").forGetter(ReceivingEvent::distance), Vec3.CODEC.fieldOf("pos").forGetter(ReceivingEvent::pos), ExtraCodecs.UUID.optionalFieldOf("source").forGetter((receivingEvent) -> {
+            return instance.group(Registry.GAME_EVENT.byNameCodec().fieldOf("game_event").forGetter(ReceivingEvent::gameEvent), Codec.floatRange(0.0F, Float.MAX_VALUE).fieldOf("distance").forGetter(ReceivingEvent::distance), Vec3.CODEC.fieldOf("pos").forGetter(ReceivingEvent::pos), ExtraCodecs.UUID.optionalFieldOf("source").forGetter((receivingEvent) -> {
                 return Optional.ofNullable(receivingEvent.uuid());
             }), ExtraCodecs.UUID.optionalFieldOf("projectile_owner").forGetter((receivingEvent) -> {
                 return Optional.ofNullable(receivingEvent.projectileOwnerUuid());
-            })).apply(instance, (Function5)((gameEvent, integer, vec3, optional, optional2) -> {
-                return new ReceivingEvent(gameEvent, integer, vec3, (UUID)optional.orElse((Object)null), (UUID)optional2.orElse((Object)null));
+            })).apply(instance, (Function5)((gameEvent, float_, vec3, optional, optional2) -> {
+                return new ReceivingEvent(gameEvent, float_, vec3, (UUID)optional.orElse((Object)null), (UUID)optional2.orElse((Object)null));
             }));
         });
 
-        public ReceivingEvent(GameEvent gameEvent, int i, Vec3 vec3, @Nullable UUID uUID, @Nullable UUID uUID2) {
-            this(gameEvent, i, vec3, uUID, uUID2, (Entity)null);
+        public ReceivingEvent(GameEvent gameEvent, float f, Vec3 vec3, @Nullable UUID uUID, @Nullable UUID uUID2) {
+            this(gameEvent, f, vec3, uUID, uUID2, (Entity)null);
         }
 
-        public ReceivingEvent(GameEvent gameEvent, int i, Vec3 vec3, @Nullable Entity entity) {
-            this(gameEvent, i, vec3, entity == null ? null : entity.getUUID(), getProjectileOwner(entity), entity);
+        public ReceivingEvent(GameEvent gameEvent, float f, Vec3 vec3, @Nullable Entity entity) {
+            this(gameEvent, f, vec3, entity == null ? null : entity.getUUID(), getProjectileOwner(entity), entity);
         }
 
-        public ReceivingEvent(GameEvent gameEvent, int i, Vec3 vec3, @Nullable UUID uUID, @Nullable UUID uUID2, @Nullable Entity entity) {
+        public ReceivingEvent(GameEvent gameEvent, float f, Vec3 vec3, @Nullable UUID uUID, @Nullable UUID uUID2, @Nullable Entity entity) {
             this.gameEvent = gameEvent;
-            this.distance = i;
+            this.distance = f;
             this.pos = vec3;
             this.uuid = uUID;
             this.projectileOwnerUuid = uUID2;
@@ -254,7 +254,7 @@ public class VibrationListener implements GameEventListener {
             return this.gameEvent;
         }
 
-        public int distance() {
+        public float distance() {
             return this.distance;
         }
 

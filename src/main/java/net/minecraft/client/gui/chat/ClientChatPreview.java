@@ -5,107 +5,75 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ServerboundChatPreviewPacket;
-import net.minecraft.util.RandomSource;
 import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class ClientChatPreview {
-    private static final long MIN_REQUEST_INTERVAL_MS = 100L;
-    private static final long MAX_REQUEST_INTERVAL_MS = 1000L;
     private static final long PREVIEW_VALID_AFTER_MS = 200L;
-    private final Minecraft minecraft;
-    private final QueryIdGenerator queryIdGenerator = new QueryIdGenerator();
+    private boolean enabled;
     @Nullable
-    private PendingPreview scheduledPreview;
+    private String lastQuery;
     @Nullable
-    private PendingPreview pendingPreview;
-    private long lastRequestTime;
+    private String scheduledRequest;
+    private final ChatPreviewRequests requests;
     @Nullable
     private Preview preview;
 
     public ClientChatPreview(Minecraft minecraft) {
-        this.minecraft = minecraft;
+        this.requests = new ChatPreviewRequests(minecraft);
     }
 
     public void tick() {
-        PendingPreview pendingPreview = this.scheduledPreview;
-        if (pendingPreview != null) {
-            long l = Util.getMillis();
-            if (this.isRequestReady(l)) {
-                this.sendRequest(pendingPreview, l);
-                this.scheduledPreview = null;
-            }
-
-        }
-    }
-
-    private void sendRequest(PendingPreview pendingPreview, long l) {
-        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-        if (clientPacketListener != null) {
-            clientPacketListener.send((Packet)(new ServerboundChatPreviewPacket(pendingPreview.id(), pendingPreview.query())));
-            this.pendingPreview = pendingPreview;
-        } else {
-            this.pendingPreview = null;
+        String string = this.scheduledRequest;
+        if (string != null && this.requests.trySendRequest(string, Util.getMillis())) {
+            this.scheduledRequest = null;
         }
 
-        this.lastRequestTime = l;
     }
 
-    private boolean isRequestReady(long l) {
-        ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-        if (clientPacketListener == null) {
-            return true;
-        } else if (l < this.getEarliestNextRequest()) {
-            return false;
-        } else {
-            return this.pendingPreview == null || l >= this.getLatestNextRequest();
-        }
-    }
-
-    private long getEarliestNextRequest() {
-        return this.lastRequestTime + 100L;
-    }
-
-    private long getLatestNextRequest() {
-        return this.lastRequestTime + 1000L;
-    }
-
-    public void clear() {
-        this.preview = null;
-        this.scheduledPreview = null;
-        this.pendingPreview = null;
-    }
-
-    public void request(String string) {
+    public void update(String string) {
+        this.enabled = true;
         string = normalizeQuery(string);
-        if (string.isEmpty()) {
-            this.preview = new Preview(Util.getMillis(), string, (Component)null);
-            this.scheduledPreview = null;
-            this.pendingPreview = null;
-        } else {
-            PendingPreview pendingPreview = this.scheduledPreview != null ? this.scheduledPreview : this.pendingPreview;
-            if (pendingPreview == null || !pendingPreview.matches(string)) {
-                this.scheduledPreview = new PendingPreview(this.queryIdGenerator.next(), string);
+        if (!string.isEmpty()) {
+            if (!string.equals(this.lastQuery)) {
+                this.lastQuery = string;
+                this.sendOrScheduleRequest(string);
             }
-
+        } else {
+            this.clear();
         }
+
+    }
+
+    private void sendOrScheduleRequest(String string) {
+        if (!this.requests.trySendRequest(string, Util.getMillis())) {
+            this.scheduledRequest = string;
+        } else {
+            this.scheduledRequest = null;
+        }
+
+    }
+
+    public void disable() {
+        this.enabled = false;
+        this.clear();
+    }
+
+    private void clear() {
+        this.lastQuery = null;
+        this.scheduledRequest = null;
+        this.preview = null;
+        this.requests.clear();
     }
 
     public void handleResponse(int i, @Nullable Component component) {
-        if (this.scheduledPreview != null || this.pendingPreview != null) {
-            if (this.pendingPreview != null && this.pendingPreview.matches(i)) {
-                Component component2 = component != null ? component : Component.literal(this.pendingPreview.query());
-                this.preview = new Preview(Util.getMillis(), this.pendingPreview.query(), (Component)component2);
-                this.pendingPreview = null;
-            } else {
-                this.preview = null;
-            }
-
+        String string = this.requests.handleResponse(i);
+        if (string != null) {
+            Component component2 = component != null ? component : Component.literal(string);
+            this.preview = new Preview(Util.getMillis(), string, (Component)component2);
         }
+
     }
 
     @Nullable
@@ -124,49 +92,12 @@ public class ClientChatPreview {
         }
     }
 
-    public boolean isActive() {
-        return this.preview != null || this.scheduledPreview != null || this.pendingPreview != null;
+    public boolean isEnabled() {
+        return this.enabled;
     }
 
     static String normalizeQuery(String string) {
         return StringUtils.normalizeSpace(string.trim());
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class QueryIdGenerator {
-        private static final int MAX_STEP = 100;
-        private final RandomSource random = RandomSource.createNewThreadLocalInstance();
-        private int lastId;
-
-        public int next() {
-            int i = this.lastId + this.random.nextInt(100);
-            this.lastId = i;
-            return i;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static record PendingPreview(int id, String query) {
-        PendingPreview(int i, String string) {
-            this.id = i;
-            this.query = string;
-        }
-
-        public boolean matches(int i) {
-            return this.id == i;
-        }
-
-        public boolean matches(String string) {
-            return this.query.equals(string);
-        }
-
-        public int id() {
-            return this.id;
-        }
-
-        public String query() {
-            return this.query;
-        }
     }
 
     @Environment(EnvType.CLIENT)

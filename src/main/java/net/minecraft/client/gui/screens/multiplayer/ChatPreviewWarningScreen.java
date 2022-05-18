@@ -1,10 +1,12 @@
 package net.minecraft.client.gui.screens.multiplayer;
 
 import java.util.Objects;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
@@ -18,10 +20,13 @@ public class ChatPreviewWarningScreen extends WarningScreen {
     private static final Component CHECK;
     private static final Component NARRATION;
     private final ServerData serverData;
+    @Nullable
+    private final Screen lastScreen;
 
-    public ChatPreviewWarningScreen(ServerData serverData) {
+    public ChatPreviewWarningScreen(@Nullable Screen screen, ServerData serverData) {
         super(TITLE, CONTENT, CHECK, NARRATION);
         this.serverData = serverData;
+        this.lastScreen = screen;
     }
 
     protected void initButtons(int i) {
@@ -54,6 +59,10 @@ public class ChatPreviewWarningScreen extends WarningScreen {
     protected int getLineHeight() {
         Objects.requireNonNull(this.font);
         return 9 * 3 / 2;
+    }
+
+    public void onClose() {
+        this.minecraft.setScreen(this.lastScreen);
     }
 
     static {

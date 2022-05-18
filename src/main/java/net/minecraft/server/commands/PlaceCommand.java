@@ -8,10 +8,12 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Optional;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ResourceKeyArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.TemplateMirrorArgument;
@@ -48,6 +50,10 @@ public class PlaceCommand {
         return Component.translatable("commands.place.template.invalid", object);
     });
     private static final SimpleCommandExceptionType ERROR_TEMPLATE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.place.template.failed"));
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_TEMPLATES = (commandContext, suggestionsBuilder) -> {
+        StructureTemplateManager structureTemplateManager = ((CommandSourceStack)commandContext.getSource()).getLevel().getStructureManager();
+        return SharedSuggestionProvider.suggestResource(structureTemplateManager.listTemplates(), suggestionsBuilder);
+    };
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("place").requires((commandSourceStack) -> {
@@ -64,7 +70,7 @@ public class PlaceCommand {
             return placeStructure((CommandSourceStack)commandContext.getSource(), ResourceKeyArgument.getStructure(commandContext, "structure"), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()));
         })).then(Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
             return placeStructure((CommandSourceStack)commandContext.getSource(), ResourceKeyArgument.getStructure(commandContext, "structure"), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"));
-        }))))).then(Commands.literal("template").then(((RequiredArgumentBuilder)Commands.argument("template", ResourceLocationArgument.id()).executes((commandContext) -> {
+        }))))).then(Commands.literal("template").then(((RequiredArgumentBuilder)Commands.argument("template", ResourceLocationArgument.id()).suggests(SUGGEST_TEMPLATES).executes((commandContext) -> {
             return placeTemplate((CommandSourceStack)commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "template"), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()), Rotation.NONE, Mirror.NONE, 1.0F, 0);
         })).then(((RequiredArgumentBuilder)Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
             return placeTemplate((CommandSourceStack)commandContext.getSource(), ResourceLocationArgument.getId(commandContext, "template"), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), Rotation.NONE, Mirror.NONE, 1.0F, 0);

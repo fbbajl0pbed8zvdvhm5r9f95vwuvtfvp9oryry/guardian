@@ -68,11 +68,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     private final Aquifer.FluidPicker globalFluidPicker;
 
     public NoiseBasedChunkGenerator(Registry<StructureSet> registry, Registry<NormalNoise.NoiseParameters> registry2, BiomeSource biomeSource, Holder<NoiseGeneratorSettings> holder) {
-        this(registry, registry2, biomeSource, biomeSource, holder);
-    }
-
-    private NoiseBasedChunkGenerator(Registry<StructureSet> registry, Registry<NormalNoise.NoiseParameters> registry2, BiomeSource biomeSource, BiomeSource biomeSource2, Holder<NoiseGeneratorSettings> holder) {
-        super(registry, Optional.empty(), biomeSource, biomeSource2);
+        super(registry, Optional.empty(), biomeSource);
         this.noises = registry2;
         this.settings = holder;
         NoiseGeneratorSettings noiseGeneratorSettings = (NoiseGeneratorSettings)this.settings.value();
@@ -97,7 +93,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         NoiseChunk noiseChunk = chunkAccess.getOrCreateNoiseChunk((chunkAccessx) -> {
             return this.createNoiseChunk(chunkAccessx, structureManager, blender, randomState);
         });
-        BiomeResolver biomeResolver = BelowZeroRetrogen.getBiomeResolver(blender.getBiomeResolver(this.runtimeBiomeSource), chunkAccess);
+        BiomeResolver biomeResolver = BelowZeroRetrogen.getBiomeResolver(blender.getBiomeResolver(this.biomeSource), chunkAccess);
         chunkAccess.fillBiomesFromNoise(biomeResolver, noiseChunk.cachedClimateSampler(randomState.router(), ((NoiseGeneratorSettings)this.settings.value()).spawnTarget()));
     }
 
@@ -228,9 +224,9 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             for(int k = -8; k <= 8; ++k) {
                 ChunkPos chunkPos2 = new ChunkPos(chunkPos.x + j, chunkPos.z + k);
                 ChunkAccess chunkAccess2 = worldGenRegion.getChunk(chunkPos2.x, chunkPos2.z);
-                BiomeGenerationSettings biomeGenerationSettings = ((Biome)chunkAccess2.carverBiome(() -> {
-                    return this.biomeSource.getNoiseBiome(QuartPos.fromBlock(chunkPos2.getMinBlockX()), 0, QuartPos.fromBlock(chunkPos2.getMinBlockZ()), randomState.sampler());
-                }).value()).getGenerationSettings();
+                BiomeGenerationSettings biomeGenerationSettings = chunkAccess2.carverBiome(() -> {
+                    return this.getBiomeGenerationSettings(this.biomeSource.getNoiseBiome(QuartPos.fromBlock(chunkPos2.getMinBlockX()), 0, QuartPos.fromBlock(chunkPos2.getMinBlockZ()), randomState.sampler()));
+                });
                 Iterable<Holder<ConfiguredWorldCarver<?>>> iterable = biomeGenerationSettings.getCarvers(carving);
                 int m = 0;
 

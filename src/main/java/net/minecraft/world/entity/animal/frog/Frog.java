@@ -182,17 +182,17 @@ public class Frog extends Animal {
     public void tick() {
         if (this.level.isClientSide()) {
             if (this.isMovingOnLand()) {
-                this.walkAnimationState.startIfStopped();
+                this.walkAnimationState.startIfStopped(this.tickCount);
             } else {
                 this.walkAnimationState.stop();
             }
 
             if (this.isMovingInWater()) {
                 this.swimIdleAnimationState.stop();
-                this.swimAnimationState.startIfStopped();
+                this.swimAnimationState.startIfStopped(this.tickCount);
             } else if (this.isInWaterOrBubble()) {
                 this.swimAnimationState.stop();
-                this.swimIdleAnimationState.startIfStopped();
+                this.swimIdleAnimationState.startIfStopped(this.tickCount);
             } else {
                 this.swimAnimationState.stop();
                 this.swimIdleAnimationState.stop();
@@ -206,19 +206,19 @@ public class Frog extends Animal {
         if (DATA_POSE.equals(entityDataAccessor)) {
             Pose pose = this.getPose();
             if (pose == Pose.LONG_JUMPING) {
-                this.jumpAnimationState.start();
+                this.jumpAnimationState.start(this.tickCount);
             } else {
                 this.jumpAnimationState.stop();
             }
 
             if (pose == Pose.CROAKING) {
-                this.croakAnimationState.start();
+                this.croakAnimationState.start(this.tickCount);
             } else {
                 this.croakAnimationState.stop();
             }
 
             if (pose == Pose.USING_TONGUE) {
-                this.tongueAnimationState.start();
+                this.tongueAnimationState.start(this.tickCount);
             } else {
                 this.tongueAnimationState.stop();
             }
@@ -357,7 +357,7 @@ public class Frog extends Animal {
     static {
         TEMPTATION_ITEM = Ingredient.of(Items.SLIME_BALL);
         SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FROG_ATTACKABLES, SensorType.FROG_TEMPTATIONS, SensorType.IS_IN_WATER);
-        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.LOOK_TARGET, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.BREED_TARGET, MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, MemoryModuleType.LONG_JUMP_MID_JUMP, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.TEMPTING_PLAYER, MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleType.IS_TEMPTED, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.NEAREST_ATTACKABLE, MemoryModuleType.IS_IN_WATER, MemoryModuleType.IS_PREGNANT);
+        MEMORY_TYPES = ImmutableList.of(MemoryModuleType.LOOK_TARGET, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.BREED_TARGET, MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, MemoryModuleType.LONG_JUMP_MID_JUMP, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.TEMPTING_PLAYER, MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleType.IS_TEMPTED, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.NEAREST_ATTACKABLE, MemoryModuleType.IS_IN_WATER, MemoryModuleType.IS_PREGNANT, MemoryModuleType.IS_PANICKING);
         DATA_VARIANT_ID = SynchedEntityData.defineId(Frog.class, EntityDataSerializers.FROG_VARIANT);
         DATA_TONGUE_TARGET_ID = SynchedEntityData.defineId(Frog.class, EntityDataSerializers.OPTIONAL_UNSIGNED_INT);
     }
