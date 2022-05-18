@@ -51,7 +51,6 @@ dependencies {
     implementation("io.netty:netty-transport:4.1.77.Final")
     implementation("io.netty:netty-transport-native-unix-common:4.1.77.Final")
     implementation("io.netty:netty-transport-classes-epoll:4.1.77.Final")
-    implementation("io.netty:netty-transport-native-epoll:4.1.77.Final")
     implementation("com.google.guava:failureaccess:1.0.1")
     implementation("com.google.guava:guava:31.0.1-jre")
     implementation("org.apache.commons:commons-lang3:3.12.0")
@@ -77,11 +76,33 @@ dependencies {
     implementation("org.lwjgl:lwjgl-tinyfd:3.3.1")
     implementation("com.mojang:text2speech:1.16.7")
 
-    if (os_name == "osx") {
-        implementation("ca.weblite:java-objc-bridge:1.1")
+    if (os_name == "linux") {
+        implementation("io.netty:netty-transport-native-epoll:4.1.77.Final:linux-x86_64")
+        implementation("io.netty:netty-transport-native-epoll:4.1.77.Final:linux-aarch_64")
+        implementation("org.lwjgl:lwjgl:3.3.1:natives-linux")
+        implementation("org.lwjgl:lwjgl-jemalloc:3.3.1:natives-linux")
+        implementation("org.lwjgl:lwjgl-openal:3.3.1:natives-linux")
+        implementation("org.lwjgl:lwjgl-opengl:3.3.1:natives-linux")
+        implementation("org.lwjgl:lwjgl-glfw:3.3.1:natives-linux")
+        implementation("org.lwjgl:lwjgl-stb:3.3.1:natives-linux")
+        implementation("org.lwjgl:lwjgl-tinyfd:3.3.1:natives-linux")
     }
 
     if (os_name == "windows") {
+        implementation("org.lwjgl:lwjgl:3.3.1:natives-windows")
+        implementation("org.lwjgl:lwjgl:3.3.1:natives-windows-x86")
+        implementation("org.lwjgl:lwjgl-jemalloc:3.3.1:natives-windows")
+        implementation("org.lwjgl:lwjgl-jemalloc:3.3.1:natives-windows-x86")
+        implementation("org.lwjgl:lwjgl-openal:3.3.1:natives-windows")
+        implementation("org.lwjgl:lwjgl-openal:3.3.1:natives-windows-x86")
+        implementation("org.lwjgl:lwjgl-opengl:3.3.1:natives-windows")
+        implementation("org.lwjgl:lwjgl-opengl:3.3.1:natives-windows-x86")
+        implementation("org.lwjgl:lwjgl-glfw:3.3.1:natives-windows")
+        implementation("org.lwjgl:lwjgl-glfw:3.3.1:natives-windows-x86")
+        implementation("org.lwjgl:lwjgl-stb:3.3.1:natives-windows")
+        implementation("org.lwjgl:lwjgl-stb:3.3.1:natives-windows-x86")
+        implementation("org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows")
+        implementation("org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows-x86")
         implementation("org.lwjgl:lwjgl-glfw:3.3.1:natives-windows-arm64")
         implementation("org.lwjgl:lwjgl-jemalloc:3.3.1:natives-windows-arm64")
         implementation("org.lwjgl:lwjgl-openal:3.3.1:natives-windows-arm64")
@@ -89,5 +110,23 @@ dependencies {
         implementation("org.lwjgl:lwjgl-stb:3.3.1:natives-windows-arm64")
         implementation("org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows-arm64")
         implementation("org.lwjgl:lwjgl:3.3.1:natives-windows-arm64")
+    }
+
+    if (os_name == "osx") {
+        implementation("org.lwjgl:lwjgl:3.3.1:natives-macos")
+        implementation("org.lwjgl:lwjgl:3.3.1:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-jemalloc:3.3.1:natives-macos")
+        implementation("org.lwjgl:lwjgl-jemalloc:3.3.1:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-openal:3.3.1:natives-macos")
+        implementation("org.lwjgl:lwjgl-openal:3.3.1:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-opengl:3.3.1:natives-macos")
+        implementation("org.lwjgl:lwjgl-opengl:3.3.1:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-glfw:3.3.1:natives-macos")
+        implementation("org.lwjgl:lwjgl-glfw:3.3.1:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-stb:3.3.1:natives-macos")
+        implementation("org.lwjgl:lwjgl-stb:3.3.1:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-tinyfd:3.3.1:natives-macos")
+        implementation("org.lwjgl:lwjgl-tinyfd:3.3.1:natives-macos-arm64")
+        implementation("ca.weblite:java-objc-bridge:1.1")
     }
 }
