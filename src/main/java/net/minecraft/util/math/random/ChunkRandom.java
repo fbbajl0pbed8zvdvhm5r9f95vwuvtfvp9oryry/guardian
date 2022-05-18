@@ -1,13 +1,12 @@
 package net.minecraft.util.math.random;
 
 import java.util.function.LongFunction;
-import net.minecraft.world.gen.random.Xoroshiro128PlusPlusRandom;
 
-public class ChunkRandom extends AtomicSimpleRandom {
-    private final AbstractRandom baseRandom;
+public class ChunkRandom extends CheckedRandom {
+    private final Random baseRandom;
     private int sampleCount;
 
-    public ChunkRandom(AbstractRandom baseRandom) {
+    public ChunkRandom(Random baseRandom) {
         super(0L);
         this.baseRandom = baseRandom;
     }
@@ -17,20 +16,18 @@ public class ChunkRandom extends AtomicSimpleRandom {
     }
 
     @Override
-    public AbstractRandom derive() {
-        return this.baseRandom.derive();
+    public Random split() {
+        return this.baseRandom.split();
     }
 
     @Override
-    public net.minecraft.util.math.random.RandomDeriver createRandomDeriver() {
-        return this.baseRandom.createRandomDeriver();
+    public RandomSplitter nextSplitter() {
+        return this.baseRandom.nextSplitter();
     }
 
     public int method_43156(int count) {
         this.sampleCount++;
-        return this.baseRandom instanceof AtomicSimpleRandom atomicSimpleRandom
-            ? atomicSimpleRandom.next(count)
-            : (int)(this.baseRandom.nextLong() >>> 64 - count);
+        return this.baseRandom instanceof CheckedRandom checkedRandom ? checkedRandom.next(count) : (int)(this.baseRandom.nextLong() >>> 64 - count);
     }
 
     @Override
@@ -110,21 +107,21 @@ public class ChunkRandom extends AtomicSimpleRandom {
         this.setSeed(l);
     }
 
-    public static AbstractRandom getSlimeRandom(int chunkX, int chunkZ, long worldSeed, long scrambler) {
-        return AbstractRandom.createAtomic(worldSeed + chunkX * chunkX * 4987142 + chunkX * 5947611 + chunkZ * chunkZ * 4392871L + chunkZ * 389711 ^ scrambler);
+    public static Random getSlimeRandom(int chunkX, int chunkZ, long worldSeed, long scrambler) {
+        return Random.create(worldSeed + chunkX * chunkX * 4987142 + chunkX * 5947611 + chunkZ * chunkZ * 4392871L + chunkZ * 389711 ^ scrambler);
     }
 
     public enum RandomProvider {
-        LEGACY(AtomicSimpleRandom::new),
+        LEGACY(CheckedRandom::new),
         XOROSHIRO(Xoroshiro128PlusPlusRandom::new);
 
-        private final LongFunction<AbstractRandom> provider;
+        private final LongFunction<Random> provider;
 
-        RandomProvider(LongFunction<AbstractRandom> provider) {
+        RandomProvider(LongFunction<Random> provider) {
             this.provider = provider;
         }
 
-        public AbstractRandom create(long seed) {
+        public Random create(long seed) {
             return this.provider.apply(seed);
         }
     }

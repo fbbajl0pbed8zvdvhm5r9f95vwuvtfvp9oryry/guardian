@@ -16,9 +16,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.noise.DoublePerlinNoiseSampler;
-import net.minecraft.util.math.random.AbstractRandom;
-import net.minecraft.util.math.random.AtomicSimpleRandom;
+import net.minecraft.util.math.random.CheckedRandom;
 import net.minecraft.util.math.random.ChunkRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
@@ -32,14 +32,14 @@ public class GeodeFeature extends Feature<GeodeFeatureConfig> {
     @Override
     public boolean generate(FeatureContext<GeodeFeatureConfig> context) {
         GeodeFeatureConfig geodeFeatureConfig = context.getConfig();
-        AbstractRandom abstractRandom = context.getRandom();
+        Random random = context.getRandom();
         BlockPos blockPos = context.getOrigin();
         StructureWorldAccess structureWorldAccess = context.getWorld();
         int i = geodeFeatureConfig.minGenOffset;
         int j = geodeFeatureConfig.maxGenOffset;
         List<Pair<BlockPos, Integer>> list = Lists.newLinkedList();
-        int k = geodeFeatureConfig.distributionPoints.get(abstractRandom);
-        ChunkRandom chunkRandom = new ChunkRandom(new AtomicSimpleRandom(structureWorldAccess.getSeed()));
+        int k = geodeFeatureConfig.distributionPoints.get(random);
+        ChunkRandom chunkRandom = new ChunkRandom(new CheckedRandom(structureWorldAccess.getSeed()));
         DoublePerlinNoiseSampler doublePerlinNoiseSampler = DoublePerlinNoiseSampler.create(chunkRandom, -4, 1.0);
         List<BlockPos> list2 = Lists.newLinkedList();
         double d = (double)k / geodeFeatureConfig.outerWallDistance.getMax();
@@ -50,25 +50,25 @@ public class GeodeFeature extends Feature<GeodeFeatureConfig> {
         double f = 1.0 / Math.sqrt(geodeLayerThicknessConfig.innerLayer + d);
         double g = 1.0 / Math.sqrt(geodeLayerThicknessConfig.middleLayer + d);
         double h = 1.0 / Math.sqrt(geodeLayerThicknessConfig.outerLayer + d);
-        double l = 1.0 / Math.sqrt(geodeCrackConfig.baseCrackSize + abstractRandom.nextDouble() / 2.0 + (k > 3 ? d : 0.0));
-        boolean bl = abstractRandom.nextFloat() < geodeCrackConfig.generateCrackChance;
+        double l = 1.0 / Math.sqrt(geodeCrackConfig.baseCrackSize + random.nextDouble() / 2.0 + (k > 3 ? d : 0.0));
+        boolean bl = random.nextFloat() < geodeCrackConfig.generateCrackChance;
         int m = 0;
 
         for (int n = 0; n < k; n++) {
-            int o = geodeFeatureConfig.outerWallDistance.get(abstractRandom);
-            int p = geodeFeatureConfig.outerWallDistance.get(abstractRandom);
-            int q = geodeFeatureConfig.outerWallDistance.get(abstractRandom);
+            int o = geodeFeatureConfig.outerWallDistance.get(random);
+            int p = geodeFeatureConfig.outerWallDistance.get(random);
+            int q = geodeFeatureConfig.outerWallDistance.get(random);
             BlockPos blockPos2 = blockPos.add(o, p, q);
             BlockState blockState = structureWorldAccess.getBlockState(blockPos2);
             if ((blockState.isAir() || blockState.isIn(BlockTags.GEODE_INVALID_BLOCKS)) && ++m > geodeFeatureConfig.invalidBlocksThreshold) {
                 return false;
             }
 
-            list.add(Pair.of(blockPos2, geodeFeatureConfig.pointOffset.get(abstractRandom)));
+            list.add(Pair.of(blockPos2, geodeFeatureConfig.pointOffset.get(random)));
         }
 
         if (bl) {
-            int r = abstractRandom.nextInt(4);
+            int r = random.nextInt(4);
             int s = k * 2 + 1;
             if (r == 0) {
                 list2.add(blockPos.add(s, 7, 0));
@@ -117,31 +117,24 @@ public class GeodeFeature extends Feature<GeodeFeatureConfig> {
                         }
                     }
                 } else if (u >= e) {
-                    this.setBlockStateIf(structureWorldAccess, blockPos3, geodeLayerConfig.fillingProvider.getBlockState(abstractRandom, blockPos3), predicate);
+                    this.setBlockStateIf(structureWorldAccess, blockPos3, geodeLayerConfig.fillingProvider.getBlockState(random, blockPos3), predicate);
                 } else if (u >= f) {
-                    boolean bl2 = abstractRandom.nextFloat() < geodeFeatureConfig.useAlternateLayer0Chance;
+                    boolean bl2 = random.nextFloat() < geodeFeatureConfig.useAlternateLayer0Chance;
                     if (bl2) {
                         this.setBlockStateIf(
-                            structureWorldAccess, blockPos3, geodeLayerConfig.alternateInnerLayerProvider.getBlockState(abstractRandom, blockPos3), predicate
+                            structureWorldAccess, blockPos3, geodeLayerConfig.alternateInnerLayerProvider.getBlockState(random, blockPos3), predicate
                         );
                     } else {
-                        this.setBlockStateIf(
-                            structureWorldAccess, blockPos3, geodeLayerConfig.innerLayerProvider.getBlockState(abstractRandom, blockPos3), predicate
-                        );
+                        this.setBlockStateIf(structureWorldAccess, blockPos3, geodeLayerConfig.innerLayerProvider.getBlockState(random, blockPos3), predicate);
                     }
 
-                    if ((!geodeFeatureConfig.placementsRequireLayer0Alternate || bl2)
-                        && abstractRandom.nextFloat() < geodeFeatureConfig.usePotentialPlacementsChance) {
+                    if ((!geodeFeatureConfig.placementsRequireLayer0Alternate || bl2) && random.nextFloat() < geodeFeatureConfig.usePotentialPlacementsChance) {
                         list3.add(blockPos3.toImmutable());
                     }
                 } else if (u >= g) {
-                    this.setBlockStateIf(
-                        structureWorldAccess, blockPos3, geodeLayerConfig.middleLayerProvider.getBlockState(abstractRandom, blockPos3), predicate
-                    );
+                    this.setBlockStateIf(structureWorldAccess, blockPos3, geodeLayerConfig.middleLayerProvider.getBlockState(random, blockPos3), predicate);
                 } else if (u >= h) {
-                    this.setBlockStateIf(
-                        structureWorldAccess, blockPos3, geodeLayerConfig.outerLayerProvider.getBlockState(abstractRandom, blockPos3), predicate
-                    );
+                    this.setBlockStateIf(structureWorldAccess, blockPos3, geodeLayerConfig.outerLayerProvider.getBlockState(random, blockPos3), predicate);
                 }
             }
         }
@@ -149,7 +142,7 @@ public class GeodeFeature extends Feature<GeodeFeatureConfig> {
         List<BlockState> list4 = geodeLayerConfig.innerBlocks;
 
         for (BlockPos blockPos6 : list3) {
-            BlockState blockState2 = Util.getRandom(list4, abstractRandom);
+            BlockState blockState2 = Util.getRandom(list4, random);
 
             for (Direction direction2 : DIRECTIONS) {
                 if (blockState2.contains(Properties.FACING)) {

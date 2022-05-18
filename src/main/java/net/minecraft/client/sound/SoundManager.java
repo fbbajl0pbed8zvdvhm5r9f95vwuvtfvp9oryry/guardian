@@ -27,7 +27,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.math.floatprovider.ConstantFloatProvider;
 import net.minecraft.util.math.floatprovider.MultipliedFloatSupplier;
-import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.registry.Registry;
 import org.slf4j.Logger;
@@ -240,13 +240,13 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
                                 return weightedSoundSetx == null ? 0 : weightedSoundSetx.getWeight();
                             }
 
-                            public Sound getSound(AbstractRandom abstractRandom) {
+                            public Sound getSound(Random random) {
                                 WeightedSoundSet weightedSoundSetx = SoundList.this.loadedSounds.get(identifier);
                                 if (weightedSoundSetx == null) {
                                     return SoundManager.MISSING_SOUND;
                                 }
 
-                                Sound soundx = weightedSoundSetx.getSound(abstractRandom);
+                                Sound soundx = weightedSoundSetx.getSound(random);
                                 return new Sound(
                                     soundx.getIdentifier().toString(),
                                     new MultipliedFloatSupplier(soundx.getVolume(), sound.getVolume()),

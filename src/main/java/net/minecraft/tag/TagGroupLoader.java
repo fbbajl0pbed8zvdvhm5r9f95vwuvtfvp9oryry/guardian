@@ -25,7 +25,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.class_7475;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
@@ -57,13 +56,13 @@ public class TagGroupLoader<T> {
                 try (Reader reader = resource.getReader()) {
                     JsonElement jsonElement = JsonParser.parseReader(reader);
                     List<TagGroupLoader.TrackedEntry> list = map.computeIfAbsent(identifier2, identifierx -> new ArrayList<>());
-                    class_7475 record = class_7475.field_39269.parse(new Dynamic<>(JsonOps.INSTANCE, jsonElement)).getOrThrow(false, LOGGER::error);
-                    if (record.replace()) {
+                    TagFile tagFile = TagFile.CODEC.parse(new Dynamic<>(JsonOps.INSTANCE, jsonElement)).getOrThrow(false, LOGGER::error);
+                    if (tagFile.replace()) {
                         list.clear();
                     }
 
                     String string2 = resource.getResourcePackName();
-                    record.entries().forEach(tagEntry -> list.add(new TagGroupLoader.TrackedEntry(tagEntry, string2)));
+                    tagFile.entries().forEach(tagEntry -> list.add(new TagGroupLoader.TrackedEntry(tagEntry, string2)));
                 } catch (Exception exception) {
                     LOGGER.error("Couldn't read tag list {} from {} in data pack {}", identifier2, identifier, resource.getResourcePackName(), exception);
                 }

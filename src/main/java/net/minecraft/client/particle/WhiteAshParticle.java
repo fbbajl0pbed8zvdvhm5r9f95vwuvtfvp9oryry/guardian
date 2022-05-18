@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.DefaultParticleType;
-import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class WhiteAshParticle extends AscendingParticle {
@@ -38,10 +38,10 @@ public class WhiteAshParticle extends AscendingParticle {
         public Particle createParticle(
             DefaultParticleType defaultParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
-            AbstractRandom abstractRandom = clientWorld.random;
-            double j = abstractRandom.nextFloat() * -1.9 * abstractRandom.nextFloat() * 0.1;
-            double k = abstractRandom.nextFloat() * -0.5 * abstractRandom.nextFloat() * 0.1 * 5.0;
-            double l = abstractRandom.nextFloat() * -1.9 * abstractRandom.nextFloat() * 0.1;
+            Random random = clientWorld.random;
+            double j = random.nextFloat() * -1.9 * random.nextFloat() * 0.1;
+            double k = random.nextFloat() * -0.5 * random.nextFloat() * 0.1 * 5.0;
+            double l = random.nextFloat() * -1.9 * random.nextFloat() * 0.1;
             return new WhiteAshParticle(clientWorld, d, e, f, j, k, l, 1.0F, this.spriteProvider);
         }
     }

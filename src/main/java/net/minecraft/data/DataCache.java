@@ -6,7 +6,6 @@ import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -207,10 +206,7 @@ public class DataCache {
             if (this.isCacheInvalid(path, hashCode)) {
                 this.cacheMissCount++;
                 Files.createDirectories(path.getParent());
-
-                try (OutputStream outputStream = Files.newOutputStream(path)) {
-                    outputStream.write(data);
-                }
+                Files.write(path, data);
             }
 
             this.newCache.put(path, hashCode);

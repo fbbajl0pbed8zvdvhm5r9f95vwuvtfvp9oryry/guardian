@@ -17,7 +17,7 @@ import net.minecraft.tag.TagKey;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 
@@ -65,7 +65,7 @@ public class SculkVeinBlock extends MultifaceGrowthBlock implements SculkSpreada
     }
 
     @Override
-    public void spreadAtSamePosition(WorldAccess world, BlockState state, BlockPos pos, AbstractRandom random) {
+    public void spreadAtSamePosition(WorldAccess world, BlockState state, BlockPos pos, Random random) {
         if (state.isOf(this)) {
             for (Direction direction : DIRECTIONS) {
                 BooleanProperty booleanProperty = getProperty(direction);
@@ -89,7 +89,7 @@ public class SculkVeinBlock extends MultifaceGrowthBlock implements SculkSpreada
         SculkSpreadManager.Cursor cursor,
         WorldAccess world,
         BlockPos catalystPos,
-        AbstractRandom random,
+        Random random,
         SculkSpreadManager spreadManager,
         boolean shouldConvertToBlock
     ) {
@@ -100,7 +100,7 @@ public class SculkVeinBlock extends MultifaceGrowthBlock implements SculkSpreada
         }
     }
 
-    private boolean convertToBlock(SculkSpreadManager spreadManager, WorldAccess world, BlockPos pos, AbstractRandom random) {
+    private boolean convertToBlock(SculkSpreadManager spreadManager, WorldAccess world, BlockPos pos, Random random) {
         BlockState blockState = world.getBlockState(pos);
         TagKey<Block> tagKey = spreadManager.getReplaceableTag();
 

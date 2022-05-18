@@ -12,7 +12,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
@@ -77,7 +77,7 @@ public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
         World world = this.stepAndDestroyMob.world;
         BlockPos blockPos = this.stepAndDestroyMob.getBlockPos();
         BlockPos blockPos2 = this.tweakToProperPos(blockPos, world);
-        AbstractRandom abstractRandom = this.stepAndDestroyMob.getRandom();
+        Random random = this.stepAndDestroyMob.getRandom();
         if (this.hasReached() && blockPos2 != null) {
             if (this.counter > 0) {
                 Vec3d vec3d = this.stepAndDestroyMob.getVelocity();
@@ -91,9 +91,9 @@ public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
                             blockPos2.getY() + 0.7,
                             blockPos2.getZ() + 0.5,
                             3,
-                            (abstractRandom.nextFloat() - 0.5) * 0.08,
-                            (abstractRandom.nextFloat() - 0.5) * 0.08,
-                            (abstractRandom.nextFloat() - 0.5) * 0.08,
+                            (random.nextFloat() - 0.5) * 0.08,
+                            (random.nextFloat() - 0.5) * 0.08,
+                            (random.nextFloat() - 0.5) * 0.08,
                             0.15F
                         );
                 }
@@ -111,9 +111,9 @@ public class StepAndDestroyBlockGoal extends MoveToTargetPosGoal {
                 world.removeBlock(blockPos2, false);
                 if (!world.isClient) {
                     for (int i = 0; i < 20; i++) {
-                        double e = abstractRandom.nextGaussian() * 0.02;
-                        double f = abstractRandom.nextGaussian() * 0.02;
-                        double g = abstractRandom.nextGaussian() * 0.02;
+                        double e = random.nextGaussian() * 0.02;
+                        double f = random.nextGaussian() * 0.02;
+                        double g = random.nextGaussian() * 0.02;
                         ((ServerWorld)world)
                             .spawnParticles(ParticleTypes.POOF, blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5, 1, e, f, g, 0.15F);
                     }

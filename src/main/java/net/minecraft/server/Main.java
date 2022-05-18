@@ -1,8 +1,6 @@
 package net.minecraft.server;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.GameProfileRepository;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Pair;
@@ -38,7 +36,7 @@ import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 import net.minecraft.server.dedicated.ServerPropertiesHandler;
 import net.minecraft.server.dedicated.ServerPropertiesLoader;
 import net.minecraft.text.Text;
-import net.minecraft.util.UserCache;
+import net.minecraft.util.ApiServices;
 import net.minecraft.util.Util;
 import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.crash.CrashReport;
@@ -113,10 +111,7 @@ public class Main {
             }
 
             File file = new File(optionSet.valueOf(optionSpec10));
-            YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(Proxy.NO_PROXY);
-            MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
-            GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
-            UserCache userCache = new UserCache(gameProfileRepository, new File(file, MinecraftServer.USER_CACHE_FILE.getName()));
+            ApiServices apiServices = ApiServices.create(new YggdrasilAuthenticationService(Proxy.NO_PROXY), file);
             String string = Optional.ofNullable(optionSet.valueOf(optionSpec11)).orElse(serverPropertiesLoader.getPropertiesHandler().levelName);
             LevelStorage levelStorage = LevelStorage.create(file.toPath());
             LevelStorage.Session session = levelStorage.createSession(string);
@@ -152,7 +147,7 @@ public class Main {
                     dataPacks, CommandManager.RegistrationEnvironment.DEDICATED, serverPropertiesLoader.getPropertiesHandler().functionPermissionLevel
                 );
                 saveLoader = Util.<SaveLoader>waitAndApply(
-                        executor -> SaveLoader.load(
+                        applyExecutor -> SaveLoader.load(
                             serverConfig,
                             (resourceManager, dataPackSettingsx) -> {
                                 DynamicRegistryManager.Mutable mutable = DynamicRegistryManager.createAndLoad();
@@ -187,7 +182,7 @@ public class Main {
                                 return Pair.of(levelProperties, mutable.toImmutable());
                             },
                             Util.getMainWorkerExecutor(),
-                            executor
+                            applyExecutor
                         )
                     )
                     .get();
@@ -216,9 +211,7 @@ public class Main {
                         saveLoader,
                         serverPropertiesLoader,
                         Schemas.getFixer(),
-                        minecraftSessionService,
-                        gameProfileRepository,
-                        userCache,
+                        apiServices,
                         WorldGenerationProgressLogger::new
                     );
                     minecraftDedicatedServerx.setHostProfile(optionSet.has(optionSpec9) ? new GameProfile(null, optionSet.valueOf(optionSpec9)) : null);

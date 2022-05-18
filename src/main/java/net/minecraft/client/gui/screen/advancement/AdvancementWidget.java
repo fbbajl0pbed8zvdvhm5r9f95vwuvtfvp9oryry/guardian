@@ -68,9 +68,7 @@ public class AdvancementWidget extends DrawableHelper {
         int l = 29 + client.textRenderer.getWidth(this.title) + k;
         this.description = Language.getInstance()
             .reorder(
-                this.wrapDescription(
-                    Texts.setStyleIfAbsent(display.getDescription().shallowCopy(), Style.EMPTY.withColor(display.getFrame().getTitleFormat())), l
-                )
+                this.wrapDescription(Texts.setStyleIfAbsent(display.getDescription().copy(), Style.EMPTY.withColor(display.getFrame().getTitleFormat())), l)
             );
 
         for (OrderedText orderedText : this.description) {

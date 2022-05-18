@@ -13,7 +13,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
-import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.StructureWorldAccess;
@@ -62,7 +62,7 @@ public class ShipwreckGenerator {
     );
 
     public static void addParts(
-        StructureManager structureManager, BlockPos pos, BlockRotation rotation, StructurePiecesHolder holder, AbstractRandom random, boolean bl
+        StructureManager structureManager, BlockPos pos, BlockRotation rotation, StructurePiecesHolder holder, Random random, boolean bl
     ) {
         Identifier identifier = Util.getRandom(bl ? BEACHED_TEMPLATES : REGULAR_TEMPLATES, random);
         holder.addPiece(new ShipwreckGenerator.Piece(structureManager, identifier, pos, rotation, bl));
@@ -97,7 +97,7 @@ public class ShipwreckGenerator {
         }
 
         @Override
-        protected void handleMetadata(String metadata, BlockPos pos, ServerWorldAccess world, AbstractRandom random, BlockBox boundingBox) {
+        protected void handleMetadata(String metadata, BlockPos pos, ServerWorldAccess world, Random random, BlockBox boundingBox) {
             Identifier identifier = ShipwreckGenerator.LOOT_TABLES.get(metadata);
             if (identifier != null) {
                 LootableContainerBlockEntity.setLootTable(world, random, pos.down(), identifier);
@@ -109,7 +109,7 @@ public class ShipwreckGenerator {
             StructureWorldAccess world,
             StructureAccessor structureAccessor,
             ChunkGenerator chunkGenerator,
-            AbstractRandom random,
+            Random random,
             BlockBox chunkBox,
             ChunkPos chunkPos,
             BlockPos pos

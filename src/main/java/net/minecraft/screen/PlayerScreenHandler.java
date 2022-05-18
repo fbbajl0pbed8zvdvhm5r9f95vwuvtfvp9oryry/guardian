@@ -46,7 +46,7 @@ public class PlayerScreenHandler extends AbstractRecipeScreenHandler<CraftingInv
     public final boolean onServer;
     private final PlayerEntity owner;
 
-    public PlayerScreenHandler(PlayerInventory inventory, boolean onServer, PlayerEntity owner) {
+    public PlayerScreenHandler(PlayerInventory inventory, boolean onServer, final PlayerEntity owner) {
         super(null, 0);
         this.onServer = onServer;
         this.owner = owner;
@@ -62,6 +62,12 @@ public class PlayerScreenHandler extends AbstractRecipeScreenHandler<CraftingInv
             final EquipmentSlot equipmentSlot = EQUIPMENT_SLOT_ORDER[k];
             this.addSlot(
                 new Slot(inventory, 39 - k, 8, 8 + k * 18) {
+                    @Override
+                    public void setStack(ItemStack stack) {
+                        super.setStack(stack);
+                        owner.onEquipStack(equipmentSlot, stack);
+                    }
+
                     @Override
                     public int getMaxItemCount() {
                         return 1;

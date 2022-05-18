@@ -1,34 +1,34 @@
 package net.minecraft.network.encryption;
 
-import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.time.Instant;
 import java.util.UUID;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.text.Text;
 
 /**
  * A signer for command arguments.
  */
 public interface CommandArgumentSigner {
-    CommandArgumentSigner NONE = (context, argumentName, value) -> SignedChatMessage.of(value);
+    CommandArgumentSigner NONE = argumentName -> ChatMessageSignature.none();
 
-    /**
-     * {@return the signed argument's message from the argument name and value}
-     */
-    SignedChatMessage signArgument(CommandContext<ServerCommandSource> context, String argumentName, Text value) throws CommandSyntaxException;
+    ChatMessageSignature getArgumentSignature(String argumentName);
+
+    default boolean isPreviewSigned(String argumentName) {
+        return false;
+    }
 
     /**
      * A signature for command arguments, consisting of the sender, the timestamp,
      * and the signature datas for the arguments.
      */
-    record Signatures(UUID sender, Instant timestamp, ArgumentSignatureDataMap argumentSignatures) implements CommandArgumentSigner {
+    record Signatures(UUID sender, Instant timestamp, ArgumentSignatureDataMap argumentSignatures, boolean signedPreview) implements CommandArgumentSigner {
         @Override
-        public SignedChatMessage signArgument(CommandContext<ServerCommandSource> context, String argumentName, Text value) {
+        public ChatMessageSignature getArgumentSignature(String argumentName) {
             NetworkEncryptionUtils.SignatureData signatureData = this.argumentSignatures.get(argumentName);
-            return signatureData != null
-                ? SignedChatMessage.of(value, new ChatMessageSignature(this.sender, this.timestamp, signatureData))
-                : SignedChatMessage.of(value);
+            return signatureData != null ? new ChatMessageSignature(this.sender, this.timestamp, signatureData) : ChatMessageSignature.none();
+        }
+
+        @Override
+        public boolean isPreviewSigned(String argumentName) {
+            return this.signedPreview;
         }
     }
 }

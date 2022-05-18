@@ -16,7 +16,7 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.intprovider.ConstantIntProvider;
 import net.minecraft.util.math.intprovider.IntProvider;
-import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.event.listener.GameEventListener;
 
@@ -36,13 +36,13 @@ public class SculkCatalystBlock extends BlockWithEntity {
     }
 
     @Override
-    public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, AbstractRandom random) {
+    public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (state.get(BLOOM)) {
             world.setBlockState(pos, state.with(BLOOM, false), Block.NOTIFY_ALL);
         }
     }
 
-    public static void bloom(ServerWorld world, BlockPos pos, BlockState state, AbstractRandom random) {
+    public static void bloom(ServerWorld world, BlockPos pos, BlockState state, Random random) {
         world.setBlockState(pos, state.with(BLOOM, true), Block.NOTIFY_ALL);
         world.createAndScheduleBlockTick(pos, state.getBlock(), 8);
         world.spawnParticles(ParticleTypes.SCULK_SOUL, pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5, 2, 0.2, 0.0, 0.2, 0.0);

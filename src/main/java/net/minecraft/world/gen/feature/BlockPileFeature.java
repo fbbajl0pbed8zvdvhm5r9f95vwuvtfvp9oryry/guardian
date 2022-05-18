@@ -6,7 +6,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.gen.feature.util.FeatureContext;
@@ -20,35 +20,35 @@ public class BlockPileFeature extends Feature<BlockPileFeatureConfig> {
     public boolean generate(FeatureContext<BlockPileFeatureConfig> context) {
         BlockPos blockPos = context.getOrigin();
         StructureWorldAccess structureWorldAccess = context.getWorld();
-        AbstractRandom abstractRandom = context.getRandom();
+        Random random = context.getRandom();
         BlockPileFeatureConfig blockPileFeatureConfig = context.getConfig();
         if (blockPos.getY() < structureWorldAccess.getBottomY() + 5) {
             return false;
         }
 
-        int i = 2 + abstractRandom.nextInt(2);
-        int j = 2 + abstractRandom.nextInt(2);
+        int i = 2 + random.nextInt(2);
+        int j = 2 + random.nextInt(2);
 
         for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-i, 0, -j), blockPos.add(i, 1, j))) {
             int k = blockPos.getX() - blockPos2.getX();
             int l = blockPos.getZ() - blockPos2.getZ();
-            if (k * k + l * l <= abstractRandom.nextFloat() * 10.0F - abstractRandom.nextFloat() * 6.0F) {
-                this.addPileBlock(structureWorldAccess, blockPos2, abstractRandom, blockPileFeatureConfig);
-            } else if (abstractRandom.nextFloat() < 0.031) {
-                this.addPileBlock(structureWorldAccess, blockPos2, abstractRandom, blockPileFeatureConfig);
+            if (k * k + l * l <= random.nextFloat() * 10.0F - random.nextFloat() * 6.0F) {
+                this.addPileBlock(structureWorldAccess, blockPos2, random, blockPileFeatureConfig);
+            } else if (random.nextFloat() < 0.031) {
+                this.addPileBlock(structureWorldAccess, blockPos2, random, blockPileFeatureConfig);
             }
         }
 
         return true;
     }
 
-    private boolean canPlace(WorldAccess world, BlockPos pos, AbstractRandom random) {
+    private boolean canPlace(WorldAccess world, BlockPos pos, Random random) {
         BlockPos blockPos = pos.down();
         BlockState blockState = world.getBlockState(blockPos);
         return blockState.isOf(Blocks.DIRT_PATH) ? random.nextBoolean() : blockState.isSideSolidFullSquare(world, blockPos, Direction.UP);
     }
 
-    private void addPileBlock(WorldAccess world, BlockPos pos, AbstractRandom random, BlockPileFeatureConfig config) {
+    private void addPileBlock(WorldAccess world, BlockPos pos, Random random, BlockPileFeatureConfig config) {
         if (world.isAir(pos) && this.canPlace(world, pos, random)) {
             world.setBlockState(pos, config.stateProvider.getBlockState(random, pos), Block.NO_REDRAW);
         }

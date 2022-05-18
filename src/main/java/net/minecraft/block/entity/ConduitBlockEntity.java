@@ -24,7 +24,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 public class ConduitBlockEntity extends BlockEntity {
@@ -245,26 +245,26 @@ public class ConduitBlockEntity extends BlockEntity {
     }
 
     private static void spawnNautilusParticles(World world, BlockPos pos, List<BlockPos> activatingBlocks, @Nullable Entity entity, int ticks) {
-        AbstractRandom abstractRandom = world.random;
+        Random random = world.random;
         double d = MathHelper.sin((ticks + 35) * 0.1F) / 2.0F + 0.5F;
         d = (d * d + d) * 0.3F;
         Vec3d vec3d = new Vec3d(pos.getX() + 0.5, pos.getY() + 1.5 + d, pos.getZ() + 0.5);
 
         for (BlockPos blockPos : activatingBlocks) {
-            if (abstractRandom.nextInt(50) == 0) {
+            if (random.nextInt(50) == 0) {
                 BlockPos blockPos2 = blockPos.subtract(pos);
-                float f = -0.5F + abstractRandom.nextFloat() + blockPos2.getX();
-                float g = -2.0F + abstractRandom.nextFloat() + blockPos2.getY();
-                float h = -0.5F + abstractRandom.nextFloat() + blockPos2.getZ();
+                float f = -0.5F + random.nextFloat() + blockPos2.getX();
+                float g = -2.0F + random.nextFloat() + blockPos2.getY();
+                float h = -0.5F + random.nextFloat() + blockPos2.getZ();
                 world.addParticle(ParticleTypes.NAUTILUS, vec3d.x, vec3d.y, vec3d.z, f, g, h);
             }
         }
 
         if (entity != null) {
             Vec3d vec3d2 = new Vec3d(entity.getX(), entity.getEyeY(), entity.getZ());
-            float i = (-0.5F + abstractRandom.nextFloat()) * (3.0F + entity.getWidth());
-            float j = -1.0F + abstractRandom.nextFloat() * entity.getHeight();
-            float k = (-0.5F + abstractRandom.nextFloat()) * (3.0F + entity.getWidth());
+            float i = (-0.5F + random.nextFloat()) * (3.0F + entity.getWidth());
+            float j = -1.0F + random.nextFloat() * entity.getHeight();
+            float k = (-0.5F + random.nextFloat()) * (3.0F + entity.getWidth());
             Vec3d vec3d3 = new Vec3d(i, j, k);
             world.addParticle(ParticleTypes.NAUTILUS, vec3d2.x, vec3d2.y, vec3d2.z, vec3d3.x, vec3d3.y, vec3d3.z);
         }

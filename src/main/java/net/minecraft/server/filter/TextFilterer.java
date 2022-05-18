@@ -129,14 +129,14 @@ public class TextFilterer implements AutoCloseable {
                 };
             } else {
                 String string5 = String.valueOf(i);
-                messageEncoder = (gameProfile, string2x) -> {
+                messageEncoder = (profile, message) -> {
                     JsonObject jsonObjectx = new JsonObject();
                     jsonObjectx.addProperty("rule_id", string5);
                     jsonObjectx.addProperty("category", string2);
                     jsonObjectx.addProperty("subcategory", string3);
-                    jsonObjectx.addProperty("user_id", gameProfile.getId().toString());
-                    jsonObjectx.addProperty("user_display_name", gameProfile.getName());
-                    jsonObjectx.addProperty("text", string2x);
+                    jsonObjectx.addProperty("user_id", profile.getId().toString());
+                    jsonObjectx.addProperty("user_display_name", profile.getName());
+                    jsonObjectx.addProperty("text", message);
                     return jsonObjectx;
                 };
             }
@@ -162,27 +162,27 @@ public class TextFilterer implements AutoCloseable {
         });
     }
 
-    CompletableFuture<TextStream.Message> filterMessage(GameProfile gameProfile, String message, TextFilterer.HashIgnorer ignorer, Executor executor) {
-        return message.isEmpty() ? CompletableFuture.completedFuture(TextStream.Message.EMPTY) : CompletableFuture.supplyAsync(() -> {
+    CompletableFuture<FilteredMessage<String>> filterMessage(GameProfile gameProfile, String message, TextFilterer.HashIgnorer ignorer, Executor executor) {
+        return message.isEmpty() ? CompletableFuture.completedFuture(FilteredMessage.EMPTY) : CompletableFuture.supplyAsync(() -> {
             JsonObject jsonObject = this.messageEncoder.encode(gameProfile, message);
 
             try {
                 JsonObject jsonObject2 = this.sendJsonRequest(jsonObject, this.chatEndpoint);
                 boolean bl = JsonHelper.getBoolean(jsonObject2, "response", false);
                 if (bl) {
-                    return TextStream.Message.permitted(message);
+                    return FilteredMessage.permitted(message);
                 }
 
                 String string2 = JsonHelper.getString(jsonObject2, "hashed", null);
                 if (string2 == null) {
-                    return TextStream.Message.censored(message);
+                    return FilteredMessage.censored(message);
                 }
 
                 int i = JsonHelper.getArray(jsonObject2, "hashes").size();
-                return ignorer.shouldIgnore(string2, i) ? TextStream.Message.censored(message) : new TextStream.Message(message, string2);
+                return ignorer.shouldIgnore(string2, i) ? FilteredMessage.censored(message) : new FilteredMessage<>(message, string2);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to validate message '{}'", message, exception);
-                return TextStream.Message.censored(message);
+                return FilteredMessage.censored(message);
             }
         }, executor);
     }
@@ -309,15 +309,15 @@ public class TextFilterer implements AutoCloseable {
         }
 
         @Override
-        public CompletableFuture<List<TextStream.Message>> filterTexts(List<String> texts) {
-            List<CompletableFuture<TextStream.Message>> list = texts.stream()
+        public CompletableFuture<List<FilteredMessage<String>>> filterTexts(List<String> texts) {
+            List<CompletableFuture<FilteredMessage<String>>> list = texts.stream()
                 .map(text -> TextFilterer.this.filterMessage(this.gameProfile, text, TextFilterer.this.ignorer, this.executor))
                 .collect(ImmutableList.toImmutableList());
             return Util.combine(list).exceptionally(throwable -> ImmutableList.of());
         }
 
         @Override
-        public CompletableFuture<TextStream.Message> filterText(String text) {
+        public CompletableFuture<FilteredMessage<String>> filterText(String text) {
             return TextFilterer.this.filterMessage(this.gameProfile, text, TextFilterer.this.ignorer, this.executor);
         }
     }

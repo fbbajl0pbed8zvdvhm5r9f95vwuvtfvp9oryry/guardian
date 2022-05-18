@@ -16,7 +16,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 public class RedstoneOreBlock extends Block {
@@ -69,7 +69,7 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
-    public void randomTick(BlockState state, ServerWorld world, BlockPos pos, AbstractRandom random) {
+    public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (state.get(LIT)) {
             world.setBlockState(pos, state.with(LIT, false), Block.NOTIFY_ALL);
         }
@@ -85,7 +85,7 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
-    public void randomDisplayTick(BlockState state, World world, BlockPos pos, AbstractRandom random) {
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         if (state.get(LIT)) {
             spawnParticles(world, pos);
         }
@@ -93,15 +93,15 @@ public class RedstoneOreBlock extends Block {
 
     private static void spawnParticles(World world, BlockPos pos) {
         double d = 0.5625;
-        AbstractRandom abstractRandom = world.random;
+        Random random = world.random;
 
         for (Direction direction : Direction.values()) {
             BlockPos blockPos = pos.offset(direction);
             if (!world.getBlockState(blockPos).isOpaqueFullCube(world, blockPos)) {
                 Direction.Axis axis = direction.getAxis();
-                double e = axis == Direction.Axis.X ? 0.5 + 0.5625 * direction.getOffsetX() : abstractRandom.nextFloat();
-                double f = axis == Direction.Axis.Y ? 0.5 + 0.5625 * direction.getOffsetY() : abstractRandom.nextFloat();
-                double g = axis == Direction.Axis.Z ? 0.5 + 0.5625 * direction.getOffsetZ() : abstractRandom.nextFloat();
+                double e = axis == Direction.Axis.X ? 0.5 + 0.5625 * direction.getOffsetX() : random.nextFloat();
+                double f = axis == Direction.Axis.Y ? 0.5 + 0.5625 * direction.getOffsetY() : random.nextFloat();
+                double g = axis == Direction.Axis.Z ? 0.5 + 0.5625 * direction.getOffsetZ() : random.nextFloat();
                 world.addParticle(DustParticleEffect.DEFAULT, pos.getX() + e, pos.getY() + f, pos.getZ() + g, 0.0, 0.0, 0.0);
             }
         }

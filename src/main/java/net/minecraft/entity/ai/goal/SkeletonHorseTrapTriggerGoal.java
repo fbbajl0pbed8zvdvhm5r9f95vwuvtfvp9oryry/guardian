@@ -45,7 +45,7 @@ public class SkeletonHorseTrapTriggerGoal extends Goal {
             SkeletonEntity skeletonEntity2 = this.getSkeleton(localDifficulty, abstractHorseEntity);
             skeletonEntity2.startRiding(abstractHorseEntity);
             abstractHorseEntity.addVelocity(
-                this.skeletonHorse.getRandom().nextPredictable(0.0, 1.1485), 0.0, this.skeletonHorse.getRandom().nextPredictable(0.0, 1.1485)
+                this.skeletonHorse.getRandom().nextTriangular(0.0, 1.1485), 0.0, this.skeletonHorse.getRandom().nextTriangular(0.0, 1.1485)
             );
             serverWorld.spawnEntityAndPassengers(abstractHorseEntity);
         }

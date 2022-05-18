@@ -13,7 +13,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Scanner;
 import javax.annotation.Nullable;
-import net.minecraft.client.gui.screen.ScreenTexts;
+import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.ChaseCommand;
 import net.minecraft.server.command.CommandManager;
@@ -118,7 +118,7 @@ public class ChaseClient {
                 pos -> this.executeCommand(
                     String.format(
                         Locale.ROOT,
-                        "/execute in %s run tp @s %.3f %.3f %.3f %.3f %.3f",
+                        "execute in %s run tp @s %.3f %.3f %.3f %.3f %.3f",
                         pos.dimension.getValue(),
                         pos.pos.x,
                         pos.pos.y,

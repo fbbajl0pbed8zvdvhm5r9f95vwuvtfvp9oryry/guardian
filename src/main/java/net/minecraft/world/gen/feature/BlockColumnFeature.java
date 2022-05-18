@@ -3,7 +3,7 @@ package net.minecraft.world.gen.feature;
 import com.mojang.serialization.Codec;
 import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
@@ -16,13 +16,13 @@ public class BlockColumnFeature extends Feature<BlockColumnFeatureConfig> {
     public boolean generate(FeatureContext<BlockColumnFeatureConfig> context) {
         StructureWorldAccess structureWorldAccess = context.getWorld();
         BlockColumnFeatureConfig blockColumnFeatureConfig = context.getConfig();
-        AbstractRandom abstractRandom = context.getRandom();
+        Random random = context.getRandom();
         int i = blockColumnFeatureConfig.layers().size();
         int[] is = new int[i];
         int j = 0;
 
         for (int k = 0; k < i; k++) {
-            is[k] = blockColumnFeatureConfig.layers().get(k).height().get(abstractRandom);
+            is[k] = blockColumnFeatureConfig.layers().get(k).height().get(random);
             j += is[k];
         }
 
@@ -48,7 +48,7 @@ public class BlockColumnFeature extends Feature<BlockColumnFeatureConfig> {
                 BlockColumnFeatureConfig.Layer layer = blockColumnFeatureConfig.layers().get(m);
 
                 for (int o = 0; o < n; o++) {
-                    structureWorldAccess.setBlockState(mutable, layer.state().getBlockState(abstractRandom, mutable), Block.NOTIFY_LISTENERS);
+                    structureWorldAccess.setBlockState(mutable, layer.state().getBlockState(random, mutable), Block.NOTIFY_LISTENERS);
                     mutable.move(blockColumnFeatureConfig.direction());
                 }
             }

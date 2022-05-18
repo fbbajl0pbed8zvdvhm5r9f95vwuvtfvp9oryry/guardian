@@ -7,7 +7,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.random.AbstractRandom;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.ChunkSectionCache;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
@@ -21,11 +21,11 @@ public class OreFeature extends Feature<OreFeatureConfig> {
 
     @Override
     public boolean generate(FeatureContext<OreFeatureConfig> context) {
-        AbstractRandom abstractRandom = context.getRandom();
+        Random random = context.getRandom();
         BlockPos blockPos = context.getOrigin();
         StructureWorldAccess structureWorldAccess = context.getWorld();
         OreFeatureConfig oreFeatureConfig = context.getConfig();
-        float f = abstractRandom.nextFloat() * (float) Math.PI;
+        float f = random.nextFloat() * (float) Math.PI;
         float g = oreFeatureConfig.size / 8.0F;
         int i = MathHelper.ceil((oreFeatureConfig.size / 16.0F * 2.0F + 1.0F) / 2.0F);
         double d = blockPos.getX() + Math.sin(f) * g;
@@ -33,8 +33,8 @@ public class OreFeature extends Feature<OreFeatureConfig> {
         double h = blockPos.getZ() + Math.cos(f) * g;
         double j = blockPos.getZ() - Math.cos(f) * g;
         int k = 2;
-        double l = blockPos.getY() + abstractRandom.nextInt(3) - 2;
-        double m = blockPos.getY() + abstractRandom.nextInt(3) - 2;
+        double l = blockPos.getY() + random.nextInt(3) - 2;
+        double m = blockPos.getY() + random.nextInt(3) - 2;
         int n = blockPos.getX() - MathHelper.ceil(g) - i;
         int o = blockPos.getY() - 2 - i;
         int p = blockPos.getZ() - MathHelper.ceil(g) - i;
@@ -44,7 +44,7 @@ public class OreFeature extends Feature<OreFeatureConfig> {
         for (int s = n; s <= n + q; s++) {
             for (int t = p; t <= p + q; t++) {
                 if (o <= structureWorldAccess.getTopY(Heightmap.Type.OCEAN_FLOOR_WG, s, t)) {
-                    return this.generateVeinPart(structureWorldAccess, abstractRandom, oreFeatureConfig, d, e, h, j, l, m, n, o, p, q, r);
+                    return this.generateVeinPart(structureWorldAccess, random, oreFeatureConfig, d, e, h, j, l, m, n, o, p, q, r);
                 }
             }
         }
@@ -54,7 +54,7 @@ public class OreFeature extends Feature<OreFeatureConfig> {
 
     protected boolean generateVeinPart(
         StructureWorldAccess world,
-        AbstractRandom abstractRandom,
+        Random random,
         OreFeatureConfig config,
         double startX,
         double endX,
@@ -79,7 +79,7 @@ public class OreFeature extends Feature<OreFeatureConfig> {
             double d = MathHelper.lerp(f, startX, endX);
             double e = MathHelper.lerp(f, startY, endY);
             double g = MathHelper.lerp(f, startZ, endZ);
-            double h = abstractRandom.nextDouble() * j / 16.0;
+            double h = random.nextDouble() * j / 16.0;
             double l = ((MathHelper.sin((float) Math.PI * f) + 1.0F) * h + 1.0) / 2.0;
             ds[k * 4 + 0] = d;
             ds[k * 4 + 1] = e;
@@ -143,9 +143,7 @@ public class OreFeature extends Feature<OreFeatureConfig> {
                                                         BlockState blockState = chunkSection.getBlockState(nb, ob, pb);
 
                                                         for (OreFeatureConfig.Target target : config.targets) {
-                                                            if (shouldPlace(
-                                                                blockState, chunkSectionCache::getBlockState, abstractRandom, config, target, mutable
-                                                            )) {
+                                                            if (shouldPlace(blockState, chunkSectionCache::getBlockState, random, config, target, mutable)) {
                                                                 chunkSection.setBlockState(nb, ob, pb, target.state, false);
                                                                 i++;
                                                                 break;
@@ -170,23 +168,23 @@ public class OreFeature extends Feature<OreFeatureConfig> {
     public static boolean shouldPlace(
         BlockState state,
         Function<BlockPos, BlockState> posToState,
-        AbstractRandom abstractRandom,
+        Random random,
         OreFeatureConfig config,
         OreFeatureConfig.Target target,
         BlockPos.Mutable pos
     ) {
-        if (!target.target.test(state, abstractRandom)) {
+        if (!target.target.test(state, random)) {
             return false;
         } else {
-            return shouldNotDiscard(abstractRandom, config.discardOnAirChance) ? true : !isExposedToAir(posToState, pos);
+            return shouldNotDiscard(random, config.discardOnAirChance) ? true : !isExposedToAir(posToState, pos);
         }
     }
 
-    protected static boolean shouldNotDiscard(AbstractRandom abstractRandom, float chance) {
+    protected static boolean shouldNotDiscard(Random random, float chance) {
         if (chance <= 0.0F) {
             return true;
         } else {
-            return chance >= 1.0F ? false : abstractRandom.nextFloat() >= chance;
+            return chance >= 1.0F ? false : random.nextFloat() >= chance;
         }
     }
 }

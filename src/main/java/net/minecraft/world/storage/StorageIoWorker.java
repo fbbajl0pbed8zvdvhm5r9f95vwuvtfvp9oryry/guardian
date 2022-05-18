@@ -100,10 +100,17 @@ public class StorageIoWorker implements NbtScannable, AutoCloseable {
                             SelectiveNbtCollector selectiveNbtCollector = new SelectiveNbtCollector(
                                 new NbtScanQuery(NbtInt.TYPE, "DataVersion"), new NbtScanQuery(NbtCompound.TYPE, "blending_data")
                             );
-                            this.scanChunk(chunkPosx, selectiveNbtCollector).join();
-                            if (selectiveNbtCollector.getRoot() instanceof NbtCompound nbtCompound) {
+
+                            try {
+                                this.scanChunk(chunkPosx, selectiveNbtCollector).join();
+                            } catch (Exception exception) {
+                                LOGGER.warn("Failed to scan chunk {}", chunkPosx, exception);
+                                return;
+                            }
+
+                            if (selectiveNbtCollector.getRoot() instanceof NbtCompound nbtCompound && this.needsBlending(nbtCompound)) {
                                 int i = chunkPosx.getRegionRelativeZ() * 32 + chunkPosx.getRegionRelativeX();
-                                bitSet.set(i, this.needsBlending(nbtCompound));
+                                bitSet.set(i);
                             }
                         }
                     );

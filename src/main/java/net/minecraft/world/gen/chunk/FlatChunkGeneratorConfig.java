@@ -127,23 +127,26 @@ public class FlatChunkGeneratorConfig {
         this.hasLakes = true;
     }
 
-    public RegistryEntry<Biome> createBiome() {
-        Biome biome = this.getBiome().value();
-        GenerationSettings generationSettings = biome.getGenerationSettings();
+    public GenerationSettings method_44225(RegistryEntry<Biome> registryEntry) {
+        if (!registryEntry.equals(this.biome)) {
+            return registryEntry.value().getGenerationSettings();
+        }
+
+        GenerationSettings generationSettings = this.getBiome().value().getGenerationSettings();
         GenerationSettings.Builder builder = new GenerationSettings.Builder();
         if (this.hasLakes) {
             builder.feature(GenerationStep.Feature.LAKES, MiscPlacedFeatures.LAKE_LAVA_UNDERGROUND);
             builder.feature(GenerationStep.Feature.LAKES, MiscPlacedFeatures.LAKE_LAVA_SURFACE);
         }
 
-        boolean bl = (!this.hasNoTerrain || this.biome.matchesKey(BiomeKeys.THE_VOID)) && this.hasFeatures;
+        boolean bl = (!this.hasNoTerrain || registryEntry.matchesKey(BiomeKeys.THE_VOID)) && this.hasFeatures;
         if (bl) {
             List<RegistryEntryList<PlacedFeature>> list = generationSettings.getFeatures();
 
             for (int i = 0; i < list.size(); i++) {
                 if (i != GenerationStep.Feature.UNDERGROUND_STRUCTURES.ordinal() && i != GenerationStep.Feature.SURFACE_STRUCTURES.ordinal()) {
-                    for (RegistryEntry<PlacedFeature> registryEntry : list.get(i)) {
-                        builder.feature(i, registryEntry);
+                    for (RegistryEntry<PlacedFeature> registryEntry2 : list.get(i)) {
+                        builder.feature(i, registryEntry2);
                     }
                 }
             }
@@ -161,7 +164,7 @@ public class FlatChunkGeneratorConfig {
             }
         }
 
-        return RegistryEntry.of(Biome.Builder.copy(biome).generationSettings(builder.build()).build());
+        return builder.build();
     }
 
     public Optional<RegistryEntryList<StructureSet>> getStructureOverrides() {

@@ -5,6 +5,7 @@ import com.mojang.brigadier.context.ParsedArgument;
 import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import java.util.HashMap;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.command.argument.TextConvertibleArgumentType;
@@ -15,10 +16,11 @@ import net.minecraft.text.Text;
  * A record holding the salt and signatures for all signable arguments of an executed command.
  */
 public record ArgumentSignatureDataMap(long salt, Map<String, byte[]> signatures) {
+    private static final int MAX_ARGUMENTS = 8;
     private static final int MAX_ARGUMENT_NAME_LENGTH = 16;
 
     public ArgumentSignatureDataMap(PacketByteBuf buf) {
-        this(buf.readLong(), buf.readMap(buf2 -> buf2.readString(16), PacketByteBuf::readByteArray));
+        this(buf.readLong(), buf.readMap(PacketByteBuf.getMaxValidator(HashMap::new, 8), buf2 -> buf2.readString(16), PacketByteBuf::readByteArray));
     }
 
     /**
