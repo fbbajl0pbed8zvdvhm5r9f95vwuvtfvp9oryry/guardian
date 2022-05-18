@@ -6,7 +6,6 @@ import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -151,10 +150,7 @@ public class HashCache {
             if (this.shouldWrite(path, hashCode)) {
                 this.writes++;
                 Files.createDirectories(path.getParent());
-
-                try (OutputStream outputStream = Files.newOutputStream(path)) {
-                    outputStream.write(bs);
-                }
+                Files.write(path, bs);
             }
 
             this.newCache.put(path, hashCode);

@@ -203,13 +203,13 @@ public class Commands {
         this.dispatcher.setConsumer((commandContext, bl, i) -> commandContext.getSource().onCommandComplete(commandContext, bl, i));
     }
 
+    public int performPrefixedCommand(CommandSourceStack commandSourceStack, String string) {
+        return this.performCommand(commandSourceStack, string.startsWith("/") ? string.substring(1) : string);
+    }
+
     public int performCommand(CommandSourceStack commandSourceStack, String string) {
         StringReader stringReader = new StringReader(string);
-        if (stringReader.canRead() && stringReader.peek() == '/') {
-            stringReader.skip();
-        }
-
-        commandSourceStack.getServer().getProfiler().push(string);
+        commandSourceStack.getServer().getProfiler().push(() -> "/" + string);
 
         try {
             return this.dispatcher.execute(stringReader, commandSourceStack);
@@ -222,7 +222,7 @@ public class Commands {
                 int i = Math.min(commandSyntaxException.getInput().length(), commandSyntaxException.getCursor());
                 MutableComponent mutableComponent = Component.empty()
                     .withStyle(ChatFormatting.GRAY)
-                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, string)));
+                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/" + string)));
                 if (i > 10) {
                     mutableComponent.append("...");
                 }
@@ -242,7 +242,7 @@ public class Commands {
         } catch (Exception exception) {
             MutableComponent mutableComponent2 = Component.literal(exception.getMessage() == null ? exception.getClass().getName() : exception.getMessage());
             if (LOGGER.isDebugEnabled()) {
-                LOGGER.error("Command exception: {}", string, exception);
+                LOGGER.error("Command exception: /{}", string, exception);
                 StackTraceElement[] stackTraceElements = exception.getStackTrace();
 
                 for (int j = 0; j < Math.min(stackTraceElements.length, 3); j++) {
@@ -261,7 +261,7 @@ public class Commands {
             );
             if (SharedConstants.IS_RUNNING_IN_IDE) {
                 commandSourceStack.sendFailure(Component.literal(Util.describeError(exception)));
-                LOGGER.error("'{}' threw an exception", string, exception);
+                LOGGER.error("'/{}' threw an exception", string, exception);
             }
 
             return 0;

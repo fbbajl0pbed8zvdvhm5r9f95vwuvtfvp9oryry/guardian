@@ -25,7 +25,7 @@ public class MsgCommand {
                                     commandContext -> sendMessage(
                                         commandContext.getSource(),
                                         EntityArgument.getPlayers(commandContext, "targets"),
-                                        MessageArgument.getSignedMessage(commandContext, "message")
+                                        MessageArgument.getChatMessage(commandContext, "message")
                                     )
                                 )
                         )
@@ -35,18 +35,30 @@ public class MsgCommand {
         commandDispatcher.register(Commands.literal("w").redirect(literalCommandNode));
     }
 
-    private static int sendMessage(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, PlayerChatMessage playerChatMessage) {
-        PlayerChatMessage playerChatMessage2 = commandSourceStack.getServer().getChatDecorator().decorate(commandSourceStack.getPlayer(), playerChatMessage);
-
-        for (ServerPlayer serverPlayer : collection) {
-            commandSourceStack.sendSuccess(
-                Component.translatable("commands.message.display.outgoing", serverPlayer.getDisplayName(), playerChatMessage2.serverContent())
-                    .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC),
-                false
-            );
-            serverPlayer.sendChatMessage(playerChatMessage2, commandSourceStack.asChatSender(), ChatType.MSG_COMMAND);
+    private static int sendMessage(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, MessageArgument.ChatMessage chatMessage) {
+        if (collection.isEmpty()) {
+            return 0;
         }
 
+        chatMessage.resolve(commandSourceStack)
+            .thenAcceptAsync(
+                filteredText -> {
+                    Component component = filteredText.raw().serverContent();
+
+                    for (ServerPlayer serverPlayer : collection) {
+                        commandSourceStack.sendSuccess(
+                            Component.translatable("commands.message.display.outgoing", serverPlayer.getDisplayName(), component)
+                                .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC),
+                            false
+                        );
+                        PlayerChatMessage playerChatMessage = filteredText.filter(commandSourceStack, serverPlayer);
+                        if (playerChatMessage != null) {
+                            serverPlayer.sendChatMessage(playerChatMessage, commandSourceStack.asChatSender(), ChatType.MSG_COMMAND);
+                        }
+                    }
+                },
+                commandSourceStack.getServer()
+            );
         return collection.size();
     }
 }

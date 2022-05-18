@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.Lifecycle;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -43,9 +44,11 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
         if (dynamicOps instanceof RegistryOps<?> registryOps) {
             Optional<? extends Registry<E>> optional = registryOps.registry(this.registryKey);
             if (optional.isPresent()) {
-                return ResourceLocation.CODEC
-                    .decode(dynamicOps, object)
-                    .map(pair -> pair.mapFirst(resourceLocation -> optional.get().getOrCreateHolder(ResourceKey.create(this.registryKey, resourceLocation))));
+                return ResourceLocation.CODEC.decode(dynamicOps, object).flatMap(pair -> {
+                    ResourceLocation resourceLocation = pair.getFirst();
+                    DataResult<Holder<E>> dataResult = optional.get().getOrCreateHolder(ResourceKey.create(this.registryKey, resourceLocation));
+                    return dataResult.<Pair<Holder<E>, T>>map(holder -> Pair.of((Holder<E>)holder, (T)pair.getSecond())).setLifecycle(Lifecycle.stable());
+                });
             }
         }
 

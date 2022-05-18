@@ -39,7 +39,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     public final boolean active;
     private final Player owner;
 
-    public InventoryMenu(Inventory inventory, boolean bl, Player player) {
+    public InventoryMenu(Inventory inventory, boolean bl, final Player player) {
         super(null, 0);
         this.active = bl;
         this.owner = player;
@@ -55,6 +55,12 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
             final EquipmentSlot equipmentSlot = SLOT_IDS[k];
             this.addSlot(new Slot(inventory, 39 - k, 8, 8 + k * 18) {
                 @Override
+                public void set(ItemStack itemStack) {
+                    super.set(itemStack);
+                    player.onEquipItem(equipmentSlot, itemStack);
+                }
+
+                @Override
                 public int getMaxStackSize() {
                     return 1;
                 }
@@ -65,7 +71,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
                 }
 
                 @Override
-                public boolean mayPickup(Player player) {
+                public boolean mayPickup(Player playerx) {
                     ItemStack itemStack = this.getItem();
                     return !itemStack.isEmpty() && !player.isCreative() && EnchantmentHelper.hasBindingCurse(itemStack) ? false : super.mayPickup(player);
                 }
