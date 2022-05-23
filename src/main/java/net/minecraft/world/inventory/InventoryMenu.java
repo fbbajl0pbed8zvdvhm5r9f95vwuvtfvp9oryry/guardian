@@ -55,8 +55,9 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
             final EquipmentSlot equipmentSlot = SLOT_IDS[n];
             this.addSlot(new Slot(inventory, 39 - n, 8, 8 + n * 18) {
                 public void set(ItemStack itemStack) {
+                    ItemStack itemStack2 = this.getItem();
                     super.set(itemStack);
-                    player.onEquipItem(equipmentSlot, itemStack);
+                    player.onEquipItem(equipmentSlot, itemStack2, itemStack);
                 }
 
                 public int getMaxStackSize() {

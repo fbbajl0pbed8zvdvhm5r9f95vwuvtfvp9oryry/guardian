@@ -53,7 +53,9 @@ public record VillagerProfession(String name, Predicate<Holder<PoiType>> heldJob
     private static VillagerProfession register(String string, ResourceKey<PoiType> resourceKey, @Nullable SoundEvent soundEvent) {
         return register(string, (holder) -> {
             return holder.is(resourceKey);
-        }, PoiType.NONE, soundEvent);
+        }, (holder) -> {
+            return holder.is(resourceKey);
+        }, soundEvent);
     }
 
     private static VillagerProfession register(String string, Predicate<Holder<PoiType>> predicate, Predicate<Holder<PoiType>> predicate2, @Nullable SoundEvent soundEvent) {
@@ -63,7 +65,9 @@ public record VillagerProfession(String name, Predicate<Holder<PoiType>> heldJob
     private static VillagerProfession register(String string, ResourceKey<PoiType> resourceKey, ImmutableSet<Item> immutableSet, ImmutableSet<Block> immutableSet2, @Nullable SoundEvent soundEvent) {
         return register(string, (holder) -> {
             return holder.is(resourceKey);
-        }, PoiType.NONE, immutableSet, immutableSet2, soundEvent);
+        }, (holder) -> {
+            return holder.is(resourceKey);
+        }, immutableSet, immutableSet2, soundEvent);
     }
 
     private static VillagerProfession register(String string, Predicate<Holder<PoiType>> predicate, Predicate<Holder<PoiType>> predicate2, ImmutableSet<Item> immutableSet, ImmutableSet<Block> immutableSet2, @Nullable SoundEvent soundEvent) {

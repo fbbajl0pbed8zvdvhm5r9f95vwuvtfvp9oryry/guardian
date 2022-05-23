@@ -37,10 +37,10 @@ public class CauldronBlock extends AbstractCauldronBlock {
         if (shouldHandlePrecipitation(level, precipitation)) {
             if (precipitation == Biome.Precipitation.RAIN) {
                 level.setBlockAndUpdate(blockPos, Blocks.WATER_CAULDRON.defaultBlockState());
-                level.gameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
+                level.gameEvent((Entity)null, GameEvent.BLOCK_CHANGE, blockPos);
             } else if (precipitation == Biome.Precipitation.SNOW) {
                 level.setBlockAndUpdate(blockPos, Blocks.POWDER_SNOW_CAULDRON.defaultBlockState());
-                level.gameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
+                level.gameEvent((Entity)null, GameEvent.BLOCK_CHANGE, blockPos);
             }
 
         }
@@ -51,14 +51,17 @@ public class CauldronBlock extends AbstractCauldronBlock {
     }
 
     protected void receiveStalactiteDrip(BlockState blockState, Level level, BlockPos blockPos, Fluid fluid) {
+        BlockState blockState3;
         if (fluid == Fluids.WATER) {
-            level.setBlockAndUpdate(blockPos, Blocks.WATER_CAULDRON.defaultBlockState());
+            blockState3 = Blocks.WATER_CAULDRON.defaultBlockState();
+            level.setBlockAndUpdate(blockPos, blockState3);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(blockState3));
             level.levelEvent(1047, blockPos, 0);
-            level.gameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
         } else if (fluid == Fluids.LAVA) {
-            level.setBlockAndUpdate(blockPos, Blocks.LAVA_CAULDRON.defaultBlockState());
+            blockState3 = Blocks.LAVA_CAULDRON.defaultBlockState();
+            level.setBlockAndUpdate(blockPos, blockState3);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(blockState3));
             level.levelEvent(1046, blockPos, 0);
-            level.gameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
         }
 
     }

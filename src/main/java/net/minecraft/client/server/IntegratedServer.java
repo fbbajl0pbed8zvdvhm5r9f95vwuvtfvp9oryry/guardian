@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
@@ -142,6 +143,9 @@ public class IntegratedServer extends MinecraftServer {
         systemReport.setDetail("Is Modded", () -> {
             return this.getModdedStatus().fullDescription();
         });
+        Minecraft var10002 = this.minecraft;
+        Objects.requireNonNull(var10002);
+        systemReport.setDetail("Launched Version", var10002::getLaunchedVersion);
         return systemReport;
     }
 

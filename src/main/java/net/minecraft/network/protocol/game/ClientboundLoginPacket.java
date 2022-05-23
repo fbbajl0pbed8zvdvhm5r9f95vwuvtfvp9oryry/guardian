@@ -1,8 +1,10 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Sets;
+import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
@@ -12,14 +14,14 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 
-public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType gameType, @Nullable GameType previousGameType, Set<ResourceKey<Level>> levels, RegistryAccess.Frozen registryHolder, ResourceKey<DimensionType> dimensionType, ResourceKey<Level> dimension, long seed, int maxPlayers, int chunkRadius, int simulationDistance, boolean reducedDebugInfo, boolean showDeathScreen, boolean isDebug, boolean isFlat) implements Packet<ClientGamePacketListener> {
+public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType gameType, @Nullable GameType previousGameType, Set<ResourceKey<Level>> levels, RegistryAccess.Frozen registryHolder, ResourceKey<DimensionType> dimensionType, ResourceKey<Level> dimension, long seed, int maxPlayers, int chunkRadius, int simulationDistance, boolean reducedDebugInfo, boolean showDeathScreen, boolean isDebug, boolean isFlat, Optional<GlobalPos> lastDeathLocation) implements Packet<ClientGamePacketListener> {
     public ClientboundLoginPacket(FriendlyByteBuf friendlyByteBuf) {
         this(friendlyByteBuf.readInt(), friendlyByteBuf.readBoolean(), GameType.byId(friendlyByteBuf.readByte()), GameType.byNullableId(friendlyByteBuf.readByte()), (Set)friendlyByteBuf.readCollection(Sets::newHashSetWithExpectedSize, (friendlyByteBufx) -> {
             return friendlyByteBufx.readResourceKey(Registry.DIMENSION_REGISTRY);
-        }), ((RegistryAccess)friendlyByteBuf.readWithCodec(RegistryAccess.NETWORK_CODEC)).freeze(), friendlyByteBuf.readResourceKey(Registry.DIMENSION_TYPE_REGISTRY), friendlyByteBuf.readResourceKey(Registry.DIMENSION_REGISTRY), friendlyByteBuf.readLong(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean());
+        }), ((RegistryAccess)friendlyByteBuf.readWithCodec(RegistryAccess.NETWORK_CODEC)).freeze(), friendlyByteBuf.readResourceKey(Registry.DIMENSION_TYPE_REGISTRY), friendlyByteBuf.readResourceKey(Registry.DIMENSION_REGISTRY), friendlyByteBuf.readLong(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readOptional(FriendlyByteBuf::readGlobalPos));
     }
 
-    public ClientboundLoginPacket(int i, boolean bl, GameType gameType, @Nullable GameType gameType2, Set<ResourceKey<Level>> set, RegistryAccess.Frozen frozen, ResourceKey<DimensionType> resourceKey, ResourceKey<Level> resourceKey2, long l, int j, int k, int m, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
+    public ClientboundLoginPacket(int i, boolean bl, GameType gameType, @Nullable GameType gameType2, Set<ResourceKey<Level>> set, RegistryAccess.Frozen frozen, ResourceKey<DimensionType> resourceKey, ResourceKey<Level> resourceKey2, long l, int j, int k, int m, boolean bl2, boolean bl3, boolean bl4, boolean bl5, Optional<GlobalPos> optional) {
         this.playerId = i;
         this.hardcore = bl;
         this.gameType = gameType;
@@ -36,6 +38,7 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType ga
         this.showDeathScreen = bl3;
         this.isDebug = bl4;
         this.isFlat = bl5;
+        this.lastDeathLocation = optional;
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
@@ -55,6 +58,7 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType ga
         friendlyByteBuf.writeBoolean(this.showDeathScreen);
         friendlyByteBuf.writeBoolean(this.isDebug);
         friendlyByteBuf.writeBoolean(this.isFlat);
+        friendlyByteBuf.writeOptional(this.lastDeathLocation, FriendlyByteBuf::writeGlobalPos);
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
@@ -124,6 +128,10 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType ga
 
     public boolean isFlat() {
         return this.isFlat;
+    }
+
+    public Optional<GlobalPos> lastDeathLocation() {
+        return this.lastDeathLocation;
     }
 }
 

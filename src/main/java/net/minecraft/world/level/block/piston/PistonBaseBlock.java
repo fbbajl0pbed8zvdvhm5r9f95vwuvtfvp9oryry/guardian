@@ -300,6 +300,7 @@ public class PistonBaseBlock extends DirectionalBlock {
                 BlockEntity blockEntity = blockState9.hasBlockEntity() ? level.getBlockEntity(blockPos5) : null;
                 dropResources(blockState9, level, blockPos5, blockEntity);
                 level.setBlock(blockPos5, Blocks.AIR.defaultBlockState(), 18);
+                level.gameEvent(GameEvent.BLOCK_DESTROY, blockPos5, GameEvent.Context.of(blockState9));
                 if (!blockState9.is(BlockTags.FIRE)) {
                     level.addDestroyBlockEffect(blockPos5, blockState9);
                 }

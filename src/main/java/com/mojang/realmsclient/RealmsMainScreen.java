@@ -510,10 +510,15 @@ public class RealmsMainScreen extends RealmsScreen {
 
                     try {
                         RealmsClient.CompatibleVersionResponse compatibleVersionResponse = realmsClient.clientCompatible();
-                        RealmsMainScreen.realmsGenericErrorScreen = new RealmsClientOutdatedScreen(RealmsMainScreen.this.lastScreen);
-                        RealmsMainScreen.this.minecraft.execute(() -> {
-                            RealmsMainScreen.this.minecraft.setScreen(RealmsMainScreen.realmsGenericErrorScreen);
-                        });
+                        if (compatibleVersionResponse != RealmsClient.CompatibleVersionResponse.COMPATIBLE) {
+                            RealmsMainScreen.realmsGenericErrorScreen = new RealmsClientOutdatedScreen(RealmsMainScreen.this.lastScreen);
+                            RealmsMainScreen.this.minecraft.execute(() -> {
+                                RealmsMainScreen.this.minecraft.setScreen(RealmsMainScreen.realmsGenericErrorScreen);
+                            });
+                            return;
+                        }
+
+                        RealmsMainScreen.this.checkParentalConsent();
                     } catch (RealmsServiceException var3) {
                         RealmsMainScreen.checkedClientCompatability = false;
                         RealmsMainScreen.LOGGER.error((String)"Couldn't connect to realms", (Throwable)var3);
@@ -527,15 +532,15 @@ public class RealmsMainScreen extends RealmsScreen {
                                 RealmsMainScreen.this.minecraft.setScreen(new RealmsGenericErrorScreen(var3, RealmsMainScreen.this.lastScreen));
                             });
                         }
-
                     }
+
                 }
             }).start();
         }
 
     }
 
-    private void checkParentalConsent() {
+    void checkParentalConsent() {
         (new Thread("MCO Compatability Checker #1") {
             public void run() {
                 RealmsClient realmsClient = RealmsClient.create();

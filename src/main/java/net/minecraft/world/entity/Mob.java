@@ -847,13 +847,12 @@ public abstract class Mob extends LivingEntity {
         this.verifyEquippedItem(itemStack);
         switch (equipmentSlot.getType()) {
             case HAND:
-                this.handItems.set(equipmentSlot.getIndex(), itemStack);
+                this.onEquipItem(equipmentSlot, (ItemStack)this.handItems.set(equipmentSlot.getIndex(), itemStack), itemStack);
                 break;
             case ARMOR:
-                this.armorItems.set(equipmentSlot.getIndex(), itemStack);
+                this.onEquipItem(equipmentSlot, (ItemStack)this.armorItems.set(equipmentSlot.getIndex(), itemStack), itemStack);
         }
 
-        this.onEquipItem(equipmentSlot, itemStack);
     }
 
     protected void dropCustomDeathLoot(DamageSource damageSource, int i, boolean bl) {

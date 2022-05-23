@@ -163,7 +163,7 @@ public class BlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add((Object)Blocks.ICE).add((Object)Blocks.PACKED_ICE).add((Object)Blocks.BARRIER);
         this.tag(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).add((Object)Blocks.HONEY_BLOCK).add((Object)Blocks.SOUL_SAND).add((Object)Blocks.MUD);
         this.tag(BlockTags.COMPLETES_FIND_TREE_TUTORIAL).addTag(BlockTags.LOGS).addTag(BlockTags.LEAVES).addTag(BlockTags.WART_BLOCKS);
-        this.tag(BlockTags.SNAPS_GOAT_HORN).addTag(BlockTags.OVERWORLD_NATURAL_LOGS).add((Object)Blocks.STONE).add((Object)Blocks.PACKED_ICE).add((Object)Blocks.IRON_ORE).add((Object)Blocks.COAL_ORE).add((Object)Blocks.EMERALD_ORE);
+        this.tag(BlockTags.SNAPS_GOAT_HORN).addTag(BlockTags.OVERWORLD_NATURAL_LOGS).add((Object)Blocks.STONE).add((Object)Blocks.PACKED_ICE).add((Object)Blocks.IRON_ORE).add((Object)Blocks.COAL_ORE).add((Object)Blocks.COPPER_ORE).add((Object)Blocks.EMERALD_ORE);
     }
 }
 
