@@ -150,6 +150,7 @@ public class IntegratedServer extends MinecraftServer {
     public SystemReport fillServerSystemReport(SystemReport systemReport) {
         systemReport.setDetail("Type", "Integrated Server (map_client.txt)");
         systemReport.setDetail("Is Modded", () -> this.getModdedStatus().fullDescription());
+        systemReport.setDetail("Launched Version", this.minecraft::getLaunchedVersion);
         return systemReport;
     }
 
