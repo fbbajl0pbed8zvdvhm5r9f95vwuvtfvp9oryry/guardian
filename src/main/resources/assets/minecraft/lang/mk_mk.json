@@ -4062,7 +4062,6 @@
   "options.fov.max": "Quake Pro",
   "options.fov.min": "Нормално",
   "options.fovEffectScale": "FOV Eфект",
-  "options.fovEffectScale.tooltip": "Контролира колку многу од поле на гледање може да се смени со ефекти на брзина.",
   "options.framerate": "%s fps",
   "options.framerateLimit": "Кадри во секунда",
   "options.framerateLimit.max": "Неограничени",

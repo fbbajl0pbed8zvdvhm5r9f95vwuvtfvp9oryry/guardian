@@ -4048,7 +4048,6 @@
   "options.fov.max": "Quake-պրո",
   "options.fov.min": "Սովորական",
   "options.fovEffectScale": "ՏԴ-ի (տեսադաշտ) էֆեկտներ",
-  "options.fovEffectScale.tooltip": "Վերահսկում է, թե որքանով տեսադաշտը կարող է փոխվել արագության էֆեկտներով:",
   "options.framerate": "%s կդր/վ",
   "options.framerateLimit": "Կադրերի հաճախականություն",
   "options.framerateLimit.max": "Անսահմանափակ",

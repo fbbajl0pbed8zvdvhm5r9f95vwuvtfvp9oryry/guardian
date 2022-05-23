@@ -4003,7 +4003,6 @@
   "options.fov.max": "Quake Pro",
   "options.fov.min": "Normal",
   "options.fovEffectScale": "Efeti de canpo visivo",
-  "options.fovEffectScale.tooltip": "Controła cuanto el canpo visivo el pole canbiar co' i efeti de veloçità.",
   "options.framerate": "%s fps",
   "options.framerateLimit": "Fps màsimi",
   "options.framerateLimit.max": "Sensa łìmite",
