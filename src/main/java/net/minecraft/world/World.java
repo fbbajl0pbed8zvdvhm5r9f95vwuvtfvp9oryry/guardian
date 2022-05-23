@@ -107,13 +107,13 @@ public abstract class World implements WorldAccess, AutoCloseable {
         MutableWorldProperties properties,
         RegistryKey<World> registryRef,
         RegistryEntry<DimensionType> dimension,
-        Supplier<Profiler> supplier,
+        Supplier<Profiler> profiler,
         boolean isClient,
         boolean debugWorld,
         long seed,
         int maxChainedNeighborUpdates
     ) {
-        this.profiler = supplier;
+        this.profiler = profiler;
         this.properties = properties;
         this.dimensionEntry = dimension;
         this.dimension = dimension.getKey().orElseThrow(() -> new IllegalArgumentException("Dimension must be registered, got " + dimension));

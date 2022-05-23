@@ -4086,7 +4086,6 @@
   "options.fov.max": "Quake Pro",
   "options.fov.min": "Normal",
   "options.fovEffectScale": "FOV Efektləri",
-  "options.fovEffectScale.tooltip": "Görünür alan effektinin şiddətini hızla kontrol et",
   "options.framerate": "%s fps",
   "options.framerateLimit": "Maks. Çərçivə Sürəti",
   "options.framerateLimit.max": "Limitsiz",

@@ -3865,7 +3865,6 @@
   "options.fov.max": "Quake Pro",
   "options.fov.min": "Normâl",
   "options.fovEffectScale": "Efiets de amplece visive",
-  "options.fovEffectScale.tooltip": "Al controle trop che la amplece visive e pues cambiâ cui efiets di velocitât.",
   "options.framerate": "%s fps",
   "options.framerateLimit": "FPS massims",
   "options.framerateLimit.max": "Ilimitâts",

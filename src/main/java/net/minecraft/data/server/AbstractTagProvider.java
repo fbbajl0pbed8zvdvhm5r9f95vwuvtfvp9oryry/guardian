@@ -43,7 +43,7 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
     protected abstract void configure();
 
     @Override
-    public void run(DataWriter cache) {
+    public void run(DataWriter writer) {
         this.tagBuilders.clear();
         this.configure();
         this.tagBuilders
@@ -65,7 +65,7 @@ public abstract class AbstractTagProvider<T> implements DataProvider {
                     Path path = this.pathResolver.resolveJson(id);
 
                     try {
-                        DataProvider.writeToPath(cache, jsonElement, path);
+                        DataProvider.writeToPath(writer, jsonElement, path);
                     } catch (IOException iOException) {
                         LOGGER.error("Couldn't save tags to {}", path, iOException);
                     }

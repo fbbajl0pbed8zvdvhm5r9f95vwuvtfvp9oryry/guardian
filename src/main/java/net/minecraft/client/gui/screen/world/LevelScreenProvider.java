@@ -44,8 +44,8 @@ public interface LevelScreenProvider {
             );
         },
         Optional.of(WorldPresets.SINGLE_BIOME_SURFACE),
-        (createWorldScreen, generatorOptionsHolder) -> new CustomizeBuffetLevelScreen(
-            createWorldScreen, generatorOptionsHolder, registryEntry -> createWorldScreen.moreOptionsDialog.apply(createModifier(registryEntry))
+        (parent, generatorOptionsHolder) -> new CustomizeBuffetLevelScreen(
+            parent, generatorOptionsHolder, biomeEntry -> parent.moreOptionsDialog.apply(createModifier(biomeEntry))
         )
     );
 

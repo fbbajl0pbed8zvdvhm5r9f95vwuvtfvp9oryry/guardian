@@ -3984,7 +3984,6 @@
   "options.fov.max": "ಗರಿಷ್ಠ",
   "options.fov.min": "ಸಾಮಾನ್ಯ",
   "options.fovEffectScale": "ಎಫ್ಒವಿ ಪರಿಣಾಮಗಳು",
-  "options.fovEffectScale.tooltip": "ವೇಗದ ಪರಿಣಾಮಗಳೊಂದಿಗೆ ವೀಕ್ಷಣಾ ಕ್ಷೇತ್ರವು ಎಷ್ಟು ಬದಲಾಗಬಹುದು ಎಂಬುದನ್ನು ನಿಯಂತ್ರಿಸುತ್ತದೆ.",
   "options.framerate": "%s fps",
   "options.framerateLimit": "ಮ್ಯಾಕ್ಸ್ ಫ್ರೇಮ್ರೇಟ್",
   "options.framerateLimit.max": "ಅನಿಯಮಿತ",

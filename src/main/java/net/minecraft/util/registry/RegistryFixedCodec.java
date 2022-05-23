@@ -50,7 +50,7 @@ public final class RegistryFixedCodec<E> implements Codec<RegistryEntry<E>> {
                         pair -> {
                             Identifier identifier = pair.getFirst();
                             DataResult<RegistryEntry<E>> dataResult = optional.get().getOrCreateEntryDataResult(RegistryKey.of(this.registry, identifier));
-                            return dataResult.<Pair<RegistryEntry<E>, T>>map(registryEntry -> Pair.of((RegistryEntry<E>)registryEntry, (T)pair.getSecond()))
+                            return dataResult.<Pair<RegistryEntry<E>, T>>map(entry -> Pair.of((RegistryEntry<E>)entry, (T)pair.getSecond()))
                                 .setLifecycle(Lifecycle.stable());
                         }
                     );

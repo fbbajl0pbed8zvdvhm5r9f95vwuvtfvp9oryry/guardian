@@ -42,7 +42,7 @@ public class LootTableProvider implements DataProvider {
     }
 
     @Override
-    public void run(DataWriter cache) {
+    public void run(DataWriter writer) {
         Map<Identifier, LootTable> map = Maps.newHashMap();
         this.lootTypeGenerators.forEach(generator -> generator.getFirst().get().accept((id, builder) -> {
             if (map.put(id, builder.type(generator.getSecond()).build()) != null) {
@@ -66,7 +66,7 @@ public class LootTableProvider implements DataProvider {
             Path path = this.pathResolver.resolveJson(id);
 
             try {
-                DataProvider.writeToPath(cache, LootManager.toJson(table), path);
+                DataProvider.writeToPath(writer, LootManager.toJson(table), path);
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't save loot table {}", path, iOException);
             }

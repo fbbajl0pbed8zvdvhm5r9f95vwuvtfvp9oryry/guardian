@@ -4131,7 +4131,6 @@
   "options.fov.max": "Quake-про",
   "options.fov.min": "Нормаль",
   "options.fovEffectScale": "Күз күреме тәэсирләре",
-  "options.fovEffectScale.tooltip": "Тизлек тәэсирләре күз күремен никадәр үзгәртә алуы өчен җавап бирә.",
   "options.framerate": "%s FPS",
   "options.framerateLimit": "Кадрлар ешлыгы",
   "options.framerateLimit.max": "Чиксез",

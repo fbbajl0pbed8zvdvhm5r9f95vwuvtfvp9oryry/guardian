@@ -3080,7 +3080,6 @@
   "options.fov.max": "I kā mākou okoʻa no ka manawa",
   "options.fov.min": "Kiʻamau",
   "options.fovEffectScale": "Nā hopena FOV",
-  "options.fovEffectScale.tooltip": "Mālama i ka nui o ka mālamana o ka ʻike i hiki ke loli me nā hopena wikiwiki.",
   "options.framerate": "%s fps",
   "options.framerateLimit": "ʻO Max Framep",
   "options.framerateLimit.max": "Kona palena",

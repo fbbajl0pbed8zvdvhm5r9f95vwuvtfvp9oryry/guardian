@@ -48,7 +48,7 @@ public class SnbtProvider implements DataProvider {
     }
 
     @Override
-    public void run(DataWriter cache) throws IOException {
+    public void run(DataWriter writer) throws IOException {
         Path path = this.root.getOutput();
         List<CompletableFuture<SnbtProvider.CompressedData>> list = Lists.newArrayList();
 
@@ -56,8 +56,8 @@ public class SnbtProvider implements DataProvider {
             Files.walk(path2)
                 .filter(pathx -> pathx.toString().endsWith(".snbt"))
                 .forEach(
-                    path2x -> list.add(
-                        CompletableFuture.supplyAsync(() -> this.toCompressedNbt(path2x, this.getFileName(path2, path2x)), Util.getMainWorkerExecutor())
+                    pathx -> list.add(
+                        CompletableFuture.supplyAsync(() -> this.toCompressedNbt(pathx, this.getFileName(path2, pathx)), Util.getMainWorkerExecutor())
                     )
                 );
         }
@@ -66,7 +66,7 @@ public class SnbtProvider implements DataProvider {
 
         for (CompletableFuture<SnbtProvider.CompressedData> completableFuture : list) {
             try {
-                this.write(cache, completableFuture.get(), path);
+                this.write(writer, completableFuture.get(), path);
             } catch (Exception exception) {
                 LOGGER.error("Failed to process structure", exception);
                 bl = true;
@@ -115,7 +115,7 @@ public class SnbtProvider implements DataProvider {
             Path path = DEBUG_OUTPUT_DIRECTORY.resolve(data.name + ".snbt");
 
             try {
-                NbtProvider.writeTo(DataWriter.field_39439, path, data.snbtContent);
+                NbtProvider.writeTo(DataWriter.UNCACHED, path, data.snbtContent);
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't write structure SNBT {} at {}", data.name, path, iOException);
             }

@@ -6,9 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public interface DataWriter {
-    DataWriter field_39439 = (path, bs, hashCode) -> {
+    DataWriter UNCACHED = (path, data, hashCode) -> {
         Files.createDirectories(path.getParent());
-        Files.write(path, bs);
+        Files.write(path, data);
     };
 
     void write(Path path, byte[] data, HashCode hashCode) throws IOException;

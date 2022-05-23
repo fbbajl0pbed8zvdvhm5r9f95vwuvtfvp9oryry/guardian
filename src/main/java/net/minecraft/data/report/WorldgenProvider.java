@@ -27,11 +27,11 @@ public class WorldgenProvider implements DataProvider {
     }
 
     @Override
-    public void run(DataWriter cache) {
+    public void run(DataWriter writer) {
         DynamicRegistryManager dynamicRegistryManager = DynamicRegistryManager.BUILTIN.get();
         DynamicOps<JsonElement> dynamicOps = RegistryOps.of(JsonOps.INSTANCE, dynamicRegistryManager);
         DynamicRegistryManager.getInfos()
-            .forEach(info -> this.writeRegistryEntries(cache, dynamicRegistryManager, dynamicOps, (DynamicRegistryManager.Info<?>)info));
+            .forEach(info -> this.writeRegistryEntries(writer, dynamicRegistryManager, dynamicOps, (DynamicRegistryManager.Info<?>)info));
     }
 
     private <T> void writeRegistryEntries(

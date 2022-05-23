@@ -4014,7 +4014,6 @@
   "options.fov.max": "Tërmet",
   "options.fov.min": "Normale",
   "options.fovEffectScale": "Efektet e FES",
-  "options.fovEffectScale.tooltip": "Kontrollon ndryshimin e fushës së shikimit si një funksion i shpejtësisë.",
   "options.framerate": "%s fps",
   "options.framerateLimit": "FPS maksimale",
   "options.framerateLimit.max": "I pakufizuar",
