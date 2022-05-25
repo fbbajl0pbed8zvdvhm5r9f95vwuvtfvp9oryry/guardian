@@ -47,11 +47,11 @@ public class StructurePoolBasedGenerator {
         StructureType.Context context,
         RegistryEntry<StructurePool> structurePool,
         Optional<Identifier> id,
-        int i,
+        int size,
         BlockPos pos,
-        boolean bl,
-        Optional<Heightmap.Type> heightmapType,
-        int j
+        boolean useExpansionHack,
+        Optional<Heightmap.Type> projectStartToHeightmap,
+        int maxDistanceFromCenter
     ) {
         DynamicRegistryManager dynamicRegistryManager = context.dynamicRegistryManager();
         ChunkGenerator chunkGenerator = context.chunkGenerator();
@@ -69,7 +69,7 @@ public class StructurePoolBasedGenerator {
         BlockPos blockPos;
         if (id.isPresent()) {
             Identifier identifier = id.get();
-            Optional<BlockPos> optional = method_43566(structurePoolElement, identifier, pos, blockRotation, structureManager, chunkRandom);
+            Optional<BlockPos> optional = findStartingJigsawPos(structurePoolElement, identifier, pos, blockRotation, structureManager, chunkRandom);
             if (optional.isEmpty()) {
                 LOGGER.error("No starting jigsaw {} found in start pool {}", identifier, structurePool.getKey().get().getValue());
                 return Optional.empty();
@@ -91,33 +91,40 @@ public class StructurePoolBasedGenerator {
             structurePoolElement.getBoundingBox(structureManager, blockPos3, blockRotation)
         );
         BlockBox blockBox = poolStructurePiece.getBoundingBox();
-        int k = (blockBox.getMaxX() + blockBox.getMinX()) / 2;
-        int l = (blockBox.getMaxZ() + blockBox.getMinZ()) / 2;
-        int m;
-        if (heightmapType.isPresent()) {
-            m = pos.getY() + chunkGenerator.getHeightOnGround(k, l, heightmapType.get(), heightLimitView, context.noiseConfig());
+        int i = (blockBox.getMaxX() + blockBox.getMinX()) / 2;
+        int j = (blockBox.getMaxZ() + blockBox.getMinZ()) / 2;
+        int k;
+        if (projectStartToHeightmap.isPresent()) {
+            k = pos.getY() + chunkGenerator.getHeightOnGround(i, j, projectStartToHeightmap.get(), heightLimitView, context.noiseConfig());
         } else {
-            m = blockPos3.getY();
+            k = blockPos3.getY();
         }
 
-        int o = blockBox.getMinY() + poolStructurePiece.getGroundLevelDelta();
-        poolStructurePiece.translate(0, m - o, 0);
-        int p = m + vec3i.getY();
+        int m = blockBox.getMinY() + poolStructurePiece.getGroundLevelDelta();
+        poolStructurePiece.translate(0, k - m, 0);
+        int n = k + vec3i.getY();
         return Optional.of(
             new StructureType.StructurePosition(
-                new BlockPos(k, p, l),
-                structurePiecesCollector -> {
+                new BlockPos(i, n, j),
+                collector -> {
                     List<PoolStructurePiece> list = Lists.newArrayList();
                     list.add(poolStructurePiece);
-                    if (i > 0) {
-                        Box box = new Box(k - j, p - j, l - j, k + j + 1, p + j + 1, l + j + 1);
+                    if (size > 0) {
+                        Box box = new Box(
+                            i - maxDistanceFromCenter,
+                            n - maxDistanceFromCenter,
+                            j - maxDistanceFromCenter,
+                            i + maxDistanceFromCenter + 1,
+                            n + maxDistanceFromCenter + 1,
+                            j + maxDistanceFromCenter + 1
+                        );
                         VoxelShape voxelShape = VoxelShapes.combineAndSimplify(
                             VoxelShapes.cuboid(box), VoxelShapes.cuboid(Box.from(blockBox)), BooleanBiFunction.ONLY_FIRST
                         );
                         generate(
                             context.noiseConfig(),
-                            i,
-                            bl,
+                            size,
+                            useExpansionHack,
                             chunkGenerator,
                             structureManager,
                             heightLimitView,
@@ -127,27 +134,22 @@ public class StructurePoolBasedGenerator {
                             list,
                             voxelShape
                         );
-                        list.forEach(structurePiecesCollector::addPiece);
+                        list.forEach(collector::addPiece);
                     }
                 }
             )
         );
     }
 
-    private static Optional<BlockPos> method_43566(
-        StructurePoolElement structurePoolElement,
-        Identifier identifier,
-        BlockPos blockPos,
-        BlockRotation blockRotation,
-        StructureManager structureManager,
-        ChunkRandom chunkRandom
+    private static Optional<BlockPos> findStartingJigsawPos(
+        StructurePoolElement pool, Identifier id, BlockPos pos, BlockRotation rotation, StructureManager structureManager, ChunkRandom random
     ) {
-        List<Structure.StructureBlockInfo> list = structurePoolElement.getStructureBlockInfos(structureManager, blockPos, blockRotation, chunkRandom);
+        List<Structure.StructureBlockInfo> list = pool.getStructureBlockInfos(structureManager, pos, rotation, random);
         Optional<BlockPos> optional = Optional.empty();
 
         for (Structure.StructureBlockInfo structureBlockInfo : list) {
-            Identifier identifier2 = Identifier.tryParse(structureBlockInfo.nbt.getString("name"));
-            if (identifier.equals(identifier2)) {
+            Identifier identifier = Identifier.tryParse(structureBlockInfo.nbt.getString("name"));
+            if (id.equals(identifier)) {
                 optional = Optional.of(structureBlockInfo.pos);
                 break;
             }

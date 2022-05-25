@@ -82,7 +82,7 @@ public class SubtitlesHud extends DrawableHelper implements SoundInstanceListene
                 int q = p << 16 | p << 8 | p;
                 matrices.push();
                 matrices.translate(
-                    this.client.getWindow().getScaledWidth() - l * 1.0F - 2.0F, this.client.getWindow().getScaledHeight() - 40 - i * (m + 1) * 1.0F, 0.0
+                    this.client.getWindow().getScaledWidth() - l * 1.0F - 2.0F, this.client.getWindow().getScaledHeight() - 35 - i * (m + 1) * 1.0F, 0.0
                 );
                 matrices.scale(1.0F, 1.0F, 1.0F);
                 fill(matrices, -l - 1, -n - 1, l + 1, n + 1, this.client.options.getTextBackgroundColor(0.8F));

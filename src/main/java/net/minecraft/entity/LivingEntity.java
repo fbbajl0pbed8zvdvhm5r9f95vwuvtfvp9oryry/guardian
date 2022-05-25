@@ -1668,7 +1668,17 @@ public abstract class LivingEntity extends Entity {
         return amount;
     }
 
-    protected float applyEnchantmentsToDamage(DamageSource source, float amount) {
+    /**
+     * {@return the modified damage value for the applied {@code damage}}
+     * 
+     * @apiNote Subclasses should override this to make the entity take reduced damage.
+     * 
+     * @implNote This applies various {@linkplain net.minecraft.enchantment.ProtectionEnchantment
+     * protection enchantments} and the resistance effect. {@link
+     * net.minecraft.entity.mob.WitchEntity} uses this to negate their own damage and reduce the
+     * applied status effect damage.
+     */
+    protected float modifyAppliedDamage(DamageSource source, float amount) {
         if (source.isUnblockable()) {
             return amount;
         }
@@ -1693,6 +1703,10 @@ public abstract class LivingEntity extends Entity {
             return 0.0F;
         }
 
+        if (source.bypassesProtection()) {
+            return amount;
+        }
+
         int k = EnchantmentHelper.getProtectionAmount(this.getArmorItems(), source);
         if (k > 0) {
             amount = DamageUtil.getInflictedDamage(amount, k);
@@ -1704,7 +1718,7 @@ public abstract class LivingEntity extends Entity {
     protected void applyDamage(DamageSource source, float amount) {
         if (!this.isInvulnerableTo(source)) {
             amount = this.applyArmorToDamage(source, amount);
-            amount = this.applyEnchantmentsToDamage(source, amount);
+            amount = this.modifyAppliedDamage(source, amount);
             float f = amount;
             amount = Math.max(amount - this.getAbsorptionAmount(), 0.0F);
             this.setAbsorptionAmount(this.getAbsorptionAmount() - (f - amount));

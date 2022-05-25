@@ -18,7 +18,7 @@ import net.minecraft.world.WorldView;
 public class BlockAgeStructureProcessor extends StructureProcessor {
     public static final Codec<BlockAgeStructureProcessor> CODEC = Codec.FLOAT
         .fieldOf("mossiness")
-        .xmap(BlockAgeStructureProcessor::new, blockAgeStructureProcessor -> blockAgeStructureProcessor.mossiness)
+        .xmap(BlockAgeStructureProcessor::new, processor -> processor.mossiness)
         .codec();
     private static final float field_31681 = 0.5F;
     private static final float field_31682 = 0.5F;

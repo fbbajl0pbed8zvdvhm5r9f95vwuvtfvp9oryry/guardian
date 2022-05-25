@@ -2710,6 +2710,7 @@
   "death.attack.mob": "%1$s egy %2$s áldozata lett",
   "death.attack.mob.item": "%1$s %2$s áldozata lett, %3$s nevű fegyvere által",
   "death.attack.onFire": "%1$s összeégett",
+  "death.attack.onFire.item": "%1$s ropogósra sült, miközben %2$s játékos %3$s nevű fegyvere ellen harcolt",
   "death.attack.onFire.player": "%1$s ropogósra sült, miközben vele harcolt: %2$s",
   "death.attack.outOfWorld": "%1$s kizuhant a világból",
   "death.attack.outOfWorld.player": "%1$s nem akart ugyanabban a világban élni, mint %2$s",
