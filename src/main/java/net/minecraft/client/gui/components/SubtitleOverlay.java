@@ -80,7 +80,7 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 poseStack.pushPose();
                 poseStack.translate(
                     this.minecraft.getWindow().getGuiScaledWidth() - l * 1.0F - 2.0F,
-                    this.minecraft.getWindow().getGuiScaledHeight() - 40 - i * (m + 1) * 1.0F,
+                    this.minecraft.getWindow().getGuiScaledHeight() - 35 - i * (m + 1) * 1.0F,
                     0.0
                 );
                 poseStack.scale(1.0F, 1.0F, 1.0F);
