@@ -1580,6 +1580,10 @@ public abstract class LivingEntity extends Entity {
             return 0.0F;
         }
 
+        if (damageSource.isBypassEnchantments()) {
+            return f;
+        }
+
         int l = EnchantmentHelper.getDamageProtection(this.getArmorSlots(), damageSource);
         if (l > 0) {
             f = CombatRules.getDamageAfterMagicAbsorb(f, l);
