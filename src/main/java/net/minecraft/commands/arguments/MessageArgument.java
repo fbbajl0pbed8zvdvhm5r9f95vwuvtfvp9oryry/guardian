@@ -15,6 +15,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.network.chat.ChatDecorator;
+import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MutableComponent;
@@ -33,16 +34,17 @@ public class MessageArgument implements SignedArgument<Message> {
 
     public static Component getMessage(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         Message message = (Message)commandContext.getArgument(string, Message.class);
-        return message.resolvePlainChat((CommandSourceStack)commandContext.getSource());
+        return message.resolveComponent((CommandSourceStack)commandContext.getSource());
     }
 
     public static ChatMessage getChatMessage(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         Message message = (Message)commandContext.getArgument(string, Message.class);
+        Component component = message.resolveComponent((CommandSourceStack)commandContext.getSource());
         CommandSigningContext commandSigningContext = ((CommandSourceStack)commandContext.getSource()).getSigningContext();
         MessageSignature messageSignature = commandSigningContext.getArgumentSignature(string);
         boolean bl = commandSigningContext.signedArgumentPreview(string);
-        Component component = message.resolvePlainChat((CommandSourceStack)commandContext.getSource());
-        return new ChatMessage(component, messageSignature, bl);
+        ChatSender chatSender = ((CommandSourceStack)commandContext.getSource()).asChatSender();
+        return messageSignature.isValid(chatSender.uuid()) ? new ChatMessage(message.text, component, messageSignature, bl) : new ChatMessage(message.text, component, MessageSignature.unsigned(), false);
     }
 
     public Message parse(StringReader stringReader) throws CommandSyntaxException {
@@ -58,7 +60,7 @@ public class MessageArgument implements SignedArgument<Message> {
     }
 
     public CompletableFuture<Component> resolvePreview(CommandSourceStack commandSourceStack, Message message) throws CommandSyntaxException {
-        return message.resolveComponent(commandSourceStack);
+        return message.resolveDecoratedComponent(commandSourceStack);
     }
 
     public Class<Message> getValueType() {
@@ -73,7 +75,7 @@ public class MessageArgument implements SignedArgument<Message> {
     }
 
     public static class Message {
-        private final String text;
+        final String text;
         private final Part[] parts;
 
         public Message(String string, Part[] parts) {
@@ -89,14 +91,14 @@ public class MessageArgument implements SignedArgument<Message> {
             return this.parts;
         }
 
-        CompletableFuture<Component> resolveComponent(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-            Component component = this.resolvePlainChat(commandSourceStack);
+        CompletableFuture<Component> resolveDecoratedComponent(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+            Component component = this.resolveComponent(commandSourceStack);
             CompletableFuture<Component> completableFuture = commandSourceStack.getServer().getChatDecorator().decorate(commandSourceStack.getPlayer(), component);
             MessageArgument.logResolutionFailure(commandSourceStack, completableFuture);
             return completableFuture;
         }
 
-        Component resolvePlainChat(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        Component resolveComponent(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
             return this.toComponent(commandSourceStack, commandSourceStack.hasPermission(2));
         }
 
@@ -174,30 +176,44 @@ public class MessageArgument implements SignedArgument<Message> {
         }
     }
 
-    public static record ChatMessage(Component plain, MessageSignature signature, boolean signedPreview) {
-        public ChatMessage(Component component, MessageSignature messageSignature, boolean bl) {
-            this.plain = component;
+    public static record ChatMessage(String plain, Component formatted, MessageSignature signature, boolean signedPreview) {
+        public ChatMessage(String string, Component component, MessageSignature messageSignature, boolean bl) {
+            this.plain = string;
+            this.formatted = component;
             this.signature = messageSignature;
             this.signedPreview = bl;
         }
 
         public CompletableFuture<FilteredText<PlayerChatMessage>> resolve(CommandSourceStack commandSourceStack) {
-            CompletableFuture<FilteredText<PlayerChatMessage>> completableFuture = this.filterComponent(commandSourceStack, this.plain).thenComposeAsync((filteredText) -> {
+            CompletableFuture<FilteredText<PlayerChatMessage>> completableFuture = this.filterComponent(commandSourceStack, this.formatted).thenComposeAsync((filteredText) -> {
                 ChatDecorator chatDecorator = commandSourceStack.getServer().getChatDecorator();
                 return chatDecorator.decorateChat(commandSourceStack.getPlayer(), filteredText, this.signature, this.signedPreview);
             }, commandSourceStack.getServer()).thenApply((filteredText) -> {
-                return this.verify(commandSourceStack, filteredText);
+                PlayerChatMessage playerChatMessage = this.getSignedMessage(filteredText);
+                if (playerChatMessage != null) {
+                    this.verify(commandSourceStack, playerChatMessage);
+                }
+
+                return filteredText;
             });
             MessageArgument.logResolutionFailure(commandSourceStack, completableFuture);
             return completableFuture;
         }
 
-        private FilteredText<PlayerChatMessage> verify(CommandSourceStack commandSourceStack, FilteredText<PlayerChatMessage> filteredText) {
-            if (!((PlayerChatMessage)filteredText.raw()).verify(commandSourceStack)) {
-                MessageArgument.LOGGER.warn((String)"{} sent message with invalid signature: '{}'", (Object)commandSourceStack.getDisplayName().getString(), (Object)((PlayerChatMessage)filteredText.raw()).signedContent().getString());
+        @Nullable
+        private PlayerChatMessage getSignedMessage(FilteredText<PlayerChatMessage> filteredText) {
+            if (this.signature.isValid()) {
+                return this.signedPreview ? (PlayerChatMessage)filteredText.raw() : PlayerChatMessage.signed(this.plain, this.signature);
+            } else {
+                return null;
+            }
+        }
+
+        private void verify(CommandSourceStack commandSourceStack, PlayerChatMessage playerChatMessage) {
+            if (!playerChatMessage.verify(commandSourceStack)) {
+                MessageArgument.LOGGER.warn((String)"{} sent message with invalid signature: '{}'", (Object)commandSourceStack.getDisplayName().getString(), (Object)playerChatMessage.signedContent().getString());
             }
 
-            return filteredText;
         }
 
         private CompletableFuture<FilteredText<Component>> filterComponent(CommandSourceStack commandSourceStack, Component component) {
@@ -205,8 +221,12 @@ public class MessageArgument implements SignedArgument<Message> {
             return serverPlayer != null ? serverPlayer.getTextFilter().processStreamComponent(component) : CompletableFuture.completedFuture(FilteredText.passThrough(component));
         }
 
-        public Component plain() {
+        public String plain() {
             return this.plain;
+        }
+
+        public Component formatted() {
+            return this.formatted;
         }
 
         public MessageSignature signature() {

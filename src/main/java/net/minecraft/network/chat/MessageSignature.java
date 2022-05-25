@@ -51,6 +51,10 @@ public record MessageSignature(UUID sender, Instant timeStamp, Crypt.SaltSignatu
         return this.sender != Util.NIL_UUID && this.saltSignature.isValid();
     }
 
+    public boolean isValid(UUID uUID) {
+        return this.isValid() && uUID.equals(this.sender);
+    }
+
     public UUID sender() {
         return this.sender;
     }

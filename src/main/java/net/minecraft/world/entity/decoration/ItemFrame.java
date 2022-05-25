@@ -171,11 +171,11 @@ public class ItemFrame extends HangingEntity {
     }
 
     public int getWidth() {
-        return this.hasFramedMap() ? 16 : 12;
+        return 12;
     }
 
     public int getHeight() {
-        return this.hasFramedMap() ? 16 : 12;
+        return 12;
     }
 
     public boolean shouldRenderAtSqrDistance(double d) {

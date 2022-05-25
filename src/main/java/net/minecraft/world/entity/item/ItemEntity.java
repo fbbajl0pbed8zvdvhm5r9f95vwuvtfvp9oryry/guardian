@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -74,6 +75,14 @@ public class ItemEntity extends Entity {
 
     public boolean dampensVibrations() {
         return this.getItem().is(ItemTags.DAMPENS_VIBRATIONS);
+    }
+
+    @Nullable
+    public Entity getResponsibleEntity() {
+        UUID var10000 = this.getThrower();
+        Level var10001 = this.level;
+        Objects.requireNonNull(var10001);
+        return (Entity)Util.mapNullable(var10000, var10001::getPlayerByUUID);
     }
 
     protected Entity.MovementEmission getMovementEmission() {

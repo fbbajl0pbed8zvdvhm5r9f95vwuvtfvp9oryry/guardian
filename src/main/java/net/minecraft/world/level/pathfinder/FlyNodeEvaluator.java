@@ -1,11 +1,9 @@
 package net.minecraft.world.level.pathfinder;
 
-import com.google.common.collect.ImmutableSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.EnumSet;
 import java.util.Iterator;
-import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -48,12 +46,11 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         BlockPos blockPos = this.mob.blockPosition();
         BlockPathTypes blockPathTypes = this.getCachedBlockPathType(blockPos.getX(), j, blockPos.getZ());
         if (this.mob.getPathfindingMalus(blockPathTypes) < 0.0F) {
-            Set<BlockPos> set = ImmutableSet.of(new BlockPos(this.mob.getBoundingBox().minX, (double)j, this.mob.getBoundingBox().minZ), new BlockPos(this.mob.getBoundingBox().minX, (double)j, this.mob.getBoundingBox().maxZ), new BlockPos(this.mob.getBoundingBox().maxX, (double)j, this.mob.getBoundingBox().minZ), new BlockPos(this.mob.getBoundingBox().maxX, (double)j, this.mob.getBoundingBox().maxZ));
-            Iterator var5 = set.iterator();
+            Iterator var4 = this.mob.iteratePathfindingStartNodeCandidatePositions().iterator();
 
-            while(var5.hasNext()) {
-                BlockPos blockPos2 = (BlockPos)var5.next();
-                BlockPathTypes blockPathTypes2 = this.getCachedBlockPathType(blockPos.getX(), j, blockPos.getZ());
+            while(var4.hasNext()) {
+                BlockPos blockPos2 = (BlockPos)var4.next();
+                BlockPathTypes blockPathTypes2 = this.getCachedBlockPathType(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
                 if (this.mob.getPathfindingMalus(blockPathTypes2) >= 0.0F) {
                     return super.getStartNode(blockPos2);
                 }
@@ -278,7 +275,9 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
                 } else if (blockPathTypes2 == BlockPathTypes.COCOA) {
                     blockPathTypes = BlockPathTypes.COCOA;
                 } else if (blockPathTypes2 == BlockPathTypes.FENCE) {
-                    blockPathTypes = BlockPathTypes.FENCE;
+                    if (!mutableBlockPos.equals(this.mob.blockPosition())) {
+                        blockPathTypes = BlockPathTypes.FENCE;
+                    }
                 } else {
                     blockPathTypes = blockPathTypes2 != BlockPathTypes.WALKABLE && blockPathTypes2 != BlockPathTypes.OPEN && blockPathTypes2 != BlockPathTypes.WATER ? BlockPathTypes.WALKABLE : BlockPathTypes.OPEN;
                 }
