@@ -3990,7 +3990,7 @@
   "multiplayer.disconnect.invalid_vehicle_movement": "अमान्य चाल वाहन पैकेट प्राप्त हुआ",
   "multiplayer.disconnect.ip_banned": "आपको इस सर्वर से आईपी प्रतिबंधित कर दिया गया है",
   "multiplayer.disconnect.kicked": "एक संचालक ने आपको बाहर निकाल दिया",
-  "multiplayer.disconnect.missing_public_key": "प्रोफ़ाइल सार्वजनिक कुंजी गुम है.\nइस सर्वर को सुरक्षित प्रोफाइल की आवश्यकता है.",
+  "multiplayer.disconnect.missing_public_key": "प्रोफ़ाइल की सार्वजनिक कुंजी गुम है.\nइस सर्वर को सुरक्षित प्रोफाइल की आवश्यकता है.",
   "multiplayer.disconnect.missing_tags": "सर्वर से चिप्पी का संग्रह अधूरा प्राप्त हुआ है।\nकृपया सर्वर प्रचालक से संपर्क करें।",
   "multiplayer.disconnect.name_taken": "वो नाम पहले से ले लिया गया है",
   "multiplayer.disconnect.not_whitelisted": "आप इस परिसेवक की सफेदसूची में नहीं है!",

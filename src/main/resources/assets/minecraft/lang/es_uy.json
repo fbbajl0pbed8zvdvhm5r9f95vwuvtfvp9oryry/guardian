@@ -2737,7 +2737,7 @@
   "death.attack.wither": "%1$s murió tras descomponerse",
   "death.attack.wither.player": "%1$s se descompuso mientras peleaba contra %2$s",
   "death.attack.witherSkull": "%1$s recibió un proyectil del Wither de %2$s",
-  "death.attack.witherSkull.item": "%1$s fue disparado/a por un cráneo de %2$s usando %3$s",
+  "death.attack.witherSkull.item": "%1$s fue golpeado/a por un cráneo de %2$s usando %3$s",
   "death.fell.accident.generic": "%1$s cayó desde muy alto",
   "death.fell.accident.ladder": "%1$s se cayó de una escalera",
   "death.fell.accident.other_climbable": "%1$s se cayó mientras trepaba",

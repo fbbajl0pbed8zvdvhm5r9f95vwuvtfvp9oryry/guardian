@@ -2060,7 +2060,7 @@
   "chat.type.text.narrate": "%sが%sと言いました",
   "chatPreview.warning.check": "このサーバーではこの通知を二度と表示しない",
   "chatPreview.warning.content": "チャットのプレビューを使用する場合、送信前でも入力時にリアルタイムでサーバーがメッセージを確認します。チャットのプレビューを用いると書式を施したメッセージの確認などが可能です。\n\nデフォルトではチャットのプレビューはオンになっていますが、チャット設定でオフにすることができます。",
-  "chatPreview.warning.title": "このサーバーではチャットプレビューが使用されています",
+  "chatPreview.warning.title": "このサーバーではチャットのプレビューが使用されています",
   "chatPreview.warning.toast": "このサーバーはチャットのプレビューを使用しているため、メッセージが送信される前でも入力したメッセージを即座に確認できます。これはチャット設定でオフにすることが出来ます。",
   "chatPreview.warning.toast.title": "チャットのプレビューが有効です",
   "chat_screen.message": "メッセージ送信内容：%s",

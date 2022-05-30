@@ -2290,7 +2290,7 @@
   "commands.jfr.dump.failed": "Erro ao copiar o rexistro do JFR: %s",
   "commands.jfr.start.failed": "Erro ao comezar análise JFR",
   "commands.jfr.started": "Iniciado perfilado JFR",
-  "commands.jfr.stopped": "Detívose a análise JFR e copiouse a %s",
+  "commands.jfr.stopped": "Detívose o perfilado JFR e copiouse a %s",
   "commands.kick.success": "Botouse a %s: %s",
   "commands.kill.success.multiple": "Eliminadas %s entidades",
   "commands.kill.success.single": "%s morreu",

@@ -4223,7 +4223,7 @@
   "options.on.composed": "%s: activat",
   "options.online": "En línia...",
   "options.online.title": "Opcions en línia",
-  "options.onlyShowSecureChat": "Mostrar sols missatges segurs",
+  "options.onlyShowSecureChat": "Mostrar només missatges segurs",
   "options.onlyShowSecureChat.tooltip": "Mostra només missatges d'altres jugadors que es pugui verificar que han estat enviats per aquest jugador i que no s'han modificat.",
   "options.particles": "Partícules",
   "options.particles.all": "Totes",
