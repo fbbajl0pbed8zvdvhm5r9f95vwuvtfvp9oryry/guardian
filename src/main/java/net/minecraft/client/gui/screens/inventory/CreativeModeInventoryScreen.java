@@ -449,6 +449,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         selectedTab = creativeModeTab.getId();
         this.quickCraftSlots.clear();
         ((ItemPickerMenu)this.menu).items.clear();
+        this.clearDraggingState();
         int l;
         int ab;
         if (creativeModeTab == CreativeModeTab.TAB_HOTBAR) {

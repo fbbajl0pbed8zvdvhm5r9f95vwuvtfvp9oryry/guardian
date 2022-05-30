@@ -263,7 +263,7 @@ public class PalettedContainer<T> implements PaletteResize<T> {
     }
 
     public PalettedContainer<T> copy() {
-        return new PalettedContainer(this.registry, this.strategy, new Data(this.data.configuration(), this.data.storage().copy(), this.data.palette().copy()));
+        return new PalettedContainer(this.registry, this.strategy, this.data.copy());
     }
 
     public void count(CountConsumer<T> countConsumer) {
@@ -376,6 +376,10 @@ public class PalettedContainer<T> implements PaletteResize<T> {
             friendlyByteBuf.writeByte(this.storage.getBits());
             this.palette.write(friendlyByteBuf);
             friendlyByteBuf.writeLongArray(this.storage.getRaw());
+        }
+
+        public Data<T> copy() {
+            return new Data(this.configuration, this.storage.copy(), this.palette.copy());
         }
 
         public Configuration<T> configuration() {
