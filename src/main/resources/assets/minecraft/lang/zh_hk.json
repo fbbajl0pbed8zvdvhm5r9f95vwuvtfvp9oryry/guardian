@@ -2724,7 +2724,7 @@
   "death.attack.starve": "%1$s 變成咗餓鬼",
   "death.attack.starve.player": "%1$s 同 %2$s 戰鬥時變做餓鬼",
   "death.attack.sting": "%1$s 被叮死咗",
-  "death.attack.sting.item": "%1$s 被 %2$s 用 %3$s 咬死咗",
+  "death.attack.sting.item": "%1$s 被 %2$s 用 %3$s 叮死咗",
   "death.attack.sting.player": "%1$s 被 %2$s 叮死咗",
   "death.attack.sweetBerryBush": "%1$s 被甜莓灌木叢拮死咗",
   "death.attack.sweetBerryBush.player": "%1$s 試圖逃離 %2$s 時被甜莓灌木叢拮死咗",

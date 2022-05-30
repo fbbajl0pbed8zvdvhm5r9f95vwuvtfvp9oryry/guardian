@@ -4224,7 +4224,7 @@
   "options.online": "Partidas en línea...",
   "options.online.title": "Opciones de partidas en línea",
   "options.onlyShowSecureChat": "Solo mensajes seguros",
-  "options.onlyShowSecureChat.tooltip": "Muestra solo mensajes verificados y auténticos enviados por otros jugadores.",
+  "options.onlyShowSecureChat.tooltip": "Muestra solo mensajes verificados enviados por jugadores, que no hayan sido modificados.",
   "options.particles": "Partículas",
   "options.particles.all": "Todas",
   "options.particles.decreased": "Disminuidas",

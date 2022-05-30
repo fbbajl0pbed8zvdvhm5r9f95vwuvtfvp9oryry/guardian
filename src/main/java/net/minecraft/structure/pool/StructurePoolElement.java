@@ -116,7 +116,7 @@ public abstract class StructurePoolElement {
         List<Function<StructurePool.Projection, ? extends StructurePoolElement>> elementGetters
     ) {
         return projection -> new ListPoolElement(
-            elementGetters.stream().map(elementGetetr -> elementGetetr.apply(projection)).collect(Collectors.toList()), projection
+            elementGetters.stream().map(elementGetter -> elementGetter.apply(projection)).collect(Collectors.toList()), projection
         );
     }
 }
