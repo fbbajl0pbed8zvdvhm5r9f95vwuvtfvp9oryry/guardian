@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Unvollschdändschorr Edigeddnsadds vom Sörvorr empfangn.\nBidde benachrischdsche den Sörvorrbedreiborr.",
   "multiplayer.disconnect.name_taken": "Diesorr Name würd bereids vorrwended",
   "multiplayer.disconnect.not_whitelisted": "Du bisd nisch uff dorr Gäsdelisde dieses Sörvorrs!",
+  "multiplayer.disconnect.out_of_order_chat": "Unerwardedes Chatbaged empfangn. Had sisch deine Sysdemzeid geändorrd?",
   "multiplayer.disconnect.outdated_client": "Ingombadiblorr Cliend! Vorrwende bidde %s",
   "multiplayer.disconnect.outdated_server": "Ingombadiblorr Cliend! Vorrwende bidde %s",
   "multiplayer.disconnect.server_full": "Dorr Sörvorr is voll!",

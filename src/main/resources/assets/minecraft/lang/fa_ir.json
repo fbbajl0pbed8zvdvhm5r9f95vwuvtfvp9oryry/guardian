@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "دسته تگ های ناقص از سوی سرور دريافت شد.\nلطفا با اپراتور سرور تماس حاصل کنيد.",
   "multiplayer.disconnect.name_taken": "اين نام از قبل گرفته شده است",
   "multiplayer.disconnect.not_whitelisted": "شما در ليست سفيد این سرور قرار نداريد!",
+  "multiplayer.disconnect.out_of_order_chat": "بسته چت ارسالی خارج از محدوده زمانی دريافت شد. آيا تاريخ و ساعت سيستم شما تغيير يافته؟",
   "multiplayer.disconnect.outdated_client": "نسخه کلاينت ناسازگار است! لطفاً از %s استفاده کنيد",
   "multiplayer.disconnect.outdated_server": "نسخه کلاينت ناسازگار است! لطفاً از %s استفاده کنيد",
   "multiplayer.disconnect.server_full": "اين سرور پر است!",

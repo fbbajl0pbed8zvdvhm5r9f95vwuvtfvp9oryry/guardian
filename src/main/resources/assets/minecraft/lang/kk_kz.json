@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Серверден қабылданған тәгтер жиынтығы толық емес.\nСервер операторымен байланысыңыз.",
   "multiplayer.disconnect.name_taken": "Бұл ат бос емес",
   "multiplayer.disconnect.not_whitelisted": "Бұл сервердің ақ тізімінде емессіз!",
+  "multiplayer.disconnect.out_of_order_chat": "Ретсіз чат пакеті қабылданды. Жүйе уақыты өзгерді ме?",
   "multiplayer.disconnect.outdated_client": "Үйлесімсіз клиент! %s қолданыңыз",
   "multiplayer.disconnect.outdated_server": "Үйлесімсіз клиент! %s қолданыңыз",
   "multiplayer.disconnect.server_full": "Сервер толы!",

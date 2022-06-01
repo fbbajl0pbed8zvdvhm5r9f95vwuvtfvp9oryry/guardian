@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Eit ufullstendig oppsett av taggar vart henta frå tenaren.\nKontakt tenaroperatøren.",
   "multiplayer.disconnect.name_taken": "Dette namnet er teke alt",
   "multiplayer.disconnect.not_whitelisted": "Du er ikkje kvitelista på denne tenaren!",
+  "multiplayer.disconnect.out_of_order_chat": "Nettpratspakke vart motteken i galen rekkjefylgje. Er systemtida di omgjord?",
   "multiplayer.disconnect.outdated_client": "Klienten høver ikkje! Bruka %s",
   "multiplayer.disconnect.outdated_server": "Klienten høver ikkje! Bruka %s",
   "multiplayer.disconnect.server_full": "Tenaren er full!",

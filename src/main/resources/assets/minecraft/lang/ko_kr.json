@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "서버로부터 받지 못 한 태그가 있습니다.\n서버 관리자에게 문의해 주세요.",
   "multiplayer.disconnect.name_taken": "해당 이름은 이미 사용 중입니다",
   "multiplayer.disconnect.not_whitelisted": "서버 화이트리스트에 등록되어 있지 않습니다!",
+  "multiplayer.disconnect.out_of_order_chat": "순서가 잘못된 대화 패킷을 수신했습니다. 시스템 시간이 변경되었나요?",
   "multiplayer.disconnect.outdated_client": "호환되지 않는 클라이언트입니다! %s 버전을 사용해주세요",
   "multiplayer.disconnect.outdated_server": "호환되지 않는 클라이언트입니다! %s 버전을 사용해주세요",
   "multiplayer.disconnect.server_full": "서버가 가득 찼습니다!",
