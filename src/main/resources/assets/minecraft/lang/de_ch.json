@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Unvollständige Etikettesatz vom Server empfange.\nBitte benochrichtige de Serverbetriber.",
   "multiplayer.disconnect.name_taken": "De Name wird bereits verwendet",
   "multiplayer.disconnect.not_whitelisted": "Du bisch nöd uf de Gästeliste vo dem Server!",
+  "multiplayer.disconnect.out_of_order_chat": "Unerwartets Chatpaket empfange. Het sich dini Systemziit gänderet?",
   "multiplayer.disconnect.outdated_client": "Inkompatible Client! Verwend bitte %s",
   "multiplayer.disconnect.outdated_server": "Inkompatible Client! Verwend bitte %s",
   "multiplayer.disconnect.server_full": "De Server isch voll!",

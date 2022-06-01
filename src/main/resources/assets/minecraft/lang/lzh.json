@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "伺服器之籤集未全。\n可訊伺服器之主。",
   "multiplayer.disconnect.name_taken": "名已爲人所用",
   "multiplayer.disconnect.not_whitelisted": "君未在是伺服器之準簿中！",
+  "multiplayer.disconnect.out_of_order_chat": "受錯序議囊也。汝系統之時爲所易乎？",
   "multiplayer.disconnect.outdated_client": "不容之客端！當用%s",
   "multiplayer.disconnect.outdated_server": "不容舊客端！當用%s",
   "multiplayer.disconnect.server_full": "伺服器滿矣！",

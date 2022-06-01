@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Ад сервера атрыманы няпоўны набор тэгаў.\nКалі ласка, звяжыцеся з аператарам сервера.",
   "multiplayer.disconnect.name_taken": "Гэтае імя ўжо зянятае",
   "multiplayer.disconnect.not_whitelisted": "Вам нельга ўваходзіць на гэты сервер: вы не ў белым спісе!",
+  "multiplayer.disconnect.out_of_order_chat": "Атрыманы некарэктны пакет чату. Ваш сістэмны час змяніўся?",
   "multiplayer.disconnect.outdated_client": "Несумяшчальны кліент! Калі ласка, выкарыстоўваце %s",
   "multiplayer.disconnect.outdated_server": "Несумяшчальны кліент! Калі ласка, выкарыстоўваце %s",
   "multiplayer.disconnect.server_full": "Сервер запоўнены!",

@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Serverist võeti vastu puudulik siltide kogu.\nPalun kontakteeru serveri operaatoriga.",
   "multiplayer.disconnect.name_taken": "See nimi on juba võetud",
   "multiplayer.disconnect.not_whitelisted": "Sa ei ole selle serveri valges nimekirjas!",
+  "multiplayer.disconnect.out_of_order_chat": "Korrast väljas vestluspakett vastu võetud. Kas teie süsteemiaeg muutus?",
   "multiplayer.disconnect.outdated_client": "Ühildumatu mäng! Palun kasuta versiooni %s",
   "multiplayer.disconnect.outdated_server": "Ühildumatu mäng! Palun kasuta versiooni %s",
   "multiplayer.disconnect.server_full": "Server on täis!",

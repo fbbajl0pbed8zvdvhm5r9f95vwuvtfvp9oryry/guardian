@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Iš serverio gautas ne pilnas žymių rinkinys.\nPrašome susisiekti su serverio operatoriumi.",
   "multiplayer.disconnect.name_taken": "Šis vardas jau naudojamas",
   "multiplayer.disconnect.not_whitelisted": "Jūs nesate šio serverio baltajame sąraše!",
+  "multiplayer.disconnect.out_of_order_chat": "Ne iš eilės gautas pokalbių paketas. Ar pasikeitė jūsų sistemos laikas?",
   "multiplayer.disconnect.outdated_client": "Nesuderinama versija! Naudokite %s",
   "multiplayer.disconnect.outdated_server": "Nesuderinama versija! Naudokite %s",
   "multiplayer.disconnect.server_full": "Šis serveris yra pilnas!",

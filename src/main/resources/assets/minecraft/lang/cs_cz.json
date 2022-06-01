@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Ze serveru přijata nekompletní sada tagů.\nKontaktuj operátora serveru.",
   "multiplayer.disconnect.name_taken": "Toto jméno je již obsazeno",
   "multiplayer.disconnect.not_whitelisted": "Nejsi na bílé listině tohoto serveru!",
+  "multiplayer.disconnect.out_of_order_chat": "Pakety chatu přišly v nesprávném pořadí. Nezměnil se čas tvého operačního systému?",
   "multiplayer.disconnect.outdated_client": "Nekompatibilní klient! Použij %s",
   "multiplayer.disconnect.outdated_server": "Nekompatibilní klient! Použij %s",
   "multiplayer.disconnect.server_full": "Server je plný!",

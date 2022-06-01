@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "サーバーから不完全なタグのセットを受信しました。\nサーバーの管理者にお問い合わせください。",
   "multiplayer.disconnect.name_taken": "その名前は既に使用されています",
   "multiplayer.disconnect.not_whitelisted": "あなたはこのサーバーのホワイトリストに含まれていません",
+  "multiplayer.disconnect.out_of_order_chat": "順序の不正なチャットパケットを受信しました。システム時刻を変更していませんか？",
   "multiplayer.disconnect.outdated_client": "クライアントのバージョンが対応していません。%sを使用してください",
   "multiplayer.disconnect.outdated_server": "クライアントのバージョンが対応していません。%sを使用してください",
   "multiplayer.disconnect.server_full": "サーバーは満員です",

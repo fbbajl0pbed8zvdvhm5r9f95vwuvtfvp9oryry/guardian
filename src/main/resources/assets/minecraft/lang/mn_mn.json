@@ -3933,6 +3933,7 @@
   "multiplayer.disconnect.missing_tags": "Серверээс хүлээн авсан багц шошго дутуу байна.\nСервер хариуцсан ажилтантай холбогдоно уу.",
   "multiplayer.disconnect.name_taken": "Ийм нэртэй тоглогч аль хэдийн холбогдсон байна",
   "multiplayer.disconnect.not_whitelisted": "Та энэ серверийн цагаан жагсаалтанд ороогүй байна!",
+  "multiplayer.disconnect.out_of_order_chat": "Энэ тэндээ орсон чатны пакетууд хүлээн авлаа. Системийн тань цаг өөрчлөгдсөн үү?",
   "multiplayer.disconnect.outdated_client": "Тохиромжгүй клиент! %s-г ашиглана уу",
   "multiplayer.disconnect.outdated_server": "Тохиромжгүй клиент! %s-г ашиглана уу",
   "multiplayer.disconnect.server_full": "Сервер дүүрэн байна!",

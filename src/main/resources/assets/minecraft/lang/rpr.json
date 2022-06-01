@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Отъ салона полученъ неполный наборъ мѣтокъ.\nПожалуйста, свяжитесь съ управляющимъ салона.",
   "multiplayer.disconnect.name_taken": "Сіе имя уже используется",
   "multiplayer.disconnect.not_whitelisted": "Вы не находитесь въ спискѣ гостей сего салона!",
+  "multiplayer.disconnect.out_of_order_chat": "Нарушена очередность пакетов чата. Изменилось системное время?",
   "multiplayer.disconnect.outdated_client": "Кліентъ несовмѣстимъ! Используйте %s",
   "multiplayer.disconnect.outdated_server": "Кліентъ несовмѣстимъ! Используйте %s",
   "multiplayer.disconnect.server_full": "Салонъ заполненъ!",
