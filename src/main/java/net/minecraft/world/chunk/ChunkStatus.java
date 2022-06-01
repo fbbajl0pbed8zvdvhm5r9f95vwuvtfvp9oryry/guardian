@@ -15,7 +15,7 @@ import javax.annotation.Nullable;
 import net.minecraft.server.world.ChunkHolder;
 import net.minecraft.server.world.ServerLightingProvider;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.structure.StructureManager;
+import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiling.jfr.Finishable;
@@ -36,7 +36,7 @@ public class ChunkStatus {
     /**
      * A load task which only bumps the chunk status of the chunk.
      */
-    private static final ChunkStatus.LoadTask STATUS_BUMP_LOAD_TASK = (targetStatus, world, structureManager, lightingProvider, fullChunkConverter, chunk) -> {
+    private static final ChunkStatus.LoadTask STATUS_BUMP_LOAD_TASK = (targetStatus, world, structureTemplateManager, lightingProvider, fullChunkConverter, chunk) -> {
         if (chunk instanceof ProtoChunk protoChunk && !chunk.getStatus().isAtLeast(targetStatus)) {
             protoChunk.setStatus(targetStatus);
         }
@@ -52,7 +52,7 @@ public class ChunkStatus {
         0,
         PRE_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (targetStatus, executor, world, generator, structureManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> {
+        (targetStatus, executor, world, generator, structureTemplateManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> {
             if (!chunk.getStatus().isAtLeast(targetStatus)) {
                 if (world.getServer().getSaveProperties().getGeneratorOptions().shouldGenerateStructures()) {
                     generator.setStructureStarts(
@@ -60,7 +60,7 @@ public class ChunkStatus {
                         world.getChunkManager().getNoiseConfig(),
                         world.getStructureAccessor(),
                         chunk,
-                        structureManager,
+                        structureTemplateManager,
                         world.getSeed()
                     );
                 }
@@ -74,7 +74,7 @@ public class ChunkStatus {
 
             return CompletableFuture.completedFuture(Either.left(chunk));
         },
-        (targetStatus, world, structureManager, lightingProvider, fullChunkConverter, chunk) -> {
+        (targetStatus, world, structureTemplateManager, lightingProvider, fullChunkConverter, chunk) -> {
             if (!chunk.getStatus().isAtLeast(targetStatus)) {
                 if (chunk instanceof ProtoChunk protoChunk) {
                     protoChunk.setStatus(targetStatus);
@@ -103,7 +103,7 @@ public class ChunkStatus {
         8,
         PRE_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (targetStatus, executor, world, generator, structureManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> {
+        (targetStatus, executor, world, generator, structureTemplateManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> {
             if (!regenerate && chunk.getStatus().isAtLeast(targetStatus)) {
                 return CompletableFuture.completedFuture(Either.left(chunk));
             }
@@ -132,7 +132,7 @@ public class ChunkStatus {
         8,
         PRE_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (targetStatus, executor, world, generator, structureManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> {
+        (targetStatus, executor, world, generator, structureTemplateManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> {
             if (!regenerate && chunk.getStatus().isAtLeast(targetStatus)) {
                 return CompletableFuture.completedFuture(Either.left(chunk));
             }
@@ -200,7 +200,7 @@ public class ChunkStatus {
         8,
         POST_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (targetStatus, executor, world, generator, structureManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> {
+        (targetStatus, executor, world, generator, structureTemplateManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> {
             ProtoChunk protoChunk = (ProtoChunk)chunk;
             protoChunk.setLightingProvider(lightingProvider);
             if (regenerate || !chunk.getStatus().isAtLeast(targetStatus)) {
@@ -218,7 +218,7 @@ public class ChunkStatus {
 
             return lightingProvider.retainData(chunk).thenApply(Either::left);
         },
-        (status, world, structureManager, lightingProvider, fullChunkConverter, chunk) -> lightingProvider.retainData(chunk).thenApply(Either::left)
+        (status, world, structureTemplateManager, lightingProvider, fullChunkConverter, chunk) -> lightingProvider.retainData(chunk).thenApply(Either::left)
     );
     public static final ChunkStatus LIGHT = register(
         "light",
@@ -226,10 +226,10 @@ public class ChunkStatus {
         1,
         POST_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.PROTOCHUNK,
-        (targetStatus, executor, world, generator, structureManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> getLightingFuture(
+        (targetStatus, executor, world, generator, structureTemplateManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> getLightingFuture(
             targetStatus, lightingProvider, chunk
         ),
-        (targetStatus, world, structureManager, lightingProvider, fullChunkConverter, chunk) -> getLightingFuture(targetStatus, lightingProvider, chunk)
+        (targetStatus, world, structureTemplateManager, lightingProvider, fullChunkConverter, chunk) -> getLightingFuture(targetStatus, lightingProvider, chunk)
     );
     public static final ChunkStatus SPAWN = register(
         "spawn", LIGHT, 0, POST_CARVER_HEIGHTMAPS, ChunkStatus.ChunkType.PROTOCHUNK, (targetStatus, world, generator, chunks, chunk) -> {
@@ -247,10 +247,10 @@ public class ChunkStatus {
         0,
         POST_CARVER_HEIGHTMAPS,
         ChunkStatus.ChunkType.LEVELCHUNK,
-        (targetStatus, executor, world, generator, structureManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> fullChunkConverter.apply(
+        (targetStatus, executor, world, generator, structureTemplateManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate) -> fullChunkConverter.apply(
             chunk
         ),
-        (targetStatus, world, structureManager, lightingProvider, fullChunkConverter, chunk) -> fullChunkConverter.apply(chunk)
+        (targetStatus, world, structureTemplateManager, lightingProvider, fullChunkConverter, chunk) -> fullChunkConverter.apply(chunk)
     );
     private static final List<ChunkStatus> DISTANCE_TO_STATUS = ImmutableList.of(
         FULL,
@@ -399,7 +399,7 @@ public class ChunkStatus {
         Executor executor,
         ServerWorld world,
         ChunkGenerator generator,
-        StructureManager structureManager,
+        StructureTemplateManager structureTemplateManager,
         ServerLightingProvider lightingProvider,
         Function<Chunk, CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>>> fullChunkConverter,
         List<Chunk> chunks,
@@ -408,7 +408,7 @@ public class ChunkStatus {
         Chunk chunk = chunks.get(chunks.size() / 2);
         Finishable finishable = FlightProfiler.INSTANCE.startChunkGenerationProfiling(chunk.getPos(), world.getRegistryKey(), this.id);
         CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture = this.generationTask
-            .doWork(this, executor, world, generator, structureManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate);
+            .doWork(this, executor, world, generator, structureTemplateManager, lightingProvider, fullChunkConverter, chunks, chunk, regenerate);
         return finishable != null ? completableFuture.thenApply(either -> {
             finishable.finish();
             return either;
@@ -417,12 +417,12 @@ public class ChunkStatus {
 
     public CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> runLoadTask(
         ServerWorld world,
-        StructureManager structureManager,
+        StructureTemplateManager structureTemplateManager,
         ServerLightingProvider lightingProvider,
         Function<Chunk, CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>>> fullChunkConverter,
         Chunk chunk
     ) {
-        return this.loadTask.doWork(this, world, structureManager, lightingProvider, fullChunkConverter, chunk);
+        return this.loadTask.doWork(this, world, structureTemplateManager, lightingProvider, fullChunkConverter, chunk);
     }
 
     public int getTaskMargin() {
@@ -477,7 +477,7 @@ public class ChunkStatus {
             Executor executor,
             ServerWorld world,
             ChunkGenerator generator,
-            StructureManager structureManager,
+            StructureTemplateManager structureTemplateManager,
             ServerLightingProvider lightingProvider,
             Function<Chunk, CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>>> fullChunkConverter,
             List<Chunk> chunks,
@@ -496,7 +496,7 @@ public class ChunkStatus {
         CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> doWork(
             ChunkStatus targetStatus,
             ServerWorld world,
-            StructureManager structureManager,
+            StructureTemplateManager structureTemplateManager,
             ServerLightingProvider lightingProvider,
             Function<Chunk, CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>>> fullChunkConverter,
             Chunk chunk
@@ -510,7 +510,7 @@ public class ChunkStatus {
             Executor executor,
             ServerWorld world,
             ChunkGenerator generator,
-            StructureManager structureManager,
+            StructureTemplateManager structureTemplateManager,
             ServerLightingProvider lightingProvider,
             Function<Chunk, CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>>> fullChunkConverter,
             List<Chunk> chunks,

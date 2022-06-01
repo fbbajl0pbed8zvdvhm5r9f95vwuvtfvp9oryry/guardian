@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Hiányos címkelista érkezett a szervertől. \nVedd fel a kapcsolatot a szerver üzemeltetőivel.",
   "multiplayer.disconnect.name_taken": "Ez a név már foglalt",
   "multiplayer.disconnect.not_whitelisted": "Nem szerepelsz a szerver fehérlistáján!",
+  "multiplayer.disconnect.out_of_order_chat": "A sorrendbe nem illeszkedő chat-adatcsomag érkezett. Talán megváltozott a rendszeridőd?",
   "multiplayer.disconnect.outdated_client": "Nem kompatibilis a kliensed! Használd a(z) %s verziót",
   "multiplayer.disconnect.outdated_server": "Nem kompatibilis a kliensed! Használd a(z) %s verziót",
   "multiplayer.disconnect.server_full": "A szerver megtelt!",

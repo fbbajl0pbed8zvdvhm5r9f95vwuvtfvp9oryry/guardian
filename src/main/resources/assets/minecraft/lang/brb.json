@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Onollinge set èègeschappe ontvangen van d'n server.\nNim contact op meej d'n serverbeheerder.",
   "multiplayer.disconnect.name_taken": "Dees naom is al in gebrúuk",
   "multiplayer.disconnect.not_whitelisted": "Oe staot nie op d'n wiete lèèst van dees server!",
+  "multiplayer.disconnect.out_of_order_chat": "Chatpakket in verkeerde volgorde ontvangen. Is de tijd van je systeem veranderd?",
   "multiplayer.disconnect.outdated_client": "Incompatibele cliënt! Gebrúuk %s",
   "multiplayer.disconnect.outdated_server": "Incompatibele cliënt! Gebrúuk %s",
   "multiplayer.disconnect.server_full": "D'n server is vol!",

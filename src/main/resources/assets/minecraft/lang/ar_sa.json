@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "تم استلام مجموعة غير كاملة من العلامات من الخادم.\nيرجى الاتصال بمشغل الخادم.",
   "multiplayer.disconnect.name_taken": "هذا الاسم مستخدم بالفعل",
   "multiplayer.disconnect.not_whitelisted": "انت لست في قائمة السماح في هذا الخادم!",
+  "multiplayer.disconnect.out_of_order_chat": "تم استلام حزمة دردشة معطلة. هل تغير وقت برنامج النظام الخاص بك؟",
   "multiplayer.disconnect.outdated_client": "عميل غير متوافق! يرجى استخدام %s",
   "multiplayer.disconnect.outdated_server": "عميل غير متوافق! يرجى استخدام %s",
   "multiplayer.disconnect.server_full": "الخادم ممتلئ!",

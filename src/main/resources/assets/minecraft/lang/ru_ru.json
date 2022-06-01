@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "От сервера получен неполный набор тегов.\nПожалуйста, свяжитесь с оператором сервера.",
   "multiplayer.disconnect.name_taken": "Это имя уже занято",
   "multiplayer.disconnect.not_whitelisted": "Вас нет в белом списке этого сервера!",
+  "multiplayer.disconnect.out_of_order_chat": "Нарушена очередность пакетов чата. Изменилось системное время?",
   "multiplayer.disconnect.outdated_client": "Клиент несовместим! Используйте %s",
   "multiplayer.disconnect.outdated_server": "Клиент несовместим! Используйте %s",
   "multiplayer.disconnect.server_full": "Сервер полон!",

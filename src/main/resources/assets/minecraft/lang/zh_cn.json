@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "从服务器接收到不完整标签集。\n请联系服务器管理员。",
   "multiplayer.disconnect.name_taken": "此名称已被占用",
   "multiplayer.disconnect.not_whitelisted": "你未被此服务器列入白名单！",
+  "multiplayer.disconnect.out_of_order_chat": "接收到了顺序错乱的聊天数据包。你的系统时间是否发生过变更？",
   "multiplayer.disconnect.outdated_client": "客户端不兼容！请使用%s",
   "multiplayer.disconnect.outdated_server": "客户端不兼容！请使用%s",
   "multiplayer.disconnect.server_full": "服务器已满！",

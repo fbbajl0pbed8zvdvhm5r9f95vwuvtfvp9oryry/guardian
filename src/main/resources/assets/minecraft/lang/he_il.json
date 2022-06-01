@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "קבוצה לא שלמה של תגיות התקבלה מהשרת.\nאנא צור קשר עם מנהל השרת.",
   "multiplayer.disconnect.name_taken": "שם זה כבר תפוס",
   "multiplayer.disconnect.not_whitelisted": "אינך ברשימת המורשים בשרת זה!",
+  "multiplayer.disconnect.out_of_order_chat": "חבילה פגומה התקבלה. האם זמן המערכת שלך השתנה?",
   "multiplayer.disconnect.outdated_client": "גרסת המשחק אינה נתמכת! אנא השתמש ב%s",
   "multiplayer.disconnect.outdated_server": "גרסת המשחק אינה נתמכת! אנא השתמש ב%s",
   "multiplayer.disconnect.server_full": "השרת מלא!",

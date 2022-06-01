@@ -5,8 +5,8 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.Collection;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.command.argument.MessageArgumentType;
-import net.minecraft.network.MessageType;
-import net.minecraft.network.encryption.SignedChatMessage;
+import net.minecraft.network.message.MessageType;
+import net.minecraft.network.message.SignedMessage;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -49,9 +49,9 @@ public class MessageCommand {
                                 .formatted(Formatting.GRAY, Formatting.ITALIC),
                             false
                         );
-                        SignedChatMessage signedChatMessage = decoratedMessage.getFilterableFor(source, serverPlayerEntity);
-                        if (signedChatMessage != null) {
-                            serverPlayerEntity.sendChatMessage(signedChatMessage, source.getChatMessageSender(), MessageType.MSG_COMMAND);
+                        SignedMessage signedMessagex = decoratedMessage.getFilterableFor(source, serverPlayerEntity);
+                        if (signedMessagex != null) {
+                            serverPlayerEntity.sendChatMessage(signedMessagex, source.getChatMessageSender(), MessageType.MSG_COMMAND);
                         }
                     }
                 },

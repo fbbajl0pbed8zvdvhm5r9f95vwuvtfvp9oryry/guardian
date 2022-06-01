@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "Nepareizs birku komplekts saņemts no servera.\nLūdzu sazinies ar servera operatoru.",
   "multiplayer.disconnect.name_taken": "Jūsu vārds jau tiek izmantots",
   "multiplayer.disconnect.not_whitelisted": "Jūs neesat šī servera baltajā sarakstā!",
+  "multiplayer.disconnect.out_of_order_chat": "Saņemta ārpus kārtas tērzēšānas pakete. Vai tavas sistēmas laiks mainījās?",
   "multiplayer.disconnect.outdated_client": "Nesaderīga klienta versija! Lūdzu, izmantojiet %s",
   "multiplayer.disconnect.outdated_server": "Nesaderīga klienta versija! Lūdzu, izmantojiet %s",
   "multiplayer.disconnect.server_full": "Serveris ir pilns!",

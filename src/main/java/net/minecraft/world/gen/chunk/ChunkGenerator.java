@@ -35,9 +35,9 @@ import net.minecraft.SharedConstants;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.structure.StructureManager;
 import net.minecraft.structure.StructureSet;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.util.Util;
 import net.minecraft.util.collection.Pool;
 import net.minecraft.util.crash.CrashException;
@@ -81,7 +81,7 @@ import net.minecraft.world.gen.chunk.placement.StructurePlacement;
 import net.minecraft.world.gen.feature.PlacedFeature;
 import net.minecraft.world.gen.feature.util.PlacedFeatureIndexer;
 import net.minecraft.world.gen.noise.NoiseConfig;
-import net.minecraft.world.gen.structure.StructureType;
+import net.minecraft.world.gen.structure.Structure;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
@@ -98,7 +98,7 @@ public abstract class ChunkGenerator {
     private final Supplier<List<PlacedFeatureIndexer.IndexedFeatures>> indexedFeaturesListSupplier;
     protected final Optional<RegistryEntryList<StructureSet>> structureOverrides;
     private final Function<RegistryEntry<Biome>, GenerationSettings> generationSettingsGetter;
-    private final Map<StructureType, List<StructurePlacement>> structurePlacements = new Object2ObjectOpenHashMap<>();
+    private final Map<Structure, List<StructurePlacement>> structurePlacements = new Object2ObjectOpenHashMap<>();
     private final Map<ConcentricRingsStructurePlacement, CompletableFuture<List<ChunkPos>>> concentricRingPositions = new Object2ObjectArrayMap<>();
     private boolean hasComputedStructurePlacements;
 
@@ -142,9 +142,9 @@ public abstract class ChunkGenerator {
                     boolean bl = false;
 
                     for (StructureSet.WeightedEntry weightedEntry : structureSet2.structures()) {
-                        StructureType structureType = weightedEntry.structure().value();
-                        if (structureType.getValidBiomes().stream().anyMatch(set::contains)) {
-                            this.structurePlacements.computeIfAbsent(structureType, structureTypex -> new ArrayList<>()).add(structureSet2.placement());
+                        Structure structure = weightedEntry.structure().value();
+                        if (structure.getValidBiomes().stream().anyMatch(set::contains)) {
+                            this.structurePlacements.computeIfAbsent(structure, structureType -> new ArrayList<>()).add(structureSet2.placement());
                             bl = true;
                         }
                     }
@@ -263,12 +263,12 @@ public abstract class ChunkGenerator {
      * {@link StructureStart#references})
      */
     @Nullable
-    public Pair<BlockPos, RegistryEntry<StructureType>> locateStructure(
-        ServerWorld world, RegistryEntryList<StructureType> structures, BlockPos center, int radius, boolean skipReferencedStructures
+    public Pair<BlockPos, RegistryEntry<Structure>> locateStructure(
+        ServerWorld world, RegistryEntryList<Structure> structures, BlockPos center, int radius, boolean skipReferencedStructures
     ) {
-        Map<StructurePlacement, Set<RegistryEntry<StructureType>>> map = new Object2ObjectArrayMap<>();
+        Map<StructurePlacement, Set<RegistryEntry<Structure>>> map = new Object2ObjectArrayMap<>();
 
-        for (RegistryEntry<StructureType> registryEntry : structures) {
+        for (RegistryEntry<Structure> registryEntry : structures) {
             for (StructurePlacement structurePlacement : this.getStructurePlacement(registryEntry, world.getChunkManager().getNoiseConfig())) {
                 map.computeIfAbsent(structurePlacement, placement -> new ObjectArraySet<>()).add(registryEntry);
             }
@@ -278,15 +278,15 @@ public abstract class ChunkGenerator {
             return null;
         }
 
-        Pair<BlockPos, RegistryEntry<StructureType>> pair = null;
+        Pair<BlockPos, RegistryEntry<Structure>> pair = null;
         double d = Double.MAX_VALUE;
         StructureAccessor structureAccessor = world.getStructureAccessor();
-        List<Entry<StructurePlacement, Set<RegistryEntry<StructureType>>>> list = new ArrayList<>(map.size());
+        List<Entry<StructurePlacement, Set<RegistryEntry<Structure>>>> list = new ArrayList<>(map.size());
 
-        for (Entry<StructurePlacement, Set<RegistryEntry<StructureType>>> entry : map.entrySet()) {
+        for (Entry<StructurePlacement, Set<RegistryEntry<Structure>>> entry : map.entrySet()) {
             StructurePlacement structurePlacement2 = entry.getKey();
             if (structurePlacement2 instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
-                Pair<BlockPos, RegistryEntry<StructureType>> pair2 = this.locateConcentricRingsStructure(
+                Pair<BlockPos, RegistryEntry<Structure>> pair2 = this.locateConcentricRingsStructure(
                     entry.getValue(), world, structureAccessor, center, skipReferencedStructures, concentricRingsStructurePlacement
                 );
                 BlockPos blockPos = pair2.getFirst();
@@ -307,9 +307,9 @@ public abstract class ChunkGenerator {
             for (int k = 0; k <= radius; k++) {
                 boolean bl = false;
 
-                for (Entry<StructurePlacement, Set<RegistryEntry<StructureType>>> entry2 : list) {
+                for (Entry<StructurePlacement, Set<RegistryEntry<Structure>>> entry2 : list) {
                     RandomSpreadStructurePlacement randomSpreadStructurePlacement = (RandomSpreadStructurePlacement)entry2.getKey();
-                    Pair<BlockPos, RegistryEntry<StructureType>> pair3 = locateRandomSpreadStructure(
+                    Pair<BlockPos, RegistryEntry<Structure>> pair3 = locateRandomSpreadStructure(
                         entry2.getValue(), world, structureAccessor, i, j, k, skipReferencedStructures, world.getSeed(), randomSpreadStructurePlacement
                     );
                     if (pair3 != null) {
@@ -332,8 +332,8 @@ public abstract class ChunkGenerator {
     }
 
     @Nullable
-    private Pair<BlockPos, RegistryEntry<StructureType>> locateConcentricRingsStructure(
-        Set<RegistryEntry<StructureType>> structures,
+    private Pair<BlockPos, RegistryEntry<Structure>> locateConcentricRingsStructure(
+        Set<RegistryEntry<Structure>> structures,
         ServerWorld world,
         StructureAccessor structureAccessor,
         BlockPos center,
@@ -345,7 +345,7 @@ public abstract class ChunkGenerator {
             throw new IllegalStateException("Somehow tried to find structures for a placement that doesn't exist");
         }
 
-        Pair<BlockPos, RegistryEntry<StructureType>> pair = null;
+        Pair<BlockPos, RegistryEntry<Structure>> pair = null;
         double d = Double.MAX_VALUE;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
@@ -354,7 +354,7 @@ public abstract class ChunkGenerator {
             double e = mutable.getSquaredDistance(center);
             boolean bl = pair == null || e < d;
             if (bl) {
-                Pair<BlockPos, RegistryEntry<StructureType>> pair2 = locateStructure(
+                Pair<BlockPos, RegistryEntry<Structure>> pair2 = locateStructure(
                     structures, world, structureAccessor, skipReferencedStructures, placement, chunkPos
                 );
                 if (pair2 != null) {
@@ -368,8 +368,8 @@ public abstract class ChunkGenerator {
     }
 
     @Nullable
-    private static Pair<BlockPos, RegistryEntry<StructureType>> locateRandomSpreadStructure(
-        Set<RegistryEntry<StructureType>> structures,
+    private static Pair<BlockPos, RegistryEntry<Structure>> locateRandomSpreadStructure(
+        Set<RegistryEntry<Structure>> structures,
         WorldView world,
         StructureAccessor structureAccessor,
         int centerChunkX,
@@ -390,7 +390,7 @@ public abstract class ChunkGenerator {
                     int l = centerChunkX + i * j;
                     int m = centerChunkZ + i * k;
                     ChunkPos chunkPos = placement.getStartChunk(seed, l, m);
-                    Pair<BlockPos, RegistryEntry<StructureType>> pair = locateStructure(
+                    Pair<BlockPos, RegistryEntry<Structure>> pair = locateStructure(
                         structures, world, structureAccessor, skipReferencedStructures, placement, chunkPos
                     );
                     if (pair != null) {
@@ -404,15 +404,15 @@ public abstract class ChunkGenerator {
     }
 
     @Nullable
-    private static Pair<BlockPos, RegistryEntry<StructureType>> locateStructure(
-        Set<RegistryEntry<StructureType>> structures,
+    private static Pair<BlockPos, RegistryEntry<Structure>> locateStructure(
+        Set<RegistryEntry<Structure>> structures,
         WorldView world,
         StructureAccessor structureAccessor,
         boolean skipReferencedStructures,
         StructurePlacement placement,
         ChunkPos pos
     ) {
-        for (RegistryEntry<StructureType> registryEntry : structures) {
+        for (RegistryEntry<Structure> registryEntry : structures) {
             StructurePresence structurePresence = structureAccessor.getStructurePresence(pos, registryEntry.value(), skipReferencedStructures);
             if (structurePresence != StructurePresence.START_NOT_PRESENT) {
                 if (!skipReferencedStructures && structurePresence == StructurePresence.START_PRESENT) {
@@ -446,8 +446,8 @@ public abstract class ChunkGenerator {
         if (!SharedConstants.method_37896(chunkPos)) {
             ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(chunkPos, world.getBottomSectionCoord());
             BlockPos blockPos = chunkSectionPos.getMinPos();
-            Registry<StructureType> registry = world.getRegistryManager().get(Registry.STRUCTURE_KEY);
-            Map<Integer, List<StructureType>> map = registry.stream()
+            Registry<Structure> registry = world.getRegistryManager().get(Registry.STRUCTURE_KEY);
+            Map<Integer, List<Structure>> map = registry.stream()
                 .collect(Collectors.groupingBy(structureType -> structureType.getFeatureGenerationStep().ordinal()));
             List<PlacedFeatureIndexer.IndexedFeatures> list = this.indexedFeaturesListSupplier.get();
             ChunkRandom chunkRandom = new ChunkRandom(new Xoroshiro128PlusPlusRandom(RandomSeed.getSeed()));
@@ -470,13 +470,13 @@ public abstract class ChunkGenerator {
                 for (int k = 0; k < j; k++) {
                     int m = 0;
                     if (structureAccessor.shouldGenerateStructures()) {
-                        for (StructureType structureType : map.getOrDefault(k, Collections.emptyList())) {
+                        for (Structure structure : map.getOrDefault(k, Collections.emptyList())) {
                             chunkRandom.setDecoratorSeed(l, m, k);
-                            Supplier<String> supplier = () -> registry.getKey(structureType).map(Object::toString).orElseGet(structureType::toString);
+                            Supplier<String> supplier = () -> registry.getKey(structure).map(Object::toString).orElseGet(structure::toString);
 
                             try {
                                 world.setCurrentlyGeneratingStructureName(supplier);
-                                structureAccessor.getStructureStarts(chunkSectionPos, structureType)
+                                structureAccessor.getStructureStarts(chunkSectionPos, structure)
                                     .forEach(start -> start.place(world, structureAccessor, this, chunkRandom, getBlockBoxForChunk(chunk), chunkPos));
                             } catch (Exception exception) {
                                 CrashReport crashReport = CrashReport.create(exception, "Feature placement");
@@ -583,17 +583,17 @@ public abstract class ChunkGenerator {
     public abstract int getWorldHeight();
 
     public Pool<SpawnSettings.SpawnEntry> getEntitySpawnList(RegistryEntry<Biome> biome, StructureAccessor accessor, SpawnGroup group, BlockPos pos) {
-        Map<StructureType, LongSet> map = accessor.getStructureReferences(pos);
+        Map<Structure, LongSet> map = accessor.getStructureReferences(pos);
 
-        for (Entry<StructureType, LongSet> entry : map.entrySet()) {
-            StructureType structureType = entry.getKey();
-            StructureSpawns structureSpawns = structureType.getStructureSpawns().get(group);
+        for (Entry<Structure, LongSet> entry : map.entrySet()) {
+            Structure structure = entry.getKey();
+            StructureSpawns structureSpawns = structure.getStructureSpawns().get(group);
             if (structureSpawns != null) {
                 MutableBoolean mutableBoolean = new MutableBoolean(false);
                 Predicate<StructureStart> predicate = structureSpawns.boundingBox() == StructureSpawns.BoundingBox.PIECE
                     ? start -> accessor.structureContains(pos, start)
                     : start -> start.getBoundingBox().contains(pos);
-                accessor.method_41032(structureType, entry.getValue(), start -> {
+                accessor.method_41032(structure, entry.getValue(), start -> {
                     if (mutableBoolean.isFalse() && predicate.test(start)) {
                         mutableBoolean.setTrue();
                     }
@@ -615,7 +615,7 @@ public abstract class ChunkGenerator {
         NoiseConfig noiseConfig,
         StructureAccessor structureAccessor,
         Chunk chunk,
-        StructureManager structureManager,
+        StructureTemplateManager structureTemplateManager,
         long seed
     ) {
         ChunkPos chunkPos = chunk.getPos();
@@ -636,7 +636,7 @@ public abstract class ChunkGenerator {
                     if (structurePlacement.shouldGenerate(this, noiseConfig, seed, chunkPos.x, chunkPos.z)) {
                         if (list.size() == 1) {
                             this.trySetStructureStart(
-                                list.get(0), structureAccessor, registryManager, noiseConfig, structureManager, seed, chunk, chunkPos, chunkSectionPos
+                                list.get(0), structureAccessor, registryManager, noiseConfig, structureTemplateManager, seed, chunk, chunkPos, chunkSectionPos
                             );
                         } else {
                             ArrayList<StructureSet.WeightedEntry> arrayList = new ArrayList<>(list.size());
@@ -664,7 +664,15 @@ public abstract class ChunkGenerator {
 
                                 StructureSet.WeightedEntry weightedEntry4 = arrayList.get(k);
                                 if (this.trySetStructureStart(
-                                    weightedEntry4, structureAccessor, registryManager, noiseConfig, structureManager, seed, chunk, chunkPos, chunkSectionPos
+                                    weightedEntry4,
+                                    structureAccessor,
+                                    registryManager,
+                                    noiseConfig,
+                                    structureTemplateManager,
+                                    seed,
+                                    chunk,
+                                    chunkPos,
+                                    chunkSectionPos
                                 )) {
                                     return;
                                 }
@@ -683,28 +691,28 @@ public abstract class ChunkGenerator {
         StructureAccessor structureAccessor,
         DynamicRegistryManager dynamicRegistryManager,
         NoiseConfig noiseConfig,
-        StructureManager structureManager,
+        StructureTemplateManager structureManager,
         long seed,
         Chunk chunk,
         ChunkPos pos,
         ChunkSectionPos sectionPos
     ) {
-        StructureType structureType = weightedEntry.structure().value();
-        int i = getStructureReferences(structureAccessor, chunk, sectionPos, structureType);
-        RegistryEntryList<Biome> registryEntryList = structureType.getValidBiomes();
+        Structure structure = weightedEntry.structure().value();
+        int i = getStructureReferences(structureAccessor, chunk, sectionPos, structure);
+        RegistryEntryList<Biome> registryEntryList = structure.getValidBiomes();
         Predicate<RegistryEntry<Biome>> predicate = registryEntryList::contains;
-        StructureStart structureStart = structureType.createStructureStart(
+        StructureStart structureStart = structure.createStructureStart(
             dynamicRegistryManager, this, this.biomeSource, noiseConfig, structureManager, seed, pos, i, chunk, predicate
         );
         if (structureStart.hasChildren()) {
-            structureAccessor.setStructureStart(sectionPos, structureType, structureStart, chunk);
+            structureAccessor.setStructureStart(sectionPos, structure, structureStart, chunk);
             return true;
         } else {
             return false;
         }
     }
 
-    private static int getStructureReferences(StructureAccessor structureAccessor, Chunk chunk, ChunkSectionPos sectionPos, StructureType structure) {
+    private static int getStructureReferences(StructureAccessor structureAccessor, Chunk chunk, ChunkSectionPos sectionPos, Structure structure) {
         StructureStart structureStart = structureAccessor.getStructureStart(sectionPos, structure, chunk);
         return structureStart != null ? structureStart.getReferences() : 0;
     }
@@ -729,20 +737,20 @@ public abstract class ChunkGenerator {
                 for (StructureStart structureStart : world.getChunk(n, o).getStructureStarts().values()) {
                     try {
                         if (structureStart.hasChildren() && structureStart.getBoundingBox().intersectsXZ(l, m, l + 15, m + 15)) {
-                            structureAccessor.addStructureReference(chunkSectionPos, structureStart.getFeature(), p, chunk);
+                            structureAccessor.addStructureReference(chunkSectionPos, structureStart.getStructure(), p, chunk);
                             DebugInfoSender.sendStructureStart(world, structureStart);
                         }
                     } catch (Exception exception) {
                         CrashReport crashReport = CrashReport.create(exception, "Generating structure reference");
                         CrashReportSection crashReportSection = crashReport.addElement("Structure");
-                        Optional<? extends Registry<StructureType>> optional = world.getRegistryManager().getOptional(Registry.STRUCTURE_KEY);
+                        Optional<? extends Registry<Structure>> optional = world.getRegistryManager().getOptional(Registry.STRUCTURE_KEY);
                         crashReportSection.add(
                             "Id",
-                            () -> optional.<String>map(structureTypeRegistry -> structureTypeRegistry.getId(structureStart.getFeature()).toString())
+                            () -> optional.<String>map(structureTypeRegistry -> structureTypeRegistry.getId(structureStart.getStructure()).toString())
                                 .orElse("UNKNOWN")
                         );
-                        crashReportSection.add("Name", () -> Registry.STRUCTURE_TYPE.getId(structureStart.getFeature().getType()).toString());
-                        crashReportSection.add("Class", () -> structureStart.getFeature().getClass().getCanonicalName());
+                        crashReportSection.add("Name", () -> Registry.STRUCTURE_TYPE.getId(structureStart.getStructure().getType()).toString());
+                        crashReportSection.add("Class", () -> structureStart.getStructure().getClass().getCanonicalName());
                         throw new CrashException(crashReport);
                     }
                 }
@@ -793,7 +801,7 @@ public abstract class ChunkGenerator {
         return completableFuture != null ? completableFuture.join() : null;
     }
 
-    private List<StructurePlacement> getStructurePlacement(RegistryEntry<StructureType> structureEntry, NoiseConfig noiseConfig) {
+    private List<StructurePlacement> getStructurePlacement(RegistryEntry<Structure> structureEntry, NoiseConfig noiseConfig) {
         this.computeStructurePlacementsIfNeeded(noiseConfig);
         return this.structurePlacements.getOrDefault(structureEntry.value(), List.of());
     }

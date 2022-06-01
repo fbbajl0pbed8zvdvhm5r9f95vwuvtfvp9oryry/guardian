@@ -16,10 +16,10 @@ import net.minecraft.command.argument.BlockRotationArgumentType;
 import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.command.argument.RegistryKeyArgumentType;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.structure.Structure;
-import net.minecraft.structure.StructureManager;
 import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.structure.StructureTemplate;
+import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
 import net.minecraft.structure.processor.BlockRotStructureProcessor;
@@ -36,7 +36,7 @@ import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.RegistryEntry;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
-import net.minecraft.world.gen.structure.StructureType;
+import net.minecraft.world.gen.structure.Structure;
 
 public class PlaceCommand {
     private static final SimpleCommandExceptionType FEATURE_FAILED_EXCEPTION = new SimpleCommandExceptionType(
@@ -53,8 +53,8 @@ public class PlaceCommand {
         Text.translatable("commands.place.template.failed")
     );
     private static final SuggestionProvider<ServerCommandSource> SUGGESTION_PROVIDER = (context, builder) -> {
-        StructureManager structureManager = context.getSource().getWorld().getStructureManager();
-        return CommandSource.suggestIdentifiers(structureManager.streamStructures(), builder);
+        StructureTemplateManager structureTemplateManager = context.getSource().getWorld().getStructureTemplateManager();
+        return CommandSource.suggestIdentifiers(structureTemplateManager.streamTemplates(), builder);
     };
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -124,7 +124,7 @@ public class PlaceCommand {
                                 .executes(
                                     context -> executePlaceStructure(
                                         context.getSource(),
-                                        RegistryKeyArgumentType.getStructureTypeEntry(context, "structure"),
+                                        RegistryKeyArgumentType.getStructureEntry(context, "structure"),
                                         new BlockPos(context.getSource().getPosition())
                                     )
                                 )
@@ -133,7 +133,7 @@ public class PlaceCommand {
                                         .executes(
                                             context -> executePlaceStructure(
                                                 context.getSource(),
-                                                RegistryKeyArgumentType.getStructureTypeEntry(context, "structure"),
+                                                RegistryKeyArgumentType.getStructureEntry(context, "structure"),
                                                 BlockPosArgumentType.getLoadedBlockPos(context, "pos")
                                             )
                                         )
@@ -255,16 +255,16 @@ public class PlaceCommand {
         return 1;
     }
 
-    public static int executePlaceStructure(ServerCommandSource source, RegistryEntry<StructureType> structureType, BlockPos pos) throws CommandSyntaxException {
+    public static int executePlaceStructure(ServerCommandSource source, RegistryEntry<Structure> structure, BlockPos pos) throws CommandSyntaxException {
         ServerWorld serverWorld = source.getWorld();
-        StructureType structureType2 = structureType.value();
+        Structure structure2 = structure.value();
         ChunkGenerator chunkGenerator = serverWorld.getChunkManager().getChunkGenerator();
-        StructureStart structureStart = structureType2.createStructureStart(
+        StructureStart structureStart = structure2.createStructureStart(
             source.getRegistryManager(),
             chunkGenerator,
             chunkGenerator.getBiomeSource(),
             serverWorld.getChunkManager().getNoiseConfig(),
-            serverWorld.getStructureManager(),
+            serverWorld.getStructureTemplateManager(),
             serverWorld.getSeed(),
             new ChunkPos(pos),
             0,
@@ -292,7 +292,7 @@ public class PlaceCommand {
                     chunkPosx
                 )
             );
-        String string = structureType.getKey().map(key -> key.getValue().toString()).orElse("[unregistered]");
+        String string = structure.getKey().map(key -> key.getValue().toString()).orElse("[unregistered]");
         source.sendFeedback(Text.translatable("commands.place.structure.success", string, pos.getX(), pos.getY(), pos.getZ()), true);
         return 1;
     }
@@ -301,11 +301,11 @@ public class PlaceCommand {
         ServerCommandSource source, Identifier id, BlockPos pos, BlockRotation rotation, BlockMirror mirror, float integrity, int seed
     ) throws CommandSyntaxException {
         ServerWorld serverWorld = source.getWorld();
-        StructureManager structureManager = serverWorld.getStructureManager();
+        StructureTemplateManager structureTemplateManager = serverWorld.getStructureTemplateManager();
 
-        Optional<Structure> optional;
+        Optional<StructureTemplate> optional;
         try {
-            optional = structureManager.getStructure(id);
+            optional = structureTemplateManager.getTemplate(id);
         } catch (InvalidIdentifierException invalidIdentifierException) {
             throw TEMPLATE_INVALID_EXCEPTION.create(id);
         }
@@ -314,8 +314,8 @@ public class PlaceCommand {
             throw TEMPLATE_INVALID_EXCEPTION.create(id);
         }
 
-        Structure structure = optional.get();
-        throwOnUnloadedPos(serverWorld, new ChunkPos(pos), new ChunkPos(pos.add(structure.getSize())));
+        StructureTemplate structureTemplate = optional.get();
+        throwOnUnloadedPos(serverWorld, new ChunkPos(pos), new ChunkPos(pos.add(structureTemplate.getSize())));
         StructurePlacementData structurePlacementData = new StructurePlacementData().setMirror(mirror).setRotation(rotation);
         if (integrity < 1.0F) {
             structurePlacementData.clearProcessors()
@@ -323,7 +323,7 @@ public class PlaceCommand {
                 .setRandom(StructureBlockBlockEntity.createRandom(seed));
         }
 
-        boolean bl = structure.place(serverWorld, pos, pos, structurePlacementData, StructureBlockBlockEntity.createRandom(seed), 2);
+        boolean bl = structureTemplate.place(serverWorld, pos, pos, structurePlacementData, StructureBlockBlockEntity.createRandom(seed), 2);
         if (!bl) {
             throw TEMPLATE_FAILED_EXCEPTION.create();
         }

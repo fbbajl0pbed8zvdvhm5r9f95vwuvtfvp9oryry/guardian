@@ -18,7 +18,7 @@ public interface StructurePiecesGenerator<C extends FeatureConfig> {
     record Context<C extends FeatureConfig>(
         C config,
         ChunkGenerator chunkGenerator,
-        StructureManager structureTemplateManager,
+        StructureTemplateManager structureTemplateManager,
         ChunkPos chunkPos,
         HeightLimitView world,
         ChunkRandom random,

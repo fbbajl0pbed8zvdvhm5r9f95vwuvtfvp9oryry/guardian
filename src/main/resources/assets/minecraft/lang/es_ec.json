@@ -3994,6 +3994,7 @@
   "multiplayer.disconnect.missing_tags": "El servidor envió un conjunto de tags incompleto.\nPor favor, contacta con la administración del servidor.",
   "multiplayer.disconnect.name_taken": "Ya hay alguien conectado con tu nombre",
   "multiplayer.disconnect.not_whitelisted": "¡No estás en la lista blanca de este servidor!",
+  "multiplayer.disconnect.out_of_order_chat": "Se ha recibido un paquete de chat desordenado. ¿Ha habido algún cambio en la hora de tu dispositivo?",
   "multiplayer.disconnect.outdated_client": "¡Cliente incompatible! Por favor, usa %s",
   "multiplayer.disconnect.outdated_server": "¡Cliente incompatible! Por favor, usa %s",
   "multiplayer.disconnect.server_full": "¡El servidor está lleno!",

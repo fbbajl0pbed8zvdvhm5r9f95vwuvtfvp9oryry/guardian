@@ -1,6 +1,7 @@
 package net.minecraft.world.chunk;
 
 import java.util.function.Predicate;
+import net.minecraft.class_7522;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -24,12 +25,12 @@ public class ChunkSection {
     private short randomTickableBlockCount;
     private short nonEmptyFluidCount;
     private final PalettedContainer<BlockState> blockStateContainer;
-    private final PalettedContainer<RegistryEntry<Biome>> biomeContainer;
+    private class_7522<RegistryEntry<Biome>> biomeContainer;
 
-    public ChunkSection(int chunkPos, PalettedContainer<BlockState> blockStateContainer, PalettedContainer<RegistryEntry<Biome>> biomeContainer) {
+    public ChunkSection(int chunkPos, PalettedContainer<BlockState> blockStateContainer, class_7522<RegistryEntry<Biome>> lvt3) {
         this.yOffset = blockCoordFromChunkCoord(chunkPos);
         this.blockStateContainer = blockStateContainer;
-        this.biomeContainer = biomeContainer;
+        this.biomeContainer = lvt3;
         this.calculateCounts();
     }
 
@@ -46,11 +47,11 @@ public class ChunkSection {
     }
 
     public BlockState getBlockState(int x, int y, int z) {
-        return this.blockStateContainer.get(x, y, z);
+        return this.blockStateContainer.method_12321(x, y, z);
     }
 
     public FluidState getFluidState(int x, int y, int z) {
-        return this.blockStateContainer.get(x, y, z).getFluidState();
+        return this.blockStateContainer.method_12321(x, y, z).getFluidState();
     }
 
     public void lock() {
@@ -145,7 +146,7 @@ public class ChunkSection {
         }
 
         class_6869 counter = new class_6869();
-        this.blockStateContainer.count(counter);
+        this.blockStateContainer.method_21732(counter);
         this.nonEmptyBlockCount = (short)counter.field_36408;
         this.randomTickableBlockCount = (short)counter.field_36409;
         this.nonEmptyFluidCount = (short)counter.field_36410;
@@ -155,19 +156,21 @@ public class ChunkSection {
         return this.blockStateContainer;
     }
 
-    public PalettedContainer<RegistryEntry<Biome>> getBiomeContainer() {
+    public class_7522<RegistryEntry<Biome>> getBiomeContainer() {
         return this.biomeContainer;
     }
 
     public void fromPacket(PacketByteBuf buf) {
         this.nonEmptyBlockCount = buf.readShort();
         this.blockStateContainer.readPacket(buf);
-        this.biomeContainer.readPacket(buf);
+        PalettedContainer<RegistryEntry<Biome>> palettedContainer = this.biomeContainer.method_44350();
+        palettedContainer.readPacket(buf);
+        this.biomeContainer = palettedContainer;
     }
 
     public void toPacket(PacketByteBuf buf) {
         buf.writeShort(this.nonEmptyBlockCount);
-        this.blockStateContainer.writePacket(buf);
+        this.blockStateContainer.method_12325(buf);
         this.biomeContainer.writePacket(buf);
     }
 
@@ -176,7 +179,7 @@ public class ChunkSection {
     }
 
     public boolean hasAny(Predicate<BlockState> predicate) {
-        return this.blockStateContainer.hasAny(predicate);
+        return this.blockStateContainer.method_19526(predicate);
     }
 
     public RegistryEntry<Biome> getBiome(int x, int y, int z) {
@@ -184,23 +187,19 @@ public class ChunkSection {
     }
 
     public void populateBiomes(BiomeSupplier biomeSupplier, MultiNoiseUtil.MultiNoiseSampler sampler, int x, int z) {
-        PalettedContainer<RegistryEntry<Biome>> palettedContainer = this.getBiomeContainer();
-        palettedContainer.lock();
+        PalettedContainer<RegistryEntry<Biome>> palettedContainer = this.biomeContainer.method_44350();
+        int i = BiomeCoords.fromBlock(this.getYOffset());
+        int j = 4;
 
-        try {
-            int i = BiomeCoords.fromBlock(this.getYOffset());
-            int j = 4;
-
-            for (int k = 0; k < 4; k++) {
-                for (int l = 0; l < 4; l++) {
-                    for (int m = 0; m < 4; m++) {
-                        palettedContainer.swapUnsafe(k, l, m, biomeSupplier.getBiome(x + k, i + l, z + m, sampler));
-                    }
+        for (int k = 0; k < 4; k++) {
+            for (int l = 0; l < 4; l++) {
+                for (int m = 0; m < 4; m++) {
+                    palettedContainer.swapUnsafe(k, l, m, biomeSupplier.getBiome(x + k, i + l, z + m, sampler));
                 }
             }
-        } finally {
-            palettedContainer.unlock();
         }
+
+        this.biomeContainer = palettedContainer;
     }
 }
 
