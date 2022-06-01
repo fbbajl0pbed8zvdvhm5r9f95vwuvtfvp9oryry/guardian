@@ -25,7 +25,7 @@ import net.minecraft.util.SimpleBitStorage;
 import net.minecraft.util.ThreadingDetector;
 import net.minecraft.util.ZeroBitStorage;
 
-public class PalettedContainer<T> implements PaletteResize<T> {
+public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainerRO<T> {
     private static final int MIN_PALETTE_BITS = 0;
     private final PaletteResize<T> dummyPaletteResize = (i, objectx) -> {
         return 0;
@@ -43,13 +43,27 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         this.threadingDetector.checkAndUnlock();
     }
 
-    public static <T> Codec<PalettedContainer<T>> codec(IdMap<T> idMap, Codec<T> codec, Strategy strategy, T object) {
+    public static <T> Codec<PalettedContainer<T>> codecRW(IdMap<T> idMap, Codec<T> codec, Strategy strategy, T object) {
+        PalettedContainerRO.Unpacker<T, PalettedContainer<T>> unpacker = PalettedContainer::unpack;
+        return codec(idMap, codec, strategy, object, unpacker);
+    }
+
+    public static <T> Codec<PalettedContainerRO<T>> codecRO(IdMap<T> idMap, Codec<T> codec, Strategy strategy, T object) {
+        PalettedContainerRO.Unpacker<T, PalettedContainerRO<T>> unpacker = (idMapx, strategyx, packedData) -> {
+            return unpack(idMapx, strategyx, packedData).map((palettedContainer) -> {
+                return palettedContainer;
+            });
+        };
+        return codec(idMap, codec, strategy, object, unpacker);
+    }
+
+    private static <T, C extends PalettedContainerRO<T>> Codec<C> codec(IdMap<T> idMap, Codec<T> codec, Strategy strategy, T object, PalettedContainerRO.Unpacker<T, C> unpacker) {
         return RecordCodecBuilder.create((instance) -> {
-            return instance.group(codec.mapResult(ExtraCodecs.orElsePartial(object)).listOf().fieldOf("palette").forGetter(DiscData::paletteEntries), Codec.LONG_STREAM.optionalFieldOf("data").forGetter(DiscData::storage)).apply(instance, (BiFunction)(DiscData::new));
-        }).comapFlatMap((discData) -> {
-            return read(idMap, strategy, discData);
-        }, (palettedContainer) -> {
-            return palettedContainer.write(idMap, strategy);
+            return instance.group(codec.mapResult(ExtraCodecs.orElsePartial(object)).listOf().fieldOf("palette").forGetter(PalettedContainerRO.PackedData::paletteEntries), Codec.LONG_STREAM.optionalFieldOf("data").forGetter(PalettedContainerRO.PackedData::storage)).apply(instance, (BiFunction)(PalettedContainerRO.PackedData::new));
+        }).comapFlatMap((packedData) -> {
+            return unpacker.read(idMap, strategy, packedData);
+        }, (palettedContainerRO) -> {
+            return palettedContainerRO.pack(idMap, strategy);
         });
     }
 
@@ -170,8 +184,8 @@ public class PalettedContainer<T> implements PaletteResize<T> {
 
     }
 
-    private static <T> DataResult<PalettedContainer<T>> read(IdMap<T> idMap, Strategy strategy, DiscData<T> discData) {
-        List<T> list = discData.paletteEntries();
+    private static <T> DataResult<PalettedContainer<T>> unpack(IdMap<T> idMap, Strategy strategy, PalettedContainerRO.PackedData<T> packedData) {
+        List<T> list = packedData.paletteEntries();
         int i = strategy.size();
         int j = strategy.calculateBitsForSerialization(idMap, list.size());
         Configuration<T> configuration = strategy.getConfiguration(idMap, j);
@@ -179,7 +193,7 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         if (j == 0) {
             bitStorage4 = new ZeroBitStorage(i);
         } else {
-            Optional<LongStream> optional = discData.storage();
+            Optional<LongStream> optional = packedData.storage();
             if (optional.isEmpty()) {
                 return DataResult.error("Missing values for non-zero storage");
             }
@@ -209,10 +223,10 @@ public class PalettedContainer<T> implements PaletteResize<T> {
         return DataResult.success(new PalettedContainer(idMap, strategy, configuration, (BitStorage)bitStorage4, list));
     }
 
-    private DiscData<T> write(IdMap<T> idMap, Strategy strategy) {
+    public PalettedContainerRO.PackedData<T> pack(IdMap<T> idMap, Strategy strategy) {
         this.acquire();
 
-        DiscData var12;
+        PalettedContainerRO.PackedData var12;
         try {
             HashMapPalette<T> hashMapPalette = new HashMapPalette(idMap, this.data.storage.getBits(), this.dummyPaletteResize);
             int i = strategy.size();
@@ -230,7 +244,7 @@ public class PalettedContainer<T> implements PaletteResize<T> {
                 optional2 = Optional.empty();
             }
 
-            var12 = new DiscData(hashMapPalette.getEntries(), optional2);
+            var12 = new PalettedContainerRO.PackedData(hashMapPalette.getEntries(), optional2);
         } finally {
             this.release();
         }
@@ -264,6 +278,10 @@ public class PalettedContainer<T> implements PaletteResize<T> {
 
     public PalettedContainer<T> copy() {
         return new PalettedContainer(this.registry, this.strategy, this.data.copy());
+    }
+
+    public PalettedContainer<T> recreate() {
+        return new PalettedContainer(this.registry, this.data.palette.valueFor(0), this.strategy);
     }
 
     public void count(CountConsumer<T> countConsumer) {
@@ -413,21 +431,6 @@ public class PalettedContainer<T> implements PaletteResize<T> {
 
         public int bits() {
             return this.bits;
-        }
-    }
-
-    private static record DiscData<T>(List<T> paletteEntries, Optional<LongStream> storage) {
-        DiscData(List<T> list, Optional<LongStream> optional) {
-            this.paletteEntries = list;
-            this.storage = optional;
-        }
-
-        public List<T> paletteEntries() {
-            return this.paletteEntries;
-        }
-
-        public Optional<LongStream> storage() {
-            return this.storage;
         }
     }
 

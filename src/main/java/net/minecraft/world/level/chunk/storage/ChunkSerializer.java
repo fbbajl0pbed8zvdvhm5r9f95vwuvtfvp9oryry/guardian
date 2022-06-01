@@ -49,6 +49,7 @@ import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
+import net.minecraft.world.level.chunk.PalettedContainerRO;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.UpgradeData;
 import net.minecraft.world.level.levelgen.BelowZeroRetrogen;
@@ -93,7 +94,7 @@ public class ChunkSerializer {
         ChunkSource chunkSource = serverLevel.getChunkSource();
         LevelLightEngine levelLightEngine = chunkSource.getLightEngine();
         Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
-        Codec<PalettedContainer<Holder<Biome>>> codec = makeBiomeCodec(registry);
+        Codec<PalettedContainerRO<Holder<Biome>>> codec = makeBiomeCodec(registry);
         boolean bl3 = false;
 
         DataResult var10000;
@@ -115,19 +116,19 @@ public class ChunkSerializer {
                     palettedContainer2 = new PalettedContainer(Block.BLOCK_STATE_REGISTRY, Blocks.AIR.defaultBlockState(), PalettedContainer.Strategy.SECTION_STATES);
                 }
 
-                PalettedContainer palettedContainer4;
+                Object palettedContainerRO2;
                 if (compoundTag2.contains("biomes", 10)) {
                     var10000 = codec.parse(NbtOps.INSTANCE, compoundTag2.getCompound("biomes")).promotePartial((stringx) -> {
                         logErrors(chunkPos, k, stringx);
                     });
                     var10002 = LOGGER;
                     Objects.requireNonNull(var10002);
-                    palettedContainer4 = (PalettedContainer)var10000.getOrThrow(false, var10002::error);
+                    palettedContainerRO2 = (PalettedContainerRO)var10000.getOrThrow(false, var10002::error);
                 } else {
-                    palettedContainer4 = new PalettedContainer(registry.asHolderIdMap(), registry.getHolderOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES);
+                    palettedContainerRO2 = new PalettedContainer(registry.asHolderIdMap(), registry.getHolderOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES);
                 }
 
-                LevelChunkSection levelChunkSection = new LevelChunkSection(k, palettedContainer2, palettedContainer4);
+                LevelChunkSection levelChunkSection = new LevelChunkSection(k, palettedContainer2, (PalettedContainerRO)palettedContainerRO2);
                 levelChunkSections[l] = levelChunkSection;
                 poiManager.checkConsistencyWithBlocks(chunkPos, levelChunkSection);
             }
@@ -291,8 +292,8 @@ public class ChunkSerializer {
         LOGGER.error("Recoverable errors when loading section [" + chunkPos.x + ", " + i + ", " + chunkPos.z + "]: " + string);
     }
 
-    private static Codec<PalettedContainer<Holder<Biome>>> makeBiomeCodec(Registry<Biome> registry) {
-        return PalettedContainer.codec(registry.asHolderIdMap(), registry.holderByNameCodec(), PalettedContainer.Strategy.SECTION_BIOMES, registry.getHolderOrThrow(Biomes.PLAINS));
+    private static Codec<PalettedContainerRO<Holder<Biome>>> makeBiomeCodec(Registry<Biome> registry) {
+        return PalettedContainer.codecRO(registry.asHolderIdMap(), registry.holderByNameCodec(), PalettedContainer.Strategy.SECTION_BIOMES, registry.getHolderOrThrow(Biomes.PLAINS));
     }
 
     public static CompoundTag write(ServerLevel serverLevel, ChunkAccess chunkAccess) {
@@ -336,7 +337,7 @@ public class ChunkSerializer {
         ListTag listTag = new ListTag();
         LevelLightEngine levelLightEngine = serverLevel.getChunkSource().getLightEngine();
         Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
-        Codec<PalettedContainer<Holder<Biome>>> codec = makeBiomeCodec(registry);
+        Codec<PalettedContainerRO<Holder<Biome>>> codec = makeBiomeCodec(registry);
         boolean bl = chunkAccess.isLightCorrect();
 
         for(int i = levelLightEngine.getMinLightSection(); i < levelLightEngine.getMaxLightSection(); ++i) {
@@ -583,7 +584,7 @@ public class ChunkSerializer {
     }
 
     static {
-        BLOCK_STATE_CODEC = PalettedContainer.codec(Block.BLOCK_STATE_REGISTRY, BlockState.CODEC, PalettedContainer.Strategy.SECTION_STATES, Blocks.AIR.defaultBlockState());
+        BLOCK_STATE_CODEC = PalettedContainer.codecRW(Block.BLOCK_STATE_REGISTRY, BlockState.CODEC, PalettedContainer.Strategy.SECTION_STATES, Blocks.AIR.defaultBlockState());
         LOGGER = LogUtils.getLogger();
     }
 }

@@ -472,10 +472,6 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         return (LivingEntity)this.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse((Object)null);
     }
 
-    public boolean requiresCustomPersistence() {
-        return super.requiresCustomPersistence() || this.hasCustomName();
-    }
-
     public boolean removeWhenFarAway(double d) {
         return false;
     }
@@ -494,7 +490,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
 
     public boolean hurt(DamageSource damageSource, float f) {
         boolean bl = super.hurt(damageSource, f);
-        if (!this.level.isClientSide && !this.isNoAi()) {
+        if (!this.level.isClientSide && !this.isNoAi() && !this.isDiggingOrEmerging()) {
             Entity entity = damageSource.getEntity();
             this.increaseAngerAt(entity, AngerLevel.ANGRY.getMinimumAnger() + 20, false);
             if (this.brain.getMemory(MemoryModuleType.ATTACK_TARGET).isEmpty() && entity instanceof LivingEntity) {

@@ -410,7 +410,7 @@ public abstract class ChunkGenerator {
 
                 for(int var6 = 0; var6 < var5; ++var6) {
                     LevelChunkSection levelChunkSection = var4[var6];
-                    PalettedContainer var10000 = levelChunkSection.getBiomes();
+                    PalettedContainerRO var10000 = levelChunkSection.getBiomes();
                     Objects.requireNonNull(set);
                     var10000.getAll(set::add);
                 }

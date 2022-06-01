@@ -122,12 +122,12 @@ public class Block extends BlockBehaviour implements ItemLike {
         return item instanceof BlockItem ? ((BlockItem)item).getBlock() : Blocks.AIR;
     }
 
-    public static BlockState pushEntitiesUp(BlockState blockState, BlockState blockState2, Level level, BlockPos blockPos) {
-        VoxelShape voxelShape = Shapes.joinUnoptimized(blockState.getCollisionShape(level, blockPos), blockState2.getCollisionShape(level, blockPos), BooleanOp.ONLY_SECOND).move((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ());
+    public static BlockState pushEntitiesUp(BlockState blockState, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos) {
+        VoxelShape voxelShape = Shapes.joinUnoptimized(blockState.getCollisionShape(levelAccessor, blockPos), blockState2.getCollisionShape(levelAccessor, blockPos), BooleanOp.ONLY_SECOND).move((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ());
         if (voxelShape.isEmpty()) {
             return blockState2;
         } else {
-            List<Entity> list = level.getEntities((Entity)null, voxelShape.bounds());
+            List<Entity> list = levelAccessor.getEntities((Entity)null, voxelShape.bounds());
             Iterator var6 = list.iterator();
 
             while(var6.hasNext()) {

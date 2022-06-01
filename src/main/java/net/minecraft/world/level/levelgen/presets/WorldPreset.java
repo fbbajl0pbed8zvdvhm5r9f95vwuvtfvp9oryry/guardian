@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen.presets;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
@@ -20,7 +21,7 @@ public class WorldPreset {
         return instance.group(Codec.unboundedMap(ResourceKey.codec(Registry.LEVEL_STEM_REGISTRY), LevelStem.CODEC).fieldOf("dimensions").forGetter((worldPreset) -> {
             return worldPreset.dimensions;
         })).apply(instance, (Function)(WorldPreset::new));
-    });
+    }).flatXmap(WorldPreset::requireOverworld, WorldPreset::requireOverworld);
     public static final Codec<Holder<WorldPreset>> CODEC;
     private final Map<ResourceKey<LevelStem>, LevelStem> dimensions;
 
@@ -56,6 +57,10 @@ public class WorldPreset {
         return (LevelStem)this.overworld().orElseThrow(() -> {
             return new IllegalStateException("Can't find overworld in this preset");
         });
+    }
+
+    private static DataResult<WorldPreset> requireOverworld(WorldPreset worldPreset) {
+        return worldPreset.overworld().isEmpty() ? DataResult.error("Missing overworld dimension") : DataResult.success(worldPreset, Lifecycle.stable());
     }
 
     static {
