@@ -2038,7 +2038,6 @@
   "chat.copy.click": "Fes clic per copiar-ho al porta-retalls",
   "chat.disabled.launcher": "Xat deshabilitat des de les opcions del llançador. No es pot enviar el missatge",
   "chat.disabled.options": "Xat deshabilitat des de les opcions del client",
-  "chat.disabled.profile": "Xat deshabilitat des de la configuració del compte. No es pot enviar el missatge",
   "chat.editBox": "xat",
   "chat.link.confirm": "Estàs segur de voler obrir l'enllaç?",
   "chat.link.confirmTrusted": "Vols obrir aquest enllaç o copiar-lo al porta-papers?",
