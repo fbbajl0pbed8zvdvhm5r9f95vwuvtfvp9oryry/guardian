@@ -178,7 +178,8 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
         this.data.storage.set(index, i);
     }
 
-    public T method_12321(int x, int y, int z) {
+    @Override
+    public T get(int x, int y, int z) {
         return this.get(this.paletteProvider.computeIndex(x, y, z));
     }
 
@@ -215,12 +216,8 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
         }
     }
 
-    /**
-     * Writes this container to the packet byte buffer.
-     * 
-     * @param buf the packet byte buffer
-     */
-    public void method_12325(PacketByteBuf buf) {
+    @Override
+    public void writePacket(PacketByteBuf buf) {
         this.lock();
 
         try {
@@ -312,11 +309,8 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
         return this.data.getPacketSize();
     }
 
-    /**
-     * {@return {@code true} if any object in this container's palette matches
-     * this predicate}
-     */
-    public boolean method_19526(Predicate<T> predicate) {
+    @Override
+    public boolean hasAny(Predicate<T> predicate) {
         return this.data.palette.hasAny(predicate);
     }
 
@@ -329,7 +323,8 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
         return new PalettedContainer<>(this.idList, this.data.palette.get(0), this.paletteProvider);
     }
 
-    public void method_21732(PalettedContainer.Counter<T> counter) {
+    @Override
+    public void count(PalettedContainer.Counter<T> counter) {
         if (this.data.palette.getSize() == 1) {
             counter.accept(this.data.palette.get(0), this.data.storage.getSize());
         } else {

@@ -74,7 +74,7 @@ class RenderedChunk {
                 if (l >= 0 && l < this.blockStateContainers.size()) {
                     PalettedContainer<BlockState> palettedContainer = this.blockStateContainers.get(l);
                     if (palettedContainer != null) {
-                        return palettedContainer.method_12321(i & 15, j & 15, k & 15);
+                        return palettedContainer.get(i & 15, j & 15, k & 15);
                     }
                 }
 

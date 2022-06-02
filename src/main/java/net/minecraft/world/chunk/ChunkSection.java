@@ -47,11 +47,11 @@ public class ChunkSection {
     }
 
     public BlockState getBlockState(int x, int y, int z) {
-        return this.blockStateContainer.method_12321(x, y, z);
+        return this.blockStateContainer.get(x, y, z);
     }
 
     public FluidState getFluidState(int x, int y, int z) {
-        return this.blockStateContainer.method_12321(x, y, z).getFluidState();
+        return this.blockStateContainer.get(x, y, z).getFluidState();
     }
 
     public void lock() {
@@ -146,7 +146,7 @@ public class ChunkSection {
         }
 
         class_6869 counter = new class_6869();
-        this.blockStateContainer.method_21732(counter);
+        this.blockStateContainer.count(counter);
         this.nonEmptyBlockCount = (short)counter.field_36408;
         this.randomTickableBlockCount = (short)counter.field_36409;
         this.nonEmptyFluidCount = (short)counter.field_36410;
@@ -170,7 +170,7 @@ public class ChunkSection {
 
     public void toPacket(PacketByteBuf buf) {
         buf.writeShort(this.nonEmptyBlockCount);
-        this.blockStateContainer.method_12325(buf);
+        this.blockStateContainer.writePacket(buf);
         this.biomeContainer.writePacket(buf);
     }
 
@@ -179,7 +179,7 @@ public class ChunkSection {
     }
 
     public boolean hasAny(Predicate<BlockState> predicate) {
-        return this.blockStateContainer.method_19526(predicate);
+        return this.blockStateContainer.hasAny(predicate);
     }
 
     public RegistryEntry<Biome> getBiome(int x, int y, int z) {
