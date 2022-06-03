@@ -4679,7 +4679,7 @@
   "subtitles.block.respawn_anchor.deplete": "リスポーンアンカーが消耗する",
   "subtitles.block.respawn_anchor.set_spawn": "リスポーンアンカーが起動する",
   "subtitles.block.sculk.charge": "スカルクの泡が弾ける",
-  "subtitles.block.sculk.spread": "スカルクが伝播する",
+  "subtitles.block.sculk.spread": "スカルクが侵食する",
   "subtitles.block.sculk_catalyst.bloom": "スカルクカタリストが開花する",
   "subtitles.block.sculk_sensor.clicking": "スカルクセンサーが作動を開始する",
   "subtitles.block.sculk_sensor.clicking_stop": "スカルクセンサーが作動を停止する",
