@@ -4678,7 +4678,7 @@
   "subtitles.block.respawn_anchor.charge": "리스폰 정박기가 충전됨",
   "subtitles.block.respawn_anchor.deplete": "리스폰 정박기가 고갈됨",
   "subtitles.block.respawn_anchor.set_spawn": "리스폰 정박기가 생성 지점을 설정함",
-  "subtitles.block.sculk.charge": "스컬크가 일음",
+  "subtitles.block.sculk.charge": "스컬크에서 거품이 일음",
   "subtitles.block.sculk.spread": "스컬크가 퍼짐",
   "subtitles.block.sculk_catalyst.bloom": "스컬크 촉매가 피워 냄",
   "subtitles.block.sculk_sensor.clicking": "스컬크 감지체가 반응을 시작함",
