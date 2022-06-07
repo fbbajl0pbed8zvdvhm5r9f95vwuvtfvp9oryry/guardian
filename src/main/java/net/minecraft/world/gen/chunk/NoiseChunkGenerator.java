@@ -161,7 +161,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                 + " W: "
                 + decimalFormat.format(d)
                 + " PV: "
-                + decimalFormat.format(DensityFunctions.method_41546((float)d))
+                + decimalFormat.format(DensityFunctions.getPeaksValleysNoise((float)d))
                 + " AS: "
                 + decimalFormat.format(noiseRouter.initialDensityWithoutJaggedness().sample(unblendedNoisePos))
                 + " N: "
@@ -225,7 +225,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                 double f = (double)w / k;
                 chunkNoiseSampler.sampleNoiseY(x, f);
                 chunkNoiseSampler.sampleNoiseX(i, d);
-                chunkNoiseSampler.sampleNoise(j, e);
+                chunkNoiseSampler.sampleNoiseZ(j, e);
                 BlockState blockState = chunkNoiseSampler.sampleBlockState();
                 BlockState blockState2 = blockState == null ? this.defaultBlock : blockState;
                 if (blockStates != null) {
@@ -380,8 +380,8 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
         AquiferSampler aquiferSampler = chunkNoiseSampler.getAquiferSampler();
         chunkNoiseSampler.sampleStartNoise();
         BlockPos.Mutable mutable = new BlockPos.Mutable();
-        int m = chunkNoiseSampler.method_42361();
-        int n = chunkNoiseSampler.method_42362();
+        int m = chunkNoiseSampler.getHorizontalBlockSize();
+        int n = chunkNoiseSampler.getVerticalBlockSize();
         int o = 16 / m;
         int p = 16 / m;
 
@@ -415,7 +415,7 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
                                 int bb = l + r * m + ab;
                                 int cb = bb & 15;
                                 double f = (double)ab / m;
-                                chunkNoiseSampler.sampleNoise(bb, f);
+                                chunkNoiseSampler.sampleNoiseZ(bb, f);
                                 BlockState blockState = chunkNoiseSampler.sampleBlockState();
                                 if (blockState == null) {
                                     blockState = this.defaultBlock;

@@ -4361,7 +4361,7 @@
   "selectWorld.createDemo": "进入新的试玩世界",
   "selectWorld.customizeType": "自定义",
   "selectWorld.dataPacks": "数据包",
-  "selectWorld.data_read": "世界数据读取中…",
+  "selectWorld.data_read": "读取世界数据中…",
   "selectWorld.delete": "删除",
   "selectWorld.deleteButton": "删除",
   "selectWorld.deleteQuestion": "你确定要删除这个世界吗？",
