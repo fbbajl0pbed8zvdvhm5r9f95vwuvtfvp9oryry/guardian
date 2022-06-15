@@ -39,15 +39,15 @@ class class_6568$class_6950 implements DensityFunctionTypes.Wrapper, ChunkNoiseS
     }
 
     @Override
-    public void method_40470(double[] ds, class_6910$class_6911 lvt2) {
+    public void applyEach(double[] densities, DensityFunction.EachApplier applier) {
         if (this.field_36610 != null && this.field_36608 == this.field_36605.field_36578) {
-            System.arraycopy(this.field_36610, 0, ds, 0, ds.length);
+            System.arraycopy(this.field_36610, 0, densities, 0, densities.length);
         } else {
-            this.wrapped().method_40470(ds, lvt2);
-            if (this.field_36610 != null && this.field_36610.length == ds.length) {
-                System.arraycopy(ds, 0, this.field_36610, 0, ds.length);
+            this.wrapped().applyEach(densities, applier);
+            if (this.field_36610 != null && this.field_36610.length == densities.length) {
+                System.arraycopy(densities, 0, this.field_36610, 0, densities.length);
             } else {
-                this.field_36610 = (double[])ds.clone();
+                this.field_36610 = (double[])densities.clone();
             }
 
             this.field_36608 = this.field_36605.field_36578;
@@ -60,8 +60,8 @@ class class_6568$class_6950 implements DensityFunctionTypes.Wrapper, ChunkNoiseS
     }
 
     @Override
-    public DensityFunctionTypes.class_6927.Type type() {
-        return DensityFunctionTypes.class_6927.Type.CACHE_ONCE;
+    public DensityFunctionTypes.Wrapping.Type type() {
+        return DensityFunctionTypes.Wrapping.Type.CACHE_ONCE;
     }
 }
 

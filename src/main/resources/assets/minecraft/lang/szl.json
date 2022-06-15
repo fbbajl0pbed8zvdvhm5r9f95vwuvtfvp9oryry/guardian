@@ -2038,7 +2038,7 @@
   "chat.copy.click": "Naćiś, coby schrōnić do komōrki",
   "chat.disabled.launcher": "Czat ôstoł zastawiōny bez ôpcyje launchera. Ńy idzie posłać wiadōmości",
   "chat.disabled.options": "Czat ôstoł zastawiōny w nastŏwiyniach klijynta",
-  "chat.disabled.profile": "Ustawienia konta nie zezwalają na używanie czatu. Naciśnij „%s”, by zobaczyć szczegóły",
+  "chat.disabled.profile": "Ustawienia konta nie zezwalają na używanie czatu. Naciśnij ponownie „%s”, aby zobaczyć szczegóły",
   "chat.disabled.profile.moreInfo": "Ustawienia konta nie zezwalają na używanie czatu. Nie można wysyłać ani przeglądać wiadomości.",
   "chat.editBox": "czat",
   "chat.link.confirm": "Naprowda chcesz ôderzwić ta neczajta?",

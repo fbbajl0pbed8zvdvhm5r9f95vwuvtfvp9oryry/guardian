@@ -118,8 +118,7 @@ public class ClientBuiltinResourcePackProvider implements ResourcePackProvider {
         this.lock.lock();
 
         try {
-            this.clear();
-            this.deleteOldServerPack();
+            MinecraftClient minecraftClient = MinecraftClient.getInstance();
             File file = new File(this.serverPacksRoot, string);
             CompletableFuture<?> completableFuture;
             if (file.exists()) {
@@ -127,7 +126,6 @@ public class ClientBuiltinResourcePackProvider implements ResourcePackProvider {
             } else {
                 ProgressScreen progressScreen = new ProgressScreen(closeAfterDownload);
                 Map<String, String> map = getDownloadHeaders();
-                MinecraftClient minecraftClient = MinecraftClient.getInstance();
                 minecraftClient.submitAndJoin(() -> minecraftClient.setScreen(progressScreen));
                 completableFuture = NetworkUtils.downloadResourcePack(file, url, map, 262144000, progressScreen, minecraftClient.getNetworkProxy());
             }
@@ -137,43 +135,42 @@ public class ClientBuiltinResourcePackProvider implements ResourcePackProvider {
                         return Util.completeExceptionally(new RuntimeException("Hash check failure for file " + file + ", see log"));
                     }
 
-                    MinecraftClient minecraftClientx = MinecraftClient.getInstance();
-                    minecraftClientx.execute(() -> {
+                    minecraftClient.execute(() -> {
                         if (!closeAfterDownload) {
-                            minecraftClientx.setScreen(new MessageScreen(APPLYING_PACK_TEXT));
+                            minecraftClient.setScreen(new MessageScreen(APPLYING_PACK_TEXT));
                         }
                     });
                     return this.loadServerPack(file, ResourcePackSource.PACK_SOURCE_SERVER);
                 })
-                .whenComplete(
-                    (void_, throwable) -> {
-                        if (throwable != null) {
+                .exceptionallyCompose(
+                    throwable -> this.clear()
+                        .thenAcceptAsync(void_ -> {
                             LOGGER.warn("Pack application failed: {}, deleting file {}", throwable.getMessage(), file);
                             delete(file);
-                            MinecraftClient minecraftClientx = MinecraftClient.getInstance();
-                            minecraftClientx.execute(
-                                () -> minecraftClientx.setScreen(
-                                    new ConfirmScreen(
-                                        confirmed -> {
-                                            if (confirmed) {
-                                                minecraftClientx.setScreen(null);
-                                            } else {
-                                                ClientPlayNetworkHandler clientPlayNetworkHandler = minecraftClientx.getNetworkHandler();
-                                                if (clientPlayNetworkHandler != null) {
-                                                    clientPlayNetworkHandler.getConnection().disconnect(Text.translatable("connect.aborted"));
-                                                }
+                        }, Util.getIoWorkerExecutor())
+                        .thenAcceptAsync(
+                            void_ -> minecraftClient.setScreen(
+                                new ConfirmScreen(
+                                    confirmed -> {
+                                        if (confirmed) {
+                                            minecraftClient.setScreen(null);
+                                        } else {
+                                            ClientPlayNetworkHandler clientPlayNetworkHandler = minecraftClient.getNetworkHandler();
+                                            if (clientPlayNetworkHandler != null) {
+                                                clientPlayNetworkHandler.getConnection().disconnect(Text.translatable("connect.aborted"));
                                             }
-                                        },
-                                        Text.translatable("multiplayer.texturePrompt.failure.line1"),
-                                        Text.translatable("multiplayer.texturePrompt.failure.line2"),
-                                        ScreenTexts.PROCEED,
-                                        Text.translatable("menu.disconnect")
-                                    )
+                                        }
+                                    },
+                                    Text.translatable("multiplayer.texturePrompt.failure.line1"),
+                                    Text.translatable("multiplayer.texturePrompt.failure.line2"),
+                                    ScreenTexts.PROCEED,
+                                    Text.translatable("menu.disconnect")
                                 )
-                            );
-                        }
-                    }
-                );
+                            ),
+                            minecraftClient
+                        )
+                )
+                .thenAcceptAsync(void_ -> this.deleteOldServerPack(), Util.getIoWorkerExecutor());
             return this.downloadTask;
         } finally {
             this.lock.unlock();
@@ -188,7 +185,7 @@ public class ClientBuiltinResourcePackProvider implements ResourcePackProvider {
         }
     }
 
-    public CompletableFuture<?> clear() {
+    public CompletableFuture<Void> clear() {
         this.lock.lock();
 
         try {

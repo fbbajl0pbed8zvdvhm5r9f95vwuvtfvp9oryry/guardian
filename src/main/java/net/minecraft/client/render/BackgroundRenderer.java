@@ -171,8 +171,10 @@ public class BackgroundRenderer {
             } else {
                 eb = 1.0F;
             }
-        } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.NIGHT_VISION)) {
-            eb = GameRenderer.getNightVisionStrength((LivingEntity)entity, tickDelta);
+        } else if (entity instanceof LivingEntity livingEntity2
+            && livingEntity2.hasStatusEffect(StatusEffects.NIGHT_VISION)
+            && !livingEntity2.hasStatusEffect(StatusEffects.DARKNESS)) {
+            eb = GameRenderer.getNightVisionStrength(livingEntity2, tickDelta);
         } else {
             eb = 0.0F;
         }

@@ -11,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
@@ -179,16 +180,9 @@ public class PlayerListHud extends DrawableHelper {
                 if (bl) {
                     PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.getId());
                     boolean bl2 = playerEntity != null && LivingEntityRenderer.shouldFlipUpsideDown(playerEntity);
+                    boolean bl3 = playerEntity != null && playerEntity.isPartVisible(PlayerModelPart.HAT);
                     RenderSystem.setShaderTexture(0, playerListEntry2.getSkinTexture());
-                    int cb = 8 + (bl2 ? 8 : 0);
-                    int db = 8 * (bl2 ? -1 : 1);
-                    DrawableHelper.drawTexture(matrices, ab, bb, 8, 8, 8.0F, cb, 8, db, 64, 64);
-                    if (playerEntity != null && playerEntity.isPartVisible(PlayerModelPart.HAT)) {
-                        int eb = 8 + (bl2 ? 8 : 0);
-                        int fb = 8 * (bl2 ? -1 : 1);
-                        DrawableHelper.drawTexture(matrices, ab, bb, 8, 8, 40.0F, eb, 8, fb, 64, 64);
-                    }
-
+                    PlayerSkinDrawer.draw(matrices, ab, bb, 8, bl3, bl2);
                     ab += 9;
                 }
 
@@ -198,10 +192,10 @@ public class PlayerListHud extends DrawableHelper {
                         matrices, this.getPlayerName(playerListEntry2), ab, bb, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : -1
                     );
                 if (objective != null && playerListEntry2.getGameMode() != GameMode.SPECTATOR) {
-                    int gb = ab + i + 1;
-                    int hb = gb + o;
-                    if (hb - gb > 5) {
-                        this.renderScoreboardObjective(objective, bb, gameProfile.getName(), gb, hb, playerListEntry2, matrices);
+                    int cb = ab + i + 1;
+                    int db = cb + o;
+                    if (db - cb > 5) {
+                        this.renderScoreboardObjective(objective, bb, gameProfile.getName(), cb, db, playerListEntry2, matrices);
                     }
                 }
 
@@ -214,8 +208,8 @@ public class PlayerListHud extends DrawableHelper {
             fill(matrices, scaledWindowWidth / 2 - u / 2 - 1, t - 1, scaledWindowWidth / 2 + u / 2 + 1, t + list3.size() * 9, Integer.MIN_VALUE);
 
             for (OrderedText orderedText4 : list3) {
-                int ib = this.client.textRenderer.getWidth(orderedText4);
-                this.client.textRenderer.drawWithShadow(matrices, orderedText4, scaledWindowWidth / 2 - ib / 2, t, -1);
+                int eb = this.client.textRenderer.getWidth(orderedText4);
+                this.client.textRenderer.drawWithShadow(matrices, orderedText4, scaledWindowWidth / 2 - eb / 2, t, -1);
                 t += 9;
             }
         }

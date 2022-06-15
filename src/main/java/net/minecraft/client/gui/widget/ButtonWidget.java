@@ -11,6 +11,9 @@ import net.minecraft.text.Text;
 @Environment(EnvType.CLIENT)
 public class ButtonWidget extends PressableWidget {
     public static final ButtonWidget.TooltipSupplier EMPTY = (button, matrices, mouseX, mouseY) -> {};
+    public static final int field_39499 = 120;
+    public static final int field_39500 = 150;
+    public static final int field_39501 = 20;
     protected final ButtonWidget.PressAction onPress;
     protected final ButtonWidget.TooltipSupplier tooltipSupplier;
 

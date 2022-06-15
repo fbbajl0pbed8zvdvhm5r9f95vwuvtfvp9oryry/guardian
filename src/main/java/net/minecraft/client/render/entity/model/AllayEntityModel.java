@@ -19,7 +19,7 @@ import net.minecraft.util.math.Vec3f;
 @Environment(EnvType.CLIENT)
 public class AllayEntityModel extends SinglePartEntityModel<AllayEntity> implements ModelWithArms {
     private final ModelPart root;
-    private final ModelPart field_39459;
+    private final ModelPart head;
     private final ModelPart body;
     private final ModelPart rightArm;
     private final ModelPart leftArm;
@@ -31,7 +31,7 @@ public class AllayEntityModel extends SinglePartEntityModel<AllayEntity> impleme
 
     public AllayEntityModel(ModelPart root) {
         this.root = root.getChild(EntityModelPartNames.ROOT);
-        this.field_39459 = this.root.getChild(EntityModelPartNames.HEAD);
+        this.head = this.root.getChild(EntityModelPartNames.HEAD);
         this.body = this.root.getChild(EntityModelPartNames.BODY);
         this.rightArm = this.body.getChild(EntityModelPartNames.RIGHT_ARM);
         this.leftArm = this.body.getChild(EntityModelPartNames.LEFT_ARM);
@@ -87,8 +87,6 @@ public class AllayEntityModel extends SinglePartEntityModel<AllayEntity> impleme
 
     public void setAngles(AllayEntity allayEntity, float f, float g, float h, float i, float j) {
         this.getPart().traverse().forEach(ModelPart::resetTransform);
-        this.field_39459.pitch = j * (float) (Math.PI / 180.0);
-        this.field_39459.yaw = i * (float) (Math.PI / 180.0);
         float k = h * 20.0F * (float) (Math.PI / 180.0) + g;
         float l = MathHelper.cos(k) * (float) Math.PI * 0.15F;
         float m = h - allayEntity.age;
@@ -96,20 +94,35 @@ public class AllayEntityModel extends SinglePartEntityModel<AllayEntity> impleme
         float o = Math.min(g / 0.3F, 1.0F);
         float p = 1.0F - o;
         float q = allayEntity.method_43397(m);
+        if (allayEntity.isDancing()) {
+            float r = h * 8.0F * (float) (Math.PI / 180.0) + g;
+            float s = MathHelper.cos(r) * 16.0F * (float) (Math.PI / 180.0);
+            float t = allayEntity.method_44368(m);
+            float u = MathHelper.cos(r) * 14.0F * (float) (Math.PI / 180.0);
+            float v = MathHelper.cos(r) * 30.0F * (float) (Math.PI / 180.0);
+            this.root.yaw = allayEntity.method_44360() ? (float) (Math.PI * 4) * t : this.root.yaw;
+            this.root.roll = s * (1.0F - t);
+            this.head.yaw = v * (1.0F - t);
+            this.head.roll = u * (1.0F - t);
+        } else {
+            this.head.pitch = j * (float) (Math.PI / 180.0);
+            this.head.yaw = i * (float) (Math.PI / 180.0);
+        }
+
         this.rightWing.pitch = 0.43633232F;
         this.rightWing.yaw = -0.61086524F + l;
         this.leftWing.pitch = 0.43633232F;
         this.leftWing.yaw = 0.61086524F - l;
-        float r = o * (float) (Math.PI * 2.0 / 9.0);
-        this.body.pitch = r;
-        float s = MathHelper.lerp(q, r, MathHelper.lerp(o, (float) (-Math.PI / 3), (float) (-Math.PI / 4)));
+        float w = o * (float) (Math.PI * 2.0 / 9.0);
+        this.body.pitch = w;
+        float x = MathHelper.lerp(q, w, MathHelper.lerp(o, (float) (-Math.PI / 3), (float) (-Math.PI / 4)));
         this.root.pivotY = this.root.pivotY + (float)Math.cos(n) * 0.25F * p;
-        this.rightArm.pitch = s;
-        this.leftArm.pitch = s;
-        float t = p * (1.0F - q);
-        float u = 0.43633232F - MathHelper.cos(n + (float) (Math.PI * 3.0 / 2.0)) * (float) Math.PI * 0.075F * t;
-        this.leftArm.roll = -u;
-        this.rightArm.roll = u;
+        this.rightArm.pitch = x;
+        this.leftArm.pitch = x;
+        float y = p * (1.0F - q);
+        float z = 0.43633232F - MathHelper.cos(n + (float) (Math.PI * 3.0 / 2.0)) * (float) Math.PI * 0.075F * y;
+        this.leftArm.roll = -z;
+        this.rightArm.roll = z;
         this.rightArm.yaw = 0.27925268F * q;
         this.leftArm.yaw = -0.27925268F * q;
     }

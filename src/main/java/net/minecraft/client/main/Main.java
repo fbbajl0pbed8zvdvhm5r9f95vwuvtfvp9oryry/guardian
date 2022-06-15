@@ -49,8 +49,15 @@ public class Main {
 
     @DontObfuscate
     public static void main(String[] args) {
+        main(args, true);
+    }
+
+    public static void main(String[] args, boolean optimizeDataFixer) {
         SharedConstants.createGameVersion();
-        SharedConstants.method_43250();
+        if (optimizeDataFixer) {
+            SharedConstants.enableDataFixerOptimization();
+        }
+
         OptionParser optionParser = new OptionParser();
         optionParser.allowsUnrecognizedOptions();
         optionParser.accepts("demo");
@@ -95,7 +102,7 @@ public class Main {
         if (string != null) {
             try {
                 proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, getOption(optionSet, optionSpec8)));
-            } catch (Exception var77) {
+            } catch (Exception var78) {
             }
         }
 

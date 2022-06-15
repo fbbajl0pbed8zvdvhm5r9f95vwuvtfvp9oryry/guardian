@@ -26,8 +26,8 @@ class class_6568$class_6947 implements ChunkNoiseSampler.ParentedNoiseType {
     }
 
     @Override
-    public void method_40470(double[] ds, class_6910$class_6911 lvt2) {
-        lvt2.method_40478(ds, this);
+    public void applyEach(double[] densities, DensityFunction.EachApplier applier) {
+        applier.applyEach(densities, this);
     }
 
     @Override
@@ -41,7 +41,7 @@ class class_6568$class_6947 implements ChunkNoiseSampler.ParentedNoiseType {
     }
 
     @Override
-    public CodecHolder<? extends DensityFunction> getCodec() {
+    public CodecHolder<? extends DensityFunction> getCodecHolder() {
         return DensityFunctionTypes.BlendOffset.CODEC;
     }
 }

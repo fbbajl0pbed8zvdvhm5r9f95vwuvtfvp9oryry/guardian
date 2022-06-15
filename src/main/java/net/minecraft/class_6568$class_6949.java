@@ -40,8 +40,8 @@ class class_6568$class_6949 implements DensityFunctionTypes.Wrapper, ChunkNoiseS
     }
 
     @Override
-    public void method_40470(double[] ds, class_6910$class_6911 lvt2) {
-        lvt2.method_40478(ds, this);
+    public void applyEach(double[] densities, DensityFunction.EachApplier applier) {
+        applier.applyEach(densities, this);
     }
 
     @Override
@@ -50,8 +50,8 @@ class class_6568$class_6949 implements DensityFunctionTypes.Wrapper, ChunkNoiseS
     }
 
     @Override
-    public DensityFunctionTypes.class_6927.Type type() {
-        return DensityFunctionTypes.class_6927.Type.CACHE_ALL_IN_CELL;
+    public DensityFunctionTypes.Wrapping.Type type() {
+        return DensityFunctionTypes.Wrapping.Type.CACHE_ALL_IN_CELL;
     }
 }
 
