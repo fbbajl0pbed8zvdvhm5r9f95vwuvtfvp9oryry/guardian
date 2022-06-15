@@ -9,28 +9,28 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.StringRepresentable;
 
-public record ChatDecoration(String translationKey, List<Parameter> parameters, Style style) {
-    public static final Codec<ChatDecoration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.STRING.fieldOf("translation_key").forGetter(ChatDecoration::translationKey), ChatDecoration.Parameter.CODEC.listOf().fieldOf("parameters").forGetter(ChatDecoration::parameters), Style.FORMATTING_CODEC.fieldOf("style").forGetter(ChatDecoration::style)).apply(instance, (Function3)(ChatDecoration::new));
+public record ChatTypeDecoration(String translationKey, List<Parameter> parameters, Style style) {
+    public static final Codec<ChatTypeDecoration> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(Codec.STRING.fieldOf("translation_key").forGetter(ChatTypeDecoration::translationKey), ChatTypeDecoration.Parameter.CODEC.listOf().fieldOf("parameters").forGetter(ChatTypeDecoration::parameters), Style.FORMATTING_CODEC.optionalFieldOf("style", Style.EMPTY).forGetter(ChatTypeDecoration::style)).apply(instance, (Function3)(ChatTypeDecoration::new));
     });
 
-    public ChatDecoration(String string, List<Parameter> list, Style style) {
+    public ChatTypeDecoration(String string, List<Parameter> list, Style style) {
         this.translationKey = string;
         this.parameters = list;
         this.style = style;
     }
 
-    public static ChatDecoration withSender(String string) {
-        return new ChatDecoration(string, List.of(ChatDecoration.Parameter.SENDER, ChatDecoration.Parameter.CONTENT), Style.EMPTY);
+    public static ChatTypeDecoration withSender(String string) {
+        return new ChatTypeDecoration(string, List.of(ChatTypeDecoration.Parameter.SENDER, ChatTypeDecoration.Parameter.CONTENT), Style.EMPTY);
     }
 
-    public static ChatDecoration directMessage(String string) {
+    public static ChatTypeDecoration directMessage(String string) {
         Style style = Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true);
-        return new ChatDecoration(string, List.of(ChatDecoration.Parameter.SENDER, ChatDecoration.Parameter.CONTENT), style);
+        return new ChatTypeDecoration(string, List.of(ChatTypeDecoration.Parameter.SENDER, ChatTypeDecoration.Parameter.CONTENT), style);
     }
 
-    public static ChatDecoration teamMessage(String string) {
-        return new ChatDecoration(string, List.of(ChatDecoration.Parameter.TEAM_NAME, ChatDecoration.Parameter.SENDER, ChatDecoration.Parameter.CONTENT), Style.EMPTY);
+    public static ChatTypeDecoration teamMessage(String string) {
+        return new ChatTypeDecoration(string, List.of(ChatTypeDecoration.Parameter.TEAM_NAME, ChatTypeDecoration.Parameter.SENDER, ChatTypeDecoration.Parameter.CONTENT), Style.EMPTY);
     }
 
     public Component decorate(Component component, @Nullable ChatSender chatSender) {

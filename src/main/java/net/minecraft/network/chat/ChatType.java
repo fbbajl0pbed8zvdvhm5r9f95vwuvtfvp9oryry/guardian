@@ -18,6 +18,7 @@ public record ChatType(Optional<TextDisplay> chat, Optional<TextDisplay> overlay
     public static final Codec<ChatType> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(ChatType.TextDisplay.CODEC.optionalFieldOf("chat").forGetter(ChatType::chat), ChatType.TextDisplay.CODEC.optionalFieldOf("overlay").forGetter(ChatType::overlay), ChatType.Narration.CODEC.optionalFieldOf("narration").forGetter(ChatType::narration)).apply(instance, (Function3)(ChatType::new));
     });
+    public static final ChatTypeDecoration DEFAULT_CHAT_DECORATION = ChatTypeDecoration.withSender("chat.type.text");
     public static final ResourceKey<ChatType> CHAT = create("chat");
     public static final ResourceKey<ChatType> SYSTEM = create("system");
     public static final ResourceKey<ChatType> GAME_INFO = create("game_info");
@@ -38,13 +39,13 @@ public record ChatType(Optional<TextDisplay> chat, Optional<TextDisplay> overlay
     }
 
     public static Holder<ChatType> bootstrap(Registry<ChatType> registry) {
-        BuiltinRegistries.register(registry, (ResourceKey)CHAT, new ChatType(Optional.of(ChatType.TextDisplay.decorated(ChatDecoration.withSender("chat.type.text"))), Optional.empty(), Optional.of(ChatType.Narration.decorated(ChatDecoration.withSender("chat.type.text.narrate"), ChatType.Narration.Priority.CHAT))));
+        BuiltinRegistries.register(registry, (ResourceKey)CHAT, new ChatType(Optional.of(ChatType.TextDisplay.decorated(DEFAULT_CHAT_DECORATION)), Optional.empty(), Optional.of(ChatType.Narration.decorated(ChatTypeDecoration.withSender("chat.type.text.narrate"), ChatType.Narration.Priority.CHAT))));
         BuiltinRegistries.register(registry, (ResourceKey)SYSTEM, new ChatType(Optional.of(ChatType.TextDisplay.undecorated()), Optional.empty(), Optional.of(ChatType.Narration.undecorated(ChatType.Narration.Priority.SYSTEM))));
-        BuiltinRegistries.register(registry, (ResourceKey)GAME_INFO, new ChatType(Optional.empty(), Optional.of(ChatType.TextDisplay.undecorated()), Optional.empty()));
-        BuiltinRegistries.register(registry, (ResourceKey)SAY_COMMAND, new ChatType(Optional.of(ChatType.TextDisplay.decorated(ChatDecoration.withSender("chat.type.announcement"))), Optional.empty(), Optional.of(ChatType.Narration.decorated(ChatDecoration.withSender("chat.type.text.narrate"), ChatType.Narration.Priority.CHAT))));
-        BuiltinRegistries.register(registry, (ResourceKey)MSG_COMMAND, new ChatType(Optional.of(ChatType.TextDisplay.decorated(ChatDecoration.directMessage("commands.message.display.incoming"))), Optional.empty(), Optional.of(ChatType.Narration.decorated(ChatDecoration.withSender("chat.type.text.narrate"), ChatType.Narration.Priority.CHAT))));
-        BuiltinRegistries.register(registry, (ResourceKey)TEAM_MSG_COMMAND, new ChatType(Optional.of(ChatType.TextDisplay.decorated(ChatDecoration.teamMessage("chat.type.team.text"))), Optional.empty(), Optional.of(ChatType.Narration.decorated(ChatDecoration.withSender("chat.type.text.narrate"), ChatType.Narration.Priority.CHAT))));
-        BuiltinRegistries.register(registry, (ResourceKey)EMOTE_COMMAND, new ChatType(Optional.of(ChatType.TextDisplay.decorated(ChatDecoration.withSender("chat.type.emote"))), Optional.empty(), Optional.of(ChatType.Narration.decorated(ChatDecoration.withSender("chat.type.emote"), ChatType.Narration.Priority.CHAT))));
+        BuiltinRegistries.register(registry, (ResourceKey)GAME_INFO, new ChatType(Optional.empty(), Optional.of(ChatType.TextDisplay.undecorated()), Optional.of(ChatType.Narration.undecorated(ChatType.Narration.Priority.SYSTEM))));
+        BuiltinRegistries.register(registry, (ResourceKey)SAY_COMMAND, new ChatType(Optional.of(ChatType.TextDisplay.decorated(ChatTypeDecoration.withSender("chat.type.announcement"))), Optional.empty(), Optional.of(ChatType.Narration.decorated(ChatTypeDecoration.withSender("chat.type.text.narrate"), ChatType.Narration.Priority.CHAT))));
+        BuiltinRegistries.register(registry, (ResourceKey)MSG_COMMAND, new ChatType(Optional.of(ChatType.TextDisplay.decorated(ChatTypeDecoration.directMessage("commands.message.display.incoming"))), Optional.empty(), Optional.of(ChatType.Narration.decorated(ChatTypeDecoration.withSender("chat.type.text.narrate"), ChatType.Narration.Priority.CHAT))));
+        BuiltinRegistries.register(registry, (ResourceKey)TEAM_MSG_COMMAND, new ChatType(Optional.of(ChatType.TextDisplay.decorated(ChatTypeDecoration.teamMessage("chat.type.team.text"))), Optional.empty(), Optional.of(ChatType.Narration.decorated(ChatTypeDecoration.withSender("chat.type.text.narrate"), ChatType.Narration.Priority.CHAT))));
+        BuiltinRegistries.register(registry, (ResourceKey)EMOTE_COMMAND, new ChatType(Optional.of(ChatType.TextDisplay.decorated(ChatTypeDecoration.withSender("chat.type.emote"))), Optional.empty(), Optional.of(ChatType.Narration.decorated(ChatTypeDecoration.withSender("chat.type.emote"), ChatType.Narration.Priority.CHAT))));
         return BuiltinRegistries.register(registry, (ResourceKey)TELLRAW_COMMAND, new ChatType(Optional.of(ChatType.TextDisplay.undecorated()), Optional.empty(), Optional.of(ChatType.Narration.undecorated(ChatType.Narration.Priority.CHAT))));
     }
 
@@ -60,12 +61,12 @@ public record ChatType(Optional<TextDisplay> chat, Optional<TextDisplay> overlay
         return this.narration;
     }
 
-    public static record TextDisplay(Optional<ChatDecoration> decoration) {
+    public static record TextDisplay(Optional<ChatTypeDecoration> decoration) {
         public static final Codec<TextDisplay> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(ChatDecoration.CODEC.optionalFieldOf("decoration").forGetter(TextDisplay::decoration)).apply(instance, (Function)(TextDisplay::new));
+            return instance.group(ChatTypeDecoration.CODEC.optionalFieldOf("decoration").forGetter(TextDisplay::decoration)).apply(instance, (Function)(TextDisplay::new));
         });
 
-        public TextDisplay(Optional<ChatDecoration> optional) {
+        public TextDisplay(Optional<ChatTypeDecoration> optional) {
             this.decoration = optional;
         }
 
@@ -73,27 +74,27 @@ public record ChatType(Optional<TextDisplay> chat, Optional<TextDisplay> overlay
             return new TextDisplay(Optional.empty());
         }
 
-        public static TextDisplay decorated(ChatDecoration chatDecoration) {
-            return new TextDisplay(Optional.of(chatDecoration));
+        public static TextDisplay decorated(ChatTypeDecoration chatTypeDecoration) {
+            return new TextDisplay(Optional.of(chatTypeDecoration));
         }
 
         public Component decorate(Component component, @Nullable ChatSender chatSender) {
-            return (Component)this.decoration.map((chatDecoration) -> {
-                return chatDecoration.decorate(component, chatSender);
+            return (Component)this.decoration.map((chatTypeDecoration) -> {
+                return chatTypeDecoration.decorate(component, chatSender);
             }).orElse(component);
         }
 
-        public Optional<ChatDecoration> decoration() {
+        public Optional<ChatTypeDecoration> decoration() {
             return this.decoration;
         }
     }
 
-    public static record Narration(Optional<ChatDecoration> decoration, Priority priority) {
+    public static record Narration(Optional<ChatTypeDecoration> decoration, Priority priority) {
         public static final Codec<Narration> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(ChatDecoration.CODEC.optionalFieldOf("decoration").forGetter(Narration::decoration), ChatType.Narration.Priority.CODEC.fieldOf("priority").forGetter(Narration::priority)).apply(instance, (BiFunction)(Narration::new));
+            return instance.group(ChatTypeDecoration.CODEC.optionalFieldOf("decoration").forGetter(Narration::decoration), ChatType.Narration.Priority.CODEC.fieldOf("priority").forGetter(Narration::priority)).apply(instance, (BiFunction)(Narration::new));
         });
 
-        public Narration(Optional<ChatDecoration> optional, Priority priority) {
+        public Narration(Optional<ChatTypeDecoration> optional, Priority priority) {
             this.decoration = optional;
             this.priority = priority;
         }
@@ -102,17 +103,17 @@ public record ChatType(Optional<TextDisplay> chat, Optional<TextDisplay> overlay
             return new Narration(Optional.empty(), priority);
         }
 
-        public static Narration decorated(ChatDecoration chatDecoration, Priority priority) {
-            return new Narration(Optional.of(chatDecoration), priority);
+        public static Narration decorated(ChatTypeDecoration chatTypeDecoration, Priority priority) {
+            return new Narration(Optional.of(chatTypeDecoration), priority);
         }
 
         public Component decorate(Component component, @Nullable ChatSender chatSender) {
-            return (Component)this.decoration.map((chatDecoration) -> {
-                return chatDecoration.decorate(component, chatSender);
+            return (Component)this.decoration.map((chatTypeDecoration) -> {
+                return chatTypeDecoration.decorate(component, chatSender);
             }).orElse(component);
         }
 
-        public Optional<ChatDecoration> decoration() {
+        public Optional<ChatTypeDecoration> decoration() {
             return this.decoration;
         }
 

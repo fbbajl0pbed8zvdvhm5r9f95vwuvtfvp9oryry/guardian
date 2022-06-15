@@ -58,8 +58,6 @@ public class AllayModel extends HierarchicalModel<Allay> implements ArmedModel {
 
     public void setupAnim(Allay allay, float f, float g, float h, float i, float j) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
-        this.head.xRot = j * 0.017453292F;
-        this.head.yRot = i * 0.017453292F;
         float k = h * 20.0F * 0.017453292F + g;
         float l = Mth.cos(k) * 3.1415927F * 0.15F;
         float m = h - (float)allay.tickCount;
@@ -67,21 +65,40 @@ public class AllayModel extends HierarchicalModel<Allay> implements ArmedModel {
         float o = Math.min(g / 0.3F, 1.0F);
         float p = 1.0F - o;
         float q = allay.getHoldingItemAnimationProgress(m);
+        float w;
+        float x;
+        float y;
+        float z;
+        if (allay.isDancing()) {
+            w = h * 8.0F * 0.017453292F + g;
+            x = Mth.cos(w) * 16.0F * 0.017453292F;
+            y = allay.getSpinningProgress(m);
+            z = Mth.cos(w) * 14.0F * 0.017453292F;
+            float v = Mth.cos(w) * 30.0F * 0.017453292F;
+            this.root.yRot = allay.isSpinning() ? 12.566371F * y : this.root.yRot;
+            this.root.zRot = x * (1.0F - y);
+            this.head.yRot = v * (1.0F - y);
+            this.head.zRot = z * (1.0F - y);
+        } else {
+            this.head.xRot = j * 0.017453292F;
+            this.head.yRot = i * 0.017453292F;
+        }
+
         this.right_wing.xRot = 0.43633232F;
         this.right_wing.yRot = -0.61086524F + l;
         this.left_wing.xRot = 0.43633232F;
         this.left_wing.yRot = 0.61086524F - l;
-        float r = o * 0.6981317F;
-        this.body.xRot = r;
-        float s = Mth.lerp(q, r, Mth.lerp(o, -1.0471976F, -0.7853982F));
+        w = o * 0.6981317F;
+        this.body.xRot = w;
+        x = Mth.lerp(q, w, Mth.lerp(o, -1.0471976F, -0.7853982F));
         ModelPart var10000 = this.root;
         var10000.y += (float)Math.cos((double)n) * 0.25F * p;
-        this.right_arm.xRot = s;
-        this.left_arm.xRot = s;
-        float t = p * (1.0F - q);
-        float u = 0.43633232F - Mth.cos(n + 4.712389F) * 3.1415927F * 0.075F * t;
-        this.left_arm.zRot = -u;
-        this.right_arm.zRot = u;
+        this.right_arm.xRot = x;
+        this.left_arm.xRot = x;
+        y = p * (1.0F - q);
+        z = 0.43633232F - Mth.cos(n + 4.712389F) * 3.1415927F * 0.075F * y;
+        this.left_arm.zRot = -z;
+        this.right_arm.zRot = z;
         this.right_arm.yRot = 0.27925268F * q;
         this.left_arm.yRot = -0.27925268F * q;
     }

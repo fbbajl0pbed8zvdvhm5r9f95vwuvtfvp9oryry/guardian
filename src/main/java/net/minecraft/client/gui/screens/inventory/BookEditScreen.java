@@ -68,7 +68,7 @@ public class BookEditScreen extends Screen {
     private final List<String> pages = Lists.newArrayList();
     private String title = "";
     private final TextFieldHelper pageEdit = new TextFieldHelper(this::getCurrentPageText, this::setCurrentPageText, this::getClipboard, this::setClipboard, (string) -> {
-        return string.length() < 1024 && this.font.wordWrapHeight(string, 114) <= 128;
+        return string.length() < 1024 && this.font.wordWrapHeight((String)string, 114) <= 128;
     });
     private final TextFieldHelper titleEdit = new TextFieldHelper(() -> {
         return this.title;

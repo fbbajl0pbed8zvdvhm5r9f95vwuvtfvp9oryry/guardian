@@ -121,8 +121,7 @@ public class ClientPackSource implements RepositorySource {
 
         CompletableFuture var14;
         try {
-            this.clearServerPack();
-            this.clearOldDownloads();
+            Minecraft minecraft = Minecraft.getInstance();
             File file = new File(this.serverPackDir, string2);
             CompletableFuture completableFuture2;
             if (file.exists()) {
@@ -130,7 +129,6 @@ public class ClientPackSource implements RepositorySource {
             } else {
                 ProgressScreen progressScreen = new ProgressScreen(bl);
                 Map<String, String> map = getDownloadHeaders();
-                Minecraft minecraft = Minecraft.getInstance();
                 minecraft.executeBlocking(() -> {
                     minecraft.setScreen(progressScreen);
                 });
@@ -141,7 +139,6 @@ public class ClientPackSource implements RepositorySource {
                 if (!this.checkHash(string3, file)) {
                     return Util.failedFuture(new RuntimeException("Hash check failure for file " + file + ", see log"));
                 } else {
-                    Minecraft minecraft = Minecraft.getInstance();
                     minecraft.execute(() -> {
                         if (!bl) {
                             minecraft.setScreen(new GenericDirtMessageScreen(APPLYING_PACK_TEXT));
@@ -150,27 +147,26 @@ public class ClientPackSource implements RepositorySource {
                     });
                     return this.setServerPack(file, PackSource.SERVER);
                 }
-            }).whenComplete((void_, throwable) -> {
-                if (throwable != null) {
+            }).exceptionallyCompose((throwable) -> {
+                return this.clearServerPack().thenAcceptAsync((void_) -> {
                     LOGGER.warn((String)"Pack application failed: {}, deleting file {}", (Object)throwable.getMessage(), (Object)file);
                     deleteQuietly(file);
-                    Minecraft minecraft = Minecraft.getInstance();
-                    minecraft.execute(() -> {
-                        minecraft.setScreen(new ConfirmScreen((bl) -> {
-                            if (bl) {
-                                minecraft.setScreen((Screen)null);
-                            } else {
-                                ClientPacketListener clientPacketListener = minecraft.getConnection();
-                                if (clientPacketListener != null) {
-                                    clientPacketListener.getConnection().disconnect(Component.translatable("connect.aborted"));
-                                }
+                }, Util.ioPool()).thenAcceptAsync((void_) -> {
+                    minecraft.setScreen(new ConfirmScreen((bl) -> {
+                        if (bl) {
+                            minecraft.setScreen((Screen)null);
+                        } else {
+                            ClientPacketListener clientPacketListener = minecraft.getConnection();
+                            if (clientPacketListener != null) {
+                                clientPacketListener.getConnection().disconnect(Component.translatable("connect.aborted"));
                             }
+                        }
 
-                        }, Component.translatable("multiplayer.texturePrompt.failure.line1"), Component.translatable("multiplayer.texturePrompt.failure.line2"), CommonComponents.GUI_PROCEED, Component.translatable("menu.disconnect")));
-                    });
-                }
-
-            });
+                    }, Component.translatable("multiplayer.texturePrompt.failure.line1"), Component.translatable("multiplayer.texturePrompt.failure.line2"), CommonComponents.GUI_PROCEED, Component.translatable("menu.disconnect")));
+                }, minecraft);
+            }).thenAcceptAsync((void_) -> {
+                this.clearOldDownloads();
+            }, Util.ioPool());
             var14 = this.currentDownload;
         } finally {
             this.downloadLock.unlock();
@@ -188,7 +184,7 @@ public class ClientPackSource implements RepositorySource {
 
     }
 
-    public CompletableFuture<?> clearServerPack() {
+    public CompletableFuture<Void> clearServerPack() {
         this.downloadLock.lock();
 
         CompletableFuture var1;

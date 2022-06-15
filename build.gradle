@@ -47,7 +47,7 @@ dependencies {
     implementation "com.mojang:brigadier:1.0.18"
     implementation "com.mojang:datafixerupper:5.0.28"
     implementation "com.google.code.gson:gson:2.8.9"
-    implementation "com.mojang:authlib:3.5.41"
+    implementation "com.mojang:authlib:3.6.42"
     implementation "org.apache.commons:commons-compress:1.21"
     implementation "org.apache.httpcomponents:httpclient:4.5.13"
     implementation "commons-logging:commons-logging:1.2"
@@ -62,7 +62,7 @@ dependencies {
     implementation "org.lwjgl:lwjgl-glfw:3.3.1"
     implementation "org.lwjgl:lwjgl-stb:3.3.1"
     implementation "org.lwjgl:lwjgl-tinyfd:3.3.1"
-    implementation "com.mojang:text2speech:1.13.9"
+    implementation "com.mojang:text2speech:1.16.7"
 
     if (os_name == "linux") {
         implementation "io.netty:netty-transport-native-epoll:4.1.77.Final:linux-x86_64"
@@ -74,7 +74,6 @@ dependencies {
         implementation "org.lwjgl:lwjgl-glfw:3.3.1:natives-linux"
         implementation "org.lwjgl:lwjgl-stb:3.3.1:natives-linux"
         implementation "org.lwjgl:lwjgl-tinyfd:3.3.1:natives-linux"
-        implementation "com.mojang:text2speech:1.13.9:natives-linux"
     }
 
     if (os_name == "windows") {
@@ -92,7 +91,13 @@ dependencies {
         implementation "org.lwjgl:lwjgl-stb:3.3.1:natives-windows-x86"
         implementation "org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows"
         implementation "org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows-x86"
-        implementation "com.mojang:text2speech:1.13.9:natives-windows"
+        implementation "org.lwjgl:lwjgl-glfw:3.3.1:natives-windows-arm64"
+        implementation "org.lwjgl:lwjgl-jemalloc:3.3.1:natives-windows-arm64"
+        implementation "org.lwjgl:lwjgl-openal:3.3.1:natives-windows-arm64"
+        implementation "org.lwjgl:lwjgl-opengl:3.3.1:natives-windows-arm64"
+        implementation "org.lwjgl:lwjgl-stb:3.3.1:natives-windows-arm64"
+        implementation "org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows-arm64"
+        implementation "org.lwjgl:lwjgl:3.3.1:natives-windows-arm64"
     }
 
     if (os_name == "osx") {

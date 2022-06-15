@@ -813,7 +813,7 @@ public abstract class PlayerList {
     }
 
     public void broadcastChatMessage(PlayerChatMessage playerChatMessage, Function<ServerPlayer, PlayerChatMessage> function, ChatSender chatSender, ResourceKey<ChatType> resourceKey) {
-        this.server.logMessageFrom(chatSender, playerChatMessage.serverContent());
+        this.server.logChatMessage(chatSender, playerChatMessage.serverContent(), resourceKey);
         Iterator var5 = this.players.iterator();
 
         while(var5.hasNext()) {

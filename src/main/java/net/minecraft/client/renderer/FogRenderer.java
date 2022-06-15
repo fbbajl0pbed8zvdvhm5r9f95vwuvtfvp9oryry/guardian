@@ -174,10 +174,18 @@ public class FogRenderer {
             } else {
                 kb = 1.0F;
             }
-        } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.NIGHT_VISION)) {
-            kb = GameRenderer.getNightVisionScale((LivingEntity)entity, f);
         } else {
-            kb = 0.0F;
+            label86: {
+                if (entity instanceof LivingEntity) {
+                    LivingEntity livingEntity2 = (LivingEntity)entity;
+                    if (livingEntity2.hasEffect(MobEffects.NIGHT_VISION) && !livingEntity2.hasEffect(MobEffects.DARKNESS)) {
+                        kb = GameRenderer.getNightVisionScale(livingEntity2, f);
+                        break label86;
+                    }
+                }
+
+                kb = 0.0F;
+            }
         }
 
         if (fogRed != 0.0F && fogGreen != 0.0F && fogBlue != 0.0F) {
