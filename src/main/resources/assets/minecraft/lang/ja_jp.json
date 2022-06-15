@@ -2045,7 +2045,7 @@
   "chat.link.confirmTrusted": "このリンクをブラウザで開きますか？それともクリップボードにコピーしますか？",
   "chat.link.open": "ブラウザで開く",
   "chat.link.warning": "信頼できないリンクは絶対に開かないでください",
-  "chat.preview": "入力のプレビュー...",
+  "chat.preview": "入力のプレビュー…",
   "chat.queue": "［%s行のチャットを保留中］",
   "chat.square_brackets": "[%s]",
   "chat.type.admin": "［%s：%s］",

@@ -116,8 +116,7 @@ public class ClientPackSource implements RepositorySource {
         this.downloadLock.lock();
 
         try {
-            this.clearServerPack();
-            this.clearOldDownloads();
+            Minecraft minecraft = Minecraft.getInstance();
             File file = new File(this.serverPackDir, string2);
             CompletableFuture<?> completableFuture;
             if (file.exists()) {
@@ -125,7 +124,6 @@ public class ClientPackSource implements RepositorySource {
             } else {
                 ProgressScreen progressScreen = new ProgressScreen(bl);
                 Map<String, String> map = getDownloadHeaders();
-                Minecraft minecraft = Minecraft.getInstance();
                 minecraft.executeBlocking(() -> minecraft.setScreen(progressScreen));
                 completableFuture = HttpUtil.downloadTo(file, uRL, map, 262144000, progressScreen, minecraft.getProxy());
             }
@@ -135,43 +133,42 @@ public class ClientPackSource implements RepositorySource {
                         return Util.failedFuture(new RuntimeException("Hash check failure for file " + file + ", see log"));
                     }
 
-                    Minecraft minecraftx = Minecraft.getInstance();
-                    minecraftx.execute(() -> {
+                    minecraft.execute(() -> {
                         if (!bl) {
-                            minecraftx.setScreen(new GenericDirtMessageScreen(APPLYING_PACK_TEXT));
+                            minecraft.setScreen(new GenericDirtMessageScreen(APPLYING_PACK_TEXT));
                         }
                     });
                     return this.setServerPack(file, PackSource.SERVER);
                 })
-                .whenComplete(
-                    (void_, throwable) -> {
-                        if (throwable != null) {
+                .exceptionallyCompose(
+                    throwable -> this.clearServerPack()
+                        .thenAcceptAsync(void_ -> {
                             LOGGER.warn("Pack application failed: {}, deleting file {}", throwable.getMessage(), file);
                             deleteQuietly(file);
-                            Minecraft minecraftx = Minecraft.getInstance();
-                            minecraftx.execute(
-                                () -> minecraftx.setScreen(
-                                    new ConfirmScreen(
-                                        blx -> {
-                                            if (blx) {
-                                                minecraftx.setScreen(null);
-                                            } else {
-                                                ClientPacketListener clientPacketListener = minecraftx.getConnection();
-                                                if (clientPacketListener != null) {
-                                                    clientPacketListener.getConnection().disconnect(Component.translatable("connect.aborted"));
-                                                }
+                        }, Util.ioPool())
+                        .thenAcceptAsync(
+                            void_ -> minecraft.setScreen(
+                                new ConfirmScreen(
+                                    blx -> {
+                                        if (blx) {
+                                            minecraft.setScreen(null);
+                                        } else {
+                                            ClientPacketListener clientPacketListener = minecraft.getConnection();
+                                            if (clientPacketListener != null) {
+                                                clientPacketListener.getConnection().disconnect(Component.translatable("connect.aborted"));
                                             }
-                                        },
-                                        Component.translatable("multiplayer.texturePrompt.failure.line1"),
-                                        Component.translatable("multiplayer.texturePrompt.failure.line2"),
-                                        CommonComponents.GUI_PROCEED,
-                                        Component.translatable("menu.disconnect")
-                                    )
+                                        }
+                                    },
+                                    Component.translatable("multiplayer.texturePrompt.failure.line1"),
+                                    Component.translatable("multiplayer.texturePrompt.failure.line2"),
+                                    CommonComponents.GUI_PROCEED,
+                                    Component.translatable("menu.disconnect")
                                 )
-                            );
-                        }
-                    }
-                );
+                            ),
+                            minecraft
+                        )
+                )
+                .thenAcceptAsync(void_ -> this.clearOldDownloads(), Util.ioPool());
             return this.currentDownload;
         } finally {
             this.downloadLock.unlock();
@@ -186,7 +183,7 @@ public class ClientPackSource implements RepositorySource {
         }
     }
 
-    public CompletableFuture<?> clearServerPack() {
+    public CompletableFuture<Void> clearServerPack() {
         this.downloadLock.lock();
 
         try {
