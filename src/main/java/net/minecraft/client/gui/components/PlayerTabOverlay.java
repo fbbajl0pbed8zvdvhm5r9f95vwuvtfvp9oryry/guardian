@@ -162,16 +162,9 @@ public class PlayerTabOverlay extends GuiComponent {
                 if (bl) {
                     Player player = this.minecraft.level.getPlayerByUUID(gameProfile.getId());
                     boolean bl2 = player != null && LivingEntityRenderer.isEntityUpsideDown(player);
+                    boolean bl3 = player != null && player.isModelPartShown(PlayerModelPart.HAT);
                     RenderSystem.setShaderTexture(0, playerInfo2.getSkinLocation());
-                    int db = 8 + (bl2 ? 8 : 0);
-                    int eb = 8 * (bl2 ? -1 : 1);
-                    GuiComponent.blit(poseStack, bb, cb, 8, 8, 8.0F, db, 8, eb, 64, 64);
-                    if (player != null && player.isModelPartShown(PlayerModelPart.HAT)) {
-                        int fb = 8 + (bl2 ? 8 : 0);
-                        int gb = 8 * (bl2 ? -1 : 1);
-                        GuiComponent.blit(poseStack, bb, cb, 8, 8, 40.0F, fb, 8, gb, 64, 64);
-                    }
-
+                    PlayerFaceRenderer.draw(poseStack, bb, cb, 8, bl3, bl2);
                     bb += 9;
                 }
 
@@ -179,10 +172,10 @@ public class PlayerTabOverlay extends GuiComponent {
                     .font
                     .drawShadow(poseStack, this.getNameForDisplay(playerInfo2), bb, cb, playerInfo2.getGameMode() == GameType.SPECTATOR ? -1862270977 : -1);
                 if (objective != null && playerInfo2.getGameMode() != GameType.SPECTATOR) {
-                    int hb = bb + j + 1;
-                    int ib = hb + p;
-                    if (ib - hb > 5) {
-                        this.renderTablistScore(objective, cb, gameProfile.getName(), hb, ib, playerInfo2, poseStack);
+                    int db = bb + j + 1;
+                    int eb = db + p;
+                    if (eb - db > 5) {
+                        this.renderTablistScore(objective, cb, gameProfile.getName(), db, eb, playerInfo2, poseStack);
                     }
                 }
 
@@ -195,8 +188,8 @@ public class PlayerTabOverlay extends GuiComponent {
             fill(poseStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * 9, Integer.MIN_VALUE);
 
             for (FormattedCharSequence formattedCharSequence4 : list3) {
-                int jb = this.minecraft.font.width(formattedCharSequence4);
-                this.minecraft.font.drawShadow(poseStack, formattedCharSequence4, i / 2 - jb / 2, u, -1);
+                int fb = this.minecraft.font.width(formattedCharSequence4);
+                this.minecraft.font.drawShadow(poseStack, formattedCharSequence4, i / 2 - fb / 2, u, -1);
                 u += 9;
             }
         }

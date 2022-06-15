@@ -2038,7 +2038,7 @@
   "chat.copy.click": "Kliknij, aby skopiować",
   "chat.disabled.launcher": "Czat został wyłączony w ustawieniach launchera. Nie można wysłać wiadomości",
   "chat.disabled.options": "Czat został wyłączony w ustawieniach klienta",
-  "chat.disabled.profile": "Ustawienia konta nie zezwalają na używanie czatu. Naciśnij „%s”, by zobaczyć szczegóły",
+  "chat.disabled.profile": "Ustawienia konta nie zezwalają na używanie czatu. Naciśnij ponownie „%s”, aby zobaczyć szczegóły",
   "chat.disabled.profile.moreInfo": "Ustawienia konta nie zezwalają na używanie czatu. Nie można wysyłać ani przeglądać wiadomości.",
   "chat.editBox": "czat",
   "chat.link.confirm": "Czy na pewno chcesz otworzyć tę stronę?",

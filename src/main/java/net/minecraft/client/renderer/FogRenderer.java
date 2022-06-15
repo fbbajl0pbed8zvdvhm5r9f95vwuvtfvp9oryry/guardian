@@ -173,8 +173,10 @@ public class FogRenderer {
             } else {
                 hb = 1.0F;
             }
-        } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.NIGHT_VISION)) {
-            hb = GameRenderer.getNightVisionScale((LivingEntity)entity, f);
+        } else if (entity instanceof LivingEntity livingEntity2
+            && livingEntity2.hasEffect(MobEffects.NIGHT_VISION)
+            && !livingEntity2.hasEffect(MobEffects.DARKNESS)) {
+            hb = GameRenderer.getNightVisionScale(livingEntity2, f);
         } else {
             hb = 0.0F;
         }

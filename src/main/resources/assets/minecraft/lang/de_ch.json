@@ -3986,7 +3986,7 @@
   "multiplayer.disconnect.invalid_packet": "De Server het es ungültigs Paket gsendet",
   "multiplayer.disconnect.invalid_player_data": "Ungültigi Spielerdate",
   "multiplayer.disconnect.invalid_player_movement": "Ungültigs Paket zur Spielerbewegig empfange",
-  "multiplayer.disconnect.invalid_public_key": "De öffentlichi Profilschlüssel het ned chöne verarbeitet werde.",
+  "multiplayer.disconnect.invalid_public_key": "De öffentlichi Profilschlüssel het ned chönne verarbeitet werde.",
   "multiplayer.disconnect.invalid_public_key_signature": "Ungültigi Signatur für de öffentlichi Profilschlüssel.\nVersuech, dis Spiel neu z'starte.",
   "multiplayer.disconnect.invalid_vehicle_movement": "Ungültigs Paket zur Fahrzügbewegig empfange",
   "multiplayer.disconnect.ip_banned": "Dini IP-Adresse isch uf dem Server gsperrt worde",
