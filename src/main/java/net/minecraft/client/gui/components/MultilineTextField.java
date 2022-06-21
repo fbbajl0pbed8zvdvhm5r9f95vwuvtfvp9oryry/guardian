@@ -177,7 +177,6 @@ public class MultilineTextField {
             this.insertText("");
             return true;
         } else {
-            int k;
             StringView stringView;
             switch (i) {
                 case 257:
@@ -239,16 +238,18 @@ public class MultilineTextField {
                     this.seekCursor(Whence.END, 0);
                     return true;
                 case 268:
-                    k = this.getCursorLineView().beginIndex;
-                    if (k != this.cursor) {
-                        this.seekCursor(Whence.ABSOLUTE, k);
+                    if (Screen.hasControlDown()) {
+                        this.seekCursor(Whence.ABSOLUTE, 0);
+                    } else {
+                        this.seekCursor(Whence.ABSOLUTE, this.getCursorLineView().beginIndex);
                     }
 
                     return true;
                 case 269:
-                    k = this.getCursorLineView().endIndex;
-                    if (k != this.cursor) {
-                        this.seekCursor(Whence.ABSOLUTE, k);
+                    if (Screen.hasControlDown()) {
+                        this.seekCursor(Whence.END, 0);
+                    } else {
+                        this.seekCursor(Whence.ABSOLUTE, this.getCursorLineView().endIndex);
                     }
 
                     return true;

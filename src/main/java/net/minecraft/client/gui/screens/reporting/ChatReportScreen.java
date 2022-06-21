@@ -271,15 +271,20 @@ public class ChatReportScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     private class DiscardReportWarningScreen extends WarningScreen {
+        private static final Component TITLE;
+        private static final Component MESSAGE;
+        private static final Component RETURN;
+        private static final Component DISCARD;
+
         protected DiscardReportWarningScreen() {
-            super(Component.translatable("gui.chatReport.discard.title"), Component.translatable("gui.chatReport.discard.content"), Component.translatable("gui.chatReport.discard.content"));
+            super(TITLE, MESSAGE, MESSAGE);
         }
 
         protected void initButtons(int i) {
-            this.addRenderableWidget(new Button(this.width / 2 - 155, 100 + i, 150, 20, Component.translatable("gui.chatReport.discard.return"), (button) -> {
+            this.addRenderableWidget(new Button(this.width / 2 - 155, 100 + i, 150, 20, RETURN, (button) -> {
                 this.onClose();
             }));
-            this.addRenderableWidget(new Button(this.width / 2 + 5, 100 + i, 150, 20, Component.translatable("gui.chatReport.discard.discard"), (button) -> {
+            this.addRenderableWidget(new Button(this.width / 2 + 5, 100 + i, 150, 20, DISCARD, (button) -> {
                 this.minecraft.setScreen(ChatReportScreen.this.lastScreen);
             }));
         }
@@ -290,6 +295,17 @@ public class ChatReportScreen extends Screen {
 
         public boolean shouldCloseOnEsc() {
             return false;
+        }
+
+        protected void renderTitle(PoseStack poseStack) {
+            drawString(poseStack, this.font, this.title, this.width / 2 - 155, 30, 16777215);
+        }
+
+        static {
+            TITLE = Component.translatable("gui.chatReport.discard.title").withStyle(ChatFormatting.BOLD);
+            MESSAGE = Component.translatable("gui.chatReport.discard.content");
+            RETURN = Component.translatable("gui.chatReport.discard.return");
+            DISCARD = Component.translatable("gui.chatReport.discard.discard");
         }
     }
 }

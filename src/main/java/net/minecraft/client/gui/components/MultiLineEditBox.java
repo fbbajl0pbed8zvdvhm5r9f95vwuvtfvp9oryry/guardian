@@ -21,6 +21,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 
 @Environment(EnvType.CLIENT)
 public class MultiLineEditBox extends AbstractScrollWidget {
@@ -195,9 +196,8 @@ public class MultiLineEditBox extends AbstractScrollWidget {
         super.renderDecorations(poseStack);
         if (this.textField.hasCharacterLimit()) {
             int i = this.textField.characterLimit();
-            int var10000 = this.textField.value().length();
-            String string = "" + var10000 + "/" + i;
-            drawString(poseStack, this.font, string, this.x + this.width - this.font.width(string), this.y + this.height + 4, 10526880);
+            Component component = Component.translatable("gui.multiLineEditBox.character_limit", this.textField.value().length(), i);
+            drawString(poseStack, this.font, component, this.x + this.width - this.font.width((FormattedText)component), this.y + this.height + 4, 10526880);
         }
 
     }

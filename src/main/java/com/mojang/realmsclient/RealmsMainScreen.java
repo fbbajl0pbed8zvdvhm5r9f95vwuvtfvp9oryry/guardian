@@ -13,10 +13,11 @@ import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.PingResult;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsServerPlayerList;
-import com.mojang.realmsclient.dto.RealmsServerPlayerLists;
 import com.mojang.realmsclient.dto.RegionPingResult;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.RealmsDataFetcher;
+import com.mojang.realmsclient.gui.RealmsNewsManager;
+import com.mojang.realmsclient.gui.RealmsServerList;
 import com.mojang.realmsclient.gui.screens.RealmsClientOutdatedScreen;
 import com.mojang.realmsclient.gui.screens.RealmsConfigureWorldScreen;
 import com.mojang.realmsclient.gui.screens.RealmsCreateRealmScreen;
@@ -25,6 +26,7 @@ import com.mojang.realmsclient.gui.screens.RealmsLongConfirmationScreen;
 import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
 import com.mojang.realmsclient.gui.screens.RealmsParentalConsentScreen;
 import com.mojang.realmsclient.gui.screens.RealmsPendingInvitesScreen;
+import com.mojang.realmsclient.gui.task.DataFetcher;
 import com.mojang.realmsclient.util.RealmsPersistence;
 import com.mojang.realmsclient.util.RealmsTextureManager;
 import com.mojang.realmsclient.util.task.GetServerDetailsTask;
@@ -99,7 +101,9 @@ public class RealmsMainScreen extends RealmsScreen {
     static final Component UNITIALIZED_WORLD_NARRATION;
     static final Component TRIAL_TEXT;
     private static List<ResourceLocation> teaserImages;
-    static final RealmsDataFetcher REALMS_DATA_FETCHER;
+    @Nullable
+    private DataFetcher.Subscription dataSubscription;
+    private RealmsServerList serverList;
     static boolean overrideConfigure;
     private static int lastScrollYPosition;
     static volatile boolean hasParentalConsent;
@@ -217,10 +221,6 @@ public class RealmsMainScreen extends RealmsScreen {
             }
 
             this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-            if (hasParentalConsent()) {
-                REALMS_DATA_FETCHER.forceUpdate();
-            }
-
             this.showingPopup = false;
             this.addButtons();
             this.realmSelectionList = new RealmSelectionList();
@@ -232,9 +232,17 @@ public class RealmsMainScreen extends RealmsScreen {
             this.realmsSelectionListAdded = true;
             this.magicalSpecialHackyFocus(this.realmSelectionList);
             this.formattedPopup = MultiLineLabel.create(this.font, POPUP_TEXT, 100);
-            this.hasUnreadNews = REALMS_DATA_FETCHER.hasUnreadNews();
-            this.newsLink = REALMS_DATA_FETCHER.newsLink();
-            this.numberOfPendingInvites = REALMS_DATA_FETCHER.getPendingInvitesCount();
+            RealmsNewsManager realmsNewsManager = this.minecraft.realmsDataFetcher().newsManager;
+            this.hasUnreadNews = realmsNewsManager.hasUnreadNews();
+            this.newsLink = realmsNewsManager.newsLink();
+            if (this.serverList == null) {
+                this.serverList = new RealmsServerList(this.minecraft);
+            }
+
+            if (this.dataSubscription != null) {
+                this.dataSubscription.forceUpdate();
+            }
+
         }
     }
 
@@ -333,123 +341,131 @@ public class RealmsMainScreen extends RealmsScreen {
 
         this.justClosedPopup = false;
         ++this.animTick;
-        if (hasParentalConsent()) {
-            REALMS_DATA_FETCHER.init();
-            boolean bl = false;
-            if (REALMS_DATA_FETCHER.isFetchedSinceLastTry(RealmsDataFetcher.Task.SERVER_LIST)) {
-                List<RealmsServer> list = REALMS_DATA_FETCHER.getServers();
-                RealmsServer realmsServer = this.getSelectedServer();
-                Entry entry = null;
-                this.realmSelectionList.clear();
-                boolean bl2 = !this.hasFetchedServers;
-                if (bl2) {
-                    this.hasFetchedServers = true;
-                }
+        boolean bl = hasParentalConsent();
+        if (this.dataSubscription == null && bl) {
+            this.dataSubscription = this.initDataFetcher(this.minecraft.realmsDataFetcher());
+        } else if (this.dataSubscription != null && !bl) {
+            this.dataSubscription = null;
+        }
 
-                if (list != null) {
-                    boolean bl3 = false;
-                    Iterator var7 = list.iterator();
+        if (this.dataSubscription != null) {
+            this.dataSubscription.tick();
+        }
 
-                    RealmsServer realmsServer3;
-                    while(var7.hasNext()) {
-                        realmsServer3 = (RealmsServer)var7.next();
-                        if (this.isSelfOwnedNonExpiredServer(realmsServer3)) {
-                            bl3 = true;
-                        }
-                    }
+        if (this.shouldShowPopup()) {
+            ++this.carouselTick;
+        }
 
-                    this.realmsServers = list;
-                    if (this.shouldShowMessageInList()) {
-                        this.realmSelectionList.addEntry(new TrialEntry());
-                    }
+        if (this.showPopupButton != null) {
+            this.showPopupButton.visible = this.shouldShowPopupButton();
+            this.showPopupButton.active = this.showPopupButton.visible;
+        }
 
-                    var7 = this.realmsServers.iterator();
+    }
 
-                    while(var7.hasNext()) {
-                        realmsServer3 = (RealmsServer)var7.next();
-                        ServerEntry serverEntry = new ServerEntry(realmsServer3);
-                        this.realmSelectionList.addEntry(serverEntry);
-                        if (realmsServer != null && realmsServer.id == realmsServer3.id) {
-                            entry = serverEntry;
-                        }
-                    }
+    private DataFetcher.Subscription initDataFetcher(RealmsDataFetcher realmsDataFetcher) {
+        DataFetcher.Subscription subscription = realmsDataFetcher.dataFetcher.createSubscription();
+        subscription.subscribe(realmsDataFetcher.serverListUpdateTask, (list) -> {
+            List<RealmsServer> list2 = this.serverList.updateServersList(list);
+            RealmsServer realmsServer = this.getSelectedServer();
+            Entry entry = null;
+            this.realmSelectionList.clear();
+            boolean bl = !this.hasFetchedServers;
+            if (bl) {
+                this.hasFetchedServers = true;
+            }
 
-                    if (!regionsPinged && bl3) {
-                        regionsPinged = true;
-                        this.pingRegions();
-                    }
-                }
+            boolean bl2 = false;
+            Iterator var7 = list2.iterator();
 
-                if (bl2) {
-                    bl = true;
-                } else {
-                    this.realmSelectionList.setSelected((Entry)entry);
+            RealmsServer realmsServer3;
+            while(var7.hasNext()) {
+                realmsServer3 = (RealmsServer)var7.next();
+                if (this.isSelfOwnedNonExpiredServer(realmsServer3)) {
+                    bl2 = true;
                 }
             }
 
-            if (REALMS_DATA_FETCHER.isFetchedSinceLastTry(RealmsDataFetcher.Task.PENDING_INVITE)) {
-                this.numberOfPendingInvites = REALMS_DATA_FETCHER.getPendingInvitesCount();
-                if (this.numberOfPendingInvites > 0 && this.inviteNarrationLimiter.tryAcquire(1)) {
-                    NarratorChatListener.INSTANCE.sayNow((Component)Component.translatable("mco.configure.world.invite.narration", this.numberOfPendingInvites));
+            this.realmsServers = list2;
+            if (this.shouldShowMessageInList()) {
+                this.realmSelectionList.addEntry(new TrialEntry());
+            }
+
+            var7 = this.realmsServers.iterator();
+
+            while(var7.hasNext()) {
+                realmsServer3 = (RealmsServer)var7.next();
+                ServerEntry serverEntry = new ServerEntry(realmsServer3);
+                this.realmSelectionList.addEntry(serverEntry);
+                if (realmsServer != null && realmsServer.id == realmsServer3.id) {
+                    entry = serverEntry;
                 }
             }
 
-            if (REALMS_DATA_FETCHER.isFetchedSinceLastTry(RealmsDataFetcher.Task.TRIAL_AVAILABLE) && !this.createdTrial) {
-                boolean bl4 = REALMS_DATA_FETCHER.isTrialAvailable();
-                if (bl4 != this.trialsAvailable && this.shouldShowPopup()) {
-                    this.trialsAvailable = bl4;
-                    this.showingPopup = false;
-                } else {
-                    this.trialsAvailable = bl4;
-                }
-            }
-
-            if (REALMS_DATA_FETCHER.isFetchedSinceLastTry(RealmsDataFetcher.Task.LIVE_STATS)) {
-                RealmsServerPlayerLists realmsServerPlayerLists = REALMS_DATA_FETCHER.getLivestats();
-                Iterator var12 = realmsServerPlayerLists.servers.iterator();
-
-                label97:
-                while(true) {
-                    while(true) {
-                        if (!var12.hasNext()) {
-                            break label97;
-                        }
-
-                        RealmsServerPlayerList realmsServerPlayerList = (RealmsServerPlayerList)var12.next();
-                        Iterator var14 = this.realmsServers.iterator();
-
-                        while(var14.hasNext()) {
-                            RealmsServer realmsServer4 = (RealmsServer)var14.next();
-                            if (realmsServer4.id == realmsServerPlayerList.serverId) {
-                                realmsServer4.updateServerPing(realmsServerPlayerList);
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (REALMS_DATA_FETCHER.isFetchedSinceLastTry(RealmsDataFetcher.Task.UNREAD_NEWS)) {
-                this.hasUnreadNews = REALMS_DATA_FETCHER.hasUnreadNews();
-                this.newsLink = REALMS_DATA_FETCHER.newsLink();
-                bl = true;
-            }
-
-            REALMS_DATA_FETCHER.markClean();
-            if (this.shouldShowPopup()) {
-                ++this.carouselTick;
+            if (!regionsPinged && bl2) {
+                regionsPinged = true;
+                this.pingRegions();
             }
 
             if (bl) {
                 this.updateButtonStates((RealmsServer)null);
+            } else {
+                this.realmSelectionList.setSelected((Entry)entry);
             }
 
-            if (this.showPopupButton != null) {
-                this.showPopupButton.visible = this.shouldShowPopupButton();
-                this.showPopupButton.active = this.showPopupButton.visible;
+        });
+        subscription.subscribe(realmsDataFetcher.pendingInvitesTask, (integer) -> {
+            this.numberOfPendingInvites = integer;
+            if (this.numberOfPendingInvites > 0 && this.inviteNarrationLimiter.tryAcquire(1)) {
+                NarratorChatListener.INSTANCE.sayNow((Component)Component.translatable("mco.configure.world.invite.narration", this.numberOfPendingInvites));
             }
 
+        });
+        subscription.subscribe(realmsDataFetcher.trialAvailabilityTask, (boolean_) -> {
+            if (!this.createdTrial) {
+                if (boolean_ != this.trialsAvailable && this.shouldShowPopup()) {
+                    this.trialsAvailable = boolean_;
+                    this.showingPopup = false;
+                } else {
+                    this.trialsAvailable = boolean_;
+                }
+
+            }
+        });
+        subscription.subscribe(realmsDataFetcher.liveStatsTask, (realmsServerPlayerLists) -> {
+            Iterator var2 = realmsServerPlayerLists.servers.iterator();
+
+            while(true) {
+                while(var2.hasNext()) {
+                    RealmsServerPlayerList realmsServerPlayerList = (RealmsServerPlayerList)var2.next();
+                    Iterator var4 = this.realmsServers.iterator();
+
+                    while(var4.hasNext()) {
+                        RealmsServer realmsServer = (RealmsServer)var4.next();
+                        if (realmsServer.id == realmsServerPlayerList.serverId) {
+                            realmsServer.updateServerPing(realmsServerPlayerList);
+                            break;
+                        }
+                    }
+                }
+
+                return;
+            }
+        });
+        subscription.subscribe(realmsDataFetcher.newsTask, (realmsNews) -> {
+            realmsDataFetcher.newsManager.updateUnreadNews(realmsNews);
+            this.hasUnreadNews = realmsDataFetcher.newsManager.hasUnreadNews();
+            this.newsLink = realmsDataFetcher.newsManager.newsLink();
+            this.updateButtonStates((RealmsServer)null);
+        });
+        return subscription;
+    }
+
+    void refreshFetcher() {
+        if (this.dataSubscription != null) {
+            this.dataSubscription.reset();
         }
+
     }
 
     private void pingRegions() {
@@ -485,7 +501,6 @@ public class RealmsMainScreen extends RealmsScreen {
 
     public void removed() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
-        this.stopRealmsFetcher();
     }
 
     public void setCreatedTrial(boolean bl) {
@@ -582,7 +597,7 @@ public class RealmsMainScreen extends RealmsScreen {
                         if (boolean_) {
                             RealmsClient.switchToStage();
                             RealmsMainScreen.LOGGER.info("Switched to stage");
-                            RealmsMainScreen.REALMS_DATA_FETCHER.forceUpdate();
+                            RealmsMainScreen.this.refreshFetcher();
                         }
                     } catch (RealmsServiceException var3) {
                         RealmsMainScreen.LOGGER.error((String)"Couldn't connect to Realms: {}", (Object)var3.toString());
@@ -605,7 +620,7 @@ public class RealmsMainScreen extends RealmsScreen {
                         if (boolean_) {
                             RealmsClient.switchToLocal();
                             RealmsMainScreen.LOGGER.info("Switched to local");
-                            RealmsMainScreen.REALMS_DATA_FETCHER.forceUpdate();
+                            RealmsMainScreen.this.refreshFetcher();
                         }
                     } catch (RealmsServiceException var3) {
                         RealmsMainScreen.LOGGER.error((String)"Couldn't connect to Realms: {}", (Object)var3.toString());
@@ -619,11 +634,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
     private void switchToProd() {
         RealmsClient.switchToProd();
-        REALMS_DATA_FETCHER.forceUpdate();
-    }
-
-    private void stopRealmsFetcher() {
-        REALMS_DATA_FETCHER.stop();
+        this.refreshFetcher();
     }
 
     void configureClicked(@Nullable RealmsServer realmsServer) {
@@ -685,7 +696,7 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     void removeServer(RealmsServer realmsServer) {
-        this.realmsServers = REALMS_DATA_FETCHER.removeItem(realmsServer);
+        this.realmsServers = this.serverList.removeItem(realmsServer);
         this.realmSelectionList.children().removeIf((entry) -> {
             RealmsServer realmsServer2 = entry.getServer();
             return realmsServer2 != null && realmsServer2.id == realmsServer.id;
@@ -1137,7 +1148,6 @@ public class RealmsMainScreen extends RealmsScreen {
         UNITIALIZED_WORLD_NARRATION = Component.translatable("gui.narrate.button", SERVER_UNITIALIZED_TEXT);
         TRIAL_TEXT = CommonComponents.joinLines((Collection)TRIAL_MESSAGE_LINES);
         teaserImages = ImmutableList.of();
-        REALMS_DATA_FETCHER = new RealmsDataFetcher(Minecraft.getInstance(), RealmsClient.create());
         lastScrollYPosition = -1;
     }
 
@@ -1280,6 +1290,23 @@ public class RealmsMainScreen extends RealmsScreen {
             }
 
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private abstract class Entry extends ObjectSelectionList.Entry<Entry> {
+        Entry() {
+        }
+
+        @Nullable
+        public abstract RealmsServer getServer();
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static enum HoveredElement {
+        NONE,
+        EXPIRED,
+        LEAVE,
+        CONFIGURE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1454,23 +1481,6 @@ public class RealmsMainScreen extends RealmsScreen {
         public RealmsServer getServer() {
             return this.serverData;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    private abstract class Entry extends ObjectSelectionList.Entry<Entry> {
-        Entry() {
-        }
-
-        @Nullable
-        public abstract RealmsServer getServer();
-    }
-
-    @Environment(EnvType.CLIENT)
-    private static enum HoveredElement {
-        NONE,
-        EXPIRED,
-        LEAVE,
-        CONFIGURE;
     }
 }
 

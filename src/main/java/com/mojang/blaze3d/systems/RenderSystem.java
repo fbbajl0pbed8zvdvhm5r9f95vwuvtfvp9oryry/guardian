@@ -34,6 +34,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.TimeSource;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
 import org.slf4j.Logger;
@@ -531,9 +532,11 @@ public class RenderSystem {
         return apiDescription;
     }
 
-    public static LongSupplier initBackendSystem() {
+    public static TimeSource.NanoTimeSource initBackendSystem() {
         assertInInitPhase();
-        return GLX._initGlfw();
+        LongSupplier var10000 = GLX._initGlfw();
+        Objects.requireNonNull(var10000);
+        return var10000::getAsLong;
     }
 
     public static void initRenderer(int i, boolean bl) {

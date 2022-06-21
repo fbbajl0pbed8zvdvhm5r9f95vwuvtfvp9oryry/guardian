@@ -27,7 +27,7 @@ public class MultiPackResourceManager implements CloseableResourceManager {
         Map<String, FallbackResourceManager> map = new HashMap();
         List<String> list2 = list.stream().flatMap((packResourcesx) -> {
             return packResourcesx.getNamespaces(packType).stream();
-        }).toList();
+        }).distinct().toList();
         Iterator var5 = list.iterator();
 
         label57:

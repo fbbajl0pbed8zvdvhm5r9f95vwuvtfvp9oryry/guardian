@@ -49,7 +49,7 @@ public class Realms32BitWarningStatus {
 
     private boolean hasRealmsSubscription() {
         try {
-            return RealmsClient.create().listWorlds().servers.stream().anyMatch((realmsServer) -> {
+            return RealmsClient.create(this.minecraft).listWorlds().servers.stream().anyMatch((realmsServer) -> {
                 return realmsServer.ownerUUID != null && !realmsServer.expired && realmsServer.ownerUUID.equals(this.minecraft.getUser().getUuid());
             });
         } catch (RealmsServiceException var2) {

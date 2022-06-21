@@ -17,7 +17,7 @@ public class GenericWaitingScreen extends Screen {
     private static final int TITLE_Y = 80;
     private static final int MESSAGE_Y = 120;
     private static final int MESSAGE_MAX_WIDTH = 360;
-    private final Component initialButtonLabel;
+    private Component buttonLabel;
     private Runnable buttonCallback;
     @Nullable
     private MultiLineLabel message;
@@ -26,13 +26,13 @@ public class GenericWaitingScreen extends Screen {
 
     public GenericWaitingScreen(Component component, Component component2, Runnable runnable) {
         super(component);
-        this.initialButtonLabel = component2;
+        this.buttonLabel = component2;
         this.buttonCallback = runnable;
     }
 
     protected void init() {
         super.init();
-        this.initButton(this.initialButtonLabel);
+        this.initButton();
     }
 
     public void tick() {
@@ -53,7 +53,11 @@ public class GenericWaitingScreen extends Screen {
     }
 
     public boolean shouldCloseOnEsc() {
-        return false;
+        return this.message != null && this.button.active;
+    }
+
+    public void onClose() {
+        this.buttonCallback.run();
     }
 
     public void update(Component component, Runnable runnable) {
@@ -61,6 +65,7 @@ public class GenericWaitingScreen extends Screen {
     }
 
     public void update(@Nullable Component component, Component component2, Runnable runnable) {
+        this.buttonLabel = component2;
         this.buttonCallback = runnable;
         if (component != null) {
             this.message = MultiLineLabel.create(this.font, component, 360);
@@ -69,20 +74,21 @@ public class GenericWaitingScreen extends Screen {
             this.message = null;
         }
 
-        this.initButton(component2);
+        this.initButton();
         this.disableButtonUntil = Util.getMillis() + TimeUnit.SECONDS.toMillis(1L);
     }
 
-    private void initButton(Component component) {
+    private void initButton() {
         this.removeWidget(this.button);
         int i = true;
         int j = true;
         int k = this.message != null ? this.message.getLineCount() : 1;
-        int var10001 = k + 4;
+        int var10000 = Math.max(k, 5);
         Objects.requireNonNull(this.font);
-        int l = Math.min(120 + var10001 * 9, this.height - 40);
-        this.button = (Button)this.addRenderableWidget(new Button((this.width - 150) / 2, l, 150, 20, component, (button) -> {
-            this.buttonCallback.run();
+        int l = var10000 * 9;
+        int m = Math.min(120 + l, this.height - 40);
+        this.button = (Button)this.addRenderableWidget(new Button((this.width - 150) / 2, m, 150, 20, this.buttonLabel, (button) -> {
+            this.onClose();
         }));
     }
 }

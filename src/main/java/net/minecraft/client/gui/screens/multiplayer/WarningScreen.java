@@ -5,7 +5,6 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
@@ -14,7 +13,6 @@ import net.minecraft.network.chat.FormattedText;
 
 @Environment(EnvType.CLIENT)
 public abstract class WarningScreen extends Screen {
-    private final Component titleComponent;
     private final Component content;
     @Nullable
     private final Component check;
@@ -28,9 +26,8 @@ public abstract class WarningScreen extends Screen {
     }
 
     protected WarningScreen(Component component, Component component2, @Nullable Component component3, Component component4) {
-        super(NarratorChatListener.NO_TITLE);
+        super(component);
         this.message = MultiLineLabel.EMPTY;
-        this.titleComponent = component;
         this.content = component2;
         this.check = component3;
         this.narration = component4;
@@ -57,10 +54,14 @@ public abstract class WarningScreen extends Screen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
-        drawString(poseStack, this.font, this.titleComponent, 25, 30, 16777215);
+        this.renderTitle(poseStack);
         int k = this.width / 2 - this.message.getWidth() / 2;
         this.message.renderLeftAligned(poseStack, k, 70, this.getLineHeight(), 16777215);
         super.render(poseStack, i, j, f);
+    }
+
+    protected void renderTitle(PoseStack poseStack) {
+        drawString(poseStack, this.font, this.title, 25, 30, 16777215);
     }
 
     protected int getLineHeight() {
