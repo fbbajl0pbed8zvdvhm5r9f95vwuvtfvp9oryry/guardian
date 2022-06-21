@@ -129,6 +129,13 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.setScrollAmount(this.getMaxScroll() - d);
     }
 
+    protected boolean removeEntryFromTop(E entry) {
+        double d = this.getMaxScroll() - this.getScrollAmount();
+        boolean bl = this.removeEntry(entry);
+        this.setScrollAmount(this.getMaxScroll() - d);
+        return bl;
+    }
+
     protected int getItemCount() {
         return this.children().size();
     }
