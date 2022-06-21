@@ -91,7 +91,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         (new Thread("Realms-reset-world-fetcher") {
             @Override
             public void run() {
-                RealmsClient realmsClient = RealmsClient.createRealmsClient();
+                RealmsClient realmsClient = RealmsClient.method_44616();
 
                 try {
                     WorldTemplatePaginatedList worldTemplatePaginatedList = realmsClient.fetchWorldTemplates(1, 10, RealmsServer.WorldType.NORMAL);

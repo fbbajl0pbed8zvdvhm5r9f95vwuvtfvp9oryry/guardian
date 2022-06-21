@@ -26,7 +26,7 @@ public abstract class ResettingWorldTask extends LongRunningTask {
 
     @Override
     public void run() {
-        RealmsClient realmsClient = RealmsClient.createRealmsClient();
+        RealmsClient realmsClient = RealmsClient.method_44616();
         this.setTitle(this.title);
         int i = 0;
 
