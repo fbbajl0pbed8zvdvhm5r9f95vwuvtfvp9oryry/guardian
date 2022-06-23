@@ -3101,6 +3101,7 @@
   "gui.done": "முடிந்தது",
   "gui.down": "கீழ்",
   "gui.entity_tooltip.type": "வகை: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s பொத்தானை",
   "gui.narrate.editBox": "%s தொகு பெட்டி: %s",
   "gui.narrate.slider": "%s ஸ்லைடர்",

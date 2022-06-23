@@ -3050,6 +3050,7 @@
   "gui.done": "Deiseil",
   "gui.down": "Sìos",
   "gui.entity_tooltip.type": "Seòrsa: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "Putan %s",
   "gui.narrate.editBox": "Bogsa deasachaidh %s: %s",
   "gui.narrate.slider": "Sleamhnachan %s",

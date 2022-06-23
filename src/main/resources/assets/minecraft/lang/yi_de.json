@@ -3077,6 +3077,7 @@
   "gui.done": "פֿארטיק",
   "gui.down": "אראף",
   "gui.entity_tooltip.type": "טיפּ: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s קנאפ",
   "gui.narrate.editBox": "%s רעדאגירן קעסטל: %s",
   "gui.narrate.slider": "%s גליטשער",

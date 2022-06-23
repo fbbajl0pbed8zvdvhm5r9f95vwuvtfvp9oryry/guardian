@@ -3192,6 +3192,7 @@
   "gui.done": "Gárvvis",
   "gui.down": "Vulos",
   "gui.entity_tooltip.type": "Málle: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s boallu",
   "gui.narrate.editBox": "%s rievdat: %s",
   "gui.narrate.slider": "%s geassi",
