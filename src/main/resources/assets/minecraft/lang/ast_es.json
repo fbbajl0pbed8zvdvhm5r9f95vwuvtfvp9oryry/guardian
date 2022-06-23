@@ -2808,6 +2808,7 @@
   "gui.chatSelection.heading": "%s %s",
   "gui.done": "Fecho",
   "gui.down": "Abaxo",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "Botón %s",
   "gui.narrate.editBox": "%s Editar caga: %s",
   "gui.narrate.slider": "Eslizador %s",

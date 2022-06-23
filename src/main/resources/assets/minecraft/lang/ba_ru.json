@@ -3182,6 +3182,7 @@
   "gui.done": "Әҙер",
   "gui.down": "Аҫҡа",
   "gui.entity_tooltip.type": "Төрө: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s төймәһе",
   "gui.narrate.editBox": "%s индереү сите: %s",
   "gui.narrate.slider": "%s шыуҙырмаһы",

@@ -14,10 +14,6 @@ import java.util.concurrent.locks.ReentrantLock;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_7578;
-import net.minecraft.class_7579;
-import net.minecraft.class_7580;
-import net.minecraft.class_7581;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.MultilineText;
 import net.minecraft.client.gui.DrawableHelper;
@@ -28,14 +24,18 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.KeyCombo;
 import net.minecraft.client.realms.Ping;
 import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsNewsUpdater;
 import net.minecraft.client.realms.RealmsObjectSelectionList;
+import net.minecraft.client.realms.RealmsPeriodicCheckers;
 import net.minecraft.client.realms.dto.PingResult;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsServerPlayerList;
 import net.minecraft.client.realms.dto.RegionPingResult;
 import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.task.RealmsGetServerDetailsTask;
+import net.minecraft.client.realms.util.PeriodicRunnerFactory;
 import net.minecraft.client.realms.util.RealmsPersistence;
+import net.minecraft.client.realms.util.RealmsServerFilterer;
 import net.minecraft.client.realms.util.RealmsTextureManager;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.util.NarratorManager;
@@ -92,8 +92,8 @@ public class RealmsMainScreen extends RealmsScreen {
     static final Text TRIAL_NARRATION = ScreenTexts.joinLines(TRIAL_MESSAGE_LINES);
     private static List<Identifier> IMAGES = ImmutableList.of();
     @Nullable
-    private class_7581.class_7584 field_39680;
-    private class_7580 field_39681;
+    private PeriodicRunnerFactory.RunnersManager periodicRunnersManager;
+    private RealmsServerFilterer serverFilterer;
     static boolean overrideConfigure;
     private static int lastScrollYPosition = -1;
     static volatile boolean hasParentalConsent;
@@ -115,12 +115,12 @@ public class RealmsMainScreen extends RealmsScreen {
     @Nullable
     private List<Text> tooltip;
     private List<RealmsServer> realmsServers = ImmutableList.of();
-    volatile int numberOfPendingInvites;
+    volatile int pendingInvitesCount;
     int animTick;
     private boolean hasFetchedServers;
     boolean popupOpenedByUser;
     private boolean justClosedPopup;
-    private volatile boolean trialsAvailable;
+    private volatile boolean trialAvailable;
     private volatile boolean createdTrial;
     private volatile boolean showingPopup;
     volatile boolean hasUnreadNews;
@@ -149,7 +149,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
     private boolean shouldShowMessageInList() {
         if (hasParentalConsent() && this.hasFetchedServers) {
-            if (this.trialsAvailable && !this.createdTrial) {
+            if (this.trialAvailable && !this.createdTrial) {
                 return true;
             }
 
@@ -217,15 +217,15 @@ public class RealmsMainScreen extends RealmsScreen {
             this.hasSelectionList = true;
             this.focusOn(this.realmSelectionList);
             this.popupText = MultilineText.create(this.textRenderer, POPUP_TEXT, 100);
-            class_7579 lvt1 = this.client.method_44646().field_39688;
-            this.hasUnreadNews = lvt1.method_44618();
-            this.newsLink = lvt1.method_44620();
-            if (this.field_39681 == null) {
-                this.field_39681 = new class_7580(this.client);
+            RealmsNewsUpdater realmsNewsUpdater = this.client.getRealmsPeriodicCheckers().newsUpdater;
+            this.hasUnreadNews = realmsNewsUpdater.hasUnreadNews();
+            this.newsLink = realmsNewsUpdater.getNewsLink();
+            if (this.serverFilterer == null) {
+                this.serverFilterer = new RealmsServerFilterer(this.client);
             }
 
-            if (this.field_39680 != null) {
-                this.field_39680.method_44634();
+            if (this.periodicRunnersManager != null) {
+                this.periodicRunnersManager.forceRunListeners();
             }
         }
     }
@@ -268,14 +268,14 @@ public class RealmsMainScreen extends RealmsScreen {
         this.newsButton = this.addDrawableChild(new RealmsMainScreen.NewsButton());
         this.showPopupButton = this.addDrawableChild(
             new ButtonWidget(
-                this.width - 90, 6, 80, 20, Text.translatable("mco.selectServer.purchase"), buttonWidget -> this.popupOpenedByUser = !this.popupOpenedByUser
+                this.width - 90, 6, 80, 20, Text.translatable("mco.selectServer.purchase"), button -> this.popupOpenedByUser = !this.popupOpenedByUser
             )
         );
         this.pendingInvitesButton = this.addDrawableChild(new RealmsMainScreen.PendingInvitesButton());
         this.closeButton = this.addDrawableChild(new RealmsMainScreen.CloseButton());
         this.createTrialButton = this.addDrawableChild(
             new ButtonWidget(this.width / 2 + 52, this.popupY0() + 137 - 20, 98, 20, Text.translatable("mco.selectServer.trial"), button -> {
-                if (this.trialsAvailable && !this.createdTrial) {
+                if (this.trialAvailable && !this.createdTrial) {
                     Util.getOperatingSystem().open("https://aka.ms/startjavarealmstrial");
                     this.client.setScreen(this.lastScreen);
                 }
@@ -302,7 +302,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.renewButton.visible = this.shouldRenewButtonBeActive(server);
             this.configureButton.visible = this.shouldConfigureButtonBeVisible(server);
             this.leaveButton.visible = this.shouldLeaveButtonBeVisible(server);
-            boolean bl = this.shouldShowPopup() && this.trialsAvailable && !this.createdTrial;
+            boolean bl = this.shouldShowPopup() && this.trialAvailable && !this.createdTrial;
             this.createTrialButton.visible = bl;
             this.createTrialButton.active = bl;
             this.buyARealmButton.visible = this.shouldShowPopup();
@@ -361,14 +361,14 @@ public class RealmsMainScreen extends RealmsScreen {
         this.justClosedPopup = false;
         this.animTick++;
         boolean bl = hasParentalConsent();
-        if (this.field_39680 == null && bl) {
-            this.field_39680 = this.method_44611(this.client.method_44646());
-        } else if (this.field_39680 != null && !bl) {
-            this.field_39680 = null;
+        if (this.periodicRunnersManager == null && bl) {
+            this.periodicRunnersManager = this.createPeriodicRunnersManager(this.client.getRealmsPeriodicCheckers());
+        } else if (this.periodicRunnersManager != null && !bl) {
+            this.periodicRunnersManager = null;
         }
 
-        if (this.field_39680 != null) {
-            this.field_39680.method_44636();
+        if (this.periodicRunnersManager != null) {
+            this.periodicRunnersManager.runAll();
         }
 
         if (this.shouldShowPopup()) {
@@ -381,10 +381,10 @@ public class RealmsMainScreen extends RealmsScreen {
         }
     }
 
-    private class_7581.class_7584 method_44611(class_7578 lvt1) {
-        class_7581.class_7584 lvt2 = lvt1.field_39682.method_44628();
-        lvt2.method_44635(lvt1.field_39683, list -> {
-            List<RealmsServer> list2 = this.field_39681.method_44623(list);
+    private PeriodicRunnerFactory.RunnersManager createPeriodicRunnersManager(RealmsPeriodicCheckers periodicCheckers) {
+        PeriodicRunnerFactory.RunnersManager runnersManager = periodicCheckers.runnerFactory.create();
+        runnersManager.add(periodicCheckers.serverList, servers -> {
+            List<RealmsServer> list = this.serverFilterer.filterAndSort(servers);
             RealmsServer realmsServer = this.findServer();
             RealmsMainScreen.Entry entry = null;
             this.realmSelectionList.clear();
@@ -395,13 +395,13 @@ public class RealmsMainScreen extends RealmsScreen {
 
             boolean bl2 = false;
 
-            for (RealmsServer realmsServer2 : list2) {
+            for (RealmsServer realmsServer2 : list) {
                 if (this.isOwnedNotExpired(realmsServer2)) {
                     bl2 = true;
                 }
             }
 
-            this.realmsServers = list2;
+            this.realmsServers = list;
             if (this.shouldShowMessageInList()) {
                 this.realmSelectionList.addEntry(new RealmsMainScreen.RealmSelectionListTrialEntry());
             }
@@ -425,24 +425,24 @@ public class RealmsMainScreen extends RealmsScreen {
                 this.realmSelectionList.setSelected(entry);
             }
         });
-        lvt2.method_44635(lvt1.field_39685, integer -> {
-            this.numberOfPendingInvites = integer;
-            if (this.numberOfPendingInvites > 0 && this.rateLimiter.tryAcquire(1)) {
-                NarratorManager.INSTANCE.narrate(Text.translatable("mco.configure.world.invite.narration", this.numberOfPendingInvites));
+        runnersManager.add(periodicCheckers.pendingInvitesCount, pendingInvitesCount -> {
+            this.pendingInvitesCount = pendingInvitesCount;
+            if (this.pendingInvitesCount > 0 && this.rateLimiter.tryAcquire(1)) {
+                NarratorManager.INSTANCE.narrate(Text.translatable("mco.configure.world.invite.narration", this.pendingInvitesCount));
             }
         });
-        lvt2.method_44635(lvt1.field_39686, boolean_ -> {
+        runnersManager.add(periodicCheckers.trialAvailability, trialAvailable -> {
             if (!this.createdTrial) {
-                if (boolean_ != this.trialsAvailable && this.shouldShowPopup()) {
-                    this.trialsAvailable = boolean_;
+                if (trialAvailable != this.trialAvailable && this.shouldShowPopup()) {
+                    this.trialAvailable = trialAvailable;
                     this.showingPopup = false;
                 } else {
-                    this.trialsAvailable = boolean_;
+                    this.trialAvailable = trialAvailable;
                 }
             }
         });
-        lvt2.method_44635(lvt1.field_39684, realmsServerPlayerLists -> {
-            for (RealmsServerPlayerList realmsServerPlayerList : realmsServerPlayerLists.servers) {
+        runnersManager.add(periodicCheckers.liveStats, liveStats -> {
+            for (RealmsServerPlayerList realmsServerPlayerList : liveStats.servers) {
                 for (RealmsServer realmsServer : this.realmsServers) {
                     if (realmsServer.id == realmsServerPlayerList.serverId) {
                         realmsServer.updateServerPing(realmsServerPlayerList);
@@ -451,25 +451,25 @@ public class RealmsMainScreen extends RealmsScreen {
                 }
             }
         });
-        lvt2.method_44635(lvt1.field_39687, realmsNews -> {
-            lvt1.field_39688.method_44619(realmsNews);
-            this.hasUnreadNews = lvt1.field_39688.method_44618();
-            this.newsLink = lvt1.field_39688.method_44620();
+        runnersManager.add(periodicCheckers.news, news -> {
+            periodicCheckers.newsUpdater.updateNews(news);
+            this.hasUnreadNews = periodicCheckers.newsUpdater.hasUnreadNews();
+            this.newsLink = periodicCheckers.newsUpdater.getNewsLink();
             this.updateButtonStates(null);
         });
-        return lvt2;
+        return runnersManager;
     }
 
-    void method_44609() {
-        if (this.field_39680 != null) {
-            this.field_39680.method_44637();
+    void resetPeriodicRunnersManager() {
+        if (this.periodicRunnersManager != null) {
+            this.periodicRunnersManager.resetAll();
         }
     }
 
     private void pingRegions() {
         new Thread(() -> {
             List<RegionPingResult> list = Ping.pingAllRegions();
-            RealmsClient realmsClient = RealmsClient.method_44616();
+            RealmsClient realmsClient = RealmsClient.create();
             PingResult pingResult = new PingResult();
             pingResult.pingResults = list;
             pingResult.worldIds = this.getOwnedNonExpiredWorldIds();
@@ -522,7 +522,7 @@ public class RealmsMainScreen extends RealmsScreen {
             (new Thread("MCO Compatability Checker #1") {
                     @Override
                     public void run() {
-                        RealmsClient realmsClient = RealmsClient.method_44616();
+                        RealmsClient realmsClient = RealmsClient.create();
 
                         try {
                             RealmsClient.CompatibleVersionResponse compatibleVersionResponse = realmsClient.clientCompatible();
@@ -561,7 +561,7 @@ public class RealmsMainScreen extends RealmsScreen {
         (new Thread("MCO Compatability Checker #1") {
                 @Override
                 public void run() {
-                    RealmsClient realmsClient = RealmsClient.method_44616();
+                    RealmsClient realmsClient = RealmsClient.create();
 
                     try {
                         Boolean boolean_ = realmsClient.mcoEnabled();
@@ -594,14 +594,14 @@ public class RealmsMainScreen extends RealmsScreen {
             (new Thread("MCO Stage Availability Checker #1") {
                 @Override
                 public void run() {
-                    RealmsClient realmsClient = RealmsClient.method_44616();
+                    RealmsClient realmsClient = RealmsClient.create();
 
                     try {
                         Boolean boolean_ = realmsClient.stageAvailable();
                         if (boolean_) {
                             RealmsClient.switchToStage();
                             RealmsMainScreen.LOGGER.info("Switched to stage");
-                            RealmsMainScreen.this.method_44609();
+                            RealmsMainScreen.this.resetPeriodicRunnersManager();
                         }
                     } catch (RealmsServiceException realmsServiceException) {
                         RealmsMainScreen.LOGGER.error("Couldn't connect to Realms: {}", realmsServiceException.toString());
@@ -616,14 +616,14 @@ public class RealmsMainScreen extends RealmsScreen {
             (new Thread("MCO Local Availability Checker #1") {
                 @Override
                 public void run() {
-                    RealmsClient realmsClient = RealmsClient.method_44616();
+                    RealmsClient realmsClient = RealmsClient.create();
 
                     try {
                         Boolean boolean_ = realmsClient.stageAvailable();
                         if (boolean_) {
                             RealmsClient.switchToLocal();
                             RealmsMainScreen.LOGGER.info("Switched to local");
-                            RealmsMainScreen.this.method_44609();
+                            RealmsMainScreen.this.resetPeriodicRunnersManager();
                         }
                     } catch (RealmsServiceException realmsServiceException) {
                         RealmsMainScreen.LOGGER.error("Couldn't connect to Realms: {}", realmsServiceException.toString());
@@ -635,7 +635,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
     private void switchToProd() {
         RealmsClient.switchToProd();
-        this.method_44609();
+        this.resetPeriodicRunnersManager();
     }
 
     void configureClicked(@Nullable RealmsServer serverData) {
@@ -679,7 +679,7 @@ public class RealmsMainScreen extends RealmsScreen {
                     @Override
                     public void run() {
                         try {
-                            RealmsClient realmsClient = RealmsClient.method_44616();
+                            RealmsClient realmsClient = RealmsClient.create();
                             realmsClient.uninviteMyselfFrom(realmsServer.id);
                             RealmsMainScreen.this.client.execute(() -> RealmsMainScreen.this.removeServer(realmsServer));
                         } catch (RealmsServiceException realmsServiceException) {
@@ -698,7 +698,7 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     void removeServer(RealmsServer serverData) {
-        this.realmsServers = this.field_39681.method_44622(serverData);
+        this.realmsServers = this.serverFilterer.remove(serverData);
         this.realmSelectionList.children().removeIf(child -> {
             RealmsServer realmsServer2 = child.getRealmsServer();
             return realmsServer2 != null && realmsServer2.id == serverData.id;
@@ -775,7 +775,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.renderMousehoverTooltip(matrices, this.tooltip, mouseX, mouseY);
         }
 
-        if (this.trialsAvailable && !this.createdTrial && this.shouldShowPopup()) {
+        if (this.trialAvailable && !this.createdTrial && this.shouldShowPopup()) {
             RenderSystem.setShaderTexture(0, TRIAL_ICON);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             int i = 8;
@@ -882,7 +882,7 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     void drawInvitationPendingIcon(MatrixStack matrices, int mouseX, int mouseY, int x, int y, boolean hovered, boolean active) {
-        int i = this.numberOfPendingInvites;
+        int i = this.pendingInvitesCount;
         boolean bl = this.inPendingInvitationArea(mouseX, mouseY);
         boolean bl2 = active && hovered;
         if (bl2) {
@@ -927,7 +927,7 @@ public class RealmsMainScreen extends RealmsScreen {
         int j = this.width / 2 + 66;
         int k = 11;
         int l = 23;
-        if (this.numberOfPendingInvites != 0) {
+        if (this.pendingInvitesCount != 0) {
             i -= 3;
             j += 3;
             k -= 5;
@@ -1207,7 +1207,7 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         public void updatePendingText() {
-            this.setMessage(RealmsMainScreen.this.numberOfPendingInvites == 0 ? RealmsMainScreen.NO_PENDING_TEXT : RealmsMainScreen.PENDING_TEXT);
+            this.setMessage(RealmsMainScreen.this.pendingInvitesCount == 0 ? RealmsMainScreen.NO_PENDING_TEXT : RealmsMainScreen.PENDING_TEXT);
         }
 
         @Override

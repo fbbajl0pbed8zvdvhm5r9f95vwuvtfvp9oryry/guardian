@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.AbstractParentElement;
@@ -343,13 +344,13 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
                 URI uRI2 = new File(clickEvent.getValue()).toURI();
                 this.openLink(uRI2);
             } else if (clickEvent.getAction() == ClickEvent.Action.SUGGEST_COMMAND) {
-                this.insertText(clickEvent.getValue(), true);
+                this.insertText(SharedConstants.stripInvalidChars(clickEvent.getValue()), true);
             } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                String string2 = clickEvent.getValue();
+                String string2 = SharedConstants.stripInvalidChars(clickEvent.getValue());
                 if (string2.startsWith("/")) {
                     this.client.player.sendCommand(string2.substring(1));
                 } else {
-                    this.client.player.sendChatMessage(string2);
+                    LOGGER.warn("Failed to run command without '/' prefix from click event: '{}'", string2);
                 }
             } else if (clickEvent.getAction() == ClickEvent.Action.COPY_TO_CLIPBOARD) {
                 this.client.keyboard.setClipboard(clickEvent.getValue());

@@ -14,7 +14,6 @@ import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
 import javax.annotation.Nullable;
-import net.minecraft.class_7522;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.collection.EmptyPaletteStorage;
 import net.minecraft.util.collection.IndexedIterable;
@@ -30,7 +29,7 @@ import net.minecraft.util.thread.LockHelper;
  * 
  * @see Palette
  */
-public class PalettedContainer<T> implements PaletteResizeListener<T>, class_7522<T> {
+public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableContainer<T> {
     private static final int field_34557 = 0;
     private final PaletteResizeListener<T> dummyListener = (newSize, added) -> 0;
     private final IndexedIterable<T> idList;
@@ -53,21 +52,19 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
         this.lockHelper.unlock();
     }
 
-    public static <T> Codec<PalettedContainer<T>> method_44343(
-        IndexedIterable<T> indexedIterable, Codec<T> codec, PalettedContainer.PaletteProvider paletteProvider, T object
+    public static <T> Codec<PalettedContainer<T>> createPalettedContainerCodec(
+        IndexedIterable<T> idList, Codec<T> entryCodec, PalettedContainer.PaletteProvider paletteProvider, T defaultValue
     ) {
-        class_7522.class_7523<T, PalettedContainer<T>> lvt4 = PalettedContainer::method_44346;
-        return createCodec(indexedIterable, codec, paletteProvider, object, lvt4);
+        ReadableContainer.Reader<T, PalettedContainer<T>> reader = PalettedContainer::read;
+        return createCodec(idList, entryCodec, paletteProvider, defaultValue, reader);
     }
 
-    public static <T> Codec<class_7522<T>> method_44347(
-        IndexedIterable<T> indexedIterable, Codec<T> codec, PalettedContainer.PaletteProvider paletteProvider, T object
+    public static <T> Codec<ReadableContainer<T>> createReadableContainerCodec(
+        IndexedIterable<T> idList, Codec<T> entryCodec, PalettedContainer.PaletteProvider paletteProvider, T defaultValue
     ) {
-        class_7522.class_7523<T, class_7522<T>> lvt4 = (indexedIterablex, paletteProviderx, serialized) -> method_44346(
-                indexedIterablex, paletteProviderx, serialized
-            )
-            .map(palettedContainer -> (class_7522<T>)palettedContainer);
-        return createCodec(indexedIterable, codec, paletteProvider, object, lvt4);
+        ReadableContainer.Reader<T, ReadableContainer<T>> reader = (idListx, paletteProviderx, serialized) -> read(idListx, paletteProviderx, serialized)
+            .map(result -> (ReadableContainer<T>)result);
+        return createCodec(idList, entryCodec, paletteProvider, defaultValue, reader);
     }
 
     /**
@@ -79,18 +76,21 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
      * @param provider the palette provider that controls how the data are serialized and what
      * types of palette are used for what entry bit sizes
      */
-    private static <T, C extends class_7522<T>> Codec<C> createCodec(
-        IndexedIterable<T> indexedIterable, Codec<T> entryCodec, PalettedContainer.PaletteProvider provider, T object, class_7522.class_7523<T, C> lvt4
+    private static <T, C extends ReadableContainer<T>> Codec<C> createCodec(
+        IndexedIterable<T> idList, Codec<T> entryCodec, PalettedContainer.PaletteProvider provider, T defaultValue, ReadableContainer.Reader<T, C> reader
     ) {
-        return RecordCodecBuilder.<class_7522.Serialized>create(
+        return RecordCodecBuilder.<ReadableContainer.Serialized>create(
                 instance -> instance.group(
-                        entryCodec.mapResult(Codecs.orElsePartial(object)).listOf().fieldOf("palette").forGetter(class_7522.Serialized::paletteEntries),
-                        Codec.LONG_STREAM.optionalFieldOf("data").forGetter(class_7522.Serialized::storage)
+                        entryCodec.mapResult(Codecs.orElsePartial(defaultValue))
+                            .listOf()
+                            .fieldOf("palette")
+                            .forGetter(ReadableContainer.Serialized::paletteEntries),
+                        Codec.LONG_STREAM.optionalFieldOf("data").forGetter(ReadableContainer.Serialized::storage)
                     )
-                    .apply(instance, class_7522.Serialized::new)
+                    .apply(instance, ReadableContainer.Serialized::new)
             )
             .comapFlatMap(
-                serialized -> lvt4.read(indexedIterable, provider, (class_7522.Serialized<T>)serialized), lvt2 -> lvt2.method_44345(indexedIterable, provider)
+                serialized -> reader.read(idList, provider, (ReadableContainer.Serialized<T>)serialized), container -> container.serialize(idList, provider)
             );
     }
 
@@ -188,7 +188,9 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
         return data.palette.get(data.storage.get(index));
     }
 
-    @Override
+    /**
+     * Executes an {@code action} on all values in the container's storage, sequentially.
+     */
     public void method_39793(Consumer<T> consumer) {
         Palette<T> palette = this.data.palette();
         IntSet intSet = new IntArraySet();
@@ -227,13 +229,13 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
         }
     }
 
-    private static <T> DataResult<PalettedContainer<T>> method_44346(
-        IndexedIterable<T> indexedIterable, PalettedContainer.PaletteProvider paletteProvider, class_7522.Serialized<T> serialized
+    private static <T> DataResult<PalettedContainer<T>> read(
+        IndexedIterable<T> idList, PalettedContainer.PaletteProvider paletteProvider, ReadableContainer.Serialized<T> serialized
     ) {
         List<T> list = serialized.paletteEntries();
         int i = paletteProvider.getContainerSize();
-        int j = paletteProvider.getBits(indexedIterable, list.size());
-        PalettedContainer.DataProvider<T> dataProvider = paletteProvider.createDataProvider(indexedIterable, j);
+        int j = paletteProvider.getBits(idList, list.size());
+        PalettedContainer.DataProvider<T> dataProvider = paletteProvider.createDataProvider(idList, j);
         PaletteStorage paletteStorage;
         if (j == 0) {
             paletteStorage = new EmptyPaletteStorage(i);
@@ -247,11 +249,11 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
 
             try {
                 if (dataProvider.factory() == PalettedContainer.PaletteProvider.ID_LIST) {
-                    Palette<T> palette = new BiMapPalette<>(indexedIterable, j, (ix, object) -> 0, list);
+                    Palette<T> palette = new BiMapPalette<>(idList, j, (id, value) -> 0, list);
                     PackedIntegerArray packedIntegerArray = new PackedIntegerArray(j, i, ls);
                     int[] is = new int[i];
                     packedIntegerArray.method_39892(is);
-                    method_39894(is, ix -> indexedIterable.getRawId(palette.get(ix)));
+                    applyEach(is, id -> idList.getRawId(palette.get(id)));
                     paletteStorage = new PackedIntegerArray(dataProvider.bits(), i, is);
                 } else {
                     paletteStorage = new PackedIntegerArray(dataProvider.bits(), i, ls);
@@ -261,20 +263,20 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
             }
         }
 
-        return DataResult.success(new PalettedContainer<>(indexedIterable, paletteProvider, dataProvider, paletteStorage, list));
+        return DataResult.success(new PalettedContainer<>(idList, paletteProvider, dataProvider, paletteStorage, list));
     }
 
     @Override
-    public class_7522.Serialized<T> method_44345(IndexedIterable<T> indexedIterable, PalettedContainer.PaletteProvider paletteProvider) {
+    public ReadableContainer.Serialized<T> serialize(IndexedIterable<T> idList, PalettedContainer.PaletteProvider paletteProvider) {
         this.lock();
 
         try {
-            BiMapPalette<T> biMapPalette = new BiMapPalette<>(indexedIterable, this.data.storage.getElementBits(), this.dummyListener);
+            BiMapPalette<T> biMapPalette = new BiMapPalette<>(idList, this.data.storage.getElementBits(), this.dummyListener);
             int i = paletteProvider.getContainerSize();
             int[] is = new int[i];
             this.data.storage.method_39892(is);
-            method_39894(is, ix -> biMapPalette.index(this.data.palette.get(ix)));
-            int j = paletteProvider.getBits(indexedIterable, biMapPalette.getSize());
+            applyEach(is, id -> biMapPalette.index(this.data.palette.get(id)));
+            int j = paletteProvider.getBits(idList, biMapPalette.getSize());
             Optional<LongStream> optional;
             if (j != 0) {
                 PackedIntegerArray packedIntegerArray = new PackedIntegerArray(j, i, is);
@@ -283,13 +285,20 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
                 optional = Optional.empty();
             }
 
-            return new class_7522.Serialized<>(biMapPalette.getElements(), optional);
+            return new ReadableContainer.Serialized<>(biMapPalette.getElements(), optional);
         } finally {
             this.unlock();
         }
     }
 
-    private static <T> void method_39894(int[] is, IntUnaryOperator intUnaryOperator) {
+    /**
+     * Applies {@code applier} to each value of {@code is}, modifying the array.
+     * 
+     * @implNote This caches the last value to be applied and its result, so {@code applier}
+     * might not be called for all values. Note that this also causes the applier to
+     * not be applied for initial {@code -1}s.
+     */
+    private static <T> void applyEach(int[] is, IntUnaryOperator applier) {
         int i = -1;
         int j = -1;
 
@@ -297,7 +306,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
             int l = is[k];
             if (l != i) {
                 i = l;
-                j = intUnaryOperator.applyAsInt(l);
+                j = applier.applyAsInt(l);
             }
 
             is[k] = j;
@@ -319,7 +328,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, class_752
     }
 
     @Override
-    public PalettedContainer<T> method_44350() {
+    public PalettedContainer<T> slice() {
         return new PalettedContainer<>(this.idList, this.data.palette.get(0), this.paletteProvider);
     }
 

@@ -3185,6 +3185,7 @@
   "gui.done": "Булды",
   "gui.down": "Аска",
   "gui.entity_tooltip.type": "Төр: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s төймәсе",
   "gui.narrate.editBox": "%s кертү кыры: %s",
   "gui.narrate.slider": "%s шудырмасы",

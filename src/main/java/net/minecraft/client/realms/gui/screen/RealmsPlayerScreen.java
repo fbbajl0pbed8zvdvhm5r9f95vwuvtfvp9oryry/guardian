@@ -146,7 +146,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
     void op(int index) {
         this.updateButtonStates();
-        RealmsClient realmsClient = RealmsClient.method_44616();
+        RealmsClient realmsClient = RealmsClient.create();
         String string = this.serverData.players.get(index).getUuid();
 
         try {
@@ -158,7 +158,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
     void deop(int index) {
         this.updateButtonStates();
-        RealmsClient realmsClient = RealmsClient.method_44616();
+        RealmsClient realmsClient = RealmsClient.create();
         String string = this.serverData.players.get(index).getUuid();
 
         try {
@@ -182,7 +182,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             this.selectedInvitedIndex = index;
             RealmsConfirmScreen realmsConfirmScreen = new RealmsConfirmScreen(confirmed -> {
                 if (confirmed) {
-                    RealmsClient realmsClient = RealmsClient.method_44616();
+                    RealmsClient realmsClient = RealmsClient.create();
 
                     try {
                         realmsClient.uninvite(this.serverData.id, this.selectedInvited);

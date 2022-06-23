@@ -249,7 +249,7 @@ public class RealmsUploadScreen extends RealmsScreen {
         new Thread(
                 () -> {
                     File file = null;
-                    RealmsClient realmsClient = RealmsClient.method_44616();
+                    RealmsClient realmsClient = RealmsClient.create();
                     long l = this.worldId;
 
                     try {

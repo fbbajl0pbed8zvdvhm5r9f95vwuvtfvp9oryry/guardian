@@ -59,7 +59,7 @@ dependencies {
     implementation("com.mojang:brigadier:1.0.18")
     implementation("com.mojang:datafixerupper:5.0.28")
     implementation("com.google.code.gson:gson:2.8.9")
-    implementation("com.mojang:authlib:3.7.43")
+    implementation("com.mojang:authlib:3.9.47")
     implementation("org.apache.commons:commons-compress:1.21")
     implementation("org.apache.httpcomponents:httpclient:4.5.13")
     implementation("commons-logging:commons-logging:1.2")

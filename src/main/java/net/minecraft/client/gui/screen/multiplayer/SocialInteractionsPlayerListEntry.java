@@ -20,7 +20,7 @@ import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.ElementListWidget;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.network.SocialInteractionsManager;
-import net.minecraft.client.network.abusereport.AbuseReporter;
+import net.minecraft.client.report.AbuseReportContext;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.screen.ScreenTexts;
@@ -79,8 +79,8 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
         this.uuid = uuid;
         this.name = name;
         this.skinTexture = skinTexture;
-        AbuseReporter abuseReporter = client.getAbuseReporter();
-        boolean bl = abuseReporter.sender().canSendReports();
+        AbuseReportContext abuseReportContext = client.getAbuseReportContext();
+        boolean bl = abuseReportContext.sender().canSendReports();
         this.hideText = Text.translatable("gui.socialInteractions.tooltip.hide", name);
         this.showText = Text.translatable("gui.socialInteractions.tooltip.show", name);
         if (bl) {
@@ -107,7 +107,7 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
                 REPORT_BUTTON_TEXTURE,
                 64,
                 64,
-                button -> client.setScreen(new ChatReportScreen(client.currentScreen, abuseReporter, uuid)),
+                button -> client.setScreen(new ChatReportScreen(client.currentScreen, abuseReportContext, uuid)),
                 new ButtonWidget.TooltipSupplier() {
                     @Override
                     public void onTooltip(ButtonWidget button, MatrixStack matrices, int mouseX, int mouseY) {

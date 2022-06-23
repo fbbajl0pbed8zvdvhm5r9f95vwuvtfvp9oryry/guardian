@@ -55,7 +55,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         (new Thread("Realms-pending-invitations-fetcher") {
                 @Override
                 public void run() {
-                    RealmsClient realmsClient = RealmsClient.method_44616();
+                    RealmsClient realmsClient = RealmsClient.create();
 
                     try {
                         List<PendingInvite> list = realmsClient.pendingInvites().pendingInvites;
@@ -115,7 +115,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
                     @Override
                     public void run() {
                         try {
-                            RealmsClient realmsClient = RealmsClient.method_44616();
+                            RealmsClient realmsClient = RealmsClient.create();
                             realmsClient.rejectInvitation(
                                 RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.children().get(slot).mPendingInvite.invitationId
                             );
@@ -135,7 +135,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
                     @Override
                     public void run() {
                         try {
-                            RealmsClient realmsClient = RealmsClient.method_44616();
+                            RealmsClient realmsClient = RealmsClient.create();
                             realmsClient.acceptInvitation(
                                 RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.children().get(slot).mPendingInvite.invitationId
                             );

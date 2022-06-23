@@ -1,4 +1,4 @@
-package net.minecraft.client.network.chat;
+package net.minecraft.client.report;
 
 import com.mojang.authlib.GameProfile;
 import java.time.Instant;
