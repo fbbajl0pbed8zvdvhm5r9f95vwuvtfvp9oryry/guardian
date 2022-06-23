@@ -3164,6 +3164,7 @@
   "gui.done": "Bitdi",
   "gui.down": "Aşağı",
   "gui.entity_tooltip.type": "Növ: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s düymə",
   "gui.narrate.editBox": "redaktə pəncərə:",
   "gui.narrate.slider": "%s sürüşdürən",

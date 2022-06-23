@@ -3192,6 +3192,7 @@
   "gui.done": "მზადაა",
   "gui.down": "ქვევით",
   "gui.entity_tooltip.type": "ტიპი: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s ღილაკი",
   "gui.narrate.editBox": "%s დაარედაქტირეთ სივრცე: %s",
   "gui.narrate.slider": "%s გამწევი",

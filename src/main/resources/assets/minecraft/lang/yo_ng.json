@@ -3106,6 +3106,7 @@
   "gui.done": "Ti ṣee",
   "gui.down": "Si isalẹ",
   "gui.entity_tooltip.type": "A oriṣi:%s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s bọtini",
   "gui.narrate.editBox": "%s ṣatunkọ apoti: %s",
   "gui.narrate.slider": "%s Ifaworanhan",

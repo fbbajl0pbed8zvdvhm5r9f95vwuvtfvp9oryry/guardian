@@ -115,7 +115,7 @@ public class GameModeSwitcherScreen extends Screen {
             Optional<GameModeSwitcherScreen.GameModeIcon> optional2 = GameModeSwitcherScreen.GameModeIcon.getFromGameType(minecraft.gameMode.getPlayerMode());
             GameModeSwitcherScreen.GameModeIcon gameModeIcon = optional.get();
             if (optional2.isPresent() && minecraft.player.hasPermissions(2) && gameModeIcon != optional2.get()) {
-                minecraft.player.command(gameModeIcon.getCommand());
+                minecraft.player.commandUnsigned(gameModeIcon.getCommand());
             }
         }
     }

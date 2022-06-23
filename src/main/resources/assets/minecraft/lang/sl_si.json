@@ -3192,6 +3192,7 @@
   "gui.done": "Končano",
   "gui.down": "Dol",
   "gui.entity_tooltip.type": "Tip: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s gumb",
   "gui.narrate.editBox": "%s uredi škatlo: %s",
   "gui.narrate.slider": "%s drsnik",

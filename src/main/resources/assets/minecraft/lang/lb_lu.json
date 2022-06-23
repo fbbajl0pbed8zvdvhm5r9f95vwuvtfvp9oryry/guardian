@@ -3129,6 +3129,7 @@
   "gui.done": "Fäerdeg",
   "gui.down": "Rof",
   "gui.entity_tooltip.type": "Typ: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s Knäppchen",
   "gui.narrate.editBox": "%s Inputfeld: %s",
   "gui.narrate.slider": "%s Slider",

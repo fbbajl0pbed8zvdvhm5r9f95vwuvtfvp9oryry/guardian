@@ -3193,6 +3193,7 @@
   "gui.done": "Готово",
   "gui.down": "Доле",
   "gui.entity_tooltip.type": "Врста: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s дугме",
   "gui.narrate.editBox": "%s поље за унос: %s",
   "gui.narrate.slider": "%s клизач",

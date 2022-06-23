@@ -3155,6 +3155,7 @@
   "gui.done": "Déanta",
   "gui.down": "Síos",
   "gui.entity_tooltip.type": "Cineál: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "Cnaipe %s",
   "gui.narrate.editBox": "Bosca eagair %s: %s",
   "gui.narrate.slider": "Sleamhnán %s",

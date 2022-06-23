@@ -1,8 +1,6 @@
 package net.minecraft.client.gui.screens.reporting;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.minecraft.MinecraftProfileTexture;
-import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
 import com.mojang.authlib.minecraft.report.AbuseReportLimits;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -24,9 +22,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.chat.LoggedChat;
 import net.minecraft.client.multiplayer.chat.report.ChatReportBuilder;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
-import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.client.resources.SkinManager;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -156,10 +151,6 @@ public class ChatSelectionScreen extends Screen {
             if (loggedChat instanceof LoggedChat.Player player) {
                 ChatSelectionScreen.ChatSelectionList.Entry entry = new ChatSelectionScreen.ChatSelectionList.MessageEntry(i, component, component2, bl, true);
                 this.addEntryToTop(entry);
-                if (ChatSelectionScreen.this.report.isReported(i)) {
-                    this.setSelected(entry);
-                }
-
                 this.updateHeading(player, bl);
             } else {
                 this.addEntryToTop(new ChatSelectionScreen.ChatSelectionList.MessageEntry(i, component, component2, bl, false));
@@ -205,15 +196,24 @@ public class ChatSelectionScreen extends Screen {
         @Override
         protected void renderItem(PoseStack poseStack, int i, int j, float f, int k, int l, int m, int n, int o) {
             ChatSelectionScreen.ChatSelectionList.Entry entry = this.getEntry(k);
-            if (entry.isSelected()) {
-                int p = this.isFocused() ? -1 : -8355712;
+            if (this.shouldHighlightEntry(entry)) {
+                boolean bl = this.getSelected() == entry;
+                int p = this.isFocused() && bl ? -1 : -8355712;
                 this.renderSelection(poseStack, m, n, o, p, -16777216);
-            } else if (entry == this.getSelected()) {
-                this.renderSelection(poseStack, m, n, o, -16777216, -16777216);
             }
 
-            boolean bl = entry == this.getHovered();
-            entry.render(poseStack, k, m, l, n, o, i, j, bl, f);
+            entry.render(poseStack, k, m, l, n, o, i, j, this.getHovered() == entry, f);
+        }
+
+        private boolean shouldHighlightEntry(ChatSelectionScreen.ChatSelectionList.Entry entry) {
+            if (entry.canSelect()) {
+                boolean bl = this.getSelected() == entry;
+                boolean bl2 = this.getSelected() == null;
+                boolean bl3 = this.getHovered() == entry;
+                return bl || bl2 && bl3 && entry.canReport();
+            } else {
+                return false;
+            }
         }
 
         @Override
@@ -231,11 +231,21 @@ public class ChatSelectionScreen extends Screen {
         @Override
         public boolean keyPressed(int i, int j, int k) {
             ChatSelectionScreen.ChatSelectionList.Entry entry = this.getSelected();
-            return entry != null && entry.keyPressed(i, j, k) ? true : super.keyPressed(i, j, k);
+            if (entry != null && entry.keyPressed(i, j, k)) {
+                return true;
+            }
+
+            this.setFocused(null);
+            return super.keyPressed(i, j, k);
         }
 
         public int getFooterTop() {
             return this.y1 + 9;
+        }
+
+        @Override
+        protected boolean isFocused() {
+            return ChatSelectionScreen.this.getFocused() == this;
         }
 
         @Environment(EnvType.CLIENT)
@@ -277,6 +287,10 @@ public class ChatSelectionScreen extends Screen {
             public boolean canSelect() {
                 return false;
             }
+
+            public boolean canReport() {
+                return this.canSelect();
+            }
         }
 
         @Environment(EnvType.CLIENT)
@@ -288,7 +302,10 @@ public class ChatSelectionScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         public class MessageEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
-            private static final int INDENT_AMOUNT = 8;
+            private static final ResourceLocation CHECKMARK_TEXTURE = new ResourceLocation("realms", "textures/gui/realms/checkmark.png");
+            private static final int CHECKMARK_WIDTH = 9;
+            private static final int CHECKMARK_HEIGHT = 8;
+            private static final int INDENT_AMOUNT = 11;
             private final int chatId;
             private final FormattedText text;
             private final Component narration;
@@ -316,8 +333,8 @@ public class ChatSelectionScreen extends Screen {
 
             @Override
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                if (bl && this.canReport) {
-                    GuiComponent.fill(poseStack, k - 1, j - 1, k + l - 3, j + m + 1, -16777216);
+                if (this.isSelected() && this.canReport) {
+                    this.renderSelectedCheckmark(poseStack, j, k, m);
                 }
 
                 int p = k + this.getTextIndent();
@@ -330,12 +347,21 @@ public class ChatSelectionScreen extends Screen {
                 }
             }
 
+            private void renderSelectedCheckmark(PoseStack poseStack, int i, int j, int k) {
+                int l = j;
+                int m = i + (k - 8) / 2;
+                RenderSystem.setShaderTexture(0, CHECKMARK_TEXTURE);
+                RenderSystem.enableBlend();
+                GuiComponent.blit(poseStack, l, m, 0.0F, 0.0F, 9, 8, 9, 8);
+                RenderSystem.disableBlend();
+            }
+
             private int getMaximumTextWidth() {
                 return ChatSelectionList.this.getRowWidth() - this.getTextIndent();
             }
 
             private int getTextIndent() {
-                return this.playerMessage ? 8 : 0;
+                return this.playerMessage ? 11 : 0;
             }
 
             @Override
@@ -345,7 +371,12 @@ public class ChatSelectionScreen extends Screen {
 
             @Override
             public boolean mouseClicked(double d, double e, int i) {
-                return i == 0 ? this.toggleReport() : false;
+                if (i == 0) {
+                    ChatSelectionList.this.setSelected(null);
+                    return this.toggleReport();
+                } else {
+                    return false;
+                }
             }
 
             @Override
@@ -361,6 +392,11 @@ public class ChatSelectionScreen extends Screen {
             @Override
             public boolean canSelect() {
                 return true;
+            }
+
+            @Override
+            public boolean canReport() {
+                return this.canReport;
             }
 
             private boolean toggleReport() {
@@ -384,7 +420,7 @@ public class ChatSelectionScreen extends Screen {
             public MessageHeadingEntry(GameProfile gameProfile, Component component, boolean bl) {
                 this.heading = component;
                 this.canReport = bl;
-                this.skin = this.getSkinLocation(gameProfile);
+                this.skin = ChatSelectionList.this.minecraft.getSkinManager().getInsecureSkinLocation(gameProfile);
             }
 
             @Override
@@ -399,14 +435,6 @@ public class ChatSelectionScreen extends Screen {
             private void renderFace(PoseStack poseStack, int i, int j, ResourceLocation resourceLocation) {
                 RenderSystem.setShaderTexture(0, resourceLocation);
                 PlayerFaceRenderer.draw(poseStack, i, j, 12);
-            }
-
-            private ResourceLocation getSkinLocation(GameProfile gameProfile) {
-                SkinManager skinManager = ChatSelectionList.this.minecraft.getSkinManager();
-                MinecraftProfileTexture minecraftProfileTexture = skinManager.getInsecureSkinInformation(gameProfile).get(Type.SKIN);
-                return minecraftProfileTexture != null
-                    ? skinManager.registerTexture(minecraftProfileTexture, Type.SKIN)
-                    : DefaultPlayerSkin.getDefaultSkin(UUIDUtil.getOrCreatePlayerUUID(gameProfile));
             }
         }
 

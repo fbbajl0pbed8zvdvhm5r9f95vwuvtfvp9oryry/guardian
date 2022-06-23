@@ -3063,6 +3063,7 @@
   "gui.done": "ಮುಗಿದಿದೆ",
   "gui.down": "ಕೆಳಗೆ",
   "gui.entity_tooltip.type": "ಮಾದರಿ: %s",
+  "gui.multiLineEditBox.character_limit": "%s/%s",
   "gui.narrate.button": "%s ಬಟನ್",
   "gui.narrate.editBox": "%s ಸಂಪಾದನೆ ಪೆಟ್ಟಿಗೆ: %s",
   "gui.narrate.slider": "%s ಸ್ಲೈಡರ್",
