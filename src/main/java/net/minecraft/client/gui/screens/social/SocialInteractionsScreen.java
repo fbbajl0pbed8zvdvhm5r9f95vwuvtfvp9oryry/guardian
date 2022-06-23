@@ -18,7 +18,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -73,15 +72,6 @@ public class SocialInteractionsScreen extends Screen {
         super(Component.translatable("gui.socialInteractions.title"));
         this.page = SocialInteractionsScreen.Page.ALL;
         this.updateServerLabel(Minecraft.getInstance());
-    }
-
-    public static Screen createWithWarning() {
-        Minecraft minecraft = Minecraft.getInstance();
-        Component component = Component.translatable("gui.abuseReport.under_construction.title").withStyle(ChatFormatting.BOLD);
-        Component component2 = Component.translatable("gui.abuseReport.under_construction");
-        return new AlertScreen(() -> {
-            minecraft.setScreen(new SocialInteractionsScreen());
-        }, component, component2, CommonComponents.GUI_PROCEED, true);
     }
 
     private int windowHeight() {
@@ -164,32 +154,32 @@ public class SocialInteractionsScreen extends Screen {
         this.allButton.setMessage(TAB_ALL);
         this.hiddenButton.setMessage(TAB_HIDDEN);
         this.blockedButton.setMessage(TAB_BLOCKED);
-        Object var4;
+        boolean bl = false;
         switch (page) {
             case ALL:
                 this.allButton.setMessage(TAB_ALL_SELECTED);
-                var4 = this.minecraft.player.connection.getOnlinePlayerIds();
+                Collection<UUID> collection = this.minecraft.player.connection.getOnlinePlayerIds();
+                this.socialInteractionsPlayerList.updatePlayerListWithLog(collection, this.socialInteractionsPlayerList.getScrollAmount());
                 break;
             case HIDDEN:
                 this.hiddenButton.setMessage(TAB_HIDDEN_SELECTED);
-                var4 = this.minecraft.getPlayerSocialManager().getHiddenPlayers();
+                Set<UUID> set = this.minecraft.getPlayerSocialManager().getHiddenPlayers();
+                bl = set.isEmpty();
+                this.socialInteractionsPlayerList.updatePlayerList(set, this.socialInteractionsPlayerList.getScrollAmount());
                 break;
             case BLOCKED:
                 this.blockedButton.setMessage(TAB_BLOCKED_SELECTED);
                 PlayerSocialManager playerSocialManager = this.minecraft.getPlayerSocialManager();
                 Stream var10000 = this.minecraft.player.connection.getOnlinePlayerIds().stream();
                 Objects.requireNonNull(playerSocialManager);
-                var4 = (Set)var10000.filter(playerSocialManager::isBlocked).collect(Collectors.toSet());
-                break;
-            default:
-                throw new IncompatibleClassChangeError();
+                Set<UUID> set2 = (Set)var10000.filter(playerSocialManager::isBlocked).collect(Collectors.toSet());
+                bl = set2.isEmpty();
+                this.socialInteractionsPlayerList.updatePlayerList(set2, this.socialInteractionsPlayerList.getScrollAmount());
         }
 
-        Collection<UUID> collection = var4;
-        this.socialInteractionsPlayerList.updatePlayerList((Collection)collection, this.socialInteractionsPlayerList.getScrollAmount());
         if (!this.searchBox.getValue().isEmpty() && this.socialInteractionsPlayerList.isEmpty() && !this.searchBox.isFocused()) {
             NarratorChatListener.INSTANCE.sayNow(EMPTY_SEARCH);
-        } else if (((Collection)collection).isEmpty()) {
+        } else if (bl) {
             if (page == SocialInteractionsScreen.Page.HIDDEN) {
                 NarratorChatListener.INSTANCE.sayNow(EMPTY_HIDDEN);
             } else if (page == SocialInteractionsScreen.Page.BLOCKED) {

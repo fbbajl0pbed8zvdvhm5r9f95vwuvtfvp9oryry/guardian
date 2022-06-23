@@ -74,7 +74,7 @@ public class PauseScreen extends Screen {
             }));
         } else {
             this.addRenderableWidget(new Button(this.width / 2 + 4, this.height / 4 + 96 + -16, 98, 20, Component.translatable("menu.playerReporting"), (buttonx) -> {
-                this.minecraft.setScreen(SocialInteractionsScreen.createWithWarning());
+                this.minecraft.setScreen(new SocialInteractionsScreen());
             }));
         }
 

@@ -1,6 +1,8 @@
 package net.minecraft.client.multiplayer.chat;
 
+import com.mojang.authlib.GameProfile;
 import it.unimi.dsi.fastutil.ints.IntList;
+import java.util.Collection;
 import java.util.Objects;
 import java.util.PrimitiveIterator;
 import java.util.Spliterators;
@@ -48,6 +50,10 @@ public interface ChatLog {
 
     default Selection selectAll() {
         return this.selectAfter(this.oldest());
+    }
+
+    default Selection selectAllDescending() {
+        return this.selectBefore(this.newest());
     }
 
     default Selection selectAfter(int i) {
@@ -104,6 +110,16 @@ public interface ChatLog {
             ChatLog var10001 = this.log;
             Objects.requireNonNull(var10001);
             return var10000.mapToObj(var10001::lookup).filter(Objects::nonNull);
+        }
+
+        public Collection<GameProfile> distinctGameProfiles() {
+            return this.messages().map((loggedChat) -> {
+                if (loggedChat instanceof LoggedChat.Player player) {
+                    return player.profile();
+                } else {
+                    return null;
+                }
+            }).filter(Objects::nonNull).distinct().toList();
         }
 
         public Stream<LoggedChat.WithId> messagesWithIds() {

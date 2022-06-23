@@ -1,7 +1,9 @@
 package net.minecraft.client.gui.screens.social;
 
 import com.google.common.base.Strings;
+import com.google.common.base.Suppliers;
 import com.google.common.collect.Lists;
+import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
@@ -39,11 +41,22 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
     }
 
     public void updatePlayerList(Collection<UUID> collection, double d) {
-        this.players.clear();
-        Iterator var4 = collection.iterator();
+        this.addOnlinePlayers(collection);
+        this.updateFiltersAndScroll(d);
+    }
 
-        while(var4.hasNext()) {
-            UUID uUID = (UUID)var4.next();
+    public void updatePlayerListWithLog(Collection<UUID> collection, double d) {
+        this.addOnlinePlayers(collection);
+        this.addPlayersFromLog(collection);
+        this.updateFiltersAndScroll(d);
+    }
+
+    private void addOnlinePlayers(Collection<UUID> collection) {
+        this.players.clear();
+        Iterator var2 = collection.iterator();
+
+        while(var2.hasNext()) {
+            UUID uUID = (UUID)var2.next();
             PlayerInfo playerInfo = this.minecraft.player.connection.getPlayerInfo(uUID);
             if (playerInfo != null) {
                 List var10000 = this.players;
@@ -56,10 +69,30 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
             }
         }
 
-        this.updateFilteredPlayers();
         this.players.sort((playerEntry, playerEntry2) -> {
             return playerEntry.getPlayerName().compareToIgnoreCase(playerEntry2.getPlayerName());
         });
+    }
+
+    private void addPlayersFromLog(Collection<UUID> collection) {
+        Collection<GameProfile> collection2 = this.minecraft.getReportingContext().chatLog().selectAllDescending().distinctGameProfiles();
+        Iterator var3 = collection2.iterator();
+
+        while(var3.hasNext()) {
+            GameProfile gameProfile = (GameProfile)var3.next();
+            if (!collection.contains(gameProfile.getId())) {
+                PlayerEntry playerEntry = new PlayerEntry(this.minecraft, this.socialInteractionsScreen, gameProfile.getId(), gameProfile.getName(), Suppliers.memoize(() -> {
+                    return this.minecraft.getSkinManager().getInsecureSkinLocation(gameProfile);
+                }));
+                playerEntry.setRemoved(true);
+                this.players.add(playerEntry);
+            }
+        }
+
+    }
+
+    private void updateFiltersAndScroll(double d) {
+        this.updateFilteredPlayers();
         this.replaceEntries(this.players);
         this.setScrollAmount(d);
     }

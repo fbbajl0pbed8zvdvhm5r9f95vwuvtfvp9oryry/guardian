@@ -25,6 +25,7 @@ import net.minecraft.util.datafix.fixes.BedItemColorFix;
 import net.minecraft.util.datafix.fixes.BiomeFix;
 import net.minecraft.util.datafix.fixes.BitStorageAlignFix;
 import net.minecraft.util.datafix.fixes.BlendingDataFix;
+import net.minecraft.util.datafix.fixes.BlendingDataRemoveFromNetherEndFix;
 import net.minecraft.util.datafix.fixes.BlockEntityBannerColorFix;
 import net.minecraft.util.datafix.fixes.BlockEntityBlockStateFix;
 import net.minecraft.util.datafix.fixes.BlockEntityCustomNameToComponentFix;
@@ -734,9 +735,11 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new CriteriaRenameFix(schema169, "Migrate cat variant advancement for british shorthair", "minecraft:husbandry/complete_catalogue", (string) -> {
             return (String)map.getOrDefault(string, string);
         }));
-        Set var176 = Set.of("minecraft:unemployed", "minecraft:nitwit");
-        Objects.requireNonNull(var176);
-        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema169, "Remove unpopulated villager PoI types", var176::contains));
+        Set var177 = Set.of("minecraft:unemployed", "minecraft:nitwit");
+        Objects.requireNonNull(var177);
+        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema169, "Remove unpopulated villager PoI types", var177::contains));
+        Schema schema170 = dataFixerBuilder.addSchema(3108, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new BlendingDataRemoveFromNetherEndFix(schema170));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> map) {
