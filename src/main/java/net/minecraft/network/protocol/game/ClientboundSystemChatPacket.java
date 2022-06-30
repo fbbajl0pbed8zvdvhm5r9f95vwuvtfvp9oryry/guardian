@@ -1,25 +1,22 @@
 package net.minecraft.network.protocol.game;
 
-import java.util.Objects;
-import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 
-public record ClientboundSystemChatPacket(Component content, int typeId) implements Packet<ClientGamePacketListener> {
+public record ClientboundSystemChatPacket(Component content, boolean overlay) implements Packet<ClientGamePacketListener> {
     public ClientboundSystemChatPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readComponent(), friendlyByteBuf.readVarInt());
+        this(friendlyByteBuf.readComponent(), friendlyByteBuf.readBoolean());
     }
 
-    public ClientboundSystemChatPacket(Component component, int i) {
+    public ClientboundSystemChatPacket(Component component, boolean bl) {
         this.content = component;
-        this.typeId = i;
+        this.overlay = bl;
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeComponent(this.content);
-        friendlyByteBuf.writeVarInt(this.typeId);
+        friendlyByteBuf.writeBoolean(this.overlay);
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
@@ -30,16 +27,12 @@ public record ClientboundSystemChatPacket(Component content, int typeId) impleme
         return true;
     }
 
-    public ChatType resolveType(Registry<ChatType> registry) {
-        return (ChatType)Objects.requireNonNull((ChatType)registry.byId(this.typeId), "Invalid chat type");
-    }
-
     public Component content() {
         return this.content;
     }
 
-    public int typeId() {
-        return this.typeId;
+    public boolean overlay() {
+        return this.overlay;
     }
 }
 

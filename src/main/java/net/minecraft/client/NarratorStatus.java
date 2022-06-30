@@ -4,7 +4,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -38,26 +37,12 @@ public enum NarratorStatus {
         return BY_ID[Mth.positiveModulo(i, BY_ID.length)];
     }
 
-    public boolean shouldNarrate(ChatType.Narration.Priority priority) {
-        boolean var10000;
-        switch (this) {
-            case OFF:
-                var10000 = false;
-                break;
-            case ALL:
-                var10000 = true;
-                break;
-            case CHAT:
-                var10000 = priority == ChatType.Narration.Priority.CHAT;
-                break;
-            case SYSTEM:
-                var10000 = priority == ChatType.Narration.Priority.SYSTEM;
-                break;
-            default:
-                throw new IncompatibleClassChangeError();
-        }
+    public boolean shouldNarrateChat() {
+        return this == ALL || this == CHAT;
+    }
 
-        return var10000;
+    public boolean shouldNarrateSystem() {
+        return this == ALL || this == SYSTEM;
     }
 }
 

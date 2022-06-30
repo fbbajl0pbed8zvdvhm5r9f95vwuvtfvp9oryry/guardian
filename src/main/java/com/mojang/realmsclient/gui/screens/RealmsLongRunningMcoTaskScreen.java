@@ -9,7 +9,7 @@ import java.time.Duration;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -34,7 +34,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
     public static final String[] SYMBOLS = new String[]{"▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃", "_ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄", "_ _ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅", "_ _ _ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆", "_ _ _ _ ▃ ▄ ▅ ▆ ▇ █ ▇", "_ _ _ _ _ ▃ ▄ ▅ ▆ ▇ █", "_ _ _ _ ▃ ▄ ▅ ▆ ▇ █ ▇", "_ _ _ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆", "_ _ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅", "_ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄", "▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃", "▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _", "▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _ _", "▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _ _ _", "▇ █ ▇ ▆ ▅ ▄ ▃ _ _ _ _", "█ ▇ ▆ ▅ ▄ ▃ _ _ _ _ _", "▇ █ ▇ ▆ ▅ ▄ ▃ _ _ _ _", "▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _ _ _", "▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _ _", "▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _"};
 
     public RealmsLongRunningMcoTaskScreen(Screen screen, LongRunningTask longRunningTask) {
-        super(NarratorChatListener.NO_TITLE);
+        super(GameNarrator.NO_TITLE);
         this.title = CommonComponents.EMPTY;
         this.buttonLength = 212;
         this.lastScreen = screen;
@@ -47,7 +47,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
 
     public void tick() {
         super.tick();
-        REPEATED_NARRATOR.narrate(this.title);
+        REPEATED_NARRATOR.narrate(this.minecraft.getNarrator(), this.title);
         ++this.animTicks;
         this.task.tick();
     }
@@ -89,7 +89,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
 
     public void error(Component component) {
         this.errorMessage = component;
-        NarratorChatListener.INSTANCE.sayNow(component);
+        this.minecraft.getNarrator().sayNow(component);
         this.minecraft.execute(() -> {
             this.removeWidget(this.cancelOrBackButton);
             this.cancelOrBackButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 106, this.height / 4 + 120 + 12, 200, 20, CommonComponents.GUI_BACK, (button) -> {

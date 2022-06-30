@@ -1054,14 +1054,14 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
                         InteractionResult interactionResult = this.player.gameMode.useItemOn(this.player, serverLevel, itemStack, interactionHand, blockHitResult);
                         if (direction == Direction.UP && !interactionResult.consumesAction() && blockPos.getY() >= i - 1 && wasBlockPlacementAttempt(this.player, itemStack)) {
                             Component component = Component.translatable("build.tooHigh", i - 1).withStyle(ChatFormatting.RED);
-                            this.player.sendSystemMessage(component, ChatType.GAME_INFO);
+                            this.player.sendSystemMessage(component, true);
                         } else if (interactionResult.shouldSwing()) {
                             this.player.swing(interactionHand, true);
                         }
                     }
                 } else {
                     Component component2 = Component.translatable("build.tooHigh", i - 1).withStyle(ChatFormatting.RED);
-                    this.player.sendSystemMessage(component2, ChatType.GAME_INFO);
+                    this.player.sendSystemMessage(component2, true);
                 }
 
                 this.player.connection.send(new ClientboundBlockUpdatePacket(serverLevel, blockPos));
@@ -1129,7 +1129,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     public void onDisconnect(Component component) {
         LOGGER.info((String)"{} lost connection: {}", (Object)this.player.getName().getString(), (Object)component.getString());
         this.server.invalidateStatus();
-        this.server.getPlayerList().broadcastSystemMessage(Component.translatable("multiplayer.player.left", this.player.getDisplayName()).withStyle(ChatFormatting.YELLOW), ChatType.SYSTEM);
+        this.server.getPlayerList().broadcastSystemMessage(Component.translatable("multiplayer.player.left", this.player.getDisplayName()).withStyle(ChatFormatting.YELLOW), false);
         this.player.disconnect();
         this.server.getPlayerList().remove(this.player);
         this.player.getTextFilter().leave();
@@ -1212,26 +1212,13 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
             LOGGER.warn((String)"{} sent out-of-order chat: '{}'", (Object)this.player.getName().getString(), (Object)string);
             this.disconnect(Component.translatable("multiplayer.disconnect.out_of_order_chat"));
             return false;
+        } else if (this.player.getChatVisibility() == ChatVisiblity.HIDDEN) {
+            this.send(new ClientboundSystemChatPacket(Component.translatable("chat.disabled.options").withStyle(ChatFormatting.RED), false));
+            return false;
         } else {
-            if (this.isChatExpired(instant)) {
-                LOGGER.warn((String)"{} sent expired chat: '{}'. Is the client/server system time unsynchronized?", (Object)this.player.getName().getString(), (Object)string);
-            }
-
-            if (this.player.getChatVisibility() == ChatVisiblity.HIDDEN) {
-                Registry<ChatType> registry = this.player.level.registryAccess().registryOrThrow(Registry.CHAT_TYPE_REGISTRY);
-                int i = registry.getId((ChatType)registry.get(ChatType.SYSTEM));
-                this.send(new ClientboundSystemChatPacket(Component.translatable("chat.disabled.options").withStyle(ChatFormatting.RED), i));
-                return false;
-            } else {
-                this.player.resetLastActionTime();
-                return true;
-            }
+            this.player.resetLastActionTime();
+            return true;
         }
-    }
-
-    private boolean isChatExpired(Instant instant) {
-        Instant instant2 = instant.plus(ServerboundChatPacket.MESSAGE_EXPIRES_AFTER);
-        return Instant.now().isAfter(instant2);
     }
 
     private boolean updateChatOrder(Instant instant) {
@@ -1264,12 +1251,21 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Ser
     }
 
     private void broadcastChatMessage(FilteredText<PlayerChatMessage> filteredText) {
-        if (!((PlayerChatMessage)filteredText.raw()).verify(this.player)) {
-            LOGGER.warn((String)"{} sent message with invalid signature: '{}'", (Object)this.player.getName().getString(), (Object)((PlayerChatMessage)filteredText.raw()).signedContent().getString());
-        } else {
-            this.server.getPlayerList().broadcastChatMessage(filteredText, this.player, ChatType.CHAT);
-            this.detectRateSpam();
+        PlayerChatMessage playerChatMessage = (PlayerChatMessage)filteredText.raw();
+        if (!playerChatMessage.verify(this.player)) {
+            LOGGER.warn((String)"{} sent message with invalid signature: '{}'", (Object)this.player.getName().getString(), (Object)playerChatMessage.signedContent().getString());
+            if (this.server.enforceSecureProfile()) {
+                this.disconnect(Component.translatable("multiplayer.disconnect.unsigned_chat"));
+                return;
+            }
         }
+
+        if (playerChatMessage.hasExpiredServer(Instant.now())) {
+            LOGGER.warn((String)"{} sent expired chat: '{}'. Is the client/server system time unsynchronized?", (Object)this.player.getName().getString(), (Object)playerChatMessage.signedContent().getString());
+        }
+
+        this.server.getPlayerList().broadcastChatMessage(filteredText, this.player, ChatType.CHAT);
+        this.detectRateSpam();
     }
 
     private void detectRateSpam() {

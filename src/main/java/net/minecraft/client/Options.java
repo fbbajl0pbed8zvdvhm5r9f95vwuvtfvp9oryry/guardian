@@ -46,7 +46,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -859,9 +858,9 @@ public class Options {
         this.particles = new OptionInstance("options.particles", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(ParticleStatus.values()), Codec.INT.xmap(ParticleStatus::byId, ParticleStatus::getId)), ParticleStatus.ALL, (particleStatus) -> {
         });
         this.narrator = new OptionInstance("options.narrator", OptionInstance.noTooltip(), (component, narratorStatus) -> {
-            return (Component)(NarratorChatListener.INSTANCE.isActive() ? narratorStatus.getName() : Component.translatable("options.narrator.notavailable"));
+            return (Component)(this.minecraft.getNarrator().isActive() ? narratorStatus.getName() : Component.translatable("options.narrator.notavailable"));
         }, new OptionInstance.Enum(Arrays.asList(NarratorStatus.values()), Codec.INT.xmap(NarratorStatus::byId, NarratorStatus::getId)), NarratorStatus.OFF, (narratorStatus) -> {
-            NarratorChatListener.INSTANCE.updateNarratorStatus(narratorStatus);
+            this.minecraft.getNarrator().updateNarratorStatus(narratorStatus);
         });
         this.languageCode = "en_us";
         this.soundDevice = new OptionInstance("options.audioDevice", OptionInstance.noTooltip(), (component, string) -> {

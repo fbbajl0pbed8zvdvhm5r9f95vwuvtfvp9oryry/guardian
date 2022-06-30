@@ -5,6 +5,7 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -44,7 +45,7 @@ public class MessageArgument implements SignedArgument<Message> {
         MessageSignature messageSignature = commandSigningContext.getArgumentSignature(string);
         boolean bl = commandSigningContext.signedArgumentPreview(string);
         ChatSender chatSender = ((CommandSourceStack)commandContext.getSource()).asChatSender();
-        return messageSignature.isValid(chatSender.uuid()) ? new ChatMessage(message.text, component, messageSignature, bl) : new ChatMessage(message.text, component, MessageSignature.unsigned(), false);
+        return messageSignature.isValid(chatSender.profileId()) ? new ChatMessage(message.text, component, messageSignature, bl) : new ChatMessage(message.text, component, MessageSignature.unsigned(), false);
     }
 
     public Message parse(StringReader stringReader) throws CommandSyntaxException {
@@ -212,6 +213,10 @@ public class MessageArgument implements SignedArgument<Message> {
         private void verify(CommandSourceStack commandSourceStack, PlayerChatMessage playerChatMessage) {
             if (!playerChatMessage.verify(commandSourceStack)) {
                 MessageArgument.LOGGER.warn((String)"{} sent message with invalid signature: '{}'", (Object)commandSourceStack.getDisplayName().getString(), (Object)playerChatMessage.signedContent().getString());
+            }
+
+            if (playerChatMessage.hasExpiredServer(Instant.now())) {
+                MessageArgument.LOGGER.warn((String)"{} sent expired chat: '{}'. Is the client/server system time unsynchronized?", (Object)commandSourceStack.getDisplayName().getString(), (Object)playerChatMessage.signedContent().getString());
             }
 
         }

@@ -10,7 +10,6 @@ import io.netty.buffer.Unpooled;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.text.ParseException;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collection;
@@ -28,7 +27,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientRecipeBook;
@@ -37,7 +35,6 @@ import net.minecraft.client.DebugQueryHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.MapRenderer;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -58,7 +55,6 @@ import net.minecraft.client.gui.screens.multiplayer.ChatPreviewWarningScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
-import net.minecraft.client.multiplayer.chat.LoggedChat;
 import net.minecraft.client.particle.ItemPickupParticle;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.client.player.LocalPlayer;
@@ -223,7 +219,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagNetworkSerialization;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.StringDecomposer;
 import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -245,7 +240,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -288,7 +282,6 @@ import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -753,61 +746,16 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public void handleSystemChat(ClientboundSystemChatPacket clientboundSystemChatPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundSystemChatPacket, this, (BlockableEventLoop)this.minecraft);
-        if (!(Boolean)this.minecraft.options.hideMatchedNames().get() || !this.minecraft.isBlocked(this.guessChatUUID(clientboundSystemChatPacket.content()))) {
-            Registry<ChatType> registry = this.registryAccess.registryOrThrow(Registry.CHAT_TYPE_REGISTRY);
-            ChatType chatType = clientboundSystemChatPacket.resolveType(registry);
-            this.minecraft.gui.handleSystemChat(chatType, clientboundSystemChatPacket.content());
-            Instant instant = Instant.now();
-            this.minecraft.getReportingContext().chatLog().push(LoggedChat.system(clientboundSystemChatPacket.content(), instant));
-        }
-    }
-
-    private UUID guessChatUUID(Component component) {
-        String string = StringDecomposer.getPlainText(component);
-        String string2 = StringUtils.substringBetween(string, "<", ">");
-        return string2 == null ? Util.NIL_UUID : this.minecraft.getPlayerSocialManager().getDiscoveredUUID(string2);
+        this.minecraft.getChatListener().handleSystemMessage(clientboundSystemChatPacket.content(), clientboundSystemChatPacket.overlay());
     }
 
     public void handlePlayerChat(ClientboundPlayerChatPacket clientboundPlayerChatPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundPlayerChatPacket, this, (BlockableEventLoop)this.minecraft);
-        ChatSender chatSender = clientboundPlayerChatPacket.sender();
-        if (clientboundPlayerChatPacket.hasExpired(Instant.now())) {
-            LOGGER.warn((String)"Received expired chat packet from {}", (Object)chatSender.name().getString());
-        }
-
         Registry<ChatType> registry = this.registryAccess.registryOrThrow(Registry.CHAT_TYPE_REGISTRY);
         ChatType chatType = clientboundPlayerChatPacket.resolveType(registry);
+        ChatSender chatSender = clientboundPlayerChatPacket.sender();
         PlayerChatMessage playerChatMessage = clientboundPlayerChatPacket.getMessage();
-        this.handlePlayerChat(chatType, playerChatMessage, chatSender);
-    }
-
-    private void handlePlayerChat(ChatType chatType, PlayerChatMessage playerChatMessage, ChatSender chatSender) {
-        if (!this.minecraft.isBlocked(chatSender.uuid())) {
-            boolean bl = (Boolean)this.minecraft.options.onlyShowSecureChat().get();
-            PlayerInfo playerInfo = this.getPlayerInfo(playerChatMessage.signature().sender());
-            if (playerInfo != null && !this.hasValidSignature(playerChatMessage, playerInfo)) {
-                LOGGER.warn((String)"Received chat packet without valid signature from {}", (Object)playerInfo.getProfile().getName());
-                if (bl) {
-                    return;
-                }
-            }
-
-            PlayerChatMessage playerChatMessage2 = bl ? playerChatMessage.removeUnsignedContent() : playerChatMessage;
-            Component component = playerChatMessage2.serverContent();
-            this.minecraft.gui.handlePlayerChat(chatType, component, chatSender);
-            GameProfile gameProfile = this.getSenderProfile(chatSender);
-            this.minecraft.getReportingContext().chatLog().push(LoggedChat.player(gameProfile, chatSender.name(), playerChatMessage2));
-        }
-    }
-
-    private GameProfile getSenderProfile(ChatSender chatSender) {
-        PlayerInfo playerInfo = this.getPlayerInfo(chatSender.uuid());
-        return playerInfo == null ? new GameProfile(chatSender.uuid(), chatSender.name().getString()) : playerInfo.getProfile();
-    }
-
-    private boolean hasValidSignature(PlayerChatMessage playerChatMessage, PlayerInfo playerInfo) {
-        ProfilePublicKey profilePublicKey = playerInfo.getProfilePublicKey();
-        return profilePublicKey != null && playerChatMessage.verify(profilePublicKey);
+        this.minecraft.getChatListener().handleChatMessage(chatType, playerChatMessage, chatSender);
     }
 
     public void handleAnimate(ClientboundAnimatePacket clientboundAnimatePacket) {
@@ -876,7 +824,7 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
                         Component component = Component.translatable("mount.onboard", this.minecraft.options.keyShift.getTranslatedKeyMessage());
                         this.minecraft.gui.setOverlayMessage(component, false);
-                        NarratorChatListener.INSTANCE.sayNow((Component)component);
+                        this.minecraft.getNarrator().sayNow((Component)component);
                     }
                 }
             }

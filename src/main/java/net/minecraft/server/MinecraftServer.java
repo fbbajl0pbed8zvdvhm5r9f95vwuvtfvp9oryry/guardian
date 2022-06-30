@@ -1842,7 +1842,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public void logChatMessage(ChatSender chatSender, Component component, ResourceKey<ChatType> resourceKey) {
         ChatTypeDecoration chatTypeDecoration = (ChatTypeDecoration)this.registryAccess().registry(Registry.CHAT_TYPE_REGISTRY).map((registry) -> {
             return (ChatType)registry.get(resourceKey);
-        }).flatMap(ChatType::chat).flatMap(ChatType.TextDisplay::decoration).orElse(ChatType.DEFAULT_CHAT_DECORATION);
+        }).map(ChatType::chat).orElse(ChatType.DEFAULT_CHAT_DECORATION);
         LOGGER.info(chatTypeDecoration.decorate(component, chatSender).getString());
     }
 

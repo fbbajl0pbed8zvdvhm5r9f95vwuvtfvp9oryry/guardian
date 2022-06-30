@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 
-public record ChatSender(UUID uuid, Component name, @Nullable Component teamName) {
+public record ChatSender(UUID profileId, Component name, @Nullable Component teamName) {
     public ChatSender(UUID uUID, Component component) {
         this(uUID, component, (Component)null);
     }
@@ -15,7 +15,7 @@ public record ChatSender(UUID uuid, Component name, @Nullable Component teamName
     }
 
     public ChatSender(UUID uUID, Component component, @Nullable Component component2) {
-        this.uuid = uUID;
+        this.profileId = uUID;
         this.name = component;
         this.teamName = component2;
     }
@@ -25,17 +25,21 @@ public record ChatSender(UUID uuid, Component name, @Nullable Component teamName
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUUID(this.uuid);
+        friendlyByteBuf.writeUUID(this.profileId);
         friendlyByteBuf.writeComponent(this.name);
         friendlyByteBuf.writeNullable(this.teamName, FriendlyByteBuf::writeComponent);
     }
 
     public ChatSender withTeamName(Component component) {
-        return new ChatSender(this.uuid, this.name, component);
+        return new ChatSender(this.profileId, this.name, component);
     }
 
-    public UUID uuid() {
-        return this.uuid;
+    public boolean isPlayer() {
+        return !this.profileId.equals(Util.NIL_UUID);
+    }
+
+    public UUID profileId() {
+        return this.profileId;
     }
 
     public Component name() {

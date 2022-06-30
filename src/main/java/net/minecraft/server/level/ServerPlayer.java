@@ -590,7 +590,7 @@ public class ServerPlayer extends Player {
                     this.server.getPlayerList().broadcastSystemToAllExceptTeam(this, component);
                 }
             } else {
-                this.server.getPlayerList().broadcastSystemMessage(component, ChatType.SYSTEM);
+                this.server.getPlayerList().broadcastSystemMessage(component, false);
             }
         } else {
             this.connection.send(new ClientboundPlayerCombatKillPacket(this.getCombatTracker(), CommonComponents.EMPTY));
@@ -1104,7 +1104,7 @@ public class ServerPlayer extends Player {
     }
 
     public void displayClientMessage(Component component, boolean bl) {
-        this.sendSystemMessage(component, bl ? ChatType.GAME_INFO : ChatType.SYSTEM);
+        this.sendSystemMessage(component, bl);
     }
 
     protected void completeUsingItem() {
@@ -1242,32 +1242,32 @@ public class ServerPlayer extends Player {
     }
 
     public void sendSystemMessage(Component component) {
-        this.sendSystemMessage(component, ChatType.SYSTEM);
+        this.sendSystemMessage(component, false);
     }
 
-    public void sendSystemMessage(Component component, ResourceKey<ChatType> resourceKey) {
-        if (this.acceptsChat(resourceKey)) {
-            this.connection.send(new ClientboundSystemChatPacket(component, this.resolveChatTypeId(resourceKey)), (future) -> {
+    public void sendSystemMessage(Component component, boolean bl) {
+        if (this.acceptsSystemMessages(bl)) {
+            this.connection.send(new ClientboundSystemChatPacket(component, bl), (future) -> {
                 if (!future.isSuccess()) {
-                    this.handleMessageDeliveryFailure(component, resourceKey);
+                    this.handleMessageDeliveryFailure(component);
                 }
 
             });
         }
     }
 
-    private void handleMessageDeliveryFailure(Component component, ResourceKey<ChatType> resourceKey) {
-        if ((resourceKey == ChatType.GAME_INFO || resourceKey == ChatType.SYSTEM) && this.acceptsChat(ChatType.SYSTEM)) {
+    private void handleMessageDeliveryFailure(Component component) {
+        if (this.acceptsSystemMessages(false)) {
             int i = true;
             String string = component.getString(256);
             Component component2 = Component.literal(string).withStyle(ChatFormatting.YELLOW);
-            this.connection.send(new ClientboundSystemChatPacket(Component.translatable("multiplayer.message_not_delivered", component2).withStyle(ChatFormatting.RED), this.resolveChatTypeId(ChatType.SYSTEM)));
+            this.connection.send(new ClientboundSystemChatPacket(Component.translatable("multiplayer.message_not_delivered", component2).withStyle(ChatFormatting.RED), false));
         }
 
     }
 
     public void sendChatMessage(PlayerChatMessage playerChatMessage, ChatSender chatSender, ResourceKey<ChatType> resourceKey) {
-        if (this.acceptsChat(resourceKey)) {
+        if (this.acceptsChatMessages()) {
             this.connection.send(new ClientboundPlayerChatPacket(playerChatMessage.signedContent(), playerChatMessage.unsignedContent(), this.resolveChatTypeId(resourceKey), chatSender, playerChatMessage.signature().timeStamp(), playerChatMessage.signature().saltSignature()));
         }
 
@@ -1302,16 +1302,12 @@ public class ServerPlayer extends Player {
         return this.chatVisibility;
     }
 
-    private boolean acceptsChat(ResourceKey<ChatType> resourceKey) {
-        switch (this.chatVisibility) {
-            case HIDDEN:
-                return resourceKey == ChatType.GAME_INFO;
-            case SYSTEM:
-                return resourceKey == ChatType.SYSTEM || resourceKey == ChatType.GAME_INFO;
-            case FULL:
-            default:
-                return true;
-        }
+    private boolean acceptsSystemMessages(boolean bl) {
+        return this.chatVisibility == ChatVisiblity.HIDDEN ? bl : true;
+    }
+
+    private boolean acceptsChatMessages() {
+        return this.chatVisibility == ChatVisiblity.FULL;
     }
 
     public void sendTexturePack(String string, String string2, boolean bl, @Nullable Component component) {

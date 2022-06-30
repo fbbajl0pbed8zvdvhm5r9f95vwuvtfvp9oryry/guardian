@@ -7,7 +7,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,7 +20,7 @@ public class TellRawCommand {
 
             for(Iterator var2 = EntityArgument.getPlayers(commandContext, "targets").iterator(); var2.hasNext(); ++i) {
                 ServerPlayer serverPlayer = (ServerPlayer)var2.next();
-                serverPlayer.sendSystemMessage(ComponentUtils.updateForEntity((CommandSourceStack)commandContext.getSource(), (Component)ComponentArgument.getComponent(commandContext, "message"), serverPlayer, 0), ChatType.TELLRAW_COMMAND);
+                serverPlayer.sendSystemMessage(ComponentUtils.updateForEntity((CommandSourceStack)commandContext.getSource(), (Component)ComponentArgument.getComponent(commandContext, "message"), serverPlayer, 0), false);
             }
 
             return i;

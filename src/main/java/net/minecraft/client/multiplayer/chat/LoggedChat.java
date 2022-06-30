@@ -15,8 +15,8 @@ import net.minecraft.network.chat.PlayerChatMessage;
 
 @Environment(EnvType.CLIENT)
 public interface LoggedChat {
-    static LoggedChat player(GameProfile gameProfile, Component component, PlayerChatMessage playerChatMessage) {
-        return new Player(gameProfile, component, playerChatMessage);
+    static LoggedChat player(GameProfile gameProfile, Component component, PlayerChatMessage playerChatMessage, ChatTrustLevel chatTrustLevel) {
+        return new Player(gameProfile, component, playerChatMessage, chatTrustLevel);
     }
 
     static LoggedChat system(Component component, Instant instant) {
@@ -32,13 +32,14 @@ public interface LoggedChat {
     boolean canReport(UUID var1);
 
     @Environment(EnvType.CLIENT)
-    public static record Player(GameProfile profile, Component displayName, PlayerChatMessage message) implements LoggedChat {
+    public static record Player(GameProfile profile, Component displayName, PlayerChatMessage message, ChatTrustLevel trustLevel) implements LoggedChat {
         private static final DateTimeFormatter TIME_FORMATTER;
 
-        public Player(GameProfile gameProfile, Component component, PlayerChatMessage playerChatMessage) {
+        public Player(GameProfile gameProfile, Component component, PlayerChatMessage playerChatMessage, ChatTrustLevel chatTrustLevel) {
             this.profile = gameProfile;
             this.displayName = component;
             this.message = playerChatMessage;
+            this.trustLevel = chatTrustLevel;
         }
 
         public Component toContentComponent() {
@@ -79,6 +80,10 @@ public interface LoggedChat {
 
         public PlayerChatMessage message() {
             return this.message;
+        }
+
+        public ChatTrustLevel trustLevel() {
+            return this.trustLevel;
         }
 
         static {
