@@ -137,21 +137,19 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
      * @apiNote This method should only be called on the server thread.
      */
     public void acceptPlayer() {
+        PlayerPublicKey playerPublicKey = null;
         if (!this.profile.isComplete()) {
             this.profile = this.toOfflineProfile(this.profile);
-        }
-
-        UUID uUID = this.profile.getId();
-        PlayerPublicKey playerPublicKey = null;
-
-        try {
-            SignatureVerifier signatureVerifier = this.server.getServicesSignatureVerifier();
-            playerPublicKey = getVerifiedPublicKey(this.publicKeyData, uUID, signatureVerifier, this.server.shouldEnforceSecureProfile());
-        } catch (ServerLoginNetworkHandler.LoginException loginException) {
-            LOGGER.error(loginException.getMessage(), loginException.getCause());
-            if (!this.connection.isLocal()) {
-                this.disconnect(loginException.getMessageText());
-                return;
+        } else {
+            try {
+                SignatureVerifier signatureVerifier = this.server.getServicesSignatureVerifier();
+                playerPublicKey = getVerifiedPublicKey(this.publicKeyData, this.profile.getId(), signatureVerifier, this.server.shouldEnforceSecureProfile());
+            } catch (ServerLoginNetworkHandler.LoginException loginException) {
+                LOGGER.error(loginException.getMessage(), loginException.getCause());
+                if (!this.connection.isLocal()) {
+                    this.disconnect(loginException.getMessageText());
+                    return;
+                }
             }
         }
 
@@ -169,7 +167,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
             }
 
             this.connection.send(new LoginSuccessS2CPacket(this.profile));
-            ServerPlayerEntity serverPlayerEntity = this.server.getPlayerManager().getPlayer(uUID);
+            ServerPlayerEntity serverPlayerEntity = this.server.getPlayerManager().getPlayer(this.profile.getId());
 
             try {
                 ServerPlayerEntity serverPlayerEntity2 = this.server.getPlayerManager().createPlayer(this.profile, playerPublicKey);
@@ -293,7 +291,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
                         ServerLoginNetworkHandler.this.state = ServerLoginNetworkHandler.State.READY_TO_ACCEPT;
                     } else if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {
                         ServerLoginNetworkHandler.LOGGER.warn("Failed to verify username but will let them in anyway!");
-                        ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.toOfflineProfile(gameProfile);
+                        ServerLoginNetworkHandler.this.profile = gameProfile;
                         ServerLoginNetworkHandler.this.state = ServerLoginNetworkHandler.State.READY_TO_ACCEPT;
                     } else {
                         ServerLoginNetworkHandler.this.disconnect(Text.translatable("multiplayer.disconnect.unverified_username"));
@@ -302,7 +300,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketListener {
                 } catch (AuthenticationUnavailableException authenticationUnavailableException) {
                     if (ServerLoginNetworkHandler.this.server.isSingleplayer()) {
                         ServerLoginNetworkHandler.LOGGER.warn("Authentication servers are down but will let them in anyway!");
-                        ServerLoginNetworkHandler.this.profile = ServerLoginNetworkHandler.this.toOfflineProfile(gameProfile);
+                        ServerLoginNetworkHandler.this.profile = gameProfile;
                         ServerLoginNetworkHandler.this.state = ServerLoginNetworkHandler.State.READY_TO_ACCEPT;
                     } else {
                         ServerLoginNetworkHandler.this.disconnect(Text.translatable("multiplayer.disconnect.authservers_down"));

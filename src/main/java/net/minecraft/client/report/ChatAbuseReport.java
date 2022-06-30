@@ -1,4 +1,4 @@
-package net.minecraft.client.network.abusereport;
+package net.minecraft.client.report;
 
 import com.mojang.authlib.minecraft.report.AbuseReport;
 import com.mojang.authlib.minecraft.report.AbuseReportLimits;
@@ -19,10 +19,6 @@ import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.report.AbuseReportContext;
-import net.minecraft.client.report.AbuseReportReason;
-import net.minecraft.client.report.ChatLog;
-import net.minecraft.client.report.ReceivedMessage;
 import net.minecraft.network.encryption.NetworkEncryptionUtils;
 import net.minecraft.network.message.SignedMessage;
 import net.minecraft.text.Text;

@@ -2883,8 +2883,6 @@
   "gui.abuseReport.reason.description": "Frágreiðing:",
   "gui.abuseReport.reason.hate_speech": "Haturstala",
   "gui.abuseReport.reason.narration": "%s: %s",
-  "gui.abuseReport.reason.profanity": "Spottan",
-  "gui.abuseReport.sending.title": "Sendur tína frágreiðing",
   "gui.acknowledge": "Vátta",
   "gui.advancements": "Framstig",
   "gui.all": "Alt",
