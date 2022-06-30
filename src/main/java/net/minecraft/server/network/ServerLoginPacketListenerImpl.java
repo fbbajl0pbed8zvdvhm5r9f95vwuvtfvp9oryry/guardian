@@ -99,21 +99,21 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
     }
 
     public void handleAcceptedLogin() {
+        ProfilePublicKey profilePublicKey = null;
         if (!this.gameProfile.isComplete()) {
             this.gameProfile = this.createFakeProfile(this.gameProfile);
-        }
-
-        UUID uUID = this.gameProfile.getId();
-        ProfilePublicKey profilePublicKey = null;
-
-        try {
-            SignatureValidator signatureValidator = this.server.getServiceSignatureValidator();
-            profilePublicKey = validatePublicKey(this.profilePublicKeyData, uUID, signatureValidator, this.server.enforceSecureProfile());
-        } catch (ServerLoginPacketListenerImpl.PublicKeyValidationException publicKeyValidationException) {
-            LOGGER.error(publicKeyValidationException.getMessage(), publicKeyValidationException.getCause());
-            if (!this.connection.isMemoryConnection()) {
-                this.disconnect(publicKeyValidationException.getComponent());
-                return;
+        } else {
+            try {
+                SignatureValidator signatureValidator = this.server.getServiceSignatureValidator();
+                profilePublicKey = validatePublicKey(
+                    this.profilePublicKeyData, this.gameProfile.getId(), signatureValidator, this.server.enforceSecureProfile()
+                );
+            } catch (ServerLoginPacketListenerImpl.PublicKeyValidationException publicKeyValidationException) {
+                LOGGER.error(publicKeyValidationException.getMessage(), publicKeyValidationException.getCause());
+                if (!this.connection.isMemoryConnection()) {
+                    this.disconnect(publicKeyValidationException.getComponent());
+                    return;
+                }
             }
         }
 
@@ -131,7 +131,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
             }
 
             this.connection.send(new ClientboundGameProfilePacket(this.gameProfile));
-            ServerPlayer serverPlayer = this.server.getPlayerList().getPlayer(uUID);
+            ServerPlayer serverPlayer = this.server.getPlayerList().getPlayer(this.gameProfile.getId());
 
             try {
                 ServerPlayer serverPlayer2 = this.server.getPlayerList().getPlayerForLogin(this.gameProfile, profilePublicKey);
@@ -259,7 +259,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
                         ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
                     } else if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
                         ServerLoginPacketListenerImpl.LOGGER.warn("Failed to verify username but will let them in anyway!");
-                        ServerLoginPacketListenerImpl.this.gameProfile = ServerLoginPacketListenerImpl.this.createFakeProfile(gameProfile);
+                        ServerLoginPacketListenerImpl.this.gameProfile = gameProfile;
                         ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
                     } else {
                         ServerLoginPacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.unverified_username"));
@@ -268,7 +268,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
                 } catch (AuthenticationUnavailableException authenticationUnavailableException) {
                     if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
                         ServerLoginPacketListenerImpl.LOGGER.warn("Authentication servers are down but will let them in anyway!");
-                        ServerLoginPacketListenerImpl.this.gameProfile = ServerLoginPacketListenerImpl.this.createFakeProfile(gameProfile);
+                        ServerLoginPacketListenerImpl.this.gameProfile = gameProfile;
                         ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
                     } else {
                         ServerLoginPacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.authservers_down"));

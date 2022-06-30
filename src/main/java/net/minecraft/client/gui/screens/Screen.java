@@ -34,7 +34,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
@@ -528,7 +527,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     }
 
     private boolean shouldRunNarration() {
-        return NarratorChatListener.INSTANCE.isActive();
+        return this.minecraft.getNarrator().isActive();
     }
 
     public void handleDelayedNarration() {
@@ -551,7 +550,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         this.narrationState.update(this::updateNarrationState);
         String string = this.narrationState.collectNarrationText(!bl);
         if (!string.isEmpty()) {
-            NarratorChatListener.INSTANCE.sayNow(string);
+            this.minecraft.getNarrator().sayNow(string);
         }
     }
 
