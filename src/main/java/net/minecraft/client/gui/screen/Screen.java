@@ -222,10 +222,6 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
                 m = this.height - o - 6;
             }
 
-            if (y - o - 8 < 0) {
-                m = y + 8;
-            }
-
             matrices.push();
             int p = -267386864;
             int q = 1347420415;

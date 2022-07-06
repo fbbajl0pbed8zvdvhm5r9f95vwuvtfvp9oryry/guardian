@@ -161,7 +161,7 @@ public interface Text extends Message, StringVisitable {
         }
 
         List<Text> list = this.withoutStyle();
-        List<Text> list2 = text.withoutStyle();
+        List<Text> list2 = text.getWithStyle(this.getStyle());
         return Collections.indexOfSubList(list, list2) != -1;
     }
 

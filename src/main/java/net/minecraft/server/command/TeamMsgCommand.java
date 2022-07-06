@@ -42,7 +42,7 @@ public class TeamMsgCommand {
         }
 
         Text text = team.getFormattedName().fillStyle(STYLE);
-        MessageSender messageSender = source.getChatMessageSender().withTeamName(text);
+        MessageSender messageSender = source.getChatMessageSender().withTargetName(text);
         List<ServerPlayerEntity> list = source.getServer()
             .getPlayerManager()
             .getPlayerList()
