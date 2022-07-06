@@ -220,10 +220,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
                 o = this.height - q - 6;
             }
 
-            if (j - q - 8 < 0) {
-                o = j + 8;
-            }
-
             poseStack.pushPose();
             int r = -267386864;
             int s = 1347420415;
