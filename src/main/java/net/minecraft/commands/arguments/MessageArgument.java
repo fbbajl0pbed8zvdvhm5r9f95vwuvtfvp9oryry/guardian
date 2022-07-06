@@ -16,7 +16,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.network.chat.ChatDecorator;
-import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MutableComponent;
@@ -44,8 +43,7 @@ public class MessageArgument implements SignedArgument<Message> {
         CommandSigningContext commandSigningContext = ((CommandSourceStack)commandContext.getSource()).getSigningContext();
         MessageSignature messageSignature = commandSigningContext.getArgumentSignature(string);
         boolean bl = commandSigningContext.signedArgumentPreview(string);
-        ChatSender chatSender = ((CommandSourceStack)commandContext.getSource()).asChatSender();
-        return messageSignature.isValid(chatSender.profileId()) ? new ChatMessage(message.text, component, messageSignature, bl) : new ChatMessage(message.text, component, MessageSignature.unsigned(), false);
+        return new ChatMessage(message.text, component, messageSignature, bl);
     }
 
     public Message parse(StringReader stringReader) throws CommandSyntaxException {

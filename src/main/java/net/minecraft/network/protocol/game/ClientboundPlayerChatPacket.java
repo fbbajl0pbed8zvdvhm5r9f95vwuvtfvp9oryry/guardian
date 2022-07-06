@@ -27,6 +27,10 @@ public record ClientboundPlayerChatPacket(Component signedContent, Optional<Comp
         this.saltSignature = saltSignaturePair;
     }
 
+    public static ClientboundPlayerChatPacket system(Component component, int i, ChatSender chatSender, Instant instant) {
+        return new ClientboundPlayerChatPacket(component, Optional.empty(), i, chatSender, instant, Crypt.SaltSignaturePair.EMPTY);
+    }
+
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeComponent(this.signedContent);
         friendlyByteBuf.writeOptional(this.unsignedContent, FriendlyByteBuf::writeComponent);

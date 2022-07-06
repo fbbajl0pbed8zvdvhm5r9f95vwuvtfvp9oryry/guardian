@@ -674,6 +674,7 @@ public class Options {
         }, (double_) -> {
             return (int)(double_ * 10.0);
         }), Codec.doubleRange(0.0, 6.0), 0.0, (double_) -> {
+            Minecraft.getInstance().getChatListener().setMessageDelay(double_);
         });
         this.mipmapLevels = new OptionInstance("options.mipmapLevels", OptionInstance.noTooltip(), (component, integer) -> {
             return (Component)(integer == 0 ? CommonComponents.optionStatus(component, false) : genericValueLabel(component, integer));

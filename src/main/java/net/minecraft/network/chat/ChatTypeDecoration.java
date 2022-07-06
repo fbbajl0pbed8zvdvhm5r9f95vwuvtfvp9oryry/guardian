@@ -24,13 +24,18 @@ public record ChatTypeDecoration(String translationKey, List<Parameter> paramete
         return new ChatTypeDecoration(string, List.of(ChatTypeDecoration.Parameter.SENDER, ChatTypeDecoration.Parameter.CONTENT), Style.EMPTY);
     }
 
-    public static ChatTypeDecoration directMessage(String string) {
+    public static ChatTypeDecoration incomingDirectMessage(String string) {
         Style style = Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true);
         return new ChatTypeDecoration(string, List.of(ChatTypeDecoration.Parameter.SENDER, ChatTypeDecoration.Parameter.CONTENT), style);
     }
 
+    public static ChatTypeDecoration outgoingDirectMessage(String string) {
+        Style style = Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true);
+        return new ChatTypeDecoration(string, List.of(ChatTypeDecoration.Parameter.TARGET, ChatTypeDecoration.Parameter.CONTENT), style);
+    }
+
     public static ChatTypeDecoration teamMessage(String string) {
-        return new ChatTypeDecoration(string, List.of(ChatTypeDecoration.Parameter.TEAM_NAME, ChatTypeDecoration.Parameter.SENDER, ChatTypeDecoration.Parameter.CONTENT), Style.EMPTY);
+        return new ChatTypeDecoration(string, List.of(ChatTypeDecoration.Parameter.TARGET, ChatTypeDecoration.Parameter.SENDER, ChatTypeDecoration.Parameter.CONTENT), Style.EMPTY);
     }
 
     public Component decorate(Component component, ChatSender chatSender) {
@@ -65,8 +70,8 @@ public record ChatTypeDecoration(String translationKey, List<Parameter> paramete
         SENDER("sender", (component, chatSender) -> {
             return chatSender.name();
         }),
-        TEAM_NAME("team_name", (component, chatSender) -> {
-            return chatSender.teamName();
+        TARGET("target", (component, chatSender) -> {
+            return chatSender.targetName();
         }),
         CONTENT("content", (component, chatSender) -> {
             return component;

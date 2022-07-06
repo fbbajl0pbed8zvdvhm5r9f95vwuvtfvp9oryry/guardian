@@ -7,9 +7,12 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -17,6 +20,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 
 @Environment(EnvType.CLIENT)
@@ -40,58 +44,81 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
         RenderSystem.disableScissor();
     }
 
-    public void updatePlayerList(Collection<UUID> collection, double d) {
-        this.addOnlinePlayers(collection);
-        this.updateFiltersAndScroll(d);
+    public void updatePlayerList(Collection<UUID> collection, double d, boolean bl) {
+        Map<UUID, PlayerEntry> map = new HashMap();
+        this.addOnlinePlayers(collection, map);
+        this.updatePlayersFromChatLog(map, bl);
+        this.updateFiltersAndScroll(map.values(), d);
     }
 
-    public void updatePlayerListWithLog(Collection<UUID> collection, double d) {
-        this.addOnlinePlayers(collection);
-        this.addPlayersFromLog(collection);
-        this.updateFiltersAndScroll(d);
-    }
+    private void addOnlinePlayers(Collection<UUID> collection, Map<UUID, PlayerEntry> map) {
+        ClientPacketListener clientPacketListener = this.minecraft.player.connection;
+        Iterator var4 = collection.iterator();
 
-    private void addOnlinePlayers(Collection<UUID> collection) {
-        this.players.clear();
-        Iterator var2 = collection.iterator();
-
-        while(var2.hasNext()) {
-            UUID uUID = (UUID)var2.next();
-            PlayerInfo playerInfo = this.minecraft.player.connection.getPlayerInfo(uUID);
+        while(var4.hasNext()) {
+            UUID uUID = (UUID)var4.next();
+            PlayerInfo playerInfo = clientPacketListener.getPlayerInfo(uUID);
             if (playerInfo != null) {
-                List var10000 = this.players;
-                Minecraft var10003 = this.minecraft;
-                SocialInteractionsScreen var10004 = this.socialInteractionsScreen;
-                UUID var10005 = playerInfo.getProfile().getId();
-                String var10006 = playerInfo.getProfile().getName();
+                UUID uUID2 = playerInfo.getProfile().getId();
+                Minecraft var10004 = this.minecraft;
+                SocialInteractionsScreen var10005 = this.socialInteractionsScreen;
+                String var10007 = playerInfo.getProfile().getName();
                 Objects.requireNonNull(playerInfo);
-                var10000.add(new PlayerEntry(var10003, var10004, var10005, var10006, playerInfo::getSkinLocation));
-            }
-        }
-
-        this.players.sort((playerEntry, playerEntry2) -> {
-            return playerEntry.getPlayerName().compareToIgnoreCase(playerEntry2.getPlayerName());
-        });
-    }
-
-    private void addPlayersFromLog(Collection<UUID> collection) {
-        Collection<GameProfile> collection2 = this.minecraft.getReportingContext().chatLog().selectAllDescending().distinctGameProfiles();
-        Iterator var3 = collection2.iterator();
-
-        while(var3.hasNext()) {
-            GameProfile gameProfile = (GameProfile)var3.next();
-            if (!collection.contains(gameProfile.getId())) {
-                PlayerEntry playerEntry = new PlayerEntry(this.minecraft, this.socialInteractionsScreen, gameProfile.getId(), gameProfile.getName(), Suppliers.memoize(() -> {
-                    return this.minecraft.getSkinManager().getInsecureSkinLocation(gameProfile);
-                }));
-                playerEntry.setRemoved(true);
-                this.players.add(playerEntry);
+                map.put(uUID2, new PlayerEntry(var10004, var10005, uUID2, var10007, playerInfo::getSkinLocation));
             }
         }
 
     }
 
-    private void updateFiltersAndScroll(double d) {
+    private void updatePlayersFromChatLog(Map<UUID, PlayerEntry> map, boolean bl) {
+        Collection<GameProfile> collection = this.minecraft.getReportingContext().chatLog().selectAllDescending().distinctGameProfiles();
+        Iterator var4 = collection.iterator();
+
+        while(true) {
+            PlayerEntry playerEntry2;
+            do {
+                if (!var4.hasNext()) {
+                    return;
+                }
+
+                GameProfile gameProfile = (GameProfile)var4.next();
+                if (bl) {
+                    playerEntry2 = (PlayerEntry)map.computeIfAbsent(gameProfile.getId(), (uUID) -> {
+                        PlayerEntry playerEntry = new PlayerEntry(this.minecraft, this.socialInteractionsScreen, gameProfile.getId(), gameProfile.getName(), Suppliers.memoize(() -> {
+                            return this.minecraft.getSkinManager().getInsecureSkinLocation(gameProfile);
+                        }));
+                        playerEntry.setRemoved(true);
+                        return playerEntry;
+                    });
+                    break;
+                }
+
+                playerEntry2 = (PlayerEntry)map.get(gameProfile.getId());
+            } while(playerEntry2 == null);
+
+            playerEntry2.setHasRecentMessages(true);
+        }
+    }
+
+    private void sortPlayerEntries() {
+        this.players.sort(Comparator.comparing((playerEntry) -> {
+            if (playerEntry.getPlayerId().equals(this.minecraft.getUser().getProfileId())) {
+                return 0;
+            } else if (playerEntry.getPlayerId().version() == 2) {
+                return 3;
+            } else {
+                return playerEntry.hasRecentMessages() ? 1 : 2;
+            }
+        }).thenComparing((playerEntry) -> {
+            int i = playerEntry.getPlayerName().codePointAt(0);
+            return i != 95 && (i < 97 || i > 122) && (i < 65 || i > 90) && (i < 48 || i > 57) ? 1 : 0;
+        }).thenComparing(PlayerEntry::getPlayerName, String::compareToIgnoreCase));
+    }
+
+    private void updateFiltersAndScroll(Collection<PlayerEntry> collection, double d) {
+        this.players.clear();
+        this.players.addAll(collection);
+        this.sortPlayerEntries();
         this.updateFilteredPlayers();
         this.replaceEntries(this.players);
         this.setScrollAmount(d);

@@ -568,6 +568,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.realms32BitWarningStatus = new Realms32BitWarningStatus(this);
         this.narrator = new GameNarrator(this);
         this.chatListener = new ChatListener(this);
+        this.chatListener.setMessageDelay((Double)this.options.chatDelay().get());
         this.reportingContext = ReportingContext.create(ReportEnvironment.local(), this.userApiService);
         LoadingOverlay.registerTextures(this);
         List<PackResources> list = this.resourcePackRepository.openAllSelected();
@@ -1383,8 +1384,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var20) {
-                    var22.addSuppressed(var20);
+                } catch (Throwable var19) {
+                    var22.addSuppressed(var19);
                 }
 
                 throw var22;
@@ -1401,8 +1402,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var19) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
+                    } catch (IOException var20) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
                     }
                 }
 
@@ -1730,6 +1731,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.profiler.push("gui");
+        this.chatListener.tick();
         this.gui.tick(this.pause);
         this.profiler.pop();
         this.gameRenderer.pick(1.0F);

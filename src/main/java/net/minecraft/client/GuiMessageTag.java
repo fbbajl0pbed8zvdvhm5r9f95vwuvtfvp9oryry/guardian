@@ -15,8 +15,10 @@ import net.minecraft.resources.ResourceLocation;
 public record GuiMessageTag(int indicatorColor, @Nullable Icon icon, @Nullable Component text, @Nullable String logTag) {
     private static final Component CHAT_NOT_SECURE_TEXT;
     private static final Component CHAT_MODIFIED_TEXT;
+    private static final int SYSTEM_INDICATOR_COLOR = 10526880;
     private static final int CHAT_NOT_SECURE_INDICATOR_COLOR = 15224664;
     private static final int CHAT_MODIFIED_INDICATOR_COLOR = 15386724;
+    private static final GuiMessageTag SYSTEM;
     private static final GuiMessageTag CHAT_NOT_SECURE;
     static final ResourceLocation TEXTURE_LOCATION;
 
@@ -25,6 +27,10 @@ public record GuiMessageTag(int indicatorColor, @Nullable Icon icon, @Nullable C
         this.icon = icon;
         this.text = component;
         this.logTag = string;
+    }
+
+    public static GuiMessageTag system() {
+        return SYSTEM;
     }
 
     public static GuiMessageTag chatNotSecure() {
@@ -59,6 +65,7 @@ public record GuiMessageTag(int indicatorColor, @Nullable Icon icon, @Nullable C
     static {
         CHAT_NOT_SECURE_TEXT = Component.translatable("chat.tag.not_secure").withStyle(ChatFormatting.UNDERLINE);
         CHAT_MODIFIED_TEXT = Component.translatable("chat.tag.modified").withStyle(ChatFormatting.UNDERLINE);
+        SYSTEM = new GuiMessageTag(10526880, (Icon)null, (Component)null, "System");
         CHAT_NOT_SECURE = new GuiMessageTag(15224664, GuiMessageTag.Icon.CHAT_NOT_SECURE, CHAT_NOT_SECURE_TEXT, "Not Secure");
         TEXTURE_LOCATION = new ResourceLocation("textures/gui/chat_tags.png");
     }

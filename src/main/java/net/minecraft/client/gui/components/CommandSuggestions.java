@@ -197,7 +197,7 @@ public class CommandSuggestions {
         } else {
             String string2 = string.substring(0, i);
             j = getLastWordIndex(string2);
-            Collection<String> collection = this.minecraft.player.connection.getSuggestionsProvider().getOnlinePlayerNames();
+            Collection<String> collection = this.minecraft.player.connection.getSuggestionsProvider().getCustomTabSugggestions();
             this.pendingSuggestions = SharedSuggestionProvider.suggest((Iterable)collection, new SuggestionsBuilder(string2, j));
         }
 

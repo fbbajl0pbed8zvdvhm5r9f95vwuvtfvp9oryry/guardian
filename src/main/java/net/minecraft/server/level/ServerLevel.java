@@ -1313,16 +1313,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var21) {
+        } catch (Throwable var18) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var13) {
-                    var21.addSuppressed(var13);
+                } catch (Throwable var14) {
+                    var18.addSuppressed(var14);
                 }
             }
 
-            throw var21;
+            throw var18;
         }
 
         if (writer2 != null) {
@@ -1355,16 +1355,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var19) {
+        } catch (Throwable var21) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var14) {
-                    var19.addSuppressed(var14);
+                } catch (Throwable var13) {
+                    var21.addSuppressed(var13);
                 }
             }
 
-            throw var19;
+            throw var21;
         }
 
         if (writer4 != null) {
@@ -1376,16 +1376,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var20) {
+        } catch (Throwable var19) {
             if (writer5 != null) {
                 try {
                     writer5.close();
                 } catch (Throwable var12) {
-                    var20.addSuppressed(var12);
+                    var19.addSuppressed(var12);
                 }
             }
 
-            throw var20;
+            throw var19;
         }
 
         if (writer5 != null) {
@@ -1397,16 +1397,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var18) {
+        } catch (Throwable var20) {
             if (writer6 != null) {
                 try {
                     writer6.close();
                 } catch (Throwable var15) {
-                    var18.addSuppressed(var15);
+                    var20.addSuppressed(var15);
                 }
             }
 
-            throw var18;
+            throw var20;
         }
 
         if (writer6 != null) {

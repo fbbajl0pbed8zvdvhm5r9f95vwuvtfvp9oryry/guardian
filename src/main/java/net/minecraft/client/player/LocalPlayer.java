@@ -335,7 +335,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             LOGGER.error((String)"Failed to sign chat message: '{}'", (Object)component.getString(), (Object)var4);
         }
 
-        return MessageSignature.unsigned();
+        return MessageSignature.unsigned(this.getUUID());
     }
 
     private void sendCommand(MessageSigner messageSigner, String string, @Nullable Component component) {
