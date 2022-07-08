@@ -3221,8 +3221,6 @@
   "gui.socialInteractions.tab_blocked": "Блокланган",
   "gui.socialInteractions.tab_hidden": "Яшерелгән",
   "gui.socialInteractions.title": "Социаль гамәлләр",
-  "gui.socialInteractions.tooltip.hide": "Чатта %s хәбәрләрен яшерергә",
-  "gui.socialInteractions.tooltip.show": "Чатта %s хәбәрләрен күрсәтергә",
   "gui.stats": "Статистика",
   "gui.toMenu": "Серверлар исемлегенә",
   "gui.toTitle": "Баш экранга кайту",

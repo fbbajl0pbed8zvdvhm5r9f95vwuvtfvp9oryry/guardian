@@ -9,8 +9,10 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
+import net.minecraft.network.chat.OutgoingPlayerChatMessage;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.FilteredText;
 
 public class MsgCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
@@ -18,16 +20,16 @@ public class MsgCommand {
             Commands.literal("msg")
                 .then(
                     Commands.argument("targets", EntityArgument.players())
-                        .then(
-                            Commands.argument("message", MessageArgument.message())
-                                .executes(
-                                    commandContext -> sendMessage(
-                                        commandContext.getSource(),
-                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                        MessageArgument.getChatMessage(commandContext, "message")
-                                    )
-                                )
-                        )
+                        .then(Commands.argument("message", MessageArgument.message()).executes(commandContext -> {
+                            MessageArgument.ChatMessage chatMessage = MessageArgument.getChatMessage(commandContext, "message");
+
+                            try {
+                                return sendMessage(commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), chatMessage);
+                            } catch (Exception exception) {
+                                chatMessage.consume(commandContext.getSource());
+                                throw exception;
+                            }
+                        }))
                 )
         );
         commandDispatcher.register(Commands.literal("tell").redirect(literalCommandNode));
@@ -35,21 +37,28 @@ public class MsgCommand {
     }
 
     private static int sendMessage(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, MessageArgument.ChatMessage chatMessage) {
-        if (collection.isEmpty()) {
-            return 0;
-        }
-
         ChatSender chatSender = commandSourceStack.asChatSender();
-        chatMessage.resolve(commandSourceStack).thenAcceptAsync(filteredText -> {
-            for (ServerPlayer serverPlayer : collection) {
-                ChatSender chatSender2 = chatSender.withTargetName(serverPlayer.getDisplayName());
-                commandSourceStack.sendChatMessage(chatSender2, filteredText.raw(), ChatType.MSG_COMMAND_OUTGOING);
-                PlayerChatMessage playerChatMessage = filteredText.filter(commandSourceStack, serverPlayer);
-                if (playerChatMessage != null) {
-                    serverPlayer.sendChatMessage(playerChatMessage, chatSender, ChatType.MSG_COMMAND_INCOMING);
-                }
-            }
-        }, commandSourceStack.getServer());
+        ChatType.Bound bound = ChatType.bind(ChatType.MSG_COMMAND_INCOMING, commandSourceStack);
+        chatMessage.resolve(commandSourceStack)
+            .thenAcceptAsync(
+                filteredText -> {
+                    FilteredText<OutgoingPlayerChatMessage> filteredText2 = OutgoingPlayerChatMessage.createFromFiltered(
+                        (FilteredText<PlayerChatMessage>)filteredText, chatSender
+                    );
+
+                    for (ServerPlayer serverPlayer : collection) {
+                        ChatType.Bound bound2 = ChatType.bind(ChatType.MSG_COMMAND_OUTGOING, commandSourceStack).withTargetName(serverPlayer.getDisplayName());
+                        commandSourceStack.sendChatMessage(filteredText2.raw(), bound2);
+                        OutgoingPlayerChatMessage outgoingPlayerChatMessage = filteredText2.filter(commandSourceStack, serverPlayer);
+                        if (outgoingPlayerChatMessage != null) {
+                            serverPlayer.sendChatMessage(outgoingPlayerChatMessage, bound);
+                        }
+                    }
+
+                    filteredText2.raw().sendHeadersToRemainingPlayers(commandSourceStack.getServer().getPlayerList());
+                },
+                commandSourceStack.getServer()
+            );
         return collection.size();
     }
 }

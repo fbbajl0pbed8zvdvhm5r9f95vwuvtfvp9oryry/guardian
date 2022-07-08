@@ -3204,8 +3204,6 @@
   "gui.socialInteractions.tab_blocked": "Zablokovani",
   "gui.socialInteractions.tab_hidden": "Ukryti",
   "gui.socialInteractions.title": "Socialne interakcije",
-  "gui.socialInteractions.tooltip.hide": "Ukryj poslanja od %s v čatu",
-  "gui.socialInteractions.tooltip.show": "Ukaži poslanja od %s v čatu",
   "gui.stats": "Statistiky",
   "gui.toMenu": "Nazad do spisu serverov",
   "gui.toTitle": "Nazad do glavnogo menju",

@@ -24,7 +24,9 @@ public class SayCommand {
                                 chatMessage.resolve(commandSourceStack)
                                     .thenAcceptAsync(
                                         filteredText -> playerList.broadcastChatMessage(
-                                            (FilteredText<PlayerChatMessage>)filteredText, commandSourceStack, ChatType.SAY_COMMAND
+                                            (FilteredText<PlayerChatMessage>)filteredText,
+                                            commandSourceStack,
+                                            ChatType.bind(ChatType.SAY_COMMAND, commandSourceStack)
                                         ),
                                         commandSourceStack.getServer()
                                     );

@@ -3095,8 +3095,6 @@
   "gui.socialInteractions.tab_blocked": "Imblokkat",
   "gui.socialInteractions.tab_hidden": "Moħbi",
   "gui.socialInteractions.title": "Interazzjonijiet Soċjali",
-  "gui.socialInteractions.tooltip.hide": "Aħbi l-messaġġi minn %s fiċ-chat",
-  "gui.socialInteractions.tooltip.show": "Uri l-messaġġi minn %s fiċ-chat",
   "gui.stats": "Statistiċi",
   "gui.toMenu": "Lura għal-lista tas-server",
   "gui.toTitle": "Lura għall-Iskrin tat-Titlu",

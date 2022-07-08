@@ -23,7 +23,9 @@ public class EmoteCommands {
                                 chatMessage.resolve(commandSourceStack)
                                     .thenAcceptAsync(
                                         filteredText -> playerList.broadcastChatMessage(
-                                            (FilteredText<PlayerChatMessage>)filteredText, commandSourceStack, ChatType.EMOTE_COMMAND
+                                            (FilteredText<PlayerChatMessage>)filteredText,
+                                            commandSourceStack,
+                                            ChatType.bind(ChatType.EMOTE_COMMAND, commandSourceStack)
                                         ),
                                         commandSourceStack.getServer()
                                     );
