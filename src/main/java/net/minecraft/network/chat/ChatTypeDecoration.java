@@ -38,17 +38,17 @@ public record ChatTypeDecoration(String translationKey, List<Parameter> paramete
         return new ChatTypeDecoration(string, List.of(ChatTypeDecoration.Parameter.TARGET, ChatTypeDecoration.Parameter.SENDER, ChatTypeDecoration.Parameter.CONTENT), Style.EMPTY);
     }
 
-    public Component decorate(Component component, ChatSender chatSender) {
-        Object[] objects = this.resolveParameters(component, chatSender);
+    public Component decorate(Component component, ChatType.Bound bound) {
+        Object[] objects = this.resolveParameters(component, bound);
         return Component.translatable(this.translationKey, objects).withStyle(this.style);
     }
 
-    private Component[] resolveParameters(Component component, ChatSender chatSender) {
+    private Component[] resolveParameters(Component component, ChatType.Bound bound) {
         Component[] components = new Component[this.parameters.size()];
 
         for(int i = 0; i < components.length; ++i) {
             Parameter parameter = (Parameter)this.parameters.get(i);
-            components[i] = parameter.select(component, chatSender);
+            components[i] = parameter.select(component, bound);
         }
 
         return components;
@@ -67,13 +67,13 @@ public record ChatTypeDecoration(String translationKey, List<Parameter> paramete
     }
 
     public static enum Parameter implements StringRepresentable {
-        SENDER("sender", (component, chatSender) -> {
-            return chatSender.name();
+        SENDER("sender", (component, bound) -> {
+            return bound.name();
         }),
-        TARGET("target", (component, chatSender) -> {
-            return chatSender.targetName();
+        TARGET("target", (component, bound) -> {
+            return bound.targetName();
         }),
-        CONTENT("content", (component, chatSender) -> {
+        CONTENT("content", (component, bound) -> {
             return component;
         });
 
@@ -86,8 +86,8 @@ public record ChatTypeDecoration(String translationKey, List<Parameter> paramete
             this.selector = selector;
         }
 
-        public Component select(Component component, ChatSender chatSender) {
-            Component component2 = this.selector.select(component, chatSender);
+        public Component select(Component component, ChatType.Bound bound) {
+            Component component2 = this.selector.select(component, bound);
             return (Component)Objects.requireNonNullElse(component2, CommonComponents.EMPTY);
         }
 
@@ -97,7 +97,7 @@ public record ChatTypeDecoration(String translationKey, List<Parameter> paramete
 
         public interface Selector {
             @Nullable
-            Component select(Component var1, ChatSender var2);
+            Component select(Component var1, ChatType.Bound var2);
         }
     }
 }

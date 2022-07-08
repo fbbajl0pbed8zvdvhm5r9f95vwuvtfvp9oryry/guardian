@@ -15,9 +15,11 @@ import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.OutgoingPlayerChatMessage;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.FilteredText;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.PlayerTeam;
 
@@ -27,7 +29,14 @@ public class TeamMsgCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register((LiteralArgumentBuilder)Commands.literal("teammsg").then(Commands.argument("message", MessageArgument.message()).executes((commandContext) -> {
-            return sendMessage((CommandSourceStack)commandContext.getSource(), MessageArgument.getChatMessage(commandContext, "message"));
+            MessageArgument.ChatMessage chatMessage = MessageArgument.getChatMessage(commandContext, "message");
+
+            try {
+                return sendMessage((CommandSourceStack)commandContext.getSource(), chatMessage);
+            } catch (Exception var3) {
+                chatMessage.consume((CommandSourceStack)commandContext.getSource());
+                throw var3;
+            }
         })));
         commandDispatcher.register((LiteralArgumentBuilder)Commands.literal("tm").redirect(literalCommandNode));
     }
@@ -39,31 +48,30 @@ public class TeamMsgCommand {
             throw ERROR_NOT_ON_TEAM.create();
         } else {
             Component component = playerTeam.getFormattedDisplayName().withStyle(SUGGEST_STYLE);
-            ChatSender chatSender = commandSourceStack.asChatSender().withTargetName(component);
+            ChatSender chatSender = commandSourceStack.asChatSender();
+            ChatType.Bound bound = ChatType.bind(ChatType.TEAM_MSG_COMMAND, commandSourceStack).withTargetName(component);
             List<ServerPlayer> list = commandSourceStack.getServer().getPlayerList().getPlayers().stream().filter((serverPlayer) -> {
                 return serverPlayer == entity || serverPlayer.getTeam() == playerTeam;
             }).toList();
-            if (list.isEmpty()) {
-                return 0;
-            } else {
-                chatMessage.resolve(commandSourceStack).thenAcceptAsync((filteredText) -> {
-                    Iterator var6 = list.iterator();
+            chatMessage.resolve(commandSourceStack).thenAcceptAsync((filteredText) -> {
+                FilteredText<OutgoingPlayerChatMessage> filteredText2 = OutgoingPlayerChatMessage.createFromFiltered(filteredText, chatSender);
+                Iterator var8 = list.iterator();
 
-                    while(var6.hasNext()) {
-                        ServerPlayer serverPlayer = (ServerPlayer)var6.next();
-                        if (serverPlayer == entity) {
-                            serverPlayer.sendSystemMessage(Component.translatable("chat.type.team.sent", component, commandSourceStack.getDisplayName(), ((PlayerChatMessage)filteredText.raw()).serverContent()));
-                        } else {
-                            PlayerChatMessage playerChatMessage = (PlayerChatMessage)filteredText.filter(commandSourceStack, serverPlayer);
-                            if (playerChatMessage != null) {
-                                serverPlayer.sendChatMessage(playerChatMessage, chatSender, ChatType.TEAM_MSG_COMMAND);
-                            }
+                while(var8.hasNext()) {
+                    ServerPlayer serverPlayer = (ServerPlayer)var8.next();
+                    if (serverPlayer == entity) {
+                        serverPlayer.sendSystemMessage(Component.translatable("chat.type.team.sent", component, commandSourceStack.getDisplayName(), ((PlayerChatMessage)filteredText.raw()).serverContent()));
+                    } else {
+                        OutgoingPlayerChatMessage outgoingPlayerChatMessage = (OutgoingPlayerChatMessage)filteredText2.filter(commandSourceStack, serverPlayer);
+                        if (outgoingPlayerChatMessage != null) {
+                            serverPlayer.sendChatMessage(outgoingPlayerChatMessage, bound);
                         }
                     }
+                }
 
-                }, commandSourceStack.getServer());
-                return list.size();
-            }
+                ((OutgoingPlayerChatMessage)filteredText2.raw()).sendHeadersToRemainingPlayers(commandSourceStack.getServer().getPlayerList());
+            }, commandSourceStack.getServer());
+            return list.size();
         }
     }
 

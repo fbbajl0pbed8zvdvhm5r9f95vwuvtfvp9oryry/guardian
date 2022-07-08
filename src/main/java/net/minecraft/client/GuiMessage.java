@@ -4,13 +4,15 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
-public record GuiMessage(int addedTime, Component content, @Nullable GuiMessageTag tag) {
-    public GuiMessage(int i, Component component, @Nullable GuiMessageTag guiMessageTag) {
+public record GuiMessage(int addedTime, Component content, @Nullable MessageSignature headerSignature, @Nullable GuiMessageTag tag) {
+    public GuiMessage(int i, Component component, @Nullable MessageSignature messageSignature, @Nullable GuiMessageTag guiMessageTag) {
         this.addedTime = i;
         this.content = component;
+        this.headerSignature = messageSignature;
         this.tag = guiMessageTag;
     }
 
@@ -20,6 +22,11 @@ public record GuiMessage(int addedTime, Component content, @Nullable GuiMessageT
 
     public Component content() {
         return this.content;
+    }
+
+    @Nullable
+    public MessageSignature headerSignature() {
+        return this.headerSignature;
     }
 
     @Nullable

@@ -85,11 +85,11 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.PlayerChatMessage;
+import net.minecraft.network.chat.MessageSignature;
+import net.minecraft.network.chat.SignedMessageChain;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -117,6 +117,7 @@ import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
 import net.minecraft.network.protocol.game.ClientboundCustomChatCompletionsPacket;
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.game.ClientboundCustomSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundDeleteChatPacket;
 import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
@@ -142,6 +143,7 @@ import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
 import net.minecraft.network.protocol.game.ClientboundPingPacket;
 import net.minecraft.network.protocol.game.ClientboundPlaceGhostRecipePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerChatHeaderPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerChatPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatEndPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket;
@@ -308,9 +310,11 @@ public class ClientPacketListener implements ClientGamePacketListener {
     private Set<ResourceKey<Level>> levels;
     private RegistryAccess.Frozen registryAccess;
     private final ClientTelemetryManager telemetryManager;
+    private final SignedMessageChain.Encoder signedMessageEncoder;
 
     public ClientPacketListener(Minecraft minecraft, Screen screen, Connection connection, GameProfile gameProfile, ClientTelemetryManager clientTelemetryManager) {
         this.registryAccess = (RegistryAccess.Frozen)RegistryAccess.BUILTIN.get();
+        this.signedMessageEncoder = (new SignedMessageChain()).encoder();
         this.minecraft = minecraft;
         this.callbackScreen = screen;
         this.connection = connection;
@@ -752,11 +756,22 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public void handlePlayerChat(ClientboundPlayerChatPacket clientboundPlayerChatPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundPlayerChatPacket, this, (BlockableEventLoop)this.minecraft);
-        Registry<ChatType> registry = this.registryAccess.registryOrThrow(Registry.CHAT_TYPE_REGISTRY);
-        ChatType chatType = clientboundPlayerChatPacket.resolveType(registry);
-        ChatSender chatSender = clientboundPlayerChatPacket.sender();
-        PlayerChatMessage playerChatMessage = clientboundPlayerChatPacket.getMessage();
-        this.minecraft.getChatListener().handleChatMessage(chatType, playerChatMessage, chatSender);
+        ChatType.Bound bound = clientboundPlayerChatPacket.resolveChatType(this.registryAccess);
+        this.minecraft.getChatListener().handleChatMessage(clientboundPlayerChatPacket.message(), bound);
+    }
+
+    public void handlePlayerChatHeader(ClientboundPlayerChatHeaderPacket clientboundPlayerChatHeaderPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundPlayerChatHeaderPacket, this, (BlockableEventLoop)this.minecraft);
+        this.minecraft.getChatListener().handleChatHeader(clientboundPlayerChatHeaderPacket.header(), clientboundPlayerChatHeaderPacket.headerSignature(), clientboundPlayerChatHeaderPacket.bodyDigest());
+    }
+
+    public void handleDeleteChat(ClientboundDeleteChatPacket clientboundDeleteChatPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundDeleteChatPacket, this, (BlockableEventLoop)this.minecraft);
+        MessageSignature messageSignature = clientboundDeleteChatPacket.messageSignature();
+        if (!this.minecraft.getChatListener().removeFromDelayedMessageQueue(messageSignature)) {
+            this.minecraft.gui.getChat().deleteMessage(messageSignature);
+        }
+
     }
 
     public void handleAnimate(ClientboundAnimatePacket clientboundAnimatePacket) {
@@ -2245,6 +2260,10 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
     public RegistryAccess registryAccess() {
         return this.registryAccess;
+    }
+
+    public SignedMessageChain.Encoder signedMessageEncoder() {
+        return this.signedMessageEncoder;
     }
 }
 

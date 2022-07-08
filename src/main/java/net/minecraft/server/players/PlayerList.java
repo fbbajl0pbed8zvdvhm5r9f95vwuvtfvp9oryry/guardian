@@ -12,6 +12,7 @@ import java.io.File;
 import java.net.SocketAddress;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -21,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.FileUtil;
@@ -36,6 +38,7 @@ import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.OutgoingPlayerChatMessage;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
@@ -790,40 +793,59 @@ public abstract class PlayerList {
 
     }
 
-    public void broadcastChatMessage(FilteredText<PlayerChatMessage> filteredText, CommandSourceStack commandSourceStack, ResourceKey<ChatType> resourceKey) {
+    public void broadcastChatMessage(FilteredText<PlayerChatMessage> filteredText, CommandSourceStack commandSourceStack, ChatType.Bound bound) {
         ServerPlayer serverPlayer = commandSourceStack.getPlayer();
         if (serverPlayer != null) {
-            this.broadcastChatMessage(filteredText, serverPlayer, resourceKey);
+            this.broadcastChatMessage(filteredText, serverPlayer, bound);
         } else {
-            this.broadcastChatMessage((PlayerChatMessage)filteredText.raw(), commandSourceStack.asChatSender(), resourceKey);
+            this.broadcastChatMessage((PlayerChatMessage)filteredText.raw(), commandSourceStack.asChatSender(), bound);
         }
 
     }
 
-    public void broadcastChatMessage(FilteredText<PlayerChatMessage> filteredText, ServerPlayer serverPlayer, ResourceKey<ChatType> resourceKey) {
-        this.broadcastChatMessage((PlayerChatMessage)filteredText.raw(), (serverPlayer2) -> {
-            return (PlayerChatMessage)filteredText.filter(serverPlayer, serverPlayer2);
-        }, serverPlayer.asChatSender(), resourceKey);
+    public void broadcastChatMessage(FilteredText<PlayerChatMessage> filteredText, ServerPlayer serverPlayer, ChatType.Bound bound) {
+        Objects.requireNonNull(serverPlayer);
+        this.broadcastChatMessage(filteredText, serverPlayer::shouldFilterMessageTo, serverPlayer.asChatSender(), bound);
     }
 
-    public void broadcastChatMessage(PlayerChatMessage playerChatMessage, ChatSender chatSender, ResourceKey<ChatType> resourceKey) {
-        this.broadcastChatMessage(playerChatMessage, (serverPlayer) -> {
-            return playerChatMessage;
-        }, chatSender, resourceKey);
+    public void broadcastChatMessage(PlayerChatMessage playerChatMessage, ChatSender chatSender, ChatType.Bound bound) {
+        this.broadcastChatMessage(FilteredText.passThrough(playerChatMessage), (serverPlayer) -> {
+            return false;
+        }, chatSender, bound);
     }
 
-    public void broadcastChatMessage(PlayerChatMessage playerChatMessage, Function<ServerPlayer, PlayerChatMessage> function, ChatSender chatSender, ResourceKey<ChatType> resourceKey) {
-        this.server.logChatMessage(chatSender, playerChatMessage.serverContent(), resourceKey);
-        Iterator var5 = this.players.iterator();
+    private void broadcastChatMessage(FilteredText<PlayerChatMessage> filteredText, Predicate<ServerPlayer> predicate, ChatSender chatSender, ChatType.Bound bound) {
+        boolean bl = this.verifyChatTrusted((PlayerChatMessage)filteredText.raw(), chatSender);
+        this.server.logChatMessage(((PlayerChatMessage)filteredText.raw()).serverContent(), bound, bl ? null : "Not Secure");
+        FilteredText<OutgoingPlayerChatMessage> filteredText2 = OutgoingPlayerChatMessage.createFromFiltered(filteredText, chatSender);
+        Iterator var7 = this.players.iterator();
 
-        while(var5.hasNext()) {
-            ServerPlayer serverPlayer = (ServerPlayer)var5.next();
-            PlayerChatMessage playerChatMessage2 = (PlayerChatMessage)function.apply(serverPlayer);
-            if (playerChatMessage2 != null) {
-                serverPlayer.sendChatMessage(playerChatMessage2, chatSender, resourceKey);
+        while(var7.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var7.next();
+            OutgoingPlayerChatMessage outgoingPlayerChatMessage = (OutgoingPlayerChatMessage)filteredText2.select(predicate.test(serverPlayer));
+            if (outgoingPlayerChatMessage != null) {
+                serverPlayer.sendChatMessage(outgoingPlayerChatMessage, bound);
             }
         }
 
+        ((OutgoingPlayerChatMessage)filteredText2.raw()).sendHeadersToRemainingPlayers(this);
+    }
+
+    public void broadcastMessageHeader(PlayerChatMessage playerChatMessage, Set<ServerPlayer> set) {
+        byte[] bs = playerChatMessage.signedBody().hash().asBytes();
+        Iterator var4 = this.players.iterator();
+
+        while(var4.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
+            if (!set.contains(serverPlayer)) {
+                serverPlayer.sendChatHeader(playerChatMessage.signedHeader(), playerChatMessage.headerSignature(), bs);
+            }
+        }
+
+    }
+
+    private boolean verifyChatTrusted(PlayerChatMessage playerChatMessage, ChatSender chatSender) {
+        return !playerChatMessage.hasExpiredServer(Instant.now()) && playerChatMessage.verify(chatSender);
     }
 
     public ServerStatsCounter getPlayerStats(Player player) {

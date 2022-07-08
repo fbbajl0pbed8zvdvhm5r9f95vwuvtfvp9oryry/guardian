@@ -1,43 +1,24 @@
 package net.minecraft.network.protocol.game;
 
-import java.time.Instant;
-import java.util.Objects;
-import java.util.Optional;
-import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.util.Crypt;
 
-public record ClientboundPlayerChatPacket(Component signedContent, Optional<Component> unsignedContent, int typeId, ChatSender sender, Instant timeStamp, Crypt.SaltSignaturePair saltSignature) implements Packet<ClientGamePacketListener> {
+public record ClientboundPlayerChatPacket(PlayerChatMessage message, ChatType.BoundNetwork chatType) implements Packet<ClientGamePacketListener> {
     public ClientboundPlayerChatPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readComponent(), friendlyByteBuf.readOptional(FriendlyByteBuf::readComponent), friendlyByteBuf.readVarInt(), new ChatSender(friendlyByteBuf), friendlyByteBuf.readInstant(), new Crypt.SaltSignaturePair(friendlyByteBuf));
+        this(new PlayerChatMessage(friendlyByteBuf), new ChatType.BoundNetwork(friendlyByteBuf));
     }
 
-    public ClientboundPlayerChatPacket(Component component, Optional<Component> optional, int i, ChatSender chatSender, Instant instant, Crypt.SaltSignaturePair saltSignaturePair) {
-        this.signedContent = component;
-        this.unsignedContent = optional;
-        this.typeId = i;
-        this.sender = chatSender;
-        this.timeStamp = instant;
-        this.saltSignature = saltSignaturePair;
-    }
-
-    public static ClientboundPlayerChatPacket system(Component component, int i, ChatSender chatSender, Instant instant) {
-        return new ClientboundPlayerChatPacket(component, Optional.empty(), i, chatSender, instant, Crypt.SaltSignaturePair.EMPTY);
+    public ClientboundPlayerChatPacket(PlayerChatMessage playerChatMessage, ChatType.BoundNetwork boundNetwork) {
+        this.message = playerChatMessage;
+        this.chatType = boundNetwork;
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeComponent(this.signedContent);
-        friendlyByteBuf.writeOptional(this.unsignedContent, FriendlyByteBuf::writeComponent);
-        friendlyByteBuf.writeVarInt(this.typeId);
-        this.sender.write(friendlyByteBuf);
-        friendlyByteBuf.writeInstant(this.timeStamp);
-        Crypt.SaltSignaturePair.write(friendlyByteBuf, this.saltSignature);
+        this.message.write(friendlyByteBuf);
+        this.chatType.write(friendlyByteBuf);
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
@@ -48,37 +29,16 @@ public record ClientboundPlayerChatPacket(Component signedContent, Optional<Comp
         return true;
     }
 
-    public PlayerChatMessage getMessage() {
-        MessageSignature messageSignature = new MessageSignature(this.sender.profileId(), this.timeStamp, this.saltSignature);
-        return new PlayerChatMessage(this.signedContent, messageSignature, this.unsignedContent);
+    public ChatType.Bound resolveChatType(RegistryAccess registryAccess) {
+        return this.chatType.resolve(registryAccess);
     }
 
-    public ChatType resolveType(Registry<ChatType> registry) {
-        return (ChatType)Objects.requireNonNull((ChatType)registry.byId(this.typeId), "Invalid chat type");
+    public PlayerChatMessage message() {
+        return this.message;
     }
 
-    public Component signedContent() {
-        return this.signedContent;
-    }
-
-    public Optional<Component> unsignedContent() {
-        return this.unsignedContent;
-    }
-
-    public int typeId() {
-        return this.typeId;
-    }
-
-    public ChatSender sender() {
-        return this.sender;
-    }
-
-    public Instant timeStamp() {
-        return this.timeStamp;
-    }
-
-    public Crypt.SaltSignaturePair saltSignature() {
-        return this.saltSignature;
+    public ChatType.BoundNetwork chatType() {
+        return this.chatType;
     }
 }
 

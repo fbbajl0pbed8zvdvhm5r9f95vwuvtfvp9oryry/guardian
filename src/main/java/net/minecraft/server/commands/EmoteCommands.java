@@ -15,7 +15,7 @@ public class EmoteCommands {
             CommandSourceStack commandSourceStack = (CommandSourceStack)commandContext.getSource();
             PlayerList playerList = commandSourceStack.getServer().getPlayerList();
             chatMessage.resolve(commandSourceStack).thenAcceptAsync((filteredText) -> {
-                playerList.broadcastChatMessage(filteredText, commandSourceStack, ChatType.EMOTE_COMMAND);
+                playerList.broadcastChatMessage(filteredText, commandSourceStack, ChatType.bind(ChatType.EMOTE_COMMAND, commandSourceStack));
             }, commandSourceStack.getServer());
             return 1;
         })));

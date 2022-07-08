@@ -22,7 +22,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.PlayerChatMessage;
+import net.minecraft.network.chat.OutgoingPlayerChatMessage;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -57,7 +57,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
 
     public CommandSourceStack(CommandSource commandSource, Vec3 vec3, Vec2 vec2, ServerLevel serverLevel, int i, String string, Component component, MinecraftServer minecraftServer, @Nullable Entity entity) {
         this(commandSource, vec3, vec2, serverLevel, i, string, component, minecraftServer, entity, false, (commandContext, bl, ix) -> {
-        }, EntityAnchorArgument.Anchor.FEET, CommandSigningContext.NONE);
+        }, EntityAnchorArgument.Anchor.FEET, CommandSigningContext.anonymous());
     }
 
     protected CommandSourceStack(CommandSource commandSource, Vec3 vec3, Vec2 vec2, ServerLevel serverLevel, int i, String string, Component component, MinecraftServer minecraftServer, @Nullable Entity entity, boolean bl, @Nullable ResultConsumer<CommandSourceStack> resultConsumer, EntityAnchorArgument.Anchor anchor, CommandSigningContext commandSigningContext) {
@@ -155,7 +155,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     public ChatSender asChatSender() {
-        return this.entity != null ? this.entity.asChatSender() : ChatSender.system(this.getDisplayName());
+        return this.entity != null ? this.entity.asChatSender() : ChatSender.SYSTEM;
     }
 
     public boolean hasPermission(int i) {
@@ -225,13 +225,13 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         return this.signingContext;
     }
 
-    public void sendChatMessage(ChatSender chatSender, PlayerChatMessage playerChatMessage, ResourceKey<ChatType> resourceKey) {
+    public void sendChatMessage(OutgoingPlayerChatMessage outgoingPlayerChatMessage, ChatType.Bound bound) {
         if (!this.silent) {
             ServerPlayer serverPlayer = this.getPlayer();
             if (serverPlayer != null) {
-                serverPlayer.sendChatMessage(playerChatMessage, chatSender, resourceKey);
+                serverPlayer.sendChatMessage(outgoingPlayerChatMessage, bound);
             } else {
-                this.source.sendSystemMessage(this.server.decorateChatMessage(chatSender, playerChatMessage.serverContent(), resourceKey));
+                this.source.sendSystemMessage(bound.decorate(outgoingPlayerChatMessage.original().serverContent()));
             }
 
         }

@@ -4,12 +4,10 @@ import java.time.Instant;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 
 @Environment(EnvType.CLIENT)
 public enum ChatTrustLevel {
@@ -20,17 +18,14 @@ public enum ChatTrustLevel {
     public static ChatTrustLevel evaluate(PlayerChatMessage playerChatMessage, Component component, @Nullable PlayerInfo playerInfo) {
         if (playerChatMessage.hasExpiredClient(Instant.now())) {
             return NOT_SECURE;
-        } else {
-            ProfilePublicKey profilePublicKey = (ProfilePublicKey)Util.mapNullable(playerInfo, PlayerInfo::getProfilePublicKey);
-            if (profilePublicKey != null && playerChatMessage.verify(profilePublicKey)) {
-                if (playerChatMessage.unsignedContent().isPresent()) {
-                    return MODIFIED;
-                } else {
-                    return !component.contains(playerChatMessage.signedContent()) ? MODIFIED : SECURE;
-                }
+        } else if (playerInfo != null && playerInfo.getMessageValidator().validateMessage(playerChatMessage)) {
+            if (playerChatMessage.unsignedContent().isPresent()) {
+                return MODIFIED;
             } else {
-                return NOT_SECURE;
+                return !component.contains(playerChatMessage.signedContent()) ? MODIFIED : SECURE;
             }
+        } else {
+            return NOT_SECURE;
         }
     }
 

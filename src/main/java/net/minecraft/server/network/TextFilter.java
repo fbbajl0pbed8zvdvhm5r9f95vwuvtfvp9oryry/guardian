@@ -3,8 +3,6 @@ package net.minecraft.server.network;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.Util;
-import net.minecraft.network.chat.Component;
 
 public interface TextFilter {
     TextFilter DUMMY = new TextFilter() {
@@ -30,12 +28,5 @@ public interface TextFilter {
     CompletableFuture<FilteredText<String>> processStreamMessage(String var1);
 
     CompletableFuture<List<FilteredText<String>>> processMessageBundle(List<String> var1);
-
-    default CompletableFuture<FilteredText<Component>> processStreamComponent(Component component) {
-        return this.processStreamMessage(component.getString()).thenApply((filteredText) -> {
-            Component component2 = (Component)Util.mapNullable((String)filteredText.filtered(), Component::literal);
-            return new FilteredText(component, component2);
-        });
-    }
 }
 
