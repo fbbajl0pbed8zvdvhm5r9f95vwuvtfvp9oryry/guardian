@@ -13,12 +13,12 @@ public interface ChatDecorator {
 
     default CompletableFuture<FilteredText<Component>> decorateFiltered(@Nullable ServerPlayer serverPlayer, FilteredText<Component> filteredText) {
         CompletableFuture<Component> completableFuture = this.decorate(serverPlayer, filteredText.raw());
-        if (!filteredText.isFiltered()) {
-            return completableFuture.thenApply(FilteredText::passThrough);
-        }
-
         if (filteredText.filtered() == null) {
             return completableFuture.thenApply(FilteredText::fullyFiltered);
+        }
+
+        if (!filteredText.isFiltered()) {
+            return completableFuture.thenApply(FilteredText::passThrough);
         }
 
         CompletableFuture<Component> completableFuture2 = this.decorate(serverPlayer, filteredText.filtered());
@@ -26,11 +26,18 @@ public interface ChatDecorator {
             .thenApply(void_ -> new FilteredText<>(completableFuture.join(), completableFuture2.join()));
     }
 
-    default CompletableFuture<FilteredText<PlayerChatMessage>> decorateChat(
-        @Nullable ServerPlayer serverPlayer, FilteredText<Component> filteredText, MessageSignature messageSignature, boolean bl
+    default CompletableFuture<FilteredText<PlayerChatMessage>> decorateSignedChat(
+        @Nullable ServerPlayer serverPlayer, FilteredText<PlayerChatMessage> filteredText
     ) {
-        return this.decorateFiltered(serverPlayer, filteredText)
-            .thenApply(filteredText2 -> PlayerChatMessage.filteredSigned(filteredText, (FilteredText<Component>)filteredText2, messageSignature, bl));
+        FilteredText<Component> filteredText2 = filteredText.map(PlayerChatMessage::signedContent);
+        return this.decorateFiltered(serverPlayer, filteredText2).thenApply(filteredText2x -> attachDecoration(filteredText, filteredText2x));
+    }
+
+    static FilteredText<PlayerChatMessage> attachDecoration(FilteredText<PlayerChatMessage> filteredText, FilteredText<Component> filteredText2) {
+        return filteredText.map(
+            playerChatMessage -> playerChatMessage.withDecoratedContent(filteredText2.raw()),
+            playerChatMessage -> filteredText2.filtered() != null ? playerChatMessage.withDecoratedContent(filteredText2.filtered()) : playerChatMessage
+        );
     }
 }
 
