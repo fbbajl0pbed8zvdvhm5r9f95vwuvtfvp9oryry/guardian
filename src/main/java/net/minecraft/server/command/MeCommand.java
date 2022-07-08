@@ -21,7 +21,9 @@ public class MeCommand {
                                 signedMessage.decorate(serverCommandSource)
                                     .thenAcceptAsync(
                                         decoratedMessage -> playerManager.broadcast(
-                                            (FilteredMessage<SignedMessage>)decoratedMessage, serverCommandSource, MessageType.EMOTE_COMMAND
+                                            (FilteredMessage<SignedMessage>)decoratedMessage,
+                                            serverCommandSource,
+                                            MessageType.params(MessageType.EMOTE_COMMAND, serverCommandSource)
                                         ),
                                         serverCommandSource.getServer()
                                     );

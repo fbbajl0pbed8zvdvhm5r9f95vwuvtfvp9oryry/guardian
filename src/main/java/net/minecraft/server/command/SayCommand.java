@@ -22,7 +22,9 @@ public class SayCommand {
                                 signedMessage.decorate(serverCommandSource)
                                     .thenAcceptAsync(
                                         decoratedMessage -> playerManager.broadcast(
-                                            (FilteredMessage<SignedMessage>)decoratedMessage, serverCommandSource, MessageType.SAY_COMMAND
+                                            (FilteredMessage<SignedMessage>)decoratedMessage,
+                                            serverCommandSource,
+                                            MessageType.params(MessageType.SAY_COMMAND, serverCommandSource)
                                         ),
                                         serverCommandSource.getServer()
                                     );

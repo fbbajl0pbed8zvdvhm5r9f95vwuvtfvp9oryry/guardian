@@ -142,11 +142,11 @@ public final class VanillaBiomeParameters {
         );
     }
 
-    protected void writeVanillaBiomeParameters(Consumer<Pair<MultiNoiseUtil.NoiseHypercube, RegistryKey<Biome>>> consumer) {
+    protected void writeVanillaBiomeParameters(Consumer<Pair<MultiNoiseUtil.NoiseHypercube, RegistryKey<Biome>>> parameters) {
         if (!SharedConstants.DEBUG_BIOME_SOURCE) {
-            this.writeOceanBiomes(consumer);
-            this.writeLandBiomes(consumer);
-            this.writeCaveBiomes(consumer);
+            this.writeOceanBiomes(parameters);
+            this.writeLandBiomes(parameters);
+            this.writeCaveBiomes(parameters);
         } else {
             DensityFunctionTypes.Spline.DensityFunctionWrapper densityFunctionWrapper = new DensityFunctionTypes.Spline.DensityFunctionWrapper(
                 BuiltinRegistries.DENSITY_FUNCTION.entryOf(DensityFunctions.CONTINENTS_OVERWORLD)
@@ -157,7 +157,7 @@ public final class VanillaBiomeParameters {
             DensityFunctionTypes.Spline.DensityFunctionWrapper densityFunctionWrapper3 = new DensityFunctionTypes.Spline.DensityFunctionWrapper(
                 BuiltinRegistries.DENSITY_FUNCTION.entryOf(DensityFunctions.RIDGES_FOLDED_OVERWORLD)
             );
-            consumer.accept(
+            parameters.accept(
                 Pair.of(
                     MultiNoiseUtil.createNoiseHypercube(
                         this.defaultParameter,
@@ -177,7 +177,7 @@ public final class VanillaBiomeParameters {
                 RegistryKey<Biome> registryKey = BiomeKeys.DESERT;
 
                 for (float f : implementation.locations()) {
-                    consumer.accept(
+                    parameters.accept(
                         Pair.of(
                             MultiNoiseUtil.createNoiseHypercube(
                                 this.defaultParameter,
@@ -199,7 +199,7 @@ public final class VanillaBiomeParameters {
                 )
              {
                 for (float g : implementation2.locations()) {
-                    consumer.accept(
+                    parameters.accept(
                         Pair.of(
                             MultiNoiseUtil.createNoiseHypercube(
                                 this.defaultParameter,

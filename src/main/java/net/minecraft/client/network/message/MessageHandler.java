@@ -5,11 +5,12 @@ import com.mojang.authlib.GameProfile;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_7594$class_7596;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextVisitFactory;
 import net.minecraft.client.gui.hud.MessageIndicator;
@@ -17,137 +18,190 @@ import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.report.ChatLog;
 import net.minecraft.client.report.ReceivedMessage;
-import net.minecraft.network.message.MessageSender;
+import net.minecraft.network.message.MessageHeader;
+import net.minecraft.network.message.MessageMetadata;
+import net.minecraft.network.message.MessageSignatureData;
 import net.minecraft.network.message.MessageType;
 import net.minecraft.network.message.SignedMessage;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import org.apache.commons.lang3.StringUtils;
 
+/**
+ * Handles received messages, including chat messages and game messages.
+ */
 @Environment(EnvType.CLIENT)
 public class MessageHandler {
     private final MinecraftClient client;
-    private final Deque<class_7594$class_7596> field_39796 = Queues.newArrayDeque();
-    private long field_39797;
-    private long field_39798;
+    private final Deque<MessageHandler.MessageProcessor> delayedMessages = Queues.newArrayDeque();
+    private long chatDelay;
+    private long lastProcessTime;
 
-    public MessageHandler(MinecraftClient minecraftClient) {
-        this.client = minecraftClient;
+    public MessageHandler(MinecraftClient client) {
+        this.client = client;
     }
 
-    public void method_44765() {
-        if (this.field_39797 != 0L) {
-            if (Util.getMeasuringTimeMs() >= this.field_39798 + this.field_39797) {
-                class_7594$class_7596 lvt1 = this.field_39796.poll();
+    /**
+     * Processes all delayed messages until one of them fails to process if the delay
+     * has passed, and otherwise does nothing.
+     */
+    public void processDelayedMessages() {
+        if (this.chatDelay != 0L) {
+            if (Util.getMeasuringTimeMs() >= this.lastProcessTime + this.chatDelay) {
+                MessageHandler.MessageProcessor messageProcessor = this.delayedMessages.poll();
 
-                while (lvt1 != null && !lvt1.accept()) {
-                    lvt1 = this.field_39796.poll();
+                while (messageProcessor != null && !messageProcessor.process()) {
+                    messageProcessor = this.delayedMessages.poll();
                 }
             }
         }
     }
 
-    public void method_44766(double d) {
-        long l = (long)(d * 1000.0);
-        if (l == 0L && this.field_39797 > 0L) {
-            this.field_39796.forEach(class_7594$class_7596::accept);
-            this.field_39796.clear();
+    /**
+     * Sets the chat delay to {@code chatDelay} seconds. If the chat delay was changed
+     * to {@code 0}, this also processes all queued messages.
+     */
+    public void setChatDelay(double chatDelay) {
+        long l = (long)(chatDelay * 1000.0);
+        if (l == 0L && this.chatDelay > 0L) {
+            this.delayedMessages.forEach(MessageHandler.MessageProcessor::process);
+            this.delayedMessages.clear();
         }
 
-        this.field_39797 = l;
+        this.chatDelay = l;
     }
 
-    public void method_44769() {
-        this.field_39796.remove().accept();
+    /**
+     * Processes one delayed message from the queue's beginning.
+     */
+    public void process() {
+        this.delayedMessages.remove().process();
     }
 
-    public Collection<?> method_44773() {
-        return this.field_39796;
+    public Collection<?> getDelayedMessages() {
+        return this.delayedMessages;
     }
 
-    private boolean method_44775() {
-        return this.field_39797 > 0L && Util.getMeasuringTimeMs() < this.field_39798 + this.field_39797;
+    public boolean removeDelayedMessage(MessageSignatureData signature) {
+        Iterator<MessageHandler.MessageProcessor> iterator = this.delayedMessages.iterator();
+
+        while (iterator.hasNext()) {
+            if (iterator.next().getHeaderSignature().equals(signature)) {
+                iterator.remove();
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    public void onChatMessage(MessageType messageType, SignedMessage signedMessage, MessageSender messageSender) {
+    /**
+     * {@return if the chat delay is set and the message should be delayed}
+     */
+    private boolean shouldDelay() {
+        return this.chatDelay > 0L && Util.getMeasuringTimeMs() < this.lastProcessTime + this.chatDelay;
+    }
+
+    /**
+     * Queues {@code processor} during {@linkplain #shouldDelay the chat delay},
+     * otherwise runs the processor.
+     */
+    private void process(MessageHandler.MessageProcessor processor) {
+        if (this.shouldDelay()) {
+            this.delayedMessages.add(processor);
+        } else {
+            processor.process();
+        }
+    }
+
+    public void onChatMessage(SignedMessage message, MessageType.Parameters params) {
         boolean bl = this.client.options.getOnlyShowSecureChat().getValue();
-        SignedMessage signedMessage2 = bl ? signedMessage.withoutUnsigned() : signedMessage;
-        Text text = messageType.chat().apply(signedMessage2.getContent(), messageSender);
-        if (messageSender.hasProfileId()) {
-            PlayerListEntry playerListEntry = this.getPlayerListEntry(messageSender);
-            MessageTrustStatus messageTrustStatus = this.getStatus(messageSender, signedMessage, text, playerListEntry);
+        SignedMessage signedMessage = bl ? message.withoutUnsigned() : message;
+        Text text = params.applyChatDecoration(signedMessage.getContent());
+        MessageMetadata messageMetadata = message.createMetadata();
+        if (!messageMetadata.lacksSender()) {
+            PlayerListEntry playerListEntry = this.getPlayerListEntry(messageMetadata.sender());
+            MessageTrustStatus messageTrustStatus = this.getStatus(message, text, playerListEntry);
             if (bl && messageTrustStatus.isInsecure()) {
                 return;
             }
 
-            if (this.method_44775()) {
-                this.field_39796.add(() -> this.method_44768(messageType, messageSender, signedMessage, text, playerListEntry, messageTrustStatus));
-                return;
-            }
-
-            this.method_44768(messageType, messageSender, signedMessage, text, playerListEntry, messageTrustStatus);
+            this.process(
+                new MessageHandler.MessageProcessor(
+                    message.headerSignature(), () -> this.processChatMessage(params, message, text, playerListEntry, messageTrustStatus)
+                )
+            );
         } else {
-            if (this.method_44775()) {
-                this.field_39796.add(() -> this.method_44767(messageType, messageSender, signedMessage2, text));
-                return;
-            }
-
-            this.method_44767(messageType, messageSender, signedMessage2, text);
+            this.process(new MessageHandler.MessageProcessor(message.headerSignature(), () -> this.processProfilelessMessage(params, signedMessage, text)));
         }
     }
 
-    private boolean method_44768(
-        MessageType messageType,
-        MessageSender messageSender,
-        SignedMessage signedMessage,
-        Text text,
-        @Nullable PlayerListEntry playerListEntry,
-        MessageTrustStatus messageTrustStatus
+    public void onMessageHeader(MessageHeader header, MessageSignatureData signature, byte[] bodyDigest) {
+        this.process(new MessageHandler.MessageProcessor(signature, () -> this.processHeader(header, signature, bodyDigest)));
+    }
+
+    private boolean processChatMessage(
+        MessageType.Parameters params, SignedMessage message, Text decorated, @Nullable PlayerListEntry senderEntry, MessageTrustStatus trustStatus
     ) {
-        if (this.client.shouldBlockMessages(messageSender.profileId())) {
+        if (this.client.shouldBlockMessages(message.createMetadata().sender())) {
             return false;
         }
 
-        MessageIndicator messageIndicator = messageTrustStatus.createIndicator(signedMessage);
-        this.client.inGameHud.getChatHud().addMessage(text, messageIndicator);
-        this.method_44772(messageType, signedMessage, messageSender);
-        this.addToChatLog(signedMessage, messageSender, playerListEntry, messageTrustStatus);
-        this.field_39798 = Util.getMeasuringTimeMs();
+        MessageIndicator messageIndicator = trustStatus.createIndicator(message);
+        this.client.inGameHud.getChatHud().addMessage(decorated, message.headerSignature(), messageIndicator);
+        this.narrate(params, message);
+        this.addToChatLog(message, params, senderEntry, trustStatus);
+        this.lastProcessTime = Util.getMeasuringTimeMs();
         return true;
     }
 
-    private boolean method_44767(MessageType messageType, MessageSender messageSender, SignedMessage signedMessage, Text text) {
-        this.client.inGameHud.getChatHud().addMessage(text, MessageIndicator.method_44751());
-        this.method_44772(messageType, signedMessage, messageSender);
-        this.addToChatLog(text, signedMessage.signature().timestamp());
-        this.field_39798 = Util.getMeasuringTimeMs();
+    private boolean processProfilelessMessage(MessageType.Parameters params, SignedMessage message, Text decorated) {
+        this.client.inGameHud.getChatHud().addMessage(decorated, MessageIndicator.system());
+        this.narrate(params, message);
+        this.addToChatLog(decorated, message.getTimestamp());
+        this.lastProcessTime = Util.getMeasuringTimeMs();
         return true;
     }
 
-    private void method_44772(MessageType messageType, SignedMessage signedMessage, MessageSender messageSender) {
-        this.client.getNarratorManager().narrateChatMessage(() -> messageType.narration().apply(signedMessage.getContent(), messageSender));
+    private boolean processHeader(MessageHeader header, MessageSignatureData signature, byte[] bodyDigest) {
+        PlayerListEntry playerListEntry = this.getPlayerListEntry(header.sender());
+        if (playerListEntry != null) {
+            playerListEntry.getMessageVerifier().storeHeaderVerification(header, signature, bodyDigest);
+        }
+
+        this.headerProcessed(header, signature, bodyDigest);
+        return false;
     }
 
-    private MessageTrustStatus getStatus(MessageSender messageSender, SignedMessage message, Text decorated, @Nullable PlayerListEntry senderEntry) {
-        return this.isAlwaysTrusted(messageSender) ? MessageTrustStatus.SECURE : MessageTrustStatus.getStatus(message, decorated, senderEntry);
+    private void narrate(MessageType.Parameters params, SignedMessage message) {
+        this.client.getNarratorManager().narrateChatMessage(() -> params.applyNarrationDecoration(message.getContent()));
     }
 
-    private void addToChatLog(SignedMessage message, MessageSender sender, @Nullable PlayerListEntry senderEntry, MessageTrustStatus trustStatus) {
+    private MessageTrustStatus getStatus(SignedMessage message, Text decorated, @Nullable PlayerListEntry senderEntry) {
+        return this.isAlwaysTrusted(message.createMetadata().sender())
+            ? MessageTrustStatus.SECURE
+            : MessageTrustStatus.getStatus(message, decorated, senderEntry);
+    }
+
+    private void addToChatLog(SignedMessage message, MessageType.Parameters params, @Nullable PlayerListEntry senderEntry, MessageTrustStatus trustStatus) {
         GameProfile gameProfile;
         if (senderEntry != null) {
             gameProfile = senderEntry.getProfile();
         } else {
-            gameProfile = new GameProfile(sender.profileId(), sender.name().getString());
+            gameProfile = new GameProfile(message.createMetadata().sender(), params.name().getString());
         }
 
         ChatLog chatLog = this.client.getAbuseReportContext().chatLog();
-        chatLog.add(ReceivedMessage.of(gameProfile, sender.name(), message, trustStatus));
+        chatLog.add(ReceivedMessage.of(gameProfile, params.name(), message, trustStatus));
+    }
+
+    private void headerProcessed(MessageHeader header, MessageSignatureData signatures, byte[] bodyDigest) {
     }
 
     @Nullable
-    private PlayerListEntry getPlayerListEntry(MessageSender sender) {
+    private PlayerListEntry getPlayerListEntry(UUID sender) {
         ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.getNetworkHandler();
-        return clientPlayNetworkHandler != null ? clientPlayNetworkHandler.getPlayerListEntry(sender.profileId()) : null;
+        return clientPlayNetworkHandler != null ? clientPlayNetworkHandler.getPlayerListEntry(sender) : null;
     }
 
     public void onGameMessage(Text message, boolean overlay) {
@@ -155,7 +209,7 @@ public class MessageHandler {
             if (overlay) {
                 this.client.inGameHud.setOverlayMessage(message, false);
             } else {
-                this.client.inGameHud.getChatHud().addMessage(message, MessageIndicator.method_44751());
+                this.client.inGameHud.getChatHud().addMessage(message, MessageIndicator.system());
                 this.addToChatLog(message, Instant.now());
             }
 
@@ -174,12 +228,23 @@ public class MessageHandler {
         chatLog.add(ReceivedMessage.of(message, timestamp));
     }
 
-    private boolean isAlwaysTrusted(MessageSender sender) {
+    private boolean isAlwaysTrusted(UUID sender) {
         if (this.client.isInSingleplayer() && this.client.player != null) {
             UUID uUID = this.client.player.getGameProfile().getId();
-            return uUID.equals(sender.profileId());
+            return uUID.equals(sender);
         } else {
             return false;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record MessageProcessor(MessageSignatureData headerSignature, BooleanSupplier processor) {
+        MessageSignatureData getHeaderSignature() {
+            return this.headerSignature;
+        }
+
+        public boolean process() {
+            return this.processor.getAsBoolean();
         }
     }
 }

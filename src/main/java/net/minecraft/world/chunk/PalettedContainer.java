@@ -188,14 +188,12 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
         return data.palette.get(data.storage.get(index));
     }
 
-    /**
-     * Executes an {@code action} on all values in the container's storage, sequentially.
-     */
-    public void method_39793(Consumer<T> consumer) {
+    @Override
+    public void forEachValue(Consumer<T> action) {
         Palette<T> palette = this.data.palette();
         IntSet intSet = new IntArraySet();
         this.data.storage.forEach(intSet::add);
-        intSet.forEach(id -> consumer.accept(palette.get(id)));
+        intSet.forEach(id -> action.accept(palette.get(id)));
     }
 
     /**
