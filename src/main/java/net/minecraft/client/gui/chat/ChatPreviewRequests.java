@@ -27,17 +27,21 @@ public class ChatPreviewRequests {
         if (clientPacketListener == null) {
             this.clear();
             return true;
-        } else if (this.pending != null && this.pending.matches(string)) {
+        }
+
+        if (this.pending != null && this.pending.matches(string)) {
             return true;
-        } else if (this.isRequestReady(l)) {
-            ChatPreviewRequests.PendingPreview pendingPreview = new ChatPreviewRequests.PendingPreview(this.queryIdGenerator.next(), string);
-            this.pending = pendingPreview;
-            this.lastRequestTime = l;
-            clientPacketListener.send(new ServerboundChatPreviewPacket(pendingPreview.id(), pendingPreview.query()));
-            return true;
-        } else {
+        }
+
+        if (!this.minecraft.isLocalServer() && !this.isRequestReady(l)) {
             return false;
         }
+
+        ChatPreviewRequests.PendingPreview pendingPreview = new ChatPreviewRequests.PendingPreview(this.queryIdGenerator.next(), string);
+        this.pending = pendingPreview;
+        this.lastRequestTime = l;
+        clientPacketListener.send(new ServerboundChatPreviewPacket(pendingPreview.id(), pendingPreview.query()));
+        return true;
     }
 
     @Nullable

@@ -253,7 +253,7 @@ public class ClientPackSource implements RepositorySource {
         try (FilePackResources filePackResources = new FilePackResources(file)) {
             packMetadataSection = filePackResources.getMetadataSection(PackMetadataSection.SERIALIZER);
         } catch (IOException iOException) {
-            return Util.failedFuture(new IOException(String.format("Invalid resourcepack at %s", file), iOException));
+            return Util.failedFuture(new IOException(String.format(Locale.ROOT, "Invalid resourcepack at %s", file), iOException));
         }
 
         LOGGER.info("Applying server pack {}", file);

@@ -3196,7 +3196,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Біреу басқа адамның атынан шығу немесе жалған ақпарат тарату арқылы басқа біреудің абыройына қол сұғады.",
   "gui.abuseReport.reason.description": "Сипаттама:",
   "gui.abuseReport.reason.harassment_or_bullying": "Тиісу немесе қорқыту",
-  "gui.abuseReport.reason.harassment_or_bullying.description": "Біреу сізді немесе басқа біреуді ұялтады, қорлайды немесе қорқытады. Мұның ішіне кіретіні: біреу сізбен немесе басқа біреумен қайта-қайта келісімсіз хабарласуға тырысады немесе сіз не басқа біреу туралы келісімсіз жеке ақпарат жариялайды (\"доксиң\").",
+  "gui.abuseReport.reason.harassment_or_bullying.description": "Біреу сізді немесе басқа біреуді ұялтады, қорлайды немесе қорқытады. Мұның ішіне кіретіні: біреу сізге немесе басқа біреуге қайта-қайта келісімсіз хабарласуға тырысады немесе сіз не басқа біреу туралы келісімсіз жеке ақпарат жариялайды (\"доксиң\").",
   "gui.abuseReport.reason.hate_speech": "Қастастық тілі",
   "gui.abuseReport.reason.hate_speech.description": "Біреу сізді немесе басқа ойыншыны дін, нәсіл немесе жыныс сияқты белгілерге байланысты қорлайды.",
   "gui.abuseReport.reason.imminent_harm": "Тікелей зиян - басқаларға зиян келтіру қатері",

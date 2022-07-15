@@ -10,7 +10,6 @@ import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.OutgoingPlayerChatMessage;
-import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.FilteredText;
 
@@ -39,26 +38,20 @@ public class MsgCommand {
     private static int sendMessage(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, MessageArgument.ChatMessage chatMessage) {
         ChatSender chatSender = commandSourceStack.asChatSender();
         ChatType.Bound bound = ChatType.bind(ChatType.MSG_COMMAND_INCOMING, commandSourceStack);
-        chatMessage.resolve(commandSourceStack)
-            .thenAcceptAsync(
-                filteredText -> {
-                    FilteredText<OutgoingPlayerChatMessage> filteredText2 = OutgoingPlayerChatMessage.createFromFiltered(
-                        (FilteredText<PlayerChatMessage>)filteredText, chatSender
-                    );
+        chatMessage.resolve(commandSourceStack, filteredText -> {
+            FilteredText<OutgoingPlayerChatMessage> filteredText2 = OutgoingPlayerChatMessage.createFromFiltered(filteredText, chatSender);
 
-                    for (ServerPlayer serverPlayer : collection) {
-                        ChatType.Bound bound2 = ChatType.bind(ChatType.MSG_COMMAND_OUTGOING, commandSourceStack).withTargetName(serverPlayer.getDisplayName());
-                        commandSourceStack.sendChatMessage(filteredText2.raw(), bound2);
-                        OutgoingPlayerChatMessage outgoingPlayerChatMessage = filteredText2.filter(commandSourceStack, serverPlayer);
-                        if (outgoingPlayerChatMessage != null) {
-                            serverPlayer.sendChatMessage(outgoingPlayerChatMessage, bound);
-                        }
-                    }
+            for (ServerPlayer serverPlayer : collection) {
+                ChatType.Bound bound2 = ChatType.bind(ChatType.MSG_COMMAND_OUTGOING, commandSourceStack).withTargetName(serverPlayer.getDisplayName());
+                commandSourceStack.sendChatMessage(filteredText2.raw(), bound2);
+                OutgoingPlayerChatMessage outgoingPlayerChatMessage = filteredText2.filter(commandSourceStack, serverPlayer);
+                if (outgoingPlayerChatMessage != null) {
+                    serverPlayer.sendChatMessage(outgoingPlayerChatMessage, bound);
+                }
+            }
 
-                    filteredText2.raw().sendHeadersToRemainingPlayers(commandSourceStack.getServer().getPlayerList());
-                },
-                commandSourceStack.getServer()
-            );
+            filteredText2.raw().sendHeadersToRemainingPlayers(commandSourceStack.getServer().getPlayerList());
+        });
         return collection.size();
     }
 }

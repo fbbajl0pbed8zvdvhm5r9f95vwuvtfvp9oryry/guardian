@@ -1,5 +1,6 @@
 package net.minecraft.world.level.storage;
 
+import java.util.Locale;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -36,7 +37,7 @@ public interface LevelData {
         crashReportCategory.setDetail(
             "Level spawn location", () -> CrashReportCategory.formatLocation(levelHeightAccessor, this.getXSpawn(), this.getYSpawn(), this.getZSpawn())
         );
-        crashReportCategory.setDetail("Level time", () -> String.format("%d game time, %d day time", this.getGameTime(), this.getDayTime()));
+        crashReportCategory.setDetail("Level time", () -> String.format(Locale.ROOT, "%d game time, %d day time", this.getGameTime(), this.getDayTime()));
     }
 }
 

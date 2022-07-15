@@ -1,5 +1,6 @@
 package net.minecraft.world.level.redstone;
 
+import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -41,13 +42,18 @@ public interface NeighborUpdater {
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while updating neighbours");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");
-            crashReportCategory.setDetail("Source block type", () -> {
-                try {
-                    return String.format("ID #%s (%s // %s)", Registry.BLOCK.getKey(block), block.getDescriptionId(), block.getClass().getCanonicalName());
-                } catch (Throwable throwablex) {
-                    return "ID #" + Registry.BLOCK.getKey(block);
+            crashReportCategory.setDetail(
+                "Source block type",
+                () -> {
+                    try {
+                        return String.format(
+                            Locale.ROOT, "ID #%s (%s // %s)", Registry.BLOCK.getKey(block), block.getDescriptionId(), block.getClass().getCanonicalName()
+                        );
+                    } catch (Throwable throwablex) {
+                        return "ID #" + Registry.BLOCK.getKey(block);
+                    }
                 }
-            });
+            );
             CrashReportCategory.populateBlockDetails(crashReportCategory, level, blockPos, blockState);
             throw new ReportedException(crashReport);
         }

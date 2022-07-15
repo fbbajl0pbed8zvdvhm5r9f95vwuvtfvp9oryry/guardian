@@ -28,6 +28,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.TaskChainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -53,6 +54,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     private final EntityAnchorArgument.Anchor anchor;
     private final Vec2 rotation;
     private final CommandSigningContext signingContext;
+    private final TaskChainer chatMessageChainer;
 
     public CommandSourceStack(
         CommandSource commandSource,
@@ -78,7 +80,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             false,
             (commandContext, bl, ix) -> {},
             EntityAnchorArgument.Anchor.FEET,
-            CommandSigningContext.anonymous()
+            CommandSigningContext.anonymous(),
+            TaskChainer.IMMEDIATE
         );
     }
 
@@ -95,7 +98,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         boolean bl,
         @Nullable ResultConsumer<CommandSourceStack> resultConsumer,
         EntityAnchorArgument.Anchor anchor,
-        CommandSigningContext commandSigningContext
+        CommandSigningContext commandSigningContext,
+        TaskChainer taskChainer
     ) {
         this.source = commandSource;
         this.worldPosition = vec3;
@@ -110,6 +114,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         this.anchor = anchor;
         this.rotation = vec2;
         this.signingContext = commandSigningContext;
+        this.chatMessageChainer = taskChainer;
     }
 
     public CommandSourceStack withSource(CommandSource commandSource) {
@@ -128,7 +133,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.silent,
                 this.consumer,
                 this.anchor,
-                this.signingContext
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -148,7 +154,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.silent,
                 this.consumer,
                 this.anchor,
-                this.signingContext
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -168,7 +175,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.silent,
                 this.consumer,
                 this.anchor,
-                this.signingContext
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -188,7 +196,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.silent,
                 this.consumer,
                 this.anchor,
-                this.signingContext
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -208,7 +217,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.silent,
                 resultConsumer,
                 this.anchor,
-                this.signingContext
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -232,7 +242,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 true,
                 this.consumer,
                 this.anchor,
-                this.signingContext
+                this.signingContext,
+                this.chatMessageChainer
             )
             : this;
     }
@@ -253,7 +264,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.silent,
                 this.consumer,
                 this.anchor,
-                this.signingContext
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -273,7 +285,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.silent,
                 this.consumer,
                 this.anchor,
-                this.signingContext
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -293,7 +306,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.silent,
                 this.consumer,
                 anchor,
-                this.signingContext
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -317,7 +331,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             this.silent,
             this.consumer,
             this.anchor,
-            this.signingContext
+            this.signingContext,
+            this.chatMessageChainer
         );
     }
 
@@ -352,7 +367,29 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.silent,
                 this.consumer,
                 this.anchor,
-                commandSigningContext
+                commandSigningContext,
+                this.chatMessageChainer
+            );
+    }
+
+    public CommandSourceStack withChatMessageChainer(TaskChainer taskChainer) {
+        return taskChainer == this.chatMessageChainer
+            ? this
+            : new CommandSourceStack(
+                this.source,
+                this.worldPosition,
+                this.rotation,
+                this.level,
+                this.permissionLevel,
+                this.textName,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.consumer,
+                this.anchor,
+                this.signingContext,
+                taskChainer
             );
     }
 
@@ -425,6 +462,10 @@ public class CommandSourceStack implements SharedSuggestionProvider {
 
     public CommandSigningContext getSigningContext() {
         return this.signingContext;
+    }
+
+    public TaskChainer getChatMessageChainer() {
+        return this.chatMessageChainer;
     }
 
     public void sendChatMessage(OutgoingPlayerChatMessage outgoingPlayerChatMessage, ChatType.Bound bound) {

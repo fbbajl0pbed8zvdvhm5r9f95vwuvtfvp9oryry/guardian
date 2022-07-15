@@ -4248,7 +4248,7 @@
   "options.fullscreen.resolution": "Viso ekrano režimo rezoliucija",
   "options.fullscreen.unavailable": "Nustatymas neprieinamas",
   "options.gamma": "Ryškumas",
-  "options.gamma.default": "įprastas",
+  "options.gamma.default": "Numatytas",
   "options.gamma.max": "ryškus",
   "options.gamma.min": "niūrus",
   "options.generic_value": "%s: %s",

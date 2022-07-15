@@ -153,7 +153,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
             for (int k = 0; k < path.getNodeCount(); k++) {
                 Node node4 = path.getNode(k);
                 if (distanceToCamera(node4.asBlockPos(), d, e, g) <= 80.0F) {
-                    DebugRenderer.renderFloatingText(String.format("%s", node4.type), node4.x + 0.5, node4.y + 0.75, node4.z + 0.5, -1, 0.02F, true, 0.0F, true);
+                    DebugRenderer.renderFloatingText(String.valueOf(node4.type), node4.x + 0.5, node4.y + 0.75, node4.z + 0.5, -1, 0.02F, true, 0.0F, true);
                     DebugRenderer.renderFloatingText(
                         String.format(Locale.ROOT, "%.2f", node4.costMalus), node4.x + 0.5, node4.y + 0.25, node4.z + 0.5, -1, 0.02F, true, 0.0F, true
                     );

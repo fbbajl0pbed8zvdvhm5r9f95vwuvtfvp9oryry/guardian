@@ -3445,7 +3445,7 @@
   "options.fullscreen.resolution": "Resocution de plen ecran",
   "options.fullscreen.unavailable": "Paramètre indisponible",
   "options.gamma": "Luminositat",
-  "options.gamma.default": "Per defaut",
+  "options.gamma.default": "Defaut",
   "options.gamma.max": "Luminós",
   "options.gamma.min": "Escur",
   "options.generic_value": "%s: %s",

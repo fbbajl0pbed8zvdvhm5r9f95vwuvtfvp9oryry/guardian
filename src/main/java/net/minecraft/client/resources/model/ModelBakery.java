@@ -18,6 +18,7 @@ import java.io.StringReader;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -363,6 +364,7 @@ public class ModelBakery {
                                 } catch (Exception exception) {
                                     throw new ModelBakery.BlockStateDefinitionException(
                                         String.format(
+                                            Locale.ROOT,
                                             "Exception loading blockstate definition: '%s' in resourcepack: '%s': %s",
                                             resourceLocation4,
                                             resource.sourcePackId(),
@@ -429,7 +431,7 @@ public class ModelBakery {
                     throw blockStateDefinitionException;
                 } catch (Exception exception) {
                     throw new ModelBakery.BlockStateDefinitionException(
-                        String.format("Exception loading blockstate definition: '%s': %s", resourceLocation4, exception)
+                        String.format(Locale.ROOT, "Exception loading blockstate definition: '%s': %s", resourceLocation4, exception)
                     );
                 } finally {
                     Map<ModelBakery.ModelGroupKey, Set<BlockState>> map5 = Maps.newHashMap();

@@ -2,14 +2,16 @@ package net.minecraft.network.protocol.game;
 
 import java.time.Instant;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.LastSeenMessages;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MessageSigner;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringUtil;
 
-public record ServerboundChatPacket(String message, Instant timeStamp, long salt, MessageSignature signature, boolean signedPreview)
-    implements Packet<ServerGamePacketListener> {
+public record ServerboundChatPacket(
+    String message, Instant timeStamp, long salt, MessageSignature signature, boolean signedPreview, LastSeenMessages.Update lastSeenMessages
+) implements Packet<ServerGamePacketListener> {
     public ServerboundChatPacket {
         message = StringUtil.trimChatMessage(message);
     }
@@ -20,7 +22,8 @@ public record ServerboundChatPacket(String message, Instant timeStamp, long salt
             friendlyByteBuf.readInstant(),
             friendlyByteBuf.readLong(),
             new MessageSignature(friendlyByteBuf),
-            friendlyByteBuf.readBoolean()
+            friendlyByteBuf.readBoolean(),
+            new LastSeenMessages.Update(friendlyByteBuf)
         );
     }
 
@@ -31,6 +34,7 @@ public record ServerboundChatPacket(String message, Instant timeStamp, long salt
         friendlyByteBuf.writeLong(this.salt);
         this.signature.write(friendlyByteBuf);
         friendlyByteBuf.writeBoolean(this.signedPreview);
+        this.lastSeenMessages.write(friendlyByteBuf);
     }
 
     public void handle(ServerGamePacketListener serverGamePacketListener) {

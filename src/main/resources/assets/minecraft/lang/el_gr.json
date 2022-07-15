@@ -4248,7 +4248,7 @@
   "options.fullscreen.resolution": "Ανάλυση Πλήρους Οθόνης",
   "options.fullscreen.unavailable": "Μη διαθέσιμη ρύθμιση",
   "options.gamma": "Φωτεινότητα",
-  "options.gamma.default": "Προεπιλεγμένος",
+  "options.gamma.default": "Προεπιλεγμένη",
   "options.gamma.max": "Φωτεινή",
   "options.gamma.min": "Σκοτεινή",
   "options.generic_value": "%s: %s",
