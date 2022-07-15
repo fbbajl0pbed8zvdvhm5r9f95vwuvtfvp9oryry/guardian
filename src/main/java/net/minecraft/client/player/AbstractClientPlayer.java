@@ -3,6 +3,7 @@ package net.minecraft.client.player;
 import com.google.common.hash.Hashing;
 import com.mojang.authlib.GameProfile;
 import java.io.File;
+import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -93,7 +94,7 @@ public abstract class AbstractClientPlayer extends Player {
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
         AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation, MissingTextureAtlasSprite.getTexture());
         if (abstractTexture == MissingTextureAtlasSprite.getTexture()) {
-            AbstractTexture abstractTexture = new HttpTexture((File)null, String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtil.stripColor(string)), DefaultPlayerSkin.getDefaultSkin(UUIDUtil.createOfflinePlayerUUID(string)), true, (Runnable)null);
+            AbstractTexture abstractTexture = new HttpTexture((File)null, String.format(Locale.ROOT, "http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtil.stripColor(string)), DefaultPlayerSkin.getDefaultSkin(UUIDUtil.createOfflinePlayerUUID(string)), true, (Runnable)null);
             textureManager.register((ResourceLocation)resourceLocation, (AbstractTexture)abstractTexture);
         }
 

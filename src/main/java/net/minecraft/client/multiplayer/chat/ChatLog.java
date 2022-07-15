@@ -18,14 +18,15 @@ import net.fabricmc.api.Environment;
 public interface ChatLog {
     int NO_MESSAGE = -1;
 
-    void push(LoggedChat var1);
+    void push(LoggedChatEvent var1);
 
     @Nullable
-    LoggedChat lookup(int var1);
+    LoggedChatEvent lookup(int var1);
 
-    default LoggedChat.WithId lookupWithId(int i) {
-        LoggedChat loggedChat = this.lookup(i);
-        return loggedChat != null ? new LoggedChat.WithId(i, loggedChat) : null;
+    @Nullable
+    default Entry<LoggedChatEvent> lookupEntry(int i) {
+        LoggedChatEvent loggedChatEvent = this.lookup(i);
+        return loggedChatEvent != null ? new Entry(i, loggedChatEvent) : null;
     }
 
     default boolean contains(int i) {
@@ -33,8 +34,6 @@ public interface ChatLog {
     }
 
     int offset(int var1, int var2);
-
-    int offsetClamped(int var1, int var2);
 
     default int before(int i) {
         return this.offset(i, -1);
@@ -91,6 +90,27 @@ public interface ChatLog {
     }
 
     @Environment(EnvType.CLIENT)
+    public static record Entry<T extends LoggedChatEvent>(int id, T event) {
+        public Entry(int i, T loggedChatEvent) {
+            this.id = i;
+            this.event = loggedChatEvent;
+        }
+
+        @Nullable
+        public <U extends LoggedChatEvent> Entry<U> tryCast(Class<U> class_) {
+            return class_.isInstance(this.event) ? new Entry(this.id, (LoggedChatEvent)class_.cast(this.event)) : null;
+        }
+
+        public int id() {
+            return this.id;
+        }
+
+        public T event() {
+            return this.event;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class Selection {
         private static final int CHARACTERISTICS = 1041;
         private final ChatLog log;
@@ -105,7 +125,7 @@ public interface ChatLog {
             return StreamSupport.intStream(Spliterators.spliteratorUnknownSize(this.ids, 1041), false);
         }
 
-        public Stream<LoggedChat> messages() {
+        public Stream<LoggedChatEvent> events() {
             IntStream var10000 = this.ids();
             ChatLog var10001 = this.log;
             Objects.requireNonNull(var10001);
@@ -113,8 +133,8 @@ public interface ChatLog {
         }
 
         public Collection<GameProfile> distinctGameProfiles() {
-            return this.messages().map((loggedChat) -> {
-                if (loggedChat instanceof LoggedChat.Player player) {
+            return this.events().map((loggedChatEvent) -> {
+                if (loggedChatEvent instanceof LoggedChatMessage.Player player) {
                     return player.profile();
                 } else {
                     return null;
@@ -122,11 +142,11 @@ public interface ChatLog {
             }).filter(Objects::nonNull).distinct().toList();
         }
 
-        public Stream<LoggedChat.WithId> messagesWithIds() {
+        public Stream<Entry<LoggedChatEvent>> entries() {
             IntStream var10000 = this.ids();
             ChatLog var10001 = this.log;
             Objects.requireNonNull(var10001);
-            return var10000.mapToObj(var10001::lookupWithId).filter(Objects::nonNull);
+            return var10000.mapToObj(var10001::lookupEntry).filter(Objects::nonNull);
         }
     }
 }

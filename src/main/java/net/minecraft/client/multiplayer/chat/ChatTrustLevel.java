@@ -15,14 +15,14 @@ public enum ChatTrustLevel {
     MODIFIED,
     NOT_SECURE;
 
-    public static ChatTrustLevel evaluate(PlayerChatMessage playerChatMessage, Component component, @Nullable PlayerInfo playerInfo) {
-        if (playerChatMessage.hasExpiredClient(Instant.now())) {
+    public static ChatTrustLevel evaluate(PlayerChatMessage playerChatMessage, Component component, @Nullable PlayerInfo playerInfo, Instant instant) {
+        if (playerChatMessage.hasExpiredClient(instant)) {
             return NOT_SECURE;
         } else if (playerInfo != null && playerInfo.getMessageValidator().validateMessage(playerChatMessage)) {
             if (playerChatMessage.unsignedContent().isPresent()) {
                 return MODIFIED;
             } else {
-                return !component.contains(playerChatMessage.signedContent()) ? MODIFIED : SECURE;
+                return !component.contains(playerChatMessage.signedContent().decorated()) ? MODIFIED : SECURE;
             }
         } else {
             return NOT_SECURE;
@@ -38,7 +38,7 @@ public enum ChatTrustLevel {
         GuiMessageTag var10000;
         switch (this) {
             case MODIFIED:
-                var10000 = GuiMessageTag.chatModified(playerChatMessage.signedContent());
+                var10000 = GuiMessageTag.chatModified(playerChatMessage.signedContent().plain());
                 break;
             case NOT_SECURE:
                 var10000 = GuiMessageTag.chatNotSecure();

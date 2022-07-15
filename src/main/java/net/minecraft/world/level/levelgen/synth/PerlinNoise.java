@@ -11,6 +11,7 @@ import it.unimi.dsi.fastutil.ints.IntSortedSet;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
@@ -208,7 +209,7 @@ public class PerlinNoise {
     public void parityConfigString(StringBuilder stringBuilder) {
         stringBuilder.append("PerlinNoise{");
         List<String> list = this.amplitudes.stream().map((double_) -> {
-            return String.format("%.2f", double_);
+            return String.format(Locale.ROOT, "%.2f", double_);
         }).toList();
         stringBuilder.append("first octave: ").append(this.firstOctave).append(", amplitudes: ").append(list).append(", noise levels: [");
 

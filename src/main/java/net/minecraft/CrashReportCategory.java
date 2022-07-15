@@ -32,7 +32,7 @@ public class CrashReportCategory {
         StringBuilder stringBuilder = new StringBuilder();
 
         try {
-            stringBuilder.append(String.format("World: (%d,%d,%d)", i, j, k));
+            stringBuilder.append(String.format(Locale.ROOT, "World: (%d,%d,%d)", i, j, k));
         } catch (Throwable var19) {
             stringBuilder.append("(Error finding world loc)");
         }
@@ -64,7 +64,7 @@ public class CrashReportCategory {
             gb = SectionPos.sectionToBlockCoord(x + 1) - 1;
             hb = levelHeightAccessor.getMaxBuildHeight() - 1;
             ib = SectionPos.sectionToBlockCoord(z + 1) - 1;
-            stringBuilder.append(String.format("Section: (at %d,%d,%d in %d,%d,%d; chunk contains blocks %d,%d,%d to %d,%d,%d)", ab, bb, cb, x, y, z, db, eb, fb, gb, hb, ib));
+            stringBuilder.append(String.format(Locale.ROOT, "Section: (at %d,%d,%d in %d,%d,%d; chunk contains blocks %d,%d,%d to %d,%d,%d)", ab, bb, cb, x, y, z, db, eb, fb, gb, hb, ib));
         } catch (Throwable var18) {
             stringBuilder.append("(Error finding chunk loc)");
         }
@@ -84,7 +84,7 @@ public class CrashReportCategory {
             gb = (x + 1 << 9) - 1;
             hb = levelHeightAccessor.getMaxBuildHeight() - 1;
             ib = (y + 1 << 9) - 1;
-            stringBuilder.append(String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,%d,%d to %d,%d,%d)", x, y, z, ab, bb, cb, db, eb, fb, gb, hb, ib));
+            stringBuilder.append(String.format(Locale.ROOT, "Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,%d,%d to %d,%d,%d)", x, y, z, ab, bb, cb, db, eb, fb, gb, hb, ib));
         } catch (Throwable var17) {
             stringBuilder.append("(Error finding world loc)");
         }

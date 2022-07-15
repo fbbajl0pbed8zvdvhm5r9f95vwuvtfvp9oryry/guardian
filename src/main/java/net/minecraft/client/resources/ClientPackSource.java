@@ -274,7 +274,7 @@ public class ClientPackSource implements RepositorySource {
 
             filePackResources.close();
         } catch (IOException var9) {
-            return Util.failedFuture(new IOException(String.format("Invalid resourcepack at %s", file), var9));
+            return Util.failedFuture(new IOException(String.format(Locale.ROOT, "Invalid resourcepack at %s", file), var9));
         }
 
         LOGGER.info((String)"Applying server pack {}", (Object)file);

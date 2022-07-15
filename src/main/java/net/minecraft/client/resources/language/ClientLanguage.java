@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
@@ -39,7 +40,7 @@ public class ClientLanguage extends Language {
             LanguageInfo languageInfo = (LanguageInfo)var4.next();
             bl |= languageInfo.isBidirectional();
             String string = languageInfo.getCode();
-            String string2 = String.format("lang/%s.json", string);
+            String string2 = String.format(Locale.ROOT, "lang/%s.json", string);
             Iterator var8 = resourceManager.getNamespaces().iterator();
 
             while(var8.hasNext()) {

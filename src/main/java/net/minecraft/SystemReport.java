@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -50,7 +51,7 @@ public class SystemReport {
         });
         this.setDetail("JVM Flags", () -> {
             List<String> list = (List)Util.getVmArguments().collect(Collectors.toList());
-            return String.format("%d total; %s", list.size(), String.join(" ", list));
+            return String.format(Locale.ROOT, "%d total; %s", list.size(), String.join(" ", list));
         });
     }
 
@@ -96,32 +97,32 @@ public class SystemReport {
 
         while(var3.hasNext()) {
             PhysicalMemory physicalMemory = (PhysicalMemory)var3.next();
-            String string = String.format("Memory slot #%d ", i++);
+            String string = String.format(Locale.ROOT, "Memory slot #%d ", i++);
             this.setDetail(string + "capacity (MB)", () -> {
-                return String.format("%.2f", (float)physicalMemory.getCapacity() / 1048576.0F);
+                return String.format(Locale.ROOT, "%.2f", (float)physicalMemory.getCapacity() / 1048576.0F);
             });
             this.setDetail(string + "clockSpeed (GHz)", () -> {
-                return String.format("%.2f", (float)physicalMemory.getClockSpeed() / 1.0E9F);
+                return String.format(Locale.ROOT, "%.2f", (float)physicalMemory.getClockSpeed() / 1.0E9F);
             });
-            String var6 = string + "type";
+            String var10001 = string + "type";
             Objects.requireNonNull(physicalMemory);
-            this.setDetail(var6, physicalMemory::getMemoryType);
+            this.setDetail(var10001, physicalMemory::getMemoryType);
         }
 
     }
 
     private void putVirtualMemory(VirtualMemory virtualMemory) {
         this.setDetail("Virtual memory max (MB)", () -> {
-            return String.format("%.2f", (float)virtualMemory.getVirtualMax() / 1048576.0F);
+            return String.format(Locale.ROOT, "%.2f", (float)virtualMemory.getVirtualMax() / 1048576.0F);
         });
         this.setDetail("Virtual memory used (MB)", () -> {
-            return String.format("%.2f", (float)virtualMemory.getVirtualInUse() / 1048576.0F);
+            return String.format(Locale.ROOT, "%.2f", (float)virtualMemory.getVirtualInUse() / 1048576.0F);
         });
         this.setDetail("Swap memory total (MB)", () -> {
-            return String.format("%.2f", (float)virtualMemory.getSwapTotal() / 1048576.0F);
+            return String.format(Locale.ROOT, "%.2f", (float)virtualMemory.getSwapTotal() / 1048576.0F);
         });
         this.setDetail("Swap memory used (MB)", () -> {
-            return String.format("%.2f", (float)virtualMemory.getSwapUsed() / 1048576.0F);
+            return String.format(Locale.ROOT, "%.2f", (float)virtualMemory.getSwapUsed() / 1048576.0F);
         });
     }
 
@@ -140,22 +141,22 @@ public class SystemReport {
 
         while(var3.hasNext()) {
             GraphicsCard graphicsCard = (GraphicsCard)var3.next();
-            String string = String.format("Graphics card #%d ", i++);
-            String var6 = string + "name";
+            String string = String.format(Locale.ROOT, "Graphics card #%d ", i++);
+            String var10001 = string + "name";
             Objects.requireNonNull(graphicsCard);
-            this.setDetail(var6, graphicsCard::getName);
-            var6 = string + "vendor";
+            this.setDetail(var10001, graphicsCard::getName);
+            var10001 = string + "vendor";
             Objects.requireNonNull(graphicsCard);
-            this.setDetail(var6, graphicsCard::getVendor);
+            this.setDetail(var10001, graphicsCard::getVendor);
             this.setDetail(string + "VRAM (MB)", () -> {
-                return String.format("%.2f", (float)graphicsCard.getVRam() / 1048576.0F);
+                return String.format(Locale.ROOT, "%.2f", (float)graphicsCard.getVRam() / 1048576.0F);
             });
-            var6 = string + "deviceId";
+            var10001 = string + "deviceId";
             Objects.requireNonNull(graphicsCard);
-            this.setDetail(var6, graphicsCard::getDeviceId);
-            var6 = string + "versionInfo";
+            this.setDetail(var10001, graphicsCard::getDeviceId);
+            var10001 = string + "versionInfo";
             Objects.requireNonNull(graphicsCard);
-            this.setDetail(var6, graphicsCard::getVersionInfo);
+            this.setDetail(var10001, graphicsCard::getVersionInfo);
         }
 
     }
@@ -171,7 +172,7 @@ public class SystemReport {
         Objects.requireNonNull(processorIdentifier);
         this.setDetail("Microarchitecture", processorIdentifier::getMicroarchitecture);
         this.setDetail("Frequency (GHz)", () -> {
-            return String.format("%.2f", (float)processorIdentifier.getVendorFreq() / 1.0E9F);
+            return String.format(Locale.ROOT, "%.2f", (float)processorIdentifier.getVendorFreq() / 1.0E9F);
         });
         this.setDetail("Number of physical packages", () -> {
             return String.valueOf(centralProcessor.getPhysicalPackageCount());

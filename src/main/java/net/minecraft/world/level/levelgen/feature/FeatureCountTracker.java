@@ -7,6 +7,7 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -57,8 +58,8 @@ public class FeatureCountTracker {
             LOGGER.debug(string2 + " total_chunks: " + integer);
             levelData.featureData().forEach((featureData, integer2) -> {
                 Logger var10000 = LOGGER;
-                String var10002 = String.format("%10d ", integer2);
-                String var10003 = String.format("%10f ", (double)integer2 / (double)integer);
+                String var10002 = String.format(Locale.ROOT, "%10d ", integer2);
+                String var10003 = String.format(Locale.ROOT, "%10f ", (double)integer2 / (double)integer);
                 Optional var10004 = featureData.topFeature();
                 Objects.requireNonNull(registry);
                 var10000.debug(string2 + " " + var10002 + var10003 + var10004.flatMap(registry::getResourceKey).map(ResourceKey::location) + " " + featureData.feature().feature() + " " + featureData.feature());

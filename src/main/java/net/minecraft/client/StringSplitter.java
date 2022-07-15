@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
@@ -7,6 +8,7 @@ import java.util.ListIterator;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -140,6 +142,12 @@ public class StringSplitter {
                 }
             }
         }, style).orElse(formattedText);
+    }
+
+    public List<Span> findSpans(FormattedCharSequence formattedCharSequence, Predicate<Style> predicate) {
+        SpanBuilder spanBuilder = new SpanBuilder(predicate);
+        formattedCharSequence.accept(spanBuilder);
+        return spanBuilder.build();
     }
 
     public int findLineBreak(String string, int i, Style style) {
@@ -322,6 +330,52 @@ public class StringSplitter {
     }
 
     @Environment(EnvType.CLIENT)
+    class SpanBuilder implements FormattedCharSink {
+        private final Predicate<Style> predicate;
+        private float cursor;
+        private final ImmutableList.Builder<Span> spans = ImmutableList.builder();
+        private float spanStart;
+        private boolean buildingSpan;
+
+        SpanBuilder(Predicate<Style> predicate) {
+            this.predicate = predicate;
+        }
+
+        public boolean accept(int i, Style style, int j) {
+            boolean bl = this.predicate.test(style);
+            if (this.buildingSpan != bl) {
+                if (bl) {
+                    this.startSpan();
+                } else {
+                    this.endSpan();
+                }
+            }
+
+            this.cursor += StringSplitter.this.widthProvider.getWidth(j, style);
+            return true;
+        }
+
+        private void startSpan() {
+            this.buildingSpan = true;
+            this.spanStart = this.cursor;
+        }
+
+        private void endSpan() {
+            float f = this.cursor;
+            this.spans.add((Object)(new Span(this.spanStart, f)));
+            this.buildingSpan = false;
+        }
+
+        public List<Span> build() {
+            if (this.buildingSpan) {
+                this.endSpan();
+            }
+
+            return this.spans.build();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     class LineBreakFinder implements FormattedCharSink {
         private final float maxWidth;
         private int lineBreak = -1;
@@ -480,6 +534,22 @@ public class StringSplitter {
 
         public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
             return styledContentConsumer.accept(this.style.applyTo(style), this.contents);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static record Span(float left, float right) {
+        public Span(float f, float g) {
+            this.left = f;
+            this.right = g;
+        }
+
+        public float left() {
+            return this.left;
+        }
+
+        public float right() {
+            return this.right;
         }
     }
 }

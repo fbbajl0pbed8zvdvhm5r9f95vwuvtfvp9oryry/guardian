@@ -6,8 +6,6 @@ import java.io.File;
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -72,10 +70,7 @@ public class ServerWatchdog implements Runnable {
                     }).collect(Collectors.joining(",\n"));
                 });
                 Bootstrap.realStdoutPrintln("Crash report:\n" + crashReport.getFriendlyReport());
-                File var10002 = new File(this.server.getServerDirectory(), "crash-reports");
-                SimpleDateFormat var10003 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
-                Date var10004 = new Date();
-                File file = new File(var10002, "crash-" + var10003.format(var10004) + "-server.txt");
+                File file = new File(new File(this.server.getServerDirectory(), "crash-reports"), "crash-" + Util.getFilenameFormattedDateTime() + "-server.txt");
                 if (crashReport.saveToFile(file)) {
                     LOGGER.error((String)"This crash report has been saved to: {}", (Object)file.getAbsolutePath());
                 } else {

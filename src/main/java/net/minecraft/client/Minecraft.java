@@ -46,9 +46,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
-import java.text.SimpleDateFormat;
 import java.util.Collections;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -806,9 +804,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public static void crash(CrashReport crashReport) {
         File file = new File(getInstance().gameDirectory, "crash-reports");
-        SimpleDateFormat var10003 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
-        Date var10004 = new Date();
-        File file2 = new File(file, "crash-" + var10003.format(var10004) + "-client.txt");
+        File file2 = new File(file, "crash-" + Util.getFilenameFormattedDateTime() + "-client.txt");
         Bootstrap.realStdoutPrintln(crashReport.getFriendlyReport());
         if (crashReport.getSaveFile() != null) {
             Bootstrap.realStdoutPrintln("#@!@# Game crashed! Crash report saved to: #@!@# " + crashReport.getSaveFile());
@@ -1186,7 +1182,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
 
             fps = this.frames;
-            this.fpsString = String.format("%d fps T: %s%s%s%s B: %d%s", fps, k == 260 ? "inf" : k, (Boolean)this.options.enableVsync().get() ? " vsync" : "", this.options.graphicsMode().get(), this.options.cloudStatus().get() == CloudStatus.OFF ? "" : (this.options.cloudStatus().get() == CloudStatus.FAST ? " fast-clouds" : " fancy-clouds"), this.options.biomeBlendRadius().get(), string2);
+            this.fpsString = String.format(Locale.ROOT, "%d fps T: %s%s%s%s B: %d%s", fps, k == 260 ? "inf" : k, (Boolean)this.options.enableVsync().get() ? " vsync" : "", this.options.graphicsMode().get(), this.options.cloudStatus().get() == CloudStatus.OFF ? "" : (this.options.cloudStatus().get() == CloudStatus.FAST ? " fast-clouds" : " fancy-clouds"), this.options.biomeBlendRadius().get(), string2);
             this.lastTime += 1000L;
             this.frames = 0;
         }
@@ -1363,7 +1359,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         Path path2;
         try {
-            String string3 = String.format("%s-%s-%s", (new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss")).format(new Date()), string2, SharedConstants.getCurrentVersion().getId());
+            String string3 = String.format(Locale.ROOT, "%s-%s-%s", Util.getFilenameFormattedDateTime(), string2, SharedConstants.getCurrentVersion().getId());
             String string4 = FileUtil.findAvailableName(MetricsPersister.PROFILING_RESULTS_DIR, string3, ".zip");
             path2 = MetricsPersister.PROFILING_RESULTS_DIR.resolve(string4);
         } catch (IOException var23) {

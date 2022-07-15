@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.Maps;
+import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,7 +19,7 @@ public class AxolotlRenderer extends MobRenderer<Axolotl, AxolotlModel<Axolotl>>
 
         for(int var3 = 0; var3 < var2; ++var3) {
             Axolotl.Variant variant = var1[var3];
-            hashMap.put(variant, new ResourceLocation(String.format("textures/entity/axolotl/axolotl_%s.png", variant.getName())));
+            hashMap.put(variant, new ResourceLocation(String.format(Locale.ROOT, "textures/entity/axolotl/axolotl_%s.png", variant.getName())));
         }
 
     });

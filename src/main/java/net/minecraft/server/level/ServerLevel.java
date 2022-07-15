@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -1274,23 +1275,23 @@ public class ServerLevel extends Level implements WorldGenLevel {
         Writer writer = Files.newBufferedWriter(path.resolve("stats.txt"));
 
         try {
-            writer.write(String.format("spawning_chunks: %d\n", chunkMap.getDistanceManager().getNaturalSpawnChunkCount()));
+            writer.write(String.format(Locale.ROOT, "spawning_chunks: %d\n", chunkMap.getDistanceManager().getNaturalSpawnChunkCount()));
             NaturalSpawner.SpawnState spawnState = this.getChunkSource().getLastSpawnState();
             if (spawnState != null) {
                 ObjectIterator var5 = spawnState.getMobCategoryCounts().object2IntEntrySet().iterator();
 
                 while(var5.hasNext()) {
                     Object2IntMap.Entry<MobCategory> entry = (Object2IntMap.Entry)var5.next();
-                    writer.write(String.format("spawn_count.%s: %d\n", ((MobCategory)entry.getKey()).getName(), entry.getIntValue()));
+                    writer.write(String.format(Locale.ROOT, "spawn_count.%s: %d\n", ((MobCategory)entry.getKey()).getName(), entry.getIntValue()));
                 }
             }
 
-            writer.write(String.format("entities: %s\n", this.entityManager.gatherStats()));
-            writer.write(String.format("block_entity_tickers: %d\n", this.blockEntityTickers.size()));
-            writer.write(String.format("block_ticks: %d\n", this.getBlockTicks().count()));
-            writer.write(String.format("fluid_ticks: %d\n", this.getFluidTicks().count()));
+            writer.write(String.format(Locale.ROOT, "entities: %s\n", this.entityManager.gatherStats()));
+            writer.write(String.format(Locale.ROOT, "block_entity_tickers: %d\n", this.blockEntityTickers.size()));
+            writer.write(String.format(Locale.ROOT, "block_ticks: %d\n", this.getBlockTicks().count()));
+            writer.write(String.format(Locale.ROOT, "fluid_ticks: %d\n", this.getFluidTicks().count()));
             writer.write("distance_manager: " + chunkMap.getDistanceManager().getDebugStatus() + "\n");
-            writer.write(String.format("pending_tasks: %d\n", this.getChunkSource().getPendingTasksCount()));
+            writer.write(String.format(Locale.ROOT, "pending_tasks: %d\n", this.getChunkSource().getPendingTasksCount()));
         } catch (Throwable var22) {
             if (writer != null) {
                 try {
@@ -1313,16 +1314,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var17) {
+        } catch (Throwable var21) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var14) {
-                    var17.addSuppressed(var14);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var17;
+            throw var21;
         }
 
         if (writer2 != null) {
@@ -1355,16 +1356,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var18) {
+        } catch (Throwable var17) {
             if (writer4 != null) {
                 try {
                     writer4.close();
                 } catch (Throwable var12) {
-                    var18.addSuppressed(var12);
+                    var17.addSuppressed(var12);
                 }
             }
 
-            throw var18;
+            throw var17;
         }
 
         if (writer4 != null) {
@@ -1380,8 +1381,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var11) {
-                    var20.addSuppressed(var11);
+                } catch (Throwable var14) {
+                    var20.addSuppressed(var14);
                 }
             }
 
@@ -1397,16 +1398,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var21) {
+        } catch (Throwable var18) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                } catch (Throwable var11) {
+                    var18.addSuppressed(var11);
                 }
             }
 
-            throw var21;
+            throw var18;
         }
 
         if (writer6 != null) {
@@ -1485,7 +1486,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @VisibleForTesting
     public String getWatchdogStats() {
-        return String.format("players: %s, entities: %s [%s], block_entities: %d [%s], block_ticks: %d, fluid_ticks: %d, chunk_source: %s", this.players.size(), this.entityManager.gatherStats(), getTypeCount(this.entityManager.getEntityGetter().getAll(), (entity) -> {
+        return String.format(Locale.ROOT, "players: %s, entities: %s [%s], block_entities: %d [%s], block_ticks: %d, fluid_ticks: %d, chunk_source: %s", this.players.size(), this.entityManager.gatherStats(), getTypeCount(this.entityManager.getEntityGetter().getAll(), (entity) -> {
             return Registry.ENTITY_TYPE.getKey(entity.getType()).toString();
         }), this.blockEntityTickers.size(), getTypeCount(this.blockEntityTickers, TickingBlockEntity::getType), this.getBlockTicks().count(), this.getFluidTicks().count(), this.gatherChunkSourceStats());
     }

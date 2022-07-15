@@ -2,10 +2,9 @@ package net.minecraft.util.profiling;
 
 import com.mojang.logging.LogUtils;
 import java.io.File;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.function.LongSupplier;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import org.slf4j.Logger;
 
 public class SingleTickProfiler {
@@ -36,10 +35,7 @@ public class SingleTickProfiler {
             ProfileResults profileResults = this.profiler.getResults();
             this.profiler = InactiveProfiler.INSTANCE;
             if (profileResults.getNanoDuration() >= this.saveThreshold) {
-                File var10002 = this.location;
-                SimpleDateFormat var10003 = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
-                Date var10004 = new Date();
-                File file = new File(var10002, "tick-results-" + var10003.format(var10004) + ".txt");
+                File file = new File(this.location, "tick-results-" + Util.getFilenameFormattedDateTime() + ".txt");
                 profileResults.saveResults(file.toPath());
                 LOGGER.info((String)"Recorded long tick -- wrote info to: {}", (Object)file.getAbsolutePath());
             }

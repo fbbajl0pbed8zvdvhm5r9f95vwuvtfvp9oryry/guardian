@@ -11,15 +11,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.PlayerChatMessage;
+import net.minecraft.network.chat.SignedMessageHeader;
 
 @Environment(EnvType.CLIENT)
-public interface LoggedChat {
-    static LoggedChat player(GameProfile gameProfile, Component component, PlayerChatMessage playerChatMessage, ChatTrustLevel chatTrustLevel) {
+public interface LoggedChatMessage extends LoggedChatEvent {
+    static Player player(GameProfile gameProfile, Component component, PlayerChatMessage playerChatMessage, ChatTrustLevel chatTrustLevel) {
         return new Player(gameProfile, component, playerChatMessage, chatTrustLevel);
     }
 
-    static LoggedChat system(Component component, Instant instant) {
+    static System system(Component component, Instant instant) {
         return new System(component, instant);
     }
 
@@ -32,7 +34,7 @@ public interface LoggedChat {
     boolean canReport(UUID var1);
 
     @Environment(EnvType.CLIENT)
-    public static record Player(GameProfile profile, Component displayName, PlayerChatMessage message, ChatTrustLevel trustLevel) implements LoggedChat {
+    public static record Player(GameProfile profile, Component displayName, PlayerChatMessage message, ChatTrustLevel trustLevel) implements LoggedChatMessage, LoggedChatMessageLink {
         private static final DateTimeFormatter TIME_FORMATTER;
 
         public Player(GameProfile gameProfile, Component component, PlayerChatMessage playerChatMessage, ChatTrustLevel chatTrustLevel) {
@@ -66,6 +68,18 @@ public interface LoggedChat {
             return this.profileId().equals(uUID);
         }
 
+        public SignedMessageHeader header() {
+            return this.message.signedHeader();
+        }
+
+        public byte[] bodyDigest() {
+            return this.message.signedBody().hash().asBytes();
+        }
+
+        public MessageSignature headerSignature() {
+            return this.message.headerSignature();
+        }
+
         public UUID profileId() {
             return this.profile.getId();
         }
@@ -92,7 +106,7 @@ public interface LoggedChat {
     }
 
     @Environment(EnvType.CLIENT)
-    public static record System(Component message, Instant timeStamp) implements LoggedChat {
+    public static record System(Component message, Instant timeStamp) implements LoggedChatMessage {
         public System(Component component, Instant instant) {
             this.message = component;
             this.timeStamp = instant;
@@ -112,22 +126,6 @@ public interface LoggedChat {
 
         public Instant timeStamp() {
             return this.timeStamp;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static record WithId(int id, LoggedChat message) {
-        public WithId(int i, LoggedChat loggedChat) {
-            this.id = i;
-            this.message = loggedChat;
-        }
-
-        public int id() {
-            return this.id;
-        }
-
-        public LoggedChat message() {
-            return this.message;
         }
     }
 }

@@ -10,6 +10,7 @@ import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -220,8 +221,8 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (bl) {
             int j = brainDump.health < brainDump.maxHealth ? -23296 : -1;
             Position var10000 = brainDump.pos;
-            String var10002 = String.format("%.1f", brainDump.health);
-            renderTextOverMob(var10000, i, "health: " + var10002 + " / " + String.format("%.1f", brainDump.maxHealth), j, 0.02F);
+            String var10002 = String.format(Locale.ROOT, "%.1f", brainDump.health);
+            renderTextOverMob(var10000, i, "health: " + var10002 + " / " + String.format(Locale.ROOT, "%.1f", brainDump.maxHealth), j, 0.02F);
             ++i;
         }
 

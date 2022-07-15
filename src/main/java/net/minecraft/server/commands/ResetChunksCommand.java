@@ -12,6 +12,7 @@ import com.mojang.datafixers.util.Unit;
 import com.mojang.logging.LogUtils;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
@@ -162,7 +163,7 @@ public class ResetChunksCommand {
 
         LOGGER.debug("blockChanged took " + (System.currentTimeMillis() - x) + " ms");
         ab = System.currentTimeMillis() - p;
-        commandSourceStack.sendSuccess(Component.literal(String.format("%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", q, ab, q, (float)ab / (float)q)), true);
+        commandSourceStack.sendSuccess(Component.literal(String.format(Locale.ROOT, "%d chunks have been reset. This took %d ms for %d chunks, or %02f ms per chunk", q, ab, q, (float)ab / (float)q)), true);
         return 1;
     }
 }

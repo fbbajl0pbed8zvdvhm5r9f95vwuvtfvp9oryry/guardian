@@ -5,6 +5,7 @@ import com.mojang.datafixers.DataFix;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.templates.TaggedChoice;
+import java.util.Locale;
 
 public class AddNewChoices extends DataFix {
     private final String name;
@@ -29,7 +30,7 @@ public class AddNewChoices extends DataFix {
             return this.fixTypeEverywhere(string, taggedChoiceType, taggedChoiceType2, (dynamicOps) -> {
                 return (pair) -> {
                     if (!taggedChoiceType2.hasType(pair.getFirst())) {
-                        throw new IllegalArgumentException(String.format("Unknown type %s in %s ", pair.getFirst(), this.type));
+                        throw new IllegalArgumentException(String.format(Locale.ROOT, "Unknown type %s in %s ", pair.getFirst(), this.type));
                     } else {
                         return pair;
                     }

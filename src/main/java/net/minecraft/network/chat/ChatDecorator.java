@@ -27,18 +27,11 @@ public interface ChatDecorator {
         }
     }
 
-    default CompletableFuture<FilteredText<PlayerChatMessage>> decorateSignedChat(@Nullable ServerPlayer serverPlayer, FilteredText<PlayerChatMessage> filteredText) {
-        FilteredText<Component> filteredText2 = filteredText.map(PlayerChatMessage::signedContent);
-        return this.decorateFiltered(serverPlayer, filteredText2).thenApply((filteredText2x) -> {
-            return attachDecoration(filteredText, filteredText2x);
-        });
-    }
-
-    static FilteredText<PlayerChatMessage> attachDecoration(FilteredText<PlayerChatMessage> filteredText, FilteredText<Component> filteredText2) {
+    static FilteredText<PlayerChatMessage> attachUnsignedDecoration(FilteredText<PlayerChatMessage> filteredText, FilteredText<Component> filteredText2) {
         return filteredText.map((playerChatMessage) -> {
-            return playerChatMessage.withDecoratedContent((Component)filteredText2.raw());
+            return playerChatMessage.withUnsignedContent((Component)filteredText2.raw());
         }, (playerChatMessage) -> {
-            return filteredText2.filtered() != null ? playerChatMessage.withDecoratedContent((Component)filteredText2.filtered()) : playerChatMessage;
+            return filteredText2.filtered() != null ? playerChatMessage.withUnsignedContent((Component)filteredText2.filtered()) : playerChatMessage;
         });
     }
 }

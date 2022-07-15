@@ -1,6 +1,7 @@
 package net.minecraft.commands;
 
 import net.minecraft.commands.arguments.ArgumentSignatures;
+import net.minecraft.network.chat.LastSeenMessages;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MessageSigner;
 import net.minecraft.network.chat.SignedMessageChain;
@@ -9,16 +10,12 @@ public interface CommandSigningContext {
     static CommandSigningContext anonymous() {
         final MessageSigner messageSigner = MessageSigner.system();
         return new CommandSigningContext() {
-            public MessageSignature getArgumentSignature(String string) {
-                return MessageSignature.EMPTY;
+            public SignedArgument getArgument(String string) {
+                return CommandSigningContext.SignedArgument.UNSIGNED;
             }
 
             public MessageSigner argumentSigner() {
                 return messageSigner;
-            }
-
-            public boolean signedArgumentPreview(String string) {
-                return false;
             }
 
             public SignedMessageChain.Decoder decoder() {
@@ -27,28 +24,23 @@ public interface CommandSigningContext {
         };
     }
 
-    MessageSignature getArgumentSignature(String var1);
+    SignedArgument getArgument(String var1);
 
     MessageSigner argumentSigner();
 
     SignedMessageChain.Decoder decoder();
 
-    boolean signedArgumentPreview(String var1);
-
-    public static record SignedArguments(SignedMessageChain.Decoder decoder, MessageSigner argumentSigner, ArgumentSignatures argumentSignatures, boolean signedPreview) implements CommandSigningContext {
-        public SignedArguments(SignedMessageChain.Decoder decoder, MessageSigner messageSigner, ArgumentSignatures argumentSignatures, boolean bl) {
+    public static record SignedArguments(SignedMessageChain.Decoder decoder, MessageSigner argumentSigner, ArgumentSignatures argumentSignatures, boolean signedPreview, LastSeenMessages lastSeenMessages) implements CommandSigningContext {
+        public SignedArguments(SignedMessageChain.Decoder decoder, MessageSigner messageSigner, ArgumentSignatures argumentSignatures, boolean bl, LastSeenMessages lastSeenMessages) {
             this.decoder = decoder;
             this.argumentSigner = messageSigner;
             this.argumentSignatures = argumentSignatures;
             this.signedPreview = bl;
+            this.lastSeenMessages = lastSeenMessages;
         }
 
-        public MessageSignature getArgumentSignature(String string) {
-            return this.argumentSignatures.get(string);
-        }
-
-        public boolean signedArgumentPreview(String string) {
-            return this.signedPreview;
+        public SignedArgument getArgument(String string) {
+            return new SignedArgument(this.argumentSignatures.get(string), this.signedPreview, this.lastSeenMessages);
         }
 
         public SignedMessageChain.Decoder decoder() {
@@ -65,6 +57,36 @@ public interface CommandSigningContext {
 
         public boolean signedPreview() {
             return this.signedPreview;
+        }
+
+        public LastSeenMessages lastSeenMessages() {
+            return this.lastSeenMessages;
+        }
+    }
+
+    public static record SignedArgument(MessageSignature signature, boolean signedPreview, LastSeenMessages lastSeenMessages) {
+        public static final SignedArgument UNSIGNED;
+
+        public SignedArgument(MessageSignature messageSignature, boolean bl, LastSeenMessages lastSeenMessages) {
+            this.signature = messageSignature;
+            this.signedPreview = bl;
+            this.lastSeenMessages = lastSeenMessages;
+        }
+
+        public MessageSignature signature() {
+            return this.signature;
+        }
+
+        public boolean signedPreview() {
+            return this.signedPreview;
+        }
+
+        public LastSeenMessages lastSeenMessages() {
+            return this.lastSeenMessages;
+        }
+
+        static {
+            UNSIGNED = new SignedArgument(MessageSignature.EMPTY, false, LastSeenMessages.EMPTY);
         }
     }
 }

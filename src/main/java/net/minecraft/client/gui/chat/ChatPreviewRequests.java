@@ -30,14 +30,14 @@ public class ChatPreviewRequests {
             return true;
         } else if (this.pending != null && this.pending.matches(string)) {
             return true;
-        } else if (this.isRequestReady(l)) {
+        } else if (!this.minecraft.isLocalServer() && !this.isRequestReady(l)) {
+            return false;
+        } else {
             PendingPreview pendingPreview = new PendingPreview(this.queryIdGenerator.next(), string);
             this.pending = pendingPreview;
             this.lastRequestTime = l;
             clientPacketListener.send((Packet)(new ServerboundChatPreviewPacket(pendingPreview.id(), pendingPreview.query())));
             return true;
-        } else {
-            return false;
         }
     }
 

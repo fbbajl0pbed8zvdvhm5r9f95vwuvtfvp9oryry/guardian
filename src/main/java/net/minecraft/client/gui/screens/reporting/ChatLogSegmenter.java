@@ -6,26 +6,27 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.multiplayer.chat.LoggedChat;
+import net.minecraft.client.multiplayer.chat.ChatLog;
+import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
 
 @Environment(EnvType.CLIENT)
 public class ChatLogSegmenter {
-    private final Function<LoggedChat.WithId, MessageType> typeFunction;
-    private final List<LoggedChat.WithId> messages = new ArrayList();
+    private final Function<ChatLog.Entry<LoggedChatMessage>, MessageType> typeFunction;
+    private final List<ChatLog.Entry<LoggedChatMessage>> messages = new ArrayList();
     @Nullable
     private MessageType segmentType;
 
-    public ChatLogSegmenter(Function<LoggedChat.WithId, MessageType> function) {
+    public ChatLogSegmenter(Function<ChatLog.Entry<LoggedChatMessage>, MessageType> function) {
         this.typeFunction = function;
     }
 
-    public boolean accept(LoggedChat.WithId withId) {
-        MessageType messageType = (MessageType)this.typeFunction.apply(withId);
+    public boolean accept(ChatLog.Entry<LoggedChatMessage> entry) {
+        MessageType messageType = (MessageType)this.typeFunction.apply(entry);
         if (this.segmentType != null && messageType != this.segmentType) {
             return false;
         } else {
             this.segmentType = messageType;
-            this.messages.add(withId);
+            this.messages.add(entry);
             return true;
         }
     }
@@ -46,13 +47,13 @@ public class ChatLogSegmenter {
     }
 
     @Environment(EnvType.CLIENT)
-    public static record Results(List<LoggedChat.WithId> messages, MessageType type) {
-        public Results(List<LoggedChat.WithId> list, MessageType messageType) {
+    public static record Results(List<ChatLog.Entry<LoggedChatMessage>> messages, MessageType type) {
+        public Results(List<ChatLog.Entry<LoggedChatMessage>> list, MessageType messageType) {
             this.messages = list;
             this.type = messageType;
         }
 
-        public List<LoggedChat.WithId> messages() {
+        public List<ChatLog.Entry<LoggedChatMessage>> messages() {
             return this.messages;
         }
 

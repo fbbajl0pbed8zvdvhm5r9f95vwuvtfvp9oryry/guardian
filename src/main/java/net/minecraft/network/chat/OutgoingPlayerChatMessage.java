@@ -24,7 +24,7 @@ public interface OutgoingPlayerChatMessage {
     }
 
     static FilteredText<OutgoingPlayerChatMessage> createFromFiltered(FilteredText<PlayerChatMessage> filteredText, ChatSender chatSender) {
-        return filteredText.map((playerChatMessage) -> {
+        return filteredText.mapWithEquality((playerChatMessage) -> {
             return create((PlayerChatMessage)filteredText.raw(), chatSender);
         }, NotTracked::new);
     }

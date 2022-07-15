@@ -34,6 +34,7 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -47,6 +48,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.multiplayer.chat.ChatPreviewStatus;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
@@ -172,8 +174,10 @@ public class Options {
     private static final Component CHAT_TOOLTIP_HIDE_MATCHED_NAMES;
     private final OptionInstance<Boolean> hideMatchedNames;
     private final OptionInstance<Boolean> showAutosaveIndicator;
-    private static final Component CHAT_TOOLTIP_PREVIEW;
-    private final OptionInstance<Boolean> chatPreview;
+    private static final Component CHAT_PREVIEW_OFF_TOOLTIP;
+    private static final Component CHAT_PREVIEW_LIVE_TOOLTIP;
+    private static final Component CHAT_PREVIEW_CONFIRM_TOOLTIP;
+    private final OptionInstance<ChatPreviewStatus> chatPreview;
     private static final Component CHAT_TOOLTIP_ONLY_SHOW_SECURE;
     private final OptionInstance<Boolean> onlyShowSecureChat;
     public final KeyMapping keyUp;
@@ -431,7 +435,7 @@ public class Options {
         return this.showAutosaveIndicator;
     }
 
-    public OptionInstance<Boolean> chatPreview() {
+    public OptionInstance<ChatPreviewStatus> chatPreview() {
         return this.chatPreview;
     }
 
@@ -668,7 +672,7 @@ public class Options {
             Minecraft.getInstance().gui.getChat().rescaleChat();
         });
         this.chatDelay = new OptionInstance("options.chat.delay_instant", OptionInstance.noTooltip(), (component, double_) -> {
-            return double_ <= 0.0 ? Component.translatable("options.chat.delay_none") : Component.translatable("options.chat.delay", String.format("%.1f", double_));
+            return double_ <= 0.0 ? Component.translatable("options.chat.delay_none") : Component.translatable("options.chat.delay", String.format(Locale.ROOT, "%.1f", double_));
         }, (new OptionInstance.IntRange(0, 60)).xmap((i) -> {
             return (double)i / 10.0;
         }, (double_) -> {
@@ -696,7 +700,7 @@ public class Options {
             Minecraft.getInstance().levelRenderer.allChanged();
         });
         this.mouseWheelSensitivity = new OptionInstance("options.mouseWheelSensitivity", OptionInstance.noTooltip(), (component, double_) -> {
-            return genericValueLabel(component, Component.literal(String.format("%.2f", double_)));
+            return genericValueLabel(component, Component.literal(String.format(Locale.ROOT, "%.2f", double_)));
         }, (new OptionInstance.IntRange(-200, 100)).xmap(Options::logMouse, Options::unlogMouse), Codec.doubleRange(logMouse(-200), logMouse(100)), logMouse(0), (double_) -> {
         });
         this.rawMouseInput = OptionInstance.createBoolean("options.rawMouseInput", true, (boolean_) -> {
@@ -770,7 +774,27 @@ public class Options {
         });
         this.hideMatchedNames = OptionInstance.createBoolean("options.hideMatchedNames", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_HIDE_MATCHED_NAMES), true);
         this.showAutosaveIndicator = OptionInstance.createBoolean("options.autosaveIndicator", true);
-        this.chatPreview = OptionInstance.createBoolean("options.chatPreview", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_PREVIEW), true);
+        this.chatPreview = new OptionInstance("options.chatPreview", (minecraftx) -> {
+            return (chatPreviewStatus) -> {
+                List var10000;
+                switch (chatPreviewStatus) {
+                    case OFF:
+                        var10000 = OptionInstance.splitTooltip(minecraftx, CHAT_PREVIEW_OFF_TOOLTIP);
+                        break;
+                    case LIVE:
+                        var10000 = OptionInstance.splitTooltip(minecraftx, CHAT_PREVIEW_LIVE_TOOLTIP);
+                        break;
+                    case CONFIRM:
+                        var10000 = OptionInstance.splitTooltip(minecraftx, CHAT_PREVIEW_CONFIRM_TOOLTIP);
+                        break;
+                    default:
+                        throw new IncompatibleClassChangeError();
+                }
+
+                return var10000;
+            };
+        }, OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(ChatPreviewStatus.values()), Codec.INT.xmap(ChatPreviewStatus::byId, ChatPreviewStatus::getId)), ChatPreviewStatus.LIVE, (chatPreviewStatus) -> {
+        });
         this.onlyShowSecureChat = OptionInstance.createBoolean("options.onlyShowSecureChat", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_ONLY_SHOW_SECURE), false);
         this.keyUp = new KeyMapping("key.forward", 87, "key.categories.movement");
         this.keyLeft = new KeyMapping("key.left", 65, "key.categories.movement");
@@ -1401,7 +1425,9 @@ public class Options {
         MOVEMENT_TOGGLE = Component.translatable("options.key.toggle");
         MOVEMENT_HOLD = Component.translatable("options.key.hold");
         CHAT_TOOLTIP_HIDE_MATCHED_NAMES = Component.translatable("options.hideMatchedNames.tooltip");
-        CHAT_TOOLTIP_PREVIEW = Component.translatable("options.chatPreview.tooltip");
+        CHAT_PREVIEW_OFF_TOOLTIP = Component.translatable("options.chatPreview.tooltip.off");
+        CHAT_PREVIEW_LIVE_TOOLTIP = Component.translatable("options.chatPreview.tooltip.live");
+        CHAT_PREVIEW_CONFIRM_TOOLTIP = Component.translatable("options.chatPreview.tooltip.confirm");
         CHAT_TOOLTIP_ONLY_SHOW_SECURE = Component.translatable("options.onlyShowSecureChat.tooltip");
         ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT = Component.translatable("options.screenEffectScale.tooltip");
         ACCESSIBILITY_TOOLTIP_FOV_EFFECT = Component.translatable("options.fovEffectScale.tooltip");

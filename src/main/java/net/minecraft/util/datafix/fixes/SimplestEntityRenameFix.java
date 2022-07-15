@@ -7,6 +7,7 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.TaggedChoice;
 import com.mojang.datafixers.util.Pair;
+import java.util.Locale;
 import java.util.Objects;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
@@ -32,7 +33,7 @@ public abstract class SimplestEntityRenameFix extends DataFix {
                         Type<?> type = (Type)taggedChoiceType.types().get(string);
                         Type<?> type2 = (Type)taggedChoiceType2.types().get(string2);
                         if (!type2.equals(type, true, true)) {
-                            throw new IllegalStateException(String.format("Dynamic type check failed: %s not equal to %s", type2, type));
+                            throw new IllegalStateException(String.format(Locale.ROOT, "Dynamic type check failed: %s not equal to %s", type2, type));
                         } else {
                             return string2;
                         }

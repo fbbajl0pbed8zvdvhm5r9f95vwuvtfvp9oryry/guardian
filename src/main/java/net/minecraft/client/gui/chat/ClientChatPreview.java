@@ -11,7 +11,6 @@ import org.apache.commons.lang3.StringUtils;
 @Environment(EnvType.CLIENT)
 public class ClientChatPreview {
     private static final long PREVIEW_VALID_AFTER_MS = 200L;
-    private boolean enabled;
     @Nullable
     private String lastQuery;
     @Nullable
@@ -33,7 +32,6 @@ public class ClientChatPreview {
     }
 
     public void update(String string) {
-        this.enabled = true;
         string = normalizeQuery(string);
         if (!string.isEmpty()) {
             if (!string.equals(this.lastQuery)) {
@@ -56,7 +54,6 @@ public class ClientChatPreview {
     }
 
     public void disable() {
-        this.enabled = false;
         this.clear();
     }
 
@@ -70,30 +67,33 @@ public class ClientChatPreview {
     public void handleResponse(int i, @Nullable Component component) {
         String string = this.requests.handleResponse(i);
         if (string != null) {
-            Component component2 = component != null ? component : Component.literal(string);
-            this.preview = new Preview(Util.getMillis(), string, (Component)component2);
+            this.preview = new Preview(Util.getMillis(), string, component);
         }
 
     }
 
-    @Nullable
-    public Component peek() {
-        return (Component)Util.mapNullable(this.preview, Preview::response);
+    public boolean hasScheduledRequest() {
+        return this.scheduledRequest != null || this.preview != null && !this.preview.isPreviewValid();
+    }
+
+    public boolean queryEquals(String string) {
+        return normalizeQuery(string).equals(this.lastQuery);
     }
 
     @Nullable
-    public Component pull(String string) {
+    public Preview peek() {
+        return this.preview;
+    }
+
+    @Nullable
+    public Preview pull(String string) {
         if (this.preview != null && this.preview.canPull(string)) {
-            Component component = this.preview.response();
+            Preview preview = this.preview;
             this.preview = null;
-            return component;
+            return preview;
         } else {
             return null;
         }
-    }
-
-    public boolean isEnabled() {
-        return this.enabled;
     }
 
     static String normalizeQuery(String string) {
@@ -101,7 +101,7 @@ public class ClientChatPreview {
     }
 
     @Environment(EnvType.CLIENT)
-    static record Preview(long receivedTimeStamp, String query, @Nullable Component response) {
+    public static record Preview(long receivedTimeStamp, String query, @Nullable Component response) {
         public Preview(long l, String string, @Nullable Component component) {
             string = ClientChatPreview.normalizeQuery(string);
             this.receivedTimeStamp = l;
@@ -109,13 +109,17 @@ public class ClientChatPreview {
             this.response = component;
         }
 
-        public boolean canPull(String string) {
-            if (this.query.equals(ClientChatPreview.normalizeQuery(string))) {
-                long l = this.receivedTimeStamp + 200L;
-                return Util.getMillis() >= l;
-            } else {
-                return false;
-            }
+        private boolean queryEquals(String string) {
+            return this.query.equals(ClientChatPreview.normalizeQuery(string));
+        }
+
+        boolean canPull(String string) {
+            return this.queryEquals(string) ? this.isPreviewValid() : false;
+        }
+
+        boolean isPreviewValid() {
+            long l = this.receivedTimeStamp + 200L;
+            return Util.getMillis() >= l;
         }
 
         public long receivedTimeStamp() {

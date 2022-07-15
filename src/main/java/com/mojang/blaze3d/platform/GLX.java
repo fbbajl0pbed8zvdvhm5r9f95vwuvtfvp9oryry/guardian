@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -61,11 +62,11 @@ public class GLX {
     public static LongSupplier _initGlfw() {
         RenderSystem.assertInInitPhase();
         Window.checkGlfwError((integer, stringx) -> {
-            throw new IllegalStateException(String.format("GLFW error before init: [0x%X]%s", integer, stringx));
+            throw new IllegalStateException(String.format(Locale.ROOT, "GLFW error before init: [0x%X]%s", integer, stringx));
         });
         List<String> list = Lists.newArrayList();
         GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback((i, l) -> {
-            list.add(String.format("GLFW error during init: [0x%X]%s", i, l));
+            list.add(String.format(Locale.ROOT, "GLFW error during init: [0x%X]%s", i, l));
         });
         if (!GLFW.glfwInit()) {
             throw new IllegalStateException("Failed to initialize GLFW, errors: " + Joiner.on(",").join((Iterable)list));
@@ -103,7 +104,7 @@ public class GLX {
 
         try {
             CentralProcessor centralProcessor = (new SystemInfo()).getHardware().getProcessor();
-            cpuInfo = String.format("%dx %s", centralProcessor.getLogicalProcessorCount(), centralProcessor.getProcessorIdentifier().getName()).replaceAll("\\s+", " ");
+            cpuInfo = String.format(Locale.ROOT, "%dx %s", centralProcessor.getLogicalProcessorCount(), centralProcessor.getProcessorIdentifier().getName()).replaceAll("\\s+", " ");
         } catch (Throwable var3) {
         }
 

@@ -32,6 +32,8 @@ import java.security.AccessController;
 import java.security.PrivilegedActionException;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
@@ -82,20 +84,12 @@ public class Util {
     private static final ExecutorService BOOTSTRAP_EXECUTOR = makeExecutor("Bootstrap");
     private static final ExecutorService BACKGROUND_EXECUTOR = makeExecutor("Main");
     private static final ExecutorService IO_POOL = makeIoExecutor();
-    public static TimeSource.NanoTimeSource timeSource = System::nanoTime;
-    public static final Ticker TICKER = new Ticker() {
-        public long read() {
-            return Util.timeSource.getAsLong();
-        }
-    };
-    public static final UUID NIL_UUID = new UUID(0L, 0L);
-    public static final FileSystemProvider ZIP_FILE_SYSTEM_PROVIDER = (FileSystemProvider)FileSystemProvider.installedProviders().stream().filter((fileSystemProvider) -> {
-        return fileSystemProvider.getScheme().equalsIgnoreCase("jar");
-    }).findFirst().orElseThrow(() -> {
-        return new IllegalStateException("No jar file system provider found");
-    });
-    private static Consumer<String> thePauser = (string) -> {
-    };
+    private static final DateTimeFormatter FILENAME_DATE_TIME_FORMATTER;
+    public static TimeSource.NanoTimeSource timeSource;
+    public static final Ticker TICKER;
+    public static final UUID NIL_UUID;
+    public static final FileSystemProvider ZIP_FILE_SYSTEM_PROVIDER;
+    private static Consumer<String> thePauser;
 
     public static <K, V> Collector<Map.Entry<? extends K, ? extends V>, ?, Map<K, V>> toMap() {
         return Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue);
@@ -119,6 +113,10 @@ public class Util {
 
     public static long getEpochMillis() {
         return Instant.now().toEpochMilli();
+    }
+
+    public static String getFilenameFormattedDateTime() {
+        return FILENAME_DATE_TIME_FORMATTER.format(ZonedDateTime.now());
     }
 
     private static ExecutorService makeExecutor(String string) {
@@ -228,7 +226,7 @@ public class Util {
             System.exit(-1);
         }
 
-        LOGGER.error(String.format("Caught exception in thread %s", thread), throwable);
+        LOGGER.error(String.format(Locale.ROOT, "Caught exception in thread %s", thread), throwable);
     }
 
     @Nullable
@@ -807,6 +805,24 @@ public class Util {
         }
 
         return object2IntMap;
+    }
+
+    static {
+        FILENAME_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
+        timeSource = System::nanoTime;
+        TICKER = new Ticker() {
+            public long read() {
+                return Util.timeSource.getAsLong();
+            }
+        };
+        NIL_UUID = new UUID(0L, 0L);
+        ZIP_FILE_SYSTEM_PROVIDER = (FileSystemProvider)FileSystemProvider.installedProviders().stream().filter((fileSystemProvider) -> {
+            return fileSystemProvider.getScheme().equalsIgnoreCase("jar");
+        }).findFirst().orElseThrow(() -> {
+            return new IllegalStateException("No jar file system provider found");
+        });
+        thePauser = (string) -> {
+        };
     }
 
     public static enum OS {

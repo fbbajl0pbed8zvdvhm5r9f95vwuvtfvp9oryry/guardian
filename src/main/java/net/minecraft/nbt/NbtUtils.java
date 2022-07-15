@@ -18,6 +18,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -362,7 +363,7 @@ public final class NbtUtils {
                             stringBuilder.append(' ');
                         }
 
-                        stringBuilder.append(String.format("0x%02X", bs[k] & 255));
+                        stringBuilder.append(String.format(Locale.ROOT, "0x%02X", bs[k] & 255));
                     }
                 }
 
@@ -432,7 +433,7 @@ public final class NbtUtils {
 
                 for(var9 = 0; var9 < r; ++var9) {
                     x = var7[var9];
-                    o = Math.max(o, String.format("%X", x).length());
+                    o = Math.max(o, String.format(Locale.ROOT, "%X", x).length());
                 }
 
                 k = is.length;
@@ -456,7 +457,7 @@ public final class NbtUtils {
                             stringBuilder.append(' ');
                         }
 
-                        stringBuilder.append(String.format("0x%0" + o + "X", is[r]));
+                        stringBuilder.append(String.format(Locale.ROOT, "0x%0" + o + "X", is[r]));
                     }
                 }
 
@@ -472,7 +473,7 @@ public final class NbtUtils {
 
                 for(x = 0; x < var9; ++x) {
                     long v = var8[x];
-                    u = Math.max(u, (long)String.format("%X", v).length());
+                    u = Math.max(u, (long)String.format(Locale.ROOT, "%X", v).length());
                 }
 
                 long w = (long)ls.length;
@@ -496,7 +497,7 @@ public final class NbtUtils {
                             stringBuilder.append(' ');
                         }
 
-                        stringBuilder.append(String.format("0x%0" + u + "X", ls[x]));
+                        stringBuilder.append(String.format(Locale.ROOT, "0x%0" + u + "X", ls[x]));
                     }
                 }
 

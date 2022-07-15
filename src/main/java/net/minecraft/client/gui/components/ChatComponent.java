@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -67,6 +66,7 @@ public class ChatComponent extends GuiComponent {
                 int r;
                 int gb;
                 int u;
+                int v;
                 for(int o = 0; o + this.chatScrollbarPos < this.trimmedMessages.size() && o < j; ++o) {
                     GuiMessage.Line line = (GuiMessage.Line)this.trimmedMessages.get(o + this.chatScrollbarPos);
                     if (line != null) {
@@ -79,7 +79,7 @@ public class ChatComponent extends GuiComponent {
                             if (r > 3) {
                                 int t = false;
                                 u = -o * m;
-                                int v = (int)((double)u + h);
+                                v = (int)((double)u + h);
                                 poseStack.pushPose();
                                 poseStack.translate(0.0, 0.0, 50.0);
                                 fill(poseStack, -4, u - m, 0 + l + 4 + 4, u, gb << 24);
@@ -105,33 +105,33 @@ public class ChatComponent extends GuiComponent {
                     }
                 }
 
-                Collection<?> collection = this.minecraft.getChatListener().delayedMessageQueue();
-                int bb;
-                if (!collection.isEmpty()) {
-                    bb = (int)(128.0 * d);
-                    cb = (int)(255.0 * e);
+                long z = this.minecraft.getChatListener().queueSize();
+                int db;
+                if (z > 0L) {
+                    cb = (int)(128.0 * d);
+                    db = (int)(255.0 * e);
                     poseStack.pushPose();
                     poseStack.translate(0.0, 0.0, 50.0);
-                    fill(poseStack, -2, 0, l + 4, 9, cb << 24);
+                    fill(poseStack, -2, 0, l + 4, 9, db << 24);
                     RenderSystem.enableBlend();
                     poseStack.translate(0.0, 0.0, 50.0);
-                    this.minecraft.font.drawShadow(poseStack, (Component)Component.translatable("chat.queue", collection.size()), 0.0F, 1.0F, 16777215 + (bb << 24));
+                    this.minecraft.font.drawShadow(poseStack, (Component)Component.translatable("chat.queue", z), 0.0F, 1.0F, 16777215 + (cb << 24));
                     poseStack.popPose();
                     RenderSystem.disableBlend();
                 }
 
                 if (bl) {
-                    bb = this.getLineHeight();
-                    cb = k * bb;
-                    int db = n * bb;
-                    int eb = this.chatScrollbarPos * db / k;
-                    r = db * db / cb;
-                    if (cb != db) {
-                        gb = eb > 0 ? 170 : 96;
-                        int hb = this.newMessageSinceScroll ? 13382451 : 3355562;
-                        u = l + 4;
-                        fill(poseStack, u, -eb, u + 2, -eb - r, hb + (gb << 24));
-                        fill(poseStack, u + 2, -eb, u + 1, -eb - r, 13421772 + (gb << 24));
+                    cb = this.getLineHeight();
+                    db = k * cb;
+                    int eb = n * cb;
+                    r = this.chatScrollbarPos * eb / k;
+                    gb = eb * eb / db;
+                    if (db != eb) {
+                        int hb = r > 0 ? 170 : 96;
+                        u = this.newMessageSinceScroll ? 13382451 : 3355562;
+                        v = l + 4;
+                        fill(poseStack, v, -r, v + 2, -r - gb, u + (hb << 24));
+                        fill(poseStack, v + 2, -r, v + 1, -r - gb, 13421772 + (hb << 24));
                     }
                 }
 
@@ -163,7 +163,7 @@ public class ChatComponent extends GuiComponent {
     }
 
     public void clearMessages(boolean bl) {
-        this.minecraft.getChatListener().delayedMessageQueue().clear();
+        this.minecraft.getChatListener().clearQueue();
         this.trimmedMessages.clear();
         this.allMessages.clear();
         if (bl) {
@@ -288,7 +288,7 @@ public class ChatComponent extends GuiComponent {
     public boolean handleChatQueueClicked(double d, double e) {
         if (this.isChatFocused() && !this.minecraft.options.hideGui && !this.isChatHidden()) {
             ChatListener chatListener = this.minecraft.getChatListener();
-            if (chatListener.delayedMessageQueue().isEmpty()) {
+            if (chatListener.queueSize() == 0L) {
                 return false;
             } else {
                 double f = d - 2.0;
