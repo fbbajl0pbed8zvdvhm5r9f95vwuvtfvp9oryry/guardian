@@ -3192,6 +3192,7 @@
   "gui.socialInteractions.tab_blocked": "Blocáilte",
   "gui.socialInteractions.tab_hidden": "Ceilte",
   "gui.socialInteractions.title": "Idirghníomhaíochtaí Sóisialta",
+  "gui.socialInteractions.tooltip.report.disabled": "Ní féidir tuairisc a chruthú: níl an tseirbhís tuairiscithe ar fáil",
   "gui.socialInteractions.tooltip.show": "Taispeàin teachtaireachtaí",
   "gui.stats": "Staitisticí",
   "gui.toMenu": "Ar ais ar an Liosta Freastalaí",

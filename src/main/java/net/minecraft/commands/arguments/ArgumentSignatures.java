@@ -1,5 +1,6 @@
 package net.minecraft.commands.arguments;
 
+import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedArgument;
 import com.mojang.brigadier.context.ParsedCommandNode;
@@ -8,7 +9,6 @@ import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 
 public record ArgumentSignatures(List<ArgumentSignatures.Entry> entries) {
@@ -34,25 +34,42 @@ public record ArgumentSignatures(List<ArgumentSignatures.Entry> entries) {
         friendlyByteBuf.writeCollection(this.entries, (friendlyByteBufx, entry) -> entry.write(friendlyByteBufx));
     }
 
+    public static boolean hasSignableArguments(ParseResults<?> parseResults) {
+        CommandContextBuilder<?> commandContextBuilder = parseResults.getContext().getLastChild();
+
+        for (ParsedCommandNode<?> parsedCommandNode : commandContextBuilder.getNodes()) {
+            if (parsedCommandNode.getNode() instanceof ArgumentCommandNode<?, ?> argumentCommandNode && argumentCommandNode.getType() instanceof SignedArgument
+                )
+             {
+                ParsedArgument<?, ?> parsedArgument = commandContextBuilder.getArguments().get(argumentCommandNode.getName());
+                if (parsedArgument != null) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     public static ArgumentSignatures signCommand(CommandContextBuilder<?> commandContextBuilder, ArgumentSignatures.Signer signer) {
-        List<ArgumentSignatures.Entry> list = collectLastChildPlainSignableComponents(commandContextBuilder).stream().map(pair -> {
+        List<ArgumentSignatures.Entry> list = collectLastChildPlainSignableArguments(commandContextBuilder).stream().map(pair -> {
             MessageSignature messageSignature = signer.sign(pair.getFirst(), pair.getSecond());
             return new ArgumentSignatures.Entry(pair.getFirst(), messageSignature);
         }).toList();
         return new ArgumentSignatures(list);
     }
 
-    private static List<Pair<String, Component>> collectLastChildPlainSignableComponents(CommandContextBuilder<?> commandContextBuilder) {
+    private static List<Pair<String, String>> collectLastChildPlainSignableArguments(CommandContextBuilder<?> commandContextBuilder) {
         CommandContextBuilder<?> commandContextBuilder2 = commandContextBuilder.getLastChild();
-        List<Pair<String, Component>> list = new ArrayList<>();
+        List<Pair<String, String>> list = new ArrayList<>();
 
         for (ParsedCommandNode<?> parsedCommandNode : commandContextBuilder2.getNodes()) {
             if (parsedCommandNode.getNode() instanceof ArgumentCommandNode<?, ?> argumentCommandNode
                 && argumentCommandNode.getType() instanceof SignedArgument<?> signedArgument) {
                 ParsedArgument<?, ?> parsedArgument = commandContextBuilder2.getArguments().get(argumentCommandNode.getName());
                 if (parsedArgument != null) {
-                    Component component = getPlainComponentUnchecked(signedArgument, parsedArgument);
-                    list.add(Pair.of(argumentCommandNode.getName(), component));
+                    String string = getSignableText(signedArgument, parsedArgument);
+                    list.add(Pair.of(argumentCommandNode.getName(), string));
                 }
             }
         }
@@ -60,8 +77,8 @@ public record ArgumentSignatures(List<ArgumentSignatures.Entry> entries) {
         return list;
     }
 
-    private static <T> Component getPlainComponentUnchecked(SignedArgument<T> signedArgument, ParsedArgument<?, ?> parsedArgument) {
-        return signedArgument.getPlainSignableComponent((T)parsedArgument.getResult());
+    private static <T> String getSignableText(SignedArgument<T> signedArgument, ParsedArgument<?, ?> parsedArgument) {
+        return signedArgument.getSignableText((T)parsedArgument.getResult());
     }
 
     public record Entry(String name, MessageSignature signature) {
@@ -77,7 +94,7 @@ public record ArgumentSignatures(List<ArgumentSignatures.Entry> entries) {
 
     @FunctionalInterface
     public interface Signer {
-        MessageSignature sign(String string, Component component);
+        MessageSignature sign(String string, String string2);
     }
 }
 

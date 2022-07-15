@@ -15,6 +15,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -337,7 +338,7 @@ public final class NbtUtils {
                             stringBuilder.append(' ');
                         }
 
-                        stringBuilder.append(String.format("0x%02X", bs[k] & 255));
+                        stringBuilder.append(String.format(Locale.ROOT, "0x%02X", bs[k] & 255));
                     }
                 } else {
                     indent(i + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");
@@ -406,7 +407,7 @@ public final class NbtUtils {
                 int o = 0;
 
                 for (int p : is) {
-                    o = Math.max(o, String.format("%X", p).length());
+                    o = Math.max(o, String.format(Locale.ROOT, "%X", p).length());
                 }
 
                 int q = is.length;
@@ -428,7 +429,7 @@ public final class NbtUtils {
                             stringBuilder.append(' ');
                         }
 
-                        stringBuilder.append(String.format("0x%0" + o + "X", is[r]));
+                        stringBuilder.append(String.format(Locale.ROOT, "0x%0" + o + "X", is[r]));
                     }
                 } else {
                     indent(i + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");
@@ -443,7 +444,7 @@ public final class NbtUtils {
                 long u = 0L;
 
                 for (long v : ls) {
-                    u = Math.max(u, String.format("%X", v).length());
+                    u = Math.max(u, String.format(Locale.ROOT, "%X", v).length());
                 }
 
                 long w = ls.length;
@@ -465,7 +466,7 @@ public final class NbtUtils {
                             stringBuilder.append(' ');
                         }
 
-                        stringBuilder.append(String.format("0x%0" + u + "X", ls[x]));
+                        stringBuilder.append(String.format(Locale.ROOT, "0x%0" + u + "X", ls[x]));
                     }
                 } else {
                     indent(i + 1, stringBuilder).append(" // Skipped, supply withBinaryBlobs true");

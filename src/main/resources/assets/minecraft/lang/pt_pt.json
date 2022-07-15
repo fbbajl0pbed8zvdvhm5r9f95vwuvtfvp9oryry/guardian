@@ -4248,7 +4248,7 @@
   "options.fullscreen.resolution": "Resolução do ecrã inteiro",
   "options.fullscreen.unavailable": "Indisponível",
   "options.gamma": "Brilho",
-  "options.gamma.default": "Predefinido",
+  "options.gamma.default": "Padrão",
   "options.gamma.max": "Claro",
   "options.gamma.min": "Sombrio",
   "options.generic_value": "%s: %s",
