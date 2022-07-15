@@ -1,5 +1,6 @@
 package net.minecraft.world.block;
 
+import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -48,7 +49,11 @@ public interface NeighborUpdater {
                 () -> {
                     try {
                         return String.format(
-                            "ID #%s (%s // %s)", Registry.BLOCK.getId(sourceBlock), sourceBlock.getTranslationKey(), sourceBlock.getClass().getCanonicalName()
+                            Locale.ROOT,
+                            "ID #%s (%s // %s)",
+                            Registry.BLOCK.getId(sourceBlock),
+                            sourceBlock.getTranslationKey(),
+                            sourceBlock.getClass().getCanonicalName()
                         );
                     } catch (Throwable throwablex) {
                         return "ID #" + Registry.BLOCK.getId(sourceBlock);

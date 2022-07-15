@@ -11,9 +11,7 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.text.SimpleDateFormat;
 import java.util.Collection;
-import java.util.Date;
 import java.util.Locale;
 import net.minecraft.command.argument.CommandFunctionArgumentType;
 import net.minecraft.server.MinecraftServer;
@@ -22,6 +20,7 @@ import net.minecraft.server.function.CommandFunctionManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TimeHelper;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiler.ProfileResult;
 import org.slf4j.Logger;
 
@@ -71,7 +70,10 @@ public class DebugCommand {
         double d = (double)profileResult.getTimeSpan() / TimeHelper.SECOND_IN_NANOS;
         double e = profileResult.getTickSpan() / d;
         source.sendFeedback(
-            Text.translatable("commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), profileResult.getTickSpan(), String.format("%.2f", e)), true
+            Text.translatable(
+                "commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), profileResult.getTickSpan(), String.format(Locale.ROOT, "%.2f", e)
+            ),
+            true
         );
         return (int)e;
     }
@@ -79,7 +81,7 @@ public class DebugCommand {
     private static int executeFunction(ServerCommandSource source, Collection<CommandFunction> functions) {
         int i = 0;
         MinecraftServer minecraftServer = source.getServer();
-        String string = "debug-trace-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".txt";
+        String string = "debug-trace-" + Util.getFormattedCurrentTime() + ".txt";
 
         try {
             Path path = minecraftServer.getFile("debug").toPath();

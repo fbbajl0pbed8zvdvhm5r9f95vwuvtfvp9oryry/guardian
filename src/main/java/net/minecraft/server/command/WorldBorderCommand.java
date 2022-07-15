@@ -189,7 +189,8 @@ public class WorldBorderCommand {
         } else if (!(Math.abs(pos.x) > 2.9999984E7) && !(Math.abs(pos.y) > 2.9999984E7)) {
             worldBorder.setCenter(pos.x, pos.y);
             source.sendFeedback(
-                Text.translatable("commands.worldborder.center.success", String.format(Locale.ROOT, "%.2f", pos.x), String.format("%.2f", pos.y)), true
+                Text.translatable("commands.worldborder.center.success", String.format(Locale.ROOT, "%.2f", pos.x), String.format(Locale.ROOT, "%.2f", pos.y)),
+                true
             );
             return 0;
         } else {

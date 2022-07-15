@@ -2050,7 +2050,7 @@
   "chat.square_brackets": "[%s]",
   "chat.tag.modified": "Diese Nachricht wurde vom Server verändert.",
   "chat.tag.modified.original": "Ursprungstext: %s",
-  "chat.tag.not_secure": "Diese Nachricht ist nicht sicher, das heißt, sie könnte vom Server verändert worden sein",
+  "chat.tag.not_secure": "Diese Nachricht ist nicht sicher. Das heißt, sie könnte vom Server verändert worden sein.",
   "chat.type.admin": "[%s: %s]",
   "chat.type.advancement.challenge": "%s hät de Erusforderong %s afjeschlosse",
   "chat.type.advancement.goal": "%s hät dat Zill %s jeschaff",

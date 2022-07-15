@@ -3,9 +3,7 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.command.argument.MessageArgumentType;
 import net.minecraft.network.message.MessageType;
-import net.minecraft.network.message.SignedMessage;
 import net.minecraft.server.PlayerManager;
-import net.minecraft.server.filter.FilteredMessage;
 
 public class SayCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -19,15 +17,12 @@ public class SayCommand {
                                 MessageArgumentType.SignedMessage signedMessage = MessageArgumentType.getSignedMessage(context, "message");
                                 ServerCommandSource serverCommandSource = context.getSource();
                                 PlayerManager playerManager = serverCommandSource.getServer().getPlayerManager();
-                                signedMessage.decorate(serverCommandSource)
-                                    .thenAcceptAsync(
-                                        decoratedMessage -> playerManager.broadcast(
-                                            (FilteredMessage<SignedMessage>)decoratedMessage,
-                                            serverCommandSource,
-                                            MessageType.params(MessageType.SAY_COMMAND, serverCommandSource)
-                                        ),
-                                        serverCommandSource.getServer()
-                                    );
+                                signedMessage.decorate(
+                                    serverCommandSource,
+                                    decoratedMessage -> playerManager.broadcast(
+                                        decoratedMessage, serverCommandSource, MessageType.params(MessageType.SAY_COMMAND, serverCommandSource)
+                                    )
+                                );
                                 return 1;
                             }
                         )

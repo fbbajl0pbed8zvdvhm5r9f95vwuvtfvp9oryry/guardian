@@ -161,7 +161,7 @@ public class PathfindingDebugRenderer implements DebugRenderer.Renderer {
                 PathNode pathNode4 = path.getNode(j);
                 if (getManhattanDistance(pathNode4.getBlockPos(), cameraX, cameraY, cameraZ) <= 80.0F) {
                     DebugRenderer.drawString(
-                        String.format("%s", pathNode4.type), pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5, -1, 0.02F, true, 0.0F, true
+                        String.valueOf(pathNode4.type), pathNode4.x + 0.5, pathNode4.y + 0.75, pathNode4.z + 0.5, -1, 0.02F, true, 0.0F, true
                     );
                     DebugRenderer.drawString(
                         String.format(Locale.ROOT, "%.2f", pathNode4.penalty),

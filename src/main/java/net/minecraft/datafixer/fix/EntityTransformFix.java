@@ -8,6 +8,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.TaggedChoice.TaggedChoiceType;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DynamicOps;
+import java.util.Locale;
 import net.minecraft.datafixer.TypeReferences;
 
 public abstract class EntityTransformFix extends DataFix {
@@ -22,17 +23,24 @@ public abstract class EntityTransformFix extends DataFix {
     public TypeRewriteRule makeRule() {
         TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(TypeReferences.ENTITY);
         TaggedChoiceType<String> taggedChoiceType2 = (TaggedChoiceType<String>)this.getOutputSchema().findChoiceType(TypeReferences.ENTITY);
-        return this.fixTypeEverywhere(this.name, taggedChoiceType, taggedChoiceType2, dynamicOps -> pair -> {
-            String string = pair.getFirst();
-            Type<?> type = taggedChoiceType.types().get(string);
-            Pair<String, Typed<?>> pair2 = this.transform(string, this.makeTyped(pair.getSecond(), dynamicOps, type));
-            Type<?> type2 = taggedChoiceType2.types().get(pair2.getFirst());
-            if (!type2.equals(pair2.getSecond().getType(), true, true)) {
-                throw new IllegalStateException(String.format("Dynamic type check failed: %s not equal to %s", type2, pair2.getSecond().getType()));
-            } else {
-                return Pair.of(pair2.getFirst(), pair2.getSecond().getValue());
+        return this.fixTypeEverywhere(
+            this.name,
+            taggedChoiceType,
+            taggedChoiceType2,
+            dynamicOps -> pair -> {
+                String string = pair.getFirst();
+                Type<?> type = taggedChoiceType.types().get(string);
+                Pair<String, Typed<?>> pair2 = this.transform(string, this.makeTyped(pair.getSecond(), dynamicOps, type));
+                Type<?> type2 = taggedChoiceType2.types().get(pair2.getFirst());
+                if (!type2.equals(pair2.getSecond().getType(), true, true)) {
+                    throw new IllegalStateException(
+                        String.format(Locale.ROOT, "Dynamic type check failed: %s not equal to %s", type2, pair2.getSecond().getType())
+                    );
+                } else {
+                    return Pair.of(pair2.getFirst(), pair2.getSecond().getValue());
+                }
             }
-        });
+        );
     }
 
     private <A> Typed<A> makeTyped(Object object, DynamicOps<?> dynamicOps, Type<A> type) {

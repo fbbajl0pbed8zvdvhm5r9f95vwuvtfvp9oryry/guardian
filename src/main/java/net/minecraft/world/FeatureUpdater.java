@@ -228,7 +228,7 @@ public class FeatureUpdater {
             List<String> list2 = ImmutableList.of("EndCity");
             return new FeatureUpdater(persistentStateManager, list2, list2);
         } else {
-            throw new RuntimeException(String.format("Unknown dimension type : %s", world));
+            throw new RuntimeException(String.format(Locale.ROOT, "Unknown dimension type : %s", world));
         }
     }
 }

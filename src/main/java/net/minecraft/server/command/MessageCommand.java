@@ -8,7 +8,6 @@ import net.minecraft.command.argument.MessageArgumentType;
 import net.minecraft.network.message.MessageSourceProfile;
 import net.minecraft.network.message.MessageType;
 import net.minecraft.network.message.SentMessage;
-import net.minecraft.network.message.SignedMessage;
 import net.minecraft.server.filter.FilteredMessage;
 import net.minecraft.server.network.ServerPlayerEntity;
 
@@ -37,25 +36,24 @@ public class MessageCommand {
     private static int execute(ServerCommandSource source, Collection<ServerPlayerEntity> targets, MessageArgumentType.SignedMessage signedMessage) {
         MessageSourceProfile messageSourceProfile = source.getMessageSourceProfile();
         MessageType.Parameters parameters = MessageType.params(MessageType.MSG_COMMAND_INCOMING, source);
-        signedMessage.decorate(source)
-            .thenAcceptAsync(
-                decoratedMessage -> {
-                    FilteredMessage<SentMessage> filteredMessage = SentMessage.of((FilteredMessage<SignedMessage>)decoratedMessage, messageSourceProfile);
+        signedMessage.decorate(
+            source,
+            decoratedMessage -> {
+                FilteredMessage<SentMessage> filteredMessage = SentMessage.of(decoratedMessage, messageSourceProfile);
 
-                    for (ServerPlayerEntity serverPlayerEntity : targets) {
-                        MessageType.Parameters parameters2 = MessageType.params(MessageType.MSG_COMMAND_OUTGOING, source)
-                            .withTargetName(serverPlayerEntity.getDisplayName());
-                        source.sendChatMessage(filteredMessage.raw(), parameters2);
-                        SentMessage sentMessage = filteredMessage.getFilterableFor(source, serverPlayerEntity);
-                        if (sentMessage != null) {
-                            serverPlayerEntity.sendChatMessage(sentMessage, parameters);
-                        }
+                for (ServerPlayerEntity serverPlayerEntity : targets) {
+                    MessageType.Parameters parameters2 = MessageType.params(MessageType.MSG_COMMAND_OUTGOING, source)
+                        .withTargetName(serverPlayerEntity.getDisplayName());
+                    source.sendChatMessage(filteredMessage.raw(), parameters2);
+                    SentMessage sentMessage = filteredMessage.getFilterableFor(source, serverPlayerEntity);
+                    if (sentMessage != null) {
+                        serverPlayerEntity.sendChatMessage(sentMessage, parameters);
                     }
+                }
 
-                    filteredMessage.raw().afterPacketsSent(source.getServer().getPlayerManager());
-                },
-                source.getServer()
-            );
+                filteredMessage.raw().afterPacketsSent(source.getServer().getPlayerManager());
+            }
+        );
         return targets.size();
     }
 }

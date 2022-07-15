@@ -3,9 +3,7 @@ package net.minecraft.server.command;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.command.argument.MessageArgumentType;
 import net.minecraft.network.message.MessageType;
-import net.minecraft.network.message.SignedMessage;
 import net.minecraft.server.PlayerManager;
-import net.minecraft.server.filter.FilteredMessage;
 
 public class MeCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -18,15 +16,12 @@ public class MeCommand {
                                 MessageArgumentType.SignedMessage signedMessage = MessageArgumentType.getSignedMessage(context, "action");
                                 ServerCommandSource serverCommandSource = context.getSource();
                                 PlayerManager playerManager = serverCommandSource.getServer().getPlayerManager();
-                                signedMessage.decorate(serverCommandSource)
-                                    .thenAcceptAsync(
-                                        decoratedMessage -> playerManager.broadcast(
-                                            (FilteredMessage<SignedMessage>)decoratedMessage,
-                                            serverCommandSource,
-                                            MessageType.params(MessageType.EMOTE_COMMAND, serverCommandSource)
-                                        ),
-                                        serverCommandSource.getServer()
-                                    );
+                                signedMessage.decorate(
+                                    serverCommandSource,
+                                    decoratedMessage -> playerManager.broadcast(
+                                        decoratedMessage, serverCommandSource, MessageType.params(MessageType.EMOTE_COMMAND, serverCommandSource)
+                                    )
+                                );
                                 return 1;
                             }
                         )

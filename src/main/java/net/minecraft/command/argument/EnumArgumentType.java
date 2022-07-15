@@ -21,7 +21,7 @@ import net.minecraft.util.StringIdentifiable;
 
 public class EnumArgumentType<T extends Enum<T> & StringIdentifiable> implements ArgumentType<T> {
     private static final DynamicCommandExceptionType INVALID_ENUM_EXCEPTION = new DynamicCommandExceptionType(
-        object -> Text.translatable("argument.enum.invalid", object)
+        value -> Text.translatable("argument.enum.invalid", value)
     );
     private final Codec<T> codec;
     private final Supplier<T[]> valuesSupplier;
@@ -39,14 +39,14 @@ public class EnumArgumentType<T extends Enum<T> & StringIdentifiable> implements
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         return CommandSource.suggestMatching(
-            Arrays.<Enum>stream((Enum[])this.valuesSupplier.get()).map(object -> ((StringIdentifiable)object).asString()).collect(Collectors.toList()), builder
+            Arrays.<Enum>stream((Enum[])this.valuesSupplier.get()).map(enum_ -> ((StringIdentifiable)enum_).asString()).collect(Collectors.toList()), builder
         );
     }
 
     @Override
     public Collection<String> getExamples() {
         return Arrays.<Enum>stream((Enum[])this.valuesSupplier.get())
-            .map(object -> ((StringIdentifiable)object).asString())
+            .map(enum_ -> ((StringIdentifiable)enum_).asString())
             .limit(2L)
             .collect(Collectors.toList());
     }

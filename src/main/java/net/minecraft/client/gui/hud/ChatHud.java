@@ -3,7 +3,6 @@ package net.minecraft.client.gui.hud;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -103,32 +102,32 @@ public class ChatHud extends DrawableHelper {
                     }
                 }
 
-                Collection<?> collection = this.client.getMessageHandler().getDelayedMessages();
-                if (!collection.isEmpty()) {
-                    int y = (int)(128.0 * d);
-                    int z = (int)(255.0 * e);
+                long y = this.client.getMessageHandler().getUnprocessedMessageCount();
+                if (y > 0L) {
+                    int z = (int)(128.0 * d);
+                    int ab = (int)(255.0 * e);
                     matrices.push();
                     matrices.translate(0.0, 0.0, 50.0);
-                    fill(matrices, -2, 0, k + 4, 9, z << 24);
+                    fill(matrices, -2, 0, k + 4, 9, ab << 24);
                     RenderSystem.enableBlend();
                     matrices.translate(0.0, 0.0, 50.0);
-                    this.client.textRenderer.drawWithShadow(matrices, Text.translatable("chat.queue", collection.size()), 0.0F, 1.0F, 16777215 + (y << 24));
+                    this.client.textRenderer.drawWithShadow(matrices, Text.translatable("chat.queue", y), 0.0F, 1.0F, 16777215 + (z << 24));
                     matrices.pop();
                     RenderSystem.disableBlend();
                 }
 
                 if (bl) {
-                    int ab = this.getLineHeight();
-                    int bb = j * ab;
-                    int cb = m * ab;
-                    int db = this.scrolledLines * cb / j;
-                    int eb = cb * cb / bb;
-                    if (bb != cb) {
-                        int fb = db > 0 ? 170 : 96;
-                        int gb = this.hasUnreadNewMessages ? 13382451 : 3355562;
-                        int hb = k + 4;
-                        fill(matrices, hb, -db, hb + 2, -db - eb, gb + (fb << 24));
-                        fill(matrices, hb + 2, -db, hb + 1, -db - eb, 13421772 + (fb << 24));
+                    int bb = this.getLineHeight();
+                    int cb = j * bb;
+                    int db = m * bb;
+                    int eb = this.scrolledLines * db / j;
+                    int fb = db * db / cb;
+                    if (cb != db) {
+                        int gb = eb > 0 ? 170 : 96;
+                        int hb = this.hasUnreadNewMessages ? 13382451 : 3355562;
+                        int ib = k + 4;
+                        fill(matrices, ib, -eb, ib + 2, -eb - fb, hb + (gb << 24));
+                        fill(matrices, ib + 2, -eb, ib + 1, -eb - fb, 13421772 + (gb << 24));
                     }
                 }
 
@@ -159,7 +158,7 @@ public class ChatHud extends DrawableHelper {
     }
 
     public void clear(boolean clearHistory) {
-        this.client.getMessageHandler().getDelayedMessages().clear();
+        this.client.getMessageHandler().processAll();
         this.visibleMessages.clear();
         this.messages.clear();
         if (clearHistory) {
@@ -278,7 +277,7 @@ public class ChatHud extends DrawableHelper {
     public boolean mouseClicked(double mouseX, double mouseY) {
         if (this.isChatFocused() && !this.client.options.hudHidden && !this.isChatHidden()) {
             MessageHandler messageHandler = this.client.getMessageHandler();
-            if (messageHandler.getDelayedMessages().isEmpty()) {
+            if (messageHandler.getUnprocessedMessageCount() == 0L) {
                 return false;
             } else {
                 double d = mouseX - 2.0;

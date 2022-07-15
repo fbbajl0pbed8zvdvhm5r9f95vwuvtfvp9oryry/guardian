@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import java.util.Locale;
 import net.minecraft.util.crash.CrashReportSection;
 
 public interface WorldProperties {
@@ -31,7 +32,7 @@ public interface WorldProperties {
 
     default void populateCrashReport(CrashReportSection reportSection, HeightLimitView world) {
         reportSection.add("Level spawn location", () -> CrashReportSection.createPositionString(world, this.getSpawnX(), this.getSpawnY(), this.getSpawnZ()));
-        reportSection.add("Level time", () -> String.format("%d game time, %d day time", this.getTime(), this.getTimeOfDay()));
+        reportSection.add("Level time", () -> String.format(Locale.ROOT, "%d game time, %d day time", this.getTime(), this.getTimeOfDay()));
     }
 }
 

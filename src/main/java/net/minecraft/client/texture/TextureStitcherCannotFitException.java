@@ -1,6 +1,7 @@
 package net.minecraft.client.texture;
 
 import java.util.Collection;
+import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -10,7 +11,13 @@ public class TextureStitcherCannotFitException extends RuntimeException {
 
     public TextureStitcherCannotFitException(Sprite.Info sprite, Collection<Sprite.Info> sprites) {
         super(
-            String.format("Unable to fit: %s - size: %dx%d - Maybe try a lower resolution resourcepack?", sprite.getId(), sprite.getWidth(), sprite.getHeight())
+            String.format(
+                Locale.ROOT,
+                "Unable to fit: %s - size: %dx%d - Maybe try a lower resolution resourcepack?",
+                sprite.getId(),
+                sprite.getWidth(),
+                sprite.getHeight()
+            )
         );
         this.sprites = sprites;
     }

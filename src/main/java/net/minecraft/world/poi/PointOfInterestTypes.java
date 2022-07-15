@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -86,12 +87,18 @@ public class PointOfInterestTypes {
     }
 
     private static void registerStates(RegistryEntry<PointOfInterestType> poiType) {
-        poiType.value().blockStates().forEach(state -> {
-            RegistryEntry<PointOfInterestType> registryEntry2 = POI_STATES_TO_TYPE.put(state, poiType);
-            if (registryEntry2 != null) {
-                throw (IllegalStateException)Util.throwOrPause(new IllegalStateException(String.format("%s is defined in more than one PoI type", state)));
-            }
-        });
+        poiType.value()
+            .blockStates()
+            .forEach(
+                state -> {
+                    RegistryEntry<PointOfInterestType> registryEntry2 = POI_STATES_TO_TYPE.put(state, poiType);
+                    if (registryEntry2 != null) {
+                        throw (IllegalStateException)Util.throwOrPause(
+                            new IllegalStateException(String.format(Locale.ROOT, "%s is defined in more than one PoI type", state))
+                        );
+                    }
+                }
+            );
     }
 
     public static Optional<RegistryEntry<PointOfInterestType>> getTypeForState(BlockState state) {

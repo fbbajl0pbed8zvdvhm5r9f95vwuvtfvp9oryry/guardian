@@ -1,5 +1,6 @@
 package net.minecraft.client.util;
 
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -95,7 +96,7 @@ public final class VideoMode {
 
     @Override
     public String toString() {
-        return String.format("%sx%s@%s (%sbit)", this.width, this.height, this.refreshRate, this.redBits + this.greenBits + this.blueBits);
+        return String.format(Locale.ROOT, "%sx%s@%s (%sbit)", this.width, this.height, this.refreshRate, this.redBits + this.greenBits + this.blueBits);
     }
 
     public static Optional<VideoMode> fromString(@Nullable String string) {
@@ -134,7 +135,7 @@ public final class VideoMode {
     }
 
     public String asString() {
-        return String.format("%sx%s@%s:%s", this.width, this.height, this.refreshRate, this.redBits + this.greenBits + this.blueBits);
+        return String.format(Locale.ROOT, "%sx%s@%s:%s", this.width, this.height, this.refreshRate, this.redBits + this.greenBits + this.blueBits);
     }
 }
 

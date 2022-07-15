@@ -1,5 +1,6 @@
 package net.minecraft.network.message;
 
+import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedArgument;
 import com.mojang.brigadier.context.ParsedCommandNode;
@@ -7,9 +8,8 @@ import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.command.argument.TextConvertibleArgumentType;
+import net.minecraft.command.argument.SignedArgumentType;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.text.Text;
 
 /**
  * A record holding the signatures for all signable arguments of an executed command.
@@ -44,6 +44,28 @@ public record ArgumentSignatureDataMap(List<ArgumentSignatureDataMap.Entry> entr
     }
 
     /**
+     * {@return whether to preview {@code parseResults}}
+     * 
+     * <p>This returns {@code true} if the parsed arguments include {@link
+     * SignedArgumentType}.
+     */
+    public static boolean shouldPreview(ParseResults<?> parseResults) {
+        CommandContextBuilder<?> commandContextBuilder = parseResults.getContext().getLastChild();
+
+        for (ParsedCommandNode<?> parsedCommandNode : commandContextBuilder.getNodes()) {
+            if (parsedCommandNode.getNode() instanceof ArgumentCommandNode<?, ?> argumentCommandNode
+                && argumentCommandNode.getType() instanceof SignedArgumentType) {
+                ParsedArgument<?, ?> parsedArgument = commandContextBuilder.getArguments().get(argumentCommandNode.getName());
+                if (parsedArgument != null) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * {@return the signature map with arguments from {@code builder} signed with
      * {@code signer}}
      */
@@ -58,17 +80,17 @@ public record ArgumentSignatureDataMap(List<ArgumentSignatureDataMap.Entry> entr
     /**
      * {@return the signable argument names and their values from {@code builder}}
      */
-    private static List<Pair<String, Text>> collectArguments(CommandContextBuilder<?> builder) {
+    private static List<Pair<String, String>> collectArguments(CommandContextBuilder<?> builder) {
         CommandContextBuilder<?> commandContextBuilder = builder.getLastChild();
-        List<Pair<String, Text>> list = new ArrayList<>();
+        List<Pair<String, String>> list = new ArrayList<>();
 
         for (ParsedCommandNode<?> parsedCommandNode : commandContextBuilder.getNodes()) {
             if (parsedCommandNode.getNode() instanceof ArgumentCommandNode<?, ?> argumentCommandNode
-                && argumentCommandNode.getType() instanceof TextConvertibleArgumentType<?> textConvertibleArgumentType) {
+                && argumentCommandNode.getType() instanceof SignedArgumentType<?> signedArgumentType) {
                 ParsedArgument<?, ?> parsedArgument = commandContextBuilder.getArguments().get(argumentCommandNode.getName());
                 if (parsedArgument != null) {
-                    Text text = resultToText(textConvertibleArgumentType, parsedArgument);
-                    list.add(Pair.of(argumentCommandNode.getName(), text));
+                    String string = resultToString(signedArgumentType, parsedArgument);
+                    list.add(Pair.of(argumentCommandNode.getName(), string));
                 }
             }
         }
@@ -76,8 +98,8 @@ public record ArgumentSignatureDataMap(List<ArgumentSignatureDataMap.Entry> entr
         return list;
     }
 
-    private static <T> Text resultToText(TextConvertibleArgumentType<T> type, ParsedArgument<?, ?> argument) {
-        return type.toText((T)argument.getResult());
+    private static <T> String resultToString(SignedArgumentType<T> type, ParsedArgument<?, ?> argument) {
+        return type.toSignedString((T)argument.getResult());
     }
 
     /**
@@ -85,7 +107,7 @@ public record ArgumentSignatureDataMap(List<ArgumentSignatureDataMap.Entry> entr
      */
     @FunctionalInterface
     public interface ArgumentSigner {
-        MessageSignatureData sign(String argumentName, Text value);
+        MessageSignatureData sign(String argumentName, String value);
     }
 
     /**
