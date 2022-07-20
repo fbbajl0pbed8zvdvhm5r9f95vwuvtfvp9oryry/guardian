@@ -164,7 +164,7 @@ public class ChaseClient {
                             serverPlayer
                         );
                         Commands commands = this.server.getCommands();
-                        commands.performCommand(commandSourceStack, string);
+                        commands.performPrefixedCommand(commandSourceStack, string);
                     }
                 }
             );

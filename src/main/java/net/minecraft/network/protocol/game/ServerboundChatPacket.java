@@ -7,15 +7,10 @@ import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MessageSigner;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.StringUtil;
 
 public record ServerboundChatPacket(
     String message, Instant timeStamp, long salt, MessageSignature signature, boolean signedPreview, LastSeenMessages.Update lastSeenMessages
 ) implements Packet<ServerGamePacketListener> {
-    public ServerboundChatPacket {
-        message = StringUtil.trimChatMessage(message);
-    }
-
     public ServerboundChatPacket(FriendlyByteBuf friendlyByteBuf) {
         this(
             friendlyByteBuf.readUtf(256),

@@ -3140,7 +3140,6 @@
   "gui.chatReport.send": "Испрати Пријава",
   "gui.chatReport.send.no_reason": "Ве молиме изберете категорија за пријавата",
   "gui.chatReport.send.no_reported_messages": "Ве молиме изберете барем една порака која сакате да ја пријавите",
-  "gui.chatReport.title": "Пријави ја пораката",
   "gui.chatSelection.heading": "%s %s",
   "gui.done": "Готово",
   "gui.down": "Надолу",

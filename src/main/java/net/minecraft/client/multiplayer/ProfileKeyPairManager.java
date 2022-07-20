@@ -22,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
@@ -49,7 +50,11 @@ public class ProfileKeyPairManager {
         return CompletableFuture.supplyAsync(() -> {
             Optional<ProfileKeyPair> optional = this.readProfileKeyPair().filter(profileKeyPair -> !profileKeyPair.publicKey().data().hasExpired());
             if (optional.isPresent() && !optional.get().dueRefresh()) {
-                return optional;
+                if (SharedConstants.IS_RUNNING_IN_IDE) {
+                    return optional;
+                }
+
+                this.writeProfileKeyPair(null);
             }
 
             try {
@@ -85,14 +90,16 @@ public class ProfileKeyPairManager {
         }
 
         if (profileKeyPair != null) {
-            ProfileKeyPair.CODEC.encodeStart(JsonOps.INSTANCE, profileKeyPair).result().ifPresent(jsonElement -> {
-                try {
-                    Files.createDirectories(this.profileKeyPairPath.getParent());
-                    Files.writeString(this.profileKeyPairPath, jsonElement.toString());
-                } catch (Exception exception) {
-                    LOGGER.error("Failed to write profile key pair file {}", this.profileKeyPairPath, exception);
-                }
-            });
+            if (SharedConstants.IS_RUNNING_IN_IDE) {
+                ProfileKeyPair.CODEC.encodeStart(JsonOps.INSTANCE, profileKeyPair).result().ifPresent(jsonElement -> {
+                    try {
+                        Files.createDirectories(this.profileKeyPairPath.getParent());
+                        Files.writeString(this.profileKeyPairPath, jsonElement.toString());
+                    } catch (Exception exception) {
+                        LOGGER.error("Failed to write profile key pair file {}", this.profileKeyPairPath, exception);
+                    }
+                });
+            }
         }
     }
 
