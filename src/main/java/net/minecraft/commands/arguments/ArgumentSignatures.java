@@ -1,15 +1,12 @@
 package net.minecraft.commands.arguments;
 
-import com.mojang.brigadier.ParseResults;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedArgument;
-import com.mojang.brigadier.context.ParsedCommandNode;
-import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MessageSignature;
+import net.minecraft.network.chat.PreviewableCommand;
 
 public record ArgumentSignatures(List<ArgumentSignatures.Entry> entries) {
     public static final ArgumentSignatures EMPTY = new ArgumentSignatures(List.of());
@@ -34,43 +31,25 @@ public record ArgumentSignatures(List<ArgumentSignatures.Entry> entries) {
         friendlyByteBuf.writeCollection(this.entries, (friendlyByteBufx, entry) -> entry.write(friendlyByteBufx));
     }
 
-    public static boolean hasSignableArguments(ParseResults<?> parseResults) {
-        CommandContextBuilder<?> commandContextBuilder = parseResults.getContext().getLastChild();
-
-        for (ParsedCommandNode<?> parsedCommandNode : commandContextBuilder.getNodes()) {
-            if (parsedCommandNode.getNode() instanceof ArgumentCommandNode<?, ?> argumentCommandNode && argumentCommandNode.getType() instanceof SignedArgument
-                )
-             {
-                ParsedArgument<?, ?> parsedArgument = commandContextBuilder.getArguments().get(argumentCommandNode.getName());
-                if (parsedArgument != null) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+    public static boolean hasSignableArguments(PreviewableCommand<?> previewableCommand) {
+        return previewableCommand.arguments().stream().anyMatch(argument -> argument.previewType() instanceof SignedArgument);
     }
 
-    public static ArgumentSignatures signCommand(CommandContextBuilder<?> commandContextBuilder, ArgumentSignatures.Signer signer) {
-        List<ArgumentSignatures.Entry> list = collectLastChildPlainSignableArguments(commandContextBuilder).stream().map(pair -> {
+    public static ArgumentSignatures signCommand(PreviewableCommand<?> previewableCommand, ArgumentSignatures.Signer signer) {
+        List<ArgumentSignatures.Entry> list = collectPlainSignableArguments(previewableCommand).stream().map(pair -> {
             MessageSignature messageSignature = signer.sign(pair.getFirst(), pair.getSecond());
             return new ArgumentSignatures.Entry(pair.getFirst(), messageSignature);
         }).toList();
         return new ArgumentSignatures(list);
     }
 
-    private static List<Pair<String, String>> collectLastChildPlainSignableArguments(CommandContextBuilder<?> commandContextBuilder) {
-        CommandContextBuilder<?> commandContextBuilder2 = commandContextBuilder.getLastChild();
+    public static List<Pair<String, String>> collectPlainSignableArguments(PreviewableCommand<?> previewableCommand) {
         List<Pair<String, String>> list = new ArrayList<>();
 
-        for (ParsedCommandNode<?> parsedCommandNode : commandContextBuilder2.getNodes()) {
-            if (parsedCommandNode.getNode() instanceof ArgumentCommandNode<?, ?> argumentCommandNode
-                && argumentCommandNode.getType() instanceof SignedArgument<?> signedArgument) {
-                ParsedArgument<?, ?> parsedArgument = commandContextBuilder2.getArguments().get(argumentCommandNode.getName());
-                if (parsedArgument != null) {
-                    String string = getSignableText(signedArgument, parsedArgument);
-                    list.add(Pair.of(argumentCommandNode.getName(), string));
-                }
+        for (PreviewableCommand.Argument<?> argument : previewableCommand.arguments()) {
+            if (argument.previewType() instanceof SignedArgument<?> signedArgument) {
+                String string = getSignableText(signedArgument, argument.parsedValue());
+                list.add(Pair.of(argument.name(), string));
             }
         }
 

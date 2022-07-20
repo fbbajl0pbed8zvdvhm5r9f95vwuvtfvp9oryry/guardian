@@ -80,7 +80,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             false,
             (commandContext, bl, ix) -> {},
             EntityAnchorArgument.Anchor.FEET,
-            CommandSigningContext.anonymous(),
+            CommandSigningContext.ANONYMOUS,
             TaskChainer.IMMEDIATE
         );
     }
@@ -474,7 +474,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             if (serverPlayer != null) {
                 serverPlayer.sendChatMessage(outgoingPlayerChatMessage, bound);
             } else {
-                this.source.sendSystemMessage(bound.decorate(outgoingPlayerChatMessage.original().serverContent()));
+                this.source.sendSystemMessage(bound.decorate(outgoingPlayerChatMessage.serverContent()));
             }
         }
     }

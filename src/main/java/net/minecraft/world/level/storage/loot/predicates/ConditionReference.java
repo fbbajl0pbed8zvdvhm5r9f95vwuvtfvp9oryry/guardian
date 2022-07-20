@@ -40,6 +40,11 @@ public class ConditionReference implements LootItemCondition {
 
     public boolean test(LootContext lootContext) {
         LootItemCondition lootItemCondition = lootContext.getCondition(this.name);
+        if (lootItemCondition == null) {
+            LOGGER.warn("Tried using unknown condition table called {}", this.name);
+            return false;
+        }
+
         if (lootContext.addVisitedCondition(lootItemCondition)) {
             try {
                 return lootItemCondition.test(lootContext);
