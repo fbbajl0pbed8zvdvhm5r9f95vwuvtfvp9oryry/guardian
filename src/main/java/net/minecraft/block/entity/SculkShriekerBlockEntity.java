@@ -11,6 +11,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.SculkShriekerBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LargeEntitySpawnHelper;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.WardenEntity;
@@ -105,9 +106,11 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
             return serverPlayerEntity;
         } else if (entity != null && entity.getPrimaryPassenger() instanceof ServerPlayerEntity serverPlayerEntity2) {
             return serverPlayerEntity2;
+        } else if (entity instanceof ProjectileEntity projectileEntity && projectileEntity.getOwner() instanceof ServerPlayerEntity serverPlayerEntity3) {
+            return serverPlayerEntity3;
         } else {
-            return entity instanceof ProjectileEntity projectileEntity && projectileEntity.getOwner() instanceof ServerPlayerEntity serverPlayerEntity3
-                ? serverPlayerEntity3
+            return entity instanceof ItemEntity itemEntity && itemEntity.getEventSource() instanceof ServerPlayerEntity serverPlayerEntity4
+                ? serverPlayerEntity4
                 : null;
         }
     }

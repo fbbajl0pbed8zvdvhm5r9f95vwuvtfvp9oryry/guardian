@@ -164,7 +164,7 @@ public class ChaseClient {
                             serverPlayerEntity
                         );
                         CommandManager commandManager = this.minecraftServer.getCommandManager();
-                        commandManager.execute(serverCommandSource, command);
+                        commandManager.executeWithPrefix(serverCommandSource, command);
                     }
                 }
             );

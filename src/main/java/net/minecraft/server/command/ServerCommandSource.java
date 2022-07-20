@@ -88,7 +88,7 @@ public class ServerCommandSource implements CommandSource {
             false,
             (context, success, result) -> {},
             EntityAnchorArgumentType.EntityAnchor.FEET,
-            SignedCommandArguments.none(),
+            SignedCommandArguments.field_39901,
             FutureQueue.NOOP
         );
     }
@@ -500,7 +500,7 @@ public class ServerCommandSource implements CommandSource {
             if (serverPlayerEntity != null) {
                 serverPlayerEntity.sendChatMessage(message, params);
             } else {
-                this.output.sendMessage(params.applyChatDecoration(message.getWrappedMessage().getContent()));
+                this.output.sendMessage(params.applyChatDecoration(message.method_45039()));
             }
         }
     }

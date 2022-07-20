@@ -1,13 +1,10 @@
 package net.minecraft.network.message;
 
-import com.mojang.brigadier.ParseResults;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedArgument;
-import com.mojang.brigadier.context.ParsedCommandNode;
-import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.class_7644;
 import net.minecraft.command.argument.SignedArgumentType;
 import net.minecraft.network.PacketByteBuf;
 
@@ -49,49 +46,29 @@ public record ArgumentSignatureDataMap(List<ArgumentSignatureDataMap.Entry> entr
      * <p>This returns {@code true} if the parsed arguments include {@link
      * SignedArgumentType}.
      */
-    public static boolean shouldPreview(ParseResults<?> parseResults) {
-        CommandContextBuilder<?> commandContextBuilder = parseResults.getContext().getLastChild();
-
-        for (ParsedCommandNode<?> parsedCommandNode : commandContextBuilder.getNodes()) {
-            if (parsedCommandNode.getNode() instanceof ArgumentCommandNode<?, ?> argumentCommandNode
-                && argumentCommandNode.getType() instanceof SignedArgumentType) {
-                ParsedArgument<?, ?> parsedArgument = commandContextBuilder.getArguments().get(argumentCommandNode.getName());
-                if (parsedArgument != null) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+    public static boolean shouldPreview(class_7644<?> record) {
+        return record.arguments().stream().anyMatch(recordx -> recordx.previewType() instanceof SignedArgumentType);
     }
 
     /**
      * {@return the signature map with arguments from {@code builder} signed with
      * {@code signer}}
      */
-    public static ArgumentSignatureDataMap sign(CommandContextBuilder<?> builder, ArgumentSignatureDataMap.ArgumentSigner signer) {
-        List<ArgumentSignatureDataMap.Entry> list = collectArguments(builder).stream().map(entry -> {
+    public static ArgumentSignatureDataMap sign(class_7644<?> record, ArgumentSignatureDataMap.ArgumentSigner signer) {
+        List<ArgumentSignatureDataMap.Entry> list = method_45020(record).stream().map(entry -> {
             MessageSignatureData messageSignatureData = signer.sign(entry.getFirst(), entry.getSecond());
             return new ArgumentSignatureDataMap.Entry(entry.getFirst(), messageSignatureData);
         }).toList();
         return new ArgumentSignatureDataMap(list);
     }
 
-    /**
-     * {@return the signable argument names and their values from {@code builder}}
-     */
-    private static List<Pair<String, String>> collectArguments(CommandContextBuilder<?> builder) {
-        CommandContextBuilder<?> commandContextBuilder = builder.getLastChild();
+    public static List<Pair<String, String>> method_45020(class_7644<?> record) {
         List<Pair<String, String>> list = new ArrayList<>();
 
-        for (ParsedCommandNode<?> parsedCommandNode : commandContextBuilder.getNodes()) {
-            if (parsedCommandNode.getNode() instanceof ArgumentCommandNode<?, ?> argumentCommandNode
-                && argumentCommandNode.getType() instanceof SignedArgumentType<?> signedArgumentType) {
-                ParsedArgument<?, ?> parsedArgument = commandContextBuilder.getArguments().get(argumentCommandNode.getName());
-                if (parsedArgument != null) {
-                    String string = resultToString(signedArgumentType, parsedArgument);
-                    list.add(Pair.of(argumentCommandNode.getName(), string));
-                }
+        for (class_7644.class_7645<?> record2 : record.arguments()) {
+            if (record2.previewType() instanceof SignedArgumentType<?> signedArgumentType) {
+                String string = resultToString(signedArgumentType, record2.parsedValue());
+                list.add(Pair.of(record2.method_45046(), string));
             }
         }
 

@@ -1,11 +1,8 @@
 package net.minecraft.command.argument;
 
 import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedArgument;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.tree.ArgumentCommandNode;
-import com.mojang.brigadier.tree.CommandNode;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.minecraft.server.command.ServerCommandSource;
@@ -13,19 +10,9 @@ import net.minecraft.text.Text;
 
 public interface DecoratableArgumentType<T> extends ArgumentType<T> {
     @Nullable
-    static CompletableFuture<Text> decorate(ArgumentCommandNode<?, ?> node, CommandContextBuilder<ServerCommandSource> builder) throws CommandSyntaxException {
-        return node.getType() instanceof DecoratableArgumentType<?> decoratableArgumentType ? decoratableArgumentType.decorate(builder, node.getName()) : null;
-    }
-
-    static boolean isDecoratableArgumentNode(CommandNode<?> node) {
-        return node instanceof ArgumentCommandNode<?, ?> argumentCommandNode && argumentCommandNode.getType() instanceof DecoratableArgumentType;
-    }
-
-    @Nullable
-    default CompletableFuture<Text> decorate(CommandContextBuilder<ServerCommandSource> builder, String argumentName) throws CommandSyntaxException {
-        ParsedArgument<ServerCommandSource, ?> parsedArgument = builder.getArguments().get(argumentName);
-        return parsedArgument != null && this.getFormatClass().isInstance(parsedArgument.getResult())
-            ? this.decorate(builder.getSource(), this.getFormatClass().cast(parsedArgument.getResult()))
+    default CompletableFuture<Text> decorate(ServerCommandSource serverCommandSource, ParsedArgument<ServerCommandSource, ?> parsedArgument) throws CommandSyntaxException {
+        return this.getFormatClass().isInstance(parsedArgument.getResult())
+            ? this.decorate(serverCommandSource, this.getFormatClass().cast(parsedArgument.getResult()))
             : null;
     }
 
