@@ -2,23 +2,23 @@ package net.minecraft.server.network;
 
 import com.google.common.collect.Lists;
 import com.google.common.primitives.Floats;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.context.CommandContextBuilder;
-import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.tree.ArgumentCommandNode;
-import com.mojang.brigadier.tree.CommandNode;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -40,8 +40,10 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.PreviewedArgument;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.ArgumentSignatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -52,14 +54,18 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.ChatDecorator;
 import net.minecraft.network.chat.ChatMessageContent;
+import net.minecraft.network.chat.ChatPreviewCache;
 import net.minecraft.network.chat.ChatPreviewThrottler;
+import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.LastSeenMessages;
 import net.minecraft.network.chat.LastSeenMessagesValidator;
+import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MessageSigner;
 import net.minecraft.network.chat.PlayerChatMessage;
+import net.minecraft.network.chat.PreviewableCommand;
 import net.minecraft.network.chat.SignedMessageChain;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
@@ -221,6 +227,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     private int aboveGroundVehicleTickCount;
     private int receivedMovePacketCount;
     private int knownMovePacketCount;
+    private final ChatPreviewCache chatPreviewCache = new ChatPreviewCache();
     private final ChatPreviewThrottler chatPreviewThrottler = new ChatPreviewThrottler();
     private final AtomicReference<Instant> lastChatTimeStamp;
     private final SignedMessageChain.Decoder signedMessageDecoder;
@@ -1199,10 +1206,16 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             this.disconnect(Component.translatable("multiplayer.disconnect.illegal_characters"));
         } else {
             if (this.tryHandleChat(serverboundChatPacket.message(), serverboundChatPacket.timeStamp(), serverboundChatPacket.lastSeenMessages())) {
-                this.chatMessageChain.append(() -> {
-                    return this.filterTextPacket(serverboundChatPacket.message(), (filteredText) -> {
-                        return this.handleChat(serverboundChatPacket, filteredText);
-                    });
+                this.server.submit(() -> {
+                    PlayerChatMessage playerChatMessage = this.getSignedMessage(serverboundChatPacket);
+                    if (this.verifyChatMessage(playerChatMessage)) {
+                        this.chatMessageChain.append(() -> {
+                            String string = playerChatMessage.signedContent().plain();
+                            return this.filterTextPacket(string, (filteredText) -> {
+                                return this.handleChat(playerChatMessage, filteredText);
+                            });
+                        });
+                    }
                 });
             }
 
@@ -1215,13 +1228,65 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         } else {
             if (this.tryHandleChat(serverboundChatCommandPacket.command(), serverboundChatCommandPacket.timeStamp(), serverboundChatCommandPacket.lastSeenMessages())) {
                 this.server.submit(() -> {
-                    CommandSourceStack commandSourceStack = this.player.createCommandSourceStack().withSigningContext(serverboundChatCommandPacket.signingContext(this.player)).withChatMessageChainer(this.chatMessageChain);
-                    this.server.getCommands().performCommand(commandSourceStack, serverboundChatCommandPacket.command());
+                    this.performChatCommand(serverboundChatCommandPacket);
                     this.detectRateSpam();
                 });
             }
 
         }
+    }
+
+    private void performChatCommand(ServerboundChatCommandPacket serverboundChatCommandPacket) {
+        ParseResults<CommandSourceStack> parseResults = this.parseCommand(serverboundChatCommandPacket.command());
+        Map<String, PlayerChatMessage> map = this.collectSignedArguments(serverboundChatCommandPacket, PreviewableCommand.of(parseResults));
+        Iterator var4 = map.values().iterator();
+
+        PlayerChatMessage playerChatMessage;
+        do {
+            if (!var4.hasNext()) {
+                CommandSigningContext commandSigningContext = new CommandSigningContext.SignedArguments(map);
+                parseResults = Commands.mapSource(parseResults, (commandSourceStack) -> {
+                    return commandSourceStack.withSigningContext(commandSigningContext);
+                });
+                this.server.getCommands().performCommand(parseResults, serverboundChatCommandPacket.command());
+                return;
+            }
+
+            playerChatMessage = (PlayerChatMessage)var4.next();
+        } while(this.verifyChatMessage(playerChatMessage));
+
+    }
+
+    private Map<String, PlayerChatMessage> collectSignedArguments(ServerboundChatCommandPacket serverboundChatCommandPacket, PreviewableCommand<?> previewableCommand) {
+        Component component = this.chatPreviewCache.pull(serverboundChatCommandPacket.command());
+        MessageSigner messageSigner = new MessageSigner(this.player.getUUID(), serverboundChatCommandPacket.timeStamp(), serverboundChatCommandPacket.salt());
+        LastSeenMessages lastSeenMessages = serverboundChatCommandPacket.lastSeenMessages().lastSeen();
+        Map<String, PlayerChatMessage> map = new Object2ObjectOpenHashMap();
+        SignedMessageChain.Decoder decoder = this.player.connection.signedMessageDecoder();
+        Iterator var8 = ArgumentSignatures.collectPlainSignableArguments(previewableCommand).iterator();
+
+        while(var8.hasNext()) {
+            Pair<String, String> pair = (Pair)var8.next();
+            String string = (String)pair.getFirst();
+            String string2 = (String)pair.getSecond();
+            MessageSignature messageSignature = serverboundChatCommandPacket.argumentSignatures().get(string);
+            ChatMessageContent chatMessageContent2;
+            if (serverboundChatCommandPacket.signedPreview() && component != null) {
+                chatMessageContent2 = new ChatMessageContent(string2, component);
+            } else {
+                chatMessageContent2 = new ChatMessageContent(string2);
+            }
+
+            SignedMessageChain.Link link = new SignedMessageChain.Link(messageSignature);
+            map.put(string, decoder.unpack(link, messageSigner, chatMessageContent2, lastSeenMessages));
+        }
+
+        return map;
+    }
+
+    private ParseResults<CommandSourceStack> parseCommand(String string) {
+        CommandDispatcher<CommandSourceStack> commandDispatcher = this.server.getCommands().getDispatcher();
+        return commandDispatcher.parse((String)string, this.player.createCommandSourceStack());
     }
 
     private boolean tryHandleChat(String string, Instant instant, LastSeenMessages.Update update) {
@@ -1270,35 +1335,51 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         return false;
     }
 
-    private CompletableFuture<Void> handleChat(ServerboundChatPacket serverboundChatPacket, FilteredText<String> filteredText) {
-        MessageSigner messageSigner = serverboundChatPacket.getSigner(this.player);
-        LastSeenMessages lastSeenMessages = serverboundChatPacket.lastSeenMessages().lastSeen();
-        SignedMessageChain.Link link = new SignedMessageChain.Link(serverboundChatPacket.signature());
-        return this.server.getChatDecorator().decorateFiltered(this.player, filteredText.map(Component::literal)).thenAcceptAsync((filteredText2) -> {
-            FilteredText filteredText3;
-            if (serverboundChatPacket.signedPreview()) {
-                filteredText3 = ChatMessageContent.fromFiltered(filteredText, filteredText2);
-                this.broadcastChatMessage(this.signedMessageDecoder.unpack(link, messageSigner, filteredText3, lastSeenMessages));
-            } else {
-                filteredText3 = ChatMessageContent.fromFiltered(filteredText);
-                FilteredText<PlayerChatMessage> filteredText5 = this.signedMessageDecoder.unpack(link, messageSigner, filteredText3, lastSeenMessages);
-                this.broadcastChatMessage(ChatDecorator.attachUnsignedDecoration(filteredText5, filteredText2));
-            }
-
+    private CompletableFuture<Void> handleChat(PlayerChatMessage playerChatMessage, FilteredText<String> filteredText) {
+        ChatDecorator chatDecorator = this.server.getChatDecorator();
+        FilteredText<Component> filteredText2 = filteredText.map(Component::literal);
+        ChatMessageContent chatMessageContent = playerChatMessage.signedContent();
+        return chatMessageContent.isDecorated() ? chatDecorator.rebuildFiltered(this.player, filteredText2, chatMessageContent.decorated()).thenAcceptAsync((filteredText2x) -> {
+            FilteredText<ChatMessageContent> filteredText3 = ChatMessageContent.fromFiltered(filteredText, filteredText2x);
+            this.broadcastChatMessage(playerChatMessage.withFilteredText(filteredText3));
+        }, this.server) : chatDecorator.decorate(this.player, Component.literal((String)filteredText.raw())).thenComposeAsync((component) -> {
+            return chatDecorator.rebuildFiltered(this.player, filteredText2, component);
+        }, this.server).thenAcceptAsync((filteredText2x) -> {
+            FilteredText<ChatMessageContent> filteredText3 = ChatMessageContent.fromFiltered(filteredText);
+            FilteredText<PlayerChatMessage> filteredText4 = playerChatMessage.withFilteredText(filteredText3);
+            this.broadcastChatMessage(ChatDecorator.attachUnsignedDecoration(filteredText4, filteredText2x));
         }, this.server);
     }
 
+    private PlayerChatMessage getSignedMessage(ServerboundChatPacket serverboundChatPacket) {
+        MessageSigner messageSigner = serverboundChatPacket.getSigner(this.player);
+        SignedMessageChain.Link link = new SignedMessageChain.Link(serverboundChatPacket.signature());
+        LastSeenMessages lastSeenMessages = serverboundChatPacket.lastSeenMessages().lastSeen();
+        ChatMessageContent chatMessageContent = this.getSignedContent(serverboundChatPacket);
+        return this.signedMessageDecoder.unpack(link, messageSigner, chatMessageContent, lastSeenMessages);
+    }
+
+    private ChatMessageContent getSignedContent(ServerboundChatPacket serverboundChatPacket) {
+        Component component = this.chatPreviewCache.pull(serverboundChatPacket.message());
+        return serverboundChatPacket.signedPreview() && component != null ? new ChatMessageContent(serverboundChatPacket.message(), component) : new ChatMessageContent(serverboundChatPacket.message());
+    }
+
     private void broadcastChatMessage(FilteredText<PlayerChatMessage> filteredText) {
-        PlayerChatMessage playerChatMessage = (PlayerChatMessage)filteredText.raw();
-        if (this.server.enforceSecureProfile() && !playerChatMessage.verify(this.player.asChatSender())) {
+        this.server.getPlayerList().broadcastChatMessage(filteredText, this.player, ChatType.bind(ChatType.CHAT, (Entity)this.player));
+        this.detectRateSpam();
+    }
+
+    private boolean verifyChatMessage(PlayerChatMessage playerChatMessage) {
+        ChatSender chatSender = this.player.asChatSender();
+        if (chatSender.profilePublicKey() != null && !playerChatMessage.verify(chatSender)) {
             this.disconnect(Component.translatable("multiplayer.disconnect.unsigned_chat"));
+            return false;
         } else {
             if (playerChatMessage.hasExpiredServer(Instant.now())) {
-                LOGGER.warn((String)"{} sent expired chat: '{}'. Is the client/server system time unsynchronized?", (Object)this.player.getName().getString(), (Object)playerChatMessage.signedContent().plain().getString());
+                LOGGER.warn((String)"{} sent expired chat: '{}'. Is the client/server system time unsynchronized?", (Object)this.player.getName().getString(), (Object)playerChatMessage.signedContent().plain());
             }
 
-            this.server.getPlayerList().broadcastChatMessage(filteredText, this.player, ChatType.bind(ChatType.CHAT, (Entity)this.player));
-            this.detectRateSpam();
+            return true;
         }
     }
 
@@ -1343,37 +1424,40 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
 
     private CompletableFuture<Component> queryChatPreview(String string) {
         Component component = Component.literal(string);
-        return this.server.getChatDecorator().decorate(this.player, component).thenApply((component2) -> {
+        CompletableFuture<Component> completableFuture = this.server.getChatDecorator().decorate(this.player, component).thenApply((component2) -> {
             return !component.equals(component2) ? component2 : null;
         });
+        completableFuture.thenAcceptAsync((componentx) -> {
+            this.chatPreviewCache.set(string, componentx);
+        }, this.server);
+        return completableFuture;
     }
 
     private CompletableFuture<Component> queryCommandPreview(String string) {
         CommandSourceStack commandSourceStack = this.player.createCommandSourceStack();
         ParseResults<CommandSourceStack> parseResults = this.server.getCommands().getDispatcher().parse((String)string, commandSourceStack);
-        return this.getPreviewedArgument(parseResults.getContext());
+        CompletableFuture<Component> completableFuture = this.getPreviewedArgument(commandSourceStack, PreviewableCommand.of(parseResults));
+        completableFuture.thenAcceptAsync((component) -> {
+            this.chatPreviewCache.set(string, component);
+        }, this.server);
+        return completableFuture;
     }
 
-    private CompletableFuture<Component> getPreviewedArgument(CommandContextBuilder<CommandSourceStack> commandContextBuilder) {
-        CommandContextBuilder<CommandSourceStack> commandContextBuilder2 = commandContextBuilder.getLastChild();
-        if (commandContextBuilder2.getArguments().isEmpty()) {
+    private CompletableFuture<Component> getPreviewedArgument(CommandSourceStack commandSourceStack, PreviewableCommand<CommandSourceStack> previewableCommand) {
+        List<PreviewableCommand.Argument<CommandSourceStack>> list = previewableCommand.arguments();
+        if (list.isEmpty()) {
             return CompletableFuture.completedFuture((Object)null);
         } else {
-            List<? extends ParsedCommandNode<?>> list = commandContextBuilder2.getNodes();
-
             for(int i = list.size() - 1; i >= 0; --i) {
-                CommandNode<?> commandNode = ((ParsedCommandNode)list.get(i)).getNode();
-                if (commandNode instanceof ArgumentCommandNode) {
-                    ArgumentCommandNode<?, ?> argumentCommandNode = (ArgumentCommandNode)commandNode;
+                PreviewableCommand.Argument<CommandSourceStack> argument = (PreviewableCommand.Argument)list.get(i);
 
-                    try {
-                        CompletableFuture<Component> completableFuture = PreviewedArgument.resolvePreviewed(argumentCommandNode, commandContextBuilder2);
-                        if (completableFuture != null) {
-                            return completableFuture;
-                        }
-                    } catch (CommandSyntaxException var8) {
-                        return CompletableFuture.completedFuture((Object)null);
+                try {
+                    CompletableFuture<Component> completableFuture = argument.previewType().resolvePreview(commandSourceStack, argument.parsedValue());
+                    if (completableFuture != null) {
+                        return completableFuture;
                     }
+                } catch (CommandSyntaxException var7) {
+                    return CompletableFuture.completedFuture((Object)null);
                 }
             }
 
@@ -1464,18 +1548,19 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     }
 
     public void addPendingMessage(PlayerChatMessage playerChatMessage) {
-        if (!playerChatMessage.signer().isSystem()) {
+        LastSeenMessages.Entry entry = playerChatMessage.toLastSeenEntry();
+        if (entry != null) {
             int j;
             synchronized(this.lastSeenMessagesValidator) {
-                this.lastSeenMessagesValidator.addPending(playerChatMessage.toLastSeenEntry());
+                this.lastSeenMessagesValidator.addPending(entry);
                 j = this.lastSeenMessagesValidator.pendingMessagesCount();
             }
 
             if (j > 4096) {
                 this.disconnect(Component.translatable("multiplayer.disconnect.too_many_pending_chats"));
             }
-        }
 
+        }
     }
 
     public void handleInteract(ServerboundInteractPacket serverboundInteractPacket) {

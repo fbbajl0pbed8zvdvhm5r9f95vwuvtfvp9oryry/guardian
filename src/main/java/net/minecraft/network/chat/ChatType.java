@@ -2,7 +2,7 @@ package net.minecraft.network.chat;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Objects;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
@@ -131,9 +131,12 @@ public record ChatType(ChatTypeDecoration chat, ChatTypeDecoration narration) {
             friendlyByteBuf.writeNullable(this.targetName, FriendlyByteBuf::writeComponent);
         }
 
-        public Bound resolve(RegistryAccess registryAccess) {
+        public Optional<Bound> resolve(RegistryAccess registryAccess) {
             Registry<ChatType> registry = registryAccess.registryOrThrow(Registry.CHAT_TYPE_REGISTRY);
-            return new Bound((ChatType)Objects.requireNonNull((ChatType)registry.byId(this.chatType), "Invalid chat type"), this.name, this.targetName);
+            ChatType chatType = (ChatType)registry.byId(this.chatType);
+            return Optional.ofNullable(chatType).map((chatTypex) -> {
+                return new Bound(chatTypex, this.name, this.targetName);
+            });
         }
 
         public int chatType() {

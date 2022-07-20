@@ -43,6 +43,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.LastSeenMessages;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MessageSigner;
+import net.minecraft.network.chat.PreviewableCommand;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
@@ -64,6 +65,7 @@ import net.minecraft.stats.StatsCounter;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Signer;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -301,12 +303,17 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     public boolean commandHasSignableArguments(String string) {
         ParseResults<SharedSuggestionProvider> parseResults = this.connection.getCommands().parse((String)string, this.connection.getSuggestionsProvider());
-        return ArgumentSignatures.hasSignableArguments(parseResults);
+        return ArgumentSignatures.hasSignableArguments(PreviewableCommand.of(parseResults));
     }
 
-    public void commandUnsigned(String string) {
-        LastSeenMessages.Update update = this.connection.generateMessageAcknowledgements();
-        this.connection.send((Packet)(new ServerboundChatCommandPacket(string, Instant.now(), 0L, ArgumentSignatures.EMPTY, false, update)));
+    public boolean commandUnsigned(String string) {
+        if (!this.commandHasSignableArguments(string)) {
+            LastSeenMessages.Update update = this.connection.generateMessageAcknowledgements();
+            this.connection.send((Packet)(new ServerboundChatCommandPacket(string, Instant.now(), 0L, ArgumentSignatures.EMPTY, false, update)));
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public void commandSigned(String string, @Nullable Component component) {
@@ -314,18 +321,19 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private void sendChat(String string, @Nullable Component component) {
+        String string2 = StringUtil.trimChatMessage(string);
         MessageSigner messageSigner = this.createMessageSigner();
         LastSeenMessages.Update update = this.connection.generateMessageAcknowledgements();
         ChatMessageContent chatMessageContent;
         MessageSignature messageSignature;
         if (component != null) {
-            chatMessageContent = new ChatMessageContent(string, component);
+            chatMessageContent = new ChatMessageContent(string2, component);
             messageSignature = this.signMessage(messageSigner, chatMessageContent, update.lastSeen());
-            this.connection.send((Packet)(new ServerboundChatPacket(string, messageSigner.timeStamp(), messageSigner.salt(), messageSignature, true, update)));
+            this.connection.send((Packet)(new ServerboundChatPacket(string2, messageSigner.timeStamp(), messageSigner.salt(), messageSignature, true, update)));
         } else {
-            chatMessageContent = new ChatMessageContent(string);
+            chatMessageContent = new ChatMessageContent(string2);
             messageSignature = this.signMessage(messageSigner, chatMessageContent, update.lastSeen());
-            this.connection.send((Packet)(new ServerboundChatPacket(string, messageSigner.timeStamp(), messageSigner.salt(), messageSignature, false, update)));
+            this.connection.send((Packet)(new ServerboundChatPacket(string2, messageSigner.timeStamp(), messageSigner.salt(), messageSignature, false, update)));
         }
 
     }
@@ -337,7 +345,7 @@ public class LocalPlayer extends AbstractClientPlayer {
                 return this.connection.signedMessageEncoder().pack(signer, messageSigner, chatMessageContent, lastSeenMessages).signature();
             }
         } catch (Exception var5) {
-            LOGGER.error((String)"Failed to sign chat message: '{}'", (Object)chatMessageContent.plain().getString(), (Object)var5);
+            LOGGER.error((String)"Failed to sign chat message: '{}'", (Object)chatMessageContent.plain(), (Object)var5);
         }
 
         return MessageSignature.EMPTY;
@@ -357,7 +365,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             return ArgumentSignatures.EMPTY;
         } else {
             try {
-                return ArgumentSignatures.signCommand(parseResults.getContext(), (string, string2) -> {
+                return ArgumentSignatures.signCommand(PreviewableCommand.of(parseResults), (string, string2) -> {
                     ChatMessageContent chatMessageContent = component != null ? new ChatMessageContent(string2, component) : new ChatMessageContent(string2);
                     return this.connection.signedMessageEncoder().pack(signer, messageSigner, chatMessageContent, lastSeenMessages).signature();
                 });

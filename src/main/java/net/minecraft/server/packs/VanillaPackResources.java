@@ -22,6 +22,7 @@ import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -176,7 +177,7 @@ public class VanillaPackResources implements PackResources {
                 String string2 = path2.relativize(path2x).toString().replaceAll("\\\\", "/");
                 ResourceLocation resourceLocation = ResourceLocation.tryBuild(string, string2);
                 if (resourceLocation == null) {
-                    Util.logAndPauseIfInIde("Invalid path in datapack: %s:%s, ignoring".formatted(string, string2));
+                    Util.logAndPauseIfInIde(String.format(Locale.ROOT, "Invalid path in datapack: %s:%s, ignoring", string, string2));
                 } else {
                     consumer.accept(resourceLocation);
                 }

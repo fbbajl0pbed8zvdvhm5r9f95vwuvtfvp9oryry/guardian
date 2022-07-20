@@ -63,7 +63,7 @@ public class SkinManager {
 
     private ResourceLocation registerTexture(MinecraftProfileTexture minecraftProfileTexture, MinecraftProfileTexture.Type type, @Nullable SkinTextureCallback skinTextureCallback) {
         String string = Hashing.sha1().hashUnencodedChars(minecraftProfileTexture.getHash()).toString();
-        ResourceLocation resourceLocation = new ResourceLocation("skins/" + string);
+        ResourceLocation resourceLocation = getTextureLocation(type, string);
         AbstractTexture abstractTexture = this.textureManager.getTexture(resourceLocation, MissingTextureAtlasSprite.getTexture());
         if (abstractTexture == MissingTextureAtlasSprite.getTexture()) {
             File file = new File(this.skinsDirectory, string.length() > 2 ? string.substring(0, 2) : "xx");
@@ -80,6 +80,26 @@ public class SkinManager {
         }
 
         return resourceLocation;
+    }
+
+    private static ResourceLocation getTextureLocation(MinecraftProfileTexture.Type type, String string) {
+        String var10000;
+        switch (type) {
+            case SKIN:
+                var10000 = "skins";
+                break;
+            case CAPE:
+                var10000 = "capes";
+                break;
+            case ELYTRA:
+                var10000 = "elytra";
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
+        }
+
+        String string2 = var10000;
+        return new ResourceLocation(string2 + "/" + string);
     }
 
     public void registerSkins(GameProfile gameProfile, SkinTextureCallback skinTextureCallback, boolean bl) {

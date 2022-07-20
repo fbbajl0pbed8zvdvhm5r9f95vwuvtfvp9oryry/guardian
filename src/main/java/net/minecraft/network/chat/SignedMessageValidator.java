@@ -6,11 +6,12 @@ import net.minecraft.world.entity.player.ProfilePublicKey;
 
 public interface SignedMessageValidator {
     SignedMessageValidator ALWAYS_REJECT = new SignedMessageValidator() {
-        public void validateHeader(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature, byte[] bs) {
+        public State validateHeader(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature, byte[] bs) {
+            return SignedMessageValidator.State.NOT_SECURE;
         }
 
-        public boolean validateMessage(PlayerChatMessage playerChatMessage) {
-            return false;
+        public State validateMessage(PlayerChatMessage playerChatMessage) {
+            return SignedMessageValidator.State.NOT_SECURE;
         }
     };
 
@@ -18,43 +19,59 @@ public interface SignedMessageValidator {
         return (SignedMessageValidator)(profilePublicKey != null ? new KeyBased(profilePublicKey.createSignatureValidator()) : ALWAYS_REJECT);
     }
 
-    void validateHeader(SignedMessageHeader var1, MessageSignature var2, byte[] var3);
+    State validateHeader(SignedMessageHeader var1, MessageSignature var2, byte[] var3);
 
-    boolean validateMessage(PlayerChatMessage var1);
+    State validateMessage(PlayerChatMessage var1);
 
     public static class KeyBased implements SignedMessageValidator {
         private final SignatureValidator validator;
         @Nullable
         private MessageSignature lastSignature;
-        boolean isChainConsistent = true;
+        private boolean isChainConsistent = true;
 
         public KeyBased(SignatureValidator signatureValidator) {
             this.validator = signatureValidator;
         }
 
         private boolean validateChain(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature) {
-            return this.lastSignature == null || this.lastSignature.equals(signedMessageHeader.previousSignature()) || this.lastSignature.equals(messageSignature);
+            if (messageSignature.isEmpty()) {
+                return false;
+            } else {
+                return this.lastSignature == null || this.lastSignature.equals(signedMessageHeader.previousSignature()) || this.lastSignature.equals(messageSignature);
+            }
         }
 
         private boolean validateContents(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature, byte[] bs) {
-            return this.validateChain(signedMessageHeader, messageSignature) && messageSignature.verify(this.validator, signedMessageHeader, bs);
+            return messageSignature.verify(this.validator, signedMessageHeader, bs);
         }
 
-        public void validateHeader(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature, byte[] bs) {
-            this.isChainConsistent = this.isChainConsistent && this.validateContents(signedMessageHeader, messageSignature, bs);
-            this.lastSignature = messageSignature;
-        }
-
-        public boolean validateMessage(PlayerChatMessage playerChatMessage) {
-            if (this.isChainConsistent && this.validateContents(playerChatMessage.signedHeader(), playerChatMessage.headerSignature(), playerChatMessage.signedBody().hash().asBytes())) {
-                this.lastSignature = playerChatMessage.headerSignature();
-                return true;
-            } else {
-                this.isChainConsistent = true;
+        private State updateAndValidate(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature, byte[] bs) {
+            this.isChainConsistent = this.isChainConsistent && this.validateChain(signedMessageHeader, messageSignature);
+            if (!this.isChainConsistent) {
+                return SignedMessageValidator.State.BROKEN_CHAIN;
+            } else if (!this.validateContents(signedMessageHeader, messageSignature, bs)) {
                 this.lastSignature = null;
-                return false;
+                return SignedMessageValidator.State.NOT_SECURE;
+            } else {
+                this.lastSignature = messageSignature;
+                return SignedMessageValidator.State.SECURE;
             }
         }
+
+        public State validateHeader(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature, byte[] bs) {
+            return this.updateAndValidate(signedMessageHeader, messageSignature, bs);
+        }
+
+        public State validateMessage(PlayerChatMessage playerChatMessage) {
+            byte[] bs = playerChatMessage.signedBody().hash().asBytes();
+            return this.updateAndValidate(playerChatMessage.signedHeader(), playerChatMessage.headerSignature(), bs);
+        }
+    }
+
+    public static enum State {
+        SECURE,
+        NOT_SECURE,
+        BROKEN_CHAIN;
     }
 }
 

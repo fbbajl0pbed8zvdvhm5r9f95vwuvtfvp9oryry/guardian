@@ -418,7 +418,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     public boolean enforceSecureProfile() {
-        return this.getProperties().enforceSecureProfile;
+        return this.getProperties().enforceSecureProfile && this.getProperties().onlineMode;
     }
 
     protected boolean convertOldUsers() {

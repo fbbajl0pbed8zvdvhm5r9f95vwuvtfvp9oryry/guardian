@@ -198,10 +198,11 @@ public class ChatReportBuilder {
     }
 
     private static Int2ObjectMap<LoggedChatMessage.Player> collectReferencedContext(ChatLog chatLog, int i, AbuseReportLimits abuseReportLimits) {
+        int j = abuseReportLimits.leadingContextMessageCount() + 1;
         Int2ObjectMap<LoggedChatMessage.Player> int2ObjectMap = new Int2ObjectOpenHashMap();
-        walkLastSeenReferenceGraph(chatLog, i, (ix, player) -> {
-            int2ObjectMap.put(ix, player);
-            return int2ObjectMap.size() < abuseReportLimits.leadingContextMessageCount();
+        walkMessageReferenceGraph(chatLog, i, (jx, player) -> {
+            int2ObjectMap.put(jx, player);
+            return int2ObjectMap.size() < j;
         });
         trailingContext(chatLog, i, abuseReportLimits.trailingContextMessageCount()).forEach((entry) -> {
             int2ObjectMap.put(entry.id(), (LoggedChatMessage.Player)entry.event());
@@ -215,7 +216,7 @@ public class ChatReportBuilder {
         }).filter(Objects::nonNull).limit((long)j);
     }
 
-    private static void walkLastSeenReferenceGraph(ChatLog chatLog, int i, LastSeenVisitor lastSeenVisitor) {
+    private static void walkMessageReferenceGraph(ChatLog chatLog, int i, ReferencedMessageVisitor referencedMessageVisitor) {
         IntPriorityQueue intPriorityQueue = new IntArrayPriorityQueue(IntComparators.OPPOSITE_COMPARATOR);
         intPriorityQueue.enqueue(i);
         IntSet intSet = new IntOpenHashSet();
@@ -225,11 +226,11 @@ public class ChatReportBuilder {
             int j = intPriorityQueue.dequeueInt();
             LoggedChatEvent var7 = chatLog.lookup(j);
             if (var7 instanceof LoggedChatMessage.Player player) {
-                if (!lastSeenVisitor.accept(j, player)) {
+                if (!referencedMessageVisitor.accept(j, player)) {
                     break;
                 }
 
-                IntIterator var9 = lastSeenReferences(chatLog, j, player).iterator();
+                IntIterator var9 = messageReferences(chatLog, j, player.message()).iterator();
 
                 while(var9.hasNext()) {
                     int k = (Integer)var9.next();
@@ -242,16 +243,21 @@ public class ChatReportBuilder {
 
     }
 
-    private static IntCollection lastSeenReferences(ChatLog chatLog, int i, LoggedChatMessage.Player player) {
-        Set<MessageSignature> set = (Set)player.message().signedBody().lastSeen().entries().stream().map(LastSeenMessages.Entry::lastSignature).collect(Collectors.toSet());
+    private static IntCollection messageReferences(ChatLog chatLog, int i, PlayerChatMessage playerChatMessage) {
+        Set<MessageSignature> set = (Set)playerChatMessage.signedBody().lastSeen().entries().stream().map(LastSeenMessages.Entry::lastSignature).collect(Collectors.toCollection(ObjectOpenHashSet::new));
+        MessageSignature messageSignature = playerChatMessage.signedHeader().previousSignature();
+        if (messageSignature != null) {
+            set.add(messageSignature);
+        }
+
         IntList intList = new IntArrayList();
         Iterator<ChatLog.Entry<LoggedChatEvent>> iterator = chatLog.selectBefore(i).entries().iterator();
 
         while(iterator.hasNext() && !set.isEmpty()) {
             ChatLog.Entry<LoggedChatEvent> entry = (ChatLog.Entry)iterator.next();
-            LoggedChatEvent var8 = entry.event();
-            if (var8 instanceof LoggedChatMessage.Player player2) {
-                if (set.remove(player2.headerSignature())) {
+            LoggedChatEvent var9 = entry.event();
+            if (var9 instanceof LoggedChatMessage.Player player) {
+                if (set.remove(player.headerSignature())) {
                     intList.add(entry.id());
                 }
             }
@@ -268,7 +274,7 @@ public class ChatReportBuilder {
         ByteBuffer byteBuffer = playerChatMessage.headerSignature().asByteBuffer();
         ByteBuffer byteBuffer2 = (ByteBuffer)Util.mapNullable(playerChatMessage.signedHeader().previousSignature(), MessageSignature::asByteBuffer);
         ByteBuffer byteBuffer3 = ByteBuffer.wrap(signedMessageBody.hash().asBytes());
-        ReportChatMessageContent reportChatMessageContent = new ReportChatMessageContent(encodeComponent(playerChatMessage.signedContent().plain()), playerChatMessage.signedContent().isDecorated() ? encodeComponent(playerChatMessage.signedContent().decorated()) : null);
+        ReportChatMessageContent reportChatMessageContent = new ReportChatMessageContent(playerChatMessage.signedContent().plain(), playerChatMessage.signedContent().isDecorated() ? encodeComponent(playerChatMessage.signedContent().decorated()) : null);
         String string = (String)playerChatMessage.unsignedContent().map(ChatReportBuilder::encodeComponent).orElse((Object)null);
         List<ReportChatMessageBody.LastSeenSignature> list = signedMessageBody.lastSeen().entries().stream().map((entry) -> {
             return new ReportChatMessageBody.LastSeenSignature(entry.profileId(), entry.lastSignature().asByteBuffer());
@@ -327,7 +333,7 @@ public class ChatReportBuilder {
     }
 
     @Environment(EnvType.CLIENT)
-    private interface LastSeenVisitor {
+    interface ReferencedMessageVisitor {
         boolean accept(int var1, LoggedChatMessage.Player var2);
     }
 }

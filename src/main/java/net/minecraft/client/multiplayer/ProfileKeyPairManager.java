@@ -24,6 +24,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
@@ -59,17 +60,21 @@ public class ProfileKeyPairManager {
                 return !profileKeyPairx.publicKey().data().hasExpired();
             });
             if (optional.isPresent() && !((ProfileKeyPair)optional.get()).dueRefresh()) {
-                return optional;
-            } else {
-                try {
-                    ProfileKeyPair profileKeyPair = this.fetchProfileKeyPair(userApiService);
-                    this.writeProfileKeyPair(profileKeyPair);
-                    return Optional.of(profileKeyPair);
-                } catch (CryptException | MinecraftClientException | IOException var4) {
-                    LOGGER.error((String)"Failed to retrieve profile key pair", (Throwable)var4);
-                    this.writeProfileKeyPair((ProfileKeyPair)null);
+                if (SharedConstants.IS_RUNNING_IN_IDE) {
                     return optional;
                 }
+
+                this.writeProfileKeyPair((ProfileKeyPair)null);
+            }
+
+            try {
+                ProfileKeyPair profileKeyPair = this.fetchProfileKeyPair(userApiService);
+                this.writeProfileKeyPair(profileKeyPair);
+                return Optional.of(profileKeyPair);
+            } catch (CryptException | MinecraftClientException | IOException var4) {
+                LOGGER.error((String)"Failed to retrieve profile key pair", (Throwable)var4);
+                this.writeProfileKeyPair((ProfileKeyPair)null);
+                return optional;
             }
         }, Util.backgroundExecutor());
     }
@@ -116,15 +121,17 @@ public class ProfileKeyPairManager {
         }
 
         if (profileKeyPair != null) {
-            ProfileKeyPair.CODEC.encodeStart(JsonOps.INSTANCE, profileKeyPair).result().ifPresent((jsonElement) -> {
-                try {
-                    Files.createDirectories(this.profileKeyPairPath.getParent());
-                    Files.writeString(this.profileKeyPairPath, jsonElement.toString());
-                } catch (Exception var3) {
-                    LOGGER.error((String)"Failed to write profile key pair file {}", (Object)this.profileKeyPairPath, (Object)var3);
-                }
+            if (SharedConstants.IS_RUNNING_IN_IDE) {
+                ProfileKeyPair.CODEC.encodeStart(JsonOps.INSTANCE, profileKeyPair).result().ifPresent((jsonElement) -> {
+                    try {
+                        Files.createDirectories(this.profileKeyPairPath.getParent());
+                        Files.writeString(this.profileKeyPairPath, jsonElement.toString());
+                    } catch (Exception var3) {
+                        LOGGER.error((String)"Failed to write profile key pair file {}", (Object)this.profileKeyPairPath, (Object)var3);
+                    }
 
-            });
+                });
+            }
         }
     }
 

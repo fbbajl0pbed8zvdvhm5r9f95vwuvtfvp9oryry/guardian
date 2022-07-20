@@ -1,18 +1,13 @@
 package net.minecraft.commands.arguments;
 
-import com.mojang.brigadier.ParseResults;
-import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedArgument;
-import com.mojang.brigadier.context.ParsedCommandNode;
-import com.mojang.brigadier.tree.ArgumentCommandNode;
-import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MessageSignature;
+import net.minecraft.network.chat.PreviewableCommand;
 
 public record ArgumentSignatures(List<Entry> entries) {
     public static final ArgumentSignatures EMPTY = new ArgumentSignatures(List.of());
@@ -48,51 +43,30 @@ public record ArgumentSignatures(List<Entry> entries) {
         });
     }
 
-    public static boolean hasSignableArguments(ParseResults<?> parseResults) {
-        CommandContextBuilder<?> commandContextBuilder = parseResults.getContext().getLastChild();
-        Iterator var2 = commandContextBuilder.getNodes().iterator();
-
-        while(var2.hasNext()) {
-            ParsedCommandNode<?> parsedCommandNode = (ParsedCommandNode)var2.next();
-            CommandNode var5 = parsedCommandNode.getNode();
-            if (var5 instanceof ArgumentCommandNode<?, ?> argumentCommandNode) {
-                if (argumentCommandNode.getType() instanceof SignedArgument) {
-                    ParsedArgument<?, ?> parsedArgument = (ParsedArgument)commandContextBuilder.getArguments().get(argumentCommandNode.getName());
-                    if (parsedArgument != null) {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
+    public static boolean hasSignableArguments(PreviewableCommand<?> previewableCommand) {
+        return previewableCommand.arguments().stream().anyMatch((argument) -> {
+            return argument.previewType() instanceof SignedArgument;
+        });
     }
 
-    public static ArgumentSignatures signCommand(CommandContextBuilder<?> commandContextBuilder, Signer signer) {
-        List<Entry> list = collectLastChildPlainSignableArguments(commandContextBuilder).stream().map((pair) -> {
+    public static ArgumentSignatures signCommand(PreviewableCommand<?> previewableCommand, Signer signer) {
+        List<Entry> list = collectPlainSignableArguments(previewableCommand).stream().map((pair) -> {
             MessageSignature messageSignature = signer.sign((String)pair.getFirst(), (String)pair.getSecond());
             return new Entry((String)pair.getFirst(), messageSignature);
         }).toList();
         return new ArgumentSignatures(list);
     }
 
-    private static List<Pair<String, String>> collectLastChildPlainSignableArguments(CommandContextBuilder<?> commandContextBuilder) {
-        CommandContextBuilder<?> commandContextBuilder2 = commandContextBuilder.getLastChild();
+    public static List<Pair<String, String>> collectPlainSignableArguments(PreviewableCommand<?> previewableCommand) {
         List<Pair<String, String>> list = new ArrayList();
-        Iterator var3 = commandContextBuilder2.getNodes().iterator();
+        Iterator var2 = previewableCommand.arguments().iterator();
 
-        while(var3.hasNext()) {
-            ParsedCommandNode<?> parsedCommandNode = (ParsedCommandNode)var3.next();
-            CommandNode var7 = parsedCommandNode.getNode();
-            if (var7 instanceof ArgumentCommandNode<?, ?> argumentCommandNode) {
-                ArgumentType var9 = argumentCommandNode.getType();
-                if (var9 instanceof SignedArgument<?> signedArgument) {
-                    ParsedArgument<?, ?> parsedArgument = (ParsedArgument)commandContextBuilder2.getArguments().get(argumentCommandNode.getName());
-                    if (parsedArgument != null) {
-                        String string = getSignableText(signedArgument, parsedArgument);
-                        list.add(Pair.of(argumentCommandNode.getName(), string));
-                    }
-                }
+        while(var2.hasNext()) {
+            PreviewableCommand.Argument<?> argument = (PreviewableCommand.Argument)var2.next();
+            PreviewedArgument var5 = argument.previewType();
+            if (var5 instanceof SignedArgument<?> signedArgument) {
+                String string = getSignableText(signedArgument, argument.parsedValue());
+                list.add(Pair.of(argument.name(), string));
             }
         }
 

@@ -14,29 +14,31 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class ChatSelectionLogFiller {
+public class ChatSelectionLogFiller<T extends LoggedChatMessage> {
     private static final int CONTEXT_FOLDED_SIZE = 4;
     private final ChatLog log;
-    private final Predicate<LoggedChatMessage> canReport;
+    private final Predicate<T> canReport;
     private int nextMessageId;
+    final Class<T> tClass;
 
-    public ChatSelectionLogFiller(ChatLog chatLog, Predicate<LoggedChatMessage> predicate) {
+    public ChatSelectionLogFiller(ChatLog chatLog, Predicate<T> predicate, Class<T> class_) {
         this.log = chatLog;
         this.canReport = predicate;
         this.nextMessageId = chatLog.newest();
+        this.tClass = class_;
     }
 
-    public void fillNextPage(int i, Output output) {
+    public void fillNextPage(int i, Output<T> output) {
         int j = 0;
 
         while(j < i) {
-            ChatLogSegmenter.Results results = this.nextSegment();
+            ChatLogSegmenter.Results<T> results = this.nextSegment();
             if (results == null) {
                 break;
             }
 
             if (results.type().foldable()) {
-                j += addFoldedMessagesTo(results.messages(), output);
+                j += this.addFoldedMessagesTo(results.messages(), output);
             } else {
                 output.acceptMessages(results.messages());
                 j += results.messages().size();
@@ -45,7 +47,7 @@ public class ChatSelectionLogFiller {
 
     }
 
-    private static int addFoldedMessagesTo(List<ChatLog.Entry<LoggedChatMessage>> list, Output output) {
+    private int addFoldedMessagesTo(List<ChatLog.Entry<T>> list, Output<T> output) {
         int i = true;
         if (list.size() > 8) {
             int j = list.size() - 8;
@@ -60,12 +62,12 @@ public class ChatSelectionLogFiller {
     }
 
     @Nullable
-    private ChatLogSegmenter.@Nullable Results nextSegment() {
-        ChatLogSegmenter chatLogSegmenter = new ChatLogSegmenter((entry) -> {
+    private ChatLogSegmenter.@Nullable Results<T> nextSegment() {
+        ChatLogSegmenter<T> chatLogSegmenter = new ChatLogSegmenter((entry) -> {
             return this.getMessageType((LoggedChatMessage)entry.event());
         });
         Stream var10000 = this.log.selectBefore(this.nextMessageId).entries().map((entry) -> {
-            return entry.tryCast(LoggedChatMessage.class);
+            return entry.tryCast(this.tClass);
         }).filter(Objects::nonNull);
         Objects.requireNonNull(chatLogSegmenter);
         OptionalInt optionalInt = var10000.takeWhile(chatLogSegmenter::accept).mapToInt(ChatLog.Entry::id).reduce((i, j) -> {
@@ -78,23 +80,23 @@ public class ChatSelectionLogFiller {
         return chatLogSegmenter.build();
     }
 
-    private ChatLogSegmenter.MessageType getMessageType(LoggedChatMessage loggedChatMessage) {
+    private ChatLogSegmenter.MessageType getMessageType(T loggedChatMessage) {
         return this.canReport.test(loggedChatMessage) ? ChatLogSegmenter.MessageType.REPORTABLE : ChatLogSegmenter.MessageType.CONTEXT;
     }
 
     @Environment(EnvType.CLIENT)
-    public interface Output {
-        default void acceptMessages(Iterable<ChatLog.Entry<LoggedChatMessage>> iterable) {
+    public interface Output<T extends LoggedChatMessage> {
+        default void acceptMessages(Iterable<ChatLog.Entry<T>> iterable) {
             Iterator var2 = iterable.iterator();
 
             while(var2.hasNext()) {
-                ChatLog.Entry<LoggedChatMessage> entry = (ChatLog.Entry)var2.next();
+                ChatLog.Entry<T> entry = (ChatLog.Entry)var2.next();
                 this.acceptMessage(entry.id(), (LoggedChatMessage)entry.event());
             }
 
         }
 
-        void acceptMessage(int var1, LoggedChatMessage var2);
+        void acceptMessage(int var1, T var2);
 
         void acceptDivider(Component var1);
     }

@@ -54,11 +54,11 @@ public class TeamMsgCommand {
                 return serverPlayer == entity || serverPlayer.getTeam() == playerTeam;
             }).toList();
             chatMessage.resolve(commandSourceStack, (filteredText) -> {
-                FilteredText<OutgoingPlayerChatMessage> filteredText2 = OutgoingPlayerChatMessage.createFromFiltered(filteredText, chatSender);
-                Iterator var8 = list.iterator();
+                FilteredText<OutgoingPlayerChatMessage> filteredText2 = OutgoingPlayerChatMessage.createFromFiltered(filteredText);
+                Iterator var7 = list.iterator();
 
-                while(var8.hasNext()) {
-                    ServerPlayer serverPlayer = (ServerPlayer)var8.next();
+                while(var7.hasNext()) {
+                    ServerPlayer serverPlayer = (ServerPlayer)var7.next();
                     if (serverPlayer == entity) {
                         serverPlayer.sendChatMessage((OutgoingPlayerChatMessage)filteredText2.raw(), bound2);
                     } else {

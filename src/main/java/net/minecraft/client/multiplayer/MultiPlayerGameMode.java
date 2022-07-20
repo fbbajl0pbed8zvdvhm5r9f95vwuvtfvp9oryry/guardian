@@ -410,28 +410,32 @@ public class MultiPlayerGameMode {
 
     public void handleInventoryMouseClick(int i, int j, int k, ClickType clickType, Player player) {
         AbstractContainerMenu abstractContainerMenu = player.containerMenu;
-        NonNullList<Slot> nonNullList = abstractContainerMenu.slots;
-        int l = nonNullList.size();
-        List<ItemStack> list = Lists.newArrayListWithCapacity(l);
-        Iterator var10 = nonNullList.iterator();
+        if (i != abstractContainerMenu.containerId) {
+            LOGGER.warn((String)"Ignoring click in mismatching container. Click in {}, player has {}.", (Object)i, (Object)abstractContainerMenu.containerId);
+        } else {
+            NonNullList<Slot> nonNullList = abstractContainerMenu.slots;
+            int l = nonNullList.size();
+            List<ItemStack> list = Lists.newArrayListWithCapacity(l);
+            Iterator var10 = nonNullList.iterator();
 
-        while(var10.hasNext()) {
-            Slot slot = (Slot)var10.next();
-            list.add(slot.getItem().copy());
-        }
-
-        abstractContainerMenu.clicked(j, k, clickType, player);
-        Int2ObjectMap<ItemStack> int2ObjectMap = new Int2ObjectOpenHashMap();
-
-        for(int m = 0; m < l; ++m) {
-            ItemStack itemStack = (ItemStack)list.get(m);
-            ItemStack itemStack2 = ((Slot)nonNullList.get(m)).getItem();
-            if (!ItemStack.matches(itemStack, itemStack2)) {
-                int2ObjectMap.put(m, itemStack2.copy());
+            while(var10.hasNext()) {
+                Slot slot = (Slot)var10.next();
+                list.add(slot.getItem().copy());
             }
-        }
 
-        this.connection.send((Packet)(new ServerboundContainerClickPacket(i, abstractContainerMenu.getStateId(), j, k, clickType, abstractContainerMenu.getCarried().copy(), int2ObjectMap)));
+            abstractContainerMenu.clicked(j, k, clickType, player);
+            Int2ObjectMap<ItemStack> int2ObjectMap = new Int2ObjectOpenHashMap();
+
+            for(int m = 0; m < l; ++m) {
+                ItemStack itemStack = (ItemStack)list.get(m);
+                ItemStack itemStack2 = ((Slot)nonNullList.get(m)).getItem();
+                if (!ItemStack.matches(itemStack, itemStack2)) {
+                    int2ObjectMap.put(m, itemStack2.copy());
+                }
+            }
+
+            this.connection.send((Packet)(new ServerboundContainerClickPacket(i, abstractContainerMenu.getStateId(), j, k, clickType, abstractContainerMenu.getCarried().copy(), int2ObjectMap)));
+        }
     }
 
     public void handlePlaceRecipe(int i, Recipe<?> recipe, boolean bl) {

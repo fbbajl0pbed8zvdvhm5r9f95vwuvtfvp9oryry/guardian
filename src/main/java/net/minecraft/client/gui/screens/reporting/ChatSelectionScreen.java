@@ -49,7 +49,7 @@ public class ChatSelectionScreen extends Screen {
     private ChatSelectionList chatSelectionList;
     final ChatReportBuilder report;
     private final Consumer<ChatReportBuilder> onSelected;
-    private ChatSelectionLogFiller chatLogFiller;
+    private ChatSelectionLogFiller<LoggedChatMessage.Player> chatLogFiller;
     @Nullable
     private List<FormattedCharSequence> tooltip;
 
@@ -62,7 +62,7 @@ public class ChatSelectionScreen extends Screen {
     }
 
     protected void init() {
-        this.chatLogFiller = new ChatSelectionLogFiller(this.reportingContext.chatLog(), this::canReport);
+        this.chatLogFiller = new ChatSelectionLogFiller(this.reportingContext.chatLog(), this::canReport, LoggedChatMessage.Player.class);
         this.contextInfoLabel = MultiLineLabel.create(this.font, CONTEXT_INFO, this.width - 16);
         Minecraft var10004 = this.minecraft;
         int var10005 = this.contextInfoLabel.getLineCount() + 1;
@@ -137,7 +137,7 @@ public class ChatSelectionScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    public class ChatSelectionList extends ObjectSelectionList<Entry> implements ChatSelectionLogFiller.Output {
+    public class ChatSelectionList extends ObjectSelectionList<Entry> implements ChatSelectionLogFiller.Output<LoggedChatMessage.Player> {
         @Nullable
         private Heading previousHeading;
 
@@ -154,21 +154,13 @@ public class ChatSelectionScreen extends Screen {
 
         }
 
-        public void acceptMessage(int i, LoggedChatMessage loggedChatMessage) {
-            Component component = loggedChatMessage.toContentComponent();
-            Component component2 = loggedChatMessage.toNarrationComponent();
-            boolean bl = loggedChatMessage.canReport(ChatSelectionScreen.this.report.reportedProfileId());
-            if (loggedChatMessage instanceof LoggedChatMessage.Player player) {
-                ChatTrustLevel chatTrustLevel = player.trustLevel();
-                GuiMessageTag guiMessageTag = chatTrustLevel.createTag(player.message());
-                Entry entry = new MessageEntry(i, component, component2, guiMessageTag, bl, true);
-                this.addEntryToTop(entry);
-                this.updateHeading(player, bl);
-            } else {
-                this.addEntryToTop(new MessageEntry(i, component, component2, (GuiMessageTag)null, bl, false));
-                this.previousHeading = null;
-            }
-
+        public void acceptMessage(int i, LoggedChatMessage.Player player) {
+            boolean bl = player.canReport(ChatSelectionScreen.this.report.reportedProfileId());
+            ChatTrustLevel chatTrustLevel = player.trustLevel();
+            GuiMessageTag guiMessageTag = chatTrustLevel.createTag(player.message());
+            Entry entry = new MessageEntry(i, player.toContentComponent(), player.toNarrationComponent(), guiMessageTag, bl, true);
+            this.addEntryToTop(entry);
+            this.updateHeading(player, bl);
         }
 
         private void updateHeading(LoggedChatMessage.Player player, boolean bl) {
@@ -380,26 +372,6 @@ public class ChatSelectionScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        static record Heading(UUID sender, Entry entry) {
-            Heading(UUID uUID, Entry entry) {
-                this.sender = uUID;
-                this.entry = entry;
-            }
-
-            public boolean canCombine(Heading heading) {
-                return heading.sender.equals(this.sender);
-            }
-
-            public UUID sender() {
-                return this.sender;
-            }
-
-            public Entry entry() {
-                return this.entry;
-            }
-        }
-
-        @Environment(EnvType.CLIENT)
         public class MessageHeadingEntry extends Entry {
             private static final int FACE_SIZE = 12;
             private final Component heading;
@@ -426,6 +398,26 @@ public class ChatSelectionScreen extends Screen {
             private void renderFace(PoseStack poseStack, int i, int j, ResourceLocation resourceLocation) {
                 RenderSystem.setShaderTexture(0, resourceLocation);
                 PlayerFaceRenderer.draw(poseStack, i, j, 12);
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        static record Heading(UUID sender, Entry entry) {
+            Heading(UUID uUID, Entry entry) {
+                this.sender = uUID;
+                this.entry = entry;
+            }
+
+            public boolean canCombine(Heading heading) {
+                return heading.sender.equals(this.sender);
+            }
+
+            public UUID sender() {
+                return this.sender;
+            }
+
+            public Entry entry() {
+                return this.entry;
             }
         }
 

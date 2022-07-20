@@ -10,17 +10,17 @@ import net.minecraft.client.multiplayer.chat.ChatLog;
 import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
 
 @Environment(EnvType.CLIENT)
-public class ChatLogSegmenter {
-    private final Function<ChatLog.Entry<LoggedChatMessage>, MessageType> typeFunction;
-    private final List<ChatLog.Entry<LoggedChatMessage>> messages = new ArrayList();
+public class ChatLogSegmenter<T extends LoggedChatMessage> {
+    private final Function<ChatLog.Entry<T>, MessageType> typeFunction;
+    private final List<ChatLog.Entry<T>> messages = new ArrayList();
     @Nullable
     private MessageType segmentType;
 
-    public ChatLogSegmenter(Function<ChatLog.Entry<LoggedChatMessage>, MessageType> function) {
+    public ChatLogSegmenter(Function<ChatLog.Entry<T>, MessageType> function) {
         this.typeFunction = function;
     }
 
-    public boolean accept(ChatLog.Entry<LoggedChatMessage> entry) {
+    public boolean accept(ChatLog.Entry<T> entry) {
         MessageType messageType = (MessageType)this.typeFunction.apply(entry);
         if (this.segmentType != null && messageType != this.segmentType) {
             return false;
@@ -32,7 +32,7 @@ public class ChatLogSegmenter {
     }
 
     @Nullable
-    public Results build() {
+    public Results<T> build() {
         return !this.messages.isEmpty() && this.segmentType != null ? new Results(this.messages, this.segmentType) : null;
     }
 
@@ -47,13 +47,13 @@ public class ChatLogSegmenter {
     }
 
     @Environment(EnvType.CLIENT)
-    public static record Results(List<ChatLog.Entry<LoggedChatMessage>> messages, MessageType type) {
-        public Results(List<ChatLog.Entry<LoggedChatMessage>> list, MessageType messageType) {
+    public static record Results<T extends LoggedChatMessage>(List<ChatLog.Entry<T>> messages, MessageType type) {
+        public Results(List<ChatLog.Entry<T>> list, MessageType messageType) {
             this.messages = list;
             this.type = messageType;
         }
 
-        public List<ChatLog.Entry<LoggedChatMessage>> messages() {
+        public List<ChatLog.Entry<T>> messages() {
             return this.messages;
         }
 

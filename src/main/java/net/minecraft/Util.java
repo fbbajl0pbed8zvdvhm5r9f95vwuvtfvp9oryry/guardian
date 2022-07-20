@@ -73,7 +73,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.TimeSource;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.level.block.state.properties.Property;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 public class Util {
@@ -851,18 +850,11 @@ public class Util {
                 Process process = (Process)AccessController.doPrivileged(() -> {
                     return Runtime.getRuntime().exec(this.getOpenUrlArguments(uRL));
                 });
-                Iterator var3 = IOUtils.readLines(process.getErrorStream()).iterator();
-
-                while(var3.hasNext()) {
-                    String string = (String)var3.next();
-                    Util.LOGGER.error(string);
-                }
-
                 process.getInputStream().close();
                 process.getErrorStream().close();
                 process.getOutputStream().close();
-            } catch (IOException | PrivilegedActionException var5) {
-                Util.LOGGER.error((String)"Couldn't open url '{}'", (Object)uRL, (Object)var5);
+            } catch (IOException | PrivilegedActionException var3) {
+                Util.LOGGER.error((String)"Couldn't open url '{}'", (Object)uRL, (Object)var3);
             }
 
         }
