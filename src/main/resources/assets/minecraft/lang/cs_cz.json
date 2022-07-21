@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Pomlouvání, vydávání se za někoho jiného nebo nepravdy",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Někdo někoho očerňuje, poškozuje jeho pověst, vydává se za někoho, kým není, nebo šíří nepravdivé informace s cílem někoho zneužít nebo uvést ostatní v omyl.",
   "gui.abuseReport.reason.description": "Popis:",
+  "gui.abuseReport.reason.false_reporting": "Nepravdivé hlášení",
   "gui.abuseReport.reason.harassment_or_bullying": "Obtěžování nebo šikana",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Někdo tě nebo někoho jiného ponižuje, napadá nebo šikanuje. Patří sem i případy, kdy se někdo opakovaně pokouší kontaktovat tebe nebo někoho jiného bez souhlasu nebo bez dovolení zveřejňuje soukromé osobní informace o tobě či někom jiném („doxing“).",
   "gui.abuseReport.reason.hate_speech": "Nenávistné projevy",

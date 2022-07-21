@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Δυσφήμηση, πλαστοπροσωπία, ή ψευδείς πληροφορίες",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Κάποιος καταστρέφει τη φήμη κάποιου άλλου, προσποιείται ότι είναι κάποιος που δεν είναι, ή κοινοποιεί ψευδείς πληροφορίες με στόχο να εκμεταλλευτεί ή να παραπλανήσει άλλους.",
   "gui.abuseReport.reason.description": "Περιγραφή:",
+  "gui.abuseReport.reason.false_reporting": "Ψευδής Αναφορά",
   "gui.abuseReport.reason.harassment_or_bullying": "Παρενόχληση ή εκφοβισμός",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Κάποιος εξευτελίζει, επιτίθεται σε, ή εκφοβίζει εσάς ή κάποιον άλλον. Αυτό περιλαμβάνει περιπτώσεις όταν κάποιος προσπαθεί επανειλημμένα να επικοινωνήσει με εσάς ή κάποιον άλλον χωρίς συγκατάθεση ή δημοσιοποιεί προσωπικές πληροφορίες για εσάς ή κάποιον άλλον χωρίς συγκατάθεση («doxing»).",
   "gui.abuseReport.reason.hate_speech": "Έκφραση μίσους",

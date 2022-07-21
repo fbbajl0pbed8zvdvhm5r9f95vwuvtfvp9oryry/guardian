@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Fetal, identitetsstöld elld falskinformasiuon",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Någon skadar en persons rykte, låtsas vara någon de inte är eller delar falsk information med syftet att utnyttja eller vilseleda andra.",
   "gui.abuseReport.reason.description": "Beskrievningg:",
+  "gui.abuseReport.reason.false_reporting": "Missbruk av anmälningsfunktionen",
   "gui.abuseReport.reason.harassment_or_bullying": "Trakassiringg elld mobbningg",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Någon trycker ned, illabehandlar eller mobbar dig eller någon annan. Detta gäller även när någon upprepade gånger försöker kontakta dig eller någon annan, eller delar privat information om dig eller någon annan utan samtycke (\"doxing\").",
   "gui.abuseReport.reason.hate_speech": "Glam um at",

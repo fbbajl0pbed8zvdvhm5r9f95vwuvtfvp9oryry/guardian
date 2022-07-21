@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Zniesławienie, podszywanie się lub dezinformacja",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Ktoś szarga czyjeś dobre imię, podszywa się pod kogo lub szerzy nieprawdziwe informacje, chcąc kogoś wykorzystać albo wprowadzić w błąd.",
   "gui.abuseReport.reason.description": "Opis:",
+  "gui.abuseReport.reason.false_reporting": "Kłamliwe zgłoszenia",
   "gui.abuseReport.reason.harassment_or_bullying": "Napastowanie i nękanie",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Ktoś poniża, atakuje albo nęka Ciebie lub kogo innego. Dotyczy to również sytuacji, w których ktoś mimo braku zgody wielokrotnie próbuje się z kimś skontaktować albo ujawnia należące kogoś osobiste informacje wbrew jego woli.",
   "gui.abuseReport.reason.hate_speech": "Mowa nienawiści",

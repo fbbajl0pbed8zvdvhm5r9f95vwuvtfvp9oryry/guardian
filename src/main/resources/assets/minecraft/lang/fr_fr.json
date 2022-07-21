@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Diffamation, usurpation d'identité ou fausses informations",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Quelqu'un porte atteinte à la réputation de quelqu'un d'autre, se fait passer pour quelqu'un qu'il n'est pas ou partage de fausses informations dans le but d'exploiter ou de tromper les autres.",
   "gui.abuseReport.reason.description": "Description :",
+  "gui.abuseReport.reason.false_reporting": "Faux signalement",
   "gui.abuseReport.reason.harassment_or_bullying": "Harcèlement ou intimidation",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Quelqu'un fait honte, attaque ou harcèle, vous ou une autre personne. Cela inclut les tentatives répétées de vous contacter ou de contacter quelqu'un d'autre sans votre consentement ou la publication d'informations personnelles privées sur vous ou quelqu'un d'autre sans votre consentement (\"doxing\").",
   "gui.abuseReport.reason.hate_speech": "Propos haineux",

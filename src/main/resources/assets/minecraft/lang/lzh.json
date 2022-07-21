@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "誹謗、冒充抑妖言",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "有損人清譽者，抑或冒充他人者，抑或妖言惑衆者。",
   "gui.abuseReport.reason.description": "情狀：",
+  "gui.abuseReport.reason.false_reporting": "虚告",
   "gui.abuseReport.reason.harassment_or_bullying": "欺侮之事",
   "gui.abuseReport.reason.harassment_or_bullying.description": "有辱、攻、侮汝抑他人者。不速而再三聯絡者舆洩其隱私者亦此類也。",
   "gui.abuseReport.reason.hate_speech": "仇恨之言",
