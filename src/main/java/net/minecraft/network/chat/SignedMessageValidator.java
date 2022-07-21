@@ -5,20 +5,24 @@ import net.minecraft.util.SignatureValidator;
 import net.minecraft.world.entity.player.ProfilePublicKey;
 
 public interface SignedMessageValidator {
-    SignedMessageValidator ALWAYS_REJECT = new SignedMessageValidator() {
-        @Override
-        public SignedMessageValidator.State validateHeader(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature, byte[] bs) {
-            return SignedMessageValidator.State.NOT_SECURE;
-        }
+    static SignedMessageValidator alwaysReturn(final SignedMessageValidator.State state) {
+        return new SignedMessageValidator() {
+            @Override
+            public SignedMessageValidator.State validateHeader(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature, byte[] bs) {
+                return state;
+            }
 
-        @Override
-        public SignedMessageValidator.State validateMessage(PlayerChatMessage playerChatMessage) {
-            return SignedMessageValidator.State.NOT_SECURE;
-        }
-    };
+            @Override
+            public SignedMessageValidator.State validateMessage(PlayerChatMessage playerChatMessage) {
+                return state;
+            }
+        };
+    }
 
-    static SignedMessageValidator create(@Nullable ProfilePublicKey profilePublicKey) {
-        return profilePublicKey != null ? new SignedMessageValidator.KeyBased(profilePublicKey.createSignatureValidator()) : ALWAYS_REJECT;
+    static SignedMessageValidator create(@Nullable ProfilePublicKey profilePublicKey, boolean bl) {
+        return profilePublicKey == null
+            ? alwaysReturn(bl ? SignedMessageValidator.State.BROKEN_CHAIN : SignedMessageValidator.State.NOT_SECURE)
+            : new SignedMessageValidator.KeyBased(profilePublicKey.createSignatureValidator());
     }
 
     SignedMessageValidator.State validateHeader(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature, byte[] bs);

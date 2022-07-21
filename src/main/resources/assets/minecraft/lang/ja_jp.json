@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "名誉毀損・なりすまし・デマ",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "他人の名誉を貶めたり、他人になりすましたり、他人を騙すために虚偽の情報を流布する人がいる。",
   "gui.abuseReport.reason.description": "説明：",
+  "gui.abuseReport.reason.false_reporting": "虚偽の通報",
   "gui.abuseReport.reason.harassment_or_bullying": "ハラスメント・いじめ",
   "gui.abuseReport.reason.harassment_or_bullying.description": "あなたや他のプレイヤーに恥をかかせたり、攻撃したり、いじめを行う人がいる。これには誰かがあなたや他のプレイヤーに、同意なく何度も連絡を取ろうとする行為や、あなたや他人の個人情報を同意なく投稿する行為(晒し行為)も含まれます。",
   "gui.abuseReport.reason.hate_speech": "ヘイトスピーチ",

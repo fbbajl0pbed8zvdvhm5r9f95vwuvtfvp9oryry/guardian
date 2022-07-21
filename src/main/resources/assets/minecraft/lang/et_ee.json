@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Laimamine, kellegi teisena esinemine või valeinfo",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Keegi kahjustab kellegi teise mainet, teeskleb olevat keegi, kes ta pole, või jagab valeinfot eesmärgiga kedagi ära kasutada või eksitada.",
   "gui.abuseReport.reason.description": "Kirjeldus:",
+  "gui.abuseReport.reason.false_reporting": "Väärteavitus",
   "gui.abuseReport.reason.harassment_or_bullying": "Ahistamine või kiusamine",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Keegi häbistab, ründab või kiusab sind või kedagi teist. See hõlmab ka seda, kui keegi üritab korduvalt ja ilma nõusolekuta sinu või kellegi teisega ühendust võtta või kui ta avaldab sinu või kellegi teise kohta ilma nõusolekuta isiklikku teavet (\"doksimine\").",
   "gui.abuseReport.reason.hate_speech": "Vihakõne",

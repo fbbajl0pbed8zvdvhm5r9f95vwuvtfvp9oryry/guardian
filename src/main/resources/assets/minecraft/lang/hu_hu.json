@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Rágalmazás, hamis személyazonosság vagy hamis információ",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Valaki más személy hírnevét rombolja, más személynek adja ki magát, vagy hamis információkat oszt meg mások kihasználása vagy félrevezetése céljából.",
   "gui.abuseReport.reason.description": "Leírás:",
+  "gui.abuseReport.reason.false_reporting": "Hamis bejelentés",
   "gui.abuseReport.reason.harassment_or_bullying": "Zaklatás vagy célzott bántalmazás",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Valaki megszégyenít, támad, megfélemlít vagy zaklat téged vagy más játékost. Ide tartozik az is, ha valaki ismételten megpróbál kapcsolatba lépni veled vagy más játékossal a másik fél beleegyezése nélkül, illetve ha személyes információt oszt meg rólad vagy más játékosról beleegyezés nélkül (ún. „doxolás”).",
   "gui.abuseReport.reason.hate_speech": "Gyűlöletbeszéd",

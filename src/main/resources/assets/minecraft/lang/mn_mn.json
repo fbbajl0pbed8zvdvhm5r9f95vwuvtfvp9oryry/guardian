@@ -3130,6 +3130,7 @@
   "gui.abuseReport.reason.child_sexual_exploitation_or_abuse.description": "Хэн нэгэн хүүхдийн хүчирхийлэл, зүй зохисгүй үйлдлийн талаар ярих эсвэл сурталчлах.",
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Гүтгэлэг, бусдын дүрд тоглох эсвэл худал мэдээлэл",
   "gui.abuseReport.reason.description": "Тайлбар:",
+  "gui.abuseReport.reason.false_reporting": "Худал мэдэгдэл",
   "gui.abuseReport.reason.harassment_or_bullying": "Дээрэлхэх, доромжлох, залхаах",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Хэн нэгэн таныг эсвэл бусдыг доромжлох, дээрэлхэх зэрэг авир гаргах. Энэ нь хэн нэгэн таньтай эсвэл бусадтай зөвшөөрөлгүйгээр тасралтгүй холбогдохыг оролдох, хувийн мэдээллийг нийтэд тавих зэрэг хамаарна (\"doxing\").",
   "gui.abuseReport.reason.hate_speech": "Ялгаварлах үзэл",

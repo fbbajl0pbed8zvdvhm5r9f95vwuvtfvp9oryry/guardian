@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Defăimare, impersonare sau informații false",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Cineva dăunează reputației altcuiva, pretinde că este cineva care nu este sau împărtășește informații false.",
   "gui.abuseReport.reason.description": "Descriere:",
+  "gui.abuseReport.reason.false_reporting": "Raportări False",
   "gui.abuseReport.reason.harassment_or_bullying": "Hărțuire sau bullying",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Cineva te face de rușine, atacă sau agresează pe tine sau pe altcineva. Aceasta include atunci când cineva încearcă în mod repetat să vă contacteze pe dumneavoastră sau pe altcineva fără consimțământ sau să posteze informații personale private despre dumneavoastră sau altcineva fără consimțământ („doxing”).",
   "gui.abuseReport.reason.hate_speech": "Discurs de ură",

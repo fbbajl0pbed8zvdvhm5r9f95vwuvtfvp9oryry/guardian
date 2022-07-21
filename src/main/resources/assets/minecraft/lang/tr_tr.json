@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Karalama, taklit, ve yanlış bilgi",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Birisi, başka birinin itibarını zedeliyor, olmadığı biri gibi davranıyor veya başkalarını üzmek veya yanlış yönlendirmek amacıyla yanlış bilgiler paylaşıyor.",
   "gui.abuseReport.reason.description": "Açıklama:",
+  "gui.abuseReport.reason.false_reporting": "Yanlış Raporlama",
   "gui.abuseReport.reason.harassment_or_bullying": "Taciz veya zorbalık",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Birisi sizi veya bir başkasını utandırıyor, saldırıyor veya zorbalık yapıyor. Bu, birisinin sizinle veya bir başkasıyla izinsiz olarak tekrar tekrar iletişim kurmaya çalışması (veya sizin veya bir başkası hakkında izniniz olmadan özel kişisel bilgileri yayınlamasını içerir).",
   "gui.abuseReport.reason.hate_speech": "Nefret söylemi",

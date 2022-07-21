@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Nội dung phỉ báng, mạo danh hoặc thông tin sai trái",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Ai đó đang làm tổn hại danh tiếng của người khác, mạo danh người mà họ không phải hoặc chia sẻ thông tin giả mạo với mục đích để lợi dụng hoặc đánh lừa người khác.",
   "gui.abuseReport.reason.description": "Mô tả:",
+  "gui.abuseReport.reason.false_reporting": "Báo cáo sai",
   "gui.abuseReport.reason.harassment_or_bullying": "Quấy rối hoặc bắt nạt",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Ai đó đang nhục mạ, tấn công hoặc bắt nạt bạn hoặc người khác. Điều này bao gồm khi ai đó đang liên tục cố gắng liên hệ với bạn hoặc người khác khi không có sự đồng ý hoặc đăng tải thông tin cá nhân riêng tư về bạn hoặc người khác khi không được sự đồng ý (\"làm lộ thông tin cá nhân\").",
   "gui.abuseReport.reason.hate_speech": "Phát ngôn phân biệt",
