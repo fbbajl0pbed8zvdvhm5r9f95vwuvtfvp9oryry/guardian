@@ -131,13 +131,9 @@ public class ChatReportBuilder {
         } else {
             String string = ((ReportReason)Objects.requireNonNull(this.reason)).backendName();
             ReportEvidence reportEvidence = this.buildEvidence(reportingContext.chatLog());
-            if (reportEvidence.messages.size() > this.limits.maxEvidenceMessageCount()) {
-                return Either.right(ChatReportBuilder.CannotBuildReason.TOO_MANY_MESSAGES);
-            } else {
-                ReportedEntity reportedEntity = new ReportedEntity(this.reportedProfileId);
-                AbuseReport abuseReport = new AbuseReport(this.comments, string, reportEvidence, reportedEntity, this.createdAt);
-                return Either.left(new Result(this.reportId, abuseReport));
-            }
+            ReportedEntity reportedEntity = new ReportedEntity(this.reportedProfileId);
+            AbuseReport abuseReport = new AbuseReport(this.comments, string, reportEvidence, reportedEntity, this.createdAt);
+            return Either.left(new Result(this.reportId, abuseReport));
         }
     }
 

@@ -173,11 +173,7 @@ public class ChatComponent extends GuiComponent {
     }
 
     public void addMessage(Component component) {
-        this.addMessage(component, (GuiMessageTag)null);
-    }
-
-    public void addMessage(Component component, @Nullable GuiMessageTag guiMessageTag) {
-        this.addMessage(component, (MessageSignature)null, guiMessageTag);
+        this.addMessage(component, (MessageSignature)null, GuiMessageTag.system());
     }
 
     public void addMessage(Component component, @Nullable MessageSignature messageSignature, @Nullable GuiMessageTag guiMessageTag) {

@@ -5,23 +5,31 @@ import net.minecraft.util.SignatureValidator;
 import net.minecraft.world.entity.player.ProfilePublicKey;
 
 public interface SignedMessageValidator {
-    SignedMessageValidator ALWAYS_REJECT = new SignedMessageValidator() {
-        public State validateHeader(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature, byte[] bs) {
-            return SignedMessageValidator.State.NOT_SECURE;
-        }
+    static SignedMessageValidator alwaysReturn(final State state) {
+        return new SignedMessageValidator() {
+            public State validateHeader(SignedMessageHeader signedMessageHeader, MessageSignature messageSignature, byte[] bs) {
+                return state;
+            }
 
-        public State validateMessage(PlayerChatMessage playerChatMessage) {
-            return SignedMessageValidator.State.NOT_SECURE;
-        }
-    };
+            public State validateMessage(PlayerChatMessage playerChatMessage) {
+                return state;
+            }
+        };
+    }
 
-    static SignedMessageValidator create(@Nullable ProfilePublicKey profilePublicKey) {
-        return (SignedMessageValidator)(profilePublicKey != null ? new KeyBased(profilePublicKey.createSignatureValidator()) : ALWAYS_REJECT);
+    static SignedMessageValidator create(@Nullable ProfilePublicKey profilePublicKey, boolean bl) {
+        return (SignedMessageValidator)(profilePublicKey == null ? alwaysReturn(bl ? SignedMessageValidator.State.BROKEN_CHAIN : SignedMessageValidator.State.NOT_SECURE) : new KeyBased(profilePublicKey.createSignatureValidator()));
     }
 
     State validateHeader(SignedMessageHeader var1, MessageSignature var2, byte[] var3);
 
     State validateMessage(PlayerChatMessage var1);
+
+    public static enum State {
+        SECURE,
+        NOT_SECURE,
+        BROKEN_CHAIN;
+    }
 
     public static class KeyBased implements SignedMessageValidator {
         private final SignatureValidator validator;
@@ -66,12 +74,6 @@ public interface SignedMessageValidator {
             byte[] bs = playerChatMessage.signedBody().hash().asBytes();
             return this.updateAndValidate(playerChatMessage.signedHeader(), playerChatMessage.headerSignature(), bs);
         }
-    }
-
-    public static enum State {
-        SECURE,
-        NOT_SECURE,
-        BROKEN_CHAIN;
     }
 }
 

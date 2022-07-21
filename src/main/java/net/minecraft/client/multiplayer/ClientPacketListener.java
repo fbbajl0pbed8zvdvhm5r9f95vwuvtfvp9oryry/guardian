@@ -27,6 +27,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientRecipeBook;
@@ -36,6 +37,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.MapRenderer;
 import net.minecraft.client.gui.components.toasts.RecipeToast;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
@@ -295,6 +297,8 @@ import org.slf4j.Logger;
 public class ClientPacketListener implements ClientGamePacketListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component GENERIC_DISCONNECT_MESSAGE = Component.translatable("disconnect.lost");
+    private static final Component UNSECURE_SERVER_TOAST_TITLE = Component.translatable("multiplayer.unsecureserver.toast.title");
+    private static final Component UNSERURE_SERVER_TOAST = Component.translatable("multiplayer.unsecureserver.toast");
     private static final int UNACKNOWLEDGED_MESSAGES_THRESHOLD = 64;
     private final Connection connection;
     private final GameProfile localGameProfile;
@@ -1481,7 +1485,13 @@ public class ClientPacketListener implements ClientGamePacketListener {
 
             });
             serverData.setPreviewsChat(clientboundServerDataPacket.previewsChat());
+            serverData.setEnforcesSecureChat(clientboundServerDataPacket.enforcesSecureChat());
             ServerList.saveSingleServer(serverData);
+            if (!clientboundServerDataPacket.enforcesSecureChat()) {
+                SystemToast systemToast = SystemToast.multiline(this.minecraft, SystemToast.SystemToastIds.UNSECURE_SERVER_WARNING, UNSECURE_SERVER_TOAST_TITLE, UNSERURE_SERVER_TOAST);
+                this.minecraft.getToasts().addToast(systemToast);
+            }
+
             ServerData.ChatPreview chatPreview = serverData.getChatPreview();
             if (chatPreview != null && !chatPreview.isAcknowledged()) {
                 this.minecraft.execute(() -> {
@@ -1544,7 +1554,8 @@ public class ClientPacketListener implements ClientGamePacketListener {
             } else {
                 PlayerInfo playerInfo = (PlayerInfo)this.playerInfoMap.get(playerUpdate.getProfile().getId());
                 if (clientboundPlayerInfoPacket.getAction() == ClientboundPlayerInfoPacket.Action.ADD_PLAYER) {
-                    playerInfo = new PlayerInfo(playerUpdate, this.minecraft.getServiceSignatureValidator());
+                    boolean bl = (Boolean)Util.mapNullable(this.minecraft.getCurrentServer(), ServerData::enforcesSecureChat, false);
+                    playerInfo = new PlayerInfo(playerUpdate, this.minecraft.getServiceSignatureValidator(), bl);
                     this.playerInfoMap.put(playerInfo.getProfile().getId(), playerInfo);
                     this.minecraft.getPlayerSocialManager().addPlayer(playerInfo);
                 }

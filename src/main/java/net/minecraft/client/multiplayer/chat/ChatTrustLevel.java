@@ -18,19 +18,21 @@ public enum ChatTrustLevel {
     BROKEN_CHAIN;
 
     public static ChatTrustLevel evaluate(PlayerChatMessage playerChatMessage, Component component, @Nullable PlayerInfo playerInfo, Instant instant) {
-        if (playerInfo != null && !playerChatMessage.hasExpiredClient(instant)) {
+        if (playerInfo == null) {
+            return NOT_SECURE;
+        } else {
             SignedMessageValidator.State state = playerInfo.getMessageValidator().validateMessage(playerChatMessage);
             if (state == SignedMessageValidator.State.BROKEN_CHAIN) {
                 return BROKEN_CHAIN;
             } else if (state == SignedMessageValidator.State.NOT_SECURE) {
+                return NOT_SECURE;
+            } else if (playerChatMessage.hasExpiredClient(instant)) {
                 return NOT_SECURE;
             } else if (playerChatMessage.unsignedContent().isPresent()) {
                 return MODIFIED;
             } else {
                 return !component.contains(playerChatMessage.signedContent().decorated()) ? MODIFIED : SECURE;
             }
-        } else {
-            return NOT_SECURE;
         }
     }
 

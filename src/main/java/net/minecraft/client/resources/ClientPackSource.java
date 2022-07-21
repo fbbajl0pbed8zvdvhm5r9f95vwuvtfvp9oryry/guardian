@@ -187,24 +187,22 @@ public class ClientPackSource implements RepositorySource {
     public CompletableFuture<Void> clearServerPack() {
         this.downloadLock.lock();
 
-        CompletableFuture var1;
         try {
             if (this.currentDownload != null) {
                 this.currentDownload.cancel(true);
             }
 
             this.currentDownload = null;
-            if (this.serverPack == null) {
-                return CompletableFuture.completedFuture((Object)null);
+            if (this.serverPack != null) {
+                this.serverPack = null;
+                CompletableFuture var1 = Minecraft.getInstance().delayTextureReload();
+                return var1;
             }
-
-            this.serverPack = null;
-            var1 = Minecraft.getInstance().delayTextureReload();
         } finally {
             this.downloadLock.unlock();
         }
 
-        return var1;
+        return CompletableFuture.completedFuture((Object)null);
     }
 
     private boolean checkHash(String string, File file) {
