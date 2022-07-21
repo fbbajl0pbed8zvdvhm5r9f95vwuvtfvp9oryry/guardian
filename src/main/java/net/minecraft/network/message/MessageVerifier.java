@@ -11,20 +11,24 @@ import net.minecraft.network.encryption.SignatureVerifier;
  * as it affects the verification result.
  */
 public interface MessageVerifier {
-    MessageVerifier UNVERIFIABLE = new MessageVerifier() {
-        @Override
-        public MessageVerifier.class_7646 storeHeaderVerification(MessageHeader header, MessageSignatureData signature, byte[] bodyDigest) {
-            return MessageVerifier.class_7646.NOT_SECURE;
-        }
+    static MessageVerifier method_45057(final MessageVerifier.class_7646 enum_) {
+        return new MessageVerifier() {
+            @Override
+            public MessageVerifier.class_7646 storeHeaderVerification(MessageHeader header, MessageSignatureData signature, byte[] bodyDigest) {
+                return enum_;
+            }
 
-        @Override
-        public MessageVerifier.class_7646 verify(SignedMessage message) {
-            return MessageVerifier.class_7646.NOT_SECURE;
-        }
-    };
+            @Override
+            public MessageVerifier.class_7646 verify(SignedMessage message) {
+                return enum_;
+            }
+        };
+    }
 
-    static MessageVerifier create(@Nullable PlayerPublicKey publicKey) {
-        return publicKey != null ? new MessageVerifier.Impl(publicKey.createSignatureInstance()) : UNVERIFIABLE;
+    static MessageVerifier create(@Nullable PlayerPublicKey publicKey, boolean bl) {
+        return publicKey == null
+            ? method_45057(bl ? MessageVerifier.class_7646.BROKEN_CHAIN : MessageVerifier.class_7646.NOT_SECURE)
+            : new MessageVerifier.Impl(publicKey.createSignatureInstance());
     }
 
     /**

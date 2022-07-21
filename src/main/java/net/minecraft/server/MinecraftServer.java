@@ -677,6 +677,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             this.metadata
                 .setVersion(new ServerMetadata.Version(SharedConstants.getGameVersion().getName(), SharedConstants.getGameVersion().getProtocolVersion()));
             this.metadata.setPreviewsChat(this.shouldPreviewChat());
+            this.metadata.method_45050(this.shouldEnforceSecureProfile());
             this.setFavicon(this.metadata);
 
             while (this.running) {

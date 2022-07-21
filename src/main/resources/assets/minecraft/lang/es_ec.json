@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Difamación, suplantación de identidad o información falsa",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Alguien está dañando la reputación de otra persona, suplantando la identidad de alguien o compartiendo información falsa, con el objetivo de aprovecharse o confundir a otros.",
   "gui.abuseReport.reason.description": "Descripción:",
+  "gui.abuseReport.reason.false_reporting": "Denuncia falsa",
   "gui.abuseReport.reason.harassment_or_bullying": "Intimidación o acoso",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Alguien está hostigando, atacando o acosándote a ti o a otra persona. Esto incluye haber intentado contactar repetidamente contigo o con otra persona o publicar información personal privada sobre ti u otra persona sin consentimiento («doxeo»).",
   "gui.abuseReport.reason.hate_speech": "Discurso de odio",

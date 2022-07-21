@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "تهمت و بدنام کردن، تظاهر کردن يا پخش اطلاعات غلط",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "کسی که درحال آسيب زدن به شهرت ديگران، اظهار به بودن شخصی که در حقيقت نيستند يا پخش کردن اطلاعات نادرست به قصد باج گيری يا گمراه کردن بقيه، می باشد.",
   "gui.abuseReport.reason.description": "توضيحات:",
+  "gui.abuseReport.reason.false_reporting": "گزارش اشتباه",
   "gui.abuseReport.reason.harassment_or_bullying": "آزار رساندن و زورگويی",
   "gui.abuseReport.reason.harassment_or_bullying.description": "کسی که درحال بردن آبرو، حمله زبانی يا زورگويی به شما يا شخصی ديگر می باشد. اين شامل وقتی که فردی مدام درحال تلاش برای برقراری ارتباط با شما يا شخصی دیگر می باشد يا وقتی که شخصی درحال پخش اطلاعات خصوصی شما يا فردی ديگر است، بدون رضايت و اجازه متقابل، نیز می شود(\"افشاگری اطلاعات شخصی\").",
   "gui.abuseReport.reason.hate_speech": "گفتار نفرت انگيز",

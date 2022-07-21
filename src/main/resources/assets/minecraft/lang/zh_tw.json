@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "誹謗、冒充他人或虛假資訊",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "有人以利用或誤導他人為目的，損害他人名譽、冒充他人或散布虛假資訊。",
   "gui.abuseReport.reason.description": "描述：",
+  "gui.abuseReport.reason.false_reporting": "虛假檢舉",
   "gui.abuseReport.reason.harassment_or_bullying": "騷擾或霸凌",
   "gui.abuseReport.reason.harassment_or_bullying.description": "有人羞辱、攻擊、霸凌你或其他人。這包括違反你或其他人意願的反覆聯絡、散布個人資料（即「肉搜」）等。",
   "gui.abuseReport.reason.hate_speech": "仇恨言論",

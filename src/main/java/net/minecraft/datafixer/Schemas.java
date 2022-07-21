@@ -14,7 +14,6 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_7641;
 import net.minecraft.datafixer.fix.AddFlagIfNotPresentFix;
 import net.minecraft.datafixer.fix.AddTrappedChestFix;
 import net.minecraft.datafixer.fix.AdvancementCriteriaRenameFix;
@@ -103,6 +102,7 @@ import net.minecraft.datafixer.fix.ItemInstanceTheFlatteningFix;
 import net.minecraft.datafixer.fix.ItemLoreToTextFix;
 import net.minecraft.datafixer.fix.ItemNameFix;
 import net.minecraft.datafixer.fix.ItemPotionFix;
+import net.minecraft.datafixer.fix.ItemRemoveBlockEntityTagFix;
 import net.minecraft.datafixer.fix.ItemShulkerBoxColorFix;
 import net.minecraft.datafixer.fix.ItemSpawnEggFix;
 import net.minecraft.datafixer.fix.ItemStackEnchantmentFix;
@@ -368,7 +368,7 @@ public class Schemas {
         builder.addFixer(new ItemInstanceTheFlatteningFix(schema42, false));
         Schema schema43 = builder.addSchema(1451, 5, Schema1451v5::new);
         builder.addFixer(
-            new class_7641(
+            new ItemRemoveBlockEntityTagFix(
                 schema43,
                 false,
                 Set.of(

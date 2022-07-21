@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Клевета, выдача себя за другое лицо или ложныя свѣдѣнія",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Нанесеніе вреда чьей-либо репутаціи, выдача себя за другое лицо или распространеніе ложных свѣдѣній, дабы обмануть или запутать кого-либо.",
   "gui.abuseReport.reason.description": "Описаніе:",
+  "gui.abuseReport.reason.false_reporting": "Ложные жалобы",
   "gui.abuseReport.reason.harassment_or_bullying": "Преслѣдованіе или угрозы",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Оскорбленія, нападки или запугиваніе, въ т. ч. случаи, когда нѣкто многократно пытается связаться съ вами или кѣмъ-то ещё безъ вашего согласія, либо публикуетъ без согласія личныя свѣдѣнія о васъ или комъ-то ещё.",
   "gui.abuseReport.reason.hate_speech": "Языкъ вражды",

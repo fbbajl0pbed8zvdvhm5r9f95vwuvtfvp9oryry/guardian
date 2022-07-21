@@ -151,7 +151,7 @@ public class ChatReportScreen extends Screen {
     }
 
     private void send() {
-        this.report.finalizeReport(this.reporter).left().ifPresent(report -> {
+        this.report.finalizeReport(this.reporter).ifLeft(report -> {
             CompletableFuture<?> completableFuture = this.reporter.sender().send(report.id(), report.report());
             this.client.setScreen(TaskScreen.createRunningScreen(SENDING_TEXT, ScreenTexts.CANCEL, () -> {
                 this.client.setScreen(this);
@@ -170,7 +170,7 @@ public class ChatReportScreen extends Screen {
 
                 return null;
             }, this.client);
-        });
+        }).ifRight(validationError -> this.method_45054(validationError.message()));
     }
 
     private void onSubmissionFinished() {
@@ -186,8 +186,12 @@ public class ChatReportScreen extends Screen {
             text = GENERIC_ERROR_TEXT;
         }
 
-        Text text3 = text.copy().formatted(Formatting.RED);
-        this.client.setScreen(TaskScreen.createResultScreen(REPORT_ERROR_TITLE, text3, ScreenTexts.BACK, () -> this.client.setScreen(this)));
+        this.method_45054(text);
+    }
+
+    private void method_45054(Text text) {
+        Text text2 = text.copy().formatted(Formatting.RED);
+        this.client.setScreen(TaskScreen.createResultScreen(REPORT_ERROR_TITLE, text2, ScreenTexts.BACK, () -> this.client.setScreen(this)));
     }
 
     @Override

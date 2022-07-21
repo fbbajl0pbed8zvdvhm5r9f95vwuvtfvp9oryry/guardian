@@ -61,7 +61,7 @@ public class PlayerSkinProvider {
 
     private Identifier loadSkin(MinecraftProfileTexture profileTexture, Type type, @Nullable PlayerSkinProvider.SkinTextureAvailableCallback callback) {
         String string = Hashing.sha1().hashUnencodedChars(profileTexture.getHash()).toString();
-        Identifier identifier = method_45033(type, string);
+        Identifier identifier = getSkinId(type, string);
         AbstractTexture abstractTexture = this.textureManager.getOrDefault(identifier, MissingSprite.getMissingSpriteTexture());
         if (abstractTexture == MissingSprite.getMissingSpriteTexture()) {
             File file = new File(this.skinCacheDir, string.length() > 2 ? string.substring(0, 2) : "xx");
@@ -81,13 +81,13 @@ public class PlayerSkinProvider {
         return identifier;
     }
 
-    private static Identifier method_45033(Type type, String string) {
-        String string2 = switch (type) {
+    private static Identifier getSkinId(Type skinType, String hash) {
+        String string = switch (skinType) {
             case SKIN -> "skins";
             case CAPE -> "capes";
             case ELYTRA -> "elytra";
         };
-        return new Identifier(string2 + "/" + string);
+        return new Identifier(string + "/" + hash);
     }
 
     public void loadSkin(GameProfile profile, PlayerSkinProvider.SkinTextureAvailableCallback callback, boolean requireSecure) {

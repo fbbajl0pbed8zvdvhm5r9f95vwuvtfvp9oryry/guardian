@@ -145,8 +145,8 @@ public class LoomScreenHandler extends ScreenHandler {
         }
     }
 
-    private boolean method_45016(int i) {
-        return i >= 0 && i < this.bannerPatterns.size();
+    private boolean isPatternIndexValid(int index) {
+        return index >= 0 && index < this.bannerPatterns.size();
     }
 
     @Override
@@ -156,7 +156,7 @@ public class LoomScreenHandler extends ScreenHandler {
         ItemStack itemStack3 = this.patternSlot.getStack();
         if (!itemStack.isEmpty() && !itemStack2.isEmpty()) {
             int i = this.selectedPattern.get();
-            boolean bl = this.method_45016(i);
+            boolean bl = this.isPatternIndexValid(i);
             List<RegistryEntry<BannerPattern>> list = this.bannerPatterns;
             this.bannerPatterns = this.getPatternsFor(itemStack3);
             RegistryEntry<BannerPattern> registryEntry;

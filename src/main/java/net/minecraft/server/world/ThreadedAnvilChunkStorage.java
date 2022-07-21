@@ -1254,7 +1254,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
             cachedDataPacket.setValue(new ChunkDataS2CPacket(chunk, this.lightingProvider, null, null, true));
         }
 
-        player.sendInitialChunkPackets(chunk.getPos(), cachedDataPacket.getValue());
+        player.sendChunkPacket(chunk.getPos(), cachedDataPacket.getValue());
         DebugInfoSender.sendChunkWatchingChange(this.world, chunk.getPos());
         List<Entity> list = Lists.newArrayList();
         List<Entity> list2 = Lists.newArrayList();

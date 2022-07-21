@@ -753,7 +753,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     public boolean shouldSlowDown() {
-        return this.isInSneakingPose() || this.shouldLeaveSwimmingPose();
+        return this.isInSneakingPose() || this.isCrawling();
     }
 
     @Override
@@ -1011,7 +1011,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             }
         }
 
-        this.tickNetherPortalCooldown();
+        this.tickPortalCooldown();
     }
 
     @Override

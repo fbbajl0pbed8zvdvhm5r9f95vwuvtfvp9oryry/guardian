@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Difamaçión, çuplantaçión de identidá o informaçión farça",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Argien êttá dañando la reputaçión de otra perçona, çuplantando la identidá de argien o compartiendo informaçión farça, con el ôhhetibo de aprobexarçe o confundîh a otrô.",
   "gui.abuseReport.reason.description": "Dêccrîççión:",
+  "gui.abuseReport.reason.false_reporting": "Denuncia falsa",
   "gui.abuseReport.reason.harassment_or_bullying": "Intimidaçión o acoço",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Alguien está hostigando, atacando o acosándote a ti o a otra persona. Esto incluye haber intentado contactar repetidamente contigo o con otra persona o publicar información personal privada sobre ti u otra persona sin consentimiento («doxeo»).",
   "gui.abuseReport.reason.hate_speech": "Dîccurço de odio",

@@ -285,7 +285,7 @@ public class EntityLootTableGenerator implements Consumer<BiConsumer<Identifier,
                                 .weight(2)
                                 .apply(LootingEnchantLootFunction.builder(UniformLootNumberProvider.create(0.0F, 1.0F)))
                         )
-                        .with(EmptyEntry.Serializer())
+                        .with(EmptyEntry.builder())
                 )
                 .pool(
                     LootPool.builder()
@@ -405,7 +405,7 @@ public class EntityLootTableGenerator implements Consumer<BiConsumer<Identifier,
                                 .weight(2)
                                 .apply(LootingEnchantLootFunction.builder(UniformLootNumberProvider.create(0.0F, 1.0F)))
                         )
-                        .with(EmptyEntry.Serializer())
+                        .with(EmptyEntry.builder())
                 )
                 .pool(
                     LootPool.builder()

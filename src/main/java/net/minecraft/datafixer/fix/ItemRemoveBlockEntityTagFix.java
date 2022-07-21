@@ -1,4 +1,4 @@
-package net.minecraft;
+package net.minecraft.datafixer.fix;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
@@ -14,12 +14,12 @@ import java.util.Set;
 import net.minecraft.datafixer.TypeReferences;
 import net.minecraft.datafixer.schema.IdentifierNormalizingSchema;
 
-public class class_7641 extends DataFix {
-    private final Set<String> field_39900;
+public class ItemRemoveBlockEntityTagFix extends DataFix {
+    private final Set<String> itemIds;
 
-    public class_7641(Schema schema, boolean bl, Set<String> set) {
-        super(schema, bl);
-        this.field_39900 = set;
+    public ItemRemoveBlockEntityTagFix(Schema schema, boolean changesType, Set<String> itemIds) {
+        super(schema, changesType);
+        this.itemIds = itemIds;
     }
 
     @Override
@@ -32,7 +32,7 @@ public class class_7641 extends DataFix {
         OpticFinder<?> opticFinder3 = opticFinder2.type().findField("BlockEntityTag");
         return this.fixTypeEverywhereTyped("ItemRemoveBlockEntityTagFix", type, typed -> {
             Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
-            if (optional.isPresent() && this.field_39900.contains(optional.get().getSecond())) {
+            if (optional.isPresent() && this.itemIds.contains(optional.get().getSecond())) {
                 Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder2);
                 if (optional2.isPresent()) {
                     Typed<?> typed2 = (Typed<?>)optional2.get();

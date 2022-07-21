@@ -18,19 +18,21 @@ public enum MessageTrustStatus {
     BROKEN_CHAIN;
 
     public static MessageTrustStatus getStatus(SignedMessage message, Text decorated, @Nullable PlayerListEntry sender, Instant receptionTimestamp) {
-        if (sender != null && !message.isExpiredOnClient(receptionTimestamp)) {
+        if (sender == null) {
+            return NOT_SECURE;
+        } else {
             MessageVerifier.class_7646 enum_ = sender.getMessageVerifier().verify(message);
             if (enum_ == MessageVerifier.class_7646.BROKEN_CHAIN) {
                 return BROKEN_CHAIN;
             } else if (enum_ == MessageVerifier.class_7646.NOT_SECURE) {
+                return NOT_SECURE;
+            } else if (message.isExpiredOnClient(receptionTimestamp)) {
                 return NOT_SECURE;
             } else if (message.unsignedContent().isPresent()) {
                 return MODIFIED;
             } else {
                 return !decorated.contains(message.getSignedContent().decorated()) ? MODIFIED : SECURE;
             }
-        } else {
-            return NOT_SECURE;
         }
     }
 

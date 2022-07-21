@@ -426,7 +426,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public int getDefaultNetherPortalCooldown() {
+    public int getDefaultPortalCooldown() {
         return 10;
     }
 
@@ -1425,7 +1425,7 @@ public abstract class PlayerEntity extends LivingEntity {
     public void onPickupSlotClick(ItemStack cursorStack, ItemStack slotStack, ClickType clickType) {
     }
 
-    public boolean method_45015() {
+    public boolean shouldCloseHandledScreenOnRespawn() {
         return this.currentScreenHandler != this.playerScreenHandler;
     }
 
@@ -1928,7 +1928,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public Iterable<ItemStack> getItemsHand() {
+    public Iterable<ItemStack> getHandItems() {
         return Lists.newArrayList(this.getMainHandStack(), this.getOffHandStack());
     }
 

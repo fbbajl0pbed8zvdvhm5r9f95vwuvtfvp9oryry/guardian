@@ -3195,6 +3195,7 @@
   "gui.abuseReport.reason.defamation_impersonation_false_information": "Kunnianloukkaus, esiintyminen toisena henkilönä tai väärän tiedon levittäminen",
   "gui.abuseReport.reason.defamation_impersonation_false_information.description": "Joku vahingoittaa toisen mainetta teeskentelemällä olevansa joku, jota hän ei ole, tai levittämällä väärää tietoa tarkoituksenaan hyväksikäyttää tai harhaanjohtaa muita.",
   "gui.abuseReport.reason.description": "Kuvaus:",
+  "gui.abuseReport.reason.false_reporting": "Väärät ilmoitukset",
   "gui.abuseReport.reason.harassment_or_bullying": "Häirintä tai kiusaaminen",
   "gui.abuseReport.reason.harassment_or_bullying.description": "Joku loukkaa, häiritsee, ahdistelee tai kiusaa sinua tai jotakuta toista. Tähän lukeutuvat myös tilanteet, joissa joku yrittää toistuvasti ottaa yhteyttä sinuun tai johonkuhun toiseen ilman suostumusta tai julkaisee yksityisiä henkilötietoja sinusta tai jostakusta toisesta ilman suostumusta (nk. \"doksaus\").",
   "gui.abuseReport.reason.hate_speech": "Vihapuhe",

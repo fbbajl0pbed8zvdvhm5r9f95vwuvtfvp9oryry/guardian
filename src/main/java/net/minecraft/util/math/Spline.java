@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import net.minecraft.class_6492$class_7073;
 import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.function.ToFloatFunction;
@@ -22,7 +21,7 @@ public interface Spline<C, I extends ToFloatFunction<C>> extends ToFloatFunction
     @Debug
     String getDebugString();
 
-    Spline<C, I> method_41187(class_6492$class_7073<I> var1);
+    Spline<C, I> apply(Spline.Visitor<I> visitor);
 
     static <C, I extends ToFloatFunction<C>> Codec<Spline<C, I>> createCodec(Codec<I> locationFunctionCodec) {
         MutableObject<Codec<Spline<C, I>>> mutableObject = new MutableObject<>();
@@ -61,7 +60,7 @@ public interface Spline<C, I extends ToFloatFunction<C>> extends ToFloatFunction
                         gs[i] = serialized.derivative();
                     }
 
-                    return Spline.Implementation.method_41299(locationFunction, fs, builder.build(), gs);
+                    return Spline.Implementation.build(locationFunction, fs, builder.build(), gs);
                 })
         );
         mutableObject.setValue(
@@ -96,7 +95,7 @@ public interface Spline<C, I extends ToFloatFunction<C>> extends ToFloatFunction
         private final FloatList derivatives = new FloatArrayList();
 
         protected Builder(I locationFunction) {
-            this(locationFunction, ToFloatFunction.field_37409);
+            this(locationFunction, ToFloatFunction.IDENTITY);
         }
 
         protected Builder(I locationFunction, ToFloatFunction<Float> amplifier) {
@@ -104,19 +103,19 @@ public interface Spline<C, I extends ToFloatFunction<C>> extends ToFloatFunction
             this.amplifier = amplifier;
         }
 
-        public Spline.Builder<C, I> method_41294(float f, float g) {
-            return this.add(f, new Spline.FixedFloatFunction<>(this.amplifier.apply(g)), 0.0F);
+        public Spline.Builder<C, I> add(float location, float value) {
+            return this.addPoint(location, new Spline.FixedFloatFunction<>(this.amplifier.apply(value)), 0.0F);
         }
 
         public Spline.Builder<C, I> add(float location, float value, float derivative) {
-            return this.add(location, new Spline.FixedFloatFunction<>(this.amplifier.apply(value)), derivative);
+            return this.addPoint(location, new Spline.FixedFloatFunction<>(this.amplifier.apply(value)), derivative);
         }
 
-        public Spline.Builder<C, I> method_41295(float f, Spline<C, I> spline) {
-            return this.add(f, spline, 0.0F);
+        public Spline.Builder<C, I> add(float location, Spline<C, I> value) {
+            return this.addPoint(location, value, 0.0F);
         }
 
-        private Spline.Builder<C, I> add(float location, Spline<C, I> value, float derivative) {
+        private Spline.Builder<C, I> addPoint(float location, Spline<C, I> value, float derivative) {
             if (!this.locations.isEmpty() && location <= this.locations.getFloat(this.locations.size() - 1)) {
                 throw new IllegalArgumentException("Please register points in ascending order");
             }
@@ -131,7 +130,7 @@ public interface Spline<C, I extends ToFloatFunction<C>> extends ToFloatFunction
             if (this.locations.isEmpty()) {
                 throw new IllegalStateException("No elements added");
             } else {
-                return Spline.Implementation.method_41299(
+                return Spline.Implementation.build(
                     this.locationFunction, this.locations.toFloatArray(), ImmutableList.copyOf(this.values), this.derivatives.toFloatArray()
                 );
             }
@@ -161,7 +160,7 @@ public interface Spline<C, I extends ToFloatFunction<C>> extends ToFloatFunction
         }
 
         @Override
-        public Spline<C, I> method_41187(class_6492$class_7073<I> lvt1) {
+        public Spline<C, I> apply(Spline.Visitor<I> visitor) {
             return this;
         }
     }
@@ -174,44 +173,46 @@ public interface Spline<C, I extends ToFloatFunction<C>> extends ToFloatFunction
             method_41301(locations, values, derivatives);
         }
 
-        static <C, I extends ToFloatFunction<C>> Spline.Implementation<C, I> method_41299(I toFloatFunction, float[] fs, List<Spline<C, I>> list, float[] gs) {
-            method_41301(fs, list, gs);
-            int i = fs.length - 1;
+        static <C, I extends ToFloatFunction<C>> Spline.Implementation<C, I> build(
+            I locationFunction, float[] locations, List<Spline<C, I>> values, float[] derivatives
+        ) {
+            method_41301(locations, values, derivatives);
+            int i = locations.length - 1;
             float f = Float.POSITIVE_INFINITY;
             float g = Float.NEGATIVE_INFINITY;
-            float h = toFloatFunction.min();
-            float j = toFloatFunction.max();
-            if (h < fs[0]) {
-                float k = method_41297(h, fs, list.get(0).min(), gs, 0);
-                float l = method_41297(h, fs, list.get(0).max(), gs, 0);
+            float h = locationFunction.min();
+            float j = locationFunction.max();
+            if (h < locations[0]) {
+                float k = method_41297(h, locations, values.get(0).min(), derivatives, 0);
+                float l = method_41297(h, locations, values.get(0).max(), derivatives, 0);
                 f = Math.min(f, Math.min(k, l));
                 g = Math.max(g, Math.max(k, l));
             }
 
-            if (j > fs[i]) {
-                float m = method_41297(j, fs, list.get(i).min(), gs, i);
-                float n = method_41297(j, fs, list.get(i).max(), gs, i);
+            if (j > locations[i]) {
+                float m = method_41297(j, locations, values.get(i).min(), derivatives, i);
+                float n = method_41297(j, locations, values.get(i).max(), derivatives, i);
                 f = Math.min(f, Math.min(m, n));
                 g = Math.max(g, Math.max(m, n));
             }
 
-            for (Spline<C, I> spline : list) {
+            for (Spline<C, I> spline : values) {
                 f = Math.min(f, spline.min());
                 g = Math.max(g, spline.max());
             }
 
             for (int o = 0; o < i; o++) {
-                float p = fs[o];
-                float q = fs[o + 1];
+                float p = locations[o];
+                float q = locations[o + 1];
                 float r = q - p;
-                Spline<C, I> spline2 = list.get(o);
-                Spline<C, I> spline3 = list.get(o + 1);
+                Spline<C, I> spline2 = values.get(o);
+                Spline<C, I> spline3 = values.get(o + 1);
                 float s = spline2.min();
                 float t = spline2.max();
                 float u = spline3.min();
                 float v = spline3.max();
-                float w = gs[o];
-                float x = gs[o + 1];
+                float w = derivatives[o];
+                float x = derivatives[o + 1];
                 if (w != 0.0F || x != 0.0F) {
                     float y = w * r;
                     float z = x * r;
@@ -228,7 +229,7 @@ public interface Spline<C, I extends ToFloatFunction<C>> extends ToFloatFunction
                 }
             }
 
-            return new Spline.Implementation<>(toFloatFunction, fs, list, gs, f, g);
+            return new Spline.Implementation<>(locationFunction, locations, values, derivatives, f, g);
         }
 
         private static float method_41297(float f, float[] fs, float g, float[] gs, int i) {
@@ -301,11 +302,15 @@ public interface Spline<C, I extends ToFloatFunction<C>> extends ToFloatFunction
         }
 
         @Override
-        public Spline<C, I> method_41187(class_6492$class_7073<I> lvt1) {
-            return method_41299(
-                lvt1.visit(this.locationFunction), this.locations, this.values().stream().map(spline -> spline.method_41187(lvt1)).toList(), this.derivatives
+        public Spline<C, I> apply(Spline.Visitor<I> visitor) {
+            return build(
+                visitor.visit(this.locationFunction), this.locations, this.values().stream().map(value -> value.apply(visitor)).toList(), this.derivatives
             );
         }
+    }
+
+    interface Visitor<I> {
+        I visit(I value);
     }
 }
 
