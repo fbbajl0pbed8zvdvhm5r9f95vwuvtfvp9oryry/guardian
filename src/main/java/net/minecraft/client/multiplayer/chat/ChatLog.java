@@ -116,9 +116,13 @@ public interface ChatLog {
             return this.ids().mapToObj(this.log::lookup).filter(Objects::nonNull);
         }
 
-        public Collection<GameProfile> distinctGameProfiles() {
+        public Collection<GameProfile> reportableGameProfiles() {
             return this.events()
-                .map(loggedChatEvent -> loggedChatEvent instanceof LoggedChatMessage.Player player ? player.profile() : null)
+                .map(
+                    loggedChatEvent -> loggedChatEvent instanceof LoggedChatMessage.Player player && player.canReport(player.profile().getId())
+                        ? player.profile()
+                        : null
+                )
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();

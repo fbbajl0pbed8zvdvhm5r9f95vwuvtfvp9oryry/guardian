@@ -3215,6 +3215,7 @@
   "gui.chatReport.send": "ವರದಿ ಕಳುಹಿಸಿ",
   "gui.chatReport.send.no_reason": "ದಯವಿಟ್ಟು ವರದಿ ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
   "gui.chatReport.send.no_reported_messages": "ವರದಿ ಮಾಡಲು ದಯವಿಟ್ಟು ಕನಿಷ್ಠ ಒಂದು ಚಾಟ್ ಸಂದೇಶವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "gui.chatReport.title": "ಪ್ಲೇಯರ್  ಅನ್ನು ವರದಿ ಮಾಡಿ",
   "gui.chatSelection.context": "ಹೆಚ್ಚುವರಿ ಸಂದರ್ಭವನ್ನು ಒದಗಿಸಲು ಈ ಆಯ್ಕೆಯ ಸುತ್ತಲಿನ ಸಂದೇಶಗಳನ್ನು ಸೇರಿಸಲಾಗುತ್ತದೆ",
   "gui.chatSelection.fold": "%s ಸಂಬಂಧವಿಲ್ಲದ ಸಂದೇಶಗಳನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ",
   "gui.chatSelection.heading": "%s %s",
