@@ -2,7 +2,6 @@ package net.minecraft.network.chat;
 
 import java.util.Objects;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.server.network.FilteredText;
 
 public record ChatMessageContent(String plain, Component decorated) {
     public ChatMessageContent(String string) {
@@ -12,18 +11,6 @@ public record ChatMessageContent(String plain, Component decorated) {
     public ChatMessageContent(String string, Component component) {
         this.plain = string;
         this.decorated = component;
-    }
-
-    public static FilteredText<ChatMessageContent> fromFiltered(FilteredText<String> filteredText) {
-        return filteredText.map(ChatMessageContent::new);
-    }
-
-    public static FilteredText<ChatMessageContent> fromFiltered(FilteredText<String> filteredText, FilteredText<Component> filteredText2) {
-        return filteredText.map((string) -> {
-            return new ChatMessageContent(string, (Component)filteredText2.raw());
-        }, (string) -> {
-            return filteredText2.filtered() != null ? new ChatMessageContent(string, (Component)filteredText2.filtered()) : null;
-        });
     }
 
     public boolean isDecorated() {

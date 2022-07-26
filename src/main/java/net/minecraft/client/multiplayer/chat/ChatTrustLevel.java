@@ -14,6 +14,7 @@ import net.minecraft.network.chat.SignedMessageValidator;
 public enum ChatTrustLevel {
     SECURE,
     MODIFIED,
+    FILTERED,
     NOT_SECURE,
     BROKEN_CHAIN;
 
@@ -28,6 +29,8 @@ public enum ChatTrustLevel {
                 return NOT_SECURE;
             } else if (playerChatMessage.hasExpiredClient(instant)) {
                 return NOT_SECURE;
+            } else if (!playerChatMessage.filterMask().isEmpty()) {
+                return FILTERED;
             } else if (playerChatMessage.unsignedContent().isPresent()) {
                 return MODIFIED;
             } else {
@@ -46,6 +49,9 @@ public enum ChatTrustLevel {
         switch (this) {
             case MODIFIED:
                 var10000 = GuiMessageTag.chatModified(playerChatMessage.signedContent().plain());
+                break;
+            case FILTERED:
+                var10000 = GuiMessageTag.chatFiltered();
                 break;
             case NOT_SECURE:
                 var10000 = GuiMessageTag.chatNotSecure();

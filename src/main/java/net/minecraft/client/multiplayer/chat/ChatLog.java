@@ -132,13 +132,15 @@ public interface ChatLog {
             return var10000.mapToObj(var10001::lookup).filter(Objects::nonNull);
         }
 
-        public Collection<GameProfile> distinctGameProfiles() {
+        public Collection<GameProfile> reportableGameProfiles() {
             return this.events().map((loggedChatEvent) -> {
                 if (loggedChatEvent instanceof LoggedChatMessage.Player player) {
-                    return player.profile();
-                } else {
-                    return null;
+                    if (player.canReport(player.profile().getId())) {
+                        return player.profile();
+                    }
                 }
+
+                return null;
             }).filter(Objects::nonNull).distinct().toList();
         }
 

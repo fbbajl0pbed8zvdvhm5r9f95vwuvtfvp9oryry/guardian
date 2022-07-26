@@ -3,25 +3,21 @@ package net.minecraft.network.chat;
 import com.google.common.collect.Sets;
 import java.util.Set;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.protocol.game.ClientboundPlayerChatHeaderPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerChatPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.FilteredText;
 import net.minecraft.server.players.PlayerList;
 
 public interface OutgoingPlayerChatMessage {
     Component serverContent();
 
-    ClientboundPlayerChatPacket packetForPlayer(ServerPlayer var1, ChatType.Bound var2);
+    void sendToPlayer(ServerPlayer var1, boolean var2, ChatType.Bound var3);
 
     void sendHeadersToRemainingPlayers(PlayerList var1);
 
     static OutgoingPlayerChatMessage create(PlayerChatMessage playerChatMessage) {
         return (OutgoingPlayerChatMessage)(playerChatMessage.signer().isSystem() ? new NotTracked(playerChatMessage) : new Tracked(playerChatMessage));
-    }
-
-    static FilteredText<OutgoingPlayerChatMessage> createFromFiltered(FilteredText<PlayerChatMessage> filteredText) {
-        OutgoingPlayerChatMessage outgoingPlayerChatMessage = create((PlayerChatMessage)filteredText.raw());
-        return filteredText.rebuildIfNeeded(outgoingPlayerChatMessage, NotTracked::new);
     }
 
     public static class NotTracked implements OutgoingPlayerChatMessage {
@@ -35,10 +31,15 @@ public interface OutgoingPlayerChatMessage {
             return this.message.serverContent();
         }
 
-        public ClientboundPlayerChatPacket packetForPlayer(ServerPlayer serverPlayer, ChatType.Bound bound) {
-            RegistryAccess registryAccess = serverPlayer.level.registryAccess();
-            ChatType.BoundNetwork boundNetwork = bound.toNetwork(registryAccess);
-            return new ClientboundPlayerChatPacket(this.message, boundNetwork);
+        public void sendToPlayer(ServerPlayer serverPlayer, boolean bl, ChatType.Bound bound) {
+            PlayerChatMessage playerChatMessage = this.message.filter(bl);
+            if (!playerChatMessage.isFullyFiltered()) {
+                RegistryAccess registryAccess = serverPlayer.level.registryAccess();
+                ChatType.BoundNetwork boundNetwork = bound.toNetwork(registryAccess);
+                serverPlayer.connection.send(new ClientboundPlayerChatPacket(playerChatMessage, boundNetwork));
+                serverPlayer.connection.addPendingMessage(playerChatMessage);
+            }
+
         }
 
         public void sendHeadersToRemainingPlayers(PlayerList playerList) {
@@ -57,11 +58,18 @@ public interface OutgoingPlayerChatMessage {
             return this.message.serverContent();
         }
 
-        public ClientboundPlayerChatPacket packetForPlayer(ServerPlayer serverPlayer, ChatType.Bound bound) {
-            this.playersWithFullMessage.add(serverPlayer);
-            RegistryAccess registryAccess = serverPlayer.level.registryAccess();
-            ChatType.BoundNetwork boundNetwork = bound.toNetwork(registryAccess);
-            return new ClientboundPlayerChatPacket(this.message, boundNetwork);
+        public void sendToPlayer(ServerPlayer serverPlayer, boolean bl, ChatType.Bound bound) {
+            PlayerChatMessage playerChatMessage = this.message.filter(bl);
+            if (!playerChatMessage.isFullyFiltered()) {
+                this.playersWithFullMessage.add(serverPlayer);
+                RegistryAccess registryAccess = serverPlayer.level.registryAccess();
+                ChatType.BoundNetwork boundNetwork = bound.toNetwork(registryAccess);
+                serverPlayer.connection.send(new ClientboundPlayerChatPacket(playerChatMessage, boundNetwork), PacketSendListener.exceptionallySend(() -> {
+                    return new ClientboundPlayerChatHeaderPacket(this.message);
+                }));
+                serverPlayer.connection.addPendingMessage(playerChatMessage);
+            }
+
         }
 
         public void sendHeadersToRemainingPlayers(PlayerList playerList) {

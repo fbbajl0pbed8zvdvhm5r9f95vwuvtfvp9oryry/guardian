@@ -276,6 +276,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final SearchRegistry searchRegistry = new SearchRegistry();
     private final User user;
     public final Font font;
+    public final Font fontFilterFishy;
     public final GameRenderer gameRenderer;
     public final DebugRenderer debugRenderer;
     private final AtomicReference<StoringChunkProgressListener> progressListener = new AtomicReference();
@@ -498,6 +499,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.musicManager = new MusicManager(this);
         this.fontManager = new FontManager(this.textureManager);
         this.font = this.fontManager.createFont();
+        this.fontFilterFishy = this.fontManager.createFontFilterFishy();
         this.resourceManager.registerReloadListener(this.fontManager.getReloadListener());
         this.selectMainFont(this.isEnforceUnicode());
         this.resourceManager.registerReloadListener(new GrassColorReloadListener());
@@ -1384,8 +1386,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var20) {
-                    var22.addSuppressed(var20);
+                } catch (Throwable var19) {
+                    var22.addSuppressed(var19);
                 }
 
                 throw var22;
@@ -1402,8 +1404,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var19) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
+                    } catch (IOException var20) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
                     }
                 }
 

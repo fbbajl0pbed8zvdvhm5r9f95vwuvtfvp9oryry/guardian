@@ -29,13 +29,14 @@ import net.minecraft.util.RandomSource;
 @Environment(EnvType.CLIENT)
 public class FontSet implements AutoCloseable {
     private static final RandomSource RANDOM = RandomSource.create();
+    private static final float LARGE_FORWARD_ADVANCE = 32.0F;
     private final TextureManager textureManager;
     private final ResourceLocation name;
     private BakedGlyph missingGlyph;
     private BakedGlyph whiteGlyph;
     private final List<GlyphProvider> providers = Lists.newArrayList();
     private final Int2ObjectMap<BakedGlyph> glyphs = new Int2ObjectOpenHashMap();
-    private final Int2ObjectMap<GlyphInfo> glyphInfos = new Int2ObjectOpenHashMap();
+    private final Int2ObjectMap<GlyphInfoFilter> glyphInfos = new Int2ObjectOpenHashMap();
     private final Int2ObjectMap<IntList> glyphsByWidth = new Int2ObjectOpenHashMap();
     private final List<FontTexture> textures = Lists.newArrayList();
 
@@ -114,24 +115,43 @@ public class FontSet implements AutoCloseable {
         this.textures.clear();
     }
 
-    private GlyphInfo computeGlyphInfo(int i) {
-        Iterator var2 = this.providers.iterator();
-
-        GlyphInfo glyphInfo;
-        do {
-            if (!var2.hasNext()) {
-                return SpecialGlyphs.MISSING;
-            }
-
-            GlyphProvider glyphProvider = (GlyphProvider)var2.next();
-            glyphInfo = glyphProvider.getGlyph(i);
-        } while(glyphInfo == null);
-
-        return glyphInfo;
+    private static boolean hasFishyAdvance(GlyphInfo glyphInfo) {
+        float f = glyphInfo.getAdvance(false);
+        if (!(f < 0.0F) && !(f > 32.0F)) {
+            float g = glyphInfo.getAdvance(true);
+            return g < 0.0F || g > 32.0F;
+        } else {
+            return true;
+        }
     }
 
-    public GlyphInfo getGlyphInfo(int i) {
-        return (GlyphInfo)this.glyphInfos.computeIfAbsent(i, this::computeGlyphInfo);
+    private GlyphInfoFilter computeGlyphInfo(int i) {
+        GlyphInfo glyphInfo = null;
+        Iterator var3 = this.providers.iterator();
+
+        while(var3.hasNext()) {
+            GlyphProvider glyphProvider = (GlyphProvider)var3.next();
+            GlyphInfo glyphInfo2 = glyphProvider.getGlyph(i);
+            if (glyphInfo2 != null) {
+                if (glyphInfo == null) {
+                    glyphInfo = glyphInfo2;
+                }
+
+                if (!hasFishyAdvance(glyphInfo2)) {
+                    return new GlyphInfoFilter(glyphInfo, glyphInfo2);
+                }
+            }
+        }
+
+        if (glyphInfo != null) {
+            return new GlyphInfoFilter(glyphInfo, SpecialGlyphs.MISSING);
+        } else {
+            return FontSet.GlyphInfoFilter.MISSING;
+        }
+    }
+
+    public GlyphInfo getGlyphInfo(int i, boolean bl) {
+        return ((GlyphInfoFilter)this.glyphInfos.computeIfAbsent(i, this::computeGlyphInfo)).select(bl);
     }
 
     private BakedGlyph computeBakedGlyph(int i) {
@@ -183,6 +203,32 @@ public class FontSet implements AutoCloseable {
 
     public BakedGlyph whiteGlyph() {
         return this.whiteGlyph;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static record GlyphInfoFilter(GlyphInfo glyphInfo, GlyphInfo glyphInfoNotFishy) {
+        static final GlyphInfoFilter MISSING;
+
+        GlyphInfoFilter(GlyphInfo glyphInfo, GlyphInfo glyphInfo2) {
+            this.glyphInfo = glyphInfo;
+            this.glyphInfoNotFishy = glyphInfo2;
+        }
+
+        GlyphInfo select(boolean bl) {
+            return bl ? this.glyphInfoNotFishy : this.glyphInfo;
+        }
+
+        public GlyphInfo glyphInfo() {
+            return this.glyphInfo;
+        }
+
+        public GlyphInfo glyphInfoNotFishy() {
+            return this.glyphInfoNotFishy;
+        }
+
+        static {
+            MISSING = new GlyphInfoFilter(SpecialGlyphs.MISSING, SpecialGlyphs.MISSING);
+        }
     }
 }
 

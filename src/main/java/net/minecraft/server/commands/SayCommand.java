@@ -16,8 +16,8 @@ public class SayCommand {
             MessageArgument.ChatMessage chatMessage = MessageArgument.getChatMessage(commandContext, "message");
             CommandSourceStack commandSourceStack = (CommandSourceStack)commandContext.getSource();
             PlayerList playerList = commandSourceStack.getServer().getPlayerList();
-            chatMessage.resolve(commandSourceStack, (filteredText) -> {
-                playerList.broadcastChatMessage(filteredText, commandSourceStack, ChatType.bind(ChatType.SAY_COMMAND, commandSourceStack));
+            chatMessage.resolve(commandSourceStack, (playerChatMessage) -> {
+                playerList.broadcastChatMessage(playerChatMessage, commandSourceStack, ChatType.bind(ChatType.SAY_COMMAND, commandSourceStack));
             });
             return 1;
         })));

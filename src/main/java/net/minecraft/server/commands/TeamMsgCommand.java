@@ -10,7 +10,6 @@ import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.MessageArgument;
-import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -18,7 +17,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.OutgoingPlayerChatMessage;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.FilteredText;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.PlayerTeam;
 
@@ -47,29 +46,30 @@ public class TeamMsgCommand {
             throw ERROR_NOT_ON_TEAM.create();
         } else {
             Component component = playerTeam.getFormattedDisplayName().withStyle(SUGGEST_STYLE);
-            ChatSender chatSender = commandSourceStack.asChatSender();
             ChatType.Bound bound = ChatType.bind(ChatType.TEAM_MSG_COMMAND_INCOMING, commandSourceStack).withTargetName(component);
             ChatType.Bound bound2 = ChatType.bind(ChatType.TEAM_MSG_COMMAND_OUTGOING, commandSourceStack).withTargetName(component);
             List<ServerPlayer> list = commandSourceStack.getServer().getPlayerList().getPlayers().stream().filter((serverPlayer) -> {
                 return serverPlayer == entity || serverPlayer.getTeam() == playerTeam;
             }).toList();
-            chatMessage.resolve(commandSourceStack, (filteredText) -> {
-                FilteredText<OutgoingPlayerChatMessage> filteredText2 = OutgoingPlayerChatMessage.createFromFiltered(filteredText);
-                Iterator var7 = list.iterator();
+            chatMessage.resolve(commandSourceStack, (playerChatMessage) -> {
+                OutgoingPlayerChatMessage outgoingPlayerChatMessage = OutgoingPlayerChatMessage.create(playerChatMessage);
+                boolean bl = playerChatMessage.isFullyFiltered();
+                boolean bl2 = false;
 
-                while(var7.hasNext()) {
-                    ServerPlayer serverPlayer = (ServerPlayer)var7.next();
-                    if (serverPlayer == entity) {
-                        serverPlayer.sendChatMessage((OutgoingPlayerChatMessage)filteredText2.raw(), bound2);
-                    } else {
-                        OutgoingPlayerChatMessage outgoingPlayerChatMessage = (OutgoingPlayerChatMessage)filteredText2.filter(commandSourceStack, serverPlayer);
-                        if (outgoingPlayerChatMessage != null) {
-                            serverPlayer.sendChatMessage(outgoingPlayerChatMessage, bound);
-                        }
-                    }
+                ServerPlayer serverPlayer;
+                boolean bl3;
+                for(Iterator var9 = list.iterator(); var9.hasNext(); bl2 |= bl && bl3 && serverPlayer != entity) {
+                    serverPlayer = (ServerPlayer)var9.next();
+                    ChatType.Bound bound3 = serverPlayer == entity ? bound2 : bound;
+                    bl3 = commandSourceStack.shouldFilterMessageTo(serverPlayer);
+                    serverPlayer.sendChatMessage(outgoingPlayerChatMessage, bl3, bound3);
                 }
 
-                ((OutgoingPlayerChatMessage)filteredText2.raw()).sendHeadersToRemainingPlayers(commandSourceStack.getServer().getPlayerList());
+                if (bl2) {
+                    commandSourceStack.sendSystemMessage(PlayerList.CHAT_FILTERED_FULL);
+                }
+
+                outgoingPlayerChatMessage.sendHeadersToRemainingPlayers(commandSourceStack.getServer().getPlayerList());
             });
             return list.size();
         }

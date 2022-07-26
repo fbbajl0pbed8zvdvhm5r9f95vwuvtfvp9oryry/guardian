@@ -1,9 +1,9 @@
 package net.minecraft.network.chat;
 
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.FilteredText;
 
 @FunctionalInterface
 public interface ChatDecorator {
@@ -13,18 +13,18 @@ public interface ChatDecorator {
 
     CompletableFuture<Component> decorate(@Nullable ServerPlayer var1, Component var2);
 
-    default CompletableFuture<FilteredText<Component>> rebuildFiltered(@Nullable ServerPlayer serverPlayer, FilteredText<Component> filteredText, Component component) {
-        return filteredText.rebuildIfNeededAsync(component, (componentx) -> {
-            return this.decorate(serverPlayer, componentx);
-        });
+    default CompletableFuture<PlayerChatMessage> decorate(@Nullable ServerPlayer serverPlayer, PlayerChatMessage playerChatMessage) {
+        if (playerChatMessage.signedContent().isDecorated()) {
+            return CompletableFuture.completedFuture(playerChatMessage);
+        } else {
+            CompletableFuture var10000 = this.decorate(serverPlayer, playerChatMessage.serverContent());
+            Objects.requireNonNull(playerChatMessage);
+            return var10000.thenApply(playerChatMessage::withUnsignedContent);
+        }
     }
 
-    static FilteredText<PlayerChatMessage> attachUnsignedDecoration(FilteredText<PlayerChatMessage> filteredText, FilteredText<Component> filteredText2) {
-        return filteredText.map((playerChatMessage) -> {
-            return playerChatMessage.withUnsignedContent((Component)filteredText2.raw());
-        }, (playerChatMessage) -> {
-            return filteredText2.filtered() != null ? playerChatMessage.withUnsignedContent((Component)filteredText2.filtered()) : playerChatMessage;
-        });
+    static PlayerChatMessage attachIfNotDecorated(PlayerChatMessage playerChatMessage, Component component) {
+        return !playerChatMessage.signedContent().isDecorated() ? playerChatMessage.withUnsignedContent(component) : playerChatMessage;
     }
 }
 

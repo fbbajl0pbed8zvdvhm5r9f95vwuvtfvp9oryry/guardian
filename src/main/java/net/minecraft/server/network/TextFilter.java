@@ -12,11 +12,11 @@ public interface TextFilter {
         public void leave() {
         }
 
-        public CompletableFuture<FilteredText<String>> processStreamMessage(String string) {
+        public CompletableFuture<FilteredText> processStreamMessage(String string) {
             return CompletableFuture.completedFuture(FilteredText.passThrough(string));
         }
 
-        public CompletableFuture<List<FilteredText<String>>> processMessageBundle(List<String> list) {
+        public CompletableFuture<List<FilteredText>> processMessageBundle(List<String> list) {
             return CompletableFuture.completedFuture((List)list.stream().map(FilteredText::passThrough).collect(ImmutableList.toImmutableList()));
         }
     };
@@ -25,8 +25,8 @@ public interface TextFilter {
 
     void leave();
 
-    CompletableFuture<FilteredText<String>> processStreamMessage(String var1);
+    CompletableFuture<FilteredText> processStreamMessage(String var1);
 
-    CompletableFuture<List<FilteredText<String>>> processMessageBundle(List<String> var1);
+    CompletableFuture<List<FilteredText>> processMessageBundle(List<String> var1);
 }
 

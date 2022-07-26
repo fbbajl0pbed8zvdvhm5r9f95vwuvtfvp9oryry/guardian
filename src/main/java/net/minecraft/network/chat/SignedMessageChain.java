@@ -32,7 +32,7 @@ public class SignedMessageChain {
     private static PlayerChatMessage unpack(Link link, @Nullable MessageSignature messageSignature, MessageSigner messageSigner, ChatMessageContent chatMessageContent, LastSeenMessages lastSeenMessages) {
         SignedMessageHeader signedMessageHeader = new SignedMessageHeader(messageSignature, messageSigner.profileId());
         SignedMessageBody signedMessageBody = new SignedMessageBody(chatMessageContent, messageSigner.timeStamp(), messageSigner.salt(), lastSeenMessages);
-        return new PlayerChatMessage(signedMessageHeader, link.signature, signedMessageBody, Optional.empty());
+        return new PlayerChatMessage(signedMessageHeader, link.signature, signedMessageBody, Optional.empty(), FilterMask.PASS_THROUGH);
     }
 
     public Decoder decoder() {
@@ -55,6 +55,10 @@ public class SignedMessageChain {
 
     @FunctionalInterface
     public interface Decoder {
+        Decoder UNSIGNED = (link, messageSigner, chatMessageContent, lastSeenMessages) -> {
+            return PlayerChatMessage.unsigned(messageSigner, chatMessageContent);
+        };
+
         PlayerChatMessage unpack(Link var1, MessageSigner var2, ChatMessageContent var3, LastSeenMessages var4);
     }
 

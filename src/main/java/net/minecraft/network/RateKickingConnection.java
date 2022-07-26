@@ -21,9 +21,9 @@ public class RateKickingConnection extends Connection {
         float f = this.getAverageReceivedPackets();
         if (f > (float)this.rateLimitPacketsPerSecond) {
             LOGGER.warn((String)"Player exceeded rate-limit (sent {} packets per second)", (Object)f);
-            this.send(new ClientboundDisconnectPacket(EXCEED_REASON), (future) -> {
+            this.send(new ClientboundDisconnectPacket(EXCEED_REASON), PacketSendListener.thenRun(() -> {
                 this.disconnect(EXCEED_REASON);
-            });
+            }));
             this.setReadOnly();
         }
 

@@ -64,7 +64,8 @@ public class TitleScreen extends Screen {
     private Button resetDemoButton;
     private static final ResourceLocation MINECRAFT_LOGO = new ResourceLocation("textures/gui/title/minecraft.png");
     private static final ResourceLocation MINECRAFT_EDITION = new ResourceLocation("textures/gui/title/edition.png");
-    private Screen realmsNotificationsScreen;
+    @Nullable
+    private RealmsNotificationsScreen realmsNotificationsScreen;
     private final PanoramaRenderer panorama;
     private final boolean fading;
     private long fadeInStart;
@@ -347,6 +348,7 @@ public class TitleScreen extends Screen {
 
             super.render(poseStack, i, j, f);
             if (this.realmsNotificationsEnabled() && h >= 1.0F) {
+                RenderSystem.enableDepthTest();
                 this.realmsNotificationsScreen.render(poseStack, i, j, f);
             }
 

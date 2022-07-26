@@ -25,8 +25,6 @@ import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.TimeoutException;
 import io.netty.util.AttributeKey;
-import io.netty.util.concurrent.Future;
-import io.netty.util.concurrent.GenericFutureListener;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.Queue;
@@ -128,9 +126,9 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                         LOGGER.debug("Failed to sent packet", throwable);
                         ConnectionProtocol connectionProtocol = this.getCurrentProtocol();
                         Packet<?> packet = connectionProtocol == ConnectionProtocol.LOGIN ? new ClientboundLoginDisconnectPacket(component) : new ClientboundDisconnectPacket(component);
-                        this.send((Packet)packet, (future) -> {
+                        this.send((Packet)packet, PacketSendListener.thenRun(() -> {
                             this.disconnect(component);
-                        });
+                        }));
                         this.setReadOnly();
                     } else {
                         LOGGER.debug("Double fault", throwable);
@@ -169,20 +167,20 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     public void send(Packet<?> packet) {
-        this.send(packet, (GenericFutureListener)null);
+        this.send(packet, (PacketSendListener)null);
     }
 
-    public void send(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
+    public void send(Packet<?> packet, @Nullable PacketSendListener packetSendListener) {
         if (this.isConnected()) {
             this.flushQueue();
-            this.sendPacket(packet, genericFutureListener);
+            this.sendPacket(packet, packetSendListener);
         } else {
-            this.queue.add(new PacketHolder(packet, genericFutureListener));
+            this.queue.add(new PacketHolder(packet, packetSendListener));
         }
 
     }
 
-    private void sendPacket(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
+    private void sendPacket(Packet<?> packet, @Nullable PacketSendListener packetSendListener) {
         ConnectionProtocol connectionProtocol = ConnectionProtocol.getProtocolForPacket(packet);
         ConnectionProtocol connectionProtocol2 = this.getCurrentProtocol();
         ++this.sentPackets;
@@ -192,23 +190,34 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }
 
         if (this.channel.eventLoop().inEventLoop()) {
-            this.doSendPacket(packet, genericFutureListener, connectionProtocol, connectionProtocol2);
+            this.doSendPacket(packet, packetSendListener, connectionProtocol, connectionProtocol2);
         } else {
             this.channel.eventLoop().execute(() -> {
-                this.doSendPacket(packet, genericFutureListener, connectionProtocol, connectionProtocol2);
+                this.doSendPacket(packet, packetSendListener, connectionProtocol, connectionProtocol2);
             });
         }
 
     }
 
-    private void doSendPacket(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener, ConnectionProtocol connectionProtocol, ConnectionProtocol connectionProtocol2) {
+    private void doSendPacket(Packet<?> packet, @Nullable PacketSendListener packetSendListener, ConnectionProtocol connectionProtocol, ConnectionProtocol connectionProtocol2) {
         if (connectionProtocol != connectionProtocol2) {
             this.setProtocol(connectionProtocol);
         }
 
         ChannelFuture channelFuture = this.channel.writeAndFlush(packet);
-        if (genericFutureListener != null) {
-            channelFuture.addListener(genericFutureListener);
+        if (packetSendListener != null) {
+            channelFuture.addListener((future) -> {
+                if (future.isSuccess()) {
+                    packetSendListener.onSuccess();
+                } else {
+                    Packet<?> packet = packetSendListener.onFailure();
+                    if (packet != null) {
+                        ChannelFuture channelFuture = this.channel.writeAndFlush(packet);
+                        channelFuture.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+                    }
+                }
+
+            });
         }
 
         channelFuture.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
@@ -400,11 +409,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     static class PacketHolder {
         final Packet<?> packet;
         @Nullable
-        final GenericFutureListener<? extends Future<? super Void>> listener;
+        final PacketSendListener listener;
 
-        public PacketHolder(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener) {
+        public PacketHolder(Packet<?> packet, @Nullable PacketSendListener packetSendListener) {
             this.packet = packet;
-            this.listener = genericFutureListener;
+            this.listener = packetSendListener;
         }
     }
 }

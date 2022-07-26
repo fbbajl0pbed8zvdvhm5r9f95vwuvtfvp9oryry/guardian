@@ -60,18 +60,19 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
             PlayerInfo playerInfo = clientPacketListener.getPlayerInfo(uUID);
             if (playerInfo != null) {
                 UUID uUID2 = playerInfo.getProfile().getId();
+                boolean bl = playerInfo.getProfilePublicKey() != null;
                 Minecraft var10004 = this.minecraft;
                 SocialInteractionsScreen var10005 = this.socialInteractionsScreen;
                 String var10007 = playerInfo.getProfile().getName();
                 Objects.requireNonNull(playerInfo);
-                map.put(uUID2, new PlayerEntry(var10004, var10005, uUID2, var10007, playerInfo::getSkinLocation));
+                map.put(uUID2, new PlayerEntry(var10004, var10005, uUID2, var10007, playerInfo::getSkinLocation, bl));
             }
         }
 
     }
 
     private void updatePlayersFromChatLog(Map<UUID, PlayerEntry> map, boolean bl) {
-        Collection<GameProfile> collection = this.minecraft.getReportingContext().chatLog().selectAllDescending().distinctGameProfiles();
+        Collection<GameProfile> collection = this.minecraft.getReportingContext().chatLog().selectAllDescending().reportableGameProfiles();
         Iterator var4 = collection.iterator();
 
         while(true) {
@@ -86,7 +87,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
                     playerEntry2 = (PlayerEntry)map.computeIfAbsent(gameProfile.getId(), (uUID) -> {
                         PlayerEntry playerEntry = new PlayerEntry(this.minecraft, this.socialInteractionsScreen, gameProfile.getId(), gameProfile.getName(), Suppliers.memoize(() -> {
                             return this.minecraft.getSkinManager().getInsecureSkinLocation(gameProfile);
-                        }));
+                        }), true);
                         playerEntry.setRemoved(true);
                         return playerEntry;
                     });
@@ -146,21 +147,23 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
         UUID uUID = playerInfo.getProfile().getId();
         Iterator var4 = this.players.iterator();
 
+        PlayerEntry playerEntry2;
         while(var4.hasNext()) {
-            PlayerEntry playerEntry = (PlayerEntry)var4.next();
-            if (playerEntry.getPlayerId().equals(uUID)) {
-                playerEntry.setRemoved(false);
+            playerEntry2 = (PlayerEntry)var4.next();
+            if (playerEntry2.getPlayerId().equals(uUID)) {
+                playerEntry2.setRemoved(false);
                 return;
             }
         }
 
         if ((page == SocialInteractionsScreen.Page.ALL || this.minecraft.getPlayerSocialManager().shouldHideMessageFrom(uUID)) && (Strings.isNullOrEmpty(this.filter) || playerInfo.getProfile().getName().toLowerCase(Locale.ROOT).contains(this.filter))) {
+            boolean bl = playerInfo.getProfilePublicKey() != null;
             Minecraft var10002 = this.minecraft;
             SocialInteractionsScreen var10003 = this.socialInteractionsScreen;
             UUID var10004 = playerInfo.getProfile().getId();
             String var10005 = playerInfo.getProfile().getName();
             Objects.requireNonNull(playerInfo);
-            PlayerEntry playerEntry2 = new PlayerEntry(var10002, var10003, var10004, var10005, playerInfo::getSkinLocation);
+            playerEntry2 = new PlayerEntry(var10002, var10003, var10004, var10005, playerInfo::getSkinLocation, bl);
             this.addEntry(playerEntry2);
             this.players.add(playerEntry2);
         }
