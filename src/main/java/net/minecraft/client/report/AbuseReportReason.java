@@ -21,17 +21,17 @@ public enum AbuseReportReason {
 
     private final int banReasonId;
     private final String id;
-    private final boolean field_39907;
+    private final boolean reportable;
     private final Text text;
     private final Text description;
 
-    AbuseReportReason(int banReasonId, String string, boolean bl) {
+    AbuseReportReason(int banReasonId, String id, boolean reportable) {
         this.banReasonId = banReasonId;
-        this.id = string.toUpperCase(Locale.ROOT);
-        this.field_39907 = bl;
-        String string2 = "gui.abuseReport.reason." + string;
-        this.text = Text.translatable(string2);
-        this.description = Text.translatable(string2 + ".description");
+        this.id = id.toUpperCase(Locale.ROOT);
+        this.reportable = reportable;
+        String string = "gui.abuseReport.reason." + id;
+        this.text = Text.translatable(string);
+        this.description = Text.translatable(string + ".description");
     }
 
     public String getId() {
@@ -46,8 +46,8 @@ public enum AbuseReportReason {
         return this.description;
     }
 
-    public boolean method_45032() {
-        return this.field_39907;
+    public boolean isReportable() {
+        return this.reportable;
     }
 
     @Nullable

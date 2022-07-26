@@ -2912,6 +2912,7 @@
   "gui.chatReport.report_sent_msg": "Vit hava móttikið tína meldan. Takk fyri!\n\nOkkara toymi fer at ganga hana ígjøgnum skjótast til ber.",
   "gui.chatReport.select_reason": "Vel frásøgnar bólk",
   "gui.chatReport.send": "Send frásøgn",
+  "gui.chatReport.send.comments_too_long": "Vinarliga stytt viðmerkingina",
   "gui.chatReport.send.no_reason": "Vinarliga vel ein frásøgnar bólk",
   "gui.chatReport.send.no_reported_messages": "Vinarliga vel í minsta lagi eini boð ið tú ynskir at melda",
   "gui.chatReport.title": "Melda spælara",

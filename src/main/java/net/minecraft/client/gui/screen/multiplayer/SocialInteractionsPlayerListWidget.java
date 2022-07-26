@@ -64,10 +64,11 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
             PlayerListEntry playerListEntry = clientPlayNetworkHandler.getPlayerListEntry(uUID);
             if (playerListEntry != null) {
                 UUID uUID2 = playerListEntry.getProfile().getId();
+                boolean bl = playerListEntry.getPublicKeyData() != null;
                 map.put(
                     uUID2,
                     new SocialInteractionsPlayerListEntry(
-                        this.client, this.parent, uUID2, playerListEntry.getProfile().getName(), playerListEntry::getSkinTexture
+                        this.client, this.parent, uUID2, playerListEntry.getProfile().getName(), playerListEntry::getSkinTexture, bl
                     )
                 );
             }
@@ -86,7 +87,8 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
                             this.parent,
                             gameProfile.getId(),
                             gameProfile.getName(),
-                            Suppliers.memoize(() -> this.client.getSkinProvider().loadSkin(gameProfile))
+                            Suppliers.memoize(() -> this.client.getSkinProvider().loadSkin(gameProfile)),
+                            true
                         );
                         socialInteractionsPlayerListEntryx.setOffline(true);
                         return socialInteractionsPlayerListEntryx;
@@ -154,8 +156,9 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
 
         if ((tab == SocialInteractionsScreen.Tab.ALL || this.client.getSocialInteractionsManager().isPlayerMuted(uUID))
             && (Strings.isNullOrEmpty(this.currentSearch) || player.getProfile().getName().toLowerCase(Locale.ROOT).contains(this.currentSearch))) {
+            boolean bl = player.getPublicKeyData() != null;
             SocialInteractionsPlayerListEntry socialInteractionsPlayerListEntry2 = new SocialInteractionsPlayerListEntry(
-                this.client, this.parent, player.getProfile().getId(), player.getProfile().getName(), player::getSkinTexture
+                this.client, this.parent, player.getProfile().getId(), player.getProfile().getName(), player::getSkinTexture, bl
             );
             this.addEntry(socialInteractionsPlayerListEntry2);
             this.players.add(socialInteractionsPlayerListEntry2);

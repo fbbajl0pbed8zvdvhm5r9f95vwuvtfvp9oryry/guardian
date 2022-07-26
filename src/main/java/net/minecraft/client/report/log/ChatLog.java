@@ -232,7 +232,11 @@ public interface ChatLog {
          */
         public Collection<GameProfile> collectSenderProfiles() {
             return this.streamLogEntries()
-                .map(message -> message instanceof ReceivedMessage.ChatMessage chatMessage ? chatMessage.profile() : null)
+                .map(
+                    message -> message instanceof ReceivedMessage.ChatMessage chatMessage && chatMessage.isSentFrom(chatMessage.profile().getId())
+                        ? chatMessage.profile()
+                        : null
+                )
                 .filter(Objects::nonNull)
                 .distinct()
                 .toList();
