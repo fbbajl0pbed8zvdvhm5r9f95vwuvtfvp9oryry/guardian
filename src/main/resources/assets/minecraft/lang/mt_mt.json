@@ -3178,8 +3178,6 @@
   "gui.socialInteractions.title": "Interazzjonijiet Soċjali",
   "gui.socialInteractions.tooltip.hide": "Aħbi l-messaġġi",
   "gui.socialInteractions.tooltip.report": "Irrapporta plejer",
-  "gui.socialInteractions.tooltip.report.disabled": "Ma tistax toħloq rapport: servizz ta' rappurtar mhux disponibbli",
-  "gui.socialInteractions.tooltip.report.no_messages": "Ma tistax toħloq rapport: l-ebda messaġġ reċenti mill-plejer %s",
   "gui.socialInteractions.tooltip.show": "Uri messaġġi",
   "gui.stats": "Statistiċi",
   "gui.toMenu": "Lura għal-lista tas-server",
