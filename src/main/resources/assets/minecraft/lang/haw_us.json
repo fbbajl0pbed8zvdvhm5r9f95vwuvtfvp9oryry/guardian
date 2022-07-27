@@ -1545,7 +1545,6 @@
   "chat.type.text": "<%s> %s",
   "chat.type.text.narrate": "ke ʻī nei %s %s",
   "chatPreview.warning.check": "Mai hoʻolaha hou no kēia kikowaena",
-  "chatPreview.warning.toast": "Hoʻohana kēia kikowaena i ka Chat Preview a hiki iā ia ke ʻike i kāu mau memo i kou paʻi ʻana iā lākou, ʻoiai ma mua o ka hoʻouna ʻia ʻana. Hiki iā ʻoe ke hoʻopau i kēia ma Chat Settings.",
   "chatPreview.warning.toast.title": "Hoʻohana ʻia ka Nāmua Kūkākūkā",
   "chat_screen.message": "Palapala e hoʻouna ai: %s",
   "chat_screen.title": "Pale kūkā kamaʻilio",
