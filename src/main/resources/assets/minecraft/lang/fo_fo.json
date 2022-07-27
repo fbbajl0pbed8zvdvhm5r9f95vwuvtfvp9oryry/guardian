@@ -1910,7 +1910,6 @@
   "chat.type.text.narrate": "%s sigur %s",
   "chatPreview.warning.check": "Boða ikki frá aftur um henda ambætara",
   "chatPreview.warning.title": "Hesin ambætari brúkar Kjatt-undansýning",
-  "chatPreview.warning.toast": "Hesin ambætarin brúka Kjatt-undansýning og sær boðini, meðan tú skrivar tey, sjálvt áðrenn tey eru send. Tú kanst sløkkja hetta í Kjattstillingunum.",
   "chatPreview.warning.toast.title": "Kjatt-undansýning er tendrað",
   "chat_screen.message": "Boð at senda: %s",
   "chat_screen.title": "Kjattskermur",

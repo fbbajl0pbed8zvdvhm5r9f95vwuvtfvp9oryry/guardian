@@ -47,14 +47,14 @@ public class TextRenderer {
     public final int fontHeight = 9;
     public final Random random = Random.create();
     private final Function<Identifier, FontStorage> fontStorageAccessor;
-    final boolean field_39925;
+    final boolean validateAdvance;
     private final TextHandler handler;
 
-    public TextRenderer(Function<Identifier, FontStorage> fontStorageAccessor, boolean bl) {
+    public TextRenderer(Function<Identifier, FontStorage> fontStorageAccessor, boolean validateAdvance) {
         this.fontStorageAccessor = fontStorageAccessor;
-        this.field_39925 = bl;
+        this.validateAdvance = validateAdvance;
         this.handler = new TextHandler(
-            (codePoint, style) -> this.getFontStorage(style.getFont()).getGlyph(codePoint, this.field_39925).getAdvance(style.isBold())
+            (codePoint, style) -> this.getFontStorage(style.getFont()).getGlyph(codePoint, this.validateAdvance).getAdvance(style.isBold())
         );
     }
 
@@ -231,7 +231,7 @@ public class TextRenderer {
                     text.accept((index, style, codePoint) -> {
                         boolean bl = style.isBold();
                         FontStorage fontStorage = this.getFontStorage(style.getFont());
-                        Glyph glyph = fontStorage.getGlyph(codePoint, this.field_39925);
+                        Glyph glyph = fontStorage.getGlyph(codePoint, this.validateAdvance);
                         drawer.x = fs[0] + l * glyph.getShadowOffset();
                         drawer.y = y + m * glyph.getShadowOffset();
                         fs[0] += glyph.getAdvance(bl);
@@ -520,7 +520,7 @@ public class TextRenderer {
         @Override
         public boolean accept(int index, Style style, int codePoint) {
             FontStorage fontStorage = TextRenderer.this.getFontStorage(style.getFont());
-            Glyph glyph = fontStorage.getGlyph(codePoint, TextRenderer.this.field_39925);
+            Glyph glyph = fontStorage.getGlyph(codePoint, TextRenderer.this.validateAdvance);
             GlyphRenderer glyphRenderer = style.isObfuscated() && codePoint != 32
                 ? fontStorage.getObfuscatedGlyphRenderer(glyph)
                 : fontStorage.getGlyphRenderer(codePoint);

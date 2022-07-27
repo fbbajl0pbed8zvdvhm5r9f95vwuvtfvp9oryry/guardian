@@ -3256,8 +3256,6 @@
   "gui.socialInteractions.title": "Ижтимағи тәьҫир итеүҙәр",
   "gui.socialInteractions.tooltip.hide": "аңлаған",
   "gui.socialInteractions.tooltip.report": "Отчет уйынсы",
-  "gui.socialInteractions.tooltip.report.disabled": "Отчет булдыра алмайым: недоступная хеҙмәте отчет",
-  "gui.socialInteractions.tooltip.report.no_messages": "Ялыу ителмәнде: %s уйнаусынан баяғы хаттар юҡ",
   "gui.socialInteractions.tooltip.show": "Хәбәр күрһәтеү",
   "gui.stats": "Статистика",
   "gui.toMenu": "Серверҙар теҙеменә ҡайтырға",

@@ -1,7 +1,6 @@
 package net.minecraft.network.message;
 
 import javax.annotation.Nullable;
-import net.minecraft.class_7615$class_7651;
 import net.minecraft.network.encryption.PlayerPublicKey;
 import net.minecraft.network.encryption.SignatureVerifier;
 
@@ -12,8 +11,8 @@ import net.minecraft.network.encryption.SignatureVerifier;
  * as it affects the verification result.
  */
 public interface MessageVerifier {
-    static MessageVerifier create(@Nullable PlayerPublicKey publicKey, boolean bl) {
-        return publicKey != null ? new MessageVerifier.Impl(publicKey.createSignatureInstance()) : new class_7615$class_7651(bl);
+    static MessageVerifier create(@Nullable PlayerPublicKey publicKey, boolean secureChatEnforced) {
+        return publicKey != null ? new MessageVerifier.Impl(publicKey.createSignatureInstance()) : new MessageVerifier.Unsigned(secureChatEnforced);
     }
 
     /**
@@ -39,22 +38,22 @@ public interface MessageVerifier {
             this.signatureVerifier = signatureVerifier;
         }
 
-        private boolean verifyPrecedingSignature(MessageHeader header, MessageSignatureData messageSignatureData, boolean bl) {
-            if (messageSignatureData.isEmpty()) {
+        private boolean verifyPrecedingSignature(MessageHeader header, MessageSignatureData signature, boolean fullMessage) {
+            if (signature.isEmpty()) {
                 return false;
             } else {
-                return bl && messageSignatureData.equals(this.precedingSignature)
+                return fullMessage && signature.equals(this.precedingSignature)
                     ? true
                     : this.precedingSignature == null || this.precedingSignature.equals(header.precedingSignature());
             }
         }
 
-        private boolean verifyInternal(MessageHeader header, MessageSignatureData messageSignatureData, byte[] bodyDigest, boolean bl) {
-            return this.verifyPrecedingSignature(header, messageSignatureData, bl) && messageSignatureData.verify(this.signatureVerifier, header, bodyDigest);
+        private boolean verifyInternal(MessageHeader header, MessageSignatureData signature, byte[] bodyDigest, boolean fullMessage) {
+            return this.verifyPrecedingSignature(header, signature, fullMessage) && signature.verify(this.signatureVerifier, header, bodyDigest);
         }
 
-        private MessageVerifier.Status getStatus(MessageHeader header, MessageSignatureData signature, byte[] bodyDigest, boolean bl) {
-            this.lastMessageVerified = this.lastMessageVerified && this.verifyInternal(header, signature, bodyDigest, bl);
+        private MessageVerifier.Status getStatus(MessageHeader header, MessageSignatureData signature, byte[] bodyDigest, boolean fullMessage) {
+            this.lastMessageVerified = this.lastMessageVerified && this.verifyInternal(header, signature, bodyDigest, fullMessage);
             if (!this.lastMessageVerified) {
                 return MessageVerifier.Status.BROKEN_CHAIN;
             }
@@ -91,6 +90,32 @@ public interface MessageVerifier {
          * The message cannot be verified due to the last message not being verified.
          */
         BROKEN_CHAIN;
+    }
+
+    class Unsigned implements MessageVerifier {
+        private final boolean secureChatEnforced;
+
+        public Unsigned(boolean secureChatEnforced) {
+            this.secureChatEnforced = secureChatEnforced;
+        }
+
+        private MessageVerifier.Status getStatus(MessageSignatureData signature) {
+            if (!signature.isEmpty()) {
+                return MessageVerifier.Status.BROKEN_CHAIN;
+            } else {
+                return this.secureChatEnforced ? MessageVerifier.Status.BROKEN_CHAIN : MessageVerifier.Status.NOT_SECURE;
+            }
+        }
+
+        @Override
+        public MessageVerifier.Status verify(MessageHeader header, MessageSignatureData signature, byte[] bodyDigest) {
+            return this.getStatus(signature);
+        }
+
+        @Override
+        public MessageVerifier.Status verify(SignedMessage message) {
+            return this.getStatus(message.headerSignature());
+        }
     }
 }
 

@@ -27,8 +27,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_7648;
-import net.minecraft.class_7649;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.AbstractBlock;
@@ -65,6 +63,7 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkThreadUtils;
 import net.minecraft.network.Packet;
+import net.minecraft.network.PacketCallbacks;
 import net.minecraft.network.encryption.PlayerPublicKey;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.network.listener.TickablePacketListener;
@@ -72,6 +71,7 @@ import net.minecraft.network.message.AcknowledgmentValidator;
 import net.minecraft.network.message.ArgumentSignatureDataMap;
 import net.minecraft.network.message.CachedDecoratorResult;
 import net.minecraft.network.message.DecoratedContents;
+import net.minecraft.network.message.FilterMask;
 import net.minecraft.network.message.LastSeenMessageList;
 import net.minecraft.network.message.MessageChain;
 import net.minecraft.network.message.MessageChainTaskQueue;
@@ -242,7 +242,7 @@ public class ServerPlayNetworkHandler implements EntityTrackingListener, Tickabl
         if (playerPublicKey != null) {
             this.messageUnpacker = new MessageChain().getUnpacker();
         } else {
-            this.messageUnpacker = MessageChain.Unpacker.field_39951;
+            this.messageUnpacker = MessageChain.Unpacker.UNSIGNED;
         }
 
         this.messageChainTaskQueue = new MessageChainTaskQueue(server);
@@ -348,18 +348,18 @@ public class ServerPlayNetworkHandler implements EntityTrackingListener, Tickabl
     }
 
     public void disconnect(Text reason) {
-        this.connection.send(new DisconnectS2CPacket(reason), class_7648.method_45084(() -> this.connection.disconnect(reason)));
+        this.connection.send(new DisconnectS2CPacket(reason), PacketCallbacks.always(() -> this.connection.disconnect(reason)));
         this.connection.disableAutoRead();
         this.server.submitAndJoin(this.connection::handleDisconnection);
     }
 
-    private <T, R> CompletableFuture<R> filterText(T text, BiFunction<TextStream, T, CompletableFuture<R>> biFunction) {
-        return biFunction.apply(this.player.getTextStream(), text).thenApply(object -> {
+    private <T, R> CompletableFuture<R> filterText(T text, BiFunction<TextStream, T, CompletableFuture<R>> filterer) {
+        return filterer.apply(this.player.getTextStream(), text).thenApply(filtered -> {
             if (!this.getConnection().isOpen()) {
                 LOGGER.debug("Ignoring packet due to disconnection");
                 throw new CancellationException("disconnected");
             } else {
-                return (R)object;
+                return (R)filtered;
             }
         });
     }
@@ -784,9 +784,9 @@ public class ServerPlayNetworkHandler implements EntityTrackingListener, Tickabl
 
             itemStack2.setSubNbt("author", NbtString.of(this.player.getName().getString()));
             if (this.player.shouldFilterText()) {
-                itemStack2.setSubNbt("title", NbtString.of(title.method_45061()));
+                itemStack2.setSubNbt("title", NbtString.of(title.getString()));
             } else {
-                itemStack2.setSubNbt("filtered_title", NbtString.of(title.method_45061()));
+                itemStack2.setSubNbt("filtered_title", NbtString.of(title.getString()));
                 itemStack2.setSubNbt("title", NbtString.of(title.raw()));
             }
 
@@ -798,7 +798,7 @@ public class ServerPlayNetworkHandler implements EntityTrackingListener, Tickabl
     private void setTextToBook(List<FilteredMessage> messages, UnaryOperator<String> postProcessor, ItemStack book) {
         NbtList nbtList = new NbtList();
         if (this.player.shouldFilterText()) {
-            messages.stream().map(message -> NbtString.of(postProcessor.apply(message.method_45061()))).forEach(nbtList::add);
+            messages.stream().map(message -> NbtString.of(postProcessor.apply(message.getString()))).forEach(nbtList::add);
         } else {
             NbtCompound nbtCompound = new NbtCompound();
             int i = 0;
@@ -807,8 +807,8 @@ public class ServerPlayNetworkHandler implements EntityTrackingListener, Tickabl
                 FilteredMessage filteredMessage = messages.get(i);
                 String string = filteredMessage.raw();
                 nbtList.add(NbtString.of(postProcessor.apply(string)));
-                if (filteredMessage.method_45063()) {
-                    nbtCompound.putString(String.valueOf(i), postProcessor.apply(filteredMessage.method_45061()));
+                if (filteredMessage.isFiltered()) {
+                    nbtCompound.putString(String.valueOf(i), postProcessor.apply(filteredMessage.getString()));
                 }
             }
 
@@ -1196,9 +1196,9 @@ public class ServerPlayNetworkHandler implements EntityTrackingListener, Tickabl
         this.sendPacket(packet, null);
     }
 
-    public void sendPacket(Packet<?> packet, @Nullable class_7648 lvt2) {
+    public void sendPacket(Packet<?> packet, @Nullable PacketCallbacks callbacks) {
         try {
-            this.connection.send(packet, lvt2);
+            this.connection.send(packet, callbacks);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Sending packet");
             CrashReportSection crashReportSection = crashReport.addElement("Packet being sent");
@@ -1235,8 +1235,8 @@ public class ServerPlayNetworkHandler implements EntityTrackingListener, Tickabl
                             CompletableFuture<FilteredMessage> completableFuture = this.filterText(signedMessage.getSignedContent().plain());
                             CompletableFuture<SignedMessage> completableFuture2 = this.server.getMessageDecorator().decorate(this.player, signedMessage);
                             return CompletableFuture.allOf(completableFuture, completableFuture2).thenAcceptAsync(void_ -> {
-                                class_7649 lvt4 = completableFuture.join().mask();
-                                SignedMessage signedMessagexx = completableFuture2.join().method_45097(lvt4);
+                                FilterMask filterMask = completableFuture.join().mask();
+                                SignedMessage signedMessagexx = completableFuture2.join().withFilterMask(filterMask);
                                 this.handleDecoratedMessage(signedMessagexx);
                             }, this.server);
                         });
@@ -1395,16 +1395,16 @@ public class ServerPlayNetworkHandler implements EntityTrackingListener, Tickabl
      * @implNote This returns the {@linkplain CachedDecoratorResult#tryConsume consumed
      * cached result} if it exists, and otherwise returns a new {@link DecoratedContents}
      * without message decorators applied. This method does not execute message decorators;
-     * they are executed in {@link #onRequestChatPreview} (for normal messages) or {@link
-     * #handleMessage(SignedMessage, FilteredMessage)} (for filtered parts of messages).
+     * they are executed in {@link #onRequestChatPreview} (for previewed messages) or {@link
+     * #onChatMessage} (for unpreviewed messages).
      */
     private DecoratedContents getDecoratedContents(ChatMessageC2SPacket packet) {
         Text text = this.cachedDecoratorResult.tryConsume(packet.chatMessage());
         return packet.signedPreview() && text != null ? new DecoratedContents(packet.chatMessage(), text) : new DecoratedContents(packet.chatMessage());
     }
 
-    private void handleDecoratedMessage(SignedMessage signedMessage) {
-        this.server.getPlayerManager().broadcast(signedMessage, this.player, MessageType.params(MessageType.CHAT, this.player));
+    private void handleDecoratedMessage(SignedMessage message) {
+        this.server.getPlayerManager().broadcast(message, this.player, MessageType.params(MessageType.CHAT, this.player));
         this.checkForSpam();
     }
 
@@ -1466,7 +1466,7 @@ public class ServerPlayNetworkHandler implements EntityTrackingListener, Tickabl
     }
 
     private void sendChatPreviewPacket(int queryId, Text preview) {
-        this.sendPacket(new ChatPreviewS2CPacket(queryId, preview), class_7648.method_45085(() -> new ChatPreviewS2CPacket(queryId, null)));
+        this.sendPacket(new ChatPreviewS2CPacket(queryId, preview), PacketCallbacks.of(() -> new ChatPreviewS2CPacket(queryId, null)));
     }
 
     private CompletableFuture<Text> decorate(String query) {
@@ -1832,9 +1832,9 @@ public class ServerPlayNetworkHandler implements EntityTrackingListener, Tickabl
             for (int i = 0; i < signText.size(); i++) {
                 FilteredMessage filteredMessage = signText.get(i);
                 if (this.player.shouldFilterText()) {
-                    signBlockEntity.setTextOnRow(i, Text.literal(filteredMessage.method_45061()));
+                    signBlockEntity.setTextOnRow(i, Text.literal(filteredMessage.getString()));
                 } else {
-                    signBlockEntity.setTextOnRow(i, Text.literal(filteredMessage.raw()), Text.literal(filteredMessage.method_45061()));
+                    signBlockEntity.setTextOnRow(i, Text.literal(filteredMessage.raw()), Text.literal(filteredMessage.getString()));
                 }
             }
 
