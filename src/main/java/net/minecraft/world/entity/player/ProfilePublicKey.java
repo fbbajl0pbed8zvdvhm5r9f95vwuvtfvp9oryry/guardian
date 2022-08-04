@@ -1,39 +1,39 @@
 package net.minecraft.world.entity.player;
 
-import com.mojang.authlib.minecraft.InsecurePublicKeyException;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.security.PublicKey;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ThrowingComponent;
 import net.minecraft.util.Crypt;
-import net.minecraft.util.CryptException;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.SignatureValidator;
 
 public record ProfilePublicKey(Data data) {
+    public static final Component MISSING_PROFILE_PUBLIC_KEY = Component.translatable("multiplayer.disconnect.missing_public_key");
+    public static final Component EXPIRED_PROFILE_PUBLIC_KEY = Component.translatable("multiplayer.disconnect.expired_public_key");
+    private static final Component INVALID_SIGNATURE = Component.translatable("multiplayer.disconnect.invalid_public_key_signature");
+    public static final Duration EXPIRY_GRACE_PERIOD = Duration.ofHours(8L);
     public static final Codec<ProfilePublicKey> TRUSTED_CODEC;
 
     public ProfilePublicKey(Data data) {
         this.data = data;
     }
 
-    public static ProfilePublicKey createTrusted(Data data) throws CryptException {
-        return new ProfilePublicKey(data);
-    }
-
-    public static ProfilePublicKey createValidated(SignatureValidator signatureValidator, UUID uUID, Data data) throws InsecurePublicKeyException, CryptException {
-        if (data.hasExpired()) {
-            throw new InsecurePublicKeyException.InvalidException("Expired profile public key");
+    public static ProfilePublicKey createValidated(SignatureValidator signatureValidator, UUID uUID, Data data, Duration duration) throws ValidationException {
+        if (data.hasExpired(duration)) {
+            throw new ValidationException(EXPIRED_PROFILE_PUBLIC_KEY);
         } else if (!data.validateSignature(signatureValidator, uUID)) {
-            throw new InsecurePublicKeyException.InvalidException("Invalid profile public key signature");
+            throw new ValidationException(INVALID_SIGNATURE);
         } else {
-            return createTrusted(data);
+            return new ProfilePublicKey(data);
         }
     }
 
@@ -46,13 +46,7 @@ public record ProfilePublicKey(Data data) {
     }
 
     static {
-        TRUSTED_CODEC = ProfilePublicKey.Data.CODEC.comapFlatMap((data) -> {
-            try {
-                return DataResult.success(createTrusted(data));
-            } catch (CryptException var2) {
-                return DataResult.error("Malformed public key");
-            }
-        }, ProfilePublicKey::data);
+        TRUSTED_CODEC = ProfilePublicKey.Data.CODEC.xmap(ProfilePublicKey::new, ProfilePublicKey::data);
     }
 
     public static record Data(Instant expiresAt, PublicKey key, byte[] keySignature) {
@@ -93,6 +87,10 @@ public record ProfilePublicKey(Data data) {
             return this.expiresAt.isBefore(Instant.now());
         }
 
+        public boolean hasExpired(Duration duration) {
+            return this.expiresAt.plus(duration).isBefore(Instant.now());
+        }
+
         public Instant expiresAt() {
             return this.expiresAt;
         }
@@ -103,6 +101,12 @@ public record ProfilePublicKey(Data data) {
 
         public byte[] keySignature() {
             return this.keySignature;
+        }
+    }
+
+    public static class ValidationException extends ThrowingComponent {
+        public ValidationException(Component component) {
+            super(component);
         }
     }
 }
