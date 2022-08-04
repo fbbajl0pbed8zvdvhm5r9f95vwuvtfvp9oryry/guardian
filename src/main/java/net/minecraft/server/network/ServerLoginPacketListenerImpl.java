@@ -3,13 +3,13 @@ package net.minecraft.server.network;
 import com.google.common.primitives.Ints;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
-import com.mojang.authlib.minecraft.InsecurePublicKeyException.MissingException;
 import com.mojang.logging.LogUtils;
 import java.math.BigInteger;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.security.PrivateKey;
+import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
@@ -21,7 +21,6 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ThrowingComponent;
 import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.login.ClientboundGameProfilePacket;
 import net.minecraft.network.protocol.login.ClientboundHelloPacket;
@@ -46,9 +45,6 @@ public class ServerLoginPacketListenerImpl implements TickablePacketListener, Se
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TICKS_BEFORE_LOGIN = 600;
     private static final RandomSource RANDOM = RandomSource.create();
-    private static final Component MISSING_PROFILE_PUBLIC_KEY = Component.translatable("multiplayer.disconnect.missing_public_key");
-    private static final Component INVALID_SIGNATURE = Component.translatable("multiplayer.disconnect.invalid_public_key_signature");
-    private static final Component INVALID_PUBLIC_KEY = Component.translatable("multiplayer.disconnect.invalid_public_key");
     private final byte[] nonce;
     final MinecraftServer server;
     public final Connection connection;
@@ -111,10 +107,10 @@ public class ServerLoginPacketListenerImpl implements TickablePacketListener, Se
                 profilePublicKey = validatePublicKey(
                     this.profilePublicKeyData, this.gameProfile.getId(), signatureValidator, this.server.enforceSecureProfile()
                 );
-            } catch (ServerLoginPacketListenerImpl.PublicKeyValidationException publicKeyValidationException) {
-                LOGGER.error(publicKeyValidationException.getMessage(), publicKeyValidationException.getCause());
+            } catch (ProfilePublicKey.ValidationException validationException) {
+                LOGGER.error("Failed to validate profile key: {}", validationException.getMessage());
                 if (!this.connection.isMemoryConnection()) {
-                    this.disconnect(publicKeyValidationException.getComponent());
+                    this.disconnect(validationException.getComponent());
                     return;
                 }
             }
@@ -169,27 +165,15 @@ public class ServerLoginPacketListenerImpl implements TickablePacketListener, Se
     }
 
     @Nullable
-    private static ProfilePublicKey validatePublicKey(@Nullable ProfilePublicKey.Data data, UUID uUID, SignatureValidator signatureValidator, boolean bl) throws ServerLoginPacketListenerImpl.PublicKeyValidationException {
-        try {
-            if (data == null) {
-                if (bl) {
-                    throw new ServerLoginPacketListenerImpl.PublicKeyValidationException(MISSING_PROFILE_PUBLIC_KEY);
-                } else {
-                    return null;
-                }
-            } else {
-                return ProfilePublicKey.createValidated(signatureValidator, uUID, data);
-            }
-        } catch (MissingException missingException) {
+    private static ProfilePublicKey validatePublicKey(@Nullable ProfilePublicKey.Data data, UUID uUID, SignatureValidator signatureValidator, boolean bl) throws ProfilePublicKey.ValidationException {
+        if (data == null) {
             if (bl) {
-                throw new ServerLoginPacketListenerImpl.PublicKeyValidationException(INVALID_SIGNATURE, missingException);
+                throw new ProfilePublicKey.ValidationException(ProfilePublicKey.MISSING_PROFILE_PUBLIC_KEY);
             } else {
                 return null;
             }
-        } catch (CryptException cryptException) {
-            throw new ServerLoginPacketListenerImpl.PublicKeyValidationException(INVALID_PUBLIC_KEY, cryptException);
-        } catch (Exception exception) {
-            throw new ServerLoginPacketListenerImpl.PublicKeyValidationException(INVALID_SIGNATURE, exception);
+        } else {
+            return ProfilePublicKey.createValidated(signatureValidator, uUID, data, Duration.ZERO);
         }
     }
 
@@ -225,7 +209,7 @@ public class ServerLoginPacketListenerImpl implements TickablePacketListener, Se
         try {
             PrivateKey privateKey = this.server.getKeyPair().getPrivate();
             if (this.profilePublicKeyData != null) {
-                ProfilePublicKey profilePublicKey = ProfilePublicKey.createTrusted(this.profilePublicKeyData);
+                ProfilePublicKey profilePublicKey = new ProfilePublicKey(this.profilePublicKeyData);
                 if (!serverboundKeyPacket.isChallengeSignatureValid(this.nonce, profilePublicKey)) {
                     throw new IllegalStateException("Protocol error");
                 }
@@ -300,16 +284,6 @@ public class ServerLoginPacketListenerImpl implements TickablePacketListener, Se
     protected GameProfile createFakeProfile(GameProfile gameProfile) {
         UUID uUID = UUIDUtil.createOfflinePlayerUUID(gameProfile.getName());
         return new GameProfile(uUID, gameProfile.getName());
-    }
-
-    static class PublicKeyValidationException extends ThrowingComponent {
-        public PublicKeyValidationException(Component component) {
-            super(component);
-        }
-
-        public PublicKeyValidationException(Component component, Throwable throwable) {
-            super(component, throwable);
-        }
     }
 
     enum State {
