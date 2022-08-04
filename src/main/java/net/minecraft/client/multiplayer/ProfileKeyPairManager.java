@@ -44,11 +44,18 @@ public class ProfileKeyPairManager {
     public ProfileKeyPairManager(UserApiService userApiService, UUID uUID, Path path) {
         this.userApiService = userApiService;
         this.profileKeyPairPath = path.resolve(PROFILE_KEY_PAIR_DIR).resolve("" + uUID + ".json");
-        this.keyPair = this.readOrFetchProfileKeyPair();
+        this.keyPair = CompletableFuture.supplyAsync(() -> {
+            return this.readProfileKeyPair().filter((profileKeyPair) -> {
+                return !profileKeyPair.publicKey().data().hasExpired();
+            });
+        }, Util.backgroundExecutor()).thenCompose(this::readOrFetchProfileKeyPair);
     }
 
     public CompletableFuture<Optional<ProfilePublicKey.Data>> preparePublicKey() {
-        this.keyPair = this.readOrFetchProfileKeyPair();
+        this.keyPair = this.keyPair.thenCompose((optional) -> {
+            Optional<ProfileKeyPair> optional2 = optional.map(Result::keyPair);
+            return this.readOrFetchProfileKeyPair(optional2);
+        });
         return this.keyPair.thenApply((optional) -> {
             return optional.map((result) -> {
                 return result.keyPair().publicKey().data();
@@ -56,11 +63,8 @@ public class ProfileKeyPairManager {
         });
     }
 
-    private CompletableFuture<Optional<Result>> readOrFetchProfileKeyPair() {
+    private CompletableFuture<Optional<Result>> readOrFetchProfileKeyPair(Optional<ProfileKeyPair> optional) {
         return CompletableFuture.supplyAsync(() -> {
-            Optional<ProfileKeyPair> optional = this.readProfileKeyPair().filter((profileKeyPairx) -> {
-                return !profileKeyPairx.publicKey().data().hasExpired();
-            });
             if (optional.isPresent() && !((ProfileKeyPair)optional.get()).dueRefresh()) {
                 if (SharedConstants.IS_RUNNING_IN_IDE) {
                     return optional;
@@ -78,15 +82,13 @@ public class ProfileKeyPairManager {
                 this.writeProfileKeyPair((ProfileKeyPair)null);
                 return optional;
             }
-        }, Util.backgroundExecutor()).thenApply((optional) -> {
-            return optional.map(Result::new);
+        }, Util.backgroundExecutor()).thenApply((optionalx) -> {
+            return optionalx.map(Result::new);
         });
     }
 
     private Optional<ProfileKeyPair> readProfileKeyPair() {
-        if (this.keyPair.isDone()) {
-            return ((Optional)this.keyPair.join()).map(Result::keyPair);
-        } else if (Files.notExists(this.profileKeyPairPath, new LinkOption[0])) {
+        if (Files.notExists(this.profileKeyPairPath, new LinkOption[0])) {
             return Optional.empty();
         } else {
             try {
